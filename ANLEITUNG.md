@@ -62,7 +62,7 @@ Regler: Filter (drücken: Mitte) · Delay-Echos · Hall-Pegel · Transponieren.
   Nebeltanz (Ambient-Techno 120) – je vier Muster und eine fertige Kette.
 - **Klang einer Spur** (Klang → Klang wählen): ganz oben „Diesen Klang speichern“, darunter „Meine Klänge“, 14 Synth-Klänge
   ab Werk (Hüpf-Bass, Acid 303, Kreischer, Rave-Stab, Fläche …) und alle Samples.
-- **Stimmung** (MENU → Stimmung speichern / laden): alle 8 Klänge, Effekte, Tempo und Tonart-unabhängig – die Muster
+- **Stimmung** (MENU → Stimmung speichern / laden): alle 8 Klänge, Effekte und Tempo – Muster und Tonart
   bleiben. Läuft die Maschine gerade, bleibt auch das Tempo. Die Klänge der Werk-Presets gibt es dort ebenfalls.
 - Namen vergibt die Maschine selbst („Rostige Säge“) – es gibt keine Tastatur. **Eigenes löschen** legt Dateien in den
   Ordner `papierkorb`.
