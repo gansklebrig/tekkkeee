@@ -7,6 +7,8 @@ Gemütliche. Ergänzt samples/frei und hängt die Herkunft an samples/frei/LIZEN
 
 Quellen (jeweils `git clone --filter=blob:none --no-checkout`, die Dateien werden einzeln geholt):
   VCSL                                  https://github.com/sgossner/VCSL                      CC0
+  VSCO-2-CE                             https://github.com/sgossner/VSCO-2-CE                 CC0   (Versilian Studios Chamber Orchestra 2, Community Edition:
+                                                                                                     Streicher, Holz, Blech, Pauken – das klassische Orchester)
   karoryfer.meatbass                    https://github.com/sfzinstruments/karoryfer.meatbass  CC0   (Kontrabass)
   karoryfer.growlybass                  …/karoryfer.growlybass                                CC0   (E-Bass)
   dsmolken.double-bass                  …/dsmolken.double-bass                                CC0   (Kontrabass, gezupft)
@@ -19,6 +21,10 @@ Quellen (jeweils `git clone --filter=blob:none --no-checkout`, die Dateien werde
   karoryfer.big-rusty-drums             …/karoryfer.big-rusty-drums                           CC0   (großes altes Schlagzeug)
   karoryfer.frankensnare                …/karoryfer.frankensnare                              CC0   (viele Snares)
   karoryfer.gogodze-phu-vol-i           …/karoryfer.gogodze-phu-vol-i                         CC0   (Bobobo-Trommeln, Cajon)
+  karoryfer.bear-sax                    …/karoryfer.bear-sax                                  CC0   (Baritonsaxofon)
+  karoryfer.war-tuba                    …/karoryfer.war-tuba                                  CC0   (Tuba)
+  karoryfer.caveman-cosmonaut           …/karoryfer.caveman-cosmonaut                         CC0   (Pfeifenorgel, einzelne Register)
+  karoryfer.pastabass                   …/karoryfer.pastabass                                 CC0   (vier E-Bässe)
 In jedem dieser Repos liegt die Lizenz als Datei (CC0 1.0 Universal) bzw. steht bei VCSL im README."""
 import os
 import re
@@ -30,12 +36,12 @@ import frei_bauen as FB  # noqa: E402
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIEL = os.path.join(HIER, "samples", "frei")
-FB.MAX.update(taste=3.0, saite=2.8, blas=2.5)
+FB.MAX.update(taste=3.0, saite=2.8, blas=2.5, streich=2.8)
 SF = "https://github.com/sfzinstruments/"
-REPOS = {"VCSL": "https://github.com/sgossner/VCSL", **{n: SF + n for n in (
+REPOS = {"VCSL": "https://github.com/sgossner/VCSL", "VSCO-2-CE": "https://github.com/sgossner/VSCO-2-CE", **{n: SF + n for n in (
     "karoryfer.meatbass", "karoryfer.growlybass", "dsmolken.double-bass", "karoryfer.black-and-green-guitars", "karoryfer.emilyguitar",
     "karoryfer.shinyguitar", "karoryfer.weresax", "virtuosity_drums", "karoryfer.swirly-drums", "karoryfer.big-rusty-drums",
-    "karoryfer.frankensnare", "karoryfer.gogodze-phu-vol-i")}}
+    "karoryfer.frankensnare", "karoryfer.gogodze-phu-vol-i", "karoryfer.bear-sax", "karoryfer.war-tuba", "karoryfer.caveman-cosmonaut", "karoryfer.pastabass")}}
 C2, C3, C4, C5 = 36, 48, 60, 72
 # (Repo, Ordner-Muster, Datei-Muster, Gruppe, Name, Töne (MIDI) ODER Anzahl)
 REGELN = [
@@ -114,6 +120,89 @@ REGELN = [
     ("karoryfer.gogodze-phu-vol-i", r"Samples/bobobo", r"bass_.*_rr1", "perc", "Bobobo tief", 2),
     ("karoryfer.gogodze-phu-vol-i", r"Samples/bobobo", r"treble_.*_rr1", "perc", "Bobobo hoch", 2),
     ("karoryfer.gogodze-phu-vol-i", r"Samples/cajon/dyn", r"_rr1", "perc", "Cajon G", 4),
+    # ---- dritte Ladung: noch mehr Instrumente ----
+    ("VCSL", r"Grand Piano, Kawai(/|$)", r"GPiano_sus_.*_v3_rr1", "taste", "Kawai", [C2, C3, 55, C4, 67, C5, 84]),
+    ("VCSL", r"Upright Piano, Yamaha", r"Upright1_Sus_.*_vl2_rr1", "taste", "Pianino", [C3, C4, C5]),
+    ("VCSL", r"Grand Piano, Steinway B", r"JHPiano_Sus_Close_.*_vl2_rr1", "taste", "Flügel leise", [C3, C4, C5, 84]),
+    ("VCSL", r"Harpsichord, Italian", r".", "taste", "Cembalo I", [C3, C4]),
+    ("VCSL", r"Harpsichord, Flemish", r".", "taste", "Cembalo F", [C3, C4, C5]),
+    ("VCSL", r"Pipe Organ", r"Man3Quiet", "taste", "Orgel leise", [C2, C3, C4]),
+    ("VCSL", r"Pipe Organ", r"Pedal_", "bass", "Orgelpedal", [28, 33]),
+    ("VCSL", r"Renaissance Organ", r".", "taste", "Truhenorgel hoch", [67, C5]),
+    ("VCSL", r"Concert Harp", r"KSHarp_.*_f1", "saite", "Harfe laut", [C2, 43, 79, 84]),
+    ("VCSL", r"Folk Harp", r"Normal_.*_v2_RR1", "saite", "Volksharfe hoch", [67, 74]),
+    ("VCSL", r"Strumstick", r"Finger_.*_vl3_rr1", "saite", "Strumstick laut", [50, 57, 62]),
+    ("VCSL", r"Dan Tranh", r"vib_mf_1", "saite", "Dan Tranh Vibrato", [51, 58]),
+    ("VCSL", r"Harmonica-Hohner-Super64", r".", "blas", "Chromonika", [C4, 67, C5]),
+    ("VCSL", r"Harmonica-Hohner-Special20-C", r"Vib_[A-G]", "blas", "Mundharmonika Vibrato", [C4, C5]),
+    ("VCSL", r"Saxello", r".", "blas", "Saxello", [C4, 65, 70]),
+    ("VCSL", r"Tenor Saxophone", r"Vib_Main", "blas", "Tenorsax Vibrato", [C3, 55]),
+    ("VCSL", r"Ocarina, Small", r".", "blas", "Okarina klein", [C5, 79]),
+    ("VCSL", r"Ocarina, Typical", r"SusVib_[A-G]#?\d\.wav", "blas", "Okarina Vibrato", [66, 70]),
+    ("VCSL", r"Baroque Alto Recorder", r".", "blas", "Altflöte", [65, C5]),
+    ("VCSL", r"Baroque Soprano Recorder", r".", "blas", "Sopranflöte", [C5, 79]),
+    ("VCSL", r"Psaltery", r"Spic_rr1", "saite", "Psalter Bogen kurz", [C4, 66]),
+    ("karoryfer.bear-sax", r"Samples", r"_vl3_rr1", "blas", "Baritonsax", [33, 40, 45, 52]),
+    ("karoryfer.war-tuba", r"Samples", r"_s_vl2_rr1_cnd", "blas", "Tuba", [28, 33, 40]),
+    ("karoryfer.caveman-cosmonaut", r"Samples", r"^flutes_", "taste", "Pfeifenorgel Flöten", [C3, C4, C5]),
+    ("karoryfer.caveman-cosmonaut", r"Samples", r"^clarinet_", "taste", "Pfeifenorgel Klarinette", [C4, 67]),
+    ("karoryfer.caveman-cosmonaut", r"Samples", r"^trompette_", "taste", "Pfeifenorgel Trompete", [C4, 67]),
+    ("karoryfer.caveman-cosmonaut", r"Samples", r"^trombone_", "taste", "Pfeifenorgel Posaune", [C3, 55]),
+    ("karoryfer.caveman-cosmonaut", r"Samples", r"^all_all_all_", "taste", "Pfeifenorgel voll", [C3, C4]),
+    ("karoryfer.caveman-cosmonaut", r"Samples", r"^bass_16_2_", "bass", "Orgelbass", [36, 43]),
+    ("karoryfer.pastabass", r"samples/fetuccine", r"_vl3_rr1", "bass", "E-Bass F", [28, 33, 38, 43]),
+    ("karoryfer.pastabass", r"samples/linguine", r"_vl3_rr1", "bass", "E-Bass L", [28, 36, 43]),
+    ("karoryfer.pastabass", r"samples/tagliatelle", r"_vl2_rr1", "bass", "E-Bass T", [33, 40]),
+    ("karoryfer.pastabass", r"samples/spaghetti", r"_vl2_rr1", "bass", "E-Bass S", [28, 38]),
+    # ---- vierte Ladung: das klassische Orchester ----
+    ('VSCO-2-CE', 'Strings/Solo Violin/Arco Vib', '.', 'streich', 'Violine', [55, 60, 67, 72, 79, 84]),
+    ('VSCO-2-CE', 'Strings/Solo Violin/Pizz', 'v2|V2|.', 'streich', 'Violine Pizzicato', [60, 67, 72]),
+    ('VSCO-2-CE', 'Strings/Solo Violin/spic', '.', 'streich', 'Violine kurz', [60, 67, 74]),
+    ('VSCO-2-CE', 'Strings/Solo Violin/Trem', '.', 'streich', 'Violine Tremolo', [62, 69]),
+    ('VSCO-2-CE', 'Strings/Violin Section/susVib', '.', 'streich', 'Geigen', [55, 62, 67, 72, 79]),
+    ('VSCO-2-CE', 'Strings/Violin Section/Pizz', '.', 'streich', 'Geigen Pizzicato', [60, 67, 74]),
+    ('VSCO-2-CE', 'Strings/Violin Section/Spic', '.', 'streich', 'Geigen kurz', [60, 67, 72]),
+    ('VSCO-2-CE', 'Strings/Violin Section/Trem', '.', 'streich', 'Geigen Tremolo', [60, 67]),
+    ('VSCO-2-CE', 'Strings/Viola Section/susvib', '.', 'streich', 'Bratschen', [48, 55, 60, 67]),
+    ('VSCO-2-CE', 'Strings/Viola Section/pizz', '.', 'streich', 'Bratschen Pizzicato', [55, 62]),
+    ('VSCO-2-CE', 'Strings/Viola Section/spic', '.', 'streich', 'Bratschen kurz', [55, 62]),
+    ('VSCO-2-CE', 'Strings/Cello Section/susvib', '.', 'streich', 'Celli', [36, 43, 48, 55]),
+    ('VSCO-2-CE', 'Strings/Cello Section/pizzT', '.', 'streich', 'Celli Pizzicato', [36, 43, 48]),
+    ('VSCO-2-CE', 'Strings/Cello Section/spic', '.', 'streich', 'Celli kurz', [36, 43, 48]),
+    ('VSCO-2-CE', 'Strings/Cello Section/trem', '.', 'streich', 'Celli Tremolo', [43, 48]),
+    ('VSCO-2-CE', 'Strings/Solo Contrabass/SusVib', '.', 'bass', 'Kontrabass gestrichen', [28, 33, 38]),
+    ('VSCO-2-CE', 'Strings/Solo Contrabass/Pizz', '.', 'bass', 'Kontrabass Pizzicato', [28, 33, 40]),
+    ('VSCO-2-CE', 'Strings/Solo Contrabass/Spic', '.', 'bass', 'Kontrabass kurz', [28, 36]),
+    ('VSCO-2-CE', 'Woodwinds/Flute/susvib', '.', 'blas', 'Querflöte', [60, 67, 72, 79]),
+    ('VSCO-2-CE', 'Woodwinds/Flute/stac', '.', 'blas', 'Querflöte kurz', [67, 72, 79]),
+    ('VSCO-2-CE', 'Woodwinds/Flute/susNV', '.', 'blas', 'Querflöte gerade', [65, 74]),
+    ('VSCO-2-CE', 'Woodwinds/Piccolo/Sus', '.', 'blas', 'Piccolo', [84]),
+    ('VSCO-2-CE', 'Woodwinds/Oboe/Vib', '.', 'blas', 'Oboe', [60, 65, 70, 77]),
+    ('VSCO-2-CE', 'Woodwinds/Oboe/Stacc', 'rr1', 'blas', 'Oboe kurz', [62, 67, 74]),
+    ('VSCO-2-CE', 'Woodwinds/Clarinet/susLong', '.', 'blas', 'Klarinette B', [50, 55, 60, 67, 74]),
+    ('VSCO-2-CE', 'Woodwinds/Clarinet/stac', 'rr1', 'blas', 'Klarinette B kurz', [55, 62, 69]),
+    ('VSCO-2-CE', 'Woodwinds/Bassoon/vib', '.', 'blas', 'Fagott', [36, 43, 48, 55]),
+    ('VSCO-2-CE', 'Woodwinds/Bassoon/stac', '.', 'blas', 'Fagott kurz', [41, 48]),
+    ('VSCO-2-CE', 'Brass/F Horn/sus', '.', 'blas', 'Horn', [41, 48, 55, 60]),
+    ('VSCO-2-CE', 'Brass/F Horn/stac', '.', 'blas', 'Horn kurz', [48, 55]),
+    ('VSCO-2-CE', 'Brass/F Horn/mute', '.', 'blas', 'Horn gestopft', [53]),
+    ('VSCO-2-CE', 'Brass/Trumpet/susvib', '.', 'blas', 'Trompete', [58, 63, 67, 72]),
+    ('VSCO-2-CE', 'Brass/Trumpet/stac', '.', 'blas', 'Trompete kurz', [60, 67, 72]),
+    ('VSCO-2-CE', 'Brass/Trumpet/harmonM-sus', '.', 'blas', 'Trompete Dämpfer', [62, 69]),
+    ('VSCO-2-CE', 'Brass/Tenor Trombone/sus', '.', 'blas', 'Posaune', [40, 46, 53, 58]),
+    ('VSCO-2-CE', 'Brass/Tenor Trombone/stac', '.', 'blas', 'Posaune kurz', [46, 53]),
+    ('VSCO-2-CE', 'Brass/Tuba/sus', '.', 'blas', 'Basstuba', [29, 34, 41]),
+    ('VSCO-2-CE', 'Brass/Tuba/stac', '.', 'blas', 'Basstuba kurz', [34]),
+    ('VSCO-2-CE', 'Keys/Upright Nr1', '_mf_RR1', 'taste', 'Klavier alt', [36, 48, 60, 72]),
+    ('VSCO-2-CE', 'Percussion/Xylo', '.', 'ton', 'Xylophon', [65, 72, 79]),
+    ('VSCO-2-CE', 'Percussion/Marimba', '.', 'ton', 'Marimba Konzert', [48, 60]),
+    ('VSCO-2-CE', 'Percussion/Glock', '.', 'ton', 'Glockenspiel Konzert', [79, 84]),
+    ('VSCO-2-CE', 'Percussion/Timpani$', 'Hit', 'perc', 'Pauke', 4),
+    ('VSCO-2-CE', 'Percussion/Timpani/Rolls', '.', 'fx', 'Paukenwirbel', 2),
+    ('VSCO-2-CE', 'VSCO 1 Percussion/varMetal/Gong', '.', 'fx', 'Gong Konzert', 2),
+    ('VSCO-2-CE', 'VSCO 1 Percussion/drums/snare', '.', 'snare', 'Konzert', 3),
+    ('VSCO-2-CE', 'VSCO 1 Percussion/drums/bass', '.', 'kick', 'Konzert', 2),
+    ('VSCO-2-CE', 'VSCO 1 Percussion/varWood/log_drum', '.', 'perc', 'Schlitztrommel K', 3),
 ]
 NOTE = re.compile(r"^([A-Ga-g])([#b]?)(-?\d)$")
 STUFE = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
@@ -138,7 +227,8 @@ def liste(repo_ordner):
 
 
 def waehlen(dateien, ordner, muster, was):
-    k = [d for d in dateien if re.search(ordner, os.path.dirname(d)) and re.search(muster, os.path.basename(d))]
+    k = [d for d in dateien if re.search(ordner, os.path.dirname(d)) and re.search(muster, os.path.basename(d))
+         and not re.search(r"(?i)(^|[_\-])rel(ease)?([_.\-]|$)|[a-z]Rel_|_Rel_|noise|PedO", os.path.basename(d))]     # keine Loslass- und Nebengeräusche
     if isinstance(was, int):                                    # Schlagwerk: n Stück, gleichmäßig über die Arten verteilt, eher kräftig
         arten = {}
         for d in k:
@@ -174,6 +264,14 @@ def main(quellen, nur_plan=False):
     cache = os.path.join(quellen, "cache")
     os.makedirs(cache, exist_ok=True)
     listen, zeilen, zahl = {}, {}, {}
+    if not nur_plan:                                            # was diese Ladung früher gebaut hat, erst weg – dann bleibt nichts Verwaistes liegen
+        try:
+            eigen = open(os.path.join(ZIEL, "LIZENZ.md"), encoding="utf-8").read().split("## Zweite Ladung")[1].split("\n## ")[0]
+            for name in re.findall(r"^\| ([^|]+) \| `", eigen, re.M):
+                if os.path.exists(os.path.join(ZIEL, name + ".wav")):
+                    os.remove(os.path.join(ZIEL, name + ".wav"))
+        except (OSError, IndexError):
+            pass
     try:
         alt_eigen = open(os.path.join(ZIEL, "LIZENZ.md"), encoding="utf-8").read().split("## Zweite Ladung")[1]
     except (OSError, IndexError):
@@ -205,10 +303,12 @@ def main(quellen, nur_plan=False):
     liz = os.path.join(ZIEL, "LIZENZ.md")
     txt = open(liz, encoding="utf-8").read()
     marke = "\n## Zweite Ladung: Instrumente und akustische Schlagzeuge"
+    rest = txt.split(marke)[1] if marke in txt else ""
+    danach = ("\n## " + rest.split("\n## ", 1)[1]) if "\n## " in rest else ""
     txt = txt.split(marke)[0].rstrip() + "\n" + marke + "\n\nGebaut mit `werkzeug/mehr_bauen.py`. Alle Quellen stehen unter **CC0 1.0** (Lizenzdatei im jeweiligen Repo).\n"
     for repo, zs in zeilen.items():
         txt += f"\n### {repo}\n\n{REPOS[repo]}\n\n| Klang | Datei |\n|---|---|\n" + "\n".join(zs) + "\n"
-    open(liz, "w", encoding="utf-8").write(txt)
+    open(liz, "w", encoding="utf-8").write(txt.rstrip("\n") + "\n" + danach)
     print(sum(len(z) for z in zeilen.values()), "Klänge geschrieben")
 
 

@@ -108,13 +108,30 @@ def symbol(ziel, art, mitte, r, farbe):
 
 
 class Zonen:
-    """Berührungs-Flächen, die beim Zeichnen angemeldet werden (die zuletzt gezeichnete liegt oben)."""
+    """Berührungs-Flächen, die beim Zeichnen angemeldet werden (die zuletzt gezeichnete liegt oben).
+    Jeder Finger (und die Maus) hält seine eigene Fläche – so gehen zwei Tasten oder Taste + Regler gleichzeitig."""
 
     def __init__(self):
         self.liste = []
-        self.aktiv = None
-        self.start = (0, 0)
-        self.bewegt = False
+        self.finger = {}                  # Finger-Kennung → [Fläche, Startpunkt, bewegt]
+
+    @property
+    def aktiv(self):
+        """irgendeine gerade gehaltene Fläche (oder None)"""
+        return next((f[0] for f in self.finger.values()), None)
+
+    @aktiv.setter
+    def aktiv(self, wert):
+        if wert is None:
+            self.finger.clear()
+
+    @property
+    def start(self):
+        return next((f[1] for f in self.finger.values()), (0, 0))
+
+    @property
+    def bewegt(self):
+        return any(f[2] for f in self.finger.values())
 
     def leeren(self):
         self.liste = []
@@ -122,30 +139,33 @@ class Zonen:
     def neu(self, rect, down=None, drag=None, up=None, tipp=None):
         self.liste.append((pygame.Rect(rect), down, drag, up, tipp))
 
-    def druck(self, pos):
-        self.aktiv = None
+    def druck(self, pos, f="maus"):
+        self.finger.pop(f, None)
+        if len(self.finger) >= 10:
+            self.finger.clear()                                 # verlorene Finger (Loslassen nie angekommen) nicht ewig mitschleppen
         for z in reversed(self.liste):
             if z[0].collidepoint(pos):
-                self.aktiv, self.start, self.bewegt = z, pos, False
+                self.finger[f] = [z, pos, False]
                 if z[1]:
                     z[1](pos)
                 return True
         return False
 
-    def zieh(self, pos):
-        z = self.aktiv
-        if z:
-            if abs(pos[0] - self.start[0]) + abs(pos[1] - self.start[1]) > S(10):
-                self.bewegt = True
-            if z[2]:
-                z[2](pos)
+    def zieh(self, pos, f="maus"):
+        e = self.finger.get(f)
+        if e:
+            if abs(pos[0] - e[1][0]) + abs(pos[1] - e[1][1]) > S(10):
+                e[2] = True
+            if e[0][2]:
+                e[0][2](pos)
 
-    def los(self, pos):
-        z, self.aktiv = self.aktiv, None
-        if z:
+    def los(self, pos, f="maus"):
+        e = self.finger.pop(f, None)
+        if e:
+            z = e[0]
             if z[3]:
                 z[3](pos)
-            if z[4] and not self.bewegt:
+            if z[4] and not e[2]:
                 z[4](pos)
 
 

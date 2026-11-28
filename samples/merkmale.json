@@ -431,6 +431,62 @@
 "sicher": 0.84,
 "ton": 29.97
 },
+"frei/bass E-Bass F 1": {
+"flach": 0.0,
+"hell": 148,
+"lang": 1.956,
+"laut": -14.6,
+"sicher": 0.87,
+"ton": 28.46
+},
+"frei/bass E-Bass F 2": {
+"flach": 0.0,
+"hell": 59,
+"lang": 1.96,
+"laut": -13.4,
+"sicher": 0.9,
+"ton": 31.12
+},
+"frei/bass E-Bass L 1": {
+"flach": 0.0,
+"hell": 141,
+"lang": 1.924,
+"laut": -16.3,
+"sicher": 0.82,
+"ton": 25.19
+},
+"frei/bass E-Bass L 2": {
+"flach": 0.0,
+"hell": 152,
+"lang": 1.808,
+"laut": -13.6,
+"sicher": 0.91,
+"ton": 31.26
+},
+"frei/bass E-Bass S 1": {
+"flach": 0.0,
+"hell": 205,
+"lang": 1.964,
+"laut": -14.7,
+"sicher": 0.8,
+"ton": 25.22
+},
+"frei/bass E-Bass T 1": {
+"flach": 0.0,
+"hell": 83,
+"lang": 1.941,
+"laut": -15.4,
+"sicher": 0.83,
+"ton": 25.22
+},
+"frei/bass E-Bass T 2": {
+"flach": 0.0,
+"hell": 99,
+"lang": 1.959,
+"laut": -13.6,
+"sicher": 0.87,
+"ton": 28.15
+},
 "frei/bass E-Bass kurz 1": {
 "flach": 0.001,
 "hell": 1059,
@@ -598,6 +654,94 @@
 "laut": -12.3,
 "sicher": 0.95,
 "ton": 39.0
+},
+"frei/bass Kontrabass Pizzicato 1": {
+"flach": 0.0,
+"hell": 98,
+"lang": 1.247,
+"laut": -12.8,
+"sicher": 0.57,
+"ton": 37.51
+},
+"frei/bass Kontrabass Pizzicato 2": {
+"flach": 0.0,
+"hell": 117,
+"lang": 1.604,
+"laut": -10.3,
+"sicher": 0.95,
+"ton": 44.76
+},
+"frei/bass Kontrabass Pizzicato 3": {
+"flach": 0.0,
+"hell": 172,
+"lang": 1.672,
+"laut": -12.3,
+"sicher": 0.58,
+"ton": 52.08
+},
+"frei/bass Kontrabass gestrichen 2": {
+"flach": 0.0,
+"hell": 137,
+"lang": 1.981,
+"laut": -10.0,
+"sicher": 0.98,
+"ton": 44.94
+},
+"frei/bass Kontrabass gestrichen 3": {
+"flach": 0.0,
+"hell": 316,
+"lang": 1.988,
+"laut": -10.0,
+"sicher": 0.81,
+"ton": 48.75
+},
+"frei/bass Kontrabass kurz 1": {
+"flach": 0.0,
+"hell": 164,
+"lang": 0.966,
+"laut": -12.9,
+"sicher": 0.83,
+"ton": 39.92
+},
+"frei/bass Kontrabass kurz 2": {
+"flach": 0.0,
+"hell": 208,
+"lang": 0.607,
+"laut": -10.5,
+"sicher": 0.98,
+"ton": 49.06
+},
+"frei/bass Orgelbass 1": {
+"flach": 0.0,
+"hell": 35,
+"lang": 1.573,
+"laut": -18.4,
+"sicher": 0.81,
+"ton": 24.12
+},
+"frei/bass Orgelbass 2": {
+"flach": 0.0,
+"hell": 51,
+"lang": 1.99,
+"laut": -15.2,
+"sicher": 0.91,
+"ton": 31.07
+},
+"frei/bass Orgelpedal 1": {
+"flach": 0.0,
+"hell": 348,
+"lang": 1.982,
+"laut": -12.0,
+"sicher": 0.73,
+"ton": 38.96
+},
+"frei/bass Orgelpedal 2": {
+"flach": 0.0,
+"hell": 432,
+"lang": 1.986,
+"laut": -10.3,
+"sicher": 0.87,
+"ton": 44.94
 },
 "frei/bass Psy Kurz 1": {
 "flach": 0.0,
@@ -767,6 +911,22 @@
 "sicher": 0.95,
 "ton": 35.94
 },
+"frei/blas Altflöte 1": {
+"flach": 0.0,
+"hell": 665,
+"lang": 0.247,
+"laut": -4.7,
+"sicher": 1.0,
+"ton": 76.02
+},
+"frei/blas Altflöte 2": {
+"flach": 0.0,
+"hell": 1082,
+"lang": 0.317,
+"laut": -5.2,
+"sicher": 1.0,
+"ton": 83.99
+},
 "frei/blas Altsax 1": {
 "flach": 0.0,
 "hell": 648,
@@ -791,6 +951,38 @@
 "sicher": 1.0,
 "ton": 76.01
 },
+"frei/blas Baritonsax 1": {
+"flach": 0.0,
+"hell": 1029,
+"lang": 0.264,
+"laut": -13.4,
+"sicher": 0.95,
+"ton": 45.17
+},
+"frei/blas Baritonsax 2": {
+"flach": 0.0,
+"hell": 341,
+"lang": 0.269,
+"laut": -10.9,
+"sicher": 0.97,
+"ton": 52.06
+},
+"frei/blas Baritonsax 3": {
+"flach": 0.0,
+"hell": 788,
+"lang": 0.261,
+"laut": -9.5,
+"sicher": 0.97,
+"ton": 57.31
+},
+"frei/blas Baritonsax 4": {
+"flach": 0.0,
+"hell": 1086,
+"lang": 0.246,
+"laut": -7.9,
+"sicher": 0.99,
+"ton": 64.14
+},
 "frei/blas Bassflöte 1": {
 "flach": 0.0,
 "hell": 465,
@@ -807,6 +999,38 @@
 "sicher": 1.0,
 "ton": 66.85
 },
+"frei/blas Basstuba 1": {
+"flach": 0.0,
+"hell": 153,
+"lang": 2.482,
+"laut": -9.0,
+"sicher": 0.96,
+"ton": 40.87
+},
+"frei/blas Basstuba 2": {
+"flach": 0.0,
+"hell": 171,
+"lang": 2.483,
+"laut": -10.0,
+"sicher": 0.98,
+"ton": 45.92
+},
+"frei/blas Basstuba 3": {
+"flach": 0.0,
+"hell": 177,
+"lang": 2.489,
+"laut": -7.5,
+"sicher": 0.99,
+"ton": 53.03
+},
+"frei/blas Basstuba kurz 1": {
+"flach": 0.0,
+"hell": 154,
+"lang": 0.416,
+"laut": -10.6,
+"sicher": 0.96,
+"ton": 45.48
+},
 "frei/blas Blockflöte 1": {
 "flach": 0.0,
 "hell": 552,
@@ -822,6 +1046,62 @@
 "laut": -4.7,
 "sicher": 1.0,
 "ton": 78.92
+},
+"frei/blas Bläsersatz 1": {
+"flach": 0.0,
+"hell": 505,
+"lang": 1.318,
+"laut": -9.9,
+"sicher": 0.98,
+"ton": 47.99
+},
+"frei/blas Bläsersatz 2": {
+"flach": 0.0,
+"hell": 621,
+"lang": 1.271,
+"laut": -8.8,
+"sicher": 0.99,
+"ton": 54.99
+},
+"frei/blas Bläsersatz 3": {
+"flach": 0.0,
+"hell": 757,
+"lang": 1.155,
+"laut": -8.6,
+"sicher": 0.99,
+"ton": 59.99
+},
+"frei/blas Bläsersatz 4": {
+"flach": 0.0,
+"hell": 747,
+"lang": 0.974,
+"laut": -7.8,
+"sicher": 0.99,
+"ton": 66.99
+},
+"frei/blas Chromonika 1": {
+"flach": 0.0,
+"hell": 2860,
+"lang": 2.48,
+"laut": -8.2,
+"sicher": 0.99,
+"ton": 71.99
+},
+"frei/blas Chromonika 2": {
+"flach": 0.0,
+"hell": 3252,
+"lang": 2.482,
+"laut": -6.5,
+"sicher": 0.99,
+"ton": 78.99
+},
+"frei/blas Chromonika 3": {
+"flach": 0.001,
+"hell": 3674,
+"lang": 2.484,
+"laut": -8.2,
+"sicher": 1.0,
+"ton": 83.93
 },
 "frei/blas Didgeridoo 1": {
 "flach": 0.0,
@@ -863,6 +1143,214 @@
 "sicher": 0.51,
 "ton": 36.9
 },
+"frei/blas Fagott 1": {
+"flach": 0.0,
+"hell": 404,
+"lang": 2.486,
+"laut": -7.1,
+"sicher": 0.99,
+"ton": 48.02
+},
+"frei/blas Fagott 2": {
+"flach": 0.0,
+"hell": 466,
+"lang": 2.489,
+"laut": -7.0,
+"sicher": 0.99,
+"ton": 55.01
+},
+"frei/blas Fagott 3": {
+"flach": 0.0,
+"hell": 469,
+"lang": 2.489,
+"laut": -6.7,
+"sicher": 1.0,
+"ton": 59.98
+},
+"frei/blas Fagott 4": {
+"flach": 0.0,
+"hell": 694,
+"lang": 2.49,
+"laut": -6.0,
+"sicher": 1.0,
+"ton": 66.99
+},
+"frei/blas Fagott kurz 1": {
+"flach": 0.0,
+"hell": 467,
+"lang": 0.335,
+"laut": -9.5,
+"sicher": 0.99,
+"ton": 51.99
+},
+"frei/blas Fagott kurz 2": {
+"flach": 0.0,
+"hell": 506,
+"lang": 0.409,
+"laut": -6.3,
+"sicher": 1.0,
+"ton": 59.99
+},
+"frei/blas Flöte weich 1": {
+"flach": 0.0,
+"hell": 282,
+"lang": 1.949,
+"laut": -6.4,
+"sicher": 0.99,
+"ton": 59.99
+},
+"frei/blas Flöte weich 2": {
+"flach": 0.0,
+"hell": 423,
+"lang": 1.757,
+"laut": -6.0,
+"sicher": 1.0,
+"ton": 66.99
+},
+"frei/blas Flöte weich 3": {
+"flach": 0.0,
+"hell": 563,
+"lang": 1.568,
+"laut": -5.8,
+"sicher": 1.0,
+"ton": 71.99
+},
+"frei/blas Flöte weich 4": {
+"flach": 0.0,
+"hell": 843,
+"lang": 1.374,
+"laut": -5.2,
+"sicher": 1.0,
+"ton": 78.99
+},
+"frei/blas Horn 1": {
+"flach": 0.0,
+"hell": 372,
+"lang": 2.474,
+"laut": -8.0,
+"sicher": 0.99,
+"ton": 52.87
+},
+"frei/blas Horn 2": {
+"flach": 0.0,
+"hell": 303,
+"lang": 2.477,
+"laut": -6.9,
+"sicher": 0.99,
+"ton": 60.02
+},
+"frei/blas Horn 3": {
+"flach": 0.0,
+"hell": 596,
+"lang": 2.488,
+"laut": -5.7,
+"sicher": 1.0,
+"ton": 74.0
+},
+"frei/blas Horn gestopft 1": {
+"flach": 0.0,
+"hell": 334,
+"lang": 2.489,
+"laut": -6.7,
+"sicher": 1.0,
+"ton": 62.97
+},
+"frei/blas Horn kurz 1": {
+"flach": 0.0,
+"hell": 443,
+"lang": 0.383,
+"laut": -7.0,
+"sicher": 0.99,
+"ton": 60.02
+},
+"frei/blas Klarinette 1": {
+"flach": 0.0,
+"hell": 297,
+"lang": 1.567,
+"laut": -4.4,
+"sicher": 0.99,
+"ton": 55.0
+},
+"frei/blas Klarinette 2": {
+"flach": 0.0,
+"hell": 428,
+"lang": 1.568,
+"laut": -3.5,
+"sicher": 1.0,
+"ton": 62.0
+},
+"frei/blas Klarinette 3": {
+"flach": 0.0,
+"hell": 541,
+"lang": 1.568,
+"laut": -2.9,
+"sicher": 1.0,
+"ton": 67.0
+},
+"frei/blas Klarinette B 1": {
+"flach": 0.0,
+"hell": 295,
+"lang": 2.481,
+"laut": -5.8,
+"sicher": 0.99,
+"ton": 61.99
+},
+"frei/blas Klarinette B 2": {
+"flach": 0.0,
+"hell": 355,
+"lang": 2.491,
+"laut": -5.6,
+"sicher": 1.0,
+"ton": 64.99
+},
+"frei/blas Klarinette B 3": {
+"flach": 0.0,
+"hell": 476,
+"lang": 2.489,
+"laut": -4.2,
+"sicher": 1.0,
+"ton": 69.98
+},
+"frei/blas Klarinette B 4": {
+"flach": 0.0,
+"hell": 885,
+"lang": 2.482,
+"laut": -5.3,
+"sicher": 0.97,
+"ton": 49.18
+},
+"frei/blas Klarinette B 5": {
+"flach": 0.0,
+"hell": 1232,
+"lang": 2.489,
+"laut": -3.6,
+"sicher": 1.0,
+"ton": 86.01
+},
+"frei/blas Klarinette B kurz 1": {
+"flach": 0.0,
+"hell": 348,
+"lang": 0.261,
+"laut": -6.3,
+"sicher": 0.99,
+"ton": 64.82
+},
+"frei/blas Klarinette B kurz 2": {
+"flach": 0.0,
+"hell": 638,
+"lang": 0.28,
+"laut": -8.1,
+"sicher": 0.99,
+"ton": 73.84
+},
+"frei/blas Klarinette B kurz 3": {
+"flach": 0.001,
+"hell": 1221,
+"lang": 0.322,
+"laut": -6.9,
+"sicher": 0.95,
+"ton": 81.87
+},
 "frei/blas Mundharmonika 1": {
 "flach": 0.0,
 "hell": 3593,
@@ -887,6 +1375,78 @@
 "sicher": 0.99,
 "ton": 83.97
 },
+"frei/blas Mundharmonika Vibrato 1": {
+"flach": 0.001,
+"hell": 3738,
+"lang": 2.482,
+"laut": -6.5,
+"sicher": 0.99,
+"ton": 72.0
+},
+"frei/blas Mundharmonika Vibrato 2": {
+"flach": 0.001,
+"hell": 5522,
+"lang": 2.49,
+"laut": -5.5,
+"sicher": 0.99,
+"ton": 83.98
+},
+"frei/blas Oboe 1": {
+"flach": 0.0,
+"hell": 1244,
+"lang": 2.482,
+"laut": -4.9,
+"sicher": 1.0,
+"ton": 70.0
+},
+"frei/blas Oboe 2": {
+"flach": 0.0,
+"hell": 1362,
+"lang": 2.489,
+"laut": -3.1,
+"sicher": 0.97,
+"ton": 89.05
+},
+"frei/blas Oboe 3": {
+"flach": 0.0,
+"hell": 1010,
+"lang": 2.488,
+"laut": -6.0,
+"sicher": 1.0,
+"ton": 82.02
+},
+"frei/blas Oboe 4": {
+"flach": 0.0,
+"hell": 1712,
+"lang": 2.486,
+"laut": -5.7,
+"sicher": 1.0,
+"ton": 89.11
+},
+"frei/blas Oboe kurz 1": {
+"flach": 0.0,
+"hell": 705,
+"lang": 0.441,
+"laut": -7.9,
+"sicher": 0.99,
+"ton": 73.99
+},
+"frei/blas Oboe kurz 2": {
+"flach": 0.0,
+"hell": 1261,
+"lang": 0.403,
+"laut": -3.7,
+"sicher": 0.73,
+"ton": 76.97
+},
+"frei/blas Oboe kurz 3": {
+"flach": 0.0,
+"hell": 1448,
+"lang": 0.329,
+"laut": -5.2,
+"sicher": 1.0,
+"ton": 85.98
+},
 "frei/blas Okarina 1": {
 "flach": 0.0,
 "hell": 661,
@@ -910,6 +1470,206 @@
 "laut": -4.4,
 "sicher": 0.99,
 "ton": 83.82
+},
+"frei/blas Okarina Vibrato 1": {
+"flach": 0.0,
+"hell": 744,
+"lang": 2.489,
+"laut": -4.6,
+"sicher": 1.0,
+"ton": 77.95
+},
+"frei/blas Okarina Vibrato 2": {
+"flach": 0.0,
+"hell": 945,
+"lang": 2.48,
+"laut": -4.1,
+"sicher": 1.0,
+"ton": 82.17
+},
+"frei/blas Okarina klein 1": {
+"flach": 0.0,
+"hell": 1058,
+"lang": 2.492,
+"laut": -3.3,
+"sicher": 1.0,
+"ton": 83.98
+},
+"frei/blas Okarina klein 2": {
+"flach": 0.0,
+"hell": 1575,
+"lang": 0.226,
+"laut": -2.2,
+"sicher": 1.0,
+"ton": 79.01
+},
+"frei/blas Panflöte 1": {
+"flach": 0.002,
+"hell": 427,
+"lang": 1.164,
+"laut": -9.8,
+"sicher": 0.79,
+"ton": 60.1
+},
+"frei/blas Panflöte 2": {
+"flach": 0.004,
+"hell": 653,
+"lang": 1.161,
+"laut": -9.6,
+"sicher": 0.83,
+"ton": 66.95
+},
+"frei/blas Panflöte 3": {
+"flach": 0.007,
+"hell": 950,
+"lang": 1.164,
+"laut": -9.1,
+"sicher": 0.72,
+"ton": 74.04
+},
+"frei/blas Piccolo 1": {
+"flach": 0.0,
+"hell": 2107,
+"lang": 2.491,
+"laut": -0.4,
+"sicher": 1.0,
+"ton": 84.01
+},
+"frei/blas Posaune 3": {
+"flach": 0.0,
+"hell": 383,
+"lang": 2.485,
+"laut": -7.4,
+"sicher": 1.0,
+"ton": 64.98
+},
+"frei/blas Posaune kurz 1": {
+"flach": 0.0,
+"hell": 476,
+"lang": 0.256,
+"laut": -10.6,
+"sicher": 0.99,
+"ton": 57.99
+},
+"frei/blas Posaune kurz 2": {
+"flach": 0.0,
+"hell": 432,
+"lang": 0.276,
+"laut": -8.7,
+"sicher": 1.0,
+"ton": 65.01
+},
+"frei/blas Querflöte 1": {
+"flach": 0.0,
+"hell": 1223,
+"lang": 2.488,
+"laut": -4.9,
+"sicher": 1.0,
+"ton": 72.0
+},
+"frei/blas Querflöte 2": {
+"flach": 0.0,
+"hell": 1051,
+"lang": 2.488,
+"laut": -5.1,
+"sicher": 1.0,
+"ton": 80.96
+},
+"frei/blas Querflöte 3": {
+"flach": 0.0,
+"hell": 1145,
+"lang": 2.486,
+"laut": -5.4,
+"sicher": 1.0,
+"ton": 83.97
+},
+"frei/blas Querflöte 4": {
+"flach": 0.0,
+"hell": 1769,
+"lang": 2.486,
+"laut": -2.1,
+"sicher": 1.0,
+"ton": 73.96
+},
+"frei/blas Querflöte gerade 1": {
+"flach": 0.0,
+"hell": 678,
+"lang": 2.483,
+"laut": -5.9,
+"sicher": 1.0,
+"ton": 76.01
+},
+"frei/blas Querflöte gerade 2": {
+"flach": 0.0,
+"hell": 1059,
+"lang": 2.491,
+"laut": -3.1,
+"sicher": 1.0,
+"ton": 84.0
+},
+"frei/blas Querflöte kurz 1": {
+"flach": 0.0,
+"hell": 1098,
+"lang": 0.337,
+"laut": -7.7,
+"sicher": 0.99,
+"ton": 80.99
+},
+"frei/blas Querflöte kurz 2": {
+"flach": 0.0,
+"hell": 1074,
+"lang": 0.31,
+"laut": -4.5,
+"sicher": 1.0,
+"ton": 84.05
+},
+"frei/blas Querflöte kurz 3": {
+"flach": 0.0,
+"hell": 1789,
+"lang": 0.29,
+"laut": -3.7,
+"sicher": 0.73,
+"ton": 81.06
+},
+"frei/blas Saxello 1": {
+"flach": 0.0,
+"hell": 783,
+"lang": 2.485,
+"laut": -7.2,
+"sicher": 1.0,
+"ton": 69.99
+},
+"frei/blas Saxello 2": {
+"flach": 0.0,
+"hell": 922,
+"lang": 2.49,
+"laut": -5.9,
+"sicher": 1.0,
+"ton": 78.01
+},
+"frei/blas Saxello 3": {
+"flach": 0.0,
+"hell": 1051,
+"lang": 2.488,
+"laut": -5.2,
+"sicher": 1.0,
+"ton": 82.01
+},
+"frei/blas Sopranflöte 1": {
+"flach": 0.0,
+"hell": 1059,
+"lang": 0.272,
+"laut": -3.1,
+"sicher": 1.0,
+"ton": 84.02
+},
+"frei/blas Sopranflöte 2": {
+"flach": 0.0,
+"hell": 1578,
+"lang": 0.271,
+"laut": -2.0,
+"sicher": 1.0,
+"ton": 79.03
 },
 "frei/blas Tenorsax 1": {
 "flach": 0.0,
@@ -943,6 +1703,22 @@
 "sicher": 1.0,
 "ton": 72.0
 },
+"frei/blas Tenorsax Vibrato 1": {
+"flach": 0.0,
+"hell": 472,
+"lang": 2.48,
+"laut": -6.5,
+"sicher": 1.0,
+"ton": 60.02
+},
+"frei/blas Tenorsax Vibrato 2": {
+"flach": 0.0,
+"hell": 388,
+"lang": 2.472,
+"laut": -7.4,
+"sicher": 1.0,
+"ton": 65.82
+},
 "frei/blas Tenorsax kurz 1": {
 "flach": 0.0,
 "hell": 595,
@@ -958,6 +1734,102 @@
 "laut": -7.9,
 "sicher": 0.99,
 "ton": 68.02
+},
+"frei/blas Trompete 1": {
+"flach": 0.0,
+"hell": 795,
+"lang": 2.47,
+"laut": -9.4,
+"sicher": 1.0,
+"ton": 70.02
+},
+"frei/blas Trompete 2": {
+"flach": 0.0,
+"hell": 709,
+"lang": 2.477,
+"laut": -6.4,
+"sicher": 1.0,
+"ton": 73.78
+},
+"frei/blas Trompete 3": {
+"flach": 0.0,
+"hell": 992,
+"lang": 2.486,
+"laut": -5.8,
+"sicher": 1.0,
+"ton": 81.01
+},
+"frei/blas Trompete 4": {
+"flach": 0.0,
+"hell": 1863,
+"lang": 2.47,
+"laut": -5.3,
+"sicher": 1.0,
+"ton": 83.91
+},
+"frei/blas Trompete Dämpfer 1": {
+"flach": 0.0,
+"hell": 2277,
+"lang": 2.477,
+"laut": -5.2,
+"sicher": 1.0,
+"ton": 73.94
+},
+"frei/blas Trompete Dämpfer 2": {
+"flach": 0.0,
+"hell": 2859,
+"lang": 2.492,
+"laut": -3.6,
+"sicher": 0.98,
+"ton": 81.0
+},
+"frei/blas Trompete kurz 1": {
+"flach": 0.001,
+"hell": 932,
+"lang": 0.528,
+"laut": -7.3,
+"sicher": 0.99,
+"ton": 69.99
+},
+"frei/blas Trompete kurz 2": {
+"flach": 0.0,
+"hell": 1281,
+"lang": 0.422,
+"laut": -5.7,
+"sicher": 1.0,
+"ton": 80.99
+},
+"frei/blas Trompete kurz 3": {
+"flach": 0.0,
+"hell": 1413,
+"lang": 0.486,
+"laut": -5.6,
+"sicher": 1.0,
+"ton": 83.99
+},
+"frei/blas Tuba 1": {
+"flach": 0.0,
+"hell": 366,
+"lang": 1.017,
+"laut": -11.7,
+"sicher": 0.97,
+"ton": 40.11
+},
+"frei/blas Tuba 2": {
+"flach": 0.0,
+"hell": 377,
+"lang": 1.209,
+"laut": -11.8,
+"sicher": 0.98,
+"ton": 45.12
+},
+"frei/blas Tuba 3": {
+"flach": 0.0,
+"hell": 433,
+"lang": 1.074,
+"laut": -10.5,
+"sicher": 0.95,
+"ton": 51.93
 },
 "frei/fx Abfall 1": {
 "flach": 0.141,
@@ -1215,6 +2087,14 @@
 "sicher": 0.52,
 "ton": 36.7
 },
+"frei/fx Gong Konzert 1": {
+"flach": 0.0,
+"hell": 1096,
+"lang": 2.947,
+"laut": -10.4,
+"sicher": 0.33,
+"ton": 38.58
+},
 "frei/fx Handsirene 1": {
 "flach": 0.015,
 "hell": 715,
@@ -1254,6 +2134,22 @@
 "laut": -11.1,
 "sicher": 0.23,
 "ton": 81.99
+},
+"frei/fx Paukenwirbel 1": {
+"flach": 0.0,
+"hell": 114,
+"lang": 2.985,
+"laut": -12.6,
+"sicher": 0.36,
+"ton": 30.63
+},
+"frei/fx Paukenwirbel 2": {
+"flach": 0.0,
+"hell": 203,
+"lang": 2.962,
+"laut": -12.5,
+"sicher": 0.35,
+"ton": 47.76
 },
 "frei/fx Ratsche": {
 "flach": 0.188,
@@ -2391,6 +3287,22 @@
 "sicher": 0.92,
 "ton": 31.97
 },
+"frei/kick Konzert 1": {
+"flach": 0.0,
+"hell": 110,
+"lang": 0.888,
+"laut": -12.3,
+"sicher": 0.81,
+"ton": 42.35
+},
+"frei/kick Konzert 2": {
+"flach": 0.0,
+"hell": 132,
+"lang": 0.556,
+"laut": -14.6,
+"sicher": 0.42,
+"ton": 28.99
+},
 "frei/kick Lofi 1": {
 "flach": 0.002,
 "hell": 233,
@@ -3088,28 +4000,28 @@
 "ton": 36.95
 },
 "frei/perc Cajon G 2": {
-"flach": 0.021,
-"hell": 162,
-"lang": 0.262,
-"laut": -14.6,
-"sicher": 0.93,
-"ton": 36.98
+"flach": 0.005,
+"hell": 138,
+"lang": 0.139,
+"laut": -15.5,
+"sicher": 0.74,
+"ton": 37.22
 },
 "frei/perc Cajon G 3": {
-"flach": 0.002,
-"hell": 123,
-"lang": 0.141,
-"laut": -16.1,
-"sicher": 0.91,
-"ton": 37.13
+"flach": 0.027,
+"hell": 574,
+"lang": 0.147,
+"laut": -14.9,
+"sicher": 0.72,
+"ton": 37.36
 },
 "frei/perc Cajon G 4": {
-"flach": 0.034,
-"hell": 769,
-"lang": 0.166,
-"laut": -13.7,
-"sicher": 0.88,
-"ton": 49.29
+"flach": 0.005,
+"hell": 238,
+"lang": 0.194,
+"laut": -13.8,
+"sicher": 0.84,
+"ton": 49.41
 },
 "frei/perc Claves": {
 "flach": 0.014,
@@ -3615,6 +4527,30 @@
 "sicher": 0.99,
 "ton": 59.21
 },
+"frei/perc Pauke 2": {
+"flach": 0.0,
+"hell": 218,
+"lang": 1.198,
+"laut": -13.3,
+"sicher": 0.52,
+"ton": 34.09
+},
+"frei/perc Pauke 3": {
+"flach": 0.0,
+"hell": 250,
+"lang": 1.072,
+"laut": -11.6,
+"sicher": 0.54,
+"ton": 37.91
+},
+"frei/perc Pauke 4": {
+"flach": 0.0,
+"hell": 348,
+"lang": 0.706,
+"laut": -13.3,
+"sicher": 0.34,
+"ton": 28.03
+},
 "frei/perc Perc Blip": {
 "flach": 0.001,
 "hell": 576,
@@ -3702,6 +4638,22 @@
 "laut": -11.0,
 "sicher": 0.8,
 "ton": 44.56
+},
+"frei/perc Schlitztrommel K 1": {
+"flach": 0.001,
+"hell": 1060,
+"lang": 0.165,
+"laut": -14.1,
+"sicher": 0.29,
+"ton": 52.36
+},
+"frei/perc Schlitztrommel K 2": {
+"flach": 0.001,
+"hell": 617,
+"lang": 0.207,
+"laut": -10.5,
+"sicher": 0.41,
+"ton": 42.44
 },
 "frei/perc Shaker V 1": {
 "flach": 0.112,
@@ -4543,6 +5495,30 @@
 "sicher": 0.16,
 "ton": NaN
 },
+"frei/saite Cello 1": {
+"flach": 0.0,
+"hell": 209,
+"lang": 2.34,
+"laut": -13.2,
+"sicher": 0.95,
+"ton": 36.0
+},
+"frei/saite Cello 2": {
+"flach": 0.0,
+"hell": 308,
+"lang": 2.337,
+"laut": -12.2,
+"sicher": 0.98,
+"ton": 43.0
+},
+"frei/saite Cello 3": {
+"flach": 0.0,
+"hell": 392,
+"lang": 2.332,
+"laut": -10.9,
+"sicher": 0.99,
+"ton": 48.0
+},
 "frei/saite Dan Tranh 1": {
 "flach": 0.0,
 "hell": 312,
@@ -4566,6 +5542,22 @@
 "laut": -9.5,
 "sicher": 1.0,
 "ton": 75.08
+},
+"frei/saite Dan Tranh Vibrato 1": {
+"flach": 0.0,
+"hell": 328,
+"lang": 2.68,
+"laut": -9.4,
+"sicher": 0.98,
+"ton": 63.12
+},
+"frei/saite Dan Tranh Vibrato 2": {
+"flach": 0.0,
+"hell": 520,
+"lang": 1.547,
+"laut": -8.3,
+"sicher": 1.0,
+"ton": 70.81
 },
 "frei/saite E-Gitarre 1": {
 "flach": 0.0,
@@ -4639,6 +5631,30 @@
 "sicher": 0.98,
 "ton": 52.09
 },
+"frei/saite Geige 1": {
+"flach": 0.0,
+"hell": 832,
+"lang": 2.355,
+"laut": -10.1,
+"sicher": 0.99,
+"ton": 60.0
+},
+"frei/saite Geige 2": {
+"flach": 0.0,
+"hell": 891,
+"lang": 2.327,
+"laut": -8.1,
+"sicher": 0.99,
+"ton": 67.0
+},
+"frei/saite Geige 3": {
+"flach": 0.0,
+"hell": 1035,
+"lang": 2.343,
+"laut": -7.6,
+"sicher": 1.0,
+"ton": 72.0
+},
 "frei/saite Gitarre 1": {
 "flach": 0.0,
 "hell": 325,
@@ -4711,6 +5727,38 @@
 "sicher": 1.0,
 "ton": 71.9
 },
+"frei/saite Harfe laut 1": {
+"flach": 0.0,
+"hell": 230,
+"lang": 2.764,
+"laut": -10.9,
+"sicher": 0.94,
+"ton": 34.94
+},
+"frei/saite Harfe laut 2": {
+"flach": 0.0,
+"hell": 257,
+"lang": 2.708,
+"laut": -7.8,
+"sicher": 0.98,
+"ton": 45.07
+},
+"frei/saite Harfe laut 3": {
+"flach": 0.0,
+"hell": 822,
+"lang": 0.978,
+"laut": -10.7,
+"sicher": 0.99,
+"ton": 78.92
+},
+"frei/saite Harfe laut 4": {
+"flach": 0.0,
+"hell": 1001,
+"lang": 0.839,
+"laut": -8.3,
+"sicher": 0.99,
+"ton": 82.89
+},
 "frei/saite Jazzgitarre 1": {
 "flach": 0.0,
 "hell": 156,
@@ -4735,6 +5783,70 @@
 "sicher": 0.99,
 "ton": 60.07
 },
+"frei/saite Koto 1": {
+"flach": 0.0,
+"hell": 561,
+"lang": 0.746,
+"laut": -9.2,
+"sicher": 0.99,
+"ton": 60.01
+},
+"frei/saite Koto 2": {
+"flach": 0.0,
+"hell": 696,
+"lang": 0.626,
+"laut": -9.1,
+"sicher": 1.0,
+"ton": 67.0
+},
+"frei/saite Koto 3": {
+"flach": 0.0,
+"hell": 341,
+"lang": 0.493,
+"laut": -10.5,
+"sicher": 1.0,
+"ton": 71.96
+},
+"frei/saite Koto 4": {
+"flach": 0.0,
+"hell": 967,
+"lang": 0.925,
+"laut": -7.7,
+"sicher": 0.99,
+"ton": 54.96
+},
+"frei/saite Nylon 1": {
+"flach": 0.0,
+"hell": 747,
+"lang": 1.926,
+"laut": -9.7,
+"sicher": 0.98,
+"ton": 47.98
+},
+"frei/saite Nylon 2": {
+"flach": 0.0,
+"hell": 1007,
+"lang": 1.56,
+"laut": -7.2,
+"sicher": 0.99,
+"ton": 54.96
+},
+"frei/saite Nylon 3": {
+"flach": 0.0,
+"hell": 617,
+"lang": 1.382,
+"laut": -7.6,
+"sicher": 0.99,
+"ton": 60.01
+},
+"frei/saite Nylon 4": {
+"flach": 0.0,
+"hell": 709,
+"lang": 0.935,
+"laut": -8.2,
+"sicher": 1.0,
+"ton": 64.04
+},
 "frei/saite Psalter 1": {
 "flach": 0.0,
 "hell": 1181,
@@ -4758,6 +5870,46 @@
 "laut": -9.9,
 "sicher": 0.99,
 "ton": 82.06
+},
+"frei/saite Psalter Bogen kurz 1": {
+"flach": 0.0,
+"hell": 1164,
+"lang": 1.93,
+"laut": -10.5,
+"sicher": 0.99,
+"ton": 72.08
+},
+"frei/saite Psalter Bogen kurz 2": {
+"flach": 0.0,
+"hell": 1459,
+"lang": 0.482,
+"laut": -13.3,
+"sicher": 0.97,
+"ton": 77.99
+},
+"frei/saite Sitar 1": {
+"flach": 0.0,
+"hell": 784,
+"lang": 2.325,
+"laut": -5.3,
+"sicher": 0.99,
+"ton": 49.99
+},
+"frei/saite Sitar 2": {
+"flach": 0.0,
+"hell": 404,
+"lang": 2.248,
+"laut": -5.4,
+"sicher": 0.99,
+"ton": 57.0
+},
+"frei/saite Sitar 3": {
+"flach": 0.0,
+"hell": 545,
+"lang": 2.035,
+"laut": -6.3,
+"sicher": 1.0,
+"ton": 61.96
 },
 "frei/saite Stahlgitarre 1": {
 "flach": 0.0,
@@ -4791,6 +5943,38 @@
 "sicher": 0.98,
 "ton": 63.05
 },
+"frei/saite Streicher kurz 1": {
+"flach": 0.0,
+"hell": 196,
+"lang": 0.391,
+"laut": -10.0,
+"sicher": 0.98,
+"ton": 48.01
+},
+"frei/saite Streicher kurz 2": {
+"flach": 0.0,
+"hell": 341,
+"lang": 0.401,
+"laut": -9.0,
+"sicher": 0.99,
+"ton": 55.01
+},
+"frei/saite Streicher kurz 3": {
+"flach": 0.0,
+"hell": 550,
+"lang": 0.433,
+"laut": -8.9,
+"sicher": 0.99,
+"ton": 60.01
+},
+"frei/saite Streicher kurz 4": {
+"flach": 0.0,
+"hell": 974,
+"lang": 0.426,
+"laut": -8.6,
+"sicher": 0.99,
+"ton": 67.01
+},
 "frei/saite Strumstick 1": {
 "flach": 0.0,
 "hell": 389,
@@ -4815,6 +5999,30 @@
 "sicher": 1.0,
 "ton": 74.03
 },
+"frei/saite Strumstick laut 1": {
+"flach": 0.0,
+"hell": 318,
+"lang": 0.98,
+"laut": -9.8,
+"sicher": 0.97,
+"ton": 62.17
+},
+"frei/saite Strumstick laut 2": {
+"flach": 0.0,
+"hell": 522,
+"lang": 0.527,
+"laut": -11.6,
+"sicher": 0.99,
+"ton": 69.07
+},
+"frei/saite Strumstick laut 3": {
+"flach": 0.0,
+"hell": 602,
+"lang": 0.884,
+"laut": -7.8,
+"sicher": 0.99,
+"ton": 74.07
+},
 "frei/saite Volksharfe 1": {
 "flach": 0.0,
 "hell": 235,
@@ -4838,6 +6046,22 @@
 "laut": -7.8,
 "sicher": 1.0,
 "ton": 74.02
+},
+"frei/saite Volksharfe hoch 1": {
+"flach": 0.0,
+"hell": 755,
+"lang": 1.259,
+"laut": -8.9,
+"sicher": 1.0,
+"ton": 77.98
+},
+"frei/saite Volksharfe hoch 2": {
+"flach": 0.002,
+"hell": 1317,
+"lang": 0.789,
+"laut": -8.6,
+"sicher": 0.99,
+"ton": 86.06
 },
 "frei/saite Zupfer 1": {
 "flach": 0.0,
@@ -5118,6 +6342,30 @@
 "laut": -16.4,
 "sicher": 0.1,
 "ton": 33.05
+},
+"frei/snare Konzert 1": {
+"flach": 0.02,
+"hell": 1598,
+"lang": 0.147,
+"laut": -11.0,
+"sicher": 0.31,
+"ton": 63.85
+},
+"frei/snare Konzert 2": {
+"flach": 0.056,
+"hell": 1786,
+"lang": 0.14,
+"laut": -12.5,
+"sicher": 0.44,
+"ton": 53.36
+},
+"frei/snare Konzert 3": {
+"flach": 0.033,
+"hell": 1402,
+"lang": 0.184,
+"laut": -13.6,
+"sicher": 0.37,
+"ton": 45.4
 },
 "frei/snare Lo Snare": {
 "flach": 0.0,
@@ -5519,13 +6767,477 @@
 "sicher": 0.96,
 "ton": 42.96
 },
+"frei/streich Bratschen 1": {
+"flach": 0.0,
+"hell": 573,
+"lang": 2.786,
+"laut": -9.9,
+"sicher": 0.98,
+"ton": 58.97
+},
+"frei/streich Bratschen 2": {
+"flach": 0.0,
+"hell": 578,
+"lang": 2.789,
+"laut": -7.5,
+"sicher": 0.99,
+"ton": 68.99
+},
+"frei/streich Bratschen 3": {
+"flach": 0.0,
+"hell": 1319,
+"lang": 2.778,
+"laut": -6.6,
+"sicher": 0.97,
+"ton": 72.03
+},
+"frei/streich Bratschen 4": {
+"flach": 0.0,
+"hell": 1659,
+"lang": 2.786,
+"laut": -7.7,
+"sicher": 0.99,
+"ton": 79.06
+},
+"frei/streich Bratschen Pizzicato 1": {
+"flach": 0.0,
+"hell": 448,
+"lang": 0.31,
+"laut": -9.6,
+"sicher": 0.97,
+"ton": 69.0
+},
+"frei/streich Bratschen Pizzicato 2": {
+"flach": 0.0,
+"hell": 526,
+"lang": 0.404,
+"laut": -9.0,
+"sicher": 0.99,
+"ton": 71.99
+},
+"frei/streich Bratschen kurz 1": {
+"flach": 0.0,
+"hell": 596,
+"lang": 0.352,
+"laut": -8.9,
+"sicher": 0.98,
+"ton": 68.98
+},
+"frei/streich Bratschen kurz 2": {
+"flach": 0.0,
+"hell": 755,
+"lang": 0.429,
+"laut": -7.9,
+"sicher": 1.0,
+"ton": 71.96
+},
+"frei/streich Celli 1": {
+"flach": 0.0,
+"hell": 240,
+"lang": 2.782,
+"laut": -8.6,
+"sicher": 0.96,
+"ton": 47.05
+},
+"frei/streich Celli 2": {
+"flach": 0.0,
+"hell": 366,
+"lang": 2.789,
+"laut": -8.6,
+"sicher": 0.98,
+"ton": 57.01
+},
+"frei/streich Celli 3": {
+"flach": 0.0,
+"hell": 499,
+"lang": 2.789,
+"laut": -8.0,
+"sicher": 0.99,
+"ton": 60.05
+},
+"frei/streich Celli 4": {
+"flach": 0.0,
+"hell": 574,
+"lang": 2.785,
+"laut": -7.5,
+"sicher": 0.99,
+"ton": 67.23
+},
+"frei/streich Celli Pizzicato 1": {
+"flach": 0.0,
+"hell": 136,
+"lang": 1.332,
+"laut": -12.3,
+"sicher": 0.96,
+"ton": 46.81
+},
+"frei/streich Celli Pizzicato 2": {
+"flach": 0.0,
+"hell": 221,
+"lang": 0.968,
+"laut": -9.0,
+"sicher": 0.91,
+"ton": 56.95
+},
+"frei/streich Celli Pizzicato 3": {
+"flach": 0.0,
+"hell": 263,
+"lang": 0.705,
+"laut": -8.0,
+"sicher": 0.94,
+"ton": 60.01
+},
+"frei/streich Celli Tremolo 1": {
+"flach": 0.0,
+"hell": 525,
+"lang": 2.774,
+"laut": -9.7,
+"sicher": 0.83,
+"ton": 56.99
+},
+"frei/streich Celli Tremolo 2": {
+"flach": 0.001,
+"hell": 825,
+"lang": 2.772,
+"laut": -7.5,
+"sicher": 0.98,
+"ton": 60.01
+},
+"frei/streich Celli kurz 1": {
+"flach": 0.0,
+"hell": 145,
+"lang": 0.64,
+"laut": -11.0,
+"sicher": 0.98,
+"ton": 47.02
+},
+"frei/streich Celli kurz 2": {
+"flach": 0.0,
+"hell": 322,
+"lang": 0.413,
+"laut": -8.4,
+"sicher": 0.99,
+"ton": 57.02
+},
+"frei/streich Celli kurz 3": {
+"flach": 0.0,
+"hell": 343,
+"lang": 0.506,
+"laut": -9.0,
+"sicher": 0.93,
+"ton": 60.01
+},
+"frei/streich Geigen 1": {
+"flach": 0.0,
+"hell": 1085,
+"lang": 2.786,
+"laut": -8.1,
+"sicher": 0.95,
+"ton": 66.11
+},
+"frei/streich Geigen 2": {
+"flach": 0.0,
+"hell": 651,
+"lang": 2.788,
+"laut": -7.1,
+"sicher": 0.99,
+"ton": 71.92
+},
+"frei/streich Geigen 3": {
+"flach": 0.001,
+"hell": 2380,
+"lang": 2.786,
+"laut": -5.8,
+"sicher": 0.98,
+"ton": 78.92
+},
+"frei/streich Geigen 4": {
+"flach": 0.001,
+"hell": 1756,
+"lang": 2.788,
+"laut": -6.2,
+"sicher": 0.97,
+"ton": 83.02
+},
+"frei/streich Geigen Pizzicato 1": {
+"flach": 0.0,
+"hell": 545,
+"lang": 0.241,
+"laut": -9.6,
+"sicher": 0.99,
+"ton": 71.96
+},
+"frei/streich Geigen Pizzicato 2": {
+"flach": 0.002,
+"hell": 858,
+"lang": 0.362,
+"laut": -10.1,
+"sicher": 0.95,
+"ton": 78.96
+},
+"frei/streich Geigen Pizzicato 3": {
+"flach": 0.002,
+"hell": 1084,
+"lang": 0.258,
+"laut": -9.0,
+"sicher": 0.79,
+"ton": 66.98
+},
+"frei/streich Geigen Tremolo 1": {
+"flach": 0.001,
+"hell": 1215,
+"lang": 2.773,
+"laut": -8.3,
+"sicher": 0.99,
+"ton": 71.91
+},
+"frei/streich Geigen Tremolo 2": {
+"flach": 0.001,
+"hell": 2133,
+"lang": 2.789,
+"laut": -4.6,
+"sicher": 0.97,
+"ton": 79.06
+},
+"frei/streich Geigen kurz 1": {
+"flach": 0.0,
+"hell": 909,
+"lang": 0.367,
+"laut": -6.6,
+"sicher": 1.0,
+"ton": 72.0
+},
+"frei/streich Geigen kurz 2": {
+"flach": 0.001,
+"hell": 1673,
+"lang": 0.318,
+"laut": -6.1,
+"sicher": 0.99,
+"ton": 79.02
+},
+"frei/streich Geigen kurz 3": {
+"flach": 0.001,
+"hell": 1626,
+"lang": 0.318,
+"laut": -7.2,
+"sicher": 0.99,
+"ton": 83.08
+},
+"frei/streich Violine 1": {
+"flach": 0.0,
+"hell": 998,
+"lang": 2.785,
+"laut": -7.4,
+"sicher": 0.99,
+"ton": 54.97
+},
+"frei/streich Violine 2": {
+"flach": 0.0,
+"hell": 533,
+"lang": 2.788,
+"laut": -8.3,
+"sicher": 0.99,
+"ton": 60.07
+},
+"frei/streich Violine 3": {
+"flach": 0.0,
+"hell": 1797,
+"lang": 2.786,
+"laut": -6.6,
+"sicher": 0.99,
+"ton": 67.03
+},
+"frei/streich Violine 4": {
+"flach": 0.0,
+"hell": 648,
+"lang": 2.789,
+"laut": -6.9,
+"sicher": 1.0,
+"ton": 71.98
+},
+"frei/streich Violine 5": {
+"flach": 0.0,
+"hell": 2645,
+"lang": 2.79,
+"laut": -6.2,
+"sicher": 1.0,
+"ton": 79.09
+},
+"frei/streich Violine 6": {
+"flach": 0.0,
+"hell": 1556,
+"lang": 2.786,
+"laut": -7.9,
+"sicher": 0.99,
+"ton": 84.15
+},
+"frei/streich Violine Pizzicato 1": {
+"flach": 0.0,
+"hell": 260,
+"lang": 0.532,
+"laut": -7.0,
+"sicher": 1.0,
+"ton": 59.78
+},
+"frei/streich Violine Pizzicato 2": {
+"flach": 0.0,
+"hell": 557,
+"lang": 0.292,
+"laut": -10.6,
+"sicher": 1.0,
+"ton": 66.87
+},
+"frei/streich Violine Pizzicato 3": {
+"flach": 0.001,
+"hell": 630,
+"lang": 0.125,
+"laut": -10.1,
+"sicher": 0.97,
+"ton": 71.92
+},
+"frei/streich Violine Tremolo 1": {
+"flach": 0.0,
+"hell": 931,
+"lang": 2.783,
+"laut": -7.8,
+"sicher": 0.99,
+"ton": 72.02
+},
+"frei/streich Violine Tremolo 2": {
+"flach": 0.0,
+"hell": 1931,
+"lang": 2.764,
+"laut": -5.3,
+"sicher": 0.99,
+"ton": 80.99
+},
+"frei/streich Violine kurz 1": {
+"flach": 0.001,
+"hell": 831,
+"lang": 0.276,
+"laut": -8.0,
+"sicher": 0.98,
+"ton": 71.99
+},
+"frei/streich Violine kurz 2": {
+"flach": 0.001,
+"hell": 1658,
+"lang": 0.33,
+"laut": -6.2,
+"sicher": 1.0,
+"ton": 78.99
+},
+"frei/streich Violine kurz 3": {
+"flach": 0.0,
+"hell": 1393,
+"lang": 0.274,
+"laut": -5.6,
+"sicher": 1.0,
+"ton": 84.0
+},
+"frei/taste Akkordeon 1": {
+"flach": 0.0,
+"hell": 228,
+"lang": 1.733,
+"laut": -7.6,
+"sicher": 0.98,
+"ton": 48.01
+},
+"frei/taste Akkordeon 2": {
+"flach": 0.0,
+"hell": 425,
+"lang": 1.765,
+"laut": -5.6,
+"sicher": 0.99,
+"ton": 60.01
+},
+"frei/taste Akkordeon 3": {
+"flach": 0.0,
+"hell": 581,
+"lang": 1.745,
+"laut": -4.9,
+"sicher": 0.99,
+"ton": 67.0
+},
+"frei/taste Celesta 1": {
+"flach": 0.0,
+"hell": 529,
+"lang": 1.504,
+"laut": -2.6,
+"sicher": 1.0,
+"ton": 72.0
+},
+"frei/taste Celesta 2": {
+"flach": 0.0,
+"hell": 792,
+"lang": 1.504,
+"laut": -2.1,
+"sicher": 1.0,
+"ton": 79.0
+},
+"frei/taste Celesta 3": {
+"flach": 0.0,
+"hell": 1057,
+"lang": 1.504,
+"laut": -2.1,
+"sicher": 1.0,
+"ton": 84.0
+},
+"frei/taste Cembalo 1": {
+"flach": 0.0,
+"hell": 298,
+"lang": 2.767,
+"laut": -8.7,
+"sicher": 0.99,
+"ton": 60.06
+},
 "frei/taste Cembalo 2": {
-"flach": 0.009,
-"hell": 174,
-"lang": 0.498,
-"laut": -14.2,
-"sicher": 0.48,
-"ton": 29.79
+"flach": 0.0,
+"hell": 914,
+"lang": 1.425,
+"laut": -9.3,
+"sicher": 0.97,
+"ton": 72.07
+},
+"frei/taste Cembalo F 1": {
+"flach": 0.0,
+"hell": 392,
+"lang": 2.821,
+"laut": -9.0,
+"sicher": 0.99,
+"ton": 60.05
+},
+"frei/taste Cembalo F 2": {
+"flach": 0.0,
+"hell": 764,
+"lang": 1.345,
+"laut": -9.7,
+"sicher": 0.99,
+"ton": 72.04
+},
+"frei/taste Cembalo F 3": {
+"flach": 0.0,
+"hell": 1091,
+"lang": 2.654,
+"laut": -8.1,
+"sicher": 0.99,
+"ton": 84.01
+},
+"frei/taste Cembalo I 1": {
+"flach": 0.0,
+"hell": 783,
+"lang": 2.45,
+"laut": -9.9,
+"sicher": 0.97,
+"ton": 59.12
+},
+"frei/taste Cembalo I 2": {
+"flach": 0.0,
+"hell": 816,
+"lang": 1.63,
+"laut": -9.4,
+"sicher": 0.99,
+"ton": 71.09
 },
 "frei/taste Clavi 1": {
 "flach": 0.0,
@@ -5695,6 +7407,94 @@
 "sicher": 0.99,
 "ton": 72.11
 },
+"frei/taste Flügel leise 1": {
+"flach": 0.0,
+"hell": 251,
+"lang": 2.886,
+"laut": -8.5,
+"sicher": 0.97,
+"ton": 48.01
+},
+"frei/taste Flügel leise 2": {
+"flach": 0.0,
+"hell": 469,
+"lang": 2.818,
+"laut": -9.4,
+"sicher": 0.99,
+"ton": 60.03
+},
+"frei/taste Flügel leise 3": {
+"flach": 0.0,
+"hell": 591,
+"lang": 2.814,
+"laut": -8.4,
+"sicher": 0.99,
+"ton": 72.01
+},
+"frei/taste Flügel leise 4": {
+"flach": 0.0,
+"hell": 1028,
+"lang": 2.211,
+"laut": -7.9,
+"sicher": 0.99,
+"ton": 84.08
+},
+"frei/taste Kawai 1": {
+"flach": 0.0,
+"hell": 366,
+"lang": 2.824,
+"laut": -10.3,
+"sicher": 0.98,
+"ton": 48.11
+},
+"frei/taste Kawai 2": {
+"flach": 0.0,
+"hell": 481,
+"lang": 2.824,
+"laut": -8.7,
+"sicher": 0.98,
+"ton": 60.03
+},
+"frei/taste Kawai 3": {
+"flach": 0.0,
+"hell": 528,
+"lang": 1.748,
+"laut": -10.7,
+"sicher": 1.0,
+"ton": 66.0
+},
+"frei/taste Kawai 4": {
+"flach": 0.0,
+"hell": 572,
+"lang": 2.773,
+"laut": -7.1,
+"sicher": 1.0,
+"ton": 71.98
+},
+"frei/taste Kawai 5": {
+"flach": 0.0,
+"hell": 793,
+"lang": 1.789,
+"laut": -9.1,
+"sicher": 1.0,
+"ton": 78.01
+},
+"frei/taste Kawai 6": {
+"flach": 0.0,
+"hell": 1053,
+"lang": 0.56,
+"laut": -8.5,
+"sicher": 1.0,
+"ton": 84.0
+},
+"frei/taste Kawai 7": {
+"flach": 0.0,
+"hell": 2084,
+"lang": 0.513,
+"laut": -4.6,
+"sicher": 1.0,
+"ton": 84.0
+},
 "frei/taste Klavier 1": {
 "flach": 0.0,
 "hell": 473,
@@ -5727,6 +7527,70 @@
 "sicher": 1.0,
 "ton": 83.09
 },
+"frei/taste Klavier alt 1": {
+"flach": 0.0,
+"hell": 293,
+"lang": 2.907,
+"laut": -9.8,
+"sicher": 0.93,
+"ton": 35.96
+},
+"frei/taste Klavier alt 2": {
+"flach": 0.0,
+"hell": 361,
+"lang": 2.874,
+"laut": -11.8,
+"sicher": 0.98,
+"ton": 48.04
+},
+"frei/taste Klavier alt 3": {
+"flach": 0.0,
+"hell": 542,
+"lang": 2.867,
+"laut": -8.0,
+"sicher": 0.99,
+"ton": 60.0
+},
+"frei/taste Klavier alt 4": {
+"flach": 0.0,
+"hell": 922,
+"lang": 2.305,
+"laut": -8.9,
+"sicher": 1.0,
+"ton": 72.06
+},
+"frei/taste Marimba weich 1": {
+"flach": 0.0,
+"hell": 131,
+"lang": 0.702,
+"laut": -10.0,
+"sicher": 0.99,
+"ton": 48.01
+},
+"frei/taste Marimba weich 2": {
+"flach": 0.0,
+"hell": 196,
+"lang": 0.698,
+"laut": -8.8,
+"sicher": 0.99,
+"ton": 55.01
+},
+"frei/taste Marimba weich 3": {
+"flach": 0.0,
+"hell": 262,
+"lang": 0.693,
+"laut": -8.2,
+"sicher": 1.0,
+"ton": 60.0
+},
+"frei/taste Marimba weich 4": {
+"flach": 0.0,
+"hell": 393,
+"lang": 0.688,
+"laut": -7.7,
+"sicher": 1.0,
+"ton": 67.0
+},
 "frei/taste Orgel 1": {
 "flach": 0.0,
 "hell": 632,
@@ -5758,6 +7622,118 @@
 "laut": -9.0,
 "sicher": 0.99,
 "ton": 59.99
+},
+"frei/taste Orgel leise 1": {
+"flach": 0.0,
+"hell": 148,
+"lang": 2.987,
+"laut": -7.7,
+"sicher": 0.97,
+"ton": 48.14
+},
+"frei/taste Orgel leise 2": {
+"flach": 0.0,
+"hell": 333,
+"lang": 2.99,
+"laut": -7.4,
+"sicher": 0.99,
+"ton": 60.04
+},
+"frei/taste Orgel leise 3": {
+"flach": 0.0,
+"hell": 586,
+"lang": 2.978,
+"laut": -10.9,
+"sicher": 1.0,
+"ton": 71.96
+},
+"frei/taste Pfeifenorgel Flöten 1": {
+"flach": 0.0,
+"hell": 629,
+"lang": 2.987,
+"laut": -8.5,
+"sicher": 0.96,
+"ton": 59.98
+},
+"frei/taste Pfeifenorgel Flöten 2": {
+"flach": 0.0,
+"hell": 630,
+"lang": 2.989,
+"laut": -7.5,
+"sicher": 1.0,
+"ton": 59.98
+},
+"frei/taste Pfeifenorgel Klarinette 1": {
+"flach": 0.0,
+"hell": 765,
+"lang": 2.99,
+"laut": -5.8,
+"sicher": 1.0,
+"ton": 59.99
+},
+"frei/taste Pfeifenorgel Klarinette 2": {
+"flach": 0.0,
+"hell": 722,
+"lang": 2.773,
+"laut": -8.1,
+"sicher": 1.0,
+"ton": 67.0
+},
+"frei/taste Pfeifenorgel Posaune 1": {
+"flach": 0.0,
+"hell": 661,
+"lang": 2.976,
+"laut": -9.0,
+"sicher": 0.98,
+"ton": 43.0
+},
+"frei/taste Pfeifenorgel Trompete 1": {
+"flach": 0.0,
+"hell": 698,
+"lang": 2.721,
+"laut": -7.3,
+"sicher": 1.0,
+"ton": 59.99
+},
+"frei/taste Pfeifenorgel Trompete 2": {
+"flach": 0.0,
+"hell": 772,
+"lang": 2.892,
+"laut": -6.5,
+"sicher": 1.0,
+"ton": 67.0
+},
+"frei/taste Pfeifenorgel voll 1": {
+"flach": 0.0,
+"hell": 637,
+"lang": 2.987,
+"laut": -8.7,
+"sicher": 0.91,
+"ton": 59.98
+},
+"frei/taste Pianino 1": {
+"flach": 0.0,
+"hell": 536,
+"lang": 2.828,
+"laut": -8.8,
+"sicher": 1.0,
+"ton": 60.02
+},
+"frei/taste Pianino 2": {
+"flach": 0.0,
+"hell": 896,
+"lang": 2.006,
+"laut": -7.6,
+"sicher": 1.0,
+"ton": 72.04
+},
+"frei/taste Pianino 3": {
+"flach": 0.0,
+"hell": 1050,
+"lang": 0.915,
+"laut": -9.0,
+"sicher": 1.0,
+"ton": 83.98
 },
 "frei/taste Rhodes 1": {
 "flach": 0.0,
@@ -5799,6 +7775,62 @@
 "sicher": 1.0,
 "ton": 60.0
 },
+"frei/taste Spieluhr 1": {
+"flach": 0.0,
+"hell": 524,
+"lang": 1.38,
+"laut": -8.4,
+"sicher": 1.0,
+"ton": 71.94
+},
+"frei/taste Spieluhr 2": {
+"flach": 0.0,
+"hell": 785,
+"lang": 1.396,
+"laut": -6.5,
+"sicher": 1.0,
+"ton": 78.94
+},
+"frei/taste Spieluhr 3": {
+"flach": 0.0,
+"hell": 1048,
+"lang": 1.396,
+"laut": -5.6,
+"sicher": 1.0,
+"ton": 83.95
+},
+"frei/taste Spieluhr 4": {
+"flach": 0.0,
+"hell": 1570,
+"lang": 1.397,
+"laut": -4.3,
+"sicher": 1.0,
+"ton": 78.95
+},
+"frei/taste Steeldrum 1": {
+"flach": 0.0,
+"hell": 276,
+"lang": 1.31,
+"laut": -5.3,
+"sicher": 1.0,
+"ton": 60.0
+},
+"frei/taste Steeldrum 2": {
+"flach": 0.0,
+"hell": 413,
+"lang": 1.31,
+"laut": -4.4,
+"sicher": 1.0,
+"ton": 67.0
+},
+"frei/taste Steeldrum 3": {
+"flach": 0.0,
+"hell": 552,
+"lang": 1.31,
+"laut": -3.7,
+"sicher": 1.0,
+"ton": 72.0
+},
 "frei/taste Truhenorgel 1": {
 "flach": 0.0,
 "hell": 523,
@@ -5814,6 +7846,46 @@
 "laut": -3.7,
 "sicher": 1.0,
 "ton": 84.0
+},
+"frei/taste Truhenorgel hoch 1": {
+"flach": 0.0,
+"hell": 1510,
+"lang": 2.988,
+"laut": -3.5,
+"sicher": 1.0,
+"ton": 78.01
+},
+"frei/taste Truhenorgel hoch 2": {
+"flach": 0.0,
+"hell": 2142,
+"lang": 2.991,
+"laut": -2.0,
+"sicher": 1.0,
+"ton": 84.0
+},
+"frei/taste Vibraphon weich 1": {
+"flach": 0.0,
+"hell": 263,
+"lang": 2.522,
+"laut": -6.7,
+"sicher": 1.0,
+"ton": 60.0
+},
+"frei/taste Vibraphon weich 2": {
+"flach": 0.0,
+"hell": 393,
+"lang": 2.521,
+"laut": -5.9,
+"sicher": 1.0,
+"ton": 67.0
+},
+"frei/taste Vibraphon weich 3": {
+"flach": 0.0,
+"hell": 525,
+"lang": 2.521,
+"laut": -5.5,
+"sicher": 1.0,
+"ton": 72.0
 },
 "frei/taste Wurli 1": {
 "flach": 0.0,
@@ -5991,6 +8063,22 @@
 "sicher": 1.0,
 "ton": 85.14
 },
+"frei/ton Glockenspiel Konzert 1": {
+"flach": 0.0,
+"hell": 1588,
+"lang": 1.156,
+"laut": -9.1,
+"sicher": 0.85,
+"ton": 53.05
+},
+"frei/ton Glockenspiel Konzert 2": {
+"flach": 0.0,
+"hell": 2119,
+"lang": 0.722,
+"laut": -9.5,
+"sicher": 0.86,
+"ton": 72.31
+},
 "frei/ton Glöckchen weich 1": {
 "flach": 0.0,
 "hell": 525,
@@ -6038,6 +8126,38 @@
 "laut": -10.8,
 "sicher": 0.83,
 "ton": 58.08
+},
+"frei/ton Handpan weich 1": {
+"flach": 0.0,
+"hell": 162,
+"lang": 2.426,
+"laut": -8.7,
+"sicher": 0.99,
+"ton": 50.0
+},
+"frei/ton Handpan weich 2": {
+"flach": 0.0,
+"hell": 243,
+"lang": 2.431,
+"laut": -7.6,
+"sicher": 1.0,
+"ton": 57.0
+},
+"frei/ton Handpan weich 3": {
+"flach": 0.0,
+"hell": 324,
+"lang": 2.425,
+"laut": -7.2,
+"sicher": 1.0,
+"ton": 62.0
+},
+"frei/ton Handpan weich 4": {
+"flach": 0.0,
+"hell": 386,
+"lang": 2.423,
+"laut": -7.2,
+"sicher": 1.0,
+"ton": 65.0
 },
 "frei/ton Harmonics": {
 "flach": 0.0,
@@ -6134,6 +8254,22 @@
 "laut": -7.6,
 "sicher": 1.0,
 "ton": 65.01
+},
+"frei/ton Marimba Konzert 1": {
+"flach": 0.0,
+"hell": 247,
+"lang": 1.964,
+"laut": -6.6,
+"sicher": 1.0,
+"ton": 59.02
+},
+"frei/ton Marimba Konzert 2": {
+"flach": 0.0,
+"hell": 525,
+"lang": 0.869,
+"laut": -5.6,
+"sicher": 1.0,
+"ton": 72.06
 },
 "frei/ton Mbira 1": {
 "flach": 0.014,
@@ -6278,6 +8414,30 @@
 "laut": -7.0,
 "sicher": 0.93,
 "ton": 73.83
+},
+"frei/ton Xylophon 1": {
+"flach": 0.0,
+"hell": 792,
+"lang": 0.7,
+"laut": -8.9,
+"sicher": 1.0,
+"ton": 79.19
+},
+"frei/ton Xylophon 2": {
+"flach": 0.0,
+"hell": 1059,
+"lang": 0.518,
+"laut": -7.8,
+"sicher": 1.0,
+"ton": 84.14
+},
+"frei/ton Xylophon 3": {
+"flach": 0.0,
+"hell": 1649,
+"lang": 0.263,
+"laut": -7.7,
+"sicher": 0.99,
+"ton": 63.28
 },
 "fx/Crash": {
 "flach": 0.427,

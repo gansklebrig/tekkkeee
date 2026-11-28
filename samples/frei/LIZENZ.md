@@ -378,7 +378,8 @@ https://github.com/sgossner/VCSL
 | taste Orgel 4 | `Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_C4.wav` |
 | taste Truhenorgel 1 | `Aerophones/Edge-blown Aerophones/Renaissance Organ/4'/RenOrgan_4foot_Room_C3_rr1.wav` |
 | taste Truhenorgel 2 | `Aerophones/Edge-blown Aerophones/Renaissance Organ/4'/RenOrgan_4foot_Room_C4_rr1.wav` |
-| taste Cembalo 2 | `Chordophones/Zithers/Harpsichord, French/Releases/Harpsi2_Rel_C4_rr1_Main.wav` |
+| taste Cembalo 1 | `Chordophones/Zithers/Harpsichord, French/Sustains/Harpsi2_Normal_C3_rr1_Main.wav` |
+| taste Cembalo 2 | `Chordophones/Zithers/Harpsichord, French/Sustains/Harpsi2_Normal_C4_rr1_Main.wav` |
 | saite Harfe 1 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_C3_mf3.wav` |
 | saite Harfe 2 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_mf1.wav` |
 | saite Harfe 3 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_mf1.wav` |
@@ -421,6 +422,63 @@ https://github.com/sgossner/VCSL
 | blas Bassflöte 2 | `Aerophones/Edge-blown Aerophones/Baroque Bass Recorder/Staccato/BassRecorder_Stac_G3_rr1_Main.wav` |
 | fx Handsirene 1 | `Aerophones/Free Aerophones/Siren/Main_SirenWhistle-002.wav` |
 | fx Handsirene 2 | `Aerophones/Free Aerophones/Siren/Main_SirenWhistle-008.wav` |
+| taste Kawai 1 | `Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C2_v3_rr1_Player.wav` |
+| taste Kawai 2 | `Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C3_v3_rr1_Player.wav` |
+| taste Kawai 3 | `Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_F#3_v3_rr1_Player.wav` |
+| taste Kawai 4 | `Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C4_v3_rr1_Player.wav` |
+| taste Kawai 5 | `Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_F#4_v3_rr1_Player.wav` |
+| taste Kawai 6 | `Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C5_v3_rr1_Player.wav` |
+| taste Kawai 7 | `Chordophones/Zithers/Grand Piano, Kawai/Sustains/GPiano_sus_C6_v3_rr1_Player.wav` |
+| taste Pianino 1 | `Chordophones/Zithers/Upright Piano, Yamaha/Sustains/Upright1_Sus_C3_vl2_rr1.wav` |
+| taste Pianino 2 | `Chordophones/Zithers/Upright Piano, Yamaha/Sustains/Upright1_Sus_C4_vl2_rr1.wav` |
+| taste Pianino 3 | `Chordophones/Zithers/Upright Piano, Yamaha/Sustains/Upright1_Sus_C5_vl2_rr1.wav` |
+| taste Flügel leise 1 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C3_vl2_rr1.wav` |
+| taste Flügel leise 2 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C4_vl2_rr1.wav` |
+| taste Flügel leise 3 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C5_vl2_rr1.wav` |
+| taste Flügel leise 4 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C6_vl2_rr1.wav` |
+| taste Cembalo I 1 | `Chordophones/Zithers/Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B2_1.wav` |
+| taste Cembalo I 2 | `Chordophones/Zithers/Harpsichord, Italian/Sustains/stop1/Harpsichord_stop1_B3_1.wav` |
+| taste Cembalo F 1 | `Chordophones/Zithers/Harpsichord, Flemish/Sustains/Low/HarpsiRH_Low_Far_C3_rr1.wav` |
+| taste Cembalo F 2 | `Chordophones/Zithers/Harpsichord, Flemish/Sustains/Low/HarpsiRH_Low_Far_C4_rr1.wav` |
+| taste Cembalo F 3 | `Chordophones/Zithers/Harpsichord, Flemish/Sustains/High/HarpsiRH_High_Far_C5_rr1.wav` |
+| taste Orgel leise 1 | `Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_C2_rr1.wav` |
+| taste Orgel leise 2 | `Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_C3_rr1.wav` |
+| taste Orgel leise 3 | `Aerophones/Edge-blown Aerophones/Pipe Organ/Quiet/NT5_Man3Quiet_C4_rr1.wav` |
+| bass Orgelpedal 1 | `Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_D#1.wav` |
+| bass Orgelpedal 2 | `Aerophones/Edge-blown Aerophones/Pipe Organ/Loud Pedal/Rode_Pedal_A1.wav` |
+| taste Truhenorgel hoch 1 | `Aerophones/Edge-blown Aerophones/Renaissance Organ/4'/RenOrgan_4foot_Room_F#4_rr1.wav` |
+| taste Truhenorgel hoch 2 | `Aerophones/Edge-blown Aerophones/Renaissance Organ/4'/RenOrgan_4foot_Room_C5_rr1.wav` |
+| saite Harfe laut 1 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_B1_f1.wav` |
+| saite Harfe laut 2 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_A2_f1.wav` |
+| saite Harfe laut 3 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_G5_f1.wav` |
+| saite Harfe laut 4 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_B5_f1.wav` |
+| saite Volksharfe hoch 1 | `Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#4_v2_RR1.wav` |
+| saite Volksharfe hoch 2 | `Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D5_v2_RR1.wav` |
+| saite Strumstick laut 1 | `Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_D3_vl3_rr1.wav` |
+| saite Strumstick laut 2 | `Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_A3_vl3_rr1.wav` |
+| saite Strumstick laut 3 | `Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_D4_vl3_rr1.wav` |
+| saite Dan Tranh Vibrato 1 | `Chordophones/Zithers/Dan Tranh/Vibrato/D#3_vib_mf_1.wav` |
+| saite Dan Tranh Vibrato 2 | `Chordophones/Zithers/Dan Tranh/Vibrato/B3_vib_mf_1.wav` |
+| blas Chromonika 1 | `Aerophones/Free Aerophones/Harmonica-Hohner-Super64/Sustains/Accented/Hohner-Super64_Accented_C4.wav` |
+| blas Chromonika 2 | `Aerophones/Free Aerophones/Harmonica-Hohner-Super64/Sustains/Accented/Hohner-Super64_Accented_G4.wav` |
+| blas Chromonika 3 | `Aerophones/Free Aerophones/Harmonica-Hohner-Super64/Sustains/Accented/Hohner-Super64_Accented_C5.wav` |
+| blas Mundharmonika Vibrato 1 | `Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Vib/Hohner-Special20_Vib_C4.wav` |
+| blas Mundharmonika Vibrato 2 | `Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Vib/Hohner-Special20_Vib_C5.wav` |
+| blas Saxello 1 | `Aerophones/Reed Aerophones/Saxello/Non-Vibrato/BrettSaxello_SusNV_MainSpirit_A#3_vl2_rr2.wav` |
+| blas Saxello 2 | `Aerophones/Reed Aerophones/Saxello/Non-Vibrato/BrettSaxello_SusNV_MainSpirit_F#4_vl2_rr2.wav` |
+| blas Saxello 3 | `Aerophones/Reed Aerophones/Saxello/Non-Vibrato/BrettSaxello_SusNV_MainSpirit_A#4_vl2_rr2.wav` |
+| blas Tenorsax Vibrato 1 | `Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_C3_var1.wav` |
+| blas Tenorsax Vibrato 2 | `Aerophones/Reed Aerophones/Tenor Saxophone/Vibrato/BrettTenor_Vib_Main_F#3_var2.wav` |
+| blas Okarina klein 1 | `Aerophones/Edge-blown Aerophones/Ocarina, Small/Sustain/ocarina_C5_sustain0.wav` |
+| blas Okarina klein 2 | `Aerophones/Edge-blown Aerophones/Ocarina, Small/Staccato/ocarina_G5_staccato0.wav` |
+| blas Okarina Vibrato 1 | `Aerophones/Edge-blown Aerophones/Ocarina, Typical/Sustains/SusVib/StdOcarina_SusVib_F#4.wav` |
+| blas Okarina Vibrato 2 | `Aerophones/Edge-blown Aerophones/Ocarina, Typical/Sustains/SusVib/StdOcarina_SusVib_A#4.wav` |
+| blas Altflöte 1 | `Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Staccato/AltRecorder_Stac_E4_rr1_Main.wav` |
+| blas Altflöte 2 | `Aerophones/Edge-blown Aerophones/Baroque Alto Recorder/Staccato/AltRecorder_Stac_C5_rr1_Main.wav` |
+| blas Sopranflöte 1 | `Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_C5_rr1_Main.wav` |
+| blas Sopranflöte 2 | `Aerophones/Edge-blown Aerophones/Baroque Soprano Recorder/Staccato/SopRecorder_Stac_G5_rr1_Main.wav` |
+| saite Psalter Bogen kurz 1 | `Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_C4_Main_Spic_rr1.wav` |
+| saite Psalter Bogen kurz 2 | `Chordophones/Zithers/Psaltery, Bowed and Plucked/Spiccato/BowedPsaltery_F#4_Main_Spic_rr1.wav` |
 
 ### karoryfer.meatbass
 
@@ -651,12 +709,200 @@ https://github.com/sfzinstruments/karoryfer.gogodze-phu-vol-i
 | perc Bobobo hoch 1 | `Samples/bobobo/bobobo_treble_l_vl3_rr1.wav` |
 | perc Bobobo hoch 2 | `Samples/bobobo/bobobo_treble_s_vl3_rr1.wav` |
 | perc Cajon G 1 | `Samples/cajon/dyn/cajon_rl1_rr1_dyn.wav` |
-| perc Cajon G 2 | `Samples/cajon/dyn/cajon_rl2_rel_rr1_dyn.wav` |
-| perc Cajon G 3 | `Samples/cajon/dyn/cajon_sl2_vl3_rr1_dyn.wav` |
-| perc Cajon G 4 | `Samples/cajon/dyn/cajon_sl6_rr1_dyn.wav` |
+| perc Cajon G 2 | `Samples/cajon/dyn/cajon_sl1_vl3_rr1_dyn.wav` |
+| perc Cajon G 3 | `Samples/cajon/dyn/cajon_sl4_vl3_rr1_dyn.wav` |
+| perc Cajon G 4 | `Samples/cajon/dyn/cajon_sl7_vl3_rr1_dyn.wav` |
+
+### karoryfer.bear-sax
+
+https://github.com/sfzinstruments/karoryfer.bear-sax
+
+| Klang | Datei |
+|---|---|
+| blas Baritonsax 1 | `Samples/a1_vl3_rr1.wav` |
+| blas Baritonsax 2 | `Samples/e2_vl3_rr1.wav` |
+| blas Baritonsax 3 | `Samples/a2_vl3_rr1.wav` |
+| blas Baritonsax 4 | `Samples/e3_vl3_rr1.wav` |
+
+### karoryfer.war-tuba
+
+https://github.com/sfzinstruments/karoryfer.war-tuba
+
+| Klang | Datei |
+|---|---|
+| blas Tuba 1 | `Samples/e1_s_vl2_rr1_cnd.wav` |
+| blas Tuba 2 | `Samples/a1_s_vl2_rr1_cnd.wav` |
+| blas Tuba 3 | `Samples/e2_s_vl2_rr1_cnd.wav` |
+
+### karoryfer.caveman-cosmonaut
+
+https://github.com/sfzinstruments/karoryfer.caveman-cosmonaut
+
+| Klang | Datei |
+|---|---|
+| taste Pfeifenorgel Flöten 1 | `Samples/flutes_c4.wav` |
+| taste Pfeifenorgel Flöten 2 | `Samples/flutes_c5.wav` |
+| taste Pfeifenorgel Klarinette 1 | `Samples/clarinet_c4.wav` |
+| taste Pfeifenorgel Klarinette 2 | `Samples/clarinet_g4.wav` |
+| taste Pfeifenorgel Trompete 1 | `Samples/trompette_c4.wav` |
+| taste Pfeifenorgel Trompete 2 | `Samples/trompette_g4.wav` |
+| taste Pfeifenorgel Posaune 1 | `Samples/trombone_g3.wav` |
+| taste Pfeifenorgel voll 1 | `Samples/all_all_all_c4.wav` |
+| bass Orgelbass 1 | `Samples/bass_16_2_c2.wav` |
+| bass Orgelbass 2 | `Samples/bass_16_2_g2.wav` |
+
+### karoryfer.pastabass
+
+https://github.com/sfzinstruments/karoryfer.pastabass
+
+| Klang | Datei |
+|---|---|
+| bass E-Bass F 1 | `samples/fetuccine/e2_vl3_rr1.wav` |
+| bass E-Bass F 2 | `samples/fetuccine/g2_vl3_rr1.wav` |
+| bass E-Bass L 1 | `samples/linguine/db2_vl3_rr1.wav` |
+| bass E-Bass L 2 | `samples/linguine/g2_vl3_rr1.wav` |
+| bass E-Bass T 1 | `samples/tagliatelle/db2_vl2_rr1.wav` |
+| bass E-Bass T 2 | `samples/tagliatelle/e2_vl2_rr1.wav` |
+| bass E-Bass S 1 | `samples/spaghetti/db2_vl2_rr1.wav` |
+
+### VSCO-2-CE
+
+https://github.com/sgossner/VSCO-2-CE
+
+| Klang | Datei |
+|---|---|
+| streich Violine 1 | `Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G3_f.wav` |
+| streich Violine 2 | `Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C4_f.wav` |
+| streich Violine 3 | `Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G4_f.wav` |
+| streich Violine 4 | `Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C5_f.wav` |
+| streich Violine 5 | `Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G5_f.wav` |
+| streich Violine 6 | `Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C6_f.wav` |
+| streich Violine Pizzicato 1 | `Strings/Solo Violin/Pizz/LLVln_Pizz_C4_f_RR1.wav` |
+| streich Violine Pizzicato 2 | `Strings/Solo Violin/Pizz/LLVln_Pizz_G4_f_RR1.wav` |
+| streich Violine Pizzicato 3 | `Strings/Solo Violin/Pizz/LLVln_Pizz_C5_f_RR1.wav` |
+| streich Violine kurz 1 | `Strings/Solo Violin/spic/LLVln_spic_C4_v1_rr1.wav` |
+| streich Violine kurz 2 | `Strings/Solo Violin/spic/LLVln_spic_G4_v1_rr1.wav` |
+| streich Violine kurz 3 | `Strings/Solo Violin/spic/LLVln_spic_C5_v1_rr1.wav` |
+| streich Violine Tremolo 1 | `Strings/Solo Violin/Trem/LLVln_trem_C4_v1_rr1.wav` |
+| streich Violine Tremolo 2 | `Strings/Solo Violin/Trem/LLVln_trem_A4_v1_rr1.wav` |
+| streich Geigen 1 | `Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav` |
+| streich Geigen 2 | `Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav` |
+| streich Geigen 3 | `Strings/Violin Section/susVib/VlnEns_susVib_G4_v1.wav` |
+| streich Geigen 4 | `Strings/Violin Section/susVib/VlnEns_susVib_B4_v1.wav` |
+| streich Geigen Pizzicato 1 | `Strings/Violin Section/Pizz/VlnEns_Pizz_C4_v1_rr1.wav` |
+| streich Geigen Pizzicato 2 | `Strings/Violin Section/Pizz/VlnEns_Pizz_G4_v1_rr1.wav` |
+| streich Geigen Pizzicato 3 | `Strings/Violin Section/Pizz/VlnEns_Pizz_D5_v1_rr1.wav` |
+| streich Geigen kurz 1 | `Strings/Violin Section/Spic/VlnEns_Spic_C4_v1_rr1.wav` |
+| streich Geigen kurz 2 | `Strings/Violin Section/Spic/VlnEns_Spic_G4_v1_rr1.wav` |
+| streich Geigen kurz 3 | `Strings/Violin Section/Spic/VlnEns_Spic_B4_v1_rr1.wav` |
+| streich Geigen Tremolo 1 | `Strings/Violin Section/Trem/VlnEns_Trem_C4_v1.wav` |
+| streich Geigen Tremolo 2 | `Strings/Violin Section/Trem/VlnEns_Trem_G4_v1.wav` |
+| streich Bratschen 1 | `Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav` |
+| streich Bratschen 2 | `Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav` |
+| streich Bratschen 3 | `Strings/Viola Section/susvib/ViolaEns_susvib_C4_v1_1.wav` |
+| streich Bratschen 4 | `Strings/Viola Section/susvib/ViolaEns_susvib_G4_v1_1.wav` |
+| streich Bratschen Pizzicato 1 | `Strings/Viola Section/pizz/ViolaEns_pizz_A3_v1_rr1.wav` |
+| streich Bratschen Pizzicato 2 | `Strings/Viola Section/pizz/ViolaEns_pizz_C4_v1_rr1.wav` |
+| streich Bratschen kurz 1 | `Strings/Viola Section/spic/Violas_spic_A3_v1_rr1.wav` |
+| streich Bratschen kurz 2 | `Strings/Viola Section/spic/Violas_spic_C4_v1_rr1.wav` |
+| streich Celli 1 | `Strings/Cello Section/susvib/susvib_B1_v1_1.wav` |
+| streich Celli 2 | `Strings/Cello Section/susvib/susvib_A2_v1_1.wav` |
+| streich Celli 3 | `Strings/Cello Section/susvib/susvib_C3_v1_1.wav` |
+| streich Celli 4 | `Strings/Cello Section/susvib/susvib_G3_v1_1.wav` |
+| streich Celli Pizzicato 1 | `Strings/Cello Section/pizzT/pizzT_B1_v1_RR1.wav` |
+| streich Celli Pizzicato 2 | `Strings/Cello Section/pizzT/pizzT_A2_v1_RR1.wav` |
+| streich Celli Pizzicato 3 | `Strings/Cello Section/pizzT/pizzT_C3_v1_RR1.wav` |
+| streich Celli kurz 1 | `Strings/Cello Section/spic/spic_B1_v1_RR1.wav` |
+| streich Celli kurz 2 | `Strings/Cello Section/spic/spic_A2_v1_RR1.wav` |
+| streich Celli kurz 3 | `Strings/Cello Section/spic/spic_C3_v1_RR1.wav` |
+| streich Celli Tremolo 1 | `Strings/Cello Section/trem/trem_A2_v1_1.wav` |
+| streich Celli Tremolo 2 | `Strings/Cello Section/trem/trem_C3_v1_1.wav` |
+| bass Kontrabass gestrichen 2 | `Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A1_v1_rr1.wav` |
+| bass Kontrabass gestrichen 3 | `Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_C#2_v1_rr1.wav` |
+| bass Kontrabass Pizzicato 1 | `Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v1_rr1.wav` |
+| bass Kontrabass Pizzicato 2 | `Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A1_v1_rr1.wav` |
+| bass Kontrabass Pizzicato 3 | `Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E2_v1_rr1.wav` |
+| bass Kontrabass kurz 1 | `Strings/Solo Contrabass/Spic/BKCtbss_Spic_E1_v1_rr1.wav` |
+| bass Kontrabass kurz 2 | `Strings/Solo Contrabass/Spic/BKCtbss_Spic_C#2_v1_rr1.wav` |
+| blas Querflöte 1 | `Woodwinds/Flute/susvib/LDFlute_susvib_C4_v1_1.wav` |
+| blas Querflöte 2 | `Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav` |
+| blas Querflöte 3 | `Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav` |
+| blas Querflöte 4 | `Woodwinds/Flute/susvib/LDFlute_susvib_A5_v1_1.wav` |
+| blas Querflöte kurz 1 | `Woodwinds/Flute/stac/LDFlute_stac_A4_v1_rr1.wav` |
+| blas Querflöte kurz 2 | `Woodwinds/Flute/stac/LDFlute_stac_C5_v1_rr1.wav` |
+| blas Querflöte kurz 3 | `Woodwinds/Flute/stac/LDFlute_stac_A5_v1_rr1.wav` |
+| blas Querflöte gerade 1 | `Woodwinds/Flute/susNV/LDFlute_susNV_E4_v1_1.wav` |
+| blas Querflöte gerade 2 | `Woodwinds/Flute/susNV/LDFlute_susNV_C5_v1_1.wav` |
+| blas Piccolo 1 | `Woodwinds/Piccolo/Sus/piccolo_C6_sustain1.wav` |
+| blas Oboe 1 | `Woodwinds/Oboe/Vib/Oboe_Vib_A#3_v1_Main.wav` |
+| blas Oboe 2 | `Woodwinds/Oboe/Vib/Oboe_Vib_F4_v1_Main.wav` |
+| blas Oboe 3 | `Woodwinds/Oboe/Vib/Oboe_Vib_A#4_v1_Main.wav` |
+| blas Oboe 4 | `Woodwinds/Oboe/Vib/Oboe_Vib_F5_v1_Main.wav` |
+| blas Oboe kurz 1 | `Woodwinds/Oboe/Stacc/Oboe_Stacc_D4_v1_rr1_Main.wav` |
+| blas Oboe kurz 2 | `Woodwinds/Oboe/Stacc/Oboe_Stacc_F4_v1_rr1_Main.wav` |
+| blas Oboe kurz 3 | `Woodwinds/Oboe/Stacc/Oboe_Stacc_D5_v1_rr1_Main.wav` |
+| blas Klarinette B 1 | `Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v1_rr1_sum.wav` |
+| blas Klarinette B 2 | `Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v1_rr1_sum.wav` |
+| blas Klarinette B 3 | `Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v1_rr1_sum.wav` |
+| blas Klarinette B 4 | `Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v1_rr1_sum.wav` |
+| blas Klarinette B 5 | `Woodwinds/Clarinet/susLong/DCClar_susLong_D5_v1_rr1_sum.wav` |
+| blas Klarinette B kurz 1 | `Woodwinds/Clarinet/stac/DCClar_stac_F3_v1_rr1_sum.wav` |
+| blas Klarinette B kurz 2 | `Woodwinds/Clarinet/stac/DCClar_stac_D4_v1_rr1_sum.wav` |
+| blas Klarinette B kurz 3 | `Woodwinds/Clarinet/stac/DCClar_stac_A#4_v1_rr1_sum.wav` |
+| blas Fagott 1 | `Woodwinds/Bassoon/vib/PSBassoon_C2_v1_1.wav` |
+| blas Fagott 2 | `Woodwinds/Bassoon/vib/PSBassoon_G2_v1_1.wav` |
+| blas Fagott 3 | `Woodwinds/Bassoon/vib/PSBassoon_C3_v1_1.wav` |
+| blas Fagott 4 | `Woodwinds/Bassoon/vib/PSBassoon_G3_v1_1.wav` |
+| blas Fagott kurz 1 | `Woodwinds/Bassoon/stac/PSBassoon_E2_v1_rr1.wav` |
+| blas Fagott kurz 2 | `Woodwinds/Bassoon/stac/PSBassoon_C3_v1_rr1.wav` |
+| blas Horn 1 | `Brass/F Horn/sus/MOHorn_sus_F2_v1_1.wav` |
+| blas Horn 2 | `Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav` |
+| blas Horn 3 | `Brass/F Horn/sus/MOHorn_sus_D4_v1_1.wav` |
+| blas Horn kurz 1 | `Brass/F Horn/stac/MOHorn_stac_C3_v1_rr1.wav` |
+| blas Horn gestopft 1 | `Brass/F Horn/mute/MOHorn_mute_D#3_v1_1.wav` |
+| blas Trompete 1 | `Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A#3_v1_rr1.wav` |
+| blas Trompete 2 | `Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_D4_v1_rr1.wav` |
+| blas Trompete 3 | `Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_A4_v1_rr1.wav` |
+| blas Trompete 4 | `Brass/Trumpet/susvib/Sum_SHTrumpet_susvib_C5_v1_rr1.wav` |
+| blas Trompete kurz 1 | `Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v1_rr1.wav` |
+| blas Trompete kurz 2 | `Brass/Trumpet/stac/Sum_SHTrumpet_stac_A4_v1_rr1.wav` |
+| blas Trompete kurz 3 | `Brass/Trumpet/stac/Sum_SHTrumpet_stac_C5_v1_rr1.wav` |
+| blas Trompete Dämpfer 1 | `Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_D4_v1_rr1.wav` |
+| blas Trompete Dämpfer 2 | `Brass/Trumpet/harmonM-sus/Sum_SHTrumpet_harmonM-sus_A4_v1_rr1.wav` |
+| blas Posaune 3 | `Brass/Tenor Trombone/sus/tenortbn_sus_F3_v1_1.wav` |
+| blas Posaune kurz 1 | `Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v1_rr1.wav` |
+| blas Posaune kurz 2 | `Brass/Tenor Trombone/stac/tenortbn_stac_F3_v1_rr1.wav` |
+| blas Basstuba 1 | `Brass/Tuba/sus/Tuba3_sus_F1_v1_rr1_Mid.wav` |
+| blas Basstuba 2 | `Brass/Tuba/sus/Tuba3_sus_A#1_v1_rr1_Mid.wav` |
+| blas Basstuba 3 | `Brass/Tuba/sus/Tuba3_sus_F2_v1_rr1_Mid.wav` |
+| blas Basstuba kurz 1 | `Brass/Tuba/stac/Tuba3_stac_A#1_v1_rr1_Sum.wav` |
+| taste Klavier alt 1 | `Keys/Upright Nr1/UR1_C2_mf_RR1.wav` |
+| taste Klavier alt 2 | `Keys/Upright Nr1/UR1_C3_mf_RR1.wav` |
+| taste Klavier alt 3 | `Keys/Upright Nr1/UR1_C4_mf_RR1.wav` |
+| taste Klavier alt 4 | `Keys/Upright Nr1/UR1_C5_mf_RR1.wav` |
+| ton Xylophon 1 | `Percussion/Xylo/Xylo_Medium_G4_ff_01_far.wav` |
+| ton Xylophon 2 | `Percussion/Xylo/Xylo_Medium_C5_ff_01_far.wav` |
+| ton Xylophon 3 | `Percussion/Xylo/Xylo_Medium_G5_ff_01_far.wav` |
+| ton Marimba Konzert 1 | `Percussion/Marimba/Marimba_hit_Outrigger_B2_loud_01.wav` |
+| ton Marimba Konzert 2 | `Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav` |
+| ton Glockenspiel Konzert 1 | `Percussion/Glock/glock_medium_G5.wav` |
+| ton Glockenspiel Konzert 2 | `Percussion/Glock/glock_medium_C6.wav` |
+| perc Pauke 2 | `Percussion/Timpani/Timpani2_Hit_v3_rr2_Sum.wav` |
+| perc Pauke 3 | `Percussion/Timpani/Timpani3_Hit_v4_rr2_Sum.wav` |
+| perc Pauke 4 | `Percussion/Timpani/Timpani4_Hit_v4_rr2_Sum.wav` |
+| fx Paukenwirbel 1 | `Percussion/Timpani/Rolls/Timpani1_Roll_v3_rr1_Sum.wav` |
+| fx Paukenwirbel 2 | `Percussion/Timpani/Rolls/Timpani3_Roll_v5_rr1_Sum.wav` |
+| fx Gong Konzert 1 | `VSCO 1 Percussion/varMetal/Gong/gong_hit_f.wav` |
+| snare Konzert 1 | `VSCO 1 Percussion/drums/snare/drum2/sfx_click.wav` |
+| snare Konzert 2 | `VSCO 1 Percussion/drums/snare/drum1/snare1_pppp_2.wav` |
+| snare Konzert 3 | `VSCO 1 Percussion/drums/snare/drum2/snare2_rimshot_f_1.wav` |
+| kick Konzert 1 | `VSCO 1 Percussion/drums/bass/bdrum2_pp_1.wav` |
+| kick Konzert 2 | `VSCO 1 Percussion/drums/bass/bdrum_muted_mp_1.wav` |
+| perc Schlitztrommel K 1 | `VSCO 1 Percussion/varWood/log_drum/slitdrum0_ff_1.wav` |
+| perc Schlitztrommel K 2 | `VSCO 1 Percussion/varWood/log_drum/slitdrum1_mp_1.wav` |
 
 ## Selbst berechnet: die ruhige Bank
 
 Diese Klänge hat `werkzeug/ruhig_bauen.py` errechnet (Dub, Downtempo, Gemütliches) – keine fremden Aufnahmen. Sie werden hiermit ebenfalls unter CC0 gestellt.
 
-kick Dub 1, kick Dub 2, kick Dub 3, kick Dub 4, kick Samt 1, kick Samt 2, kick Samt 3, kick Staub 1, kick Staub 2, snare Dub Rim 1, snare Dub Rim 2, snare Dub Rim 3, snare Dub Rim 4, snare Staub 1, snare Staub 2, snare Staub 3, snare Staub 4, snare Schnipser 1, snare Schnipser 2, hat Staub 1, hat Staub 2, hat Staub 3, hat Staub 4, hat Staub 5, hat Staub offen 1, hat Staub offen 2, hat Staub offen 3, hat Rassel weich 1, hat Rassel weich 2, hat Rassel weich 3, bass Sub 1, bass Sub 2, bass Sub 3, bass Dub 1, bass Dub 2, bass Dub 3, bass Dub 4, bass Reese weich 1, bass Reese weich 2, bass Warm 1, bass Warm 2, taste Rhodes 1, taste Rhodes 2, taste Rhodes 3, taste Rhodes 4, taste Rhodes 5, taste Wurli 1, taste Wurli 2, taste Dub Orgel 1, taste Dub Orgel 2, taste Dub Orgel 3, taste Dub Orgel 4, ton Dub Akkord 1, ton Dub Akkord 2, ton Dub Akkord 3, ton Dub Akkord 4, ton Dub Akkord 5, ton Dub Akkord 6, saite Zupfer 1, saite Zupfer 2, saite Zupfer 3, saite Zupfer 4, saite Zupfer 5, ton Glöckchen weich 1, ton Glöckchen weich 2, ton Glöckchen weich 3, ton Glöckchen weich 4, ton Kalimba weich 1, ton Kalimba weich 2, ton Kalimba weich 3, atmo Fläche warm 1, atmo Fläche warm 2, atmo Fläche warm 3, atmo Fläche warm 4, atmo Streicher weich 1, atmo Streicher weich 2, atmo Chor 1, atmo Chor 2, atmo Chor 3, atmo Fläche Glas 1, atmo Fläche Glas 2, fx Dub Sirene 1, fx Dub Sirene 2, fx Dub Sirene 3, fx Dub Sirene 4, fx Vinyl Knistern, fx Bandstopp 1, fx Bandstopp 2, fx Regen, fx Meer, fx Vogel 1, fx Vogel 2, fx Vogel 3, fx Echo Tropfen 1, fx Echo Tropfen 2, fx Echo Tropfen 3, perc Dub Tom 1, perc Dub Tom 2, perc Dub Tom 3, perc Tropfen 1, perc Tropfen 2, perc Tropfen 3, perc Holz weich 1, perc Holz weich 2, perc Holz weich 3
+kick Dub 1, kick Dub 2, kick Dub 3, kick Dub 4, kick Samt 1, kick Samt 2, kick Samt 3, kick Staub 1, kick Staub 2, snare Dub Rim 1, snare Dub Rim 2, snare Dub Rim 3, snare Dub Rim 4, snare Staub 1, snare Staub 2, snare Staub 3, snare Staub 4, snare Schnipser 1, snare Schnipser 2, hat Staub 1, hat Staub 2, hat Staub 3, hat Staub 4, hat Staub 5, hat Staub offen 1, hat Staub offen 2, hat Staub offen 3, hat Rassel weich 1, hat Rassel weich 2, hat Rassel weich 3, bass Sub 1, bass Sub 2, bass Sub 3, bass Dub 1, bass Dub 2, bass Dub 3, bass Dub 4, bass Reese weich 1, bass Reese weich 2, bass Warm 1, bass Warm 2, taste Rhodes 1, taste Rhodes 2, taste Rhodes 3, taste Rhodes 4, taste Rhodes 5, taste Wurli 1, taste Wurli 2, taste Dub Orgel 1, taste Dub Orgel 2, taste Dub Orgel 3, taste Dub Orgel 4, ton Dub Akkord 1, ton Dub Akkord 2, ton Dub Akkord 3, ton Dub Akkord 4, ton Dub Akkord 5, ton Dub Akkord 6, saite Zupfer 1, saite Zupfer 2, saite Zupfer 3, saite Zupfer 4, saite Zupfer 5, ton Glöckchen weich 1, ton Glöckchen weich 2, ton Glöckchen weich 3, ton Glöckchen weich 4, ton Kalimba weich 1, ton Kalimba weich 2, ton Kalimba weich 3, atmo Fläche warm 1, atmo Fläche warm 2, atmo Fläche warm 3, atmo Fläche warm 4, atmo Streicher weich 1, atmo Streicher weich 2, atmo Chor 1, atmo Chor 2, atmo Chor 3, atmo Fläche Glas 1, atmo Fläche Glas 2, fx Dub Sirene 1, fx Dub Sirene 2, fx Dub Sirene 3, fx Dub Sirene 4, fx Vinyl Knistern, fx Bandstopp 1, fx Bandstopp 2, fx Regen, fx Meer, fx Vogel 1, fx Vogel 2, fx Vogel 3, fx Echo Tropfen 1, fx Echo Tropfen 2, fx Echo Tropfen 3, perc Dub Tom 1, perc Dub Tom 2, perc Dub Tom 3, perc Tropfen 1, perc Tropfen 2, perc Tropfen 3, perc Holz weich 1, perc Holz weich 2, perc Holz weich 3, blas Flöte weich 1, blas Flöte weich 2, blas Flöte weich 3, blas Flöte weich 4, blas Panflöte 1, blas Panflöte 2, blas Panflöte 3, blas Bläsersatz 1, blas Bläsersatz 2, blas Bläsersatz 3, blas Bläsersatz 4, blas Klarinette 1, blas Klarinette 2, blas Klarinette 3, saite Koto 1, saite Koto 2, saite Koto 3, saite Koto 4, saite Nylon 1, saite Nylon 2, saite Nylon 3, saite Nylon 4, saite Sitar 1, saite Sitar 2, saite Sitar 3, saite Streicher kurz 1, saite Streicher kurz 2, saite Streicher kurz 3, saite Streicher kurz 4, saite Cello 1, saite Cello 2, saite Cello 3, saite Geige 1, saite Geige 2, saite Geige 3, taste Akkordeon 1, taste Akkordeon 2, taste Akkordeon 3, taste Celesta 1, taste Celesta 2, taste Celesta 3, taste Vibraphon weich 1, taste Vibraphon weich 2, taste Vibraphon weich 3, taste Marimba weich 1, taste Marimba weich 2, taste Marimba weich 3, taste Marimba weich 4, taste Steeldrum 1, taste Steeldrum 2, taste Steeldrum 3, taste Spieluhr 1, taste Spieluhr 2, taste Spieluhr 3, taste Spieluhr 4, ton Handpan weich 1, ton Handpan weich 2, ton Handpan weich 3, ton Handpan weich 4

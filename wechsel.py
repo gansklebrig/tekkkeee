@@ -156,7 +156,7 @@ def starten(app, alt, art=None):
         if grenze == 0:
             f()
     dauer = w["ende"]
-    app.melde(f"→ {neu['name']} · {neu['g']['bpm']:.0f} BPM · {M.tonart_text(neu)} · Übergang: {NAMEN[art]} ({dauer} Takt{'e' if dauer != 1 else ''})", 5)
+    app.melde(f"→ {neu['name']} · {neu.get('art', '')} · {neu['g']['bpm']:.0f} BPM · {M.tonart_text(neu)} · Übergang: {NAMEN[art]} ({dauer} Takt{'e' if dauer != 1 else ''})", 5)
 
 
 def schritt(app):
@@ -196,7 +196,8 @@ def fertig(app, sauber=False):
     if not w:
         return
     if not sauber:
-        return app.alles_senden()
+        app.alles_senden()
+        return live_zurueck(app)                                # Aufbau/Break/Stotter hatte sich der Übergang geliehen
     t_ = app.ton
     for b in M.befehle_global(app.projekt):                    # Effekt-Grundwerte, Tempo, Filter: sicher auf dem Stand des neuen Tracks
         t_.cmd(**b)

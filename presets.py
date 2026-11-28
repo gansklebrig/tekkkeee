@@ -141,7 +141,7 @@ def einpassen(spur, kennung, grundton, rolle=None):
     geaendert = []
     if rolle:
         spur["p"]["vol"] = klang.pegel(kennung, rolle)
-    tonal = gruppe in ("bass", "ton", "atmo", "taste", "saite", "blas") or kennung == "perc/Handpan"
+    tonal = gruppe in ("bass", "ton", "atmo", "taste", "saite", "streich", "blas") or kennung == "perc/Handpan"
     st = klang.stimmung(kennung, grundton, (0,)) if tonal else (klang.stimmung(kennung, grundton, (0, 7), weit=3.0, sicher=0.6) if gruppe == "kick" else None)
     if st is not None:
         spur["p"].update(tune=st, keyref=int(grundton) % 12, folgt=1 if tonal else 2)

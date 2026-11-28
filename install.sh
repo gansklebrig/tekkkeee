@@ -28,7 +28,10 @@ else
     echo "(kein systemd – Dienst übersprungen)"
 fi
 
-# alles wirklich auf die Karte bringen, solange noch die Installations-Anzeige steht – sonst stockt die Karte später mitten im Spiel
-sync 2>/dev/null || true
-echo "SCHRITT 3/3 Fertig"
+echo "SCHRITT 3/3 Schreibe auf die Karte (bis zu zwei Minuten)"
+# alles wirklich auf die Karte bringen, solange noch die Installations-Anzeige steht – sonst stockt die Karte später mitten
+# im Spiel. Nur das eigene Laufwerk (ein hakender USB-Stick darf das nicht aufhalten) und höchstens zwei Minuten.
+if command -v timeout >/dev/null 2>&1; then
+    timeout 120 sync -f "$DEST" 2>/dev/null || true
+fi
 echo "Fertig! Version $VER ist installiert."

@@ -15,7 +15,7 @@
 #define NT 8
 #define NSTEP 64
 #define NPAT 16
-#define NSAMP 1344
+#define NSAMP 2368
 #define NPEND 160
 #define CH 256
 #define PI 3.14159265358979f

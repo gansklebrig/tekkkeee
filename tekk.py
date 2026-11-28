@@ -55,7 +55,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt"}
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -376,6 +376,9 @@ class App:
         self.halt_seit = 0.0
         self.halt_benutzt = False
         self.alt_fx = set()
+        self.muster_fx = {}                # im Muster-Fenster gedrückte F-Tasten → was sie gerade halten
+        self.wurf = False                  # Echo-Wurf wird gehalten
+        self.sprung = None                 # Springen wird gehalten: {"von": Muster, "scharf": …}
         self.bank = 0
         self.mseite = 0                    # Muster-Ansicht: 0 Muster · 1 Lied (Akkorde, Kette, Szenen)
         self.lseite = 0                    # Live-Ansicht: 0 Spielen · 1 Effekt-Pult
@@ -744,6 +747,34 @@ class App:
             self.ton.cmd(c="g", k="breakmask", v=maske)
         else:
             self.ton.cmd(c="g", k=name, v=1 if an else 0)
+
+    def echo_wurf(self, an):
+        """Halten: alles außer Kick und Bass fliegt ins Echo, das Echo trägt lange nach. Loslassen: zurück, die Fahnen klingen aus."""
+        if an == self.wurf:
+            return
+        self.wurf = an
+        p = self.projekt
+        for t in (1, 2, 3, 5, 6, 7):
+            eigen = float(p["spuren"][t]["p"].get("dly", 0))
+            self.ton.cmd(c="p", t=t, k=M.PI["dly"], v=min(1.0, eigen + 0.65) if an else eigen)
+        self.ton.cmd(c="g", k="dly_fb", v=0.86 if an else float(p["g"].get("dly_fb", 0.45)))
+
+    def springen(self, an):
+        """Halten: jeden Takt eine andere Variation (zufällig aus den gefüllten). Loslassen: zurück zur vorigen."""
+        if an and not self.sprung:
+            self.sprung = {"von": self.projekt["akt"], "scharf": False}
+            self._sprung()
+        elif not an and self.sprung:
+            von, self.sprung = self.sprung["von"], None
+            self.ton.cmd(c="muster", m=von)
+
+    def _sprung(self):
+        z = self.z
+        jetzt = int(z[2]) if z else self.projekt["akt"]
+        wahl = [i for i in range(M.NPAT) if not M.muster_leer(self.projekt["muster"][i]) and i != jetzt]
+        if wahl:
+            import random
+            self.ton.cmd(c="muster", m=random.choice(wahl))
 
     def rec_setzen(self, an):
         self.rec = an
@@ -1142,7 +1173,7 @@ class App:
         self.merken()
         war = self.spielt()
         alt = self.projekt
-        self.projekt = generator.erzeugen(stil or self.stil(), projekt=self.projekt)
+        self.projekt = generator.erzeugen(stil or self.stil(), projekt=self.projekt, art=self.art())
         self.cur = self.seite = 0
         if war and self.e.get("wuerfel_ueb", True) and not self.ueb and self.z and self.z[0] > 0.5:
             if self.wue:                                    # noch mitten im vorigen Übergang: dessen geliehene Effekte zurück
@@ -1154,7 +1185,7 @@ class App:
             self.dirty()
             return
         self.alles_senden()
-        self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)} · 12 Muster", 4)
+        self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt.get('art', '')} · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 4)
         if war and self.e["lied"]:
             self.kette_pos = 0
 
@@ -1424,6 +1455,17 @@ class App:
         """Der Stil, in dem gewürfelt wird (bleibt gewählt, bis man ihn ändert)."""
         s = self.e.get("stil") or self.projekt.get("stil")
         return s if s in generator.STILE else "Tekk"
+
+    def art(self):
+        a = self.e.get("art", "Gemischt")
+        return a if a in generator.ARTEN else "Gemischt"
+
+    def art_weiter(self, d=1):
+        """Würfel-Art: derselbe Stil, andere Stimmung – Gemischt, Klassisch, Instrumente, Verträumt, Dunkel, Minimal, Wild."""
+        n = generator.ART_NAMEN
+        self.e["art"] = n[(n.index(self.art()) + d) % len(n)]
+        json_speichern(EINST, self.e)
+        self.melde(f"Würfel-Art {self.e['art']}: {generator.ARTEN[self.e['art']]}", 3)
 
     def stil_weiter(self, d):
         n = generator.STIL_NAMEN
@@ -1714,6 +1756,24 @@ class App:
                     self.dreh((pygame.K_q, pygame.K_w, pygame.K_e, pygame.K_z).index(ev.key), -1 if ev.mod & pygame.KMOD_SHIFT else 1)
             elif ev.type == pygame.KEYUP and ev.key in self.TASTATUR:
                 self.taste(self.TASTATUR[ev.key], False)
+            elif ev.type in (pygame.FINGERDOWN, pygame.FINGERMOTION, pygame.FINGERUP):
+                # Touchscreen mit mehreren Fingern: jeder Finger hält seine eigene Fläche (zwei Tasten zugleich, Regler + Taste …)
+                self.finger_da = True
+                self.eingabe_zeit = time.monotonic()
+                bw, bh = self.s.get_size()
+                pos = (int(ev.x * bw), int(ev.y * bh))
+                f = ("f", getattr(ev, "finger_id", 0))
+                if ev.type == pygame.FINGERDOWN:
+                    if self.hilfe:
+                        self.hilfe = False
+                    else:
+                        self.zonen.druck(pos, f)
+                elif ev.type == pygame.FINGERMOTION:
+                    self.zonen.zieh(pos, f)
+                else:
+                    self.zonen.los(pos, f)
+            elif ev.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION, pygame.MOUSEBUTTONUP) and getattr(ev, "touch", False) and getattr(self, "finger_da", False):
+                pass                                            # kommt vom Finger – der ist oben schon behandelt
             elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
                 self.eingabe_zeit = time.monotonic()
                 if self.hilfe:
@@ -1787,7 +1847,7 @@ class App:
             if int(z[3]) < 0 and m != self.projekt["akt"] and self.kette_pos < 0 and jetzt - self.geaendert > 0.5:
                 pass
             # Lied-Kette: im letzten halben Takt das nächste Muster vormerken
-            if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0 and not self.ueb:
+            if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0 and not self.ueb and not self.sprung:
                 ln = self.projekt["muster"][m]["len"]
                 kette = self.projekt["kette"]
                 if z[1] < ln - 8:
@@ -1837,6 +1897,13 @@ class App:
             self.fern_stand = fern.stand(self)
         if self.wue:
             wechsel.schritt(self)
+        if self.sprung and z and z[0] > 0.5:                   # Springen: kurz nach jeder Eins die nächste Variation vormerken
+            s_ = int(z[1]) % 16
+            if s_ >= 8:
+                self.sprung["scharf"] = True
+            elif self.sprung["scharf"]:
+                self.sprung["scharf"] = False
+                self._sprung()
         if self.mit and not (z and z[0] > 0.5):               # Stop: den letzten Abschnitt noch notieren
             self._mit_ablegen()
         if self.geaendert and jetzt - self.geaendert > 3.0:

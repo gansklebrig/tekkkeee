@@ -21,6 +21,7 @@ os.environ["TM_KEINE_BERICHTE"] = "1"
 import pygame  # noqa: E402
 
 import ansichten  # noqa: E402
+import bild  # noqa: E402
 import modell as M  # noqa: E402
 import tekk  # noqa: E402
 
@@ -96,6 +97,7 @@ tt("SEL")
 pruef(app.muster["spuren"][5][3] is not None, "Pfeil + SEL setzt einen Schritt")
 foto("1-raster-leer")
 
+app.e["art"], app.e["wuerfel_ueb"] = "Klassisch", False      # im Test ohne Zufall: klassische Art, sofort umschalten
 print("Würfeln und Abspielen")
 app.wuerfeln("Tekk")
 pruef(sum(1 for m in app.projekt["muster"] if not M.muster_leer(m)) == 12, "Würfel füllt zwölf Muster")
@@ -506,6 +508,65 @@ while app.projekt["spuren"][0].get("eigen") != "wumm.wav" and time.time() - t0 <
     runde(1, 0.05)
 pruef(app.projekt["spuren"][0].get("eigen") == "wumm.wav" and app.projekt["spuren"][0]["p"]["sample"] >= 256, "Klang vom Stick holen und auf die Spur legen")
 app.liste = None
+
+print("Mehrere Finger, Muster-Fenster: F1/F2")
+app.liste = None
+app.ansicht, app.lseite = "live", 0
+runde(2)
+bw, bh = app.s.get_size()
+
+
+def finger(art, nr, pos):
+    pygame.event.post(pygame.event.Event(art, finger_id=nr, touch_id=1, x=pos[0] / bw, y=pos[1] / bh, dx=0, dy=0, pressure=1.0))
+    runde(2)
+
+
+z_fill = next(z for z in app.zonen.liste if z[1] and z[0].collidepoint(app.x0 + bild.S(100), app.y0 + bild.S(80)))[0].center
+z_stot = next(z for z in app.zonen.liste if z[1] and z[0].collidepoint(app.x0 + bild.S(560), app.y0 + bild.S(80)))[0].center
+finger(pygame.FINGERDOWN, 1, z_fill)
+finger(pygame.FINGERDOWN, 2, z_stot)
+pruef(app.live["fill"] and app.live["stutter"], "zwei Finger halten zwei Tasten zugleich (Fill + Stotter)")
+finger(pygame.FINGERUP, 1, z_fill)
+pruef(not app.live["fill"] and app.live["stutter"], "ein Finger los: nur seine Taste geht aus")
+finger(pygame.FINGERUP, 2, z_stot)
+pruef(not app.live["stutter"] and app.zonen.aktiv is None, "beide los: alles aus")
+app.ansicht, app.mseite = "muster", 0
+runde(2)
+app.taste("F1", True)
+app.taste("F2", True)
+pruef(app.live["drums"] and app.live["melodie"] and not app.live["fill"], "Muster-Fenster: F1 = Drums weg, F2 = Melodie weg (halten)")
+app.ansicht = "raster"
+app.taste("F1", False)
+app.taste("F2", False)
+pruef(not app.live["drums"] and not app.live["melodie"], "loslassen nach Fensterwechsel gibt beide wieder frei")
+app.ansicht = "muster"
+app.ton.cmd(c="play", an=1)
+runde(20, 0.03)
+app.taste("ALT", True)
+app.taste("F1", True)
+app.taste("F2", True)
+runde(3)
+pruef(app.wurf and app.sprung is not None, "ALT + F1 = Echo-Wurf, ALT + F2 = Springen")
+start = app.sprung["von"]
+gesehen = set()
+t0 = time.time()
+while time.time() - t0 < 8 and len(gesehen) < 3:
+    runde(1, 0.03)
+    gesehen.add(int(app.z[2]))
+pruef(len(gesehen) >= 3, f"Springen wechselt jeden Takt die Variation ({sorted(gesehen)})")
+app.taste("ALT", False)
+runde(3)
+pruef(not app.wurf and app.sprung is None, "ALT loslassen beendet beides")
+t0 = time.time()
+while time.time() - t0 < 6 and int(app.z[2]) != start:
+    runde(1, 0.03)
+pruef(int(app.z[2]) == start, "… und es geht zurück zur vorigen Variation")
+app.taste("F1", False)
+app.taste("F2", False)
+foto("25-muster-arten")
+app.ansicht = "live"
+foto("26-live-farben")
+app.ansicht = "raster"
 
 print("Kette, Speichern, Laden")
 app.e["lied"] = True

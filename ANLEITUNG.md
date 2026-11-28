@@ -251,3 +251,32 @@ auf dem Gerät (`berichte/offen`, höchstens 40) und geht bei der nächsten Verb
 Einrichtung: dieselbe wie bei ZynSimple – Zentrale am Handy → Extras → „Diagnose automatisch hochladen“ (privates
 Repository + Token mit „Contents: Read and write“). Ist das dort schon eingerichtet, ist hier nichts mehr zu tun.
 Stand und Test: Einstellungen → „Fehlerberichte an GitHub“ (antippen sendet einen Test-Bericht).
+
+## Würfel-Arten
+
+Unter dem Stil sitzt ein kleines Feld mit der **Würfel-Art** – antippen schaltet weiter. Der Stil bestimmt Tempo und
+Rhythmus, die Art die Stimmung:
+
+- **Gemischt** – jedes Mal eine andere Art (Instrumente am häufigsten); welche es wurde, steht in der Meldung
+- **Klassisch** – Synths wie gehabt: Bass, Acid, Stab
+- **Instrumente** – ein echtes Instrument spielt die Melodie (Frage und Antwort statt Acid-Gezwitscher), oft auch die Akkorde, manchmal Handtrommeln
+- **Orchester** – echte Orchester-Aufnahmen: Violine, Geigen, Bratschen, Celli, Querflöte, Oboe, Klarinette, Fagott, Horn, Trompete, Posaune spielen Melodie und Akkorde (gestrichen, gezupft oder kurz), dazu Pauke, Gong oder Becken
+- **Verträumt** – weiche Instrumente, lange Flächen, viel Hall, unteres Tempo des Stils, helle Tonarten
+- **Dunkel** – Phrygisch/Harmonisch/Hijaz, tiefe Flächen, dunkle Instrumente, mehr Druck
+- **Minimal** – wenig Spuren, trocken, viel Luft
+- **Wild** – oberes Tempo, Wirbel, Zwischenschläge, mehr Zerre
+
+Jetzt 1086 Klänge (1055 freie + 31 Tekk-Klänge), darunter das ganze Kammerorchester aus VSCO 2 CE (CC0) im neuen Fach **Streicher** und bei den Bläsern. Neu dabei: Kawai-Flügel, Pianino, Cembali, Pfeifenorgel-Register, Baritonsax,
+Tuba, Saxello, vier E-Bässe, mehr Flöten und Harfen sowie berechnete Instrumente (Flöte, Panflöte, Bläsersatz, Klarinette,
+Koto, Nylon-Gitarre, Sitar, Cello, Geige, kurze Streicher, Akkordeon, Celesta, Vibraphon, Marimba, Steeldrum, Spieluhr, Handpan).
+
+## Mehrere Finger, Farbstreifen, F1/F2 im Muster-Fenster
+
+- **Mehrere Finger zugleich:** Jeder Finger hält seine eigene Fläche – zwei Live-Tasten gleichzeitig, Taste halten und dabei
+  am Filter ziehen, zwei Schieber auf einmal. (Der Bildschirm des Zynthian V5 meldet mehrere Finger; meldet ein Bildschirm
+  nur einen, bleibt alles wie bisher.)
+- **Farbstreifen an den Variationen** (Live und Muster): zeigt, wie viel in der Variation los ist –
+  grün ruhig · gelb mittel · orange voll · rot Gipfel; je länger/höher der Streifen, desto mehr.
+- **Im Muster-Fenster:** F1 = Drums weg, F2 = Melodie weg (halten). Mit **ALT**: F1 = Echo-Wurf (alles außer Kick und Bass
+  fliegt ins Echo, beim Loslassen klingen die Fahnen aus), F2 = Springen (jeden Takt eine andere Variation; loslassen
+  = zurück zur vorigen). In den anderen Fenstern bleiben F1–F4 Fill, Aufbau, Stotter, Break.

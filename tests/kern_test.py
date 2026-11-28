@@ -361,6 +361,30 @@ ton, sicher = klang_messen.tonhoehe(x)
 pruef(abs((ton - 2) % 12) < 0.1 or abs((ton - 2) % 12 - 12) < 0.1, f"Handpan-Klang im Preset Nebeltanz klingt auf D ({ton:.2f})")
 pruef(set(klang.merkmal(k) is not None for k in [x_ for g_, _ in klang.GRUPPEN for x_ in klang.auswahl(g_)]) == {True}, "jeder Klang ist vermessen")
 
+# 4. Würfel-Arten: jeder Stil in jeder Art – zwölf Muster, alles Tonale gestimmt, und die Art macht hörbar einen Unterschied
+schief, instr, leer = [], 0, []
+for stil in generator.STIL_NAMEN:
+    for art in generator.ART_NAMEN:
+        p = generator.erzeugen(stil, saat=7, art=art)
+        if sum(1 for mu in p["muster"] if not modell.muster_leer(mu)) != 12 or any(k_.startswith("_") for k_ in p):
+            leer.append((stil, art))
+        for i, sp in enumerate(p["spuren"]):
+            if sp["p"]["typ"] < 0.5 and sp["p"]["folgt"] >= 0.5:
+                mk = klang.merkmal(sp["eigen"] or klang.NAMEN[int(sp["p"]["sample"])])
+                klasse = (mk["ton"] + sp["p"]["tune"] - p["grundton"]) % 12
+                ziele = [0, 7] if i == 0 else (modell.SKALEN[p["skala"]] if i == 3 else [0])
+                if min(min(abs(klasse - s), 12 - abs(klasse - s)) for s in ziele) > 0.06:
+                    schief.append((stil, art, sp["name"], sp["eigen"]))
+        if art in ("Instrumente", "Verträumt") and p["spuren"][5]["p"]["typ"] < 0.5:
+            instr += 1
+pruef(not leer and not schief, f"{len(generator.STIL_NAMEN) * len(generator.ART_NAMEN)} Würfe (Stil × Art): vollständig und gestimmt {leer[:2]} {schief[:2]}")
+pruef(instr >= 2 * len(generator.STIL_NAMEN) - 2, f"Instrumente/Verträumt: in {instr} von {2 * len(generator.STIL_NAMEN)} Würfen spielt ein Instrument die Melodie")
+a_, b_ = generator.erzeugen("Tekk", saat=3, art="Minimal"), generator.erzeugen("Tekk", saat=3, art="Wild")
+zahl = lambda p_: sum(1 for mu in p_["muster"][:12] for sp_ in mu["spuren"] for s_ in sp_ if s_)   # noqa: E731
+pruef(zahl(a_) < 0.8 * zahl(b_), f"Minimal hat deutlich weniger Schritte als Wild ({zahl(a_)} gegen {zahl(b_)})")
+pruef(generator.erzeugen("Tekk", saat=5) == generator.erzeugen("Tekk", saat=5, art="Klassisch") and generator.erzeugen("Tekk", saat=5)["art"] == "Klassisch",
+      "ohne Angabe wird klassisch gewürfelt (alte Saaten ergeben dieselben Tracks)")
+
 print("Unsinn an die Ton-Maschine")
 m = neue_maschine()
 for b in modell.befehle(presets.werk("Finsterwald")):

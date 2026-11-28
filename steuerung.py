@@ -77,6 +77,8 @@ def karte(app):
                  SEL=("Spur stumm", ROT if p["spuren"][app.spur]["p"]["mute"] else dunkler(ROT, 0.35)),
                  F1=("Drums weg", VIOLETT if app.live["drums"] else dunkler(VIOLETT, 0.4)), F2=("Melodie weg", VIOLETT if app.live["melodie"] else dunkler(VIOLETT, 0.4)),
                  F3=("Stotter " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1], ROSA), F4=("Filter Mitte", ORANGE))
+        if app.ansicht == "muster":
+            k.update(F1=("Echo-Wurf (halten)", ROSA if app.wurf else dunkler(ROSA, 0.4)), F2=("Springen (halten)", GELB if app.sprung else dunkler(GELB, 0.4)))
         return "ALT gehalten · Schnellgriffe", k, ["Tempo", "Swing", "Filter", "Lautstärke"]
     if e:
         k[e] = (EBENEN[e], WEISS)
@@ -130,6 +132,9 @@ def karte(app):
              REC=("Aufnahme", ROT if app.rec else ((120, 30, 0) if app.mitschnitt else dunkler(ROT, 0.12))))
     for t, key, name in (("F1", "fill", "Fill"), ("F2", "build", "Aufbau"), ("F3", "stutter", "Stotter"), ("F4", "break", "Break")):
         k[t] = (name + " (halten)", ORANGE if app.live[key] else dunkler(ORANGE, 0.16))
+    if a == "muster":                                           # im Muster-Fenster: F1/F2 nehmen Drums bzw. Melodie raus (mit ALT: Echo-Wurf, Springen)
+        k["F1"] = ("Drums weg (halten)", VIOLETT if app.live["drums"] else dunkler(VIOLETT, 0.25))
+        k["F2"] = ("Melodie weg (halten)", VIOLETT if app.live["melodie"] else dunkler(VIOLETT, 0.25))
     pfeil = dunkler(GOLD, 0.25)
     if a == "raster":
         hat = bool(app.schritt())
@@ -202,6 +207,11 @@ def _alle_laut(app):
 
 def _in_ebene(app, e, name, an):
     """Taste, während eine Ebenen-Taste gehalten wird. → True, wenn sie etwas getan hat"""
+    if e == "ALT" and name in ("F1", "F2") and app.ansicht == "muster":
+        key = "wurf" if name == "F1" else "sprung"
+        (app.echo_wurf if name == "F1" else app.springen)(an)
+        (app.alt_fx.add if an else app.alt_fx.discard)(key)
+        return True
     if e == "ALT" and name in ("F1", "F2"):
         key = "drums" if name == "F1" else "melodie"
         app.live_setzen(key, an)
@@ -282,7 +292,7 @@ def taste(app, name, an):
             benutzt = app.halt_benutzt
             app.halt = None
             for key in list(app.alt_fx):                        # was die Ebene festgehalten hat, loslassen
-                app.live_setzen(key, False)
+                {"wurf": app.echo_wurf, "sprung": app.springen}.get(key, lambda an, key=key: app.live_setzen(key, an))(False)
             app.alt_fx.clear()
             if kurz and not benutzt:
                 _antippen(app, name)
@@ -296,6 +306,15 @@ def taste(app, name, an):
             return
     # ---- Grundbelegung ----
     fx = {"F1": "fill", "F2": "build", "F3": "stutter", "F4": "break"}
+    if app.ansicht == "muster" or (not an and name in getattr(app, "muster_fx", {})):
+        # im Muster-Fenster nehmen F1/F2 Drums bzw. Melodie raus; losgelassen wird, was gedrückt wurde – auch nach einem Fensterwechsel
+        if name in ("F1", "F2"):
+            key = app.muster_fx.pop(name, None) if not an else ("drums" if name == "F1" else "melodie")
+            if an:
+                app.muster_fx[name] = key
+            if key:
+                return app.live_setzen(key, an)
+            return
     if name in fx:
         return app.live_setzen(fx[name], an)
     if not an:

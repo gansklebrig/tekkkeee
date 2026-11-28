@@ -346,6 +346,7 @@ def muster(app):
     spielt = int(z[2]) if (z and z[0] > 0.5) else -1
     vor = int(z[3]) if z else -1
     blink = int(time.monotonic() * 4) % 2
+    wucht = intensitaet(p)
     for i in range(M.NPAT):
         r = _r(app, 4 + (i % 4) * 100, 44 + (i // 4) * 70, 96, 66)
         leer = M.muster_leer(p["muster"][i])
@@ -362,6 +363,10 @@ def muster(app):
             for t in range(M.NT):
                 if any(p["muster"][i]["spuren"][t]):
                     pygame.draw.rect(s, B.SPUR_FARBEN[t], (r.x + S(8 + t * 10), r.bottom - S(16), S(8), S(8)), border_radius=2)
+        if not leer:
+            w = wucht[i]
+            fb = B.misch(B.GRUEN, B.GELB, min(1.0, w * 2.5)) if w < 0.4 else (B.misch(B.GELB, B.ORANGE, (w - 0.4) / 0.3) if w < 0.7 else B.misch(B.ORANGE, B.ROT, min(1.0, (w - 0.7) / 0.3)))
+            pygame.draw.rect(s, fb, (r.right - S(7), r.bottom - S(8) - int((r.h - S(34)) * w), S(4), S(4) + int((r.h - S(34)) * w)), border_radius=2)
         app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
     # Tonart
     y = 330
@@ -388,13 +393,13 @@ def muster(app):
     knopf(app, r, "", tipp=lambda q: app.wuerfeln(app.stil()), farbe=B.GOLD, aktiv=True)
     B.symbol(s, "wuerfel", (r.x + S(26), r.centery), S(15), (255, 250, 240))
     B.text(s, "Würfeln", 15, (r.x + S(84), r.centery), (255, 250, 240), fett=True)
-    rs = _r(app, x + 130, 44, bw - 130, 62)
+    # oben der Stil (Pfeile blättern, Mitte öffnet die Liste), darunter die Würfel-Art (antippen = nächste)
+    rs = _r(app, x + 130, 44, bw - 130, 34)
     B.kasten(s, B.KARTE2, rs, 7)
     B.kasten(s, B.GOLD, rs, 7, 1)
-    B.symbol(s, "pfeil_l", (rs.x + S(14), rs.centery), S(8), B.GOLD)
-    B.symbol(s, "pfeil_r", (rs.right - S(14), rs.centery), S(8), B.GOLD)
-    B.text(s, "Stil", 10, (rs.centerx, rs.y + S(12)), B.TX2)
-    B.text(s, app.stil(), 15, (rs.centerx, rs.centery + S(5)), B.GOLD2, fett=True, max_b=rs.w - S(52))
+    B.symbol(s, "pfeil_l", (rs.x + S(13), rs.centery), S(7), B.GOLD)
+    B.symbol(s, "pfeil_r", (rs.right - S(13), rs.centery), S(7), B.GOLD)
+    B.text(s, app.stil(), 14, rs.center, B.GOLD2, fett=True, max_b=rs.w - S(50))
 
     def stil_tipp(q):
         if q[0] < rs.x + S(34):
@@ -404,6 +409,13 @@ def muster(app):
         else:
             app.stil_liste()
     app.zonen.neu(rs, tipp=stil_tipp)
+    ra = _r(app, x + 130, 81, bw - 130, 25)
+    art_farbe = {"Gemischt": B.GOLD, "Klassisch": B.ORANGE, "Instrumente": B.GRUEN, "Orchester": B.GELB, "Verträumt": B.ROSA, "Dunkel": B.VIOLETT, "Minimal": B.TX2, "Wild": B.ROT}[app.art()]
+    B.kasten(s, B.misch(B.KARTE2, art_farbe, 0.22), ra, 6)
+    B.kasten(s, art_farbe, ra, 6, 1)
+    pygame.draw.circle(s, art_farbe, (ra.x + S(12), ra.centery), S(4))
+    B.text(s, app.art(), 12, (ra.centerx + S(6), ra.centery), B.CHAMP, fett=True, max_b=ra.w - S(30))
+    app.zonen.neu(ra, tipp=lambda q: app.art_weiter(1))
     hb = bw / 2
     knopf(app, _r(app, x, 112, hb - 3, 46), "Muster kopieren", tipp=lambda q: app.muster_kopieren(), groesse=13)
     knopf(app, _r(app, x + hb + 3, 112, hb - 3, 46), "Muster leeren", tipp=lambda q: app.muster_leeren(), groesse=13)
@@ -568,6 +580,20 @@ def effekt_pult(app):
     knopf(app, _r(app, 4 + 3 * vb, 398, vb - 4, 28), "Mitschnitt", tipp=lambda q: app.mitschnitt_setzen(not app.mitschnitt), aktiv=app.mitschnitt, farbe=B.ROT, groesse=12)
 
 
+GEWICHT = [2.2, 1.4, 0.7, 0.7, 1.6, 1.0, 1.2, 0.6]     # wie sehr eine Spur zur Wucht beiträgt: Kick und Bass am meisten
+
+
+def intensitaet(p):
+    """Je Muster 0…1: wie viel los ist (Schritte × Gewicht der Spur × Anschlag), bezogen auf das vollste Muster."""
+    roh = []
+    for mu in p["muster"]:
+        n = max(1, int(mu.get("len", 16)))
+        roh.append(sum(GEWICHT[t] * sum(s[0] / 100.0 for s in sp[:n] if s) for t, sp in enumerate(mu["spuren"])) / n)
+    oben = max(roh) or 1.0
+    unten = min((x for x in roh if x > 0), default=0.0) * 0.85
+    return [max(0.0, min(1.0, (x - unten) / max(1e-6, oben - unten))) if x > 0 else 0.0 for x in roh]
+
+
 def live(app):
     if app.lseite == 1:
         return effekt_pult(app)
@@ -592,6 +618,7 @@ def live(app):
     blink = int(time.monotonic() * 4) % 2
     titel = p.get("titel") or []
     mb = (INHALT_B - 8) / 16.0
+    wucht = intensitaet(p)
     for i in range(M.NPAT):
         r = _r(app, 4 + i * mb, 218, mb - 3, 46)
         leer = M.muster_leer(p["muster"][i])
@@ -601,8 +628,12 @@ def live(app):
         B.kasten(s, B.GOLD2 if (i == vor and blink) else farbe, r, 7, 3 if (i == spielt or i == vor) else (2 if akt else 1))
         B.text(s, M.MUSTER_NAMEN[i], 15, (r.centerx, r.y + S(15)), B.LINIE if leer else B.CHAMP, fett=True)
         if not leer and i < len(titel):
-            B.text(s, str(titel[i]), 9, (r.centerx, r.bottom - S(11)), B.TX2, max_b=r.w - S(4))
+            B.text(s, str(titel[i]), 9, (r.centerx, r.bottom - S(14)), B.TX2, max_b=r.w - S(4))
         if not leer:
+            # Farbstreifen = wie viel in dieser Variation los ist: grün ruhig · gelb mittel · orange voll · rot Gipfel
+            w = wucht[i]
+            fb = B.misch(B.GRUEN, B.GELB, min(1.0, w * 2.5)) if w < 0.4 else (B.misch(B.GELB, B.ORANGE, (w - 0.4) / 0.3) if w < 0.7 else B.misch(B.ORANGE, B.ROT, min(1.0, (w - 0.7) / 0.3)))
+            pygame.draw.rect(s, fb, (r.x + S(4), r.bottom - S(5), max(S(4), int((r.w - S(8)) * (0.25 + 0.75 * w))), S(3)), border_radius=1)
             app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
     g = p["g"]
     schieber(app, _r(app, 4, 268, INHALT_B - 8, 54), "Filter   ← dumpf · offen · dünn →", app.glob_text("filter"), g["filter"],
