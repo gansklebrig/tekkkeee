@@ -325,6 +325,34 @@ async function ablauf(p, name) {
   pruefe(await T(p, "T.p.stil") === "Dub", "Datei laden wirkt nicht");
   await p.evaluate(() => window.tekkImport("{kaputt"));
   pruefe(await T(p, "T.p.stil") === "Dub", "Eine kaputte Datei zerstört das Projekt");
+  // ---- Update aus der App (die Android-Hülle ist hier nachgestellt) ----
+  await p.evaluate(() => {
+    const st = { installiert: "1.2.7", neu: "", neuerungen: "", groesse: -1, bereit: false, angefangen: 0, laeuft: "", fortschritt: -1, fehler: "", reste: 0, resteBytes: 0, auto: true, vorladen: true, gesucht: 1, darf: true };
+    window.__upd = st; window.__rufe = [];
+    window.Android = { updateStand: () => JSON.stringify(st), updateSuchen: () => __rufe.push("suchen"), updateStarten: () => __rufe.push("starten"),
+      updateAufraeumen: () => { __rufe.push("aufraeumen"); st.reste = 0; }, updateEinstellen: (w, an) => { st[w] = an; window.tekkUpdate(st); } };
+  });
+  await tipp(p, "#mehr");
+  pruefe((await p.locator("#blatt").innerText()).includes("Version 1.2.7 · aktuell"), "Update: zeigt die installierte Version nicht");
+  await tipp(p, '#blatt [data-a="updateSuchen"]');
+  await p.evaluate(() => { Object.assign(__upd, { neu: "1.2.9", groesse: 26214400, reste: 2, resteBytes: 31457280 }); window.tekkUpdate(__upd); });
+  pruefe((await p.locator("#blatt").innerText()).includes("Version 1.2.9 ist da") && await p.locator('#blatt [data-a="updateStarten"]').innerText() === "Jetzt aktualisieren (25 MB)", "Update: neue Version wird nicht angeboten");
+  pruefe(await p.locator("#mehr.neu").count() === 1, "Update: kein Punkt am Menü-Knopf");
+  await p.evaluate(() => { Object.assign(__upd, { angefangen: 13107200 }); window.tekkUpdate(__upd); });
+  pruefe(await p.locator('#blatt [data-a="updateStarten"]').innerText() === "Download fortsetzen (50 %)", "Update: abgebrochener Download wird nicht erkannt");
+  await p.evaluate(() => { Object.assign(__upd, { angefangen: 0, bereit: true }); window.tekkUpdate(__upd); });
+  pruefe(await p.locator('#blatt [data-a="updateStarten"]').innerText() === "Installation fortsetzen", "Update: fertig geladene Version wird nicht zum Fortsetzen angeboten");
+  await tipp(p, '#blatt [data-a="updateStarten"]');
+  await p.evaluate(() => { Object.assign(__upd, { laeuft: "Wird geladen …", fortschritt: 0.4 }); window.tekkUpdate(__upd); __upd.fortschritt = 0.6; window.tekkUpdate(__upd); });
+  pruefe(await p.locator("#upd-balken").evaluate((el) => el.style.width) === "60%", "Update: der Fortschritt bewegt sich nicht");
+  await p.evaluate(() => { Object.assign(__upd, { laeuft: "", fortschritt: -1, fehler: "Download unterbrochen" }); window.tekkUpdate(__upd); });
+  pruefe((await p.locator("#blatt").innerText()).includes("Download unterbrochen"), "Update: Fehler wird nicht gezeigt");
+  await p.evaluate(() => { T.alleAuf = true; blattNeu(); });
+  await tipp(p, '#blatt [data-a="updateAufraeumen"]');
+  await tipp(p, '#blatt [data-a="updateEin"][data-v="vorladen"]');
+  pruefe(await T(p, "__rufe.join()") === "suchen,starten,aufraeumen" && await T(p, "__upd.vorladen") === false, "Update: Knöpfe erreichen die Hülle nicht");
+  await p.evaluate(() => { delete window.Android; T.upd = null; });
+  await tipp(p, '#blatt [data-a="blattZu"]');
   // Zurück-Taste des Handys
   await tipp(p, "#mehr");
   pruefe(await T(p, "window.tekkZurueck()") === true && await T(p, "T.blatt") === null, "Zurück schließt das Blatt nicht");

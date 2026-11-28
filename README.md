@@ -24,8 +24,9 @@ Regler-Bewegungen (abgespielt werden sie), Set-Liste, Stimmungen.
 
 ## Installieren und Updates
 
-Jeder Bau landet als Release mit der Datei **Tekk-Maschine.apk**. In Obtainium die Adresse dieses Repositories
-eintragen – dann kommen Updates von selbst. Gespeicherte Tracks bleiben bei Updates erhalten.
+Jeder Bau landet als Release mit der Datei **Tekk-Maschine.apk**. Die App aktualisiert sich selbst (☰ → Update): sie
+sucht von allein, lädt im WLAN vor, setzt abgebrochene Downloads und Installationen fort und räumt alte
+Installationsdateien weg (`Aktualisierer.java`). Obtainium geht ebenfalls. Gespeicherte Tracks bleiben erhalten.
 
 ## Aufbau
 

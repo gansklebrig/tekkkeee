@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private String wartenderText;
+    private Aktualisierer update;
 
     @Override
     protected void onCreate(Bundle zustand) {
@@ -70,6 +71,13 @@ public class MainActivity extends Activity {
         s.setSupportZoom(false);
         s.setTextZoom(100);
 
+        update = new Aktualisierer(this);
+        update.melderSetzen(new Aktualisierer.Melder() {
+            @Override
+            public void stand(String json) {
+                rufen("window.tekkUpdate && window.tekkUpdate(" + json + ")");
+            }
+        });
         web.addJavascriptInterface(new Bruecke(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -175,8 +183,26 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        Aktualisierer.sichtbar = true;
+        Intent frage = Aktualisierer.wartendeBestaetigung;
+        if (frage != null) {                          // die Installations-Frage kam, als die App im Hintergrund war
+            Aktualisierer.wartendeBestaetigung = null;
+            try {
+                startActivity(frage);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Installations-Frage: " + e);
+            }
+        }
+        update.altesWegraeumen();
+        update.suchen(true);                          // still, höchstens alle 6 Stunden; im WLAN wird schon vorgeladen
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
+        Aktualisierer.sichtbar = false;
         web.evaluateJavascript("window.sichern && window.sichern()", null);   // Stand festhalten, falls Android die App beendet
     }
 
@@ -206,6 +232,41 @@ public class MainActivity extends Activity {
     }
 
     private final class Bruecke {
+        // ---- Update (Menü → Update) ----
+        @JavascriptInterface
+        public String updateStand() {
+            return update.stand();
+        }
+
+        @JavascriptInterface
+        public void updateSuchen() {
+            update.suchen(false);
+        }
+
+        @JavascriptInterface
+        public void updateStarten() {
+            if (!update.darfInstallieren()) {         // Android fragt einmalig, ob die App Updates installieren darf
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Aktualisierer.erlaubnisOeffnen(MainActivity.this);
+                    }
+                });
+                return;
+            }
+            update.aktualisieren();
+        }
+
+        @JavascriptInterface
+        public void updateAufraeumen() {
+            update.aufraeumen();
+        }
+
+        @JavascriptInterface
+        public void updateEinstellen(String was, boolean an) {
+            update.einstellen(was, an);
+        }
+
         @JavascriptInterface
         public void speichern(final String name, final String text) {
             runOnUiThread(new Runnable() {

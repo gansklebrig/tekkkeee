@@ -203,3 +203,9 @@ body { display: grid; grid-template: "kopf" var(--kopf) "mitte" 1fr "leiste" var
 .klapp.auf { border-color: #5a4630; }
 .klapp.auf .klapp-kopf { color: var(--hell); }
 .klapp-inhalt { padding: 2px 10px 10px; }
+
+/* ---- Update ---- */
+.balken { height: 10px; border-radius: 5px; background: var(--karte2); overflow: hidden; }
+.balken i { display: block; height: 100%; background: var(--gruen); transition: width .2s; }
+#mehr { position: relative; }
+#mehr.neu::after { content: ""; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--gruen); }

@@ -1,5 +1,20 @@
 # Tekk-Maschine für Android – Anleitung
 
+## Update aus der App (ab 1.2)
+
+**☰ → Update.** Die App sucht beim Öffnen und danach alle 6 Stunden selbst nach einer neuen Version; gibt es eine,
+erscheint ein grüner Punkt am ☰ und ein Hinweis. „Jetzt aktualisieren“ lädt und installiert – Android fragt einmal
+„Aktualisieren?“ (und beim allerersten Mal, ob die Tekk-Maschine Updates installieren darf). Tracks und Einstellungen bleiben.
+
+- Im WLAN lädt die App die neue Version schon im Hintergrund vor – dann heißt der Knopf **Installation fortsetzen**
+  und es wird nichts mehr heruntergeladen. Das gilt auch, wenn eine Installation abgebrochen wurde.
+- Bricht ein Download ab, geht er beim nächsten Mal an derselben Stelle weiter (**Download fortsetzen**).
+- Jede geladene Datei wird geprüft (Größe und Prüfsumme), bevor sie installiert wird.
+- **Update-Einstellungen:** von selbst suchen und vorladen an/aus, und **Aufräumen** – zeigt alte Installationsdateien
+  und löscht sie. Nach einem gelungenen Update räumt die App von selbst auf.
+
+Obtainium geht weiterhin; nötig ist es nicht mehr.
+
 ## Aufgeräumt (ab 1.1)
 
 Jede Ansicht zeigt nur, was man beim Spielen braucht. Alles Seltenere liegt in Zeilen mit **▸** – antippen klappt sie

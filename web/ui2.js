@@ -196,6 +196,7 @@ function menue() {
     h += `<h3>Gespeichert</h3><div class="liste">` + liste.map((x) => `<div class="zeile2"><button data-a="laden" data-v="${esc(x.name)}">${esc(x.name)}</button><button data-a="loeschen" data-v="${esc(x.name)}" aria-label="Löschen">✕</button></div>`).join("") + `</div>`;
   }
   if (korb.length) h += `<div class="liste"><button data-a="zurueckholen" class="leise">Gelöschtes zurückholen (${korb.length})</button></div>`;
+  h += updateHTML();
   h += klapp("menue:werk", "Fertige Tracks", () => `<div class="reihe">` + I().werk.map((n) => `<button class="chip" data-a="werk" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`, I().werk.length + " Stück");
   h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
     <button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button>
@@ -208,6 +209,57 @@ function menue() {
   h += `<div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>`;
   blatt(h, "menue");
 }
+// ---- Update aus der App (nur in der Android-App; den Stand liefert die Hülle) ----
+function updateStand() {
+  if (!(window.Android && Android.updateStand)) return null;
+  try { T.upd = JSON.parse(Android.updateStand()); } catch (e) { T.upd = null; }
+  return T.upd;
+}
+function mb(bytes) { return (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0).replace(".", ",") + " MB"; }
+function updateHTML() {
+  const u = updateStand();
+  if (!u) return "";
+  let knopf, text;
+  if (u.laeuft) {
+    const p = u.fortschritt >= 0 ? Math.round(u.fortschritt * 100) : -1;
+    text = esc(u.laeuft) + (p >= 0 ? ` ${p} %` : "");
+    knopf = `<div class="balken"><i id="upd-balken" style="width:${p >= 0 ? p : 100}%"></i></div>`;
+  } else if (u.neu) {
+    text = `<b style="color:var(--gruen)">Version ${esc(u.neu)} ist da</b> · installiert ist ${esc(u.installiert)}`;
+    const was = u.bereit ? "Installation fortsetzen" : u.angefangen ? `Download fortsetzen (${u.groesse > 0 ? Math.round(u.angefangen / u.groesse * 100) + " %" : mb(u.angefangen)})` : "Jetzt aktualisieren" + (u.groesse > 0 ? ` (${mb(u.groesse)})` : "");
+    knopf = `<button class="gross" style="width:100%;border-color:var(--gruen);color:var(--gruen)" data-a="updateStarten">${was}</button>` +
+      (u.bereit ? `<div class="leise" style="margin-top:4px">Schon fertig geladen – es wird nichts mehr heruntergeladen.</div>` : "") +
+      (u.darf ? "" : `<div class="leise" style="margin-top:4px">Android fragt einmalig, ob die Tekk-Maschine Updates installieren darf: einschalten, zurückkehren, nochmal tippen.</div>`);
+  } else {
+    text = `Version ${esc(u.installiert)} · ` + (u.gesucht ? "aktuell" : "noch nicht gesucht");
+    knopf = `<button class="chip" data-a="updateSuchen">Nach Update suchen</button>`;
+  }
+  let h = `<h3>Update</h3><div class="karte"><div id="upd-text" style="margin-bottom:8px">${text}</div>${knopf}` +
+    (u.fehler ? `<div style="color:var(--rot);margin-top:6px">${esc(u.fehler)}</div>` : "") + `</div>`;
+  h += klapp("menue:update", "Update-Einstellungen", () =>
+    (u.neuerungen ? `<div class="leise" style="white-space:pre-wrap;margin-bottom:8px">${esc(u.neuerungen.slice(0, 1200))}</div>` : "") +
+    `<div class="reihe"><button class="chip gruen${u.auto ? " an" : ""}" data-a="updateEin" data-v="auto">sucht von selbst</button>
+      <button class="chip gruen${u.vorladen ? " an" : ""}" data-a="updateEin" data-v="vorladen">lädt im WLAN schon vor</button>
+      ${u.neu ? `<button class="chip" data-a="updateSuchen">Nochmal suchen</button>` : ""}</div>
+    <div class="reihe" style="margin-top:8px">${u.reste ? `<button class="chip" data-a="updateAufraeumen">Aufräumen: ${u.reste} alte Installationsdatei${u.reste > 1 ? "en" : ""} · ${mb(u.resteBytes)}</button>` : `<span class="leise">Keine alten Installationsdateien auf dem Gerät.</span>`}</div>
+    <div class="leise" style="margin-top:6px">Gespeicherte Tracks und Einstellungen bleiben bei jedem Update erhalten.</div>`,
+    u.reste ? u.reste + " alte Datei" + (u.reste > 1 ? "en" : "") : "");
+  return h;
+}
+let updGemeldet = "";
+window.tekkUpdate = function (u) {                // die Hülle meldet jede Änderung (Suche fertig, Fortschritt, Fehler)
+  const alt = T.upd || {};
+  T.upd = u;
+  $("#mehr").classList.toggle("neu", !!u.neu);
+  if (u.neu && u.neu !== updGemeldet && !u.laeuft) { updGemeldet = u.neu; if (T.p && T.blatt !== "menue") melde(`Version ${u.neu} ist da – ☰ → Update`, 4); }
+  if (T.blatt !== "menue") return;
+  const b = $("#upd-balken");
+  if (b && u.laeuft && alt.laeuft === u.laeuft) {   // nur der Balken bewegt sich: nichts neu aufbauen
+    b.style.width = (u.fortschritt >= 0 ? Math.round(u.fortschritt * 100) : 100) + "%";
+    $("#upd-text").textContent = u.laeuft + (u.fortschritt >= 0 ? ` ${Math.round(u.fortschritt * 100)} %` : "");
+  } else blattNeu();
+};
+
 function bauenBlatt() {
   blatt(`<div class="blatt-kopf"><b style="color:${FARBEN[T.spur]}">Bauen · ${esc(T.p.spuren[T.spur].name)}</b><button data-a="blattZu">Fertig</button></div>${bauenHTML()}`, "bauen");
 }
@@ -479,6 +531,10 @@ const A = {
   zurueckholen() { const n = projektZurueckholen(); if (n) melde(`„${n}“ ist wieder da`); blattNeu(); },
   werk(el) { merken(); T.p = py("werk", el.dataset.v); T.cur = T.seite = 0; allesSenden(T.e.im_takt && T.spielt); melde(`„${el.dataset.v}“ · ${Math.round(T.p.g.bpm)} BPM · ${tonartText()}`, 3); blattZu(); },
   folgen() { T.e.folgen = !T.e.folgen; geaendert(); blattNeu(); },
+  updateSuchen() { Android.updateSuchen(); },
+  updateStarten() { Android.updateStarten(); },
+  updateAufraeumen() { Android.updateAufraeumen(); melde("Alte Installationsdateien gelöscht", 2); },
+  updateEin(el) { const u = T.upd || {}; Android.updateEinstellen(el.dataset.v, !u[el.dataset.v]); },
   exportieren() {
     const text = projektText(), name = (T.p.datei || T.p.name || "Tekk").replace(/[\\/:*?"<>|]/g, " ") + ".json";
     if (window.Android && Android.speichern) return Android.speichern(name, text);
@@ -599,6 +655,8 @@ starten((text, anteil) => {
   zeichnen();
   $("#start").remove();
   window.tekkBereit = true;
+  const u = updateStand();
+  if (u) window.tekkUpdate(u);
 }).catch((e) => {
   console.error(e);
   $("#start-text").textContent = "Die Tekk-Maschine startet nicht: " + (e && e.message || e) + " – hilft meist: im Play Store „Android System WebView“ (und Chrome) aktualisieren.";
