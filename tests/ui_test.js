@@ -46,7 +46,7 @@ async function ablauf(p, name) {
   console.log(`— ${name}: Start`);
   pruefe(await T(p, "ctx.state") === "running", "Ton läuft nicht");
   pruefe(await T(p, "T.rate") === 48000, "falsche Rate");
-  pruefe(await T(p, "T.info.stile.length") === 12, "es fehlen Stile");
+  pruefe(await T(p, "T.info.stile.length") >= 15, "es fehlen Stile");
   pruefe(await T(p, "T.klaenge.frei.length") > 1000, "es fehlen Klänge");
   await p.screenshot({ path: `${fotos}/${name}-01-raster.png` });
 
