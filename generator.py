@@ -11,6 +11,8 @@ Gleiche Saat = gleicher Track. Jede Spur lässt sich einzeln neu würfeln (spur_
 """
 import random
 
+import geschmack
+import json
 import klang
 from modell import (NT, P_STANDARD, G_STANDARD, SKALEN, leeres_muster, neues_projekt, schritt)
 
@@ -308,8 +310,8 @@ def _nimm(r, liste, gruppe=None, zufall=0.0):
     alle = [k for g_, _ in klang.GRUPPEN for k in klang.auswahl(g_)]
     gut = [k for k in liste if k in alle]
     if gruppe and da and (not gut or r.random() < zufall):
-        return r.choice(sorted(da))
-    return r.choice(gut) if gut else klang.NAMEN[0]
+        return r.choice(geschmack.filtern(sorted(da)))
+    return r.choice(geschmack.filtern(gut)) if gut else klang.NAMEN[0]
 
 
 # ---- Würfel-Arten: derselbe Stil, andere Stimmung ----
@@ -409,7 +411,7 @@ def _art_klaenge(r, projekt, stil, setz):
             melodie_instr(INSTR_DUNKEL)
         dunkle = [k for k in klang.auswahl("atmo") if klang.stimmung(k, grundton) is not None and (klang.merkmal(k) or {}).get("hell", 9999) < 900]
         if dunkle and psy < 2:
-            setz(6, "Dunkel", r.choice(dunkle), "ton", mal=0.9, rev=0.55, sc=0.4)
+            setz(6, "Dunkel", r.choice(geschmack.filtern(dunkle)), "ton", mal=0.9, rev=0.55, sc=0.4)
             projekt["_flaeche"] = True
         if sp[5]["p"]["typ"] >= 0.5:
             sp[5]["p"].update(okt=0, drive=min(1.0, sp[5]["p"].get("drive", 0.3) + 0.2))
@@ -555,7 +557,7 @@ def _klaenge_grund(r, projekt, stil):
 
 def _da(praefixe):
     """alle freien Klänge, deren Name mit einem der Anfänge beginnt („snare Staub“ → frei/snare Staub 1 …)"""
-    return ["frei/" + n for n in klang.frei_liste() if n.startswith(tuple(praefixe))]
+    return geschmack.filtern(["frei/" + n for n in klang.frei_liste() if n.startswith(tuple(praefixe))])
 
 
 RUHIG = {
@@ -627,6 +629,23 @@ def _folge(r, skala):
     if r.random() < 0.3:
         f[3] = st[-1] - 12
     return f
+
+
+def festhalten(neu, alt, spuren):
+    """Würfel festhalten: diese Spuren behalten Klang und Schritte des alten Tracks – der Rest ist neu."""
+    for t in spuren:
+        if not 0 <= t < NT:
+            continue
+        neu["spuren"][t] = json.loads(json.dumps(alt["spuren"][t]))
+        for m in range(min(len(neu["muster"]), len(alt["muster"]))):
+            a, n = alt["muster"][m], neu["muster"][m]
+            n["spuren"][t] = json.loads(json.dumps(a["spuren"][t]))
+            n["tlen"][t] = a["tlen"][t]
+            for key, werte in (a.get("auto") or {}).items():       # aufgezeichnete Regler dieser Spur gehören dazu
+                if key.startswith(f"p:{t}:"):
+                    n.setdefault("auto", {})[key] = dict(werte)
+    neu["fest"] = sorted(set(int(t) for t in spuren if 0 <= t < NT))
+    return neu
 
 
 def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch"):

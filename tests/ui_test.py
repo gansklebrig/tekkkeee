@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """Die Oberfläche ohne Bildschirm durchspielen (mit der echten Ton-Maschine, stumm): jede Ansicht, Tippen, Tasten,
 Drehregler, Würfeln, Speichern/Laden, Menü. Legt Bildschirmfotos ab:  python3 tests/ui_test.py /tmp/fotos [800x480]"""
+import json
 import os
 import sys
 import tempfile
@@ -566,6 +567,67 @@ app.taste("F2", False)
 foto("25-muster-arten")
 app.ansicht = "live"
 foto("26-live-farben")
+app.ansicht = "raster"
+
+print("Festhalten, Daumen, Set-Liste, Würfel-Tasten")
+app.liste = None
+app.ansicht = "klang"
+app.spur_wahl(0)
+kick = json.dumps(app.projekt["spuren"][0])
+app.taste("CTRL", True)
+app.taste("REC", True)
+app.taste("REC", False)
+app.taste("CTRL", False)
+pruef(app.projekt.get("fest") == [0], "CTRL + REC hält die Spur fest")
+foto("27-klang-daumen")
+app.taste("ZS3", True)
+app.taste("REC", True)
+app.taste("REC", False)
+app.taste("ZS3", False)
+runde(3)
+pruef(json.dumps(app.projekt["spuren"][0]) == kick and app.projekt.get("fest") == [0], "ZS3 + REC würfelt – die festgehaltene Kick bleibt")
+app.fest_schalten(0)
+app.spur_wahl(2)
+vorher = app.spur_kennung()
+app.taste("CTRL", True)
+app.taste("MENU", True)
+app.taste("MENU", False)
+app.taste("CTRL", False)
+runde(3)
+import geschmack  # noqa: E402
+pruef(geschmack.urteil(vorher) == "raus" and app.spur_kennung() != vorher, f"CTRL + MENU: Klang verbannt, die Spur hat sofort einen anderen ({vorher} → {app.spur_kennung()})")
+jetzt = app.spur_kennung()
+app.daumen_hoch()
+pruef(geschmack.urteil(jetzt) == "gut", "Daumen hoch gemerkt")
+geschmack.neutral(vorher)
+geschmack.neutral(jetzt)
+name1 = app.projekt["name"]
+app.taste("ZS3", True)
+app.taste("MIXER", True)
+app.taste("MIXER", False)
+app.taste("ZS3", False)
+app.wuerfeln("Dub")
+app.set_merken()
+pruef(len(app.set_lesen()["liste"]) == 2, "ZS3 + MIXER legt den Track in die Set-Liste")
+app.taste("ZS3", True)
+app.taste("CTRL", True)
+app.taste("CTRL", False)
+app.taste("ZS3", False)
+runde(3)
+pruef(app.projekt["name"] == name1, "ZS3 + CTRL geht zum nächsten Track der Set-Liste (rundherum)")
+app.set_liste()
+foto("28-set-liste")
+app.liste = None
+art0 = app.art()
+app.taste("ZS3", True)
+app.taste("MENU", True)
+app.taste("MENU", False)
+app.taste("ZS3", False)
+pruef(app.art() != art0 and app.liste is None, "ZS3 + MENU schaltet die Würfel-Art weiter (ohne das Menü zu öffnen)")
+app.e["art"] = "Klassisch"
+app.uebergang_liste()
+pruef(app.liste is not None and len(app.liste.zeilen) == 13, "Übergangs-Liste: Zufall, elf Arten, aus")
+app.liste = None
 app.ansicht = "raster"
 
 print("Kette, Speichern, Laden")

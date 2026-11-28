@@ -280,3 +280,16 @@ Koto, Nylon-Gitarre, Sitar, Cello, Geige, kurze Streicher, Akkordeon, Celesta, V
 - **Im Muster-Fenster:** F1 = Drums weg, F2 = Melodie weg (halten). Mit **ALT**: F1 = Echo-Wurf (alles außer Kick und Bass
   fliegt ins Echo, beim Loslassen klingen die Fahnen aus), F2 = Springen (jeden Takt eine andere Variation; loslassen
   = zurück zur vorigen). In den anderen Fenstern bleiben F1–F4 Fill, Aufbau, Stotter, Break.
+
+## Festhalten, Daumen, Set-Liste
+
+- **Würfel festhalten:** Im Klang-Fenster unten rechts „fest“ (oder CTRL + REC): diese Spur bleibt beim Würfeln, wie sie ist –
+  Klang und Schritte. Ein goldener Riegel am Spur-Reiter zeigt es. Bleibt Bass, Melodie oder Akkord, bleibt auch die Tonleiter.
+- **Daumen** (nur bei Sample-Klängen, abschaltbar unter Einstellungen): „+ gut“ (CTRL + PLAY) = der Würfel nimmt diesen Klang
+  öfter. „– raus“ (CTRL + MENU) = er kommt nie wieder, und die Spur bekommt sofort einen passenden anderen.
+  Gespeichert in `geschmack.json`, bleibt bei Updates erhalten.
+- **Set-Liste:** ZS3 + MIXER legt den laufenden Track hinein, ZS3 + CTRL spielt den nächsten, ZS3 + PAD den vorigen –
+  bei laufender Musik mit Übergang. Ansehen, antippen, entfernen: Menü → Set-Liste.
+- **Würfeln per Taste:** ZS3 + REC würfelt, ZS3 + MENU schaltet die Würfel-Art weiter.
+- **Übergang wählen:** Würfel-Knopf lang drücken (oder Einstellungen → „Übergang beim Würfeln“): jedes Mal anders,
+  ein bestimmter der elf – oder keiner.

@@ -103,12 +103,17 @@ def karte(app):
         if e == "MIXER":
             k.update(F1=("alle laut", GOLD), F2=("Solo " + p["spuren"][app.spur]["name"], GELB))
         elif e == "CTRL":
-            k.update(F1=("Klang-Regal", GOLD), F2=("Spur würfeln", ORANGE))
+            fest_ = app.spur in p.get("fest", [])
+            k.update(F1=("Klang-Regal", GOLD), F2=("Spur würfeln", ORANGE), REC=("fest beim Würfeln", GOLD if fest_ else dunkler(GOLD, 0.25)))
+            if app.e.get("daumen", True) and app.spur_kennung():
+                k.update(PLAY=("Klang gut", GRUEN), MENU=("Klang raus", ROT))
         elif e == "PAD":
             k.update(F1=("Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], GRUEN if app.rmodus != "schritt" else dunkler(GRUEN, 0.3)), F2=("Takt 1 → alle", ORANGE))
         elif e == "TEMPO":
             k.update(F1=("Speichern: dann Szene drücken", ROT if app.sz_speichern else dunkler(ROT, 0.3)), F2=("alle laut", GOLD))
         else:
+            k.update(REC=("Würfeln", ORANGE), MENU=("Würfel-Art: " + app.art(), GOLD), MIXER=("in die Set-Liste", GOLD),
+                     CTRL=("Set-Liste: nächster", GRUEN), PAD=("Set-Liste: voriger", dunkler(GRUEN, 0.5)))
             k.update(F1=("Bank " + ("C/D" if app.bank == 0 else "A/B"), GOLD), F2=("Variation davon", ORANGE),
                      PLAY=("Kette " + ("aus" if app.e["lied"] else "an"), GRUEN if app.e["lied"] else dunkler(GRUEN, 0.3)),
                      TEMPO=("Übergang (4 Takte)", ORANGE if app.ueb else dunkler(ORANGE, 0.4)))
@@ -235,7 +240,10 @@ def _in_ebene(app, e, name, an):
         tun = {("MIXER", "F1"): lambda: _alle_laut(app), ("MIXER", "F2"): lambda: app.solo(app.spur), ("CTRL", "F1"): app.klang_wahl,
                ("CTRL", "F2"): app.spur_wuerfeln, ("PAD", "F1"): app.rmodus_wechsel, ("PAD", "F2"): app.takt_kopieren,
                ("ZS3", "F1"): lambda: setattr(app, "bank", 1 - app.bank), ("ZS3", "F2"): app.variation, ("ZS3", "PLAY"): app.kette_schalten,
-               ("ZS3", "TEMPO"): app.uebergang, ("TEMPO", "F1"): lambda: setattr(app, "sz_speichern", not app.sz_speichern),
+               ("ZS3", "TEMPO"): app.uebergang, ("ZS3", "REC"): lambda: app.wuerfeln(app.stil()), ("ZS3", "MENU"): app.art_weiter,
+               ("ZS3", "MIXER"): app.set_merken, ("ZS3", "CTRL"): lambda: app.set_gehen(1), ("ZS3", "PAD"): lambda: app.set_gehen(-1),
+               ("CTRL", "REC"): app.fest_schalten,
+               **({("CTRL", "PLAY"): app.daumen_hoch, ("CTRL", "MENU"): app.daumen_runter} if app.e.get("daumen", True) else {}), ("TEMPO", "F1"): lambda: setattr(app, "sz_speichern", not app.sz_speichern),
                ("TEMPO", "F2"): lambda: _alle_laut(app)}.get((e, name))
     if tun is None:
         return False

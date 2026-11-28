@@ -32,6 +32,7 @@ import bericht  # noqa: E402
 import bild as B  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
+import geschmack  # noqa: E402
 import klang  # noqa: E402
 import modell as M  # noqa: E402
 import presets as PR  # noqa: E402
@@ -48,6 +49,7 @@ BEFEHL = "/usr/local/bin/tekk-maschine"
 HAENGER = os.path.join(DATEN, "haenger.log")
 EINST = os.path.join(DATEN, "einstellungen.json")
 AKTUELL = os.path.join(DATEN, "aktuell.json")
+SETLISTE = os.path.join(DATEN, "setliste.json")
 PROJEKTE = os.path.join(DATEN, "projekte")
 PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("DJ-Pult", ["/usr/local/bin/zynsimple-dj", "dj"], "/usr/local/bin/zynsimple-dj"),
@@ -55,7 +57,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt"}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True}
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -376,6 +378,8 @@ class App:
         self.halt_seit = 0.0
         self.halt_benutzt = False
         self.alt_fx = set()
+        self.wuerfel_druck = 0.0
+        self.set = None
         self.muster_fx = {}                # im Muster-Fenster gedrückte F-Tasten → was sie gerade halten
         self.wurf = False                  # Echo-Wurf wird gehalten
         self.sprung = None                 # Springen wird gehalten: {"von": Muster, "scharf": …}
@@ -1173,13 +1177,18 @@ class App:
         self.merken()
         war = self.spielt()
         alt = self.projekt
-        self.projekt = generator.erzeugen(stil or self.stil(), projekt=self.projekt, art=self.art())
+        fest = [x for x in alt.get("fest", []) if 0 <= x < M.NT]
+        # festgehaltene Spuren bleiben: hängt eine tonale dabei, bleibt auch die Tonleiter – sonst klänge sie schief
+        self.projekt = generator.erzeugen(stil or self.stil(), projekt=self.projekt, art=self.art(),
+                                          skala=alt.get("skala") if any(x in (4, 5, 6) for x in fest) else None)
+        if fest:
+            generator.festhalten(self.projekt, alt, fest)
         self.cur = self.seite = 0
         if war and self.e.get("wuerfel_ueb", True) and not self.ueb and self.z and self.z[0] > 0.5:
             if self.wue:                                    # noch mitten im vorigen Übergang: dessen geliehene Effekte zurück
                 self.wue = None
                 wechsel.live_zurueck(self)
-            wechsel.starten(self, alt)                      # bei laufender Musik: in ein paar Takten hinüberwandern
+            wechsel.starten(self, alt, self.e.get("ueb_art") if self.e.get("ueb_art") in wechsel.NAMEN else None)   # in ein paar Takten hinüberwandern
             if self.e["lied"]:
                 self.kette_pos = 0
             self.dirty()
@@ -1188,6 +1197,137 @@ class App:
         self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt.get('art', '')} · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 4)
         if war and self.e["lied"]:
             self.kette_pos = 0
+
+    # ---- Würfel festhalten ----
+    def fest_schalten(self, t=None):
+        """Diese Spur bleibt beim Würfeln, wie sie ist (Klang und Schritte) – der Rest wird neu."""
+        t = self.spur if t is None else t
+        fest = set(self.projekt.get("fest", []))
+        (fest.discard if t in fest else fest.add)(t)
+        self.projekt["fest"] = sorted(fest)
+        self.dirty()
+        name = self.projekt["spuren"][t]["name"]
+        self.melde(f"{name} bleibt beim Würfeln" if t in fest else f"{name} wird wieder mitgewürfelt", 2)
+
+    # ---- Daumen hoch / runter ----
+    def spur_kennung(self, t=None):
+        """Kennung des Sample-Klangs einer Spur („frei/kick Dub 1“, „kick/Rund“) – None bei Synth und eigenen Klängen."""
+        sp = self.projekt["spuren"][self.spur if t is None else t]
+        if sp["p"].get("typ", 0) >= 0.5:
+            return None
+        eig = sp.get("eigen", "")
+        if eig.startswith("frei/"):
+            return eig
+        nr = int(sp["p"].get("sample", 0))
+        return klang.NAMEN[nr] if not eig and nr < len(klang.NAMEN) else None
+
+    def daumen_hoch(self):
+        k = self.spur_kennung()
+        if not k:
+            return self.melde("Bewerten geht nur bei Sample-Klängen", 2)
+        if geschmack.urteil(k) == "gut":
+            geschmack.neutral(k)
+            return self.melde("Bewertung zurückgenommen", 1.5)
+        geschmack.gut(k)
+        self.melde(f"Gemerkt: „{k.split('/')[-1]}“ kommt beim Würfeln öfter", 2.5)
+
+    def daumen_runter(self):
+        """Klang verbannen – und die Spur bekommt sofort einen anderen, der zur selben Aufgabe passt."""
+        k = self.spur_kennung()
+        if not k:
+            return self.melde("Bewerten geht nur bei Sample-Klängen", 2)
+        self.merken()
+        geschmack.raus(k)
+        t = self.spur
+        alt = self.projekt["spuren"][t]
+        for versuch in range(8):                                # ein frischer Wurf im selben Stil liefert den Ersatz für genau diese Spur
+            neu = generator.erzeugen(self.projekt.get("stil") or self.stil(), projekt=self.projekt,
+                                     art=self.projekt.get("art") if self.projekt.get("art") in generator.ARTEN else "Klassisch", skala=self.projekt.get("skala"))
+            sp = neu["spuren"][t]
+            if sp["p"].get("typ", 0) < 0.5 and (sp.get("eigen") or klang.NAMEN[int(sp["p"]["sample"])]) != k:
+                sp["p"]["midich"] = alt["p"].get("midich", 0)
+                sp["p"]["mute"] = alt["p"].get("mute", 0)
+                self.projekt["spuren"][t] = sp
+                break
+        for b in M.befehle_spur(self.projekt, t):
+            self.ton.cmd(**b)
+        self.eigen_laden(t, anspielen=not self.spielt())
+        self.dirty()
+        neu_k = self.spur_kennung(t) or "Synth"
+        self.melde(f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {neu_k.split('/')[-1]} (Rückgängig holt ihn zurück)", 4)
+
+    # ---- Set-Liste: gute Würfe merken und der Reihe nach abrufen ----
+    def set_lesen(self):
+        if getattr(self, "set", None) is None:
+            self.set = json_laden(SETLISTE, {"liste": [], "pos": -1})
+            self.set["liste"] = [x for x in self.set.get("liste", []) if isinstance(x, dict) and "p" in x][:64]
+        return self.set
+
+    def set_merken(self):
+        s = self.set_lesen()
+        if len(s["liste"]) >= 64:
+            return self.melde("Die Set-Liste ist voll (64) – erst etwas entfernen", 3)
+        p = self.projekt
+        s["liste"].append({"name": p.get("name", "Track"), "info": f"{p['g']['bpm']:.0f} BPM · {M.tonart_text(p)} · {p.get('art', '')}", "p": M._packen(p)})
+        s["pos"] = len(s["liste"]) - 1
+        json_speichern(SETLISTE, s)
+        self.melde(f"In der Set-Liste: {p.get('name', 'Track')} (Platz {len(s['liste'])})", 2.5)
+
+    def set_gehen(self, d=1, i=None):
+        """Zum nächsten/vorigen (oder einem bestimmten) Track der Set-Liste – bei laufender Musik mit Übergang."""
+        s = self.set_lesen()
+        if not s["liste"]:
+            return self.melde("Die Set-Liste ist leer – gute Würfe mit „Merken“ hineinlegen (ZS3 + MIXER)", 3)
+        s["pos"] = (s["pos"] + d) % len(s["liste"]) if i is None else max(0, min(len(s["liste"]) - 1, i))
+        json_speichern(SETLISTE, s)
+        self.merken()
+        alt = self.projekt
+        self.projekt = M._entpacken(json.loads(json.dumps(s["liste"][s["pos"]]["p"])))
+        self.projekt.pop("datei", None)
+        self.liste = None
+        self.cur = self.seite = 0
+        if self.e.get("wuerfel_ueb", True) and not self.ueb and self.z and self.z[0] > 0.5:
+            if self.wue:
+                self.wue = None
+                wechsel.live_zurueck(self)
+            wechsel.starten(self, alt, self.e.get("ueb_art") if self.e.get("ueb_art") in wechsel.NAMEN else None)
+            self.dirty()
+        else:
+            self.alles_senden()
+            self.melde(f"Set-Liste {s['pos'] + 1}/{len(s['liste'])}: {self.projekt.get('name', '')}", 3)
+
+    def set_entfernen(self, i):
+        s = self.set_lesen()
+        if 0 <= i < len(s["liste"]):
+            weg = s["liste"].pop(i)
+            s["pos"] = min(s["pos"], len(s["liste"]) - 1)
+            json_speichern(SETLISTE, s)
+            self.melde(f"Aus der Set-Liste: {weg['name']}", 2)
+        self.set_liste()
+
+    def set_liste(self):
+        s = self.set_lesen()
+        z = [{"text": "Diesen Track merken", "farbe": B.GOLD2, "ok": lambda: (self.set_merken(), self.set_liste())},
+             {"kopf": True, "text": f"Set-Liste · {len(s['liste'])} Tracks · antippen = spielen · drehen = entfernen"}]
+        z += [{"text": f"{i + 1}  {x['name']}", "wert": lambda x=x: x.get("info", ""), **({"farbe": B.GRUEN} if i == s["pos"] else {}),
+               "ok": lambda i=i: self.set_gehen(i=i), "dreh": lambda d, i=i: self.set_entfernen(i)} for i, x in enumerate(s["liste"])]
+        if not s["liste"]:
+            z.append({"text": "noch leer", "farbe": B.TX2})
+        self.liste = B.Liste(self, "Set-Liste", z, wahl=max(0, s["pos"]) + 2 if s["liste"] else 0)
+
+    def uebergang_liste(self):
+        """Welcher Übergang beim Würfeln? Zufall (jedes Mal anders), ein bestimmter – oder keiner."""
+        def nimm(art):
+            self.e["wuerfel_ueb"] = art != "aus"
+            self.e["ueb_art"] = art if art in wechsel.NAMEN else ""
+            json_speichern(EINST, self.e)
+            self.liste = None
+            self.melde("Würfeln: " + ("sofort umschalten" if art == "aus" else "Übergang " + (wechsel.NAMEN.get(art) or "jedes Mal anders")), 2.5)
+        jetzt = "aus" if not self.e.get("wuerfel_ueb", True) else (self.e.get("ueb_art") or "zufall")
+        arten = ["zufall"] + sorted(set(wechsel.ARTEN), key=lambda a: wechsel.NAMEN[a]) + ["aus"]
+        z = [{"text": {"zufall": "Jedes Mal anders", "aus": "Kein Übergang – sofort umschalten"}.get(a) or wechsel.NAMEN[a],
+              **({"farbe": B.GOLD2} if a == jetzt else {}), "ok": lambda a=a: nimm(a)} for a in arten]
+        self.liste = B.Liste(self, "Übergang beim Würfeln", z, wahl=arten.index(jetzt) if jetzt in arten else 0)
 
     def spur_wuerfeln(self):
         self.merken()
@@ -1369,6 +1509,7 @@ class App:
              {"text": "Klänge vom USB-Stick holen …", "ok": self.stick_liste},
              {"text": "Eigenes löschen …", "ok": self.loesch_liste},
              {"text": "Rückgängig", "wert": lambda: f"{len(self.rueck)} Schritte", "ok": self.zurueck},
+             {"text": "Set-Liste", "wert": lambda: f"{len(self.set_lesen()['liste'])} Tracks", "ok": self.set_liste},
              {"kopf": True, "text": "Andere Programme"}]
         for name, cmd, datei in PROGRAMME:
             if datei is None or os.path.exists(datei) or not os.path.exists("/zynthian"):
@@ -1390,8 +1531,9 @@ class App:
         for key in ("in_gain", "in_rev", "in_dly"):
             z.append({"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)})
         z += [{"text": "Eingang direkt hören", "wert": janein("ein_monitor"), "dreh": schalter("ein_monitor")},
-              {"text": "Würfeln bei laufender Musik", "wert": lambda: "mit Übergang (jedes Mal anders)" if e.get("wuerfel_ueb", True) else "sofort umschalten",
-               "dreh": lambda d=0: (e.__setitem__("wuerfel_ueb", not e.get("wuerfel_ueb", True)), json_speichern(EINST, e))},
+              {"text": "Übergang beim Würfeln", "wert": lambda: "sofort umschalten" if not e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(e.get("ueb_art")) or "jedes Mal anders"),
+               "ok": self.uebergang_liste},
+              {"text": "Daumen-Tasten im Klang-Fenster (Klänge bewerten)", "wert": janein("daumen"), "dreh": schalter("daumen", False)},
               {"kopf": True, "text": "Anzeige"},
               {"text": "Tastenkarte immer zeigen (was jede Taste gerade tut)", "wert": janein("karte_immer"), "dreh": schalter("karte_immer", False)},
               {"text": "Raster läuft bei langen Mustern mit", "wert": janein("folgen"), "dreh": schalter("folgen", False)},

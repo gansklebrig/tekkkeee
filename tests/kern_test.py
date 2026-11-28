@@ -399,6 +399,26 @@ rausch = [x for x in laut_fx if x[1]]
 pruef(all(x[3] <= 0.61 for x in laut_fx) and all(x[0] <= -23 for x in rausch),
       f"Effekt-Spur in {len(laut_fx)} Würfen: nie über Pegel 0,6; Rauschen ({len(rausch)}-mal) höchstens {max([x[0] for x in rausch] or [-99]):.0f} dB")
 
+# 6. Daumen und Festhalten
+import geschmack  # noqa: E402
+geschmack.laden(True)
+p1 = generator.erzeugen("Downtempo", saat=21)
+kick_k = p1["spuren"][0]["eigen"]
+geschmack.raus(kick_k)
+nie = [generator.erzeugen("Downtempo", saat=s_)["spuren"][0]["eigen"] for s_ in range(1, 60)]
+pruef(kick_k not in nie, f"Daumen runter: „{kick_k[5:]}“ kommt in 59 Würfen nicht mehr vor")
+geschmack.neutral(kick_k)
+for _ in range(3):
+    geschmack.gut(kick_k)
+oft = [generator.erzeugen("Downtempo", saat=s_)["spuren"][0]["eigen"] for s_ in range(1, 200)].count(kick_k)
+geschmack.neutral(kick_k)
+normal = [generator.erzeugen("Downtempo", saat=s_)["spuren"][0]["eigen"] for s_ in range(1, 200)].count(kick_k)
+pruef(oft > normal * 2, f"Daumen hoch: kommt deutlich öfter ({oft} statt {normal} von 199 Würfen)")
+alt = generator.erzeugen("Tekk", saat=31, art="Instrumente")
+neu = generator.festhalten(generator.erzeugen("Dub", saat=32, projekt=alt, skala=alt["skala"]), alt, [0, 4])
+pruef(neu["spuren"][0] == alt["spuren"][0] and neu["spuren"][4] == alt["spuren"][4] and all(neu["muster"][m]["spuren"][t] == alt["muster"][m]["spuren"][t] for m in range(12) for t in (0, 4))
+      and neu["spuren"][2] != alt["spuren"][2] and neu["fest"] == [0, 4], "Festhalten: Kick und Bass bleiben samt Schritten, der Rest ist neu")
+
 print("Unsinn an die Ton-Maschine")
 m = neue_maschine()
 for b in modell.befehle(presets.werk("Finsterwald")):

@@ -11,6 +11,7 @@ import time
 import pygame
 
 import bild as B
+import geschmack
 import steuerung as ST
 import modell as M
 from bild import S
@@ -256,6 +257,8 @@ def spur_reiter(app, y, vorhoeren=True):
     for t in range(M.NT):
         r = _r(app, t * w + 2, y, w - 4, 34)
         knopf(app, r, p["spuren"][t]["name"], tipp=lambda q, t=t: app.spur_wahl(t, vorhoeren), aktiv=t == app.spur, farbe=B.SPUR_FARBEN[t], groesse=13)
+        if t in p.get("fest", []):                             # bleibt beim Würfeln: kleiner goldener Riegel
+            pygame.draw.rect(app.s, B.GOLD2, (r.x + S(6), r.bottom - S(5), r.w - S(12), S(3)), border_radius=1)
 
 
 def klang_ansicht(app):
@@ -282,18 +285,37 @@ def klang_ansicht(app):
         nr = int(sp["p"]["sample"])
         eig = sp.get("eigen", "")
         klang_name = (eig[5:].split(" ", 1)[-1] if eig.startswith("frei/") else eig[:-4]) or (klang.NAMEN[nr].split("/")[1] if nr < len(klang.NAMEN) else "?")
-    bw = (INHALT_B - 8) / 4
+    # unten: vier große Knöpfe, rechts daneben klein „fest“ und (abschaltbar) die beiden Daumen für den Klang dieser Spur
+    daumen = app.e.get("daumen", True) and not synth
+    klein = 3 if daumen else 1
+    kb = 50
+    bw = (INHALT_B - 8 - klein * kb) / 4
     r = _r(app, 4, 372, bw - 4, 52)
     knopf(app, r, "", tipp=lambda q: app.spur_wuerfeln())
-    B.symbol(s, "wuerfel", (r.x + S(26), r.centery), S(12), B.GOLD2)
-    B.text(s, "Spur würfeln", 13, (r.x + S(100), r.centery), B.CHAMP)
+    B.symbol(s, "wuerfel", (r.x + S(22), r.centery), S(11), B.GOLD2)
+    B.text(s, "Spur würfeln", 12, (r.x + S(86), r.centery), B.CHAMP, max_b=r.w - S(44))
     knopf(app, _r(app, 4 + bw, 372, bw - 4, 52), "Synth" if synth else "Sample", tipp=lambda q: app.typ_wechsel(), groesse=15)
     B.text(s, "Art (antippen wechselt)", 9, (app.x0 + S(4 + bw * 1.5), app.y0 + S(416)), B.TX2)
-    knopf(app, _r(app, 4 + 2 * bw, 372, bw - 4, 52), klang_name if not synth else "Klang wählen", tipp=lambda q: app.klang_wahl(), groesse=14,
+    knopf(app, _r(app, 4 + 2 * bw, 372, bw - 4, 52), klang_name if not synth else "Klang wählen", tipp=lambda q: app.klang_wahl(), groesse=13,
           text_farbe=B.GOLD2 if not synth else B.CHAMP)
     B.text(s, "Sample wählen" if not synth else "macht ein Sample daraus", 9, (app.x0 + S(4 + bw * 2.5), app.y0 + S(416)), B.TX2)
-    knopf(app, _r(app, 4 + 3 * bw, 372, bw - 4, 52), "Anspielen", groesse=15,
+    knopf(app, _r(app, 4 + 3 * bw, 372, bw - 4, 52), "Anspielen", groesse=14,
           down=lambda q: app.ton.cmd(c="trig", t=app.spur, n=app.vorgabe[1] if synth else 0, v=115), up=lambda q: app.ton.cmd(c="los", t=app.spur))
+    x = 4 + 4 * bw
+    fest = app.spur in p.get("fest", [])
+    r = _r(app, x, 372, kb - 4, 52)
+    knopf(app, r, "", tipp=lambda q: app.fest_schalten(), aktiv=fest, farbe=B.GOLD)
+    B.text(s, "fest", 12, (r.centerx, r.centery - S(6)), (255, 250, 240) if fest else B.CHAMP, fett=fest)
+    B.text(s, "beim Würfeln", 7, (r.centerx, r.centery + S(11)), (60, 40, 10) if fest else B.TX2, max_b=r.w - S(2))
+    if daumen:
+        urteil = geschmack.urteil(app.spur_kennung() or "")
+        for j, (zeichen, farbe, tun, an) in enumerate((("+", B.GRUEN, app.daumen_hoch, urteil == "gut"), ("–", B.ROT, app.daumen_runter, False))):
+            r = _r(app, x + (j + 1) * kb, 372, kb - 4, 52)
+            B.kasten(s, B.misch(B.KARTE2, farbe, 0.6 if an else 0.12), r, 7)
+            B.kasten(s, farbe, r, 7, 2 if an else 1)
+            B.text(s, zeichen, 24, (r.centerx, r.centery - S(7)), (255, 250, 240) if an else farbe, fett=True)
+            B.text(s, "gut" if j == 0 else "raus", 9, (r.centerx, r.centery + S(13)), B.CHAMP if an else B.TX2)
+            app.zonen.neu(r, tipp=lambda q, tun=tun: tun())
 
 
 def mischer(app):
@@ -390,7 +412,12 @@ def muster(app):
     x, bw = 412, 274
     # Würfel (sofort, im gewählten Stil) und daneben der Stil: Pfeile blättern, Mitte öffnet die Liste
     r = _r(app, x, 44, 126, 62)
-    knopf(app, r, "", tipp=lambda q: app.wuerfeln(app.stil()), farbe=B.GOLD, aktiv=True)
+    def wuerfel_los(q, t0=[0.0]):
+        if time.monotonic() - app.wuerfel_druck > 0.6:          # lang gedrückt: welcher Übergang?
+            app.uebergang_liste()
+        else:
+            app.wuerfeln(app.stil())
+    knopf(app, r, "", down=lambda q: setattr(app, "wuerfel_druck", time.monotonic()), tipp=wuerfel_los, farbe=B.GOLD, aktiv=True)
     B.symbol(s, "wuerfel", (r.x + S(26), r.centery), S(15), (255, 250, 240))
     B.text(s, "Würfeln", 15, (r.x + S(84), r.centery), (255, 250, 240), fett=True)
     # oben der Stil (Pfeile blättern, Mitte öffnet die Liste), darunter die Würfel-Art (antippen = nächste)
