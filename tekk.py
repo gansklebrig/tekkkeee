@@ -36,6 +36,7 @@ import modell as M  # noqa: E402
 import presets as PR  # noqa: E402
 import steuerung as ST  # noqa: E402
 import stick  # noqa: E402
+import wechsel  # noqa: E402
 from bild import S  # noqa: E402
 
 DATEN = os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine")
@@ -53,7 +54,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": ""}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True}
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -320,6 +321,7 @@ class App:
         self.ket_wahl = 0
         self.sz_speichern = False
         self.ueb = None                    # laufender Übergang
+        self.wue = None                    # laufender Würfel-Übergang (wechsel.py)
         self.kette_rest = 0
         self.kette_scharf = True
         self.mitschreiben = False
@@ -438,6 +440,9 @@ class App:
 
     # ------------------------------------------------------------------ zur Ton-Maschine
     def alles_senden(self):
+        if self.wue:                                        # ein laufender Würfel-Übergang ist damit erledigt
+            self.wue = None
+            wechsel.live_zurueck(self)
         t = self.ton
         for b in M.befehle(self.projekt):
             t.cmd(**b)
@@ -1073,9 +1078,19 @@ class App:
     def wuerfeln(self, stil=None):
         self.merken()
         war = self.spielt()
+        alt = self.projekt
         self.projekt = generator.erzeugen(stil or self.stil(), projekt=self.projekt)
-        self.alles_senden()
         self.cur = self.seite = 0
+        if war and self.e.get("wuerfel_ueb", True) and not self.ueb and self.z and self.z[0] > 0.5:
+            if self.wue:                                    # noch mitten im vorigen Übergang: dessen geliehene Effekte zurück
+                self.wue = None
+                wechsel.live_zurueck(self)
+            wechsel.starten(self, alt)                      # bei laufender Musik: in ein paar Takten hinüberwandern
+            if self.e["lied"]:
+                self.kette_pos = 0
+            self.dirty()
+            return
+        self.alles_senden()
         self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)} · 12 Muster", 4)
         if war and self.e["lied"]:
             self.kette_pos = 0
@@ -1281,6 +1296,8 @@ class App:
         for key in ("in_gain", "in_rev", "in_dly"):
             z.append({"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)})
         z += [{"text": "Eingang direkt hören", "wert": janein("ein_monitor"), "dreh": schalter("ein_monitor")},
+              {"text": "Würfeln bei laufender Musik", "wert": lambda: "mit Übergang (jedes Mal anders)" if e.get("wuerfel_ueb", True) else "sofort umschalten",
+               "dreh": lambda d=0: (e.__setitem__("wuerfel_ueb", not e.get("wuerfel_ueb", True)), json_speichern(EINST, e))},
               {"kopf": True, "text": "Anzeige"},
               {"text": "Tastenkarte immer zeigen (was jede Taste gerade tut)", "wert": janein("karte_immer"), "dreh": schalter("karte_immer", False)},
               {"text": "Raster läuft bei langen Mustern mit", "wert": janein("folgen"), "dreh": schalter("folgen", False)},
@@ -1719,6 +1736,8 @@ class App:
         if jetzt - self.fern_zeit > 0.25:
             self.fern_zeit = jetzt
             self.fern_stand = fern.stand(self)
+        if self.wue:
+            wechsel.schritt(self)
         if self.mit and not (z and z[0] > 0.5):               # Stop: den letzten Abschnitt noch notieren
             self._mit_ablegen()
         if self.geaendert and jetzt - self.geaendert > 3.0:

@@ -215,3 +215,14 @@ Die Tekk-Maschine führt ein Protokoll über alles, was dem Ton passiert (Neusta
 Ton-Server). Lesen: **Einstellungen → Protokoll**, oder am Handy die Fernbedienung öffnen (`http://<zynthian>:8085`) und
 ganz unten auf „Protokoll“ tippen – der Text lässt sich dort kopieren. Muss der Ton mitten im Spiel neu starten, spielt
 die Maschine danach von selbst weiter.
+
+## Würfeln mit Übergang
+
+Läuft Musik und du würfelst, schaltet die Maschine nicht hart um, sondern wandert in ein paar Takten zum neuen Track –
+jedes Mal anders: Schicht für Schicht (erst Hats, dann Bass, dann Kick … in zufälliger Reihenfolge), Filterfahrt,
+Break und Einschlag, ausdünnen und neu aufbauen, Echo-Wolke oder ein Schnitt genau auf die Eins. Das Tempo gleitet mit,
+Tonart und alles Tonale wechseln gemeinsam. Nochmal würfeln mitten im Übergang startet einfach den nächsten.
+Abschalten: Einstellungen → „Würfeln bei laufender Musik“.
+
+Im **Live**-Fenster liegt unter den sechs großen Tasten eine Reihe mit allen 16 Mustern/Variationen: antippen schaltet
+ab dem nächsten Takt um (grün = spielt, blinkender Rand = kommt gleich).

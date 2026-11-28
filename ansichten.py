@@ -575,18 +575,37 @@ def live(app):
     namen = list(M.LIVE)
     farben = [B.ORANGE, B.GELB, B.ROSA, B.ROT, B.VIOLETT, B.GRUEN]
     for i, k in enumerate(namen):
-        r = _r(app, 4 + (i % 3) * 229, 44 + (i // 3) * 108, 223, 102)
+        r = _r(app, 4 + (i % 3) * 229, 44 + (i // 3) * 86, 223, 82)
         an = app.live[k]
         B.kasten(s, B.misch(B.KARTE2, farben[i], 0.75 if an else 0.14), r, 12)
         B.kasten(s, farben[i], r, 12, 3 if an else 1)
-        B.text(s, M.LIVE[k][0], 22, (r.centerx, r.centery - S(6)), (255, 250, 240) if an else B.CHAMP, fett=True)
+        B.text(s, M.LIVE[k][0], 21, (r.centerx, r.centery - S(8)), (255, 250, 240) if an else B.CHAMP, fett=True)
         unter = M.LIVE[k][1] + ("  " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1] if k == "stutter" else "")
         if k == "build" and app.z and an:
             pygame.draw.rect(s, (255, 250, 240), (r.x + S(12), r.bottom - S(14), int((r.w - S(24)) * app.z[60]), S(5)), border_radius=2)
-        B.text(s, unter + "  festhalten", 11, (r.centerx, r.bottom - S(24)), B.TX2 if not an else (40, 26, 8))
+        B.text(s, unter + "  festhalten", 11, (r.centerx, r.bottom - S(20)), B.TX2 if not an else (40, 26, 8))
         app.zonen.neu(r, down=lambda q, k=k: app.live_setzen(k, True), up=lambda q, k=k: app.live_setzen(k, False))
+    # Variationen: alle 16 Muster zum Durchschalten – grün spielt, Rand blinkt = kommt ab dem nächsten Takt, dunkel = leer
+    z = app.z
+    spielt = int(z[2]) if (z and z[0] > 0.5) else -1
+    vor = int(z[3]) if z else -1
+    blink = int(time.monotonic() * 4) % 2
+    titel = p.get("titel") or []
+    mb = (INHALT_B - 8) / 16.0
+    for i in range(M.NPAT):
+        r = _r(app, 4 + i * mb, 218, mb - 3, 46)
+        leer = M.muster_leer(p["muster"][i])
+        akt = i == p["akt"]
+        farbe = B.GRUEN if i == spielt else (B.GOLD if akt else B.LINIE)
+        B.kasten(s, (18, 15, 12) if leer else B.misch(B.KARTE2, farbe, 0.5 if (akt or i == spielt) else 0.0), r, 7)
+        B.kasten(s, B.GOLD2 if (i == vor and blink) else farbe, r, 7, 3 if (i == spielt or i == vor) else (2 if akt else 1))
+        B.text(s, M.MUSTER_NAMEN[i], 15, (r.centerx, r.y + S(15)), B.LINIE if leer else B.CHAMP, fett=True)
+        if not leer and i < len(titel):
+            B.text(s, str(titel[i]), 9, (r.centerx, r.bottom - S(11)), B.TX2, max_b=r.w - S(4))
+        if not leer:
+            app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
     g = p["g"]
-    schieber(app, _r(app, 4, 262, INHALT_B - 8, 58), "Filter   ← dumpf · offen · dünn →", app.glob_text("filter"), g["filter"],
+    schieber(app, _r(app, 4, 268, INHALT_B - 8, 54), "Filter   ← dumpf · offen · dünn →", app.glob_text("filter"), g["filter"],
              lambda a: app.glob_aendern("filter", wert=0.5 if abs(a - 0.5) < 0.04 else a), B.ORANGE)
     hb = (INHALT_B - 8) / 2
     schieber(app, _r(app, 4, 326, hb - 3, 46), "Delay-Echos", app.glob_text("dly_fb"), g["dly_fb"] / 0.92, lambda a: app.glob_aendern("dly_fb", wert=a * 0.92))
