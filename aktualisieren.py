@@ -2,7 +2,7 @@
 """
 Tekk-Maschine – nach Updates suchen, laden, installieren und aufräumen.
 
-Ein Update holt die neue Version von github.com/gansklebrig/Tekk-Maschine (Kanal „stabil“ = nur Versionen mit grünen
+Ein Update holt die neue Version von github.com/gansklebrig/tekkkeee (Kanal „stabil“ = nur Versionen mit grünen
 Tests, „test“ = immer das Neueste), installiert sie mit install.sh und startet Tekk-Maschine neu.
 
 Geladene Updates liegen in  <daten>/updates/tekk-<version>.zip  (während des Ladens „.teil“).
@@ -37,7 +37,7 @@ def _repo_datei():
         return None
 
 
-REPO = _repo_datei() or "gansklebrig/Tekk-Maschine"
+REPO = _repo_datei() or "gansklebrig/tekkkeee"
 CACHE = os.path.join(DATEN, "updates")
 UA = {"User-Agent": "TekkMaschine-Updater"}
 LOG = os.path.join(tempfile.gettempdir(), "tekk-update.log")

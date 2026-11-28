@@ -20,7 +20,7 @@ im Vollbild, ohne Rechner.
 ## Installieren (per SSH auf dem Zynthian, mit Internet)
 
 ```
-curl -sL https://github.com/gansklebrig/Tekk-Maschine/archive/refs/heads/main.tar.gz | tar xz -C /root && bash /root/Tekk-Maschine-main/install.sh && tekk-maschine start
+curl -sL https://github.com/gansklebrig/tekkkeee/archive/refs/heads/main.tar.gz | tar xz -C /root && bash /root/tekkkeee-main/install.sh && tekk-maschine start
 ```
 
 Anleitung: [ANLEITUNG.md](ANLEITUNG.md) · Das GitHub-Repository für Updates steht in der Datei `REPO`.
