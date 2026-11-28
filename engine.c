@@ -61,7 +61,7 @@ static struct {
     float mpeak[2], inpeak; uint32_t trigmask;
     float rec[4][4]; int nrec;
     MEv *mo; int nmo, maxmo;
-    float noise_lp; int pm; float limmin; float fk_s, vol_s, drive_s; int glatt;
+    float noise_lp; int pm; float limmin; float fk_s, vol_s, drive_s; int glatt; int geheilt;
     int mute_q, seg; float shift;
     float fl[2048]; int flw; float ap_x[4], ap_y[4], fx_fb, fx_halt; int fx_n; double fx_ph; float fx_a, fx_d;
 } E;
@@ -114,7 +114,7 @@ static int folge_ton(int ti, int note) {
     int sh = (int)lrintf(E.shift);
     if (t->p[P_TYPE] < 0.5f) {                                 /* Sample: Akkord + Abstand der Tonart zu der, in der es gewählt wurde */
         int d = (((int)E.g[G_ROOT] - 36 - (int)t->p[P_KEYREF]) % 12 + 18) % 12 - 6;
-        return note + sh + d;
+        return note + (t->p[P_FOLGT] > 1.5f ? 0 : sh) + d;      /* 2 = nur der Tonart folgen, nicht den Akkorden */
     }
     return sh ? skala_ton(note + sh) : note;
 }
@@ -169,6 +169,8 @@ static void release(int ti, uint32_t off) {
 static void fire_step(int64_t k, uint32_t off) {
     double steplen = 1.0 / E.inc;
     if (E.queued >= 0 && ((k - E.base) % 16) == 0) { E.cur = E.queued; E.queued = -1; E.base = k; }
+    if (k < E.base) E.base = k - ((k % 16) + 16) % 16;        /* Position sprang zurück (fremde Clock): Musteranfang neu legen */
+    if (k - E.base > 1000000) E.base = k - ((k - E.base) % 64);  /* nach sehr langem Lauf: Zähler klein halten */
     int rel = (int)(k - E.base);
     if (E.mute_q >= 0 && (rel % 16) == 0) {                    /* Stumm-Szene: genau auf dem Taktanfang umschalten */
         for (int i = 0; i < NT; i++) E.t[i].p[P_MUTE] = (E.mute_q >> i & 1) ? 1.0f : 0.0f;
@@ -520,7 +522,18 @@ int tm_init(double sr) {
     return NT;
 }
 void tm_set_g(int id, float v) {
-    if (id < 0 || id >= NG) return;
+    if (id < 0 || id >= NG || !(v > -1e9f && v < 1e9f)) return;
+    {
+        float a = 0, b = 1;
+        switch (id) {
+            case G_BPM: a = 30; b = 300; break; case G_SWING: b = 0.4f; break; case G_VOL: b = 1.5f; break; case G_DLY_TIME: a = 0.25f; b = 16; break;
+            case G_DLY_FB: b = 0.93f; break; case G_DLY_MIX: case G_REV_MIX: case G_FX2_MIX: b = 2; break; case G_IN_GAIN: b = 8; break;
+            case G_STUTTER: b = 16; break; case G_BREAKMASK: case G_SOLOMASK: b = 255; break; case G_ROOT: b = 96; break; case G_MIDI_TRACK: a = -1; b = NT - 1; break;
+            case G_MIDI_CH: b = 16; break; case G_TRANSPOSE: a = -24; b = 24; break; case G_SCALE: b = 4095; break; case G_FOLGE_N: b = 8; break;
+            case G_FOLGE_STEPS: b = 256; break; case G_FX2_ART: b = 2; break; default: if (id >= G_F0) { a = -24; b = 24; } break;
+        }
+        v = clampf(v, a, b);
+    }
     if (id == G_STUTTER) {
         if (v > 0.01f && !E.st_on) { E.st_len = (int)(v / E.inc); if (E.st_len < 256) E.st_len = 256; if (E.st_len > E.stn - 1) E.st_len = E.stn - 1; E.st_pos = 0; E.st_start = E.stw; E.st_on = 1; }
         else if (v <= 0.01f) E.st_on = 0;
@@ -529,7 +542,16 @@ void tm_set_g(int id, float v) {
     E.g[id] = v;
 }
 float tm_get_g(int id) { return (id >= 0 && id < NG) ? E.g[id] : 0; }
-void tm_set_p(int t, int id, float v) { if (t >= 0 && t < NT && id >= 0 && id < NP) E.t[t].p[id] = v; }
+void tm_set_p(int t, int id, float v) {
+    if (t < 0 || t >= NT || id < 0 || id >= NP || !(v > -1e9f && v < 1e9f)) return;       /* auch NaN bleibt draußen */
+    float a = 0, b = 1;
+    switch (id) {
+        case P_VOL: b = 2; break; case P_PAN: a = -1; break; case P_TUNE: a = -48; b = 48; break; case P_OCT: a = -4; b = 4; break;
+        case P_WAVE: b = 2; break; case P_CHORD: b = 7; break; case P_MIDICH: b = 16; break; case P_SAMPLE: a = -1; b = NSAMP - 1; break;
+        case P_KEYREF: b = 11; break; case P_FOLGT: b = 2; break; default: break;
+    }
+    E.t[t].p[id] = clampf(v, a, b);
+}
 void tm_set_steps(int p, int t, const Step *s) { if (p >= 0 && p < NPAT && t >= 0 && t < NT) memcpy(E.pat[p][t], s, sizeof(Step) * NSTEP); }
 void tm_set_len(int p, int len) { if (p >= 0 && p < NPAT && len > 0 && len <= NSTEP) E.plen[p] = len; }
 void tm_set_tlen(int p, int t, int len) { if (p >= 0 && p < NPAT && t >= 0 && t < NT && len >= 0 && len <= NSTEP) E.tlen[p][t] = len; }
@@ -549,7 +571,25 @@ void tm_queue(int p) { if (p < 0 || p >= NPAT) return; if (E.playing && p != E.c
 void tm_trigger(int t, int note, int vel) { if (t >= 0 && t < NT) trig(t, note, vel, 0, 0, 0); }
 void tm_release(int t) { if (t >= 0 && t < NT) release(t, 0); }
 
-void tm_process(int n, const float *inL, const float *inR, float *oL, float *oR, const MEv *mi, int nmi, MEv *mo, int *nmo, int maxmo) {
+/* Alles zurücksetzen, was einen kaputten Wert weitertragen könnte (Filter, Delay, Hall, Effekte, Stimmen). */
+static void heilen(void) {
+    memset(E.dl, 0, E.dn * sizeof(float)); memset(E.dr, 0, E.dn * sizeof(float));
+    memset(E.st[0], 0, E.stn * sizeof(float)); memset(E.st[1], 0, E.stn * sizeof(float));
+    for (int c = 0; c < 2; c++) {
+        for (int j = 0; j < 4; j++) { memset(E.comb[c][j], 0, E.cn[c][j] * sizeof(float)); E.cst[c][j] = 0; }
+        for (int j = 0; j < 2; j++) memset(E.ap[c][j], 0, E.an[c][j] * sizeof(float));
+        E.mf[c].ic1 = E.mf[c].ic2 = E.bf[c].ic1 = E.bf[c].ic2 = 0; E.dlp[c] = E.dhp[c] = 0;
+    }
+    memset(E.fl, 0, sizeof(E.fl)); memset(E.ap_x, 0, sizeof(E.ap_x)); memset(E.ap_y, 0, sizeof(E.ap_y));
+    E.fx_fb = E.fx_halt = 0; E.lim = 1; E.sc = 0; E.metro = 0; E.noise_lp = 0; E.fk_s = 0.5f; E.vol_s = E.g[G_VOL]; E.drive_s = 0; E.build = 0;
+    for (int i = 0; i < NT; i++) {
+        Trk *t = &E.t[i]; t->f.ic1 = t->f.ic2 = 0; t->active = 0; t->gate = 0; t->aenv = t->fenv = 0; t->sv[0].on = t->sv[1].on = 0;
+        t->cut_s = t->p[P_CUT]; t->vol_s = t->p[P_VOL]; t->freq = t->ftarget = 110; t->peak = 0;
+    }
+    E.geheilt++;
+}
+
+static void verarbeiten(int n, const float *inL, const float *inR, float *oL, float *oR, const MEv *mi, int nmi, MEv *mo, int *nmo, int maxmo) {
     E.mo = mo; E.nmo = *nmo; E.maxmo = maxmo;
     if (E.pm) { mout(0, 1, E.pm, 0, 0); E.pm = 0; }
     int done = 0, im = 0;
@@ -590,6 +630,23 @@ void tm_process(int n, const float *inL, const float *inR, float *oL, float *oR,
     E.frame += n; *nmo = E.nmo; E.mo = 0;
 }
 
+void tm_process(int n, const float *inL, const float *inR, float *oL, float *oR, const MEv *mi, int nmi, MEv *mo, int *nmo, int maxmo) {
+    /* winzige Zahlen (Ausklang von Hall und Delay) sofort zu null machen – sie kosten sonst unnötig Rechenzeit */
+#if defined(__aarch64__)
+    uint64_t fpcr; __asm__ volatile("mrs %0, fpcr" : "=r"(fpcr)); __asm__ volatile("msr fpcr, %0" : : "r"(fpcr | (1ull << 24)));
+#endif
+    verarbeiten(n, inL, inR, oL, oR, mi, nmi, mo, nmo, maxmo);
+    int kaputt = 0;
+    for (int i = 0; i < n; i++) if (!(oL[i] >= -1.0f && oL[i] <= 1.0f) || !(oR[i] >= -1.0f && oR[i] <= 1.0f)) { kaputt = 1; break; }
+    if (kaputt) {                                               /* darf nie passieren – falls doch: einen Block Stille, alles frisch, weiter */
+        memset(oL, 0, n * sizeof(float)); memset(oR, 0, n * sizeof(float));
+        heilen();
+    }
+#if defined(__aarch64__)
+    __asm__ volatile("msr fpcr, %0" : : "r"(fpcr));
+#endif
+}
+
 /* Zustand für die Oberfläche: 64 Fließkommazahlen (Spitzen werden beim Lesen zurückgesetzt) */
 void tm_state(float *o) {
     memset(o, 0, 64 * sizeof(float));
@@ -606,7 +663,7 @@ void tm_state(float *o) {
     o[17] = (E.ext_last && E.frame - E.ext_last < (uint64_t)E.sr) ? 1 : 0;
     o[18] = (float)(k / 16); o[19] = E.nrec; o[60] = E.build; o[61] = E.limmin; E.limmin = 1.0f; o[62] = E.ext_run;
     for (int i = 0; i < E.nrec; i++) memcpy(&o[20 + 4 * i], E.rec[i], 4 * sizeof(float));
-    o[36] = E.seg; o[38] = E.shift; o[39] = E.mute_q;
+    o[36] = E.seg; o[38] = E.shift; o[39] = E.mute_q; o[40] = E.geheilt;
     { int mm = 0; for (int i = 0; i < NT; i++) if (E.t[i].p[P_MUTE] > 0.5f) mm |= 1 << i; o[37] = mm; }
     E.nrec = 0;
 }

@@ -52,6 +52,21 @@ def log(*a):
     print("Ton:", *a, file=sys.stderr, flush=True)
 
 
+def notiz(text):
+    """Für die Fehlersuche: wichtige Ereignisse des Tons landen mit Uhrzeit in <daten>/ton.log (höchstens ~200 Zeilen)."""
+    log(text)
+    try:
+        pfad = os.path.join(DATEN, "ton.log")
+        alt = []
+        if os.path.exists(pfad):
+            with open(pfad, encoding="utf-8", errors="replace") as f:
+                alt = f.readlines()[-200:]
+        with open(pfad, "w", encoding="utf-8") as f:
+            f.writelines(alt + [f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n"])
+    except OSError:
+        pass
+
+
 def lib_pfad():
     return os.environ.get("TM_LIB") or os.path.join(DATEN, "libtekk.so")
 
@@ -66,7 +81,7 @@ def bauen(erzwingen=False):
     except OSError:
         pass
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
-    cmd = [os.environ.get("CC", "gcc"), "-O2", "-ffast-math", "-fPIC", "-shared", "-o", ziel + ".neu", quelle, "-lm"]
+    cmd = [os.environ.get("CC", "gcc"), "-O2", "-fPIC", "-shared", "-o", ziel + ".neu", quelle, "-lm"]
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
     except FileNotFoundError:
@@ -325,6 +340,8 @@ class Maschine:
             except Exception as e:                         # nie den Ton-Faden sterben lassen
                 self.rueckruf_fehler += 1
                 if self.rueckruf_fehler < 5:
+                    import traceback
+                    notiz("Fehler im Ton-Rückruf: " + traceback.format_exc()[-600:].replace("\n", " | "))
                     log("Rückruf:", repr(e))
                 for p in self.aus:
                     p.get_array().fill(0)
@@ -355,6 +372,12 @@ class Maschine:
         @c.set_xrun_callback
         def xrun(delay):
             self.aussetzer += 1
+
+        @c.set_shutdown_callback
+        def weg(status, grund):
+            # der Ton-Server hat uns abgehängt oder ist neu gestartet: sofort enden, die Oberfläche startet uns frisch
+            notiz(f"JACK hat die Verbindung beendet: {grund}")
+            self.laeuft = False
 
         self.zustand_jeder = max(1, int(self.rate / self.block / 45))
         c.activate()
@@ -628,7 +651,8 @@ class Maschine:
         try:
             self.jack_starten()
         except Exception as e:
-            log("JACK geht nicht:", e)
+            notiz(f"JACK geht nicht: {e}")
+            self.melden("F Kein Ton: der Ton-Server (JACK) antwortet nicht – wird alle paar Sekunden neu versucht")
             try:
                 self.stumm_starten()
             except Exception as e2:
@@ -637,6 +661,9 @@ class Maschine:
                 time.sleep(1.0)
                 return 1
         gc.disable()
+        probe = time.monotonic()
+        if self.backend == 1:
+            notiz(f"läuft über JACK ({self.rate} Hz, Block {self.block})")
         threading.Thread(target=self.werk_laden, daemon=True).start()
         if self.backend != 1:
             self._geraete_schreiben(self.geraete())
@@ -649,6 +676,15 @@ class Maschine:
                 break
             if os.getppid() != self.eltern:                     # Oberfläche abgestürzt: nicht allein weiterspielen
                 break
+            if self.backend == 2 and time.monotonic() - probe > 3.0 and not os.environ.get("TM_KEIN_JACK_SUCHEN"):
+                probe = time.monotonic()                        # stumm, weil JACK fehlte: ist er wieder da, enden – dann geht es mit Ton weiter
+                try:
+                    import jack
+                    jack.Client("tekk-suche", no_start_server=True).close()
+                    notiz("JACK ist wieder da – Ton-Maschine startet neu")
+                    break
+                except Exception:
+                    pass
             while self.melde_q:
                 self.melden(self.melde_q.popleft())
             if not d:

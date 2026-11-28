@@ -76,14 +76,14 @@ def _pz(v):
 SPUR_REGLER = {
     "vol": ("Pegel", 0, 1.5, 0.02, _pz), "pan": ("Pan", -1, 1, 0.05, lambda v: "Mitte" if abs(v) < 0.03 else (f"L{int(-v * 100)}" if v < 0 else f"R{int(v * 100)}")),
     "cut": ("Filter", 0, 1, 0.01, _pz), "res": ("Resonanz", 0, 0.97, 0.01, _pz), "drive": ("Zerre", 0, 1, 0.02, _pz),
-    "decay": ("Ausklang", 0.02, 1, 0.01, lambda v: "voll" if v >= 0.99 else _pz(v)), "tune": ("Stimmung", -24, 24, 1, lambda v: f"{int(v):+d}"),
+    "decay": ("Ausklang", 0.02, 1, 0.01, lambda v: "voll" if v >= 0.99 else _pz(v)), "tune": ("Stimmung", -24, 24, 1, lambda v: f"{int(v):+d}" if abs(v - round(v)) < 0.005 else f"{v:+.2f}"),
     "sc": ("Pumpen", 0, 1, 0.02, _pz), "dly": ("Delay", 0, 1, 0.02, _pz), "rev": ("Hall", 0, 1, 0.02, _pz),
     "envmod": ("Filter-Hüllk.", 0, 1, 0.01, _pz), "fdecay": ("Hüllk.-Zeit", 0, 1, 0.01, _pz), "glide": ("Gleiten", 0, 1, 0.02, _pz),
     "okt": ("Oktave", -2, 3, 1, lambda v: f"{int(v):+d}"), "fat": ("Fett", 0, 1, 0.02, _pz), "sub": ("Sub", 0, 1, 0.02, _pz),
     "rel": ("Nachklang", 0, 1, 0.01, _pz), "accent": ("Akzent", 0, 1, 0.02, _pz),
     "wave": ("Welle", 0, 2, 1, lambda v: WELLEN[int(v)]), "chord": ("Akkord", 0, 7, 1, lambda v: AKKORDE[int(v)]),
     "var": ("Lebendig", 0, 1, 0.05, _pz), "fx2": ("Psy-Effekt", 0, 1, 0.02, _pz),
-    "folgt": ("Folgt Akkorden", 0, 1, 1, lambda v: "ja" if v >= 0.5 else "nein"),
+    "folgt": ("Folgt", 0, 2, 1, lambda v: ["nein", "Akkord + Tonart", "nur Tonart"][int(v)]),
     "midich": ("MIDI-Kanal raus", 0, 16, 1, lambda v: "aus" if v < 1 else str(int(v))),
 }
 # Seiten der Klang-Ansicht: je 4 Regler (= die 4 Drehregler)

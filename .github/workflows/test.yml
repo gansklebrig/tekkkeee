@@ -20,6 +20,10 @@ jobs:
       - run: pip install pyflakes pygame numpy
       - name: Code-Prüfung
         run: bash tests/statisch.sh
+      - name: Klang-Kern unter Dauerfeuer (Speicher- und Rechen-Prüfung)
+        run: |
+          gcc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -o /tmp/kernfuzz tests/kernfuzz.c -lm
+          for s in 1 2 3; do /tmp/kernfuzz $s 20000; /tmp/kernfuzz $s 40000 echt; done
       - name: Klang-Kern
         run: python3 tests/kern_test.py
       - name: Oberfläche durchspielen (ohne Bildschirm)

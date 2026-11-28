@@ -296,6 +296,8 @@ class App:
         self.ueb = None                    # laufender Übergang
         self.kette_rest = 0
         self.kette_scharf = True
+        self.mitschreiben = False
+        self.mit = None
         self.fern_q = collections.deque(maxlen=200)
         self.fern_stand = {}
         self.fern_zeit = 0.0
@@ -819,6 +821,67 @@ class App:
         self.ket_wahl = len(p["kette"]) - 1
         self.dirty()
 
+    def kette_dazu(self, m, n=2):
+        """Muster m ans Ende der Kette (ist es schon der letzte Eintrag: einfach einmal öfter)."""
+        p = self.projekt
+        p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"])]
+        if p["kette"] and p["kette"][-1] == m:
+            p["kette_n"][-1] = min(16, p["kette_n"][-1] + 1)
+        elif len(p["kette"]) >= 16:
+            return self.melde("Die Kette ist voll (16 Einträge)")
+        else:
+            p["kette"].append(m)
+            p["kette_n"].append(n)
+        self.ket_wahl = len(p["kette"]) - 1
+        self.dirty()
+
+    def kette_tipp(self, i):
+        """Eintrag antippen = wählen; den gewählten nochmal antippen = Wiederholungen weiterschalten (1 · 2 · 4 · 8)."""
+        p = self.projekt
+        if i == self.ket_wahl and i < len(p["kette"]):
+            p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"])]
+            p["kette_n"][i] = {1: 2, 2: 4, 4: 8}.get(p["kette_n"][i], 1)
+            self.dirty()
+        self.ket_wahl = i
+
+    def kette_schieben(self, d):
+        p = self.projekt
+        i, j = self.ket_wahl, self.ket_wahl + d
+        if not (0 <= i < len(p["kette"]) and 0 <= j < len(p["kette"])):
+            return
+        p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"])]
+        for liste in (p["kette"], p["kette_n"]):
+            liste[i], liste[j] = liste[j], liste[i]
+        self.ket_wahl = j
+        self.kette_pos = -1
+        self.dirty()
+
+    def kette_leeren(self):
+        if self.projekt["kette"]:
+            self.merken()
+        self.projekt["kette"], self.projekt["kette_n"] = [], []
+        self.ket_wahl, self.kette_pos = 0, -1
+        self.dirty()
+
+    def mitschreiben_schalten(self):
+        """Kette mitschreiben: einfach spielen und die Muster wechseln – Reihenfolge und Wiederholungen werden notiert."""
+        self.mitschreiben = not self.mitschreiben
+        self.mit = None
+        if self.mitschreiben:
+            self.kette_leeren()
+            self.e["lied"] = False
+            self.melde("Kette wird mitgeschrieben: Start drücken und die Muster wechseln, wie das Lied laufen soll", 5)
+        else:
+            self.melde(f"Mitschreiben beendet: {len(self.projekt['kette'])} Einträge – „Kette: an“ spielt sie ab", 4)
+
+    def _mit_ablegen(self):
+        if self.mit:
+            self.kette_dazu(self.mit["m"], 0)
+            p = self.projekt
+            if p["kette"] and p["kette"][-1] == self.mit["m"]:
+                p["kette_n"][-1] = max(1, min(16, self.mit["n"] + max(0, p["kette_n"][-1] - 1)))
+        self.mit = None
+
     def kette_entfernen(self):
         p = self.projekt
         if not p["kette"]:
@@ -1088,10 +1151,14 @@ class App:
             self.ton.cmd(c="p", t=t, k=M.PI["typ"], v=0)
             if kennung:
                 sp["p"]["sample"], sp["eigen"] = klang.platz(kennung)
-                tonal = kennung.startswith(("frei/bass ", "frei/ton ", "frei/atmo "))
-                sp["p"].update(folgt=1 if tonal else 0, keyref=int(self.projekt["grundton"]) % 12)
-                for k_ in ("folgt", "keyref"):
+                # passend machen: gleiche Lautheit wie der Klang davor in dieser Rolle, tonale Klänge auf die Tonart gestimmt
+                rolle = {0: "kick", 1: "snare", 2: "hat"}.get(t)
+                sp["p"].update(folgt=0, tune=0, keyref=int(self.projekt["grundton"]) % 12)
+                st = PR.einpassen(sp, kennung, self.projekt["grundton"], rolle)
+                for k_ in ("folgt", "keyref", "tune", "vol"):
                     self.ton.cmd(c="p", t=t, k=M.PI[k_], v=sp["p"][k_])
+                if st is not None and abs(st) >= 0.05:
+                    self.melde(f"auf {M.NOTEN[int(self.projekt['grundton']) % 12]} gestimmt ({st:+.1f} Halbtöne)", 1.5)
             else:
                 sp["eigen"] = eigen
             if not sp["eigen"]:
@@ -1419,7 +1486,7 @@ class App:
             elif n in ("hoch", "runter"):
                 self.akkord_dreh(1 if n == "hoch" else -1)
             elif n == "ok":
-                self.kette_anhaengen()
+                self.kette_dazu(self.projekt["akt"])
         elif a == "live" and self.lseite == 1 and n == "ok":
             self.glob_aendern("fx2_art", wert=(self.projekt["g"]["fx2_art"] + 1) % 3)
         elif a == "muster":
@@ -1540,6 +1607,15 @@ class App:
         if spaet and jetzt > spaet[0]:
             self.vorhoer_spaet = None
             self.ton.cmd(c="trig", t=spaet[1], n=0, v=110)
+        if self.z and self.z[68] == 2 and os.path.exists("/zynthian") and jetzt - getattr(self, "jack_versuch", 0) > 8.0:
+            self.jack_versuch = jetzt                      # kein Ton, weil der Ton-Server fehlt: anstoßen (die Maschine merkt selbst, wenn er da ist)
+            try:
+                subprocess.Popen(["systemctl", "start", "--no-block", "jack2.service"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError:
+                pass
+        if self.z and self.z[40] > getattr(self, "geheilt", 0):
+            self.geheilt = self.z[40]
+            self.melde("Der Klang-Kern hat sich nach einem Rechenfehler selbst zurückgesetzt – bitte sag Bescheid, was du gerade getan hast", 8)
         if self.z and self.z[63] > self.werk[0]:
             self.werk = (self.z[63], self.werk[1])
         if self.ton.neu:
@@ -1568,6 +1644,16 @@ class App:
                         nxt = kette[self.kette_pos]
                         if nxt != m:
                             self.muster_wahl(nxt, kette=True)
+            if self.mitschreiben:
+                if self.mit is None:
+                    self.mit = {"m": m, "n": 1, "p": z[1]}
+                elif m != self.mit["m"]:
+                    self._mit_ablegen()
+                    self.mit = {"m": m, "n": 1, "p": z[1]}
+                else:
+                    if z[1] < self.mit["p"] - 4:                 # Muster ist einmal herum
+                        self.mit["n"] += 1
+                    self.mit["p"] = z[1]
             if self.ueb:
                 if self.ueb["stufe"] == 0 and jetzt >= self.ueb["vor"]:
                     self.ueb["stufe"] = 1
@@ -1592,6 +1678,8 @@ class App:
         if jetzt - self.fern_zeit > 0.25:
             self.fern_zeit = jetzt
             self.fern_stand = fern.stand(self)
+        if self.mit and not (z and z[0] > 0.5):               # Stop: den letzten Abschnitt noch notieren
+            self._mit_ablegen()
         if self.geaendert and jetzt - self.geaendert > 3.0:
             self.sichern()
         if self.updater.stand["fertig"]:

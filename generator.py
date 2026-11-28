@@ -216,7 +216,7 @@ SNARES = {"off": ["snare/Snare Hart", "snare/Snare", "frei/snare Hi Snare", "fre
 def _nimm(r, liste, gruppe=None, zufall=0.0):
     """Einen vorhandenen Klang aus der Liste; mit Wahrscheinlichkeit „zufall“ irgendeinen aus der ganzen Gruppe."""
     da = set(klang.auswahl(gruppe)) if gruppe else None
-    alle = [k for g_ in ("kick", "snare", "hat", "perc", "bass", "ton", "fx") for k in klang.auswahl(g_)]
+    alle = [k for g_, _ in klang.GRUPPEN for k in klang.auswahl(g_)]
     gut = [k for k in liste if k in alle]
     if gruppe and da and (not gut or r.random() < zufall):
         return r.choice(sorted(da))
@@ -227,32 +227,56 @@ def _klaenge(r, projekt, stil):
     d = STILE[stil]
     sp = projekt["spuren"]
 
-    def setz(i, name, kennung=None, **p):
+    grundton = int(projekt.get("grundton", 0)) % 12
+    skala = SKALEN.get(projekt.get("skala")) or SKALEN["Moll"]
+
+    def setz(i, name, kennung=None, rolle=None, **p):
+        """rolle: der Klang bekommt den Pegel, der zu seiner Aufgabe passt, und wird – wenn er einen Ton hat – in die Tonart gestimmt"""
         sp[i]["name"] = name
         sp[i]["eigen"] = ""
         sp[i]["p"] = dict(P_STANDARD)
         if kennung:
             p["typ"] = 0
             p["sample"], sp[i]["eigen"] = klang.platz(kennung)
+            if rolle:
+                p["vol"] = klang.pegel(kennung, rolle) * p.pop("mal", 1.0)
+                if rolle == "kick":                    # Kick auf Grundton oder Quinte – höchstens drei Halbtöne weit
+                    st = klang.stimmung(kennung, grundton, (0, 7), weit=3.0, sicher=0.6)
+                    p.update(tune=st or 0, keyref=grundton, folgt=2 if st is not None else 0)
+                elif rolle in ("ton", "fx"):           # Flächen und tonale Effekte genau auf den Grundton
+                    st = klang.stimmung(kennung, grundton, (0,))
+                    p.update(tune=st or 0, keyref=grundton, folgt=(1 if rolle == "ton" else 2) if st is not None else 0)
+                elif rolle == "perc":                  # Trommeln mit Ton auf den nächsten Skalenton
+                    st = klang.stimmung(kennung, grundton, tuple(skala), weit=2.0, sicher=0.7)
+                    p.update(tune=st or 0, keyref=grundton, folgt=2 if st is not None else 0)
+        p.pop("mal", None)
         sp[i]["p"].update(p)
 
     psy = d.get("psy", 0)
-    setz(0, "Kick", _nimm(r, KICKS[stil]), vol=1.0, drive=d["kickdrive"], decay=d.get("kickdecay", 1.0))
+    gute_snares, zu, auf = set(klang.snares()), klang.becken("zu"), klang.becken("offen")
+
+    def passend(liste, erlaubt):
+        return [k for k in liste if k in erlaubt] or sorted(erlaubt) or liste
+
+    setz(0, "Kick", _nimm(r, KICKS[stil]), "kick", drive=d["kickdrive"], decay=d.get("kickdecay", 1.0))
     if psy:
-        setz(1, "Snare", _nimm(r, PSY_SNARES), vol=0.55, rev=0.3 * d["hall"], dly=0.15)
+        setz(1, "Snare", _nimm(r, passend(PSY_SNARES, gute_snares)), "snare", mal=0.85, rev=0.3 * d["hall"], dly=0.15)
     elif d["snare"] == "rim":
-        setz(1, "Rim", _nimm(r, SNARES["rim"]), vol=0.6, rev=0.5, dly=0.3)
+        setz(1, "Rim", _nimm(r, SNARES["rim"]), "snare", mal=0.8, rev=0.5, dly=0.3)
     else:
-        setz(1, "Snare" if d["snare"] == "off" else "Clap", _nimm(r, SNARES[d["snare"]], "snare", 0.15), vol=0.72, rev=0.36 * d["hall"])
-    setz(2, "Hat", _nimm(r, PSY_HATS if psy else HATS_ZU), vol=0.5, pan=-0.15, sc=0.2, decay=r.choice([1.0, 1.0, 0.25, 0.15]), var=0.2 if psy else 0)
+        # meist ein bewährter Klang für den Stil, manchmal irgendeiner aus allen, die als Snare taugen
+        wahl = sorted(gute_snares) if r.random() < 0.25 else passend(SNARES[d["snare"]], gute_snares)
+        setz(1, "Snare" if d["snare"] == "off" else "Clap", _nimm(r, wahl), "snare", rev=0.36 * d["hall"])
+    setz(2, "Hat", _nimm(r, passend(PSY_HATS, set(zu)) if psy else zu), "hat", pan=-0.15, sc=0.2, cut=0.94, var=0.15 if psy else 0)
     if psy:                                            # Psy: treibende Trommeln statt offener Hat
         setz(3, "Perc", _nimm(r, [f"frei/perc Tribal {i}" for i in range(1, 5)] + [f"frei/perc FM Tom {i}" for i in range(1, 5)]
-                              + [f"frei/perc Metall {i}" for i in range(1, 5)] + ["frei/perc Darbuka 2", "frei/perc Rahmentrommel 1"], "perc", 0.3),
-             vol=0.5, pan=0.2, sc=0.2, rev=0.3, dly=0.25, var=0.3)
+                              + [f"frei/perc Metall {i}" for i in range(1, 5)] + ["frei/perc Darbuka 2", "frei/perc Rahmentrommel 1"]),
+             "perc", pan=0.2, sc=0.2, rev=0.3, dly=0.25, var=0.25)
     elif d["hat"] == "16" or r.random() < 0.5:
-        setz(3, "Offen", _nimm(r, HATS_OFFEN), vol=0.42, pan=0.2, sc=0.3, rev=0.15, decay=r.choice([0.3, 0.45, 1.0]))
+        setz(3, "Offen", _nimm(r, auf), "offen", pan=0.2, sc=0.3, rev=0.15, cut=0.94, decay=r.choice([0.3, 0.45, 0.6]))
     else:                                              # statt offener Hat: irgendeine Percussion – Tabla, Conga, Holz, Blip …
-        setz(3, "Perc", _nimm(r, [], "perc", 1.0), vol=0.5, pan=0.2, sc=0.2, rev=0.25, dly=r.choice([0, 0.2]))
+        kurz = [k for k in klang.auswahl("perc") if (klang.merkmal(k) or {}).get("lang", 9) <= 0.7]
+        setz(3, "Perc", _nimm(r, kurz), "perc", pan=0.2, sc=0.2, rev=0.25, dly=r.choice([0, 0.2]))
     if d["bass"] == "tief":
         setz(4, "Bass", typ=1, wave=2, okt=0, cut=0.5, envmod=0.1, decay=0.8, rel=0.3, sub=0.5, vol=0.85, sc=0.7, drive=0.1)
     elif psy:                                          # kurzer, trockener Roll-Bass – das Herz von Psy
@@ -270,7 +294,7 @@ def _klaenge(r, projekt, stil):
     if psy:
         sp[5]["p"].update(glide=0.35, dly=0.45, rev=0.25, wave=r.choice([0, 1, 1]))
     if psy >= 2:
-        setz(6, "Dunkel", _nimm(r, [], "atmo", 1.0), vol=0.4, rev=0.5, sc=0.3)
+        setz(6, "Dunkel", _nimm(r, [k for k in klang.auswahl("atmo") if klang.stimmung(k, grundton) is not None] or [], "atmo", 0.0), "ton", mal=0.9, rev=0.5, sc=0.3)
     elif stil == "Ambient-Techno":
         setz(6, "Fläche", typ=1, wave=0, okt=2, chord=r.choice([3, 7, 4]), fat=0.9, cut=0.5, res=0.15, envmod=0.15, fdecay=0.9,
              decay=1.0, rel=0.75, vol=0.42, rev=0.8, dly=0.4, sc=0.5)
@@ -278,12 +302,12 @@ def _klaenge(r, projekt, stil):
         setz(6, "Stab", typ=1, wave=0, okt=2, chord=r.choice([1, 1, 3, 4]), fat=0.75, cut=r.uniform(0.5, 0.62), res=0.3, envmod=0.35,
              fdecay=0.25, decay=0.28, rel=0.2, vol=0.5, rev=0.45, dly=0.4, sc=0.4, pan=0.1)
     if psy:
-        setz(7, "Psy", _nimm(r, [], "psy", 1.0), vol=0.45, rev=0.4, dly=0.45, pan=r.uniform(-0.4, 0.4), var=0.2, fx2=0.5)
+        setz(7, "Psy", _nimm(r, [], "psy", 1.0), "fx", rev=0.4, dly=0.45, pan=r.uniform(-0.4, 0.4), var=0.15, fx2=0.5)
         sp[5]["p"]["fx2"] = 0.3
         projekt["g"].update(fx2_art=r.choice([0, 0, 1, 2]), fx2_rate=r.uniform(0.2, 0.6), fx2_tiefe=r.uniform(0.4, 0.8))
     else:
         setz(7, "FX", _nimm(r, ["fx/Crash", "fx/Laser", "fx/Wumms", "fx/Sirene", "perc/Blip", "perc/Handpan"], "fx" if r.random() < 0.6 else "ton", 0.6),
-             vol=0.5, rev=0.5, dly=0.35)
+             "fx", rev=0.5, dly=0.35)
 
 
 def _folge(r, skala):
@@ -330,13 +354,14 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None):
     folge = [0] * 8
     p["folge"] = list(folge)
     for i_ in (4, 5, 6):
-        p["spuren"][i_]["p"]["folgt"] = 1
+        if p["spuren"][i_]["p"]["typ"] >= 0.5:        # Synths folgen immer; Samples nur, wenn sie gestimmt werden konnten
+            p["spuren"][i_]["p"]["folgt"] = 1
         p["spuren"][i_]["p"]["keyref"] = p["grundton"]
     teile = {0: kick(r, stil), 1: snare(r, d["snare"]), 2: hat(r, d["hat"]), 3: offen(r, d["hat"]),
              4: bass(r, d["bass"], sk, folge), 5: acid(r, sk, 0.4 + 0.4 * d["acid"]), 6: stab(r, sk, folge, stil), 7: fx(r)}
     if d.get("psy"):
         teile[3] = {i: schritt(vel=r.choice([70, 84, 100]), prob=r.choice([100, 100, 75])) for i in range(L) if euklid(r.choice([5, 7]), 16, r.randint(0, 5))[i % 16] and i % 4}
-        teile[7] = {pos: schritt(vel=r.choice([80, 96, 110]), note=r.choice([0, 0, -5, 3, 7, 12]), prob=r.choice([100, 80, 60]))
+        teile[7] = {pos: schritt(vel=r.choice([80, 96, 110]), note=r.choice([0, 0, 0, _grad(sk, 2), _grad(sk, 4), _grad(sk, 4) - 12, 12]), prob=r.choice([100, 80, 60]))
                     for pos in r.sample([3, 6, 10, 13, 14, 19, 22, 27, 30], 3 + d["psy"])}
         if d["psy"] >= 2:
             teile[6] = {0: schritt(vel=96)}

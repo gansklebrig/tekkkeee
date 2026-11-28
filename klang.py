@@ -306,6 +306,71 @@ def platz(kennung):
     return NAMEN.index(kennung), ""
 
 
+
+# ---------------------------------------------------------------------------------------------------------
+# Vermessene Klänge (samples/merkmale.json, gebaut von werkzeug/klang_messen.py): danach wird gewählt, gepegelt, gestimmt
+# ---------------------------------------------------------------------------------------------------------
+_merkmale = None
+ROLLE_DB = {"kick": 0.0, "snare": -4.5, "hat": -10.5, "offen": -12.0, "perc": -8.0, "fx": -9.0, "ton": -8.0}
+KICK_BEZUG = -10.0                                      # so laut ist eine typische Kick bei Pegel 1,0
+
+
+def merkmal(kennung):
+    global _merkmale
+    if _merkmale is None:
+        try:
+            import json
+            with open(os.path.join(HIER, "samples", "merkmale.json"), encoding="utf-8") as f:
+                _merkmale = json.load(f)
+        except (OSError, ValueError):
+            _merkmale = {}
+    return _merkmale.get(kennung)
+
+
+def becken(art):
+    """Hats, die sich für die Rolle eignen: „zu“ = kurz, hell, ohne eigenen Ton · „offen“ = länger, hell, ohne eigenen Ton"""
+    raus = []
+    for k in auswahl("hat"):
+        m = merkmal(k)
+        if not m or m["sicher"] > 0.35:
+            continue
+        if art == "zu" and 0.02 <= m["lang"] <= 0.2 and m["hell"] >= 5000:
+            raus.append(k)
+        elif art == "offen" and 0.2 < m["lang"] <= 1.0 and m["hell"] >= 4500:
+            raus.append(k)
+    return raus
+
+
+def snares():
+    """Snares und Claps ohne Ausreißer: nicht zu kurz, nicht zu lang, weder dumpf noch schrill, kein Pfeifton"""
+    return [k for k in auswahl("snare") if (merkmal(k) or {}).get("sicher", 1) <= 0.6 and 0.08 <= merkmal(k)["lang"] <= 0.45 and 1500 <= merkmal(k)["hell"] <= 6500]
+
+
+def pegel(kennung, rolle, grenzen=(0.2, 1.2)):
+    """Pegel, mit dem der Klang in seiner Rolle gleich laut wirkt wie jeder andere an dieser Stelle."""
+    m = merkmal(kennung)
+    if not m:
+        return {"kick": 1.0, "snare": 0.7, "hat": 0.5, "offen": 0.45, "perc": 0.5, "fx": 0.5, "ton": 0.5}[rolle]
+    v = 10 ** ((KICK_BEZUG + ROLLE_DB[rolle] - m["laut"]) / 20.0)
+    if rolle == "kick":
+        grenzen = (0.6, 1.2)
+    return round(max(grenzen[0], min(grenzen[1], v)), 3)
+
+
+def stimmung(kennung, grundton, ziele=(0,), weit=6.0, sicher=0.55):
+    """Um wie viele Halbtöne (mit Nachkomma) muss der Klang verschoben werden, damit sein Ton auf dem Grundton der
+    Tonart liegt (oder auf einem der „ziele“ = Halbtöne über dem Grundton)? None, wenn er keinen klaren Ton hat."""
+    m = merkmal(kennung)
+    if not m or m["ton"] is None or m["sicher"] < sicher:
+        return None
+    beste = None
+    for z in ziele:
+        d = ((grundton + z) - m["ton"] + 6) % 12 - 6          # kürzester Weg zur Zielklasse
+        if beste is None or abs(d) < abs(beste):
+            beste = d
+    return round(beste, 2) if abs(beste) <= weit else None
+
+
 if __name__ == "__main__":                              # eigener Prozess, damit der Ton währenddessen nicht stockt
     import sys
     werk_bauen(sys.argv[1], int(sys.argv[2]), lambda a, n: print(f"W {a:.2f} {n}", flush=True))

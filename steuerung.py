@@ -142,7 +142,8 @@ def karte(app):
         k.update(LEFT=("Spur ←", dunkler(SPUR_LED[app.spur], 0.35)), RIGHT=("Spur →", dunkler(SPUR_LED[app.spur], 0.35)),
                  SEL=("stumm", ROT if p["spuren"][app.spur]["p"]["mute"] else dunkler(ROT, 0.3)), BACK=("zum Raster", MATT))
     elif a == "muster" and app.mseite == 1:
-        k.update(LEFT=("Akkord ←", pfeil), RIGHT=("Akkord →", pfeil), UP=("Akkord höher", GOLD), DOWN=("Akkord tiefer", GOLD), SEL=("Muster in die Kette", GRUEN), BACK=("zum Raster", MATT))
+        k.update(LEFT=("Akkord ←", pfeil), RIGHT=("Akkord →", pfeil), UP=("Akkord höher", GOLD), DOWN=("Akkord tiefer", GOLD),
+                 SEL=(M.MUSTER_NAMEN[p["akt"]] + " in die Kette", GRUEN), BACK=("zum Raster", MATT), REC=("Kette mitschreiben", ROT if app.mitschreiben else dunkler(ROT, 0.3)))
     elif a == "live" and app.lseite == 1:
         k.update(SEL=("Effekt-Art wechseln", VIOLETT), BACK=("zum Raster", MATT))
     elif a == "muster":
@@ -303,6 +304,8 @@ def taste(app, name, an):
         app.play()
     elif name == "STOP":
         app.panik()
+    elif name == "REC" and app.ansicht == "muster" and app.mseite == 1:
+        app.mitschreiben_schalten()                             # auf der Lied-Seite schreibt REC die Kette mit
     elif name == "REC":
         app.rec_setzen(not app.rec)
     elif name == "MENU":

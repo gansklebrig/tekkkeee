@@ -15,6 +15,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 WURZEL = os.path.dirname(HIER)
 sys.path.insert(0, WURZEL)
 TMP = tempfile.mkdtemp(prefix="tekk-jack-")
+os.environ["TM_KEIN_JACK_SUCHEN"] = "1"
 os.environ.update(TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock", TM_TON_SOCK=TMP + "/ton.sock", TM_TON_SHM=TMP + "/zustand",
                   TM_GERAETE=TMP + "/geraete.json", TM_DIN="/dev/null/nichts")
 

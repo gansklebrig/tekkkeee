@@ -1,0 +1,3922 @@
+{
+"frei/atmo Dark Woosh": {
+"flach": 0.0,
+"hell": 156,
+"lang": 3.022,
+"laut": -12.0,
+"sicher": 0.68,
+"ton": 25.04
+},
+"frei/atmo Drone": {
+"flach": 0.0,
+"hell": 421,
+"lang": 3.982,
+"laut": -9.3,
+"sicher": 0.9,
+"ton": 48.19
+},
+"frei/atmo Dröhnen 1": {
+"flach": 0.0,
+"hell": 178,
+"lang": 3.967,
+"laut": -11.6,
+"sicher": 0.72,
+"ton": 33.06
+},
+"frei/atmo Dröhnen 2": {
+"flach": 0.0,
+"hell": 108,
+"lang": 3.963,
+"laut": -12.6,
+"sicher": 0.79,
+"ton": 28.12
+},
+"frei/atmo Dröhnen 3": {
+"flach": 0.0,
+"hell": 129,
+"lang": 3.956,
+"laut": -12.7,
+"sicher": 0.61,
+"ton": 31.07
+},
+"frei/atmo Dröhnen 4": {
+"flach": 0.0,
+"hell": 93,
+"lang": 3.951,
+"laut": -13.5,
+"sicher": 0.75,
+"ton": 26.07
+},
+"frei/atmo Dröhnen 5": {
+"flach": 0.0,
+"hell": 122,
+"lang": 3.964,
+"laut": -11.6,
+"sicher": 0.46,
+"ton": 36.33
+},
+"frei/atmo Dröhnen 6": {
+"flach": 0.0,
+"hell": 193,
+"lang": 3.965,
+"laut": -10.3,
+"sicher": 0.61,
+"ton": 35.04
+},
+"frei/atmo Dröhnen 7": {
+"flach": 0.0,
+"hell": 139,
+"lang": 3.95,
+"laut": -11.2,
+"sicher": 0.54,
+"ton": 36.04
+},
+"frei/atmo Dröhnen 8": {
+"flach": 0.0,
+"hell": 133,
+"lang": 3.959,
+"laut": -13.3,
+"sicher": 0.63,
+"ton": 23.68
+},
+"frei/atmo Geisterchor 1": {
+"flach": 0.0,
+"hell": 703,
+"lang": 3.863,
+"laut": -11.1,
+"sicher": 0.75,
+"ton": 45.13
+},
+"frei/atmo Geisterchor 2": {
+"flach": 0.0,
+"hell": 684,
+"lang": 3.857,
+"laut": -10.2,
+"sicher": 0.8,
+"ton": 43.12
+},
+"frei/atmo Geisterchor 3": {
+"flach": 0.0,
+"hell": 591,
+"lang": 3.888,
+"laut": -10.0,
+"sicher": 0.8,
+"ton": 48.11
+},
+"frei/atmo Glass Hum": {
+"flach": 0.0,
+"hell": 339,
+"lang": 3.989,
+"laut": -7.9,
+"sicher": 0.98,
+"ton": 45.12
+},
+"frei/atmo Glass Rub": {
+"flach": 0.0,
+"hell": 737,
+"lang": 3.053,
+"laut": -4.6,
+"sicher": 0.99,
+"ton": 78.01
+},
+"frei/atmo Haunted Hum": {
+"flach": 0.0,
+"hell": 321,
+"lang": 3.978,
+"laut": -10.0,
+"sicher": 0.86,
+"ton": 37.49
+},
+"frei/atmo Höhle 1": {
+"flach": 0.001,
+"hell": 966,
+"lang": 3.486,
+"laut": -11.3,
+"sicher": 0.61,
+"ton": 83.37
+},
+"frei/atmo Höhle 2": {
+"flach": 0.001,
+"hell": 1055,
+"lang": 3.341,
+"laut": -9.7,
+"sicher": 0.34,
+"ton": 72.41
+},
+"frei/atmo Höhle 3": {
+"flach": 0.001,
+"hell": 907,
+"lang": 3.147,
+"laut": -10.2,
+"sicher": 0.12,
+"ton": 77.2
+},
+"frei/atmo Lunar Land": {
+"flach": 0.193,
+"hell": 3843,
+"lang": 3.92,
+"laut": -17.1,
+"sicher": 0.05,
+"ton": 26.85
+},
+"frei/atmo Metall 1": {
+"flach": 0.0,
+"hell": 835,
+"lang": 3.787,
+"laut": -9.0,
+"sicher": 0.73,
+"ton": 51.55
+},
+"frei/atmo Metall 2": {
+"flach": 0.0,
+"hell": 391,
+"lang": 3.795,
+"laut": -8.6,
+"sicher": 0.9,
+"ton": 58.52
+},
+"frei/atmo Metall 3": {
+"flach": 0.0,
+"hell": 211,
+"lang": 3.71,
+"laut": -11.1,
+"sicher": 0.84,
+"ton": 47.35
+},
+"frei/atmo Sauna": {
+"flach": 0.27,
+"hell": 3269,
+"lang": 3.974,
+"laut": -11.0,
+"sicher": 0.07,
+"ton": 41.66
+},
+"frei/atmo Soft Buzz": {
+"flach": 0.0,
+"hell": 277,
+"lang": 0.681,
+"laut": -11.4,
+"sicher": 0.85,
+"ton": 30.65
+},
+"frei/atmo Swoosh Lang": {
+"flach": 0.0,
+"hell": 240,
+"lang": 1.676,
+"laut": -9.9,
+"sicher": 0.55,
+"ton": 73.75
+},
+"frei/atmo Weinglas 1": {
+"flach": 0.0,
+"hell": 635,
+"lang": 1.855,
+"laut": -5.2,
+"sicher": 1.0,
+"ton": 75.25
+},
+"frei/atmo Weinglas 2": {
+"flach": 0.0,
+"hell": 635,
+"lang": 1.733,
+"laut": -4.4,
+"sicher": 1.0,
+"ton": 75.35
+},
+"frei/atmo Weinglas 3": {
+"flach": 0.0,
+"hell": 634,
+"lang": 3.985,
+"laut": -4.7,
+"sicher": 1.0,
+"ton": 75.27
+},
+"frei/atmo Weinglas 4": {
+"flach": 0.0,
+"hell": 632,
+"lang": 3.981,
+"laut": -4.6,
+"sicher": 1.0,
+"ton": 75.32
+},
+"frei/atmo Wind 1": {
+"flach": 0.044,
+"hell": 1790,
+"lang": 3.914,
+"laut": -8.1,
+"sicher": 0.44,
+"ton": 54.6
+},
+"frei/atmo Wind 2": {
+"flach": 0.068,
+"hell": 3306,
+"lang": 3.893,
+"laut": -7.2,
+"sicher": 0.72,
+"ton": 68.05
+},
+"frei/atmo Wind 3": {
+"flach": 0.023,
+"hell": 899,
+"lang": 3.901,
+"laut": -10.5,
+"sicher": 0.24,
+"ton": 50.01
+},
+"frei/bass Dnb F": {
+"flach": 0.013,
+"hell": 301,
+"lang": 0.855,
+"laut": -13.1,
+"sicher": 0.83,
+"ton": 28.89
+},
+"frei/bass Drop C": {
+"flach": 0.003,
+"hell": 310,
+"lang": 1.966,
+"laut": -13.6,
+"sicher": 0.88,
+"ton": 35.75
+},
+"frei/bass FM Knurr 1": {
+"flach": 0.0,
+"hell": 75,
+"lang": 0.695,
+"laut": -5.9,
+"sicher": 0.91,
+"ton": 33.02
+},
+"frei/bass FM Knurr 2": {
+"flach": 0.0,
+"hell": 93,
+"lang": 0.695,
+"laut": -3.6,
+"sicher": 0.89,
+"ton": 33.0
+},
+"frei/bass FM Knurr 3": {
+"flach": 0.0,
+"hell": 98,
+"lang": 0.695,
+"laut": -4.0,
+"sicher": 0.92,
+"ton": 33.0
+},
+"frei/bass FM Knurr 4": {
+"flach": 0.0,
+"hell": 69,
+"lang": 0.695,
+"laut": -5.9,
+"sicher": 0.54,
+"ton": 20.99
+},
+"frei/bass Glitch Bass G": {
+"flach": 0.001,
+"hell": 164,
+"lang": 1.699,
+"laut": -10.8,
+"sicher": 0.53,
+"ton": 30.72
+},
+"frei/bass Hard C": {
+"flach": 0.005,
+"hell": 337,
+"lang": 1.484,
+"laut": -13.0,
+"sicher": 0.73,
+"ton": 23.88
+},
+"frei/bass Hit C": {
+"flach": 0.0,
+"hell": 40,
+"lang": 0.38,
+"laut": -16.2,
+"sicher": 0.43,
+"ton": 26.19
+},
+"frei/bass Psy Kurz 1": {
+"flach": 0.0,
+"hell": 101,
+"lang": 0.196,
+"laut": -11.2,
+"sicher": 0.9,
+"ton": 32.7
+},
+"frei/bass Psy Kurz 2": {
+"flach": 0.0,
+"hell": 130,
+"lang": 0.196,
+"laut": -10.6,
+"sicher": 0.75,
+"ton": 32.36
+},
+"frei/bass Psy Kurz 3": {
+"flach": 0.0,
+"hell": 96,
+"lang": 0.198,
+"laut": -11.3,
+"sicher": 0.92,
+"ton": 32.83
+},
+"frei/bass Psy Kurz 4": {
+"flach": 0.0,
+"hell": 135,
+"lang": 0.197,
+"laut": -9.7,
+"sicher": 0.61,
+"ton": 32.0
+},
+"frei/bass Reese 1": {
+"flach": 0.0,
+"hell": 105,
+"lang": 1.591,
+"laut": -7.6,
+"sicher": 0.72,
+"ton": 20.93
+},
+"frei/bass Reese 2": {
+"flach": 0.0,
+"hell": 109,
+"lang": 1.594,
+"laut": -7.5,
+"sicher": 0.65,
+"ton": 21.23
+},
+"frei/bass Reese 3": {
+"flach": 0.0,
+"hell": 88,
+"lang": 1.594,
+"laut": -7.6,
+"sicher": 0.53,
+"ton": 21.19
+},
+"frei/bass Sub Schlag 1": {
+"flach": 0.0,
+"hell": 41,
+"lang": 0.887,
+"laut": -12.0,
+"sicher": 0.88,
+"ton": 28.11
+},
+"frei/bass Sub Schlag 2": {
+"flach": 0.0,
+"hell": 55,
+"lang": 0.887,
+"laut": -10.0,
+"sicher": 0.93,
+"ton": 33.06
+},
+"frei/bass Thick C": {
+"flach": 0.0,
+"hell": 115,
+"lang": 1.99,
+"laut": -12.1,
+"sicher": 0.95,
+"ton": 35.91
+},
+"frei/bass Trance C": {
+"flach": 0.0,
+"hell": 106,
+"lang": 1.972,
+"laut": -12.7,
+"sicher": 0.93,
+"ton": 35.94
+},
+"frei/bass Voxy C": {
+"flach": 0.0,
+"hell": 657,
+"lang": 1.968,
+"laut": -10.9,
+"sicher": 0.94,
+"ton": 36.05
+},
+"frei/bass Voxy Hit C": {
+"flach": 0.0,
+"hell": 240,
+"lang": 0.256,
+"laut": -9.2,
+"sicher": 0.91,
+"ton": 35.99
+},
+"frei/bass Woodsy C": {
+"flach": 0.0,
+"hell": 106,
+"lang": 1.988,
+"laut": -11.4,
+"sicher": 0.95,
+"ton": 35.94
+},
+"frei/fx Abfall 1": {
+"flach": 0.141,
+"hell": 4087,
+"lang": 1.251,
+"laut": -11.6,
+"sicher": 0.08,
+"ton": 70.88
+},
+"frei/fx Abfall 2": {
+"flach": 0.139,
+"hell": 4103,
+"lang": 2.074,
+"laut": -12.2,
+"sicher": 0.09,
+"ton": 37.41
+},
+"frei/fx Abfall 3": {
+"flach": 0.0,
+"hell": 272,
+"lang": 1.467,
+"laut": -3.0,
+"sicher": 0.69,
+"ton": 78.25
+},
+"frei/fx Abfall 4": {
+"flach": 0.0,
+"hell": 272,
+"lang": 2.468,
+"laut": -2.9,
+"sicher": 0.72,
+"ton": 81.48
+},
+"frei/fx Aufbau 1": {
+"flach": 0.124,
+"hell": 4352,
+"lang": 1.999,
+"laut": -12.9,
+"sicher": 0.0,
+"ton": null
+},
+"frei/fx Aufbau 2": {
+"flach": 0.125,
+"hell": 4315,
+"lang": 2.999,
+"laut": -12.1,
+"sicher": 0.0,
+"ton": null
+},
+"frei/fx Aufbau 3": {
+"flach": 0.008,
+"hell": 468,
+"lang": 1.999,
+"laut": -5.5,
+"sicher": 0.71,
+"ton": 48.93
+},
+"frei/fx Aufbau 4": {
+"flach": 0.008,
+"hell": 467,
+"lang": 2.999,
+"laut": -5.1,
+"sicher": 0.71,
+"ton": 47.66
+},
+"frei/fx Aufbau 5": {
+"flach": 0.003,
+"hell": 623,
+"lang": 1.492,
+"laut": -2.9,
+"sicher": 0.57,
+"ton": 35.44
+},
+"frei/fx Chimes": {
+"flach": 0.065,
+"hell": 8184,
+"lang": 2.935,
+"laut": -11.0,
+"sicher": 0.51,
+"ton": 65.2
+},
+"frei/fx Cineboom": {
+"flach": 0.028,
+"hell": 370,
+"lang": 2.981,
+"laut": -11.8,
+"sicher": 0.35,
+"ton": 41.3
+},
+"frei/fx Crow": {
+"flach": 0.0,
+"hell": 1723,
+"lang": 0.336,
+"laut": -7.5,
+"sicher": 0.42,
+"ton": 88.96
+},
+"frei/fx Door": {
+"flach": 0.0,
+"hell": 260,
+"lang": 1.157,
+"laut": -10.3,
+"sicher": 0.42,
+"ton": 38.18
+},
+"frei/fx Einschlag 1": {
+"flach": 0.001,
+"hell": 52,
+"lang": 1.674,
+"laut": -14.0,
+"sicher": 0.83,
+"ton": 30.18
+},
+"frei/fx Einschlag 2": {
+"flach": 0.0,
+"hell": 48,
+"lang": 1.669,
+"laut": -15.6,
+"sicher": 0.78,
+"ton": 26.93
+},
+"frei/fx Einschlag 3": {
+"flach": 0.001,
+"hell": 75,
+"lang": 1.972,
+"laut": -12.0,
+"sicher": 0.72,
+"ton": 34.88
+},
+"frei/fx Einschlag 4": {
+"flach": 0.001,
+"hell": 44,
+"lang": 1.899,
+"laut": -15.9,
+"sicher": 0.63,
+"ton": 24.23
+},
+"frei/fx Einschlag 5": {
+"flach": 0.001,
+"hell": 58,
+"lang": 2.038,
+"laut": -15.2,
+"sicher": 0.3,
+"ton": 33.91
+},
+"frei/fx Flexaton 1": {
+"flach": 0.053,
+"hell": 5584,
+"lang": 2.967,
+"laut": -10.7,
+"sicher": 0.45,
+"ton": 67.78
+},
+"frei/fx Flexaton 2": {
+"flach": 0.065,
+"hell": 5443,
+"lang": 2.992,
+"laut": -10.8,
+"sicher": 0.32,
+"ton": 66.93
+},
+"frei/fx Glitch Robot1": {
+"flach": 0.21,
+"hell": 3295,
+"lang": 0.901,
+"laut": -9.2,
+"sicher": 0.37,
+"ton": 28.77
+},
+"frei/fx Glitch Robot2": {
+"flach": 0.137,
+"hell": 2398,
+"lang": 0.809,
+"laut": -10.1,
+"sicher": 0.32,
+"ton": 83.45
+},
+"frei/fx Gong 1": {
+"flach": 0.0,
+"hell": 787,
+"lang": 2.948,
+"laut": -10.5,
+"sicher": 0.52,
+"ton": 36.7
+},
+"frei/fx Impact1": {
+"flach": 0.004,
+"hell": 198,
+"lang": 0.479,
+"laut": -12.2,
+"sicher": 0.41,
+"ton": 31.19
+},
+"frei/fx Impact2": {
+"flach": 0.01,
+"hell": 1144,
+"lang": 0.462,
+"laut": -8.8,
+"sicher": 0.24,
+"ton": 29.35
+},
+"frei/fx Ratsche": {
+"flach": 0.188,
+"hell": 5243,
+"lang": 0.219,
+"laut": -12.8,
+"sicher": 0.1,
+"ton": 77.78
+},
+"frei/fx Sog 1": {
+"flach": 0.001,
+"hell": 52,
+"lang": 2.4,
+"laut": -14.5,
+"sicher": 0.0,
+"ton": null
+},
+"frei/fx Sog 2": {
+"flach": 0.001,
+"hell": 49,
+"lang": 2.4,
+"laut": -15.6,
+"sicher": 0.68,
+"ton": 26.76
+},
+"frei/fx Sog 3": {
+"flach": 0.001,
+"hell": 78,
+"lang": 2.399,
+"laut": -12.5,
+"sicher": 0.0,
+"ton": null
+},
+"frei/fx Stotter 1": {
+"flach": 0.071,
+"hell": 3496,
+"lang": 0.781,
+"laut": -11.9,
+"sicher": 0.41,
+"ton": 89.77
+},
+"frei/fx Stotter 2": {
+"flach": 0.071,
+"hell": 3412,
+"lang": 0.798,
+"laut": -11.5,
+"sicher": 0.35,
+"ton": 90.51
+},
+"frei/fx Stotter 3": {
+"flach": 0.066,
+"hell": 3330,
+"lang": 0.599,
+"laut": -11.0,
+"sicher": 0.26,
+"ton": 90.76
+},
+"frei/fx Swash": {
+"flach": 0.002,
+"hell": 396,
+"lang": 0.174,
+"laut": -12.2,
+"sicher": 0.39,
+"ton": 70.1
+},
+"frei/fx Swoosh": {
+"flach": 0.053,
+"hell": 3457,
+"lang": 0.241,
+"laut": -10.8,
+"sicher": 0.17,
+"ton": 68.21
+},
+"frei/fx Vibraslap": {
+"flach": 0.043,
+"hell": 3950,
+"lang": 2.297,
+"laut": -16.2,
+"sicher": 0.24,
+"ton": 82.81
+},
+"frei/fx Vinyl Backspin": {
+"flach": 0.025,
+"hell": 568,
+"lang": 0.965,
+"laut": -11.1,
+"sicher": 0.29,
+"ton": 58.94
+},
+"frei/fx Vinyl Rewind": {
+"flach": 0.079,
+"hell": 2089,
+"lang": 2.487,
+"laut": -9.0,
+"sicher": 0.18,
+"ton": 81.56
+},
+"frei/fx Vinyl Scratch": {
+"flach": 0.011,
+"hell": 485,
+"lang": 0.209,
+"laut": -10.6,
+"sicher": 0.22,
+"ton": 57.61
+},
+"frei/hat Bdu": {
+"flach": 0.092,
+"hell": 7687,
+"lang": 0.067,
+"laut": -13.2,
+"sicher": 0.47,
+"ton": 73.14
+},
+"frei/hat Becken 1": {
+"flach": 0.0,
+"hell": 2342,
+"lang": 1.155,
+"laut": -11.3,
+"sicher": 0.42,
+"ton": 48.67
+},
+"frei/hat Becken 2": {
+"flach": 0.022,
+"hell": 3627,
+"lang": 1.193,
+"laut": -10.0,
+"sicher": 0.26,
+"ton": 46.1
+},
+"frei/hat Becken 3": {
+"flach": 0.0,
+"hell": 506,
+"lang": 1.194,
+"laut": -10.8,
+"sicher": 0.65,
+"ton": 45.58
+},
+"frei/hat Becken Schlag 1": {
+"flach": 0.041,
+"hell": 3319,
+"lang": 1.147,
+"laut": -11.3,
+"sicher": 0.21,
+"ton": 68.5
+},
+"frei/hat Becken Schlag 2": {
+"flach": 0.041,
+"hell": 3245,
+"lang": 1.161,
+"laut": -11.9,
+"sicher": 0.27,
+"ton": 75.62
+},
+"frei/hat Cab": {
+"flach": 0.467,
+"hell": 9635,
+"lang": 0.115,
+"laut": -15.2,
+"sicher": 0.06,
+"ton": 31.24
+},
+"frei/hat Cabasa 1": {
+"flach": 0.336,
+"hell": 5389,
+"lang": 0.097,
+"laut": -19.8,
+"sicher": 0.13,
+"ton": 93.34
+},
+"frei/hat Cabasa 2": {
+"flach": 0.451,
+"hell": 6969,
+"lang": 0.171,
+"laut": -13.9,
+"sicher": 0.08,
+"ton": 92.34
+},
+"frei/hat Cats": {
+"flach": 0.178,
+"hell": 10292,
+"lang": 0.318,
+"laut": -12.5,
+"sicher": 0.17,
+"ton": 51.58
+},
+"frei/hat Cymbal": {
+"flach": 0.08,
+"hell": 5821,
+"lang": 0.456,
+"laut": -5.4,
+"sicher": 0.33,
+"ton": 74.84
+},
+"frei/hat Cymbal Closed": {
+"flach": 0.303,
+"hell": 9032,
+"lang": 0.132,
+"laut": -18.4,
+"sicher": 0.15,
+"ton": 42.06
+},
+"frei/hat Cymbal Hard": {
+"flach": 0.008,
+"hell": 3931,
+"lang": 1.13,
+"laut": -12.8,
+"sicher": 0.39,
+"ton": 34.95
+},
+"frei/hat Cymbal Open": {
+"flach": 0.099,
+"hell": 5789,
+"lang": 1.17,
+"laut": -9.0,
+"sicher": 0.15,
+"ton": 56.18
+},
+"frei/hat Cymbal Pedal": {
+"flach": 0.359,
+"hell": 6859,
+"lang": 0.112,
+"laut": -13.9,
+"sicher": 0.4,
+"ton": 63.7
+},
+"frei/hat Cymbal Soft": {
+"flach": 0.013,
+"hell": 5282,
+"lang": 0.909,
+"laut": -13.3,
+"sicher": 0.33,
+"ton": 34.95
+},
+"frei/hat Gem": {
+"flach": 0.3,
+"hell": 11215,
+"lang": 0.104,
+"laut": -13.1,
+"sicher": 0.11,
+"ton": 41.02
+},
+"frei/hat Gnu": {
+"flach": 0.241,
+"hell": 11089,
+"lang": 0.164,
+"laut": -14.3,
+"sicher": 0.12,
+"ton": 26.18
+},
+"frei/hat Gump": {
+"flach": 0.082,
+"hell": 9076,
+"lang": 0.411,
+"laut": -11.7,
+"sicher": 0.1,
+"ton": 32.61
+},
+"frei/hat Hi-Hat echt 1": {
+"flach": 0.329,
+"hell": 6605,
+"lang": 0.203,
+"laut": -13.0,
+"sicher": 0.12,
+"ton": 68.26
+},
+"frei/hat Hi-Hat echt 2": {
+"flach": 0.32,
+"hell": 5693,
+"lang": 0.183,
+"laut": -13.3,
+"sicher": 0.15,
+"ton": 54.38
+},
+"frei/hat Hi-Hat echt 3": {
+"flach": 0.338,
+"hell": 7995,
+"lang": 0.221,
+"laut": -12.3,
+"sicher": 0.1,
+"ton": 54.32
+},
+"frei/hat Hi-Hat echt 4": {
+"flach": 0.334,
+"hell": 7623,
+"lang": 0.195,
+"laut": -12.0,
+"sicher": 0.14,
+"ton": 56.08
+},
+"frei/hat Hier": {
+"flach": 0.074,
+"hell": 11564,
+"lang": 0.082,
+"laut": -19.1,
+"sicher": 0.45,
+"ton": 67.23
+},
+"frei/hat Len": {
+"flach": 0.068,
+"hell": 553,
+"lang": 0.285,
+"laut": -12.1,
+"sicher": 0.41,
+"ton": 60.75
+},
+"frei/hat Mess": {
+"flach": 0.453,
+"hell": 7617,
+"lang": 0.192,
+"laut": -15.5,
+"sicher": 0.07,
+"ton": 54.07
+},
+"frei/hat Metal": {
+"flach": 0.104,
+"hell": 1844,
+"lang": 0.159,
+"laut": -10.8,
+"sicher": 0.19,
+"ton": 42.74
+},
+"frei/hat Noiz": {
+"flach": 0.326,
+"hell": 5267,
+"lang": 0.296,
+"laut": -8.8,
+"sicher": 0.07,
+"ton": 76.94
+},
+"frei/hat Perc Hat": {
+"flach": 0.001,
+"hell": 337,
+"lang": 0.073,
+"laut": -15.5,
+"sicher": 0.62,
+"ton": 53.55
+},
+"frei/hat Psy 1": {
+"flach": 0.19,
+"hell": 11478,
+"lang": 0.047,
+"laut": -20.1,
+"sicher": 0.09,
+"ton": 41.58
+},
+"frei/hat Psy 2": {
+"flach": 0.14,
+"hell": 12789,
+"lang": 0.066,
+"laut": -18.7,
+"sicher": 0.07,
+"ton": 71.01
+},
+"frei/hat Psy 3": {
+"flach": 0.083,
+"hell": 8487,
+"lang": 0.027,
+"laut": -20.2,
+"sicher": 0.56,
+"ton": 88.16
+},
+"frei/hat Psy 4": {
+"flach": 0.122,
+"hell": 11209,
+"lang": 0.114,
+"laut": -16.1,
+"sicher": 0.2,
+"ton": 88.14
+},
+"frei/hat Psy 5": {
+"flach": 0.049,
+"hell": 7440,
+"lang": 0.169,
+"laut": -11.8,
+"sicher": 0.66,
+"ton": 88.2
+},
+"frei/hat Psy 6": {
+"flach": 0.084,
+"hell": 9537,
+"lang": 0.336,
+"laut": -11.7,
+"sicher": 0.47,
+"ton": 88.17
+},
+"frei/hat Psych": {
+"flach": 0.123,
+"hell": 8114,
+"lang": 0.22,
+"laut": -10.7,
+"sicher": 0.2,
+"ton": 78.86
+},
+"frei/hat Raw": {
+"flach": 0.12,
+"hell": 9764,
+"lang": 0.16,
+"laut": -12.7,
+"sicher": 0.13,
+"ton": 67.45
+},
+"frei/hat Schellen": {
+"flach": 0.019,
+"hell": 6365,
+"lang": 0.746,
+"laut": -10.0,
+"sicher": 0.79,
+"ton": 87.64
+},
+"frei/hat Sci": {
+"flach": 0.421,
+"hell": 6710,
+"lang": 0.078,
+"laut": -11.9,
+"sicher": 0.15,
+"ton": 79.24
+},
+"frei/hat Shaker gross 1": {
+"flach": 0.065,
+"hell": 5154,
+"lang": 0.215,
+"laut": -12.7,
+"sicher": 0.26,
+"ton": 91.54
+},
+"frei/hat Shaker gross 2": {
+"flach": 0.091,
+"hell": 5101,
+"lang": 0.294,
+"laut": -10.4,
+"sicher": 0.29,
+"ton": 91.34
+},
+"frei/hat Shaker klein 1": {
+"flach": 0.166,
+"hell": 1963,
+"lang": 0.245,
+"laut": -15.3,
+"sicher": 0.27,
+"ton": 21.35
+},
+"frei/hat Shaker klein 2": {
+"flach": 0.148,
+"hell": 8241,
+"lang": 0.15,
+"laut": -13.1,
+"sicher": 0.38,
+"ton": 87.82
+},
+"frei/hat Snap": {
+"flach": 0.261,
+"hell": 12525,
+"lang": 0.14,
+"laut": -12.7,
+"sicher": 0.14,
+"ton": 73.13
+},
+"frei/hat Splash Hard": {
+"flach": 0.072,
+"hell": 5719,
+"lang": 1.18,
+"laut": -8.2,
+"sicher": 0.51,
+"ton": 77.91
+},
+"frei/hat Splash Soft": {
+"flach": 0.081,
+"hell": 5910,
+"lang": 1.179,
+"laut": -9.8,
+"sicher": 0.51,
+"ton": 31.01
+},
+"frei/hat Star": {
+"flach": 0.256,
+"hell": 8168,
+"lang": 0.077,
+"laut": -15.2,
+"sicher": 0.19,
+"ton": 47.47
+},
+"frei/hat Tamburin 1": {
+"flach": 0.095,
+"hell": 8744,
+"lang": 1.196,
+"laut": -15.2,
+"sicher": 0.31,
+"ton": 90.31
+},
+"frei/hat Tap": {
+"flach": 0.377,
+"hell": 12088,
+"lang": 0.143,
+"laut": -15.9,
+"sicher": 0.13,
+"ton": 78.17
+},
+"frei/hat Tick": {
+"flach": 0.0,
+"hell": 1047,
+"lang": 0.01,
+"laut": -14.3,
+"sicher": 0.0,
+"ton": null
+},
+"frei/hat Tri": {
+"flach": 0.009,
+"hell": 2865,
+"lang": 1.179,
+"laut": -14.6,
+"sicher": 0.42,
+"ton": 70.59
+},
+"frei/hat Triangel 1": {
+"flach": 0.0,
+"hell": 6924,
+"lang": 1.192,
+"laut": -8.9,
+"sicher": 0.65,
+"ton": 83.96
+},
+"frei/hat Via": {
+"flach": 0.005,
+"hell": 2026,
+"lang": 1.179,
+"laut": -18.2,
+"sicher": 0.25,
+"ton": 66.72
+},
+"frei/hat Yosh": {
+"flach": 0.117,
+"hell": 12509,
+"lang": 0.116,
+"laut": -14.2,
+"sicher": 0.08,
+"ton": 37.68
+},
+"frei/hat Zan": {
+"flach": 0.134,
+"hell": 5502,
+"lang": 0.2,
+"laut": -8.1,
+"sicher": 0.4,
+"ton": 62.54
+},
+"frei/hat Zap": {
+"flach": 0.21,
+"hell": 8765,
+"lang": 0.112,
+"laut": -10.7,
+"sicher": 0.18,
+"ton": 74.5
+},
+"frei/hat Zild": {
+"flach": 0.362,
+"hell": 6569,
+"lang": 0.157,
+"laut": -12.9,
+"sicher": 0.3,
+"ton": 87.11
+},
+"frei/kick 808": {
+"flach": 0.0,
+"hell": 27,
+"lang": 0.21,
+"laut": -19.2,
+"sicher": 0.59,
+"ton": 27.23
+},
+"frei/kick Ada": {
+"flach": 0.0,
+"hell": 54,
+"lang": 0.087,
+"laut": -12.8,
+"sicher": 0.65,
+"ton": 32.15
+},
+"frei/kick Bass Hard": {
+"flach": 0.0,
+"hell": 69,
+"lang": 0.493,
+"laut": -10.7,
+"sicher": 0.56,
+"ton": 37.47
+},
+"frei/kick Bass Soft": {
+"flach": 0.001,
+"hell": 66,
+"lang": 0.406,
+"laut": -16.5,
+"sicher": 0.65,
+"ton": 29.02
+},
+"frei/kick Boom": {
+"flach": 0.0,
+"hell": 60,
+"lang": 0.891,
+"laut": -12.7,
+"sicher": 0.94,
+"ton": 34.57
+},
+"frei/kick Chip": {
+"flach": 0.036,
+"hell": 44,
+"lang": 0.097,
+"laut": -12.7,
+"sicher": 0.3,
+"ton": 44.78
+},
+"frei/kick Dunkel 1": {
+"flach": 0.0,
+"hell": 44,
+"lang": 0.541,
+"laut": -4.8,
+"sicher": 0.62,
+"ton": 27.98
+},
+"frei/kick Dunkel 2": {
+"flach": 0.0,
+"hell": 41,
+"lang": 0.57,
+"laut": -4.5,
+"sicher": 0.6,
+"ton": 26.16
+},
+"frei/kick Dunkel 3": {
+"flach": 0.0,
+"hell": 51,
+"lang": 0.541,
+"laut": -4.2,
+"sicher": 0.63,
+"ton": 29.5
+},
+"frei/kick Dunkel 4": {
+"flach": 0.0,
+"hell": 42,
+"lang": 0.541,
+"laut": -5.1,
+"sicher": 0.62,
+"ton": 27.25
+},
+"frei/kick Fat": {
+"flach": 0.0,
+"hell": 53,
+"lang": 0.215,
+"laut": -9.6,
+"sicher": 0.59,
+"ton": 32.55
+},
+"frei/kick Gas": {
+"flach": 0.0,
+"hell": 52,
+"lang": 0.266,
+"laut": -16.9,
+"sicher": 0.87,
+"ton": 31.51
+},
+"frei/kick Grosse Trommel 1": {
+"flach": 0.0,
+"hell": 91,
+"lang": 0.568,
+"laut": -12.9,
+"sicher": 0.48,
+"ton": 21.54
+},
+"frei/kick Grosse Trommel 2": {
+"flach": 0.0,
+"hell": 109,
+"lang": 0.527,
+"laut": -12.6,
+"sicher": 0.33,
+"ton": 40.69
+},
+"frei/kick Grosse Trommel 3": {
+"flach": 0.0,
+"hell": 113,
+"lang": 0.629,
+"laut": -12.8,
+"sicher": 0.38,
+"ton": 41.62
+},
+"frei/kick Haus": {
+"flach": 0.0,
+"hell": 60,
+"lang": 0.214,
+"laut": -11.9,
+"sicher": 0.77,
+"ton": 32.97
+},
+"frei/kick Heavy Kick": {
+"flach": 0.014,
+"hell": 57,
+"lang": 0.219,
+"laut": -12.3,
+"sicher": 0.52,
+"ton": 31.76
+},
+"frei/kick Hollow Kick": {
+"flach": 0.0,
+"hell": 65,
+"lang": 0.1,
+"laut": -17.0,
+"sicher": 0.73,
+"ton": 35.32
+},
+"frei/kick Jazz": {
+"flach": 0.001,
+"hell": 48,
+"lang": 0.671,
+"laut": -16.2,
+"sicher": 0.8,
+"ton": 28.8
+},
+"frei/kick Klub": {
+"flach": 0.0,
+"hell": 52,
+"lang": 0.343,
+"laut": -11.1,
+"sicher": 0.92,
+"ton": 31.97
+},
+"frei/kick Mehackit": {
+"flach": 0.0,
+"hell": 42,
+"lang": 0.59,
+"laut": -9.6,
+"sicher": 0.61,
+"ton": 26.3
+},
+"frei/kick Mess Deep 1": {
+"flach": 0.003,
+"hell": 35,
+"lang": 0.171,
+"laut": -12.4,
+"sicher": 0.28,
+"ton": 24.43
+},
+"frei/kick Mess Deep 2": {
+"flach": 0.0,
+"hell": 56,
+"lang": 0.17,
+"laut": -10.3,
+"sicher": 0.31,
+"ton": 27.54
+},
+"frei/kick Mess Deep 3": {
+"flach": 0.0,
+"hell": 55,
+"lang": 0.103,
+"laut": -11.8,
+"sicher": 0.76,
+"ton": 32.91
+},
+"frei/kick Mess Deep 4": {
+"flach": 0.0,
+"hell": 33,
+"lang": 0.234,
+"laut": -11.5,
+"sicher": 0.45,
+"ton": 24.86
+},
+"frei/kick Mess Deep 5": {
+"flach": 0.0,
+"hell": 39,
+"lang": 0.143,
+"laut": -13.1,
+"sicher": 0.4,
+"ton": 24.38
+},
+"frei/kick Mess Deep 6": {
+"flach": 0.0,
+"hell": 49,
+"lang": 0.118,
+"laut": -12.3,
+"sicher": 0.37,
+"ton": 29.19
+},
+"frei/kick Mess Deep 7": {
+"flach": 0.0,
+"hell": 43,
+"lang": 0.324,
+"laut": -10.6,
+"sicher": 0.54,
+"ton": 29.99
+},
+"frei/kick Mess Distorted 1": {
+"flach": 0.0,
+"hell": 59,
+"lang": 0.432,
+"laut": -8.9,
+"sicher": 0.65,
+"ton": 32.64
+},
+"frei/kick Mess Distorted 2": {
+"flach": 0.0,
+"hell": 64,
+"lang": 0.434,
+"laut": -10.4,
+"sicher": 0.81,
+"ton": 35.75
+},
+"frei/kick Mess Distorted 3": {
+"flach": 0.0,
+"hell": 30,
+"lang": 0.348,
+"laut": -11.4,
+"sicher": 0.52,
+"ton": 24.15
+},
+"frei/kick Mess Snappy 1": {
+"flach": 0.0,
+"hell": 66,
+"lang": 0.101,
+"laut": -10.8,
+"sicher": 0.18,
+"ton": NaN
+},
+"frei/kick Mess Snappy 2": {
+"flach": 0.0,
+"hell": 62,
+"lang": 0.122,
+"laut": -10.2,
+"sicher": 0.18,
+"ton": NaN
+},
+"frei/kick Mess Snappy 3": {
+"flach": 0.0,
+"hell": 60,
+"lang": 0.119,
+"laut": -10.1,
+"sicher": 0.32,
+"ton": 32.21
+},
+"frei/kick Mess Snappy 4": {
+"flach": 0.0,
+"hell": 48,
+"lang": 0.159,
+"laut": -11.0,
+"sicher": 0.27,
+"ton": 29.08
+},
+"frei/kick Mess Snappy 5": {
+"flach": 0.0,
+"hell": 65,
+"lang": 0.137,
+"laut": -10.5,
+"sicher": 0.34,
+"ton": 28.28
+},
+"frei/kick Mess Snappy 6": {
+"flach": 0.0,
+"hell": 56,
+"lang": 0.073,
+"laut": -15.1,
+"sicher": 0.18,
+"ton": NaN
+},
+"frei/kick Mess Snappy 7": {
+"flach": 0.0,
+"hell": 100,
+"lang": 0.112,
+"laut": -9.4,
+"sicher": 0.46,
+"ton": 41.61
+},
+"frei/kick Pauke dumpf 1": {
+"flach": 0.0,
+"hell": 59,
+"lang": 0.888,
+"laut": -13.2,
+"sicher": 0.7,
+"ton": 28.77
+},
+"frei/kick Pauke dumpf 2": {
+"flach": 0.0,
+"hell": 72,
+"lang": 0.895,
+"laut": -14.2,
+"sicher": 0.53,
+"ton": 27.57
+},
+"frei/kick Pauke dumpf 3": {
+"flach": 0.0,
+"hell": 102,
+"lang": 0.894,
+"laut": -12.8,
+"sicher": 0.82,
+"ton": 27.81
+},
+"frei/kick Psy 1": {
+"flach": 0.0,
+"hell": 59,
+"lang": 0.214,
+"laut": -6.3,
+"sicher": 0.91,
+"ton": 32.18
+},
+"frei/kick Psy 10": {
+"flach": 0.0,
+"hell": 59,
+"lang": 0.183,
+"laut": -6.6,
+"sicher": 0.91,
+"ton": 33.43
+},
+"frei/kick Psy 2": {
+"flach": 0.0,
+"hell": 61,
+"lang": 0.195,
+"laut": -6.0,
+"sicher": 0.91,
+"ton": 33.16
+},
+"frei/kick Psy 3": {
+"flach": 0.0,
+"hell": 56,
+"lang": 0.249,
+"laut": -6.5,
+"sicher": 0.78,
+"ton": 30.83
+},
+"frei/kick Psy 4": {
+"flach": 0.0,
+"hell": 64,
+"lang": 0.176,
+"laut": -5.7,
+"sicher": 0.89,
+"ton": 34.21
+},
+"frei/kick Psy 5": {
+"flach": 0.0,
+"hell": 56,
+"lang": 0.236,
+"laut": -5.0,
+"sicher": 0.91,
+"ton": 31.44
+},
+"frei/kick Psy 6": {
+"flach": 0.0,
+"hell": 56,
+"lang": 0.272,
+"laut": -7.0,
+"sicher": 0.77,
+"ton": 29.91
+},
+"frei/kick Psy 7": {
+"flach": 0.0,
+"hell": 73,
+"lang": 0.153,
+"laut": -6.5,
+"sicher": 0.73,
+"ton": 35.91
+},
+"frei/kick Psy 8": {
+"flach": 0.0,
+"hell": 68,
+"lang": 0.216,
+"laut": -4.4,
+"sicher": 0.91,
+"ton": 32.91
+},
+"frei/kick Psy 9": {
+"flach": 0.0,
+"hell": 55,
+"lang": 0.294,
+"laut": -4.8,
+"sicher": 0.78,
+"ton": 30.54
+},
+"frei/kick Psycore 1": {
+"flach": 0.0,
+"hell": 78,
+"lang": 0.127,
+"laut": -5.3,
+"sicher": 0.75,
+"ton": 36.34
+},
+"frei/kick Psycore 2": {
+"flach": 0.0,
+"hell": 87,
+"lang": 0.117,
+"laut": -5.1,
+"sicher": 0.8,
+"ton": 37.64
+},
+"frei/kick Psycore 3": {
+"flach": 0.0,
+"hell": 86,
+"lang": 0.138,
+"laut": -4.8,
+"sicher": 0.71,
+"ton": 35.2
+},
+"frei/kick Psycore 4": {
+"flach": 0.0,
+"hell": 78,
+"lang": 0.107,
+"laut": -5.8,
+"sicher": 0.79,
+"ton": 36.52
+},
+"frei/kick Psycore 5": {
+"flach": 0.0,
+"hell": 83,
+"lang": 0.148,
+"laut": -4.5,
+"sicher": 0.79,
+"ton": 34.29
+},
+"frei/kick Psycore 6": {
+"flach": 0.0,
+"hell": 93,
+"lang": 0.096,
+"laut": -5.8,
+"sicher": 0.71,
+"ton": 39.22
+},
+"frei/kick Pure": {
+"flach": 0.0,
+"hell": 47,
+"lang": 0.406,
+"laut": -14.3,
+"sicher": 0.9,
+"ton": 30.17
+},
+"frei/kick Soft Kick": {
+"flach": 0.0,
+"hell": 129,
+"lang": 0.084,
+"laut": -17.0,
+"sicher": 0.58,
+"ton": 40.49
+},
+"frei/kick Sone": {
+"flach": 0.001,
+"hell": 57,
+"lang": 0.372,
+"laut": -9.0,
+"sicher": 0.6,
+"ton": 37.43
+},
+"frei/kick Tek": {
+"flach": 0.0,
+"hell": 69,
+"lang": 0.213,
+"laut": -9.0,
+"sicher": 0.78,
+"ton": 35.19
+},
+"frei/kick Zome": {
+"flach": 0.0,
+"hell": 89,
+"lang": 0.317,
+"laut": -9.5,
+"sicher": 0.46,
+"ton": 42.18
+},
+"frei/kick Zum": {
+"flach": 0.0,
+"hell": 91,
+"lang": 0.121,
+"laut": -11.6,
+"sicher": 0.48,
+"ton": 42.66
+},
+"frei/perc Agogo 1": {
+"flach": 0.013,
+"hell": 2200,
+"lang": 0.187,
+"laut": -15.0,
+"sicher": 0.72,
+"ton": 90.18
+},
+"frei/perc Agogo 2": {
+"flach": 0.001,
+"hell": 752,
+"lang": 0.266,
+"laut": -13.7,
+"sicher": 0.98,
+"ton": 77.0
+},
+"frei/perc Amboss 1": {
+"flach": 0.0,
+"hell": 6540,
+"lang": 0.452,
+"laut": -10.2,
+"sicher": 0.91,
+"ton": 70.02
+},
+"frei/perc Amboss 2": {
+"flach": 0.001,
+"hell": 5287,
+"lang": 0.392,
+"laut": -9.9,
+"sicher": 0.5,
+"ton": 34.28
+},
+"frei/perc Amboss 3": {
+"flach": 0.005,
+"hell": 4946,
+"lang": 0.286,
+"laut": -8.8,
+"sicher": 0.56,
+"ton": 59.01
+},
+"frei/perc Blip": {
+"flach": 0.008,
+"hell": 2152,
+"lang": 0.147,
+"laut": -17.7,
+"sicher": 0.9,
+"ton": 74.14
+},
+"frei/perc Blip2": {
+"flach": 0.005,
+"hell": 839,
+"lang": 0.178,
+"laut": -11.1,
+"sicher": 0.97,
+"ton": 73.88
+},
+"frei/perc Blup": {
+"flach": 0.0,
+"hell": 219,
+"lang": 0.502,
+"laut": -8.8,
+"sicher": 0.66,
+"ton": 54.21
+},
+"frei/perc Bong": {
+"flach": 0.0,
+"hell": 296,
+"lang": 0.287,
+"laut": -10.0,
+"sicher": 0.78,
+"ton": 50.98
+},
+"frei/perc Bongo 1": {
+"flach": 0.0,
+"hell": 399,
+"lang": 0.25,
+"laut": -11.6,
+"sicher": 0.71,
+"ton": 69.69
+},
+"frei/perc Bongo 2": {
+"flach": 0.0,
+"hell": 351,
+"lang": 0.226,
+"laut": -14.1,
+"sicher": 0.48,
+"ton": 69.12
+},
+"frei/perc Bongo 3": {
+"flach": 0.001,
+"hell": 412,
+"lang": 1.295,
+"laut": -12.9,
+"sicher": 0.58,
+"ton": 50.75
+},
+"frei/perc Bongo 4": {
+"flach": 0.0,
+"hell": 296,
+"lang": 0.274,
+"laut": -10.7,
+"sicher": 0.76,
+"ton": 48.11
+},
+"frei/perc Bremstrommel 1": {
+"flach": 0.002,
+"hell": 1496,
+"lang": 0.23,
+"laut": -11.4,
+"sicher": 0.64,
+"ton": 84.11
+},
+"frei/perc Bremstrommel 2": {
+"flach": 0.001,
+"hell": 1052,
+"lang": 0.213,
+"laut": -11.4,
+"sicher": 0.81,
+"ton": 51.6
+},
+"frei/perc Bremstrommel 3": {
+"flach": 0.0,
+"hell": 1298,
+"lang": 0.346,
+"laut": -6.9,
+"sicher": 0.82,
+"ton": 65.48
+},
+"frei/perc Cajon 1": {
+"flach": 0.019,
+"hell": 222,
+"lang": 0.126,
+"laut": -14.7,
+"sicher": 0.65,
+"ton": 39.56
+},
+"frei/perc Cajon 2": {
+"flach": 0.025,
+"hell": 308,
+"lang": 0.125,
+"laut": -15.0,
+"sicher": 0.52,
+"ton": 37.53
+},
+"frei/perc Cajon 3": {
+"flach": 0.011,
+"hell": 130,
+"lang": 0.167,
+"laut": -15.2,
+"sicher": 0.48,
+"ton": 38.44
+},
+"frei/perc Cajon 4": {
+"flach": 0.01,
+"hell": 143,
+"lang": 0.132,
+"laut": -14.5,
+"sicher": 0.58,
+"ton": 28.18
+},
+"frei/perc Claves": {
+"flach": 0.014,
+"hell": 2781,
+"lang": 0.133,
+"laut": -16.1,
+"sicher": 0.4,
+"ton": 84.4
+},
+"frei/perc Conga echt 1": {
+"flach": 0.0,
+"hell": 161,
+"lang": 0.314,
+"laut": -11.1,
+"sicher": 0.82,
+"ton": 39.9
+},
+"frei/perc Conga echt 2": {
+"flach": 0.0,
+"hell": 216,
+"lang": 0.312,
+"laut": -8.3,
+"sicher": 0.97,
+"ton": 56.58
+},
+"frei/perc Conga echt 3": {
+"flach": 0.0,
+"hell": 107,
+"lang": 0.275,
+"laut": -14.0,
+"sicher": 0.83,
+"ton": 40.31
+},
+"frei/perc Conga echt 4": {
+"flach": 0.0,
+"hell": 135,
+"lang": 0.481,
+"laut": -11.4,
+"sicher": 0.85,
+"ton": 37.26
+},
+"frei/perc Cowbell": {
+"flach": 0.001,
+"hell": 1622,
+"lang": 0.315,
+"laut": -2.0,
+"sicher": 0.98,
+"ton": 63.59
+},
+"frei/perc Darbuka 1": {
+"flach": 0.0,
+"hell": 144,
+"lang": 0.558,
+"laut": -9.2,
+"sicher": 0.99,
+"ton": 49.64
+},
+"frei/perc Darbuka 2": {
+"flach": 0.002,
+"hell": 781,
+"lang": 0.155,
+"laut": -14.2,
+"sicher": 0.85,
+"ton": 37.97
+},
+"frei/perc Darbuka 3": {
+"flach": 0.003,
+"hell": 375,
+"lang": 0.156,
+"laut": -13.9,
+"sicher": 0.96,
+"ton": 49.89
+},
+"frei/perc Darbuka 4": {
+"flach": 0.002,
+"hell": 188,
+"lang": 0.242,
+"laut": -13.5,
+"sicher": 0.98,
+"ton": 49.74
+},
+"frei/perc Darbuka 5": {
+"flach": 0.003,
+"hell": 304,
+"lang": 0.296,
+"laut": -13.7,
+"sicher": 0.7,
+"ton": 49.82
+},
+"frei/perc FM Tom 1": {
+"flach": 0.0,
+"hell": 147,
+"lang": 0.287,
+"laut": -8.0,
+"sicher": 0.99,
+"ton": 49.31
+},
+"frei/perc FM Tom 2": {
+"flach": 0.0,
+"hell": 226,
+"lang": 0.288,
+"laut": -6.3,
+"sicher": 0.85,
+"ton": 55.39
+},
+"frei/perc FM Tom 3": {
+"flach": 0.0,
+"hell": 99,
+"lang": 0.288,
+"laut": -9.3,
+"sicher": 0.97,
+"ton": 42.67
+},
+"frei/perc FM Tom 4": {
+"flach": 0.0,
+"hell": 326,
+"lang": 0.288,
+"laut": -4.5,
+"sicher": 0.85,
+"ton": 48.06
+},
+"frei/perc Flip": {
+"flach": 0.0,
+"hell": 154,
+"lang": 0.034,
+"laut": -16.4,
+"sicher": 0.81,
+"ton": 48.47
+},
+"frei/perc Fuzz Tom": {
+"flach": 0.397,
+"hell": 124,
+"lang": 0.349,
+"laut": -11.1,
+"sicher": 0.96,
+"ton": 40.17
+},
+"frei/perc Glitch Perc1": {
+"flach": 0.025,
+"hell": 511,
+"lang": 0.824,
+"laut": -11.0,
+"sicher": 0.46,
+"ton": 39.72
+},
+"frei/perc Glitch Perc2": {
+"flach": 0.014,
+"hell": 120,
+"lang": 0.56,
+"laut": -14.8,
+"sicher": 0.45,
+"ton": 29.52
+},
+"frei/perc Glitch Perc3": {
+"flach": 0.002,
+"hell": 758,
+"lang": 0.665,
+"laut": -11.1,
+"sicher": 0.51,
+"ton": 40.06
+},
+"frei/perc Glitch Perc4": {
+"flach": 0.082,
+"hell": 1867,
+"lang": 0.429,
+"laut": -12.7,
+"sicher": 0.22,
+"ton": 39.93
+},
+"frei/perc Glitch Perc5": {
+"flach": 0.041,
+"hell": 1354,
+"lang": 0.464,
+"laut": -10.4,
+"sicher": 0.36,
+"ton": 64.06
+},
+"frei/perc Guiro 1": {
+"flach": 0.095,
+"hell": 2476,
+"lang": 0.357,
+"laut": -10.6,
+"sicher": 0.21,
+"ton": 90.95
+},
+"frei/perc Guiro 2": {
+"flach": 0.045,
+"hell": 2077,
+"lang": 0.278,
+"laut": -9.7,
+"sicher": 0.18,
+"ton": 63.56
+},
+"frei/perc Holzblock 1": {
+"flach": 0.005,
+"hell": 1487,
+"lang": 0.16,
+"laut": -10.8,
+"sicher": 0.88,
+"ton": 88.55
+},
+"frei/perc Holzblock 2": {
+"flach": 0.01,
+"hell": 1619,
+"lang": 0.141,
+"laut": -12.8,
+"sicher": 0.83,
+"ton": 88.8
+},
+"frei/perc Kesselpauke 1": {
+"flach": 0.0,
+"hell": 157,
+"lang": 1.254,
+"laut": -11.5,
+"sicher": 0.49,
+"ton": 30.24
+},
+"frei/perc Kesselpauke 2": {
+"flach": 0.0,
+"hell": 194,
+"lang": 1.261,
+"laut": -10.5,
+"sicher": 0.82,
+"ton": 37.31
+},
+"frei/perc Kesselpauke 3": {
+"flach": 0.0,
+"hell": 329,
+"lang": 0.902,
+"laut": -13.1,
+"sicher": 0.41,
+"ton": 42.47
+},
+"frei/perc Klick 1": {
+"flach": 0.0,
+"hell": 2501,
+"lang": 0.013,
+"laut": -16.3,
+"sicher": 0.98,
+"ton": 87.08
+},
+"frei/perc Klick 2": {
+"flach": 0.001,
+"hell": 5003,
+"lang": 0.01,
+"laut": -17.1,
+"sicher": 0.98,
+"ton": 92.05
+},
+"frei/perc Klick 3": {
+"flach": 0.0,
+"hell": 1200,
+"lang": 0.026,
+"laut": -16.4,
+"sicher": 1.0,
+"ton": 86.37
+},
+"frei/perc Klick 4": {
+"flach": 0.005,
+"hell": 8013,
+"lang": 0.007,
+"laut": -21.3,
+"sicher": 0.97,
+"ton": 91.35
+},
+"frei/perc Kuhglocke 1": {
+"flach": 0.006,
+"hell": 1247,
+"lang": 0.227,
+"laut": -11.8,
+"sicher": 0.8,
+"ton": 70.86
+},
+"frei/perc Kuhglocke 2": {
+"flach": 0.002,
+"hell": 836,
+"lang": 0.237,
+"laut": -10.2,
+"sicher": 0.96,
+"ton": 76.71
+},
+"frei/perc Metall 1": {
+"flach": 0.0,
+"hell": 539,
+"lang": 0.264,
+"laut": -10.5,
+"sicher": 0.82,
+"ton": 55.82
+},
+"frei/perc Metall 2": {
+"flach": 0.0,
+"hell": 782,
+"lang": 0.264,
+"laut": -10.0,
+"sicher": 0.85,
+"ton": 46.79
+},
+"frei/perc Metall 3": {
+"flach": 0.0,
+"hell": 1125,
+"lang": 0.262,
+"laut": -9.9,
+"sicher": 0.99,
+"ton": 53.13
+},
+"frei/perc Metall 4": {
+"flach": 0.0,
+"hell": 1587,
+"lang": 0.265,
+"laut": -9.9,
+"sicher": 0.99,
+"ton": 59.21
+},
+"frei/perc Perc Blip": {
+"flach": 0.001,
+"hell": 576,
+"lang": 0.045,
+"laut": -17.6,
+"sicher": 0.38,
+"ton": 53.25
+},
+"frei/perc Perc Tap 1": {
+"flach": 0.003,
+"hell": 1329,
+"lang": 0.07,
+"laut": -12.9,
+"sicher": 0.57,
+"ton": 54.27
+},
+"frei/perc Perc Tap 2": {
+"flach": 0.0,
+"hell": 1909,
+"lang": 0.046,
+"laut": -11.8,
+"sicher": 0.96,
+"ton": 82.16
+},
+"frei/perc Plip": {
+"flach": 0.0,
+"hell": 68,
+"lang": 0.13,
+"laut": -17.8,
+"sicher": 0.26,
+"ton": 26.97
+},
+"frei/perc Pop": {
+"flach": 0.0,
+"hell": 527,
+"lang": 0.068,
+"laut": -9.1,
+"sicher": 0.93,
+"ton": 72.12
+},
+"frei/perc Rahmentrommel 1": {
+"flach": 0.003,
+"hell": 208,
+"lang": 0.215,
+"laut": -15.0,
+"sicher": 0.84,
+"ton": 42.58
+},
+"frei/perc Rahmentrommel 2": {
+"flach": 0.0,
+"hell": 94,
+"lang": 0.615,
+"laut": -11.4,
+"sicher": 0.81,
+"ton": 41.1
+},
+"frei/perc Rahmentrommel 3": {
+"flach": 0.001,
+"hell": 456,
+"lang": 0.235,
+"laut": -14.9,
+"sicher": 0.58,
+"ton": 44.88
+},
+"frei/perc Rahmentrommel 4": {
+"flach": 0.0,
+"hell": 289,
+"lang": 0.642,
+"laut": -14.4,
+"sicher": 0.74,
+"ton": 44.75
+},
+"frei/perc Schlitztrommel 1": {
+"flach": 0.0,
+"hell": 156,
+"lang": 0.431,
+"laut": -13.1,
+"sicher": 0.99,
+"ton": 50.97
+},
+"frei/perc Schlitztrommel 2": {
+"flach": 0.0,
+"hell": 122,
+"lang": 0.29,
+"laut": -11.0,
+"sicher": 0.8,
+"ton": 44.56
+},
+"frei/perc Tabla Dhec": {
+"flach": 0.051,
+"hell": 144,
+"lang": 0.054,
+"laut": -16.3,
+"sicher": 0.24,
+"ton": 40.89
+},
+"frei/perc Tabla Ghe1": {
+"flach": 0.0,
+"hell": 47,
+"lang": 0.458,
+"laut": -12.6,
+"sicher": 0.85,
+"ton": 48.68
+},
+"frei/perc Tabla Ghe2": {
+"flach": 0.0,
+"hell": 86,
+"lang": 1.276,
+"laut": -6.9,
+"sicher": 0.84,
+"ton": 45.36
+},
+"frei/perc Tabla Ghe3": {
+"flach": 0.0,
+"hell": 71,
+"lang": 1.282,
+"laut": -8.1,
+"sicher": 0.97,
+"ton": 44.83
+},
+"frei/perc Tabla Ghe4": {
+"flach": 0.0,
+"hell": 112,
+"lang": 0.578,
+"laut": -8.8,
+"sicher": 0.7,
+"ton": 48.14
+},
+"frei/perc Tabla Ghe5": {
+"flach": 0.0,
+"hell": 94,
+"lang": 1.286,
+"laut": -12.2,
+"sicher": 0.97,
+"ton": 42.3
+},
+"frei/perc Tabla Ghe6": {
+"flach": 0.0,
+"hell": 94,
+"lang": 1.293,
+"laut": -10.3,
+"sicher": 0.97,
+"ton": 42.18
+},
+"frei/perc Tabla Ghe7": {
+"flach": 0.0,
+"hell": 78,
+"lang": 1.275,
+"laut": -7.6,
+"sicher": 0.71,
+"ton": 46.26
+},
+"frei/perc Tabla Ghe8": {
+"flach": 0.0,
+"hell": 123,
+"lang": 0.354,
+"laut": -7.4,
+"sicher": 0.71,
+"ton": 52.91
+},
+"frei/perc Tabla Ke1": {
+"flach": 0.002,
+"hell": 187,
+"lang": 0.032,
+"laut": -13.8,
+"sicher": 0.3,
+"ton": 44.87
+},
+"frei/perc Tabla Ke2": {
+"flach": 0.005,
+"hell": 177,
+"lang": 0.029,
+"laut": -14.1,
+"sicher": 0.3,
+"ton": 62.73
+},
+"frei/perc Tabla Ke3": {
+"flach": 0.0,
+"hell": 88,
+"lang": 0.061,
+"laut": -15.4,
+"sicher": 0.5,
+"ton": 37.75
+},
+"frei/perc Tabla Na": {
+"flach": 0.0,
+"hell": 823,
+"lang": 0.195,
+"laut": -10.6,
+"sicher": 0.73,
+"ton": 61.14
+},
+"frei/perc Tabla Na O": {
+"flach": 0.0,
+"hell": 344,
+"lang": 0.553,
+"laut": -7.5,
+"sicher": 0.82,
+"ton": 62.5
+},
+"frei/perc Tabla Na S": {
+"flach": 0.0,
+"hell": 863,
+"lang": 0.073,
+"laut": -12.2,
+"sicher": 0.98,
+"ton": 80.47
+},
+"frei/perc Tabla Re": {
+"flach": 0.039,
+"hell": 439,
+"lang": 0.052,
+"laut": -19.3,
+"sicher": 0.24,
+"ton": 31.81
+},
+"frei/perc Tabla Tas1": {
+"flach": 0.0,
+"hell": 555,
+"lang": 0.061,
+"laut": -16.7,
+"sicher": 0.99,
+"ton": 73.0
+},
+"frei/perc Tabla Tas2": {
+"flach": 0.0,
+"hell": 561,
+"lang": 0.327,
+"laut": -14.2,
+"sicher": 0.86,
+"ton": 73.17
+},
+"frei/perc Tabla Tas3": {
+"flach": 0.0,
+"hell": 565,
+"lang": 0.264,
+"laut": -13.2,
+"sicher": 0.86,
+"ton": 61.2
+},
+"frei/perc Tabla Te M": {
+"flach": 0.01,
+"hell": 354,
+"lang": 0.024,
+"laut": -19.7,
+"sicher": 0.61,
+"ton": 60.38
+},
+"frei/perc Tabla Te Ne": {
+"flach": 0.001,
+"hell": 264,
+"lang": 0.047,
+"laut": -16.1,
+"sicher": 0.73,
+"ton": 64.74
+},
+"frei/perc Tabla Te1": {
+"flach": 0.005,
+"hell": 271,
+"lang": 0.034,
+"laut": -14.3,
+"sicher": 0.3,
+"ton": 23.96
+},
+"frei/perc Tabla Te2": {
+"flach": 0.068,
+"hell": 884,
+"lang": 0.032,
+"laut": -17.4,
+"sicher": 0.5,
+"ton": 45.37
+},
+"frei/perc Tabla Tun1": {
+"flach": 0.0,
+"hell": 315,
+"lang": 0.983,
+"laut": -7.7,
+"sicher": 1.0,
+"ton": 63.18
+},
+"frei/perc Tabla Tun2": {
+"flach": 0.0,
+"hell": 316,
+"lang": 1.109,
+"laut": -6.9,
+"sicher": 1.0,
+"ton": 63.23
+},
+"frei/perc Tabla Tun3": {
+"flach": 0.0,
+"hell": 316,
+"lang": 1.07,
+"laut": -7.8,
+"sicher": 1.0,
+"ton": 63.24
+},
+"frei/perc Till": {
+"flach": 0.112,
+"hell": 4891,
+"lang": 1.154,
+"laut": -12.1,
+"sicher": 0.11,
+"ton": 80.83
+},
+"frei/perc Tom Hi Hard": {
+"flach": 0.0,
+"hell": 162,
+"lang": 0.51,
+"laut": -6.7,
+"sicher": 0.93,
+"ton": 51.5
+},
+"frei/perc Tom Hi Soft": {
+"flach": 0.0,
+"hell": 162,
+"lang": 0.404,
+"laut": -11.3,
+"sicher": 0.83,
+"ton": 51.48
+},
+"frei/perc Tom Lo Hard": {
+"flach": 0.0,
+"hell": 100,
+"lang": 0.847,
+"laut": -7.5,
+"sicher": 0.8,
+"ton": 42.77
+},
+"frei/perc Tom Lo Soft": {
+"flach": 0.0,
+"hell": 98,
+"lang": 0.696,
+"laut": -12.7,
+"sicher": 0.95,
+"ton": 42.95
+},
+"frei/perc Tom Mid Hard": {
+"flach": 0.0,
+"hell": 132,
+"lang": 0.631,
+"laut": -6.9,
+"sicher": 0.92,
+"ton": 47.63
+},
+"frei/perc Tom Mid Soft": {
+"flach": 0.0,
+"hell": 129,
+"lang": 0.558,
+"laut": -10.3,
+"sicher": 0.84,
+"ton": 47.16
+},
+"frei/perc Tom echt 1": {
+"flach": 0.0,
+"hell": 120,
+"lang": 0.494,
+"laut": -13.3,
+"sicher": 0.85,
+"ton": 44.95
+},
+"frei/perc Tom echt 2": {
+"flach": 0.0,
+"hell": 132,
+"lang": 0.391,
+"laut": -14.1,
+"sicher": 0.78,
+"ton": 45.2
+},
+"frei/perc Tom echt 3": {
+"flach": 0.0,
+"hell": 129,
+"lang": 0.456,
+"laut": -12.5,
+"sicher": 0.7,
+"ton": 45.13
+},
+"frei/perc Tribal 1": {
+"flach": 0.0,
+"hell": 70,
+"lang": 0.385,
+"laut": -9.7,
+"sicher": 0.95,
+"ton": 37.22
+},
+"frei/perc Tribal 2": {
+"flach": 0.0,
+"hell": 95,
+"lang": 0.359,
+"laut": -8.3,
+"sicher": 0.97,
+"ton": 42.49
+},
+"frei/perc Tribal 3": {
+"flach": 0.0,
+"hell": 120,
+"lang": 0.319,
+"laut": -7.3,
+"sicher": 0.98,
+"ton": 46.53
+},
+"frei/perc Tribal 4": {
+"flach": 0.0,
+"hell": 55,
+"lang": 0.393,
+"laut": -11.2,
+"sicher": 0.93,
+"ton": 33.07
+},
+"frei/perc Twip": {
+"flach": 0.066,
+"hell": 2061,
+"lang": 0.061,
+"laut": -14.1,
+"sicher": 0.36,
+"ton": 71.39
+},
+"frei/perc Wood": {
+"flach": 0.0,
+"hell": 525,
+"lang": 0.403,
+"laut": -11.2,
+"sicher": 0.47,
+"ton": 47.91
+},
+"frei/psy Alien 1": {
+"flach": 0.132,
+"hell": 7253,
+"lang": 0.829,
+"laut": -2.2,
+"sicher": 0.44,
+"ton": 58.94
+},
+"frei/psy Alien 2": {
+"flach": 0.001,
+"hell": 1757,
+"lang": 0.695,
+"laut": -3.0,
+"sicher": 0.52,
+"ton": 53.48
+},
+"frei/psy Alien 3": {
+"flach": 0.006,
+"hell": 1753,
+"lang": 0.874,
+"laut": -0.9,
+"sicher": 0.68,
+"ton": 52.93
+},
+"frei/psy Alien 4": {
+"flach": 0.002,
+"hell": 1580,
+"lang": 0.601,
+"laut": -1.4,
+"sicher": 0.52,
+"ton": 55.21
+},
+"frei/psy Alien 5": {
+"flach": 0.001,
+"hell": 1246,
+"lang": 0.775,
+"laut": -1.3,
+"sicher": 0.26,
+"ton": 58.64
+},
+"frei/psy Alien 6": {
+"flach": 0.116,
+"hell": 4984,
+"lang": 0.852,
+"laut": -2.6,
+"sicher": 0.39,
+"ton": 76.01
+},
+"frei/psy Alien 7": {
+"flach": 0.024,
+"hell": 2798,
+"lang": 0.523,
+"laut": -2.6,
+"sicher": 0.48,
+"ton": 50.05
+},
+"frei/psy Alien 8": {
+"flach": 0.168,
+"hell": 7629,
+"lang": 0.811,
+"laut": -2.5,
+"sicher": 0.46,
+"ton": 56.3
+},
+"frei/psy Blubber 1": {
+"flach": 0.0,
+"hell": 590,
+"lang": 0.472,
+"laut": -5.1,
+"sicher": 0.58,
+"ton": 74.85
+},
+"frei/psy Blubber 2": {
+"flach": 0.0,
+"hell": 947,
+"lang": 0.67,
+"laut": -4.0,
+"sicher": 0.53,
+"ton": 24.28
+},
+"frei/psy Blubber 3": {
+"flach": 0.0,
+"hell": 539,
+"lang": 0.499,
+"laut": -5.1,
+"sicher": 0.64,
+"ton": 29.51
+},
+"frei/psy Blubber 4": {
+"flach": 0.0,
+"hell": 977,
+"lang": 0.464,
+"laut": -4.2,
+"sicher": 0.45,
+"ton": 30.93
+},
+"frei/psy Blubber 5": {
+"flach": 0.0,
+"hell": 722,
+"lang": 0.514,
+"laut": -4.8,
+"sicher": 0.58,
+"ton": 78.36
+},
+"frei/psy Blubber 6": {
+"flach": 0.0,
+"hell": 967,
+"lang": 0.748,
+"laut": -3.9,
+"sicher": 0.58,
+"ton": 83.4
+},
+"frei/psy Glitch 1": {
+"flach": 0.103,
+"hell": 3900,
+"lang": 0.418,
+"laut": -9.9,
+"sicher": 0.83,
+"ton": 74.51
+},
+"frei/psy Glitch 2": {
+"flach": 0.092,
+"hell": 3240,
+"lang": 0.408,
+"laut": -10.7,
+"sicher": 0.72,
+"ton": 69.51
+},
+"frei/psy Glitch 3": {
+"flach": 0.141,
+"hell": 3274,
+"lang": 0.413,
+"laut": -11.6,
+"sicher": 0.5,
+"ton": 69.0
+},
+"frei/psy Glitch 4": {
+"flach": 0.158,
+"hell": 5116,
+"lang": 0.413,
+"laut": -11.2,
+"sicher": 0.6,
+"ton": 74.36
+},
+"frei/psy Glitch 5": {
+"flach": 0.319,
+"hell": 7017,
+"lang": 0.4,
+"laut": -11.9,
+"sicher": 0.21,
+"ton": 78.87
+},
+"frei/psy Glitch 6": {
+"flach": 0.06,
+"hell": 3453,
+"lang": 0.412,
+"laut": -7.4,
+"sicher": 0.96,
+"ton": 77.28
+},
+"frei/psy Glitch 7": {
+"flach": 0.186,
+"hell": 5386,
+"lang": 0.405,
+"laut": -10.1,
+"sicher": 0.63,
+"ton": 63.61
+},
+"frei/psy Glitch 8": {
+"flach": 0.114,
+"hell": 3697,
+"lang": 0.406,
+"laut": -10.5,
+"sicher": 0.44,
+"ton": 78.57
+},
+"frei/psy Kreisch 1": {
+"flach": 0.084,
+"hell": 10875,
+"lang": 0.464,
+"laut": -8.0,
+"sicher": 0.26,
+"ton": 31.77
+},
+"frei/psy Kreisch 2": {
+"flach": 0.102,
+"hell": 10663,
+"lang": 0.593,
+"laut": -7.6,
+"sicher": 0.26,
+"ton": 27.76
+},
+"frei/psy Kreisch 3": {
+"flach": 0.074,
+"hell": 9978,
+"lang": 0.335,
+"laut": -7.3,
+"sicher": 0.15,
+"ton": 34.48
+},
+"frei/psy Kreisch 4": {
+"flach": 0.044,
+"hell": 9539,
+"lang": 0.417,
+"laut": -7.3,
+"sicher": 0.21,
+"ton": 33.16
+},
+"frei/psy Quetscher 1": {
+"flach": 0.002,
+"hell": 339,
+"lang": 0.756,
+"laut": -6.0,
+"sicher": 0.55,
+"ton": 39.83
+},
+"frei/psy Quetscher 2": {
+"flach": 0.002,
+"hell": 423,
+"lang": 0.894,
+"laut": -4.2,
+"sicher": 0.53,
+"ton": 44.98
+},
+"frei/psy Quetscher 3": {
+"flach": 0.001,
+"hell": 250,
+"lang": 0.637,
+"laut": -7.0,
+"sicher": 0.56,
+"ton": 33.26
+},
+"frei/psy Quetscher 4": {
+"flach": 0.001,
+"hell": 385,
+"lang": 0.809,
+"laut": -4.9,
+"sicher": 0.4,
+"ton": 40.02
+},
+"frei/psy Quetscher 5": {
+"flach": 0.0,
+"hell": 275,
+"lang": 0.71,
+"laut": -6.7,
+"sicher": 0.62,
+"ton": 40.24
+},
+"frei/psy Quetscher 6": {
+"flach": 0.001,
+"hell": 343,
+"lang": 0.86,
+"laut": -5.0,
+"sicher": 0.67,
+"ton": 44.86
+},
+"frei/psy Quetscher 7": {
+"flach": 0.002,
+"hell": 198,
+"lang": 0.842,
+"laut": -8.3,
+"sicher": 0.7,
+"ton": 33.05
+},
+"frei/psy Quetscher 8": {
+"flach": 0.002,
+"hell": 427,
+"lang": 0.609,
+"laut": -4.3,
+"sicher": 0.45,
+"ton": 44.97
+},
+"frei/psy Tropfen 1": {
+"flach": 0.0,
+"hell": 870,
+"lang": 0.464,
+"laut": -8.3,
+"sicher": 0.55,
+"ton": 80.21
+},
+"frei/psy Tropfen 2": {
+"flach": 0.0,
+"hell": 1432,
+"lang": 0.507,
+"laut": -7.3,
+"sicher": 0.77,
+"ton": 89.52
+},
+"frei/psy Tropfen 3": {
+"flach": 0.0,
+"hell": 638,
+"lang": 0.536,
+"laut": -7.3,
+"sicher": 0.48,
+"ton": 73.36
+},
+"frei/psy Tropfen 4": {
+"flach": 0.0,
+"hell": 2191,
+"lang": 0.468,
+"laut": -6.3,
+"sicher": 0.59,
+"ton": 84.37
+},
+"frei/psy Zap 1": {
+"flach": 0.027,
+"hell": 1461,
+"lang": 0.261,
+"laut": -0.0,
+"sicher": 0.12,
+"ton": 75.49
+},
+"frei/psy Zap 10": {
+"flach": 0.026,
+"hell": 1321,
+"lang": 0.198,
+"laut": -0.5,
+"sicher": 0.11,
+"ton": 77.6
+},
+"frei/psy Zap 2": {
+"flach": 0.011,
+"hell": 814,
+"lang": 0.286,
+"laut": 0.3,
+"sicher": 0.55,
+"ton": 57.81
+},
+"frei/psy Zap 3": {
+"flach": 0.021,
+"hell": 1219,
+"lang": 0.113,
+"laut": -1.5,
+"sicher": 0.09,
+"ton": 79.34
+},
+"frei/psy Zap 4": {
+"flach": 0.003,
+"hell": 254,
+"lang": 0.147,
+"laut": -6.9,
+"sicher": 0.4,
+"ton": 55.16
+},
+"frei/psy Zap 5": {
+"flach": 0.027,
+"hell": 1366,
+"lang": 0.261,
+"laut": -0.2,
+"sicher": 0.1,
+"ton": 71.97
+},
+"frei/psy Zap 6": {
+"flach": 0.019,
+"hell": 934,
+"lang": 0.217,
+"laut": -0.5,
+"sicher": 0.21,
+"ton": 75.88
+},
+"frei/psy Zap 7": {
+"flach": 0.006,
+"hell": 465,
+"lang": 0.294,
+"laut": -0.2,
+"sicher": 0.36,
+"ton": 54.75
+},
+"frei/psy Zap 8": {
+"flach": 0.004,
+"hell": 443,
+"lang": 0.221,
+"laut": -4.7,
+"sicher": 0.33,
+"ton": 65.98
+},
+"frei/psy Zap 9": {
+"flach": 0.017,
+"hell": 927,
+"lang": 0.267,
+"laut": 0.0,
+"sicher": 0.16,
+"ton": NaN
+},
+"frei/snare Dolf": {
+"flach": 0.073,
+"hell": 2496,
+"lang": 0.269,
+"laut": -6.6,
+"sicher": 0.42,
+"ton": 55.14
+},
+"frei/snare Dub": {
+"flach": 0.193,
+"hell": 3846,
+"lang": 0.255,
+"laut": -8.8,
+"sicher": 0.41,
+"ton": 59.19
+},
+"frei/snare Filt Snare": {
+"flach": 0.008,
+"hell": 3575,
+"lang": 0.981,
+"laut": -9.4,
+"sicher": 0.23,
+"ton": 90.55
+},
+"frei/snare Generic": {
+"flach": 0.013,
+"hell": 1165,
+"lang": 0.342,
+"laut": -11.1,
+"sicher": 0.27,
+"ton": 41.77
+},
+"frei/snare Hi Snare": {
+"flach": 0.091,
+"hell": 2402,
+"lang": 0.18,
+"laut": -11.2,
+"sicher": 0.34,
+"ton": 48.31
+},
+"frei/snare Klatschen 1": {
+"flach": 0.044,
+"hell": 1851,
+"lang": 0.033,
+"laut": -18.3,
+"sicher": 0.21,
+"ton": 92.32
+},
+"frei/snare Klatschen 2": {
+"flach": 0.014,
+"hell": 1659,
+"lang": 0.044,
+"laut": -19.0,
+"sicher": 0.27,
+"ton": 93.68
+},
+"frei/snare Lo Snare": {
+"flach": 0.0,
+"hell": 395,
+"lang": 0.605,
+"laut": -6.7,
+"sicher": 0.47,
+"ton": 29.87
+},
+"frei/snare Mid Snare": {
+"flach": 0.001,
+"hell": 756,
+"lang": 0.359,
+"laut": -11.5,
+"sicher": 0.14,
+"ton": 36.01
+},
+"frei/snare Peitsche": {
+"flach": 0.05,
+"hell": 3103,
+"lang": 0.094,
+"laut": -18.9,
+"sicher": 0.12,
+"ton": 90.88
+},
+"frei/snare Psy 1": {
+"flach": 0.102,
+"hell": 2076,
+"lang": 0.147,
+"laut": -5.9,
+"sicher": 0.49,
+"ton": 56.62
+},
+"frei/snare Psy 2": {
+"flach": 0.161,
+"hell": 3390,
+"lang": 0.133,
+"laut": -5.4,
+"sicher": 0.38,
+"ton": 59.51
+},
+"frei/snare Psy 3": {
+"flach": 0.063,
+"hell": 1413,
+"lang": 0.155,
+"laut": -5.0,
+"sicher": 0.56,
+"ton": 53.68
+},
+"frei/snare Psy 4": {
+"flach": 0.207,
+"hell": 4195,
+"lang": 0.118,
+"laut": -6.0,
+"sicher": 0.35,
+"ton": 63.92
+},
+"frei/snare Psycore Clap": {
+"flach": 0.085,
+"hell": 2270,
+"lang": 0.085,
+"laut": -2.9,
+"sicher": 0.17,
+"ton": 63.21
+},
+"frei/snare Snap": {
+"flach": 0.048,
+"hell": 4203,
+"lang": 0.139,
+"laut": -11.1,
+"sicher": 0.3,
+"ton": 86.52
+},
+"frei/snare Snap2": {
+"flach": 0.112,
+"hell": 1719,
+"lang": 0.146,
+"laut": -8.8,
+"sicher": 0.42,
+"ton": 34.4
+},
+"frei/snare Snare": {
+"flach": 0.002,
+"hell": 936,
+"lang": 0.356,
+"laut": -7.9,
+"sicher": 0.46,
+"ton": 36.51
+},
+"frei/snare Snare Hard": {
+"flach": 0.065,
+"hell": 1115,
+"lang": 0.216,
+"laut": -6.5,
+"sicher": 0.44,
+"ton": 54.38
+},
+"frei/snare Snare Soft": {
+"flach": 0.067,
+"hell": 1137,
+"lang": 0.197,
+"laut": -12.6,
+"sicher": 0.44,
+"ton": 54.69
+},
+"frei/snare Snare echt 1": {
+"flach": 0.0,
+"hell": 223,
+"lang": 0.23,
+"laut": -9.1,
+"sicher": 0.98,
+"ton": 56.88
+},
+"frei/snare Snare echt 2": {
+"flach": 0.016,
+"hell": 183,
+"lang": 0.26,
+"laut": -15.0,
+"sicher": 0.39,
+"ton": 36.4
+},
+"frei/snare Snare echt 3": {
+"flach": 0.015,
+"hell": 629,
+"lang": 0.228,
+"laut": -11.0,
+"sicher": 0.28,
+"ton": 56.73
+},
+"frei/snare Zome": {
+"flach": 0.105,
+"hell": 3432,
+"lang": 0.294,
+"laut": -7.5,
+"sicher": 0.53,
+"ton": 57.26
+},
+"frei/stimme Ah dunkel": {
+"flach": 0.001,
+"hell": 972,
+"lang": 0.582,
+"laut": -13.2,
+"sicher": 0.94,
+"ton": 42.96
+},
+"frei/stimme Ih dunkel": {
+"flach": 0.001,
+"hell": 639,
+"lang": 0.583,
+"laut": -9.6,
+"sicher": 0.95,
+"ton": 42.95
+},
+"frei/stimme Mehackit Phone1": {
+"flach": 0.068,
+"hell": 1102,
+"lang": 0.538,
+"laut": -9.4,
+"sicher": 0.33,
+"ton": 70.63
+},
+"frei/stimme Mehackit Phone2": {
+"flach": 0.095,
+"hell": 1922,
+"lang": 0.518,
+"laut": -12.5,
+"sicher": 0.36,
+"ton": 83.67
+},
+"frei/stimme Mehackit Phone3": {
+"flach": 0.174,
+"hell": 2839,
+"lang": 0.907,
+"laut": -16.5,
+"sicher": 0.29,
+"ton": 87.47
+},
+"frei/stimme Mehackit Phone4": {
+"flach": 0.226,
+"hell": 2869,
+"lang": 0.618,
+"laut": -15.2,
+"sicher": 0.16,
+"ton": 70.51
+},
+"frei/stimme Mehackit Robot1": {
+"flach": 0.278,
+"hell": 4004,
+"lang": 0.813,
+"laut": -12.0,
+"sicher": 0.21,
+"ton": 94.02
+},
+"frei/stimme Mehackit Robot2": {
+"flach": 0.225,
+"hell": 3492,
+"lang": 0.881,
+"laut": -13.1,
+"sicher": 0.23,
+"ton": 76.45
+},
+"frei/stimme Mehackit Robot3": {
+"flach": 0.13,
+"hell": 2691,
+"lang": 1.164,
+"laut": -10.6,
+"sicher": 0.21,
+"ton": 53.06
+},
+"frei/stimme Mehackit Robot4": {
+"flach": 0.133,
+"hell": 1631,
+"lang": 1.492,
+"laut": -13.1,
+"sicher": 0.42,
+"ton": 83.97
+},
+"frei/stimme Mehackit Robot5": {
+"flach": 0.057,
+"hell": 1343,
+"lang": 1.421,
+"laut": -9.1,
+"sicher": 0.15,
+"ton": 69.15
+},
+"frei/stimme Mehackit Robot6": {
+"flach": 0.047,
+"hell": 2018,
+"lang": 1.498,
+"laut": -10.3,
+"sicher": 0.4,
+"ton": 74.68
+},
+"frei/stimme Mehackit Robot7": {
+"flach": 0.106,
+"hell": 2072,
+"lang": 0.321,
+"laut": -11.8,
+"sicher": 0.41,
+"ton": 81.12
+},
+"frei/stimme Oh dunkel": {
+"flach": 0.001,
+"hell": 793,
+"lang": 0.582,
+"laut": -12.9,
+"sicher": 0.95,
+"ton": 42.96
+},
+"frei/stimme Roboter 1": {
+"flach": 0.001,
+"hell": 655,
+"lang": 0.694,
+"laut": -5.5,
+"sicher": 0.84,
+"ton": 49.53
+},
+"frei/stimme Roboter 2": {
+"flach": 0.001,
+"hell": 945,
+"lang": 0.693,
+"laut": -6.1,
+"sicher": 0.35,
+"ton": 35.76
+},
+"frei/stimme Roboter 3": {
+"flach": 0.002,
+"hell": 582,
+"lang": 0.69,
+"laut": -4.6,
+"sicher": 0.48,
+"ton": 56.23
+},
+"frei/stimme Uh dunkel": {
+"flach": 0.0,
+"hell": 580,
+"lang": 0.582,
+"laut": -12.5,
+"sicher": 0.96,
+"ton": 42.96
+},
+"frei/ton Balafon 1": {
+"flach": 0.001,
+"hell": 814,
+"lang": 0.301,
+"laut": -10.1,
+"sicher": 0.81,
+"ton": 61.44
+},
+"frei/ton Balafon 2": {
+"flach": 0.001,
+"hell": 317,
+"lang": 0.468,
+"laut": -10.5,
+"sicher": 0.97,
+"ton": 61.17
+},
+"frei/ton Balafon 3": {
+"flach": 0.001,
+"hell": 570,
+"lang": 0.305,
+"laut": -9.9,
+"sicher": 0.81,
+"ton": 61.4
+},
+"frei/ton Beep": {
+"flach": 0.001,
+"hell": 1608,
+"lang": 0.095,
+"laut": -11.4,
+"sicher": 0.56,
+"ton": 35.81
+},
+"frei/ton Bell": {
+"flach": 0.0,
+"hell": 3607,
+"lang": 2.13,
+"laut": -6.5,
+"sicher": 0.98,
+"ton": 51.95
+},
+"frei/ton Bell2": {
+"flach": 0.016,
+"hell": 2503,
+"lang": 2.07,
+"laut": -11.7,
+"sicher": 0.5,
+"ton": 48.32
+},
+"frei/ton Chime": {
+"flach": 0.0,
+"hell": 3917,
+"lang": 1.625,
+"laut": -6.1,
+"sicher": 0.68,
+"ton": 43.0
+},
+"frei/ton Choir": {
+"flach": 0.0,
+"hell": 745,
+"lang": 1.284,
+"laut": -8.0,
+"sicher": 0.73,
+"ton": 56.49
+},
+"frei/ton E Fifths": {
+"flach": 0.0,
+"hell": 346,
+"lang": 2.438,
+"laut": -10.5,
+"sicher": 0.83,
+"ton": 28.02
+},
+"frei/ton E Slide": {
+"flach": 0.0,
+"hell": 626,
+"lang": 1.817,
+"laut": -5.6,
+"sicher": 1.0,
+"ton": 76.17
+},
+"frei/ton E-Bell": {
+"flach": 0.0,
+"hell": 294,
+"lang": 0.219,
+"laut": -8.6,
+"sicher": 0.96,
+"ton": 59.79
+},
+"frei/ton Em9": {
+"flach": 0.0,
+"hell": 478,
+"lang": 2.481,
+"laut": -8.9,
+"sicher": 0.99,
+"ton": 59.15
+},
+"frei/ton Glockenspiel 1": {
+"flach": 0.0,
+"hell": 1064,
+"lang": 1.846,
+"laut": -9.2,
+"sicher": 0.8,
+"ton": 37.26
+},
+"frei/ton Glockenspiel 2": {
+"flach": 0.0,
+"hell": 3354,
+"lang": 1.034,
+"laut": -3.8,
+"sicher": 1.0,
+"ton": 85.14
+},
+"frei/ton Handglocke 1": {
+"flach": 0.0,
+"hell": 1777,
+"lang": 0.628,
+"laut": -8.4,
+"sicher": 0.75,
+"ton": 53.98
+},
+"frei/ton Handglocke 2": {
+"flach": 0.0,
+"hell": 2551,
+"lang": 0.321,
+"laut": -10.8,
+"sicher": 0.83,
+"ton": 58.08
+},
+"frei/ton Harmonics": {
+"flach": 0.0,
+"hell": 630,
+"lang": 2.264,
+"laut": -14.9,
+"sicher": 0.87,
+"ton": 82.91
+},
+"frei/ton Highkey C4": {
+"flach": 0.0,
+"hell": 1056,
+"lang": 0.935,
+"laut": -10.0,
+"sicher": 0.74,
+"ton": 39.07
+},
+"frei/ton Kalimba 1": {
+"flach": 0.003,
+"hell": 717,
+"lang": 0.382,
+"laut": -11.8,
+"sicher": 0.79,
+"ton": 61.56
+},
+"frei/ton Kalimba 2": {
+"flach": 0.001,
+"hell": 507,
+"lang": 0.648,
+"laut": -10.6,
+"sicher": 0.81,
+"ton": 71.21
+},
+"frei/ton Kalimba 3": {
+"flach": 0.001,
+"hell": 535,
+"lang": 0.514,
+"laut": -8.6,
+"sicher": 0.97,
+"ton": 73.05
+},
+"frei/ton Kalimba 4": {
+"flach": 0.0,
+"hell": 617,
+"lang": 0.355,
+"laut": -11.3,
+"sicher": 0.75,
+"ton": 47.38
+},
+"frei/ton Marimba 1": {
+"flach": 0.0,
+"hell": 247,
+"lang": 1.964,
+"laut": -6.6,
+"sicher": 1.0,
+"ton": 59.02
+},
+"frei/ton Marimba 2": {
+"flach": 0.0,
+"hell": 525,
+"lang": 0.869,
+"laut": -5.6,
+"sicher": 1.0,
+"ton": 72.06
+},
+"frei/ton Marimba 3": {
+"flach": 0.0,
+"hell": 350,
+"lang": 1.484,
+"laut": -7.6,
+"sicher": 1.0,
+"ton": 65.01
+},
+"frei/ton Mbira 1": {
+"flach": 0.014,
+"hell": 849,
+"lang": 1.04,
+"laut": -8.6,
+"sicher": 0.85,
+"ton": 46.16
+},
+"frei/ton Mbira 2": {
+"flach": 0.077,
+"hell": 2176,
+"lang": 0.986,
+"laut": -10.3,
+"sicher": 0.47,
+"ton": 60.64
+},
+"frei/ton Mbira 3": {
+"flach": 0.002,
+"hell": 382,
+"lang": 1.602,
+"laut": -10.6,
+"sicher": 0.82,
+"ton": 64.18
+},
+"frei/ton Pad 1": {
+"flach": 0.0,
+"hell": 278,
+"lang": 1.985,
+"laut": -11.8,
+"sicher": 0.42,
+"ton": 31.24
+},
+"frei/ton Pad 2": {
+"flach": 0.0,
+"hell": 429,
+"lang": 2.487,
+"laut": -11.4,
+"sicher": 0.65,
+"ton": 27.08
+},
+"frei/ton Pad 3": {
+"flach": 0.0,
+"hell": 398,
+"lang": 2.487,
+"laut": -9.3,
+"sicher": 0.57,
+"ton": 50.35
+},
+"frei/ton Pad 4": {
+"flach": 0.0,
+"hell": 390,
+"lang": 2.455,
+"laut": -11.1,
+"sicher": 0.51,
+"ton": 39.0
+},
+"frei/ton Piano": {
+"flach": 0.0,
+"hell": 61,
+"lang": 2.007,
+"laut": -12.4,
+"sicher": 0.6,
+"ton": 40.99
+},
+"frei/ton Ping": {
+"flach": 0.0,
+"hell": 897,
+"lang": 0.139,
+"laut": -8.9,
+"sicher": 0.99,
+"ton": 81.0
+},
+"frei/ton Röhrenglocke 1": {
+"flach": 0.0,
+"hell": 1036,
+"lang": 2.402,
+"laut": -11.7,
+"sicher": 0.69,
+"ton": 37.68
+},
+"frei/ton Röhrenglocke 2": {
+"flach": 0.0,
+"hell": 1095,
+"lang": 2.418,
+"laut": -7.6,
+"sicher": 0.81,
+"ton": 67.32
+},
+"frei/ton Röhrenglocke 3": {
+"flach": 0.0,
+"hell": 918,
+"lang": 2.423,
+"laut": -8.3,
+"sicher": 0.67,
+"ton": 48.85
+},
+"frei/ton Triangle": {
+"flach": 0.0,
+"hell": 6839,
+"lang": 0.135,
+"laut": -6.1,
+"sicher": 1.0,
+"ton": 92.5
+},
+"frei/ton Twang": {
+"flach": 0.0,
+"hell": 1058,
+"lang": 0.527,
+"laut": -10.1,
+"sicher": 0.33,
+"ton": 91.89
+},
+"frei/ton Vibraphon 1": {
+"flach": 0.0,
+"hell": 313,
+"lang": 0.619,
+"laut": -1.9,
+"sicher": 0.85,
+"ton": 56.52
+},
+"frei/ton Vibraphon 2": {
+"flach": 0.0,
+"hell": 263,
+"lang": 2.33,
+"laut": -2.6,
+"sicher": 0.85,
+"ton": 60.69
+},
+"frei/ton Vibraphon 3": {
+"flach": 0.0,
+"hell": 377,
+"lang": 2.445,
+"laut": -5.8,
+"sicher": 1.0,
+"ton": 63.97
+},
+"frei/ton Voctone": {
+"flach": 0.0,
+"hell": 1561,
+"lang": 2.345,
+"laut": -7.0,
+"sicher": 0.93,
+"ton": 73.83
+},
+"fx/Crash": {
+"flach": 0.427,
+"hell": 14086,
+"lang": 1.536,
+"laut": -10.6,
+"sicher": 0.05,
+"ton": 49.32
+},
+"fx/Laser": {
+"flach": 0.0,
+"hell": 432,
+"lang": 0.35,
+"laut": -1.8,
+"sicher": 0.42,
+"ton": 54.42
+},
+"fx/Rückwärts": {
+"flach": 0.466,
+"hell": 13583,
+"lang": 1.5,
+"laut": -10.8,
+"sicher": 0.0,
+"ton": null
+},
+"fx/Sirene": {
+"flach": 0.049,
+"hell": 1484,
+"lang": 0.5,
+"laut": -0.2,
+"sicher": 0.2,
+"ton": 85.08
+},
+"fx/Stimme": {
+"flach": 0.0,
+"hell": 823,
+"lang": 0.248,
+"laut": -11.6,
+"sicher": 0.99,
+"ton": 50.37
+},
+"fx/Wumms": {
+"flach": 0.002,
+"hell": 52,
+"lang": 0.9,
+"laut": -7.5,
+"sicher": 0.61,
+"ton": 33.07
+},
+"hat/Offen": {
+"flach": 0.158,
+"hell": 14270,
+"lang": 0.42,
+"laut": -10.5,
+"sicher": 0.13,
+"ton": 88.22
+},
+"hat/Offen Hell": {
+"flach": 0.141,
+"hell": 14264,
+"lang": 0.32,
+"laut": -10.6,
+"sicher": 0.21,
+"ton": 32.76
+},
+"hat/Ride": {
+"flach": 0.183,
+"hell": 14803,
+"lang": 0.8,
+"laut": -10.1,
+"sicher": 0.1,
+"ton": 44.16
+},
+"hat/Shaker": {
+"flach": 0.388,
+"hell": 14905,
+"lang": 0.11,
+"laut": -12.9,
+"sicher": 0.07,
+"ton": 70.51
+},
+"hat/Zu": {
+"flach": 0.174,
+"hell": 14194,
+"lang": 0.077,
+"laut": -14.7,
+"sicher": 0.18,
+"ton": 51.88
+},
+"hat/Zu Hell": {
+"flach": 0.148,
+"hell": 14017,
+"lang": 0.05,
+"laut": -15.5,
+"sicher": 0.17,
+"ton": 93.32
+},
+"kick/Bounce": {
+"flach": 0.0,
+"hell": 61,
+"lang": 0.478,
+"laut": -5.3,
+"sicher": 0.63,
+"ton": 32.89
+},
+"kick/Punch": {
+"flach": 0.0,
+"hell": 63,
+"lang": 0.296,
+"laut": -7.2,
+"sicher": 0.81,
+"ton": 34.06
+},
+"kick/Rumpel": {
+"flach": 0.0,
+"hell": 46,
+"lang": 0.749,
+"laut": -5.7,
+"sicher": 0.63,
+"ton": 29.41
+},
+"kick/Rund": {
+"flach": 0.0,
+"hell": 52,
+"lang": 0.393,
+"laut": -9.4,
+"sicher": 0.78,
+"ton": 31.13
+},
+"kick/Säge": {
+"flach": 0.0,
+"hell": 79,
+"lang": 0.499,
+"laut": -3.1,
+"sicher": 0.63,
+"ton": 34.7
+},
+"kick/Tekk Hart": {
+"flach": 0.0,
+"hell": 62,
+"lang": 0.419,
+"laut": -4.8,
+"sicher": 0.67,
+"ton": 32.47
+},
+"kick/Weich": {
+"flach": 0.0,
+"hell": 46,
+"lang": 0.496,
+"laut": -10.8,
+"sicher": 0.65,
+"ton": 29.49
+},
+"perc/Blip": {
+"flach": 0.0,
+"hell": 1491,
+"lang": 0.15,
+"laut": -3.6,
+"sicher": 0.82,
+"ton": 90.0
+},
+"perc/Conga": {
+"flach": 0.0,
+"hell": 325,
+"lang": 0.219,
+"laut": -8.6,
+"sicher": 0.99,
+"ton": 50.96
+},
+"perc/Handpan": {
+"flach": 0.0,
+"hell": 224,
+"lang": 1.399,
+"laut": -7.8,
+"sicher": 1.0,
+"ton": 57.0
+},
+"perc/Holz": {
+"flach": 0.0,
+"hell": 969,
+"lang": 0.106,
+"laut": -10.6,
+"sicher": 1.0,
+"ton": 69.02
+},
+"perc/Kuhglocke": {
+"flach": 0.001,
+"hell": 1482,
+"lang": 0.268,
+"laut": -4.8,
+"sicher": 0.97,
+"ton": 60.68
+},
+"perc/Tom Hoch": {
+"flach": 0.0,
+"hell": 171,
+"lang": 0.32,
+"laut": -7.5,
+"sicher": 0.99,
+"ton": 52.57
+},
+"perc/Tom Tief": {
+"flach": 0.0,
+"hell": 95,
+"lang": 0.448,
+"laut": -9.3,
+"sicher": 0.97,
+"ton": 42.51
+},
+"snare/Clap": {
+"flach": 0.119,
+"hell": 2368,
+"lang": 0.35,
+"laut": -4.4,
+"sicher": 0.12,
+"ton": 86.44
+},
+"snare/Clap Lang": {
+"flach": 0.115,
+"hell": 2377,
+"lang": 0.35,
+"laut": -3.6,
+"sicher": 0.1,
+"ton": 87.79
+},
+"snare/Rim": {
+"flach": 0.0,
+"hell": 2034,
+"lang": 0.042,
+"laut": -11.8,
+"sicher": 0.99,
+"ton": 80.43
+},
+"snare/Snare": {
+"flach": 0.158,
+"hell": 2598,
+"lang": 0.32,
+"laut": -5.8,
+"sicher": 0.51,
+"ton": 54.65
+},
+"snare/Snare Hart": {
+"flach": 0.26,
+"hell": 4329,
+"lang": 0.273,
+"laut": -6.2,
+"sicher": 0.26,
+"ton": 57.3
+}
+}

@@ -135,7 +135,23 @@ def _zeile(text, synth_noten):
     return s
 
 
-def klang_setzen(spur, kennung, extra=None):
+def einpassen(spur, kennung, grundton, rolle=None):
+    """Ein Sample passend machen: Pegel nach seiner Rolle, und – wenn es einen klaren Ton hat – auf den Grundton gestimmt."""
+    gruppe = kennung[5:].split(" ")[0] if kennung.startswith("frei/") else kennung.split("/")[0]
+    geaendert = []
+    if rolle:
+        spur["p"]["vol"] = klang.pegel(kennung, rolle)
+    tonal = gruppe in ("bass", "ton", "atmo") or kennung == "perc/Handpan"
+    st = klang.stimmung(kennung, grundton, (0,)) if tonal else (klang.stimmung(kennung, grundton, (0, 7), weit=3.0, sicher=0.6) if gruppe == "kick" else None)
+    if st is not None:
+        spur["p"].update(tune=st, keyref=int(grundton) % 12, folgt=1 if tonal else 2)
+        geaendert.append("tune")
+    elif tonal or gruppe == "kick":
+        spur["p"].update(tune=0, folgt=0)
+    return st
+
+
+def klang_setzen(spur, kennung, extra=None, grundton=None, rolle=None):
     """Einen Werk-Klang (Sample-Kennung oder Synth-Klang) in eine Spur schreiben; MIDI-Kanal bleibt."""
     kanal, folgt, ref = spur["p"].get("midich", 0), spur["p"].get("folgt", 0), spur["p"].get("keyref", 0)
     spur["p"] = dict(P_STANDARD)
@@ -148,6 +164,8 @@ def klang_setzen(spur, kennung, extra=None):
         spur["p"]["typ"] = 0
         spur["p"]["sample"], spur["eigen"] = klang.platz(kennung)
     spur["p"].update(extra or {})
+    if kennung not in SYNTH_KLAENGE and grundton is not None:
+        einpassen(spur, kennung, grundton, rolle)
     spur["p"]["midich"] = kanal
 
 
@@ -163,7 +181,9 @@ def werk(name):
     zeilen = []
     for i, (sname, kennung, extra, takte) in enumerate(spuren):
         p["spuren"][i]["name"] = sname
-        klang_setzen(p["spuren"][i], kennung, extra)
+        gruppe = kennung[5:].split(" ")[0] if kennung.startswith("frei/") else kennung.split("/")[0]
+        rolle = {1: "snare", 2: "hat"}.get(i) or ({"hat": "offen", "perc": "perc"}.get(gruppe) if i == 3 else None)
+        klang_setzen(p["spuren"][i], kennung, extra, grundton, rolle)
         s = {}
         for t, text in enumerate(takte):
             for pos, st in _zeile(text, True).items():

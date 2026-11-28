@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(HIER))
 TMP = tempfile.mkdtemp(prefix="tekk-ui-")
 FOTOS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(TMP, "fotos")
 os.makedirs(FOTOS, exist_ok=True)
+os.environ["TM_KEIN_JACK_SUCHEN"] = "1"
 os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
                   TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
                   TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE=sys.argv[2] if len(sys.argv) > 2 else "800x480")
@@ -352,6 +353,30 @@ app.stumm(4)
 app.sz_speichern = True
 app.szene(1)
 pruef(app.projekt["szenen"][:2] == [0b00010001, 0], "Szenen speichern")
+app.kette_leeren()
+for m_ in (0, 1, 1, 2):
+    app.kette_dazu(m_)
+pruef(app.projekt["kette"] == [0, 1, 2] and app.projekt["kette_n"] == [2, 3, 2], "Kette bauen: Muster antippen hängt an, dasselbe nochmal = einmal öfter")
+app.kette_tipp(0)
+app.kette_tipp(0)
+app.kette_schieben(1)
+pruef(app.projekt["kette"] == [1, 0, 2] and app.projekt["kette_n"] == [3, 4, 2], "Eintrag nochmal antippen schaltet die Wiederholungen weiter, „schieben“ versetzt ihn")
+app.mitschreiben_schalten()
+app.glob_aendern("bpm", wert=240)
+app.muster_wahl(1)
+app.play(True)
+t0 = time.time()
+while time.time() - t0 < 9 and not (app.z and app.z[0] > 0.5 and int(app.z[2]) == 1 and int(app.z[18]) >= 3):
+    runde(1, 0.02)
+app.muster_wahl(2)
+t0 = time.time()
+while time.time() - t0 < 6 and not (int(app.z[2]) == 2 and int(app.z[18]) >= 1):
+    runde(1, 0.02)
+tt("STOP")
+runde(5, 0.02)
+app.mitschreiben_schalten()
+pruef(app.projekt["kette"] == [1, 2] and app.projekt["kette_n"][0] == 2 and app.projekt["kette_n"][1] == 1, f"Mitschreiben notiert Reihenfolge und Durchläufe: {app.projekt['kette']} {app.projekt['kette_n']}")
+app.glob_aendern("bpm", wert=172)
 foto("22-lied")
 app.e["lied"] = True
 app.play(True)

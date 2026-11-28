@@ -467,47 +467,67 @@ def lied(app):
           tipp=lambda q: (ak.__setitem__("schritte", {8: 16, 16: 32, 32: 64, 64: 8}[ak["schritte"]]), app.akkorde_senden()), groesse=12)
     knopf(app, _r(app, 2 + 3 * vb, 124, vb - 4, 36), "bis hier", tipp=lambda q: app.akkord_anzahl(wert=app.akk_wahl + 1), groesse=12)
     knopf(app, _r(app, 2 + 4 * vb, 124, vb - 4, 36), "Folge aus" if ak["n"] > 1 else "Folge ist aus", tipp=lambda q: app.akkord_anzahl(wert=1), aktiv=ak["n"] == 1, farbe=B.ROT, groesse=12)
-    # ---- Kette ----
+    # ---- Kette: oben die Muster zum Antippen, darunter das Lied ----
     kette, kn = p["kette"], (p.get("kette_n") or []) + [1] * 32
     lied_an = app.e["lied"]
-    B.text(s, "Lied: Muster der Reihe nach, mit Wiederholungen" + ("" if lied_an else "   (Kette ist aus)"), 12, (app.x0 + S(6), app.y0 + S(174)), B.TX2 if lied_an else B.ROT, "links")
+    titel = (p.get("titel") or []) + [""] * 16
+    B.text(s, "Lied bauen: Muster antippen = anhängen (nochmal = einmal öfter)" if not app.mitschreiben else "Mitschreiben läuft: einfach spielen und Muster wechseln",
+           12, (app.x0 + S(6), app.y0 + S(172)), B.ROT if app.mitschreiben else B.TX2, "links")
+    pb = INHALT_B / 16
+    for i in range(M.NPAT):
+        r = _r(app, i * pb + 1, 182, pb - 2, 40)
+        leer = M.muster_leer(p["muster"][i])
+        laeuft_m = spielt and int(z[2]) == i
+        B.kasten(s, (16, 13, 11) if leer else B.misch(B.KARTE2, B.GRUEN if laeuft_m else B.GOLD, 0.5 if laeuft_m else 0.18), r, 5)
+        B.text(s, M.MUSTER_NAMEN[i], 12, (r.centerx, r.y + S(13)), B.LINIE if leer else B.CHAMP, fett=not leer)
+        B.text(s, titel[i][:6] if not leer else "", 8, (r.centerx, r.bottom - S(9)), B.TX2, max_b=r.w - S(2))
+        if not leer:
+            app.zonen.neu(r, tipp=lambda q, i=i: app.kette_dazu(i))
     app.ket_wahl = max(0, min(max(0, len(kette) - 1), app.ket_wahl))
     for i in range(16):
-        r = _r(app, (i % 8) * zb + 2, 186 + (i // 8) * 44, zb - 4, 40)
+        r = _r(app, (i % 8) * zb + 2, 226 + (i // 8) * 42, zb - 4, 38)
         if i >= len(kette):
             pygame.draw.rect(s, (16, 13, 11), r, border_radius=S(6))
+            if i == len(kette):
+                B.text(s, "leer – oben antippen" if not kette else "+", 10 if not kette else 16, r.center, B.LINIE)
             continue
         laeuft = spielt and lied_an and i == app.kette_pos
         B.kasten(s, B.misch(B.KARTE2, B.GRUEN if laeuft else B.GOLD, 0.45 if laeuft else 0.22), r, 6)
         if i == app.ket_wahl:
             B.kasten(s, B.GOLD2, r, 6, 2)
-        B.text(s, M.MUSTER_NAMEN[kette[i]], 16, (r.x + S(26), r.centery), B.CHAMP, fett=True)
-        B.text(s, f"×{kn[i]}", 13, (r.right - S(22), r.centery), B.GOLD2)
-        app.zonen.neu(r, tipp=lambda q, i=i: setattr(app, "ket_wahl", i))
-    knopf(app, _r(app, 2, 278, vb - 4, 38), f"+ {M.MUSTER_NAMEN[p['akt']]} anhängen", tipp=lambda q: app.kette_anhaengen(), groesse=12, text_farbe=B.GOLD2)
-    knopf(app, _r(app, 2 + vb, 278, vb - 4, 38), "öfter", tipp=lambda q: app.kette_wdh(1), groesse=12)
-    knopf(app, _r(app, 2 + 2 * vb, 278, vb - 4, 38), "seltener", tipp=lambda q: app.kette_wdh(-1), groesse=12)
-    knopf(app, _r(app, 2 + 3 * vb, 278, vb - 4, 38), "Eintrag löschen", tipp=lambda q: app.kette_entfernen(), groesse=12)
-    knopf(app, _r(app, 2 + 4 * vb, 278, vb - 4, 38), "Kette: " + ("an" if lied_an else "aus"), tipp=lambda q: app.kette_schalten(), aktiv=lied_an, farbe=B.GRUEN, groesse=12)
+        B.text(s, M.MUSTER_NAMEN[kette[i]], 16, (r.x + S(24), r.centery - S(4)), B.CHAMP, fett=True)
+        B.text(s, titel[kette[i]][:9], 8, (r.x + S(24), r.bottom - S(8)), B.TX2, max_b=S(44))
+        B.text(s, f"×{kn[i]}", 15, (r.right - S(20), r.centery), B.GOLD2, fett=True)
+        if laeuft and kn[i] > 1:
+            B.text(s, f"noch {max(1, app.kette_rest)}", 8, (r.right - S(20), r.bottom - S(7)), B.GRUEN)
+        app.zonen.neu(r, tipp=lambda q, i=i: app.kette_tipp(i))
+    kb = INHALT_B / 8
+    for i, (name, tun, aktiv, farbe) in enumerate([
+            ("seltener", lambda q: app.kette_wdh(-1), False, B.GOLD), ("öfter", lambda q: app.kette_wdh(1), False, B.GOLD),
+            ("◂ schieben", lambda q: app.kette_schieben(-1), False, B.GOLD), ("schieben ▸", lambda q: app.kette_schieben(1), False, B.GOLD),
+            ("löschen", lambda q: app.kette_entfernen(), False, B.GOLD), ("alles leeren", lambda q: app.kette_leeren(), False, B.GOLD),
+            ("mitschreiben", lambda q: app.mitschreiben_schalten(), app.mitschreiben, B.ROT),
+            ("Kette: " + ("an" if lied_an else "aus"), lambda q: app.kette_schalten(), lied_an, B.GRUEN)]):
+        knopf(app, _r(app, i * kb + 2, 312, kb - 4, 34), name, tipp=tun, aktiv=aktiv, farbe=farbe, groesse=11)
     # ---- Stumm-Szenen ----
-    B.text(s, "Stumm-Szenen – wechseln genau auf dem Takt (auch: TEMPO halten + Nummern-Taste)", 12, (app.x0 + S(6), app.y0 + S(332)), B.TX2, "links")
+    B.text(s, "Stumm-Szenen – wechseln auf dem Takt (TEMPO halten + Nummern-Taste)", 11, (app.x0 + S(6), app.y0 + S(358)), B.TX2, "links")
     sb = (INHALT_B - 96) / 8
     jetzt_maske = app.stumm_maske()
     for i in range(8):
-        r = _r(app, i * sb + 2, 344, sb - 4, 82)
+        r = _r(app, i * sb + 2, 368, sb - 4, 58)
         sz = p["szenen"][i]
         farbe = B.ROT if app.sz_speichern else (B.GRUEN if (sz is not None and sz == jetzt_maske) else B.GOLD)
         B.kasten(s, B.misch(B.KARTE2, farbe, 0.3) if sz is not None or app.sz_speichern else (18, 15, 12), r, 8)
         B.kasten(s, farbe if (sz is not None or app.sz_speichern) else B.LINIE, r, 8, 2 if sz == jetzt_maske and sz is not None else 1)
-        B.text(s, str(i + 1), 18, (r.centerx, r.y + S(18)), B.CHAMP if sz is not None else B.LINIE, fett=True)
+        B.text(s, str(i + 1), 17, (r.centerx, r.y + S(16)), B.CHAMP if sz is not None else B.LINIE, fett=True)
         if sz is not None:
             for t in range(M.NT):                      # acht Punkte: welche Spuren in dieser Szene klingen
                 laut = not (sz >> t & 1)
-                pygame.draw.rect(s, B.SPUR_FARBEN[t] if laut else (40, 32, 26), (r.x + S(9 + (t % 4) * 14), r.y + S(40 + (t // 4) * 16), S(11), S(11)), border_radius=3)
+                pygame.draw.rect(s, B.SPUR_FARBEN[t] if laut else (40, 32, 26), (r.x + S(7 + t * 8), r.y + S(36), S(6), S(12)), border_radius=2)
         else:
-            B.text(s, "leer", 10, (r.centerx, r.y + S(52)), B.LINIE)
+            B.text(s, "leer", 10, (r.centerx, r.y + S(42)), B.LINIE)
         app.zonen.neu(r, tipp=lambda q, i=i: app.szene(i))
-    knopf(app, _r(app, INHALT_B - 92, 344, 90, 82), "Speichern" if not app.sz_speichern else "Szene wählen", tipp=lambda q: setattr(app, "sz_speichern", not app.sz_speichern),
+    knopf(app, _r(app, INHALT_B - 92, 368, 90, 58), "Speichern" if not app.sz_speichern else "Szene wählen", tipp=lambda q: setattr(app, "sz_speichern", not app.sz_speichern),
           aktiv=app.sz_speichern, farbe=B.ROT, groesse=12)
 
 

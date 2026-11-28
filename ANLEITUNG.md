@@ -92,8 +92,16 @@ die Töne dabei in die Skala. Zelle antippen = wählen, nochmal = eine Stufe hö
 3 Dauer. „Folge aus“ = alles bleibt auf dem Grundton. Auch Sample-Spuren können folgen: dann ziehen sie zusätzlich bei
 einem Tonart-Wechsel mit (Bass-Töne, Töne und Flächen aus dem Regal tun das von selbst).
 
-**Kette** – die Muster der Reihe nach, jedes mit Wiederholungen (Regler 4 oder „öfter/seltener“). Mit „Kette: an“
-läuft sie ab dem nächsten Start durch.
+**Kette** – das Lied. Drei Wege, sie zu bauen:
+- **Antippen:** In der Leiste stehen alle Muster mit Namen. Antippen hängt eines an; dasselbe nochmal antippen spielt es
+  einmal öfter.
+- **Mitschreiben** (Knopf oder REC auf dieser Seite): Start drücken und die Muster wechseln, wie das Lied laufen soll –
+  Reihenfolge und Durchläufe werden notiert. Stop beendet den letzten Abschnitt.
+- **Würfeln** legt gleich eine Kette über alle zwölf Muster an.
+
+Einen Eintrag antippen wählt ihn; den gewählten nochmal antippen schaltet die Wiederholungen weiter (1 · 2 · 4 · 8),
+Regler 4 stellt sie frei ein. „schieben“ versetzt ihn, „löschen“ nimmt ihn heraus. Mit „Kette: an“ läuft das Lied ab
+dem nächsten Start durch; beim laufenden Eintrag steht, wie oft er noch kommt.
 
 **Stumm-Szenen** – acht gespeicherte Kombinationen aus stummen Spuren. Spuren stumm schalten, „Speichern“, Szene
 antippen. Abrufen wechselt genau auf dem nächsten Takt – am schnellsten mit TEMPO halten + Nummern-Taste.
@@ -154,6 +162,13 @@ Becken, Percussion, Bass, Töne, Flächen & Dunkles, Psy, Stimmen, Effekte, dazu
 Stick), rechts die Klänge. Antippen spielt einen Klang an und legt ihn auf die Spur. Am schnellsten geht es mit den
 Reglern: 1 wechselt das Fach, 2 geht Klang für Klang durch und spielt jeden an, 4 blättert seitenweise.
 
+**Passend gemacht:** Jeder Klang ist vermessen (Tonhöhe, Lautheit, Helligkeit, Länge – `samples/merkmale.json`). Der Würfel
+nimmt als Hi-Hat und Snare nur Klänge, die dafür taugen (kurz und hell bzw. nicht schrill, kein eigener Pfeifton), gibt
+jedem die Lautstärke, die zu seiner Rolle passt, und stimmt alles mit eigenem Ton in die Tonart: Kicks auf Grundton
+oder Quinte, Trommeln auf den nächsten Skalenton, Flächen und tonale Effekte auf den Grundton. Im Klang-Regal passiert
+dasselbe beim Auswählen („auf D gestimmt (+1,3 Halbtöne)“); „Stimmung“ unter Klang zeigt den Wert und lässt sich
+verstellen. Die Synths spielen ohnehin exakt (A = 440 Hz).
+
 Für schnelle, dunkle Sachen: Fach **Psy** (Zaps, Quetscher, Aliens, Blubber, Glitches), **Flächen & Dunkles** (Dröhnen,
 Geisterchor, Höhle, Wind, Metall), bei den Kicks „Psy“, „Psycore“ und „Dunkel“, bei den Effekten Aufbau, Abfall, Einschlag
 und Sog. Jeder Klang lässt sich im Raster mit Regler 1 in der Tonhöhe spielen.
@@ -184,6 +199,9 @@ MENU → „Nach Updates suchen“. Kanal „Stabil“ bekommt nur Versionen, de
 fortgesetzt, alte Dateien räumt „Alte Update-Dateien aufräumen“ weg. Das Repository steht in der Datei `REPO`.
 
 ## Wenn etwas nicht geht
+
+**„kein Ton!“ oben im Bild:** Der Ton-Server des Zynthian (JACK) war weg. Die Tekk-Maschine stößt ihn alle paar Sekunden
+an und kehrt von selbst zum Ton zurück, sobald er wieder da ist. Was passiert ist, steht in `tekkmaschine/ton.log`.
 
 Steht die Oberfläche länger als 6 Sekunden, startet ein Wächter nur sie neu – der Ton läuft weiter, das Projekt ist
 gesichert – und schreibt nach `tekkmaschine/haenger.log`, an welcher Stelle sie hing.

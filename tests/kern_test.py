@@ -297,6 +297,70 @@ del alt_p["akkorde"], alt_p["kette_n"], alt_p["szenen"]
 neu_p = modell._entpacken(alt_p)
 pruef(neu_p["muster"] == p["muster"] and neu_p["akkorde"]["n"] == 1 and neu_p["szenen"] == [None] * 8 and neu_p["kette_n"] == [1] * len(p["kette"]), "ältere Projekte laden weiterhin")
 
+print("Stimmung und Lautheit")
+sys.path.insert(0, os.path.join(os.path.dirname(HIER), "werkzeug"))
+import klang_messen  # noqa: E402
+
+
+def solo_messen(p, spur, muster_nr=2, sek=3.0, note=None):
+    m = neue_maschine()
+    for b in modell.befehle(p):
+        m.befehl(b)
+    m.befehl({"c": "g", "k": "solomask", "v": 1 << spur})
+    for k_ in ("dly", "rev", "fx2", "sc", "drive", "var"):
+        m.befehl({"c": "p", "t": spur, "k": modell.PI[k_], "v": 0})
+    m.befehl({"c": "g", "k": "folge_n", "v": 1})
+    if note is not None:
+        m.befehl({"c": "trig", "t": spur, "n": note, "v": 110})
+    else:
+        m.befehl({"c": "muster", "m": muster_nr})
+        m.befehl({"c": "play", "an": 1})
+    aus, _ = rechnen(m, sek)
+    return aus[:, 0].astype(np.float64)
+
+
+# 1. Synths spielen genau die Töne, die dastehen (Bezug: A = 440 Hz)
+p = modell.neues_projekt()
+p["grundton"] = 2
+p["spuren"][4]["p"].update(typ=1, wave=2, cut=1.0, envmod=0, decay=1.0, okt=1, sub=0)
+abw = []
+for note in (0, 3, 7, 12):
+    x = solo_messen(p, 4, note=note, sek=0.5)
+    ton, sicher = klang_messen.tonhoehe(x)
+    abw.append(abs(ton - (38 + 12 + note)))
+pruef(max(abw) < 0.05, f"Synth-Töne stimmen auf {max(abw) * 100:.1f} Cent genau (D, F, A, D)")
+# 2. Gewürfelte Tracks: jeder Klang mit eigenem Ton liegt auf einem Ton der Skala
+schief, geprueft, hat_db, snare_db, kick_db = [], 0, [], [], []
+for stil in generator.STIL_NAMEN:
+    for saat in (1, 2, 3):
+        p = generator.erzeugen(stil, saat=saat)
+        skala = modell.SKALEN[p["skala"]]
+        for i, sp in enumerate(p["spuren"]):
+            if sp["p"]["typ"] >= 0.5:
+                continue
+            kennung = sp["eigen"] or klang.NAMEN[int(sp["p"]["sample"])]
+            mk = klang.merkmal(kennung)
+            if i in (0, 1, 2):
+                {0: kick_db, 1: snare_db, 2: hat_db}[i].append(mk["laut"] + 20 * np.log10(sp["p"]["vol"]))
+            if sp["p"]["folgt"] >= 0.5 and mk["ton"] is not None:
+                geprueft += 1
+                klasse = (mk["ton"] + sp["p"]["tune"] - p["grundton"]) % 12
+                ziele = [0, 7] if i == 0 else (skala if i == 3 else [0])
+                naechster = min(min(abs(klasse - s), 12 - abs(klasse - s)) for s in ziele)
+                if naechster > 0.06:
+                    schief.append((stil, saat, sp["name"], kennung, round(naechster, 2)))
+pruef(geprueft > 25 and not schief, f"{geprueft} tonale Klänge in 27 Würfen: alle auf die Tonart gestimmt {schief[:3]}")
+pruef(np.std(snare_db) < 2.0 and np.std(hat_db) < 2.5 and np.mean(kick_db) - np.mean(snare_db) > 3.5 and np.mean(snare_db) - np.mean(hat_db) > 4,
+      f"Lautheit: Kick {np.mean(kick_db):.1f} dB · Snare {np.mean(snare_db):.1f} ± {np.std(snare_db):.1f} · Hat {np.mean(hat_db):.1f} ± {np.std(hat_db):.1f}")
+pruef(len(klang.becken("zu")) >= 12 and len(klang.becken("offen")) >= 8 and len(klang.snares()) >= 12,
+      f"zur Auswahl: {len(klang.becken('zu'))} geschlossene Hats, {len(klang.becken('offen'))} offene, {len(klang.snares())} Snares/Claps")
+# 3. Hörprobe in Zahlen: ein gestimmter tonaler Klang klingt wirklich auf dem Grundton
+p = presets.werk("Nebeltanz")
+x = solo_messen(p, 3, note=0, sek=1.0)
+ton, sicher = klang_messen.tonhoehe(x)
+pruef(abs((ton - 2) % 12) < 0.1 or abs((ton - 2) % 12 - 12) < 0.1, f"Handpan-Klang im Preset Nebeltanz klingt auf D ({ton:.2f})")
+pruef(set(klang.merkmal(k) is not None for k in [x_ for g_, _ in klang.GRUPPEN for x_ in klang.auswahl(g_)]) == {True}, "jeder Klang ist vermessen")
+
 print("Unsinn an die Ton-Maschine")
 m = neue_maschine()
 for b in modell.befehle(presets.werk("Finsterwald")):
