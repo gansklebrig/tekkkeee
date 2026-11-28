@@ -28,6 +28,7 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 import pygame  # noqa: E402
 
 import aktualisieren as akt  # noqa: E402
+import bericht  # noqa: E402
 import bild as B  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
@@ -254,6 +255,9 @@ class Ton:
             if tot or (time.monotonic() - self.still_seit > (4.0 if self.bereit else 25.0)):
                 self.spielte = bool(self.z and self.z[0] > 0.5) or getattr(self, "spielte", False)
                 protokoll(f"Oberfläche: Ton-Maschine {'ist beendet' if tot else 'antwortet seit 4 s nicht'} – wird neu gestartet (Start Nr. {self.starts + 1})")
+                if self.bereit:                                # (nicht beim allerersten Start und nicht in der Startphase)
+                    bericht.anlegen_spaeter(DATEN, "ton-neustart", f"Die Ton-Maschine {'ist beendet' if tot else 'antwortet seit 4 s nicht'} und wird neu gestartet. "
+                                            f"Rückgabewert: {self.proc.poll() if self.proc else '–'} · spielte: {self.spielte}", version(), getattr(self, "lage", ""))
                 self.z = None
                 self.beenden_hart()
                 self.starten()
@@ -378,6 +382,7 @@ class App:
         self.z = None
         if os.environ.pop("TM_NACH_HAENGER", None):
             self.melde("Die Oberfläche hing und wurde neu gestartet – der Ton lief weiter. Bericht: haenger.log", 12)
+            bericht.anlegen_spaeter(DATEN, "haenger", "Die Oberfläche stand länger als 6 s und wurde vom Wächter neu gestartet.", version())
         elif erster_start:
             json_speichern(EINST, self.e)
             self.melde("Willkommen! PLAY startet das Preset „Hüpfburg“ · MENU → Kurzanleitung erklärt alles", 12)
@@ -1315,10 +1320,36 @@ class App:
               {"text": "Alte Update-Dateien aufräumen", "wert": self.aufraeum_text, "ok": self.aufraeumen},
               {"kopf": True, "text": "Gerät"},
               {"text": "Protokoll (was dem Ton zuletzt passiert ist)", "ok": self.protokoll_liste},
+              {"text": "Fehlerberichte an GitHub (antippen = Test senden)", "wert": self.bericht_text, "ok": self.bericht_test},
               {"text": "Kurzanleitung", "ok": lambda: (setattr(self, "liste", None), setattr(self, "hilfe", True))},
               {"text": "Neu starten", "ok": lambda: self.programm([BEFEHL, "neustart"], "Neustart")},
               {"text": "Ausschalten", "farbe": B.ROT, "ok": lambda: self.programm([BEFEHL, "aus"], "Ausschalten")}]
         self.liste = B.Liste(self, "Tekk-Maschine", z)
+
+    def _lage_sicher(self):
+        try:
+            return self.lage_text()
+        except Exception as e:
+            return f"(Lage nicht lesbar: {e!r})"
+
+    def lage_text(self):
+        """Was die Maschine gerade tat – kommt mit in jeden Bericht."""
+        z, p = self.z, self.projekt
+        return (f"--- Lage ---\nAnsicht {self.ansicht} · Track „{p.get('name')}“ ({p.get('stil')}) · {p['g']['bpm']:.0f} BPM · Muster {p['akt']} · "
+                f"spielt {bool(z and z[0] > 0.5)} · Übergang {self.wue['art'] if self.wue else '–'} · Ton-Starts {self.ton.starts} · "
+                f"Last {z[67] * 100 if z else -1:.0f} % · Aussetzer {z[66] if z else -1} · Befehle wartend {len(self.ton.wartend)} · verworfen {self.ton.verworfen}\n"
+                f"Klänge: " + " · ".join((sp.get('eigen') or ('Synth' if sp['p'].get('typ', 0) >= 0.5 else f"Werk {int(sp['p'].get('sample', 0))}")) for sp in p['spuren']))
+
+    def bericht_text(self):
+        n = len(bericht.offen(DATEN))
+        if not bericht.konf():
+            return f"{n} warten · Upload nicht eingerichtet" if n else "Upload nicht eingerichtet"
+        return bericht.status["text"] or (f"{n} warten" if n else "bereit")
+
+    def bericht_test(self):
+        bericht.anlegen(DATEN, "test", "Test-Bericht, von Hand ausgelöst (Einstellungen).", version(), self.lage_text())
+        threading.Thread(target=lambda: (bericht.status.__setitem__("pause_bis", 0), bericht.senden(DATEN)), daemon=True).start()
+        self.melde("Test-Bericht angelegt – wird gesendet, wenn Internet und Upload eingerichtet sind", 4)
 
     def protokoll_liste(self):
         zeilen = protokoll_text(40).split("\n")
@@ -1668,6 +1699,13 @@ class App:
         if spaet and jetzt > spaet[0]:
             self.vorhoer_spaet = None
             self.ton.cmd(c="trig", t=spaet[1], n=0, v=110)
+        if self.z and self.z[68] == 2 and not getattr(self, "jack_gemeldet", False):
+            self.jack_gemeldet = True
+            bericht.anlegen_spaeter(DATEN, "kein-ton", "Die Ton-Maschine läuft stumm: der Ton-Server (JACK) hat sie nicht angenommen.", version(), self.lage_text())
+        elif self.z and self.z[68] == 1:
+            self.jack_gemeldet = False
+        self.ton.lage = self.lage_text() if int(jetzt * 2) != getattr(self, "lage_takt", 0) else getattr(self.ton, "lage", "")
+        self.lage_takt = int(jetzt * 2)
         if self.z and self.z[68] == 2 and os.path.exists("/zynthian") and jetzt - getattr(self, "jack_versuch", 0) > 8.0:
             self.jack_versuch = jetzt                      # kein Ton, weil der Ton-Server fehlt: anstoßen (die Maschine merkt selbst, wenn er da ist)
             self.jack_n = getattr(self, "jack_n", 0) + 1     # erst anstoßen; hilft das dreimal nicht, hängt der Ton-Server selbst: neu starten
@@ -1678,7 +1716,8 @@ class App:
                 pass
         if self.z and self.z[40] > getattr(self, "geheilt", 0):
             self.geheilt = self.z[40]
-            self.melde("Der Klang-Kern hat sich nach einem Rechenfehler selbst zurückgesetzt – bitte sag Bescheid, was du gerade getan hast", 8)
+            self.melde("Der Klang-Kern hat sich nach einem Rechenfehler selbst zurückgesetzt – ein Bericht wird gesendet", 8)
+            bericht.anlegen_spaeter(DATEN, "kern-geheilt", "Der Klang-Kern hat einen Rechenfehler (NaN/Überlauf) bemerkt und sich zurückgesetzt.", version(), self.lage_text())
         if self.z and self.z[63] > self.werk[0]:
             self.werk = (self.z[63], self.werk[1])
         if self.ton.neu:
@@ -1818,8 +1857,15 @@ class App:
         if not os.environ.get("TM_KEIN_WAECHTER"):
             threading.Thread(target=self.waechter, daemon=True).start()
         fern.starten(self)
+        if not os.environ.get("TM_KEINE_BERICHTE"):
+            bericht.starten(DATEN)
         while self.laeuft:
-            self.bild(ansichten)
+            try:
+                self.bild(ansichten)
+            except Exception:                               # Absturz der Oberfläche: Bericht schreiben, dann wie bisher enden (der Dienst startet neu)
+                import traceback
+                bericht.anlegen(DATEN, "absturz", "Die Oberfläche ist abgestürzt:\n" + traceback.format_exc()[-6000:], version(), self._lage_sicher())
+                raise
             # volle Bildrate nur, wenn etwas passiert: es läuft Musik, jemand bedient, eine Meldung steht da
             jetzt = time.monotonic()
             wach = self.spielt() or jetzt - self.eingabe_zeit < 3.0 or jetzt < self.toast[1] or self.werk[0] < 1.0 or self.zonen.aktiv is not None

@@ -17,6 +17,7 @@ os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP
                   TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
                   TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE=sys.argv[2] if len(sys.argv) > 2 else "800x480")
 
+os.environ["TM_KEINE_BERICHTE"] = "1"
 import pygame  # noqa: E402
 
 import ansichten  # noqa: E402

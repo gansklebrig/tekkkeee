@@ -24,6 +24,7 @@ os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP
 
 import ansichten  # noqa: E402
 import modell as M  # noqa: E402
+os.environ["TM_KEINE_BERICHTE"] = "1"
 import tekk  # noqa: E402
 
 fehler = []

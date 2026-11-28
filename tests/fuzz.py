@@ -16,7 +16,7 @@ TMP = tempfile.mkdtemp(prefix="tekk-fuzz-")
 os.environ["TM_KEIN_JACK_SUCHEN"] = "1"
 os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
                   TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
-                  TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE="800x480", TM_KEINE_FERN="1")
+                  TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE="800x480", TM_KEINE_FERN="1", TM_KEINE_BERICHTE="1")
 ANZAHL = int(sys.argv[1]) if len(sys.argv) > 1 else 6000
 SAAT = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 

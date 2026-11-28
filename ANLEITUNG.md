@@ -240,3 +240,14 @@ Harfen, Zupfer, Psalter, Dan Tranh) und **Bläser** (Tenor- und Altsax, Okarina,
 außerdem Kontrabass und E-Bass, akustische und Lofi-Schlagzeuge, Besen, Cajon, Congas, Bongos, Djembe, Darbuka, warme
 Flächen, Chöre, Dub-Sirenen, Knistern, Regen, Vögel. Jeder tonale Klang wird beim Auswählen auf die Tonart gestimmt und
 lässt sich über die Noten im Raster spielen.
+
+## Fehlerberichte von selbst an GitHub
+
+Startet der Ton neu, bleibt er stumm, hängt die Oberfläche oder stürzt etwas ab, schreibt die Maschine einen Bericht
+(was passiert ist, Protokolle, Last, Temperatur, Meldungen des Ton-Servers, welcher Track gerade lief). Mit Internet
+geht er binnen einer Minute in das **private Diagnose-Repository** (Ordner `tekk-maschine/`); ohne Internet wartet er
+auf dem Gerät (`berichte/offen`, höchstens 40) und geht bei der nächsten Verbindung raus.
+
+Einrichtung: dieselbe wie bei ZynSimple – Zentrale am Handy → Extras → „Diagnose automatisch hochladen“ (privates
+Repository + Token mit „Contents: Read and write“). Ist das dort schon eingerichtet, ist hier nichts mehr zu tun.
+Stand und Test: Einstellungen → „Fehlerberichte an GitHub“ (antippen sendet einen Test-Bericht).
