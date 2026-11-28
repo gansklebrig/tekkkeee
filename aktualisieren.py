@@ -41,6 +41,17 @@ REPO = _repo_datei() or "gansklebrig/tekkkeee"
 CACHE = os.path.join(DATEN, "updates")
 UA = {"User-Agent": "TekkMaschine-Updater"}
 LOG = os.path.join(tempfile.gettempdir(), "tekk-update.log")
+ENTPACK = os.path.join(CACHE, "entpackt")                   # auf der Karte, NICHT in /tmp: /tmp liegt im Arbeitsspeicher und ist für 150 MB Klänge zu klein
+
+
+def platz_pruefen(ordner, noetig):
+    """Reicht der Platz dort? Sonst eine Meldung, die sagt wo es fehlt und wie viel da ist."""
+    try:
+        frei = shutil.disk_usage(ordner).free
+    except OSError:
+        return
+    if frei < noetig:
+        raise RuntimeError(f"Zu wenig Platz in {ordner}: {groesse_text(frei)} frei, {groesse_text(noetig)} nötig")
 APT_CACHE = "/var/cache/apt/archives"
 
 
@@ -148,7 +159,7 @@ def bestand(neueste=None):
                 weg.append((bereit[0], _groesse(bereit[0]), f"Version {bereit[1]} ist überholt"))
             bereit = (p, v)
     # Entpack-Reste früherer Updates (älter als eine Stunde, damit nichts Laufendes erwischt wird)
-    for p in glob.glob(os.path.join(tempfile.gettempdir(), "tekk-update-*")):
+    for p in glob.glob(os.path.join(tempfile.gettempdir(), "tekk-update-*")) + glob.glob(os.path.join(ENTPACK, "tekk-update-*")):
         try:
             if time.time() - os.path.getmtime(p) > 3600:
                 weg.append((p, _groesse(p), "Entpack-Rest eines früheren Updates"))
@@ -221,10 +232,16 @@ class Updater:
         ziel = os.path.join(CACHE, f"tekk-{version}.zip")
         teil = ziel + ".teil"
         self._setzen(phase="laden", text="Update wird heruntergeladen")
+        for alt in glob.glob(os.path.join(CACHE, "*.teil")):          # halbe Downloads von früher weg
+            try:
+                os.remove(alt)
+            except OSError:
+                pass
+        platz_pruefen(CACHE, 200_000_000)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r, \
                     open(teil, "wb") as f:
-                total = int(r.headers.get("Content-Length") or 0) or 45_000_000
+                total = int(r.headers.get("Content-Length") or 0) or 150_000_000
                 n = 0
                 while True:
                     b = r.read(64 * 1024)
@@ -232,7 +249,7 @@ class Updater:
                         break
                     f.write(b)
                     n += len(b)
-                    if n > 250 * 1024 * 1024:
+                    if n > 600 * 1024 * 1024:
                         raise RuntimeError("Download ist unerwartet groß")
                     self._setzen(anteil=min(0.97, n / total), text=f"{groesse_text(n)} geladen")
         except Exception as e:
@@ -248,12 +265,20 @@ class Updater:
 
     def _installieren(self, pfad):
         self._setzen(phase="installieren", anteil=0.0, text="Wird ausgepackt")
-        tmp = tempfile.mkdtemp(prefix="tekk-update-")
+        shutil.rmtree(ENTPACK, ignore_errors=True)             # Reste eines abgebrochenen Versuchs
+        os.makedirs(ENTPACK, exist_ok=True)
         with zipfile.ZipFile(pfad) as z:
             for name in z.namelist():
                 if name.startswith("/") or ".." in name.split("/"):
                     raise RuntimeError("Ungültige ZIP-Datei")
-            z.extractall(tmp)
+            # ausgepackt + die neue Kopie im Programm-Ordner (die alte bleibt als „.vorher“ liegen)
+            platz_pruefen(ENTPACK, 2 * sum(i.file_size for i in z.infolist()) + 20_000_000)
+            tmp = tempfile.mkdtemp(prefix="tekk-update-", dir=ENTPACK)
+            try:
+                z.extractall(tmp)
+            except OSError as e:
+                shutil.rmtree(tmp, ignore_errors=True)
+                raise RuntimeError(f"Auspacken ging nicht ({e}) – Ordner {ENTPACK}")
         src = next((w for w, _, fs in os.walk(tmp) if "install.sh" in fs and "tekk.py" in fs), None)
         if not src:
             shutil.rmtree(tmp, ignore_errors=True)
