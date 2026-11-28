@@ -1,0 +1,389 @@
+#!/usr/bin/env node
+/* Die App ohne Bildschirm durchspielen – im Format eines Handys (hoch und quer), mit echtem Ton-Faden.
+ *   ui_test.js <adresse> <ordner für bildschirmfotos> [zufalls-schritte] [saat]
+ * Prüft: Start, alle Stile würfeln (mit hörbarem Pegel), Schritte tippen/wischen/lange drücken, Regler, Klang-Regal,
+ * Mischer, Muster, Lied-Kette, Übergang, Live-Flächen, Speichern/Laden/Datei, Rückgängig – und danach ein Zufallstest:
+ * tausende zufällige Finger-Eingaben dürfen nichts zum Absturz bringen, der Ton muss weiterlaufen. */
+const pw = (() => { try { return require("playwright"); } catch (e) { return require("/opt/npm-tools/node_modules/playwright"); } })();
+const [adresse, fotos, zufallN, saatArg] = [process.argv[2] || "http://127.0.0.1:8123/index.html", process.argv[3] || "/tmp/tekk-fotos", +(process.argv[4] || 1500), +(process.argv[5] || 7)];
+require("fs").mkdirSync(fotos, { recursive: true });
+
+let saat = saatArg;
+const zufall = () => { saat = (saat * 1103515245 + 12345) & 0x7fffffff; return saat / 0x7fffffff; };
+const fehler = [];
+let geprueft = 0;
+function pruefe(ok, text) { geprueft++; if (!ok) { fehler.push(text); console.log("  ✗ " + text); } }
+
+async function seite(browser, name, breite, hoehe) {
+  const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const p = await c.newPage();
+  p.on("console", (m) => { if (m.type() === "error") { fehler.push(`[${name}] Konsole: ${m.text().slice(0, 300)}`); console.log("  ✗ Konsole:", m.text().slice(0, 300)); } });
+  p.on("pageerror", (e) => { fehler.push(`[${name}] Fehler: ${e.message}`); console.log("  ✗ Fehler:", e.message, (e.stack || "").split("\n").slice(1, 3).join(" | ")); });
+  await p.goto(adresse);
+  await p.evaluate(() => localStorage.clear());
+  await p.reload();
+  await p.waitForFunction("window.tekkBereit || window.tekkFehler", null, { timeout: 180000 });
+  const f = await p.evaluate("window.tekkFehler");
+  if (f) throw new Error("Start: " + f);
+  return p;
+}
+const T = (p, ausdruck) => p.evaluate(ausdruck);
+const warte = (p, ms) => p.waitForTimeout(ms);
+async function tipp(p, sel) { await p.click(sel); await warte(p, 30); }
+async function ansicht(p, a) { await tipp(p, `#leiste [data-v="${a}"]`); }
+async function mitte(p, sel, i) { const b = await p.locator(sel).nth(i || 0).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2, b }; }
+async function ziehen(p, von, nach, schritte) {
+  await p.mouse.move(von.x, von.y); await p.mouse.down();
+  for (let i = 1; i <= (schritte || 6); i++) await p.mouse.move(von.x + (nach.x - von.x) * i / (schritte || 6), von.y + (nach.y - von.y) * i / (schritte || 6));
+  await p.mouse.up();
+}
+async function pegel(p, ms) {                                    // größter Summenpegel über eine Weile
+  await p.evaluate(() => { window.__sp = 0; window.__alt = window.takt; window.takt = (z) => { window.__sp = Math.max(window.__sp, z[13], z[14]); window.__alt(z); }; });
+  await warte(p, ms);
+  return p.evaluate(() => { window.takt = window.__alt; return window.__sp; });
+}
+
+async function ablauf(p, name) {
+  const hoch = name === "hoch";
+  console.log(`— ${name}: Start`);
+  pruefe(await T(p, "ctx.state") === "running", "Ton läuft nicht");
+  pruefe(await T(p, "T.rate") === 48000, "falsche Rate");
+  pruefe(await T(p, "T.info.stile.length") === 12, "es fehlen Stile");
+  pruefe(await T(p, "T.klaenge.frei.length") > 1000, "es fehlen Klänge");
+  await p.screenshot({ path: `${fotos}/${name}-01-raster.png` });
+
+  // ---- der Klang startet ohne Verzögerung (Opus wird richtig beschnitten) ----
+  const start = await p.evaluate(async () => {
+    const b = await ctx.decodeAudioData(await (await fetch("k/0.opus")).arrayBuffer());
+    const d = b.getChannelData(0);
+    let i = 0; while (i < d.length && Math.abs(d[i]) < 0.05) i++;
+    return { i, n: d.length, rate: b.sampleRate };
+  });
+  pruefe(start.i < 96 && start.n > 4000, `Kick beginnt erst bei Abtastwert ${start.i}`);
+
+  // ---- alle Stile würfeln, spielen, hören ----
+  console.log(`— ${name}: Stile würfeln`);
+  await tipp(p, "#spiel");
+  await warte(p, 300);
+  pruefe(await T(p, "T.spielt"), "Start-Taste startet nicht");
+  const stile = await T(p, "T.info.stile"), arten = await T(p, "T.info.arten");
+  for (let i = 0; i < stile.length; i++) {
+    await p.evaluate(([s, a]) => { T.e.stil = s; T.e.art = a; T.e.im_takt = false; }, [stile[i], arten[i % arten.length]]);
+    await tipp(p, "#wurf");
+    await p.waitForFunction("!wurfLaeuft");
+    const sp = await pegel(p, 700);
+    const lage = await p.evaluate(() => ({ stil: T.p.stil, bpm: T.p.g.bpm, heil: T.z[40], spielt: T.spielt, klaenge: T.z[44] }));
+    pruefe(lage.stil === stile[i], `Stil ${stile[i]} nicht gewürfelt`);
+    pruefe(sp > 0.02, `${stile[i]}: kein Ton (Pegel ${sp.toFixed(4)})`);
+    pruefe(sp <= 1.0001, `${stile[i]}: übersteuert`);
+    pruefe(lage.heil === 0, `${stile[i]}: der Kern musste sich zurücksetzen`);
+    pruefe(lage.spielt, `${stile[i]}: Musik steht`);
+  }
+  // Würfeln im Takt: der neue Track gilt erst zur nächsten Eins
+  await p.evaluate(() => { T.e.im_takt = true; T.e.stil = "Tekk"; T.e.art = "Klassisch"; });
+  const altName = await T(p, "T.p.name");
+  await tipp(p, "#wurf");
+  await p.waitForFunction("!wurfLaeuft");
+  pruefe(await T(p, "T.p.name") !== altName, "Würfel im Takt: kein neuer Track");
+  await p.waitForFunction("T.z[43] < 0.5", null, { timeout: 8000 }).catch(() => pruefe(false, "Würfel im Takt wurde nie angewendet"));
+  pruefe((await pegel(p, 600)) > 0.02, "nach dem Würfeln im Takt kein Ton");
+  await tipp(p, "#spiel");
+  await warte(p, 200);
+  pruefe(!(await T(p, "T.spielt")), "Stop hält nicht an");
+
+  // ---- Raster: tippen, wischen, lange drücken ----
+  console.log(`— ${name}: Raster`);
+  await ansicht(p, "raster");
+  await p.evaluate(() => { A.neu(); });
+  await p.waitForFunction("T.p.name === 'Neu'");
+  await warte(p, 200);
+  const feld = hoch ? "#mitte .pad" : '#mitte .zellen[data-t="0"] .z';
+  await tipp(p, `${feld} >> nth=0`);
+  await tipp(p, `${feld} >> nth=4`);
+  pruefe(await T(p, "!!T.p.muster[T.p.akt].spuren[0][0] && !!T.p.muster[T.p.akt].spuren[0][4]"), "Tippen setzt keinen Schritt");
+  await tipp(p, `${feld} >> nth=4`);
+  pruefe(await T(p, "T.p.muster[T.p.akt].spuren[0][4] === null"), "Tippen löscht den Schritt nicht");
+  const a = await mitte(p, feld, 8), b = await mitte(p, feld, 11);
+  await ziehen(p, a, b, 8);
+  pruefe(await T(p, "[8,9,10,11].every(i => T.p.muster[T.p.akt].spuren[0][i])"), "Wischen setzt nicht mehrere Schritte");
+  await ziehen(p, b, a, 8);
+  pruefe(await T(p, "[8,9,10,11].every(i => !T.p.muster[T.p.akt].spuren[0][i])"), "Wischen löscht nicht mehrere Schritte");
+  const c = await mitte(p, feld, 0);
+  await p.mouse.move(c.x, c.y); await p.mouse.down(); await warte(p, 600); await p.mouse.up();
+  pruefe(await T(p, "T.blatt") === "schritt", "Lange drücken öffnet den Schritt nicht");
+  const r1 = await mitte(p, '#blatt [data-r="s:vel"]');
+  await ziehen(p, { x: r1.b.x + 20, y: r1.y }, { x: r1.b.x + r1.b.width - 4, y: r1.y });
+  pruefe(await T(p, "T.p.muster[T.p.akt].spuren[0][0][0]") >= 120, "Anschlag-Regler wirkt nicht");
+  await tipp(p, '#blatt [data-a="schrittWirbel"][data-v="3"]');
+  pruefe(await T(p, "T.p.muster[T.p.akt].spuren[0][0][4]") === 3, "Wirbel wirkt nicht");
+  await p.screenshot({ path: `${fotos}/${name}-02-schritt.png` });
+  await tipp(p, '#blatt [data-a="blattZu"]');
+  // Synth-Spur: Ton wählen
+  await tipp(p, '#mitte .sn[data-v="5"]');
+  const feld5 = hoch ? "#mitte .pad" : '#mitte .zellen[data-t="5"] .z';
+  const d = await mitte(p, feld5, 2);
+  await p.mouse.move(d.x, d.y); await p.mouse.down(); await warte(p, 600); await p.mouse.up();
+  pruefe(await T(p, "T.blatt") === "schritt" && await T(p, "T.spur") === 5, "Schritt-Blatt der Synth-Spur fehlt");
+  await tipp(p, "#blatt .toene button >> nth=3");
+  pruefe(await T(p, "T.p.muster[T.p.akt].spuren[5][2][1]") !== 0, "Ton wählen wirkt nicht");
+  await tipp(p, '#blatt [data-a="blattZu"]');
+  // Bauen: Figur, Drehen, Dichte, Spur würfeln
+  if (!hoch) await tipp(p, '[data-a="bauenBlatt"]');
+  await tipp(p, '[data-a="figur"][data-v="1"] >> nth=0');
+  pruefe(await T(p, "T.p.muster[T.p.akt].spuren[5].some(s => s)"), "Figur schreibt nichts");
+  await tipp(p, '[data-a="spurWuerfeln"] >> nth=0');
+  await tipp(p, '[data-a="drehen"][data-v="1"] >> nth=0');
+  await tipp(p, '[data-a="taktKopieren"] >> nth=0');
+  if (!hoch) await tipp(p, '#blatt [data-a="blattZu"]');
+  await tipp(p, '[data-a="musterLaenge"][data-v="64"]');
+  pruefe(await T(p, "T.p.muster[T.p.akt].len") === 64, "Länge ändern wirkt nicht");
+  await tipp(p, '[data-a="seite"][data-v="3"]');
+  await tipp(p, '[data-a="musterLaenge"][data-v="32"]');
+  pruefe(await T(p, "T.seite") <= 1, "Seite bleibt hinter dem Musterende stehen");
+  await tipp(p, "#rueck");
+  await warte(p, 200);
+  pruefe(await T(p, "T.p.muster[T.p.akt].len") === 64, "Rückgängig holt die Länge nicht zurück");
+
+  // ---- Klang: Regal, Synth, Regler ----
+  console.log(`— ${name}: Klang`);
+  await p.evaluate(() => { A.werk({ dataset: { v: "Hüpfburg" } }); });
+  await p.waitForFunction("T.p.name === 'Hüpfburg'");
+  await warte(p, 300);
+  await ansicht(p, "klang");
+  await tipp(p, '#mitte .spuren [data-v="1"]');
+  await tipp(p, '[data-a="regal"]');
+  pruefe(await T(p, "T.blatt") === "regal", "Regal öffnet nicht");
+  const faecher = await T(p, "T.info.faecher.length");
+  for (let i = 0; i < faecher; i++) {
+    await tipp(p, `#blatt [data-a="regalFach"][data-v="${i}"]`);
+    const n = await p.locator("#blatt .regal button").count();
+    await tipp(p, `#blatt .regal button >> nth=${Math.floor(zufall() * n)}`);
+    await warte(p, 120);
+  }
+  await p.screenshot({ path: `${fotos}/${name}-03-regal.png` });
+  await tipp(p, '#blatt [data-a="blattZu"]');
+  pruefe(await T(p, "T.p.spuren[1].p.typ") === 0 && /^(fx\/|frei\/fx )/.test(await T(p, "klangKennung(1)")), "Klang aus dem Regal nicht übernommen");
+  await tipp(p, '[data-a="regal"]');
+  await tipp(p, '#blatt [data-a="regalFach"][data-v="0"]');
+  await tipp(p, "#blatt .regal button >> nth=4");
+  await tipp(p, '#blatt [data-a="blattZu"]');
+  pruefe(await T(p, "T.p.spuren[1].p.typ") === 1, "Synth-Klang nicht übernommen");
+  const r2 = await mitte(p, '#mitte [data-r="p:cut"]');
+  await ziehen(p, { x: r2.b.x + 10, y: r2.y }, { x: r2.b.x + r2.b.width * 0.9, y: r2.y });
+  pruefe(Math.abs(await T(p, "T.p.spuren[1].p.cut") - 0.9) < 0.06, "Filter-Regler wirkt nicht");
+  await p.mouse.click(r2.b.x + r2.b.width * 0.25, r2.y);
+  pruefe(Math.abs(await T(p, "T.p.spuren[1].p.cut") - 0.25) < 0.04, "Antippen des Reglers wirkt nicht");
+  await tipp(p, '[data-a="typWechsel"]');
+  await tipp(p, '[data-a="typWechsel"]');
+  await p.screenshot({ path: `${fotos}/${name}-04-klang.png` });
+  await tipp(p, '#mitte .spuren [data-v="2"]');
+  const altHat = await T(p, "T.p.spuren[2].eigen || T.p.spuren[2].p.sample");
+  await tipp(p, '[data-a="daumen"][data-v="0"]');
+  pruefe(await T(p, "T.p.spuren[2].eigen || T.p.spuren[2].p.sample") !== altHat, "„raus“ tauscht den Klang nicht");
+  pruefe(await T(p, "lager('tekk.geschmack', {raus: []}).raus.length") === 1, "Bewertung wird nicht aufgehoben");
+
+  // ---- Mischer ----
+  console.log(`— ${name}: Mischer`);
+  await ansicht(p, "mischer");
+  const f1 = await mitte(p, '#mitte [data-r="p:0:vol"]');
+  await ziehen(p, { x: f1.x, y: f1.y }, { x: f1.x, y: f1.b.y + f1.b.height + 60 });
+  pruefe(await T(p, "T.p.spuren[0].p.vol") < 0.2, "Fader wirkt nicht");
+  await tipp(p, '#mitte [data-a="stumm"][data-v="3"]');
+  await tipp(p, '#mitte [data-a="solo"][data-v="4"]');
+  pruefe(await T(p, "T.p.spuren[3].p.mute") === 1 && await T(p, "T.solo") === 16, "Stumm/Solo wirken nicht");
+  await tipp(p, '[data-a="szSpeichern"]');
+  await tipp(p, '[data-a="szene"][data-v="2"]');
+  pruefe(await T(p, "T.p.szenen[2]") === 8, "Szene nicht gespeichert");
+  await tipp(p, '[data-a="alleLaut"]');
+  await tipp(p, '[data-a="szene"][data-v="2"]');
+  pruefe(await T(p, "T.p.spuren[3].p.mute") === 1, "Szene nicht abgerufen");
+  for (const k of ["pan", "cut", "dly", "rev", "sc", "fx2", "drive", "vol"]) await tipp(p, `[data-a="bank"][data-v="${k}"]`);
+  await tipp(p, '[data-a="alleLaut"]');
+  await p.screenshot({ path: `${fotos}/${name}-05-mischer.png` });
+
+  // ---- Muster, Lied-Kette, Übergang ----
+  console.log(`— ${name}: Muster`);
+  await ansicht(p, "muster");
+  await tipp(p, "#spiel");
+  await warte(p, 300);
+  await tipp(p, '#mitte [data-a="muster"][data-v="2"]');
+  pruefe(await T(p, "T.p.akt") === 2, "Muster nicht gewählt");
+  await p.waitForFunction("T.lauf === 2", null, { timeout: 6000 }).catch(() => pruefe(false, "Muster wechselt nicht im Takt"));
+  await tipp(p, '[data-a="musterKopie"]');
+  await tipp(p, '[data-a="variation"]');
+  pruefe(await T(p, "T.p.muster.filter(m => m.spuren.some(s => s.some(x => x))).length") === 10, "Kopie/Variation legen nichts an");
+  await tipp(p, '[data-a="grundton"][data-v="7"]');
+  await tipp(p, '[data-a="skala"][data-v="Phrygisch"]');
+  await warte(p, 200);
+  pruefe(await T(p, "T.p.grundton") === 7 && await T(p, "T.p.skala") === "Phrygisch", "Tonart wirkt nicht");
+  await tipp(p, '[data-a="akkN"][data-v="3"]');
+  await tipp(p, '[data-a="akk"][data-v="1"][data-d="1"]');
+  pruefe(await T(p, "T.p.akkorde.n") === 3 && await T(p, "T.p.akkorde.stufen[1]") !== 0, "Akkordfolge wirkt nicht");
+  await tipp(p, '[data-a="uebergang"]');
+  await warte(p, 150);
+  pruefe(await T(p, "T.z[42]") > 0, "Übergang startet nicht");
+  await tipp(p, '[data-a="uebergang"]');
+  await warte(p, 150);
+  pruefe(await T(p, "T.z[42]") === 0, "Übergang bricht nicht ab");
+  await tipp(p, "#spiel");
+  await warte(p, 150);
+  // Lied-Kette: zwei kurze Einträge, die Maschine geht von selbst weiter
+  await p.evaluate(() => { T.p.kette = [0, 1]; T.p.kette_n = [1, 1]; T.p.g.bpm = 240; ton({ c: "g", k: "bpm", v: 240 }); });
+  await tipp(p, '[data-a="lied"]');
+  await tipp(p, "#spiel");
+  await p.waitForFunction("T.lauf === 0 && T.spielt", null, { timeout: 3000 }).catch(() => pruefe(false, "Lied-Kette beginnt nicht vorn"));
+  await p.waitForFunction("T.lauf === 1", null, { timeout: 12000 }).catch(() => pruefe(false, "Lied-Kette geht nicht weiter"));
+  pruefe(await T(p, "T.p.akt") === 1 || (await warte(p, 200), await T(p, "T.p.akt")) === 1, "das Bild folgt der Lied-Kette nicht");
+  await p.screenshot({ path: `${fotos}/${name}-06-muster.png` });
+  await tipp(p, '[data-a="lied"]');
+
+  // ---- Live ----
+  console.log(`— ${name}: Live`);
+  await ansicht(p, "live");
+  for (const k of ["fill", "build", "stutter", "break", "drums", "melodie", "echo", "sprung"]) {
+    const m = await mitte(p, `[data-h="${k}"]`);
+    await p.mouse.move(m.x, m.y); await p.mouse.down(); await warte(p, 120);
+    pruefe(await T(p, `!!T.live["${k}"]`), `Fläche ${k} hält nicht`);
+    await p.mouse.up(); await warte(p, 40);
+    pruefe(!(await T(p, `!!T.live["${k}"]`)), `Fläche ${k} lässt nicht los`);
+  }
+  const xy = await mitte(p, "#xy");
+  await ziehen(p, { x: xy.b.x + 20, y: xy.y }, { x: xy.b.x + xy.b.width - 20, y: xy.b.y + 20 }, 10);
+  pruefe(await T(p, "T.p.g.filter") === 0.5, "Das Filterfeld verstellt den Grundwert, obwohl nichts einrastet");
+  await tipp(p, '[data-a="halten"]');
+  await tipp(p, '[data-h="fill"]');
+  pruefe(await T(p, "!!T.live.fill"), "Einrasten wirkt nicht");
+  await tipp(p, '[data-a="halten"]');
+  pruefe(!(await T(p, "!!T.live.fill")), "Einrasten lässt nicht los");
+  const r3 = await mitte(p, '#mitte [data-r="g:dly_fb"]');
+  await ziehen(p, { x: r3.b.x + 10, y: r3.y }, { x: r3.b.x + r3.b.width * 0.5, y: r3.y });
+  pruefe(Math.abs(await T(p, "T.p.g.dly_fb") - 0.46) < 0.05, "Delay-Regler wirkt nicht");
+  await p.screenshot({ path: `${fotos}/${name}-07-live.png` });
+  pruefe((await pegel(p, 500)) > 0.02, "kein Ton mehr nach den Live-Flächen");
+  await tipp(p, "#spiel");
+
+  // ---- Tempo, Würfel-Blatt, Menü: Speichern, Laden, Löschen, Datei ----
+  console.log(`— ${name}: Blätter`);
+  await tipp(p, "#tempo");
+  await tipp(p, '#blatt [data-a="bpm"][data-v="5"]');
+  for (let i = 0; i < 4; i++) { await tipp(p, '#blatt [data-a="tippen"]'); await warte(p, 400); }
+  const bpm = await T(p, "T.p.g.bpm");
+  pruefe(bpm > 120 && bpm < 150, `Tempo tippen ergibt ${bpm}`);
+  await tipp(p, '#blatt [data-a="metronom"]');
+  await tipp(p, '#blatt [data-a="metronom"]');
+  await tipp(p, '#blatt [data-a="blattZu"]');
+  await tipp(p, "#stil");
+  await tipp(p, '#blatt [data-a="stil"][data-v="Dub"]');
+  await tipp(p, '#blatt [data-a="art"][data-v="Orchester"]');
+  await tipp(p, '#blatt [data-a="fest"][data-v="0"]');
+  await p.screenshot({ path: `${fotos}/${name}-08-wuerfel.png` });
+  const kick = await T(p, "JSON.stringify(T.p.spuren[0])");
+  await tipp(p, '#blatt [data-a="wuerfeln"]');
+  await p.waitForFunction("!wurfLaeuft");
+  pruefe(await T(p, "T.p.stil") === "Dub", "Würfeln aus dem Blatt wirkt nicht");
+  pruefe(await T(p, "JSON.stringify(T.p.spuren[0])") === kick, "Festgehaltene Spur wurde mitgewürfelt");
+  await tipp(p, '#blatt [data-a="blattZu"]');
+  await tipp(p, "#mehr");
+  await tipp(p, '#blatt [data-a="speichern"]');
+  const datei = await T(p, "T.p.datei");
+  pruefe(!!datei && (await T(p, "projektListe().length")) === 1, "Speichern legt nichts an");
+  await p.screenshot({ path: `${fotos}/${name}-09-menue.png` });
+  await tipp(p, '#blatt [data-a="neu"]');
+  await tipp(p, "#mehr");
+  await tipp(p, '#blatt [data-a="laden"]');
+  await warte(p, 300);
+  pruefe(await T(p, "T.p.stil") === "Dub" && await T(p, "T.p.datei") === datei, "Laden holt das Projekt nicht zurück");
+  await tipp(p, "#mehr");
+  await tipp(p, '#blatt [data-a="loeschen"]');
+  pruefe((await T(p, "projektListe().length")) === 0, "Löschen wirkt nicht");
+  await tipp(p, '#blatt [data-a="zurueckholen"]');
+  pruefe((await T(p, "projektListe().length")) === 1, "Zurückholen wirkt nicht");
+  await tipp(p, '#blatt [data-a="blattZu"]');
+  const text = await T(p, "projektText()");
+  pruefe(JSON.parse(text).muster.length === 16, "Datei-Format stimmt nicht");
+  await p.evaluate(() => A.neu());
+  await p.evaluate((t) => window.tekkImport(t), text);
+  await warte(p, 300);
+  pruefe(await T(p, "T.p.stil") === "Dub", "Datei laden wirkt nicht");
+  await p.evaluate(() => window.tekkImport("{kaputt"));
+  pruefe(await T(p, "T.p.stil") === "Dub", "Eine kaputte Datei zerstört das Projekt");
+  // Zurück-Taste des Handys
+  await tipp(p, "#mehr");
+  pruefe(await T(p, "window.tekkZurueck()") === true && await T(p, "T.blatt") === null, "Zurück schließt das Blatt nicht");
+  await ansicht(p, "live");
+  pruefe(await T(p, "window.tekkZurueck()") === true && await T(p, "T.ansicht") === "raster", "Zurück führt nicht zum Raster");
+  pruefe(await T(p, "window.tekkZurueck()") === false, "Zurück im Raster muss die App verlassen dürfen");
+
+  // ---- der Stand überlebt einen Neustart ----
+  await p.evaluate(() => sichern());
+  const vorher = await T(p, "JSON.stringify(py('packen', T.p))");
+  await p.reload();
+  await p.waitForFunction("window.tekkBereit || window.tekkFehler", null, { timeout: 180000 });
+  pruefe(await T(p, "JSON.stringify(py('packen', T.p))") === vorher, "Nach dem Neustart ist der Track nicht derselbe");
+}
+
+async function zufallstest(p, name, n) {
+  console.log(`— ${name}: Zufallstest (${n} Eingaben)`);
+  const groesse = p.viewportSize();
+  await tipp(p, "#spiel");
+  for (let i = 0; i < n; i++) {
+    const w = zufall();
+    try {
+      if (w < 0.08) await ansicht(p, ["raster", "klang", "mischer", "muster", "live"][Math.floor(zufall() * 5)]);
+      else if (w < 0.6) {                                        // irgendeinen sichtbaren Knopf, Regler oder ein Kästchen antippen
+        const ziele = await p.$$("[data-a]:visible, .z:visible, .pad:visible, .rg:visible, [data-h]:visible");
+        if (ziele.length) {
+          const el = ziele[Math.floor(zufall() * ziele.length)];
+          const a = await el.getAttribute("data-a");
+          if (a === "exportieren" || a === "importieren") continue;
+          await el.click({ timeout: 1500, force: true, position: undefined }).catch(() => {});
+        }
+      } else if (w < 0.85) {                                     // irgendwo ziehen (Regler, Fader, Raster, Filterfeld)
+        const a = { x: 10 + zufall() * (groesse.width - 20), y: 60 + zufall() * (groesse.height - 130) };
+        const b = { x: grenze(a.x + (zufall() - 0.5) * 300, 2, groesse.width - 2), y: grenze(a.y + (zufall() - 0.5) * 200, 2, groesse.height - 2) };
+        await ziehen(p, a, b, 4);
+      } else if (w < 0.92) {                                     // lange drücken
+        const a = { x: 10 + zufall() * (groesse.width - 20), y: 60 + zufall() * (groesse.height - 130) };
+        await p.mouse.move(a.x, a.y); await p.mouse.down(); await warte(p, 450); await p.mouse.up();
+      } else if (w < 0.96) await p.evaluate(() => window.tekkZurueck());
+      else await tipp(p, zufall() < 0.5 ? "#wurf" : "#rueck").catch(() => {});
+    } catch (e) { if (!/Timeout|not visible|detached|intercepts/.test(String(e))) throw e; }
+    if (i % 250 === 249) {
+      await p.waitForFunction("!wurfLaeuft", null, { timeout: 20000 });
+      const lage = await p.evaluate(() => ({ ctx: ctx.state, heil: T.z[40], ok: !!(T.p && T.p.muster.length === 16 && T.p.spuren.length === 8), klaenge: T.z[44], zeit: ctx.currentTime }));
+      pruefe(lage.ctx === "running" && lage.ok, `Zufallstest (${i + 1}): die App steht nicht mehr richtig (${JSON.stringify(lage)})`);
+      pruefe(lage.heil === 0, `Zufallstest (${i + 1}): der Kern musste sich zurücksetzen`);
+      pruefe(lage.klaenge <= 120, `Zufallstest (${i + 1}): ${lage.klaenge} Klänge im Speicher – das Aufräumen greift nicht`);
+    }
+  }
+  // danach muss alles noch gehen: Blatt zu, würfeln, spielen, Ton da
+  await p.evaluate(() => { while (window.tekkZurueck()); T.e.stil = "Tekk"; T.e.art = "Klassisch"; T.e.im_takt = false; T.e.halten = false; liveAus(); T.solo = 0; });
+  await p.waitForFunction("!wurfLaeuft", null, { timeout: 20000 });
+  await tipp(p, "#wurf");
+  await p.waitForFunction("!wurfLaeuft", null, { timeout: 20000 });
+  if (!(await T(p, "T.spielt"))) await tipp(p, "#spiel");
+  await p.evaluate(() => { ton({ c: "g", k: "vol", v: 0.8 }); ton({ c: "g", k: "solomask", v: 0 }); });
+  const sp = await pegel(p, 900);
+  pruefe(sp > 0.02, `nach dem Zufallstest kein Ton (Pegel ${sp.toFixed(4)})`);
+  await p.screenshot({ path: `${fotos}/${name}-10-nach-zufall.png` });
+}
+const grenze = (v, a, b) => Math.max(a, Math.min(b, v));
+
+(async () => {
+  const browser = await pw.chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
+  try {
+    for (const [name, b, h] of [["hoch", 412, 892], ["quer", 892, 412]]) {
+      const p = await seite(browser, name, b, h);
+      await ablauf(p, name);
+      await zufallstest(p, name, zufallN);
+      await p.context().close();
+    }
+  } catch (e) {
+    fehler.push("Abbruch: " + (e && e.stack || e));
+    console.log(e);
+  }
+  await browser.close();
+  console.log(`\n${geprueft} Prüfungen, ${fehler.length} Fehler`);
+  for (const f of fehler) console.log(" - " + f);
+  process.exit(fehler.length ? 1 : 0);
+})();

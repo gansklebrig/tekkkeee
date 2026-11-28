@@ -1,0 +1,52 @@
+# Tekk-Maschine für Android
+
+Die Groovebox vom Zynthian als Handy-App: Schritt-Raster, 8 Spuren (Sample oder Synth), 16 Muster, der Würfel für
+komplette tanzbare Tracks – alles mit dem Finger statt mit Tasten und Drehreglern.
+
+**Es ist dieselbe Maschine.** Klang-Kern (`engine.c`), Würfel (`generator.py`), Presets und Projekt-Modell kommen
+unverändert aus der Tekk-Maschine des Zynthian (Zweig `main` von gansklebrig/tekkkeee) und werden beim Bauen nur anders
+übersetzt: der Kern nach WebAssembly, der Würfel läuft mit Pyodide. Ein Test vergleicht bei jedem Bau den Ton des
+WebAssembly-Kerns mit dem des C-Kerns – sie müssen gleich klingen. Was am Zynthian besser wird, steckt beim nächsten
+Bau auch in der App.
+
+- alle 12 Würfel-Stile und 8 Arten, Würfeln bei laufender Musik (Wechsel auf die nächste Eins), Spuren festhalten
+- alle 1086 Klänge (CC0) im Regal, 16 Synth-Klänge, 7 fertige Tracks; „gut“/„raus“ lenkt den Würfel
+- Raster: tippen · wischen (mehrere Schritte in einem Zug) · lange drücken (Ton, Anschlag, Länge, Chance, Wirbel, Slide, Versatz)
+- Bauen ohne Tippen: Figuren, Dichte, Drehen, Lebendig, Spur würfeln
+- Mischer mit 8 Fadern (Pegel, Pan, Filter, Delay, Hall, Pumpen, Psy-Effekt, Zerre), Stumm, Solo, 8 Stumm-Szenen
+- Muster: Kopie, Variation, Lied-Kette, Übergang, Tonart, Akkordfolge, Auto-Fill
+- Live: Filterfeld, Fill, Aufbau, Stotter, Break, Drums weg, Melodie weg, Echo-Wurf, Springen
+- Projekte speichern und als Datei sichern – im selben Format wie am Zynthian (hin und her tauschbar)
+- läuft ohne Internet, hoch und quer
+
+Noch nicht in der Handy-Version: MIDI (Clock, Noten), Audio-Eingang, Mitschnitt, eigene WAV-Klänge, Aufzeichnen von
+Regler-Bewegungen (abgespielt werden sie), Set-Liste, Stimmungen.
+
+## Installieren und Updates
+
+Jeder Bau landet als Release mit der Datei **Tekk-Maschine.apk**. In Obtainium die Adresse dieses Repositories
+eintragen – dann kommen Updates von selbst. Gespeicherte Tracks bleiben bei Updates erhalten.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `web/` | die App: `index.html`, `stil.css`, `kern.js` (Start, Ton, Klänge, Speichern), `ui.js` + `ui2.js` (Oberfläche), `ton.js` (Ton-Faden), `api.py` (Brücke zum Würfel) |
+| `kern/` | Hülle, mit der `engine.c` unverändert als WebAssembly gebaut wird |
+| `werkzeug/` | `bauen.py` baut den App-Inhalt nach `dist/www`, `kern_bauen.sh` den Kern |
+| `android/` | die Android-Hülle (eine Activity mit Web-Ansicht, keine Bibliotheken) |
+| `tests/` | Code-Prüfung, Kern-Vergleich, die ganze App im Handy-Format durchgespielt, Zufallstest |
+
+Bauen und Testen am Rechner (braucht clang mit wasm-ld, ffmpeg, Python mit numpy, Node mit Playwright):
+
+```
+npm pack pyodide@314.0.8 && tar xzf pyodide-314.0.8.tgz          # → package/
+python3 werkzeug/bauen.py <ordner der tekk-maschine> package
+python3 tests/server.py dist/www 8123 &
+node tests/ui_test.js
+```
+
+`dist/www` läuft auch einfach im Browser (http://127.0.0.1:8123) – praktisch zum Ausprobieren am Rechner.
+
+Die Versionsnummer steht in `VERSION`; GitHub hängt die Lauf-Nummer an. Der Signaturschlüssel liegt verschlüsselt in
+`android/keystore/tekk.jks.enc`, das Kennwort dazu als Secret `KEYSTORE_PASSPHRASE` im Repository.

@@ -1,0 +1,234 @@
+# -*- coding: utf-8 -*-
+"""
+Tekk-Maschine für Android – Brücke zwischen der Touch-Oberfläche (JavaScript) und dem Würfel der Tekk-Maschine.
+
+Würfel, Presets und Projekt-Modell (generator.py, presets.py, modell.py, klang.py, geschmack.py) sind dieselben Dateien
+wie auf dem Zynthian und laufen hier unverändert (mit Pyodide). Diese Datei reicht nur Aufrufe durch:
+    ruf("name", "[json-argumente]")  →  "json-antwort"
+Das Projekt selbst lebt in der Oberfläche; jede Funktion bekommt, was sie braucht, und gibt zurück, was sich geändert hat.
+"""
+import json
+import os
+import sys
+import types
+
+os.environ["TM_DATEN"] = "/daten"
+if "numpy" not in sys.modules:                     # klang.py rechnet auf dem Zynthian Klänge mit numpy aus – hier sind sie fertig dabei
+    sys.modules["numpy"] = types.ModuleType("numpy")
+
+import generator                                   # noqa: E402
+import geschmack                                   # noqa: E402
+import klang                                       # noqa: E402
+import modell as M                                 # noqa: E402
+import presets as PR                               # noqa: E402
+
+
+def _geschmack_sichern():
+    """ohne Fäden (die gibt es im Browser nicht): gleich schreiben – die Oberfläche hebt den Stand dauerhaft auf"""
+    try:
+        os.makedirs("/daten", exist_ok=True)
+        with open("/daten/geschmack.json", "w", encoding="utf-8") as f:
+            json.dump(geschmack.laden(), f, ensure_ascii=False)
+    except OSError:
+        pass
+
+
+geschmack._sichern = _geschmack_sichern
+
+
+def _kurz(k):
+    return k[5:].split(" ", 1)[1] if k.startswith("frei/") else k.split("/")[1]
+
+
+def _regler(tabelle):
+    return {k: {"name": v[0], "min": v[1], "max": v[2], "schritt": v[3]} for k, v in tabelle.items()}
+
+
+def info():
+    faecher = [{"titel": "Synth", "klaenge": [[n, "synth/" + n] for n in PR.SYNTH_KLAENGE]}]
+    for g, titel in klang.GRUPPEN:
+        ks = klang.auswahl(g)
+        if ks:
+            faecher.append({"titel": titel, "gruppe": g, "klaenge": [[_kurz(k), k] for k in ks]})
+    return {
+        "stile": generator.STIL_NAMEN, "arten": generator.ART_NAMEN, "arten_text": generator.ARTEN,
+        "muster_titel": generator.MUSTER_TITEL, "skalen": M.SKALEN, "noten": M.NOTEN, "wellen": M.WELLEN, "akkorde": M.AKKORDE,
+        "dly_zeiten": M.DLY_ZEITEN, "muster_namen": M.MUSTER_NAMEN, "stotter": M.STOTTER, "masken": M.MASKEN,
+        "fx2_arten": M.FX2_ARTEN, "folge_schritte": M.FOLGE_SCHRITTE, "P": M.P, "G": M.G,
+        "spur_regler": _regler(M.SPUR_REGLER), "global_regler": _regler(M.GLOBAL_REGLER),
+        "seiten_sample": M.SEITEN_SAMPLE, "seiten_synth": M.SEITEN_SYNTH, "auto_nicht": sorted(M.AUTO_NICHT),
+        "faecher": faecher, "werk": PR.WERK_NAMEN, "werk_klaenge": klang.NAMEN, "frei_ab": klang.FREI_AB,
+        "p_standard": M.P_STANDARD, "g_standard": M.G_STANDARD,
+    }
+
+
+def neu():
+    return M.neues_projekt()
+
+
+def wuerfeln(alt, stil, art):
+    """Ein kompletter neuer Track. Festgehaltene Spuren bleiben; hängt eine tonale dabei, bleibt auch die Tonleiter."""
+    fest = [x for x in (alt or {}).get("fest", []) if 0 <= x < M.NT]
+    p = generator.erzeugen(stil, projekt=alt, art=art, skala=alt.get("skala") if (alt and any(x in (4, 5, 6) for x in fest)) else None)
+    if fest:
+        generator.festhalten(p, alt, fest)
+    return p
+
+
+def spur_wuerfeln(p, m, t):
+    generator.spur_wuerfeln(p, m, t)
+    return p["muster"][m]["spuren"][t]
+
+
+def figuren_anzahl(t, synth):
+    return generator.figuren_anzahl(t, synth)
+
+
+def figur(p, m, t, nr):
+    name = generator.figur(p, m, t, nr)
+    return {"spur": p["muster"][m]["spuren"][t], "name": name}
+
+
+def drehen(p, m, t, d):
+    generator.drehen(p, m, t, d)
+    return p["muster"][m]["spuren"][t]
+
+
+def takt_kopieren(p, m, t):
+    generator.takt_kopieren(p, m, t)
+    return p["muster"][m]["spuren"][t]
+
+
+def variation(p, quelle, staerke):
+    return generator.variation(p, quelle, staerke)
+
+
+def werk(name):
+    return PR.werk(name)
+
+
+def spur_kennung(p, t):
+    """Kennung des Sample-Klangs einer Spur („frei/kick Dub 1“, „kick/Rund“) – None bei Synth"""
+    sp = p["spuren"][t]
+    if sp["p"].get("typ", 0) >= 0.5:
+        return None
+    eig = sp.get("eigen", "")
+    if eig.startswith("frei/"):
+        return eig
+    nr = int(sp["p"].get("sample", 0))
+    return klang.NAMEN[nr] if not eig and nr < len(klang.NAMEN) else None
+
+
+def klang_nehmen(p, t, kennung):
+    """Einen Klang aus dem Regal auf die Spur legen: Synth-Klang oder Sample – gepegelt nach seiner Rolle, auf die Tonart gestimmt."""
+    sp = p["spuren"][t]
+    st = None
+    if kennung.startswith("synth/"):
+        PR.klang_setzen(sp, kennung[6:])
+    else:
+        if sp["p"].get("typ", 0) >= 0.5:               # vorher Synth: dessen Filter und Hüllkurve würden das Sample verbiegen – frisch anfangen
+            alt = sp["p"]
+            sp["p"] = dict(M.P_STANDARD)
+            sp["p"].update(vol=0.6, mute=alt.get("mute", 0), midich=alt.get("midich", 0), dly=alt.get("dly", 0), rev=alt.get("rev", 0), pan=alt.get("pan", 0))
+        sp["p"]["typ"] = 0
+        sp["p"]["sample"], sp["eigen"] = klang.platz(kennung)
+        rolle = {0: "kick", 1: "snare", 2: "hat"}.get(t) or ("fx" if klang.rauschig(kennung) and kennung.split("/")[-1].startswith(("fx ", "psy ", "Crash", "Rückwärts")) else None)
+        sp["p"].update(folgt=0, tune=0, keyref=int(p["grundton"]) % 12)
+        st = PR.einpassen(sp, kennung, p["grundton"], rolle)
+    return {"spur": sp, "st": st}
+
+
+def tonart(p, grundton, skala):
+    """Tonart wechseln: beim Wechsel der Skala rücken alle Synth-Töne auf die neue Leiter. → geänderte Muster"""
+    geaendert = {}
+    p["grundton"] = int(grundton) % 12
+    if skala in M.SKALEN and skala != p.get("skala"):
+        p["skala"] = skala
+        for mi, m in enumerate(p["muster"]):
+            for t in range(M.NT):
+                if p["spuren"][t]["p"]["typ"] >= 0.5:
+                    for s in m["spuren"][t]:
+                        if s:
+                            s[1] = M.in_skala(s[1], skala)
+            if not M.muster_leer(m):
+                geaendert[str(mi)] = m
+    return {"muster": geaendert, "grundton": p["grundton"], "skala": p["skala"]}
+
+
+def skala_schritt(note, skala, d):
+    return M.skala_schritt(note, skala, d)
+
+
+def urteil(kennung):
+    return geschmack.urteil(kennung) if kennung else ""
+
+
+def daumen_hoch(p, t):
+    k = spur_kennung(p, t)
+    if not k:
+        return {"text": "Bewerten geht nur bei Sample-Klängen"}
+    if geschmack.urteil(k) == "gut":
+        geschmack.neutral(k)
+        return {"text": "Bewertung zurückgenommen", "geschmack": geschmack.laden()}
+    geschmack.gut(k)
+    return {"text": f"Gemerkt: „{k.split('/')[-1]}“ kommt beim Würfeln öfter", "geschmack": geschmack.laden()}
+
+
+def daumen_runter(p, t, stil):
+    """Klang verbannen – und die Spur bekommt sofort einen anderen, der zur selben Aufgabe passt."""
+    k = spur_kennung(p, t)
+    if not k:
+        return {"text": "Bewerten geht nur bei Sample-Klängen"}
+    geschmack.raus(k)
+    alt = p["spuren"][t]
+    for _ in range(8):
+        neu_p = generator.erzeugen(p.get("stil") or stil, projekt=p, art=p.get("art") if p.get("art") in generator.ARTEN else "Klassisch", skala=p.get("skala"))
+        sp = neu_p["spuren"][t]
+        if sp["p"].get("typ", 0) < 0.5 and (sp.get("eigen") or klang.NAMEN[int(sp["p"]["sample"])]) != k:
+            sp["p"]["midich"] = alt["p"].get("midich", 0)
+            sp["p"]["mute"] = alt["p"].get("mute", 0)
+            p["spuren"][t] = sp
+            break
+    neu_k = spur_kennung(p, t) or "Synth"
+    return {"text": f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {neu_k.split('/')[-1]}", "spur": p["spuren"][t], "geschmack": geschmack.laden()}
+
+
+def geschmack_stand():
+    return geschmack.laden()
+
+
+def befehle(p):
+    return list(M.befehle(p))
+
+
+def befehle_muster(p, m, spuren):
+    return list(M.befehle_muster(p, m, spuren))
+
+
+def befehle_spur(p, t):
+    return list(M.befehle_spur(p, t))
+
+
+def befehle_akkorde(p):
+    return list(M.befehle_akkorde(p))
+
+
+def packen(p):
+    return M._packen(p)
+
+
+def entpacken(p):
+    return M._entpacken(p)
+
+
+def muster_leer_liste(p):
+    return [M.muster_leer(m) for m in p["muster"]]
+
+
+_ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
+                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, geschmack_stand,
+                                    befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
+
+
+def ruf(name, argumente):
+    return json.dumps(_ERLAUBT[name](*json.loads(argumente)), ensure_ascii=False, separators=(",", ":"))

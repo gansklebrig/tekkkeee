@@ -1,0 +1,128 @@
+# Baut bei jedem Hochladen die Android-App und stellt die APK als Release bereit (Obtainium holt sie von dort).
+#   1. holt die Tekk-Maschine des Zynthian (Zweig main): Klang-Kern engine.c, Würfel, Klänge – die App nutzt genau diese Dateien
+#   2. baut daraus den App-Inhalt (WebAssembly-Kern, Pyodide, Klänge als Opus)
+#   3. prüft: Code, Kern-Vergleich (WebAssembly gegen C), die ganze App im Handy-Format durchgespielt + Zufallstest
+#   4. baut und signiert die APK – nur wenn alles grün ist
+name: APK bauen
+
+on:
+  push:
+    branches: [android]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tekk-Maschine (Zynthian) holen – Klang-Kern, Würfel, Klänge
+        uses: actions/checkout@v4
+        with:
+          repository: gansklebrig/tekkkeee
+          ref: main
+          path: kern
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Werkzeug
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg clang lld
+          pip install numpy pyflakes
+          mkdir -p .tmp && cd .tmp && npm pack pyodide@314.0.8 && tar xzf pyodide-314.0.8.tgz
+
+      - name: App-Inhalt bauen (Kern → WebAssembly, Klänge → Opus)
+        run: python3 werkzeug/bauen.py kern .tmp/package
+
+      - name: Code-Prüfung
+        run: bash tests/statisch.sh
+
+      - name: Kern-Vergleich (WebAssembly gegen den C-Kern des Zynthian)
+        run: |
+          python3 tests/kern_bezug.py kern /tmp/bezug "Tekk" 11 && node tests/kern_vergleich.js dist/www /tmp/bezug
+          python3 tests/kern_bezug.py kern /tmp/bezug "Dark Psy" 5 && node tests/kern_vergleich.js dist/www /tmp/bezug
+          python3 tests/kern_bezug.py kern /tmp/bezug "Dub" 9 && node tests/kern_vergleich.js dist/www /tmp/bezug
+          python3 tests/kern_bezug.py kern /tmp/bezug "Acid" 3 && node tests/kern_vergleich.js dist/www /tmp/bezug
+
+      - name: App durchspielen (Handy-Format hoch und quer, mit Zufallstest)
+        run: |
+          npm install --no-save playwright@1.49.1
+          npx playwright install --with-deps chromium
+          python3 tests/server.py dist/www 8123 &
+          sleep 1
+          node tests/ui_test.js http://127.0.0.1:8123/index.html /tmp/tekk-fotos 1500 7
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bildschirmfotos
+          path: /tmp/tekk-fotos
+
+      - name: Versionsnummer
+        run: |
+          echo "TEKK_LAUF=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          echo "TEKK_VERSION=$(cat VERSION).${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      # Ohne das Secret wird trotzdem gebaut (zum Prüfen, mit Test-Schlüssel) – veröffentlicht wird dann aber nichts:
+      # eine APK mit wechselndem Schlüssel ließe sich später nicht aktualisieren.
+      - name: Signaturschlüssel entschlüsseln
+        env:
+          KEYSTORE_PASSPHRASE: ${{ secrets.KEYSTORE_PASSPHRASE }}
+        run: |
+          if [ -z "$KEYSTORE_PASSPHRASE" ]; then
+            echo "::warning::Secret KEYSTORE_PASSPHRASE fehlt (Settings → Secrets and variables → Actions) – es wird nur zur Probe gebaut, ohne Release."
+            echo "TEKK_SIGNIERT=nein" >> "$GITHUB_ENV"
+          else
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+              -in android/keystore/tekk.jks.enc -out android/keystore/tekk.jks -pass env:KEYSTORE_PASSPHRASE
+            echo "TEKK_SIGNIERT=ja" >> "$GITHUB_ENV"
+          fi
+
+      - name: APK bauen
+        run: |
+          mkdir -p android/app/src/main/assets
+          rm -rf android/app/src/main/assets/www
+          cp -r dist/www android/app/src/main/assets/www
+          cd android && gradle assembleRelease --no-daemon --stacktrace
+
+      - name: APK umbenennen
+        run: cp android/app/build/outputs/apk/release/app-release.apk Tekk-Maschine.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tekk-Maschine-${{ env.TEKK_SIGNIERT == 'ja' && 'APK' || 'nur-Probe' }}
+          path: Tekk-Maschine.apk
+
+      - name: Als Release veröffentlichen
+        if: env.TEKK_SIGNIERT == 'ja'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-v${{ env.TEKK_VERSION }}
+          name: Tekk-Maschine für Android ${{ env.TEKK_VERSION }}
+          target_commitish: ${{ github.sha }}
+          body: |
+            ${{ github.event.head_commit.message }}
+
+            Installieren: unten auf **Tekk-Maschine.apk** tippen, herunterladen und öffnen – oder in Obtainium diese Repository-Adresse eintragen.
+          files: Tekk-Maschine.apk
+          make_latest: true

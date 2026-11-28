@@ -1,0 +1,18 @@
+#!/bin/bash
+# Baut den Klang-Kern (engine.c der Tekk-Maschine, unverändert) als WebAssembly.   Aufruf: kern_bauen.sh <engine.c> <ziel.wasm>
+set -e
+HIER="$(cd "$(dirname "$0")/.." && pwd)"
+mkdir -p "$HIER/.kern"
+cp "$1" "$HIER/.kern/engine.c"
+CLANG="${CLANG:-clang}"
+"$CLANG" --target=wasm32 -O2 -nostdlib -ffreestanding -fno-builtin -I"$HIER/kern/inc" \
+  -Wall -Wextra -Wno-unused-parameter \
+  -Wl,--no-entry -Wl,--export-dynamic -Wl,--allow-undefined -Wl,--initial-memory=8388608 -Wl,-z,stack-size=262144 \
+  -Wl,--export=tm_init -Wl,--export=tm_set_g -Wl,--export=tm_get_g -Wl,--export=tm_set_p -Wl,--export=tm_set_len \
+  -Wl,--export=tm_set_tlen -Wl,--export=tm_set_sample -Wl,--export=tm_play -Wl,--export=tm_szene -Wl,--export=tm_queue \
+  -Wl,--export=tm_trigger -Wl,--export=tm_release \
+  -Wl,--export=tw_ein_l -Wl,--export=tw_ein_r -Wl,--export=tw_aus_l -Wl,--export=tw_aus_r -Wl,--export=tw_zustand \
+  -Wl,--export=tw_schritte -Wl,--export=tw_midi_ein -Wl,--export=tw_midi_aus -Wl,--export=tw_schritt_bytes \
+  -Wl,--export=tw_schritte_setzen -Wl,--export=tw_block -Wl,--export=tw_sample_platz -Wl,--export=tw_sample_frei \
+  -o "$2" "$HIER/kern/huelle.c"
+echo "Kern gebaut: $2 ($(stat -c %s "$2") Bytes)"

@@ -1,0 +1,585 @@
+/* Tekk-Maschine für Android – Oberfläche, Teil 2: Mischer, Muster, Live, Blätter, alle Aktionen, Finger-Ereignisse, Start. */
+"use strict";
+
+// ------------------------------------------------------------------------------------------------ Mischer
+const BAENKE = [["vol", "Pegel"], ["pan", "Pan"], ["cut", "Filter"], ["dly", "Delay"], ["rev", "Hall"], ["sc", "Pumpen"], ["fx2", "Psy-Effekt"], ["drive", "Zerre"]];
+function mischerHTML() {
+  const p = T.p, key = T.e.bank;
+  let h = `<div class="reihe" style="flex:none">` + BAENKE.map(([k, n]) => `<button class="chip klein${k === key ? " an" : ""}" data-a="bank" data-v="${k}">${n}</button>`).join("") + `</div><div class="pult">`;
+  for (let t = 0; t < NT; t++) {
+    const sp = p.spuren[t], r = reglerInfo(`p:${t}:${key}`), w = ((r.wert - r.min) / (r.max - r.min)) * 100;
+    h += `<div class="zug" style="--f:${FARBEN[t]}"><div class="nm">${esc(sp.name)}</div>
+      <div class="fd${key === "pan" ? " mittig" : ""}" data-r="p:${t}:${key}" style="--w:${w.toFixed(1)}%"><i class="pg"></i></div><div class="wt">${esc(r.text(r.wert))}</div>
+      <button class="m${sp.p.mute ? " an" : ""}" data-a="stumm" data-v="${t}">M</button><button class="s${T.solo >> t & 1 ? " an" : ""}" data-a="solo" data-v="${t}">S</button></div>`;
+  }
+  const r = reglerInfo("g:vol"), w = ((r.wert - r.min) / (r.max - r.min)) * 100;
+  h += `<div class="zug"><div class="nm" style="color:var(--hell)">Summe</div><div class="fd" data-r="g:vol" style="--w:${w.toFixed(1)}%"><i class="pg"></i><i class="pg" style="right:10px"></i></div>
+    <div class="wt">${esc(r.text(r.wert))}</div><button data-a="alleLaut" style="grid-row:span 2;flex:1;max-height:72px">alle<br>laut</button></div></div>`;
+  h += `<div class="reihe eng" style="flex:none"><button class="chip klein${T.szSpeichern ? " an" : ""}" data-a="szSpeichern">Szene speichern</button>`;
+  for (let i = 0; i < 8; i++) h += `<button class="klein platz${p.szenen[i] == null ? "" : " chip an"}" style="padding:0;min-width:0" data-a="szene" data-v="${i}">${i + 1}</button>`;
+  return h + `</div>`;
+}
+let pegelRef = [];
+function mischerTakt(z) {
+  if (!pegelRef.length) pegelRef = $$("#mitte .pg");
+  for (let i = 0; i < pegelRef.length; i++) {
+    const v = z[i < 8 ? 5 + i : 13 + (i - 8)] || 0;
+    const el = pegelRef[i];
+    el.style.height = Math.min(100, Math.sqrt(v) * 100).toFixed(0) + "%";
+    el.classList.toggle("heiss", i >= 8 && z[61] < 0.9);
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ Muster
+function musterHTML() {
+  const p = T.p, m = M(), ak = p.akkorde, wartet = T.z ? T.z[3] | 0 : -1;
+  let h = `<div class="plaetze">`;
+  for (let i = 0; i < NPAT; i++) {
+    const leer = musterLeer(p.muster[i]);
+    h += `<button class="${leer ? "leer" : ""}${i === p.akt ? " gew" : ""}${T.spielt && i === T.lauf ? " lauf" : ""}${i === wartet ? " wartet" : ""}" data-a="muster" data-v="${i}">
+      <b>${I().muster_namen[i]}</b><small>${esc((p.titel || [])[i] || (leer ? "frei" : "eigenes"))}</small></button>`;
+  }
+  h += `</div><div class="reihe" style="margin-top:8px"><button class="chip" data-a="musterKopie">Kopie</button><button class="chip" data-a="variation">Variation davon</button>
+    <button class="chip" data-a="musterLeeren">Leeren</button><button class="chip" data-a="uebergang" style="color:var(--orange)">Übergang → nächstes</button>
+    ${Object.keys(m.auto || {}).length ? `<button class="chip" data-a="autoLoeschen">Bewegungen löschen (${Object.keys(m.auto).length})</button>` : ""}</div>`;
+
+  h += `<h3>Lied-Kette</h3><div class="reihe"><button class="chip gruen${T.e.lied ? " an" : ""}" data-a="lied">${T.e.lied ? "Lied läuft durch" : "Muster bleibt stehen"}</button>`;
+  (p.kette || []).forEach((x, i) => {
+    h += `<button class="chip klein${T.e.lied && T.z && (T.z[41] | 0) === i ? " an" : ""}" data-a="ketteTipp" data-v="${i}">${I().muster_namen[x]}<span class="leise"> ×${(p.kette_n || [])[i] || 1}</span></button>`;
+  });
+  h += `<button class="chip klein" data-a="ketteDazu">＋ ${I().muster_namen[p.akt]}</button>${(p.kette || []).length ? `<button class="chip klein" data-a="ketteWeg">⌫</button>` : ""}</div>
+    <div class="leise" style="margin-top:4px">Eintrag antippen = Wiederholungen (1 · 2 · 4 · 8)</div>`;
+
+  h += `<h3>Tonart</h3><div class="reihe">` + I().noten.map((n, i) => `<button class="chip klein${i === (p.grundton | 0) % 12 ? " an" : ""}" style="min-width:44px" data-a="grundton" data-v="${i}">${n}</button>`).join("") + `</div>
+    <div class="reihe" style="margin-top:6px">` + Object.keys(I().skalen).map((n) => `<button class="chip klein${n === p.skala ? " an" : ""}" data-a="skala" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`;
+
+  h += `<h3>Akkordfolge</h3><div class="reihe"><span class="leise">Akkorde</span>`;
+  for (let i = 1; i <= 8; i++) h += `<button class="chip klein${ak.n === i ? " an" : ""}" style="min-width:38px;padding:0" data-a="akkN" data-v="${i}">${i}</button>`;
+  h += `</div><div class="reihe" style="margin-top:6px">`;
+  for (let i = 0; i < ak.n; i++) {
+    h += `<div class="akk"><button data-a="akk" data-v="${i}" data-d="1">▲</button><b${T.spielt && T.z && (T.z[36] | 0) === i ? ' style="color:var(--gruen)"' : ""}>${I().noten[(((p.grundton | 0) + ak.stufen[i]) % 12 + 12) % 12]}</b><button data-a="akk" data-v="${i}" data-d="-1">▼</button></div>`;
+  }
+  h += `</div><div class="reihe" style="margin-top:6px"><span class="leise">jeder dauert</span>` +
+    I().folge_schritte.map(([n, name]) => `<button class="chip klein${ak.schritte === n ? " an" : ""}" data-a="akkDauer" data-v="${n}">${esc(name)}</button>`).join("") + `</div>`;
+
+  h += `<h3>Auto-Fill</h3><div class="reihe">` + [[0, "aus"], [4, "alle 4 Takte"], [8, "alle 8 Takte"]].map(([n, name]) => `<button class="chip klein${(T.e.autofill | 0) === n ? " an" : ""}" data-a="autofill" data-v="${n}">${name}</button>`).join("") + `</div>`;
+  return h;
+}
+
+let musterStand = "";
+function musterTakt(z) {                           // nur umfärben, was sich bewegt – nie das Bild unter dem Finger neu aufbauen
+  const stand = [T.spielt, T.lauf, z[3] | 0, z[36] | 0, z[41] | 0].join();
+  if (stand === musterStand) return;
+  musterStand = stand;
+  $$("#mitte .plaetze button").forEach((b, i) => { b.classList.toggle("lauf", T.spielt && i === T.lauf); b.classList.toggle("wartet", i === (z[3] | 0)); });
+  $$("#mitte .akk b").forEach((b, i) => { b.style.color = T.spielt && (z[36] | 0) === i ? "var(--gruen)" : ""; });
+  $$('#mitte [data-a="ketteTipp"]').forEach((b, i) => b.classList.toggle("an", T.e.lied && T.spielt && (z[41] | 0) === i));
+}
+
+// ------------------------------------------------------------------------------------------------ Live
+const FLAECHEN = [["fill", "Fill", "#ff9000"], ["build", "Aufbau", "#f5d90a"], ["stutter", "Stotter", "#ff6096"], ["break", "Break", "#e5484d"],
+  ["drums", "Drums weg", "#e8b04a"], ["melodie", "Melodie weg", "#e8b04a"], ["echo", "Echo-Wurf", "#b04ad0"], ["sprung", "Springen", "#3dd68c"]];
+const XY_ZIELE = [["fres", "Resonanz"], ["dly_fb", "Echos"], ["drive", "Zerre"], ["rev_mix", "Hall"]];
+function liveHTML() {
+  let h = `<div class="live"><div><div class="xy" id="xy"><span style="left:8px;bottom:6px">◀ Tiefpass</span><span style="right:8px;bottom:6px">Hochpass ▶</span>
+    <span style="left:50%;top:6px;transform:translateX(-50%)">▲ ${XY_ZIELE.find((x) => x[0] === T.e.xy)[1]}</span><i></i></div>
+    <div class="reihe" style="margin-top:6px"><span class="leise">nach oben:</span>` + XY_ZIELE.map(([k, n]) => `<button class="chip klein${T.e.xy === k ? " an" : ""}" data-a="xyZiel" data-v="${k}">${n}</button>`).join("") + `</div></div>
+    <div><div class="flaechen">` + FLAECHEN.map(([k, n, f]) => `<button class="${T.live[k] ? "an" : ""}" style="--k:${f}" data-h="${k}">${n}</button>`).join("") + `</div>
+    <div class="reihe" style="margin-top:6px"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "rastet ein" : "nur solange gedrückt"}</button><span class="leise">Stotter</span>` +
+    I().stotter.map(([, n], i) => `<button class="chip klein${(T.e.stotter | 0) === i ? " an" : ""}" data-a="stotter" data-v="${i}">${n}</button>`).join("") + `</div></div></div>`;
+  h += `<h3>Summe</h3><div class="zweispaltig">${rg("g:filter")}${rg("g:fres")}${rg("g:vol")}${rg("g:drive")}${rg("g:swing")}${rg("g:sc_time")}</div>`;
+  h += `<h3>Delay und Hall</h3><div class="zweispaltig">${rg("g:dly_time")}${rg("g:dly_fb")}${rg("g:dly_mix")}${rg("g:rev_size")}${rg("g:rev_mix")}${rg("g:rev_damp")}</div>`;
+  h += `<h3>Psy-Effekt</h3><div class="zweispaltig">${rg("g:fx2_art")}${rg("g:fx2_rate")}${rg("g:fx2_tiefe")}${rg("g:fx2_mix")}</div>`;
+  h += `<h3>Tonhöhe</h3>${rg("g:transpose")}`;
+  return h;
+}
+function liveSetzen(name, an) {
+  if (!!T.live[name] === an) return;
+  T.live[name] = an;
+  const masken = I().masken;
+  if (name === "stutter") ton({ c: "g", k: "stutter", v: an ? I().stotter[(T.e.stotter | 0) % I().stotter.length][0] : 0 });
+  else if (name in masken) {
+    let maske = 0;
+    for (const k in masken) if (T.live[k]) maske |= masken[k];
+    ton({ c: "g", k: "breakmask", v: maske });
+  } else if (name === "echo") {                    // alles außer Kick und Bass fliegt ins Echo, das Echo trägt lange nach
+    for (const t of [1, 2, 3, 5, 6, 7]) { const eigen = +T.p.spuren[t].p.dly || 0; ton({ c: "p", t, k: T.PI.dly, v: an ? Math.min(1, eigen + 0.65) : eigen }); }
+    ton({ c: "g", k: "dly_fb", v: an ? 0.86 : +T.p.g.dly_fb });
+  } else if (name === "sprung") {                  // jeden Takt eine andere Variation
+    const wahl = [];
+    T.p.muster.forEach((m, i) => { if (!musterLeer(m)) wahl.push(i); });
+    ton({ c: "sprung", an, von: T.p.akt, wahl });
+    T.folgePause = Date.now() + (an ? 1e12 : 400);
+  } else ton({ c: "g", k: name, v: an ? 1 : 0 });
+  const el = $(`[data-h="${name}"]`);
+  if (el) el.classList.toggle("an", an);
+}
+function liveAus() { for (const k in T.live) if (T.live[k]) liveSetzen(k, false); }
+function xyZug(e, ende) {
+  const el = $("#xy");
+  if (!el) return;
+  const r = el.getBoundingClientRect(), punkt = $("i", el), ziel = I().global_regler[T.e.xy];
+  if (ende && !T.e.halten) {
+    el.classList.remove("an");
+    punkt.style.left = "50%"; punkt.style.top = "90%";
+    ton({ c: "g", k: "filter", v: T.p.g.filter }); ton({ c: "g", k: T.e.xy, v: T.p.g[T.e.xy] });
+    return;
+  }
+  if (ende) return;
+  const x = grenze((e.clientX - r.left) / r.width, 0, 1), y = grenze(1 - (e.clientY - r.top) / r.height, 0, 1);
+  const fx = Math.abs(x - 0.5) < 0.04 ? 0.5 : x, vy = ziel.min + y * (ziel.max - ziel.min);
+  el.classList.add("an");
+  punkt.style.left = (x * 100).toFixed(1) + "%"; punkt.style.top = ((1 - y) * 100).toFixed(1) + "%";
+  if (T.e.halten) { T.p.g.filter = fx; T.p.g[T.e.xy] = vy; geaendert(); }
+  ton({ c: "g", k: "filter", v: fx }); ton({ c: "g", k: T.e.xy, v: vy });
+}
+
+// ------------------------------------------------------------------------------------------------ Blätter
+function blatt(html, name, voll) {
+  const b = $("#blatt");
+  b.className = voll ? "voll" : "";
+  b.innerHTML = html;
+  $("#blatt-grund").hidden = false;
+  T.blatt = name;
+}
+function blattZu() {
+  if (!T.blatt) return false;
+  $("#blatt-grund").hidden = true;
+  $("#blatt").innerHTML = "";
+  T.blatt = null;
+  if (T.schmutzig) { T.schmutzig = false; zeichnen(); }
+  return true;
+}
+function wurfBlatt() {
+  const p = T.p;
+  let h = `<div class="blatt-kopf"><b>Würfel</b><button data-a="blattZu">Fertig</button></div><h3>Stil</h3><div class="reihe">` +
+    I().stile.map((s) => `<button class="chip${s === T.e.stil ? " an" : ""}" data-a="stil" data-v="${esc(s)}">${esc(s)}</button>`).join("") + `</div><h3>Art</h3><div class="reihe">` +
+    I().arten.map((s) => `<button class="chip${s === T.e.art ? " an" : ""}" data-a="art" data-v="${esc(s)}">${esc(s)}</button>`).join("") + `</div>
+    <div class="leise" style="margin-top:6px">${esc(I().arten_text[T.e.art] || "")}</div>
+    <h3>Festhalten – diese Spuren bleiben beim Würfeln</h3><div class="reihe">` +
+    p.spuren.map((sp, t) => `<button class="chip klein${(p.fest || []).includes(t) ? " an" : ""}" style="border-bottom:3px solid ${FARBEN[t]}" data-a="fest" data-v="${t}">${esc(sp.name)}</button>`).join("") + `</div>
+    <div class="reihe" style="margin-top:10px"><button class="chip gruen${T.e.im_takt ? " an" : ""}" data-a="imTakt">${T.e.im_takt ? "läuft Musik: Wechsel auf die nächste Eins" : "läuft Musik: sofort umschalten"}</button></div>
+    <button class="gross" style="width:100%;margin-top:12px;color:var(--orange);border-color:#7a4a10;background:#2c1c08" data-a="wuerfeln">Würfeln · ${esc(T.e.stil)}</button>`;
+  blatt(h, "wurf");
+}
+function tempoBlatt() {
+  blatt(`<div class="blatt-kopf"><b>Tempo</b><button data-a="blattZu">Fertig</button></div>
+    <div class="bpm" id="bpm-gross">${Math.round(T.p.g.bpm)}</div>
+    <div class="reihe eng"><button class="platz" data-a="bpm" data-v="-5">−5</button><button class="platz" data-a="bpm" data-v="-1">−1</button><button class="platz" data-a="bpm" data-v="1">+1</button><button class="platz" data-a="bpm" data-v="5">+5</button></div>
+    ${rg("g:bpm")}${rg("g:swing")}
+    <button class="tipp" data-a="tippen" style="margin-top:6px">Tempo tippen</button>
+    <div class="reihe" style="margin-top:8px"><button class="chip gruen${T.e.metronom ? " an" : ""}" data-a="metronom">Metronom</button></div>`, "tempo");
+}
+function menue() {
+  const p = T.p, liste = projektListe(), korb = lager("tekk.papierkorb", []);
+  let h = `<div class="blatt-kopf"><b>${esc(p.datei || p.name || "Track")}</b><button data-a="blattZu">Fertig</button></div>
+    <h3>Projekt</h3><div class="reihe"><button class="chip" data-a="speichern">Speichern</button><button class="chip" data-a="speichernNeu">Als neues speichern</button>
+    <button class="chip" data-a="neu">Neu (leer)</button><button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button></div>`;
+  if (liste.length || korb.length) {
+    h += `<h3>Gespeichert</h3><div class="liste">` + liste.map((x) => `<div class="zeile2"><button data-a="laden" data-v="${esc(x.name)}">${esc(x.name)}</button><button data-a="loeschen" data-v="${esc(x.name)}" aria-label="Löschen">✕</button></div>`).join("") +
+      (korb.length ? `<button data-a="zurueckholen" class="leise">Gelöschtes zurückholen (${korb.length})</button>` : "") + `</div>`;
+  }
+  h += `<h3>Fertige Tracks</h3><div class="reihe">` + I().werk.map((n) => `<button class="chip" data-a="werk" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>
+    <h3>Anzeige</h3><div class="reihe"><button class="chip gruen${T.e.folgen ? " an" : ""}" data-a="folgen">Raster folgt dem Takt</button></div>
+    <h3>Kurz erklärt</h3><div class="leise" style="line-height:1.5">
+    <b>Würfel</b> oben = kompletter neuer Track im gewählten Stil (daneben wählen). <b>Raster:</b> tippen setzt oder löscht einen Schritt, wischen setzt mehrere, lange drücken stellt ihn fein ein.
+    <b>Klang:</b> jede Spur ist Sample oder Synth – „Klang wählen“ öffnet das Regal, antippen = hören und nehmen. <b>Muster:</b> 16 Plätze, antippen wechselt im Takt.
+    <b>Live:</b> Flächen festhalten, das große Feld ist der Filter. <b>↶</b> nimmt den letzten Eingriff zurück. Regler: wischen, antippen oder doppelt tippen (= Grundwert).
+    „Als Datei sichern“ schreibt dasselbe Format wie die Tekk-Maschine auf dem Zynthian.</div>
+    <div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>`;
+  blatt(h, "menue");
+}
+function bauenBlatt() {
+  blatt(`<div class="blatt-kopf"><b style="color:${FARBEN[T.spur]}">Bauen · ${esc(T.p.spuren[T.spur].name)}</b><button data-a="blattZu">Fertig</button></div>${bauenHTML()}${rg("x:tlen")}`, "bauen");
+}
+function blattNeu() {                              // offenes Blatt mit frischen Werten neu aufbauen
+  const f = { wurf: wurfBlatt, tempo: tempoBlatt, menue, schritt: schrittBlatt, bauen: bauenBlatt, regal: () => regalBlatt(T.regalFach) }[T.blatt];
+  if (f) { const s = $("#blatt").scrollTop; f(); $("#blatt").scrollTop = s; }
+}
+
+// ------------------------------------------------------------------------------------------------ Zeichnen
+function kopfZeichnen() {
+  const p = T.p;
+  $("#tempo b").textContent = Math.round(p.g.bpm);
+  $("#lage b").textContent = I().muster_namen[p.akt] + " " + ((p.titel || [])[p.akt] || "");
+  $("#lage small").textContent = tonartText() + " · " + (p.datei || p.name || "");
+  $("#stil b").textContent = T.e.stil;
+  $("#stil small").textContent = T.e.art;
+  $("#spiel").classList.toggle("an", T.spielt);
+  const g = $("#bpm-gross");
+  if (g) g.textContent = Math.round(p.g.bpm);
+}
+function zeichnen() {
+  if (!T.p || !T.info) return;
+  const mitte = $("#mitte"), a = T.ansicht, s = mitte.scrollTop;
+  T.spur = grenze(T.spur, 0, NT - 1);
+  T.seite = grenze(T.seite, 0, ((M().len - 1) / 16) | 0);
+  T.cur = grenze(T.cur, 0, laenge() - 1);
+  mitte.className = (a === "raster" || a === "mischer" ? "fest " : "") + (breit() ? "breit" : "schmal");
+  mitte.innerHTML = { raster: rasterHTML, klang: klangHTML, mischer: mischerHTML, muster: musterHTML, live: liveHTML }[a]();
+  mitte.scrollTop = s;
+  pegelRef = [];
+  if (a === "raster") rasterBinden();
+  musterStand = "";
+  $$("#leiste button").forEach((b) => b.classList.toggle("an", b.dataset.v === a));
+  kopfZeichnen();
+  T.gezeichnet = { lauf: T.lauf, wartet: T.z ? T.z[3] | 0 : -1, spielt: T.spielt, seg: T.z ? T.z[36] | 0 : 0, kpos: T.z ? T.z[41] | 0 : -1 };
+}
+window.zeichnen = zeichnen;
+
+let schlagAlt = -1;
+window.takt = function (z) {                       // rund 37-mal je Sekunde: nur anfassen, was sich bewegt
+  if (!T.p || !T.info) return;
+  const g = T.gezeichnet || {};
+  if (T.spielt !== g.spielt) { $("#spiel").classList.toggle("an", T.spielt); }
+  // die Maschine hat von selbst gewechselt (Lied-Kette, Übergang, Springen): das Bild folgt
+  if (T.spielt && (z[3] | 0) < 0 && T.lauf !== T.p.akt && z[43] < 0.5 && Date.now() > (T.folgePause || 0) && T.lauf >= 0 && T.lauf < NPAT) {
+    T.p.akt = T.lauf;
+    zeichnen();
+  }
+  const schlag = T.spielt ? (T.pos >> 2) : -1;
+  if (schlag !== schlagAlt) { schlagAlt = schlag; $("#tempo").classList.toggle("schlag", T.spielt && (T.pos & 4) === 0); }
+  if (T.ansicht === "raster") {
+    if (T.e.folgen && T.spielt && T.lauf === T.p.akt && !mal && !T.blatt && Date.now() - (T.beruehrt || 0) > 3500) {
+      const s = Math.min((T.pos / 16) | 0, ((M().len - 1) / 16) | 0);
+      if (s !== T.seite) { T.seite = s; zeichnen(); }
+    }
+    rasterTakt(z);
+  } else if (T.ansicht === "mischer") mischerTakt(z);
+  else if (T.ansicht === "muster") musterTakt(z);
+  g.spielt = T.spielt;
+};
+
+// ------------------------------------------------------------------------------------------------ Aktionen
+function naechstesMuster() {
+  const p = T.p;
+  if (T.e.lied && (p.kette || []).length && T.z && T.z[41] >= 0) return p.kette[((T.z[41] | 0) + 1) % p.kette.length];
+  for (let i = 1; i <= NPAT; i++) { const m = (p.akt + i) % NPAT; if (!musterLeer(p.muster[m])) return m; }
+  return p.akt;
+}
+function freierPlatz() {
+  const p = T.p;
+  for (let i = 1; i < NPAT; i++) { const m = (p.akt + i) % NPAT; if (musterLeer(p.muster[m])) return m; }
+  return -1;
+}
+function musterWahl(m) {
+  if (T.z && T.z[42] === 1 && T.spielt) { ton({ c: "ueb_ziel", ziel: m }); return melde("Ziel des Übergangs: " + I().muster_namen[m], 2); }
+  T.p.akt = m;
+  T.folgePause = Date.now() + 400;
+  ton({ c: "muster", m });
+  geaendert();
+  zeichnen();
+}
+let wurfLaeuft = false;
+async function wuerfeln() {
+  if (wurfLaeuft) return;
+  wurfLaeuft = true;
+  try {
+    merken();
+    const war = T.spielt;
+    $("#wurf").classList.remove("dreht"); void $("#wurf").offsetWidth; $("#wurf").classList.add("dreht");
+    T.p = py("wuerfeln", T.p, T.e.stil, T.e.art);
+    T.cur = 0; T.seite = 0; T.figurNr = {}; T.figurName = {};
+    liveAus();
+    await allesSenden(T.e.im_takt && war);
+    const p = T.p;
+    melde(`Neuer Track: ${p.name} · ${p.art || ""} · ${Math.round(p.g.bpm)} BPM · ${tonartText()}` + (war && T.e.im_takt ? " – ab der nächsten Eins" : ""), 4);
+    blattNeu();
+  } finally { wurfLaeuft = false; }
+}
+function tippen() {
+  const jetzt = performance.now();
+  T.tipps = (T.tipps || []).filter((t) => jetzt - t < 2500).concat([jetzt]);
+  if (T.tipps.length >= 3) {
+    const d = (T.tipps[T.tipps.length - 1] - T.tipps[0]) / (T.tipps.length - 1) / 1000;
+    globAendern("bpm", 60 / d);
+    kopfZeichnen(); blattNeu();
+  } else melde("Tempo tippen … weiter", 1.5);
+}
+
+const A = {
+  spiel() { ton({ c: "play", an: T.spielt ? 0 : 1 }); if (T.spielt) liveAus(); },
+  ansicht(el) { T.ansicht = el.dataset.v; $("#mitte").scrollTop = 0; zeichnen(); $("#mitte").scrollTop = 0; },
+  wuerfeln,
+  wurfBlatt, tempoBlatt, menue, bauenBlatt, schrittBlatt, blattZu,
+  rueckgaengig() { if (zurueck()) { melde("Zurückgenommen", 1.5); blattNeu(); } else melde("Nichts zum Zurücknehmen", 1.5); },
+  stil(el) { T.e.stil = el.dataset.v; geaendert(); kopfZeichnen(); blattNeu(); },
+  art(el) { T.e.art = el.dataset.v; geaendert(); kopfZeichnen(); blattNeu(); },
+  imTakt() { T.e.im_takt = !T.e.im_takt; geaendert(); blattNeu(); },
+  fest(el) {
+    const t = +el.dataset.v, fest = new Set(T.p.fest || []);
+    if (fest.has(t)) fest.delete(t); else fest.add(t);
+    T.p.fest = [...fest].sort();
+    geaendert();
+    melde(T.p.spuren[t].name + (fest.has(t) ? " bleibt beim Würfeln" : " wird wieder mitgewürfelt"), 2);
+    if (T.blatt) blattNeu(); else zeichnen();
+  },
+  // ---- Raster ----
+  spur(el) { spurWahl(+el.dataset.v, el.dataset.hoeren ? true : !T.spielt); T.beruehrt = Date.now(); },
+  seite(el) { T.seite = +el.dataset.v; T.beruehrt = Date.now(); zeichnen(); },
+  stumm(el) { const t = +el.dataset.v, p = T.p.spuren[t].p; p.mute = p.mute ? 0 : 1; ton({ c: "p", t, k: T.PI.mute, v: p.mute }); geaendert(); zeichnen(); },
+  solo(el) { T.solo ^= 1 << +el.dataset.v; ton({ c: "g", k: "solomask", v: T.solo }); zeichnen(); },
+  alleLaut() { T.solo = 0; ton({ c: "g", k: "solomask", v: 0 }); T.p.spuren.forEach((sp, t) => { sp.p.mute = 0; ton({ c: "p", t, k: T.PI.mute, v: 0 }); }); geaendert(); zeichnen(); },
+  musterLaenge(el) {
+    const m = M(), neu = +el.dataset.v, alt = m.len;
+    if (neu === alt) return;
+    merken();
+    if (neu > alt) for (const sp of m.spuren) for (let pos = alt; pos < neu; pos++) if (!sp[pos] && sp[pos % alt]) sp[pos] = sp[pos % alt].slice();   // beim Verlängern den Anfang wiederholen
+    m.len = neu;
+    musterSenden();
+    zeichnen();
+  },
+  spurWuerfeln() { merken(); M().spuren[T.spur] = py("spur_wuerfeln", T.p, T.p.akt, T.spur); musterSenden([T.spur]); melde(T.p.spuren[T.spur].name + " neu gewürfelt", 1.5); neuZeigen(); },
+  figur(el) {
+    merken();
+    const key = T.p.akt + ":" + T.spur, d = +el.dataset.v, n = py("figuren_anzahl", T.spur, istSynth());
+    T.figurNr[key] = ((T.figurNr[key] == null ? (d > 0 ? -1 : 0) : T.figurNr[key]) + d + n) % n;
+    const r = py("figur", T.p, T.p.akt, T.spur, T.figurNr[key]);
+    M().spuren[T.spur] = r.spur; T.figurName[key] = r.name;
+    musterSenden([T.spur]);
+    neuZeigen();
+  },
+  drehen(el) { merken(); M().spuren[T.spur] = py("drehen", T.p, T.p.akt, T.spur, +el.dataset.v); musterSenden([T.spur]); neuZeigen(); },
+  taktKopieren() { merken(); M().spuren[T.spur] = py("takt_kopieren", T.p, T.p.akt, T.spur); musterSenden([T.spur]); melde("Takt 1 auf alle Takte kopiert", 1.5); neuZeigen(); },
+  spurLeeren() { merken(); M().spuren[T.spur] = new Array(NSTEP).fill(null); musterSenden([T.spur]); melde(T.p.spuren[T.spur].name + " geleert (↶ holt sie zurück)"); neuZeigen(); },
+  // ---- Schritt ----
+  schrittTon(el) { schrittFeld(1, +el.dataset.v); vorhoeren(T.spur, +el.dataset.v); blattNeu(); },
+  schrittTonRel(el) { const s = M().spuren[T.spur][T.cur]; const n = grenze((s ? s[1] : 0) + +el.dataset.v, -48, 48); schrittFeld(1, n); vorhoeren(T.spur, n); blattNeu(); },
+  schrittWirbel(el) { schrittFeld(4, +el.dataset.v); blattNeu(); },
+  schrittSlide() { const s = M().spuren[T.spur][T.cur]; schrittFeld(5, s && s[5] ? 0 : 1); blattNeu(); },
+  schrittLoeschen() { merken(); schrittSetzen(T.spur, T.cur, null); T.schmutzig = true; blattZu(); },
+  schrittWeiter(el) {
+    const sp = M().spuren[T.spur], ln = laenge(), d = +el.dataset.v;
+    for (let i = 1; i <= ln; i++) { const pos = (T.cur + d * i + ln * 64) % ln; if (sp[pos]) { T.cur = pos; break; } }
+    T.seite = (T.cur / 16) | 0;
+    T.vorgabe = (sp[T.cur] || T.vorgabe).slice();
+    zeichnen(); schrittBlatt();
+  },
+  // ---- Klang ----
+  hoeren() { spurKlangLaden(T.spur, true); },
+  regal() { regalBlatt(); },
+  regalFach(el) { regalBlatt(+el.dataset.v); },
+  klangNehmen(el) { klangNehmen(el.dataset.v, el); },
+  typWechsel() {
+    merken();
+    const t = T.spur, p = T.p.spuren[t].p;
+    p.typ = p.typ >= 0.5 ? 0 : 1;
+    if (p.typ && p.cut > 0.9) Object.assign(p, { cut: 0.5, envmod: 0.4, decay: 0.4 });
+    spurPlatz(t); spurSenden(t); spurKlangLaden(t, true);
+    melde("Diese Spur ist jetzt ein " + (p.typ ? "Synth" : "Sample"), 1.5);
+    zeichnen();
+  },
+  daumen(el) {
+    const hoch = el.dataset.v === "1", t = T.spur;
+    if (!hoch) merken();
+    const r = hoch ? py("daumen_hoch", T.p, t) : py("daumen_runter", T.p, t, T.e.stil);
+    if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
+    if (r.spur) { T.p.spuren[t] = r.spur; spurPlatz(t); spurSenden(t); spurKlangLaden(t, !T.spielt); }
+    melde(r.text + (r.spur ? " (↶ holt ihn zurück)" : ""), 3.5);
+    zeichnen();
+  },
+  // ---- Mischer ----
+  bank(el) { T.e.bank = el.dataset.v; geaendert(); zeichnen(); },
+  szSpeichern() { T.szSpeichern = !T.szSpeichern; if (T.szSpeichern) melde("Jetzt eine Szene antippen – sie merkt sich, was gerade stumm ist", 3); zeichnen(); },
+  szene(el) {
+    const i = +el.dataset.v, p = T.p;
+    if (T.szSpeichern) {
+      p.szenen[i] = p.spuren.reduce((a, sp, t) => a | (sp.p.mute ? 1 << t : 0), 0);
+      T.szSpeichern = false;
+      geaendert();
+      melde(`Szene ${i + 1} gespeichert`, 2);
+    } else if (p.szenen[i] == null) return melde(`Szene ${i + 1} ist leer – erst Spuren stumm schalten, dann „Szene speichern“ und die Nummer antippen`, 4);
+    else {
+      p.spuren.forEach((sp, t) => { sp.p.mute = p.szenen[i] >> t & 1; });
+      ton({ c: "szene", v: p.szenen[i] });
+      geaendert();
+      melde(`Szene ${i + 1}` + (T.spielt ? " – ab dem nächsten Takt" : ""), 1.5);
+    }
+    zeichnen();
+  },
+  // ---- Muster ----
+  muster(el) { musterWahl(+el.dataset.v); },
+  musterKopie() {
+    const frei = freierPlatz();
+    if (frei < 0) return melde("Kein freier Platz – erst ein Muster leeren");
+    merken();
+    T.p.muster[frei] = kopie(M());
+    musterSenden(null, frei);
+    musterWahl(frei);
+    melde(`Kopie liegt auf ${I().muster_namen[frei]}` + (T.spielt ? " – wird ab dem nächsten Takt gespielt" : ""));
+  },
+  variation() {
+    const frei = freierPlatz();
+    if (frei < 0) return melde("Kein freier Platz – erst ein Muster leeren");
+    merken();
+    T.varStaerke = ((T.varStaerke || 0) % 3) + 1;
+    T.p.muster[frei] = py("variation", T.p, T.p.akt, T.varStaerke);
+    musterSenden(null, frei);
+    musterWahl(frei);
+    melde(`Variation (${["leicht", "deutlich", "kräftig"][T.varStaerke - 1]}) liegt auf ${I().muster_namen[frei]} – nochmal tippen = stärker`, 4);
+  },
+  musterLeeren() { merken(); T.p.muster[T.p.akt] = leeresMuster(M().len); musterSenden(); melde("Muster geleert (↶ holt es zurück)"); zeichnen(); },
+  autoLoeschen() { merken(); M().auto = {}; musterSenden(); melde("Aufgezeichnete Regler-Bewegungen dieses Musters gelöscht", 2.5); zeichnen(); },
+  uebergang() {
+    if (!T.spielt) return melde("Der Übergang braucht laufende Musik");
+    if (T.z && T.z[42] > 0) { ton({ c: "uebergang" }); return melde("Übergang abgebrochen", 1.5); }
+    const ziel = naechstesMuster();
+    ton({ c: "uebergang", ziel });
+    melde(`Übergang → ${I().muster_namen[ziel]} (anderes Muster antippen ändert das Ziel)`, 4);
+  },
+  lied() { T.e.lied = !T.e.lied; ketteSenden(); geaendert(); melde(T.e.lied ? "Lied-Kette an – gilt ab dem nächsten Start" : "Lied-Kette aus", 2); zeichnen(); },
+  ketteDazu() { const p = T.p; p.kette = (p.kette || []).concat([p.akt]).slice(0, 32); p.kette_n = (p.kette_n || []).concat([2]).slice(0, 32); ketteSenden(); geaendert(); zeichnen(); },
+  ketteTipp(el) { const p = T.p, i = +el.dataset.v, n = (p.kette_n || [])[i] || 1; p.kette_n[i] = { 1: 2, 2: 4, 4: 8 }[n] || 1; ketteSenden(); geaendert(); zeichnen(); },
+  ketteWeg() { const p = T.p; merken(); p.kette.pop(); p.kette_n.length = p.kette.length; ketteSenden(); geaendert(); zeichnen(); },
+  grundton(el) { tonartSetzen(+el.dataset.v, T.p.skala); },
+  skala(el) { tonartSetzen(T.p.grundton, el.dataset.v); },
+  akkN(el) { T.p.akkorde.n = +el.dataset.v; akkordeSenden(); },
+  akk(el) {
+    const ak = T.p.akkorde, i = +el.dataset.v;
+    ak.stufen[i] = grenze(py("skala_schritt", ak.stufen[i], T.p.skala, +el.dataset.d), -24, 24);
+    akkordeSenden();
+  },
+  akkDauer(el) { T.p.akkorde.schritte = +el.dataset.v; akkordeSenden(); },
+  autofill(el) { T.e.autofill = +el.dataset.v; ton({ c: "autofill", n: T.e.autofill }); geaendert(); zeichnen(); },
+  // ---- Live ----
+  xyZiel(el) { T.e.xy = el.dataset.v; geaendert(); zeichnen(); },
+  halten() { T.e.halten = !T.e.halten; if (!T.e.halten) liveAus(); geaendert(); zeichnen(); },
+  stotter(el) { T.e.stotter = +el.dataset.v; geaendert(); zeichnen(); },
+  // ---- Tempo ----
+  bpm(el) { globAendern("bpm", T.p.g.bpm + +el.dataset.v); kopfZeichnen(); blattNeu(); },
+  tippen,
+  metronom() { T.e.metronom = !T.e.metronom; ton({ c: "g", k: "metro", v: T.e.metronom ? 1 : 0 }); geaendert(); blattNeu(); },
+  // ---- Menü ----
+  speichern() { const n = projektSpeichern(false); melde(n ? `Gespeichert als „${n}“` : "Speichern geht nicht – der Speicher der App ist voll", 3); kopfZeichnen(); blattNeu(); },
+  speichernNeu() { const n = projektSpeichern(true); melde(n ? `Gespeichert als „${n}“` : "Speichern geht nicht – der Speicher der App ist voll", 3); kopfZeichnen(); blattNeu(); },
+  neu() { merken(); T.p = py("neu"); T.cur = T.seite = 0; allesSenden(); melde("Leeres Projekt (↶ holt das alte zurück)", 3); blattZu(); },
+  laden(el) { if (projektLaden(el.dataset.v)) { melde(`„${el.dataset.v}“ geladen`); blattZu(); } },
+  loeschen(el) { projektLoeschen(el.dataset.v); melde("Gelöscht – „Gelöschtes zurückholen“ bringt es wieder", 3); blattNeu(); },
+  zurueckholen() { const n = projektZurueckholen(); if (n) melde(`„${n}“ ist wieder da`); blattNeu(); },
+  werk(el) { merken(); T.p = py("werk", el.dataset.v); T.cur = T.seite = 0; allesSenden(T.e.im_takt && T.spielt); melde(`„${el.dataset.v}“ · ${Math.round(T.p.g.bpm)} BPM · ${tonartText()}`, 3); blattZu(); },
+  folgen() { T.e.folgen = !T.e.folgen; geaendert(); blattNeu(); },
+  exportieren() {
+    const text = projektText(), name = (T.p.datei || T.p.name || "Tekk").replace(/[\\/:*?"<>|]/g, " ") + ".json";
+    if (window.Android && Android.speichern) return Android.speichern(name, text);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.download = name;
+    a.click();
+  },
+  importieren() { if (window.Android && Android.oeffnen) Android.oeffnen(); else $("#datei").click(); },
+};
+function neuZeigen() { if (T.ansicht === "raster") { rasterZellen(); if (T.blatt) blattNeu(); else if (!breit()) zeichnen(); } else zeichnen(); }
+function tonartSetzen(grundton, skala) {
+  merken();
+  const r = py("tonart", T.p, grundton, skala);
+  T.p.grundton = r.grundton; T.p.skala = r.skala;
+  for (const mi in r.muster) T.p.muster[+mi] = r.muster[mi];
+  allesSenden();
+  melde("Tonart " + tonartText(), 1.5);
+}
+function akkordeSenden() { py("befehle_akkorde", T.p).forEach(ton); geaendert(); zeichnen(); }
+
+window.tekkImport = function (text) {             // die Android-Hülle reicht eine geöffnete Datei herein
+  try { projektAusText(text); melde("Projekt geladen"); blattZu(); } catch (e) { melde("Das ist kein Projekt der Tekk-Maschine", 3); }
+};
+window.tekkGesichert = function (ok) { melde(ok ? "Datei gesichert" : "Die Datei ließ sich nicht schreiben", 2.5); };
+window.tekkZurueck = function () {                // Zurück-Taste des Handys: Blatt zu, sonst zum Raster; erst dann verlässt sie die App
+  if (blattZu()) return true;
+  if (T.ansicht !== "raster") { T.ansicht = "raster"; zeichnen(); return true; }
+  return false;
+};
+
+// ------------------------------------------------------------------------------------------------ Finger
+let zug = null, letzterTipp = { el: null, zeit: 0 };
+const gehalten = new Map();                        // Finger → gehaltene Live-Fläche
+document.addEventListener("pointerdown", (e) => {
+  if (!T.p) return;
+  const h = e.target.closest("[data-h]");
+  if (h) {
+    const name = h.dataset.h;
+    if (T.e.halten) liveSetzen(name, !T.live[name]);
+    else { gehalten.set(e.pointerId, name); liveSetzen(name, true); try { h.setPointerCapture(e.pointerId); } catch (f) { /* egal */ } }
+    return;
+  }
+  if (e.target.closest("#xy")) { zug = { xy: true, id: e.pointerId }; try { $("#xy").setPointerCapture(e.pointerId); } catch (f) { /* egal */ } xyZug(e); return; }
+  if (malStart(e)) return;
+  const el = e.target.closest(".rg, .fd");
+  if (el && !zug) {
+    const r = reglerInfo(el.dataset.r);
+    if (!r) return;
+    zug = { el, r, id: e.pointerId, x: e.clientX, y: e.clientY, senk: el.classList.contains("fd"), aktiv: false, start: r.wert, kasten: el.getBoundingClientRect() };
+    if (zug.senk) { zug.aktiv = true; el.classList.add("zieht"); try { el.setPointerCapture(e.pointerId); } catch (f) { /* egal */ } }
+  }
+});
+document.addEventListener("pointermove", (e) => {
+  if (mal) return malZug(e);
+  if (!zug || e.pointerId !== zug.id) return;
+  if (zug.xy) return xyZug(e);
+  const r = zug.r, dx = e.clientX - zug.x, dy = e.clientY - zug.y;
+  if (zug.senk) {
+    const v = r.setz(zug.start + (-dy / Math.max(60, zug.kasten.height)) * (r.max - r.min));
+    return reglerZeigen(zug.el, r, v);
+  }
+  if (!zug.aktiv) {
+    if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+    zug.aktiv = true;
+    zug.el.classList.add("zieht");
+    try { zug.el.setPointerCapture(e.pointerId); } catch (f) { /* egal */ }
+  }
+  const v = r.setz(r.min + grenze((e.clientX - zug.kasten.left) / zug.kasten.width, 0, 1) * (r.max - r.min));
+  reglerZeigen(zug.el, r, v);
+  if (r.nach) r.nach();
+});
+function fingerWeg(e) {
+  if (gehalten.has(e.pointerId)) { liveSetzen(gehalten.get(e.pointerId), false); gehalten.delete(e.pointerId); }
+  if (mal) return malEnde(e);
+  if (!zug || e.pointerId !== zug.id) return;
+  const z = zug;
+  zug = null;
+  if (z.xy) return xyZug(e, true);
+  z.el.classList.remove("zieht");
+  const r = z.r;
+  if (!z.senk && !z.aktiv && e.type === "pointerup" && Math.abs(e.clientX - z.x) < 8 && Math.abs(e.clientY - z.y) < 8) {
+    const jetzt = Date.now(), doppelt = letzterTipp.id === z.el.dataset.r && jetzt - letzterTipp.zeit < 350;
+    letzterTipp = { id: z.el.dataset.r, zeit: jetzt };
+    const v = r.setz(doppelt && r.std != null ? r.std : r.min + grenze((e.clientX - z.kasten.left) / z.kasten.width, 0, 1) * (r.max - r.min));
+    reglerZeigen(z.el, r, v);
+    if (r.nach) r.nach();
+  } else if (z.senk && Math.abs(e.clientY - z.y) < 5) {
+    const jetzt = Date.now(), doppelt = letzterTipp.id === z.el.dataset.r && jetzt - letzterTipp.zeit < 350;
+    letzterTipp = { id: z.el.dataset.r, zeit: jetzt };
+    if (doppelt && r.std != null) reglerZeigen(z.el, r, r.setz(r.std));
+  }
+}
+document.addEventListener("pointerup", fingerWeg);
+document.addEventListener("pointercancel", fingerWeg);
+document.addEventListener("click", (e) => {
+  if (!T.p) return;
+  if (e.target.id === "blatt-grund") return void blattZu();
+  const el = e.target.closest("[data-a]");
+  if (!el) return;
+  const f = A[el.dataset.a];
+  if (!f) return;
+  try { f(el, e); } catch (fehler) { console.error(fehler); melde("Das ging schief: " + (fehler && fehler.message || fehler), 4); }
+});
+document.addEventListener("contextmenu", (e) => e.preventDefault());
+window.addEventListener("resize", () => { if (T.p) zeichnen(); });
+$("#datei").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (f) f.text().then(window.tekkImport);
+  e.target.value = "";
+});
+
+// ------------------------------------------------------------------------------------------------ Start
+starten((text, anteil) => {
+  $("#start-text").textContent = text + " …";
+  $("#start-stand").style.width = Math.round(anteil * 100) + "%";
+}).then(() => {
+  zeichnen();
+  $("#start").remove();
+  window.tekkBereit = true;
+}).catch((e) => {
+  console.error(e);
+  $("#start-text").textContent = "Die Tekk-Maschine startet nicht: " + (e && e.message || e) + " – hilft meist: im Play Store „Android System WebView“ (und Chrome) aktualisieren.";
+  window.tekkFehler = String(e && e.stack || e);
+});

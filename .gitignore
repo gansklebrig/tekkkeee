@@ -1,0 +1,10 @@
+dist/
+.tmp/
+.kern/
+__pycache__/
+android/app/build/
+android/build/
+android/.gradle/
+android/app/src/main/assets/www/
+*.jks
+node_modules/

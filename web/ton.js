@@ -1,0 +1,246 @@
+/* Tekk-Maschine für Android – Ton-Faden (AudioWorklet).
+ *
+ * Hier läuft derselbe Klang-Kern wie auf dem Zynthian (engine.c, als WebAssembly). Diese Datei ist das Gegenstück zu
+ * maschine.py: Befehle der Oberfläche annehmen, aufgezeichnete Regler-Bewegungen abspielen, Lied-Kette, Auto-Fill,
+ * Übergang und Springen im Takt führen – alles hier im Ton-Faden, damit es auch bei stockendem Bild im Takt bleibt.
+ */
+const NT = 8, NSTEP = 64, NPAT = 16;
+const MASKE_BREAK = 0b00010001;
+
+class TekkTon extends AudioWorkletProcessor {
+  constructor(o) {
+    super();
+    const opt = o.processorOptions;
+    this.GI = opt.GI;                                    // Name → Nummer der globalen Regler (wie in engine.c)
+    const env = { sinf: Math.sin, tanf: Math.tan, expf: Math.exp, powf: Math.pow, pow: Math.pow };
+    this.x = new WebAssembly.Instance(new WebAssembly.Module(opt.wasm), { env }).exports;
+    this.ok = this.x.tm_init(sampleRate) > 0;
+    this.zeiger = { l: this.x.tw_aus_l(), r: this.x.tw_aus_r(), s: this.x.tw_schritte() };
+    this.puffer = null;
+    this.samples = new Map();                            // Platz → Zeiger im Kern-Speicher
+    this.plen = new Array(NPAT).fill(16);
+    this.auto = new Map();                               // Muster → Map(Ziel → Werte je Schritt)
+    this.basis = new Map(); this.autoIst = new Map(); this.autoSoll = new Map();
+    this.autoM = -1; this.autoSchritt = -1;
+    this.ui = { fill: 0, build: 0, breakmask: 0 };       // was die Finger gerade halten
+    this.kette = { an: false, liste: [], n: [], pos: -1, rest: 1, scharf: true };
+    this.autofill = 0; this.autofillAn = false;
+    this.takt = null;                                    // Befehle, die erst zur nächsten Eins gelten sollen
+    this.ueb = null; this.sprung = null;
+    this.letzter = -1; this.schritte = 0;
+    this.spitze = new Float32Array(11); this.trig = 0; this.block = 0; this.limmin = 1;
+    this.port.onmessage = (e) => { try { this.befehl(e.data); } catch (f) { this.port.postMessage({ fehler: String(f) }); } };
+    this.port.postMessage({ bereit: this.ok, rate: sampleRate });
+  }
+
+  sicht() {                                              // der Speicher des Kerns kann wachsen – dann sind die alten Fenster ungültig
+    const b = this.x.memory.buffer;
+    if (this.puffer !== b) {
+      this.puffer = b;
+      this.f32 = new Float32Array(b);
+      this.u8 = new Uint8Array(b);
+    }
+  }
+
+  // ---- Regler: Grundwert merken (dorthin kehrt eine aufgezeichnete Bewegung zurück) ----
+  setz(ziel, v) {
+    const t = ziel.split(":");
+    if (t[0] === "p") this.x.tm_set_p(+t[1], +t[2], v); else this.x.tm_set_g(+t[1], v);
+  }
+  grund(ziel, v) {
+    if (!(v === v && Math.abs(v) < 1e6)) return;
+    this.basis.set(ziel, v);
+    if (this.autoIst.has(ziel)) this.autoIst.set(ziel, v);
+    this.setz(ziel, v);
+  }
+  live() {                                               // gehaltene Flächen + Auto-Fill + Übergang ergeben zusammen, was der Kern bekommt
+    const u = this.ueb;
+    this.x.tm_set_g(this.GI.fill, (this.ui.fill || this.autofillAn) ? 1 : 0);
+    this.x.tm_set_g(this.GI.build, (this.ui.build || (u && u.stufe < 2)) ? 1 : 0);
+    this.x.tm_set_g(this.GI.breakmask, this.ui.breakmask | ((u && u.stufe === 1) ? MASKE_BREAK : 0));
+  }
+
+  befehl(b) {
+    const x = this.x, c = b.c;
+    if (c === "g") {
+      const k = typeof b.k === "string" ? this.GI[b.k] : b.k;
+      if (k === undefined) return;
+      if (k === this.GI.fill || k === this.GI.build || k === this.GI.breakmask) {
+        this.ui[k === this.GI.fill ? "fill" : (k === this.GI.build ? "build" : "breakmask")] = +b.v;
+        this.live();
+      } else this.grund("g:" + k, +b.v);
+    } else if (c === "p") this.grund("p:" + b.t + ":" + b.k, +b.v);
+    else if (c === "auto") {
+      const ziel = b.z.join(":");
+      if (b.d == null) { const m = this.auto.get(b.m); if (m) m.delete(ziel); }
+      else {
+        if (!this.auto.has(b.m)) this.auto.set(b.m, new Map());
+        this.auto.get(b.m).set(ziel, b.d.slice(0, NSTEP).map((v) => (v == null || v !== v || Math.abs(v) > 1e6) ? null : +v));
+      }
+    } else if (c === "auto_leer") this.auto.delete(b.m);
+    else if (c === "schritte") {
+      if (b.d.length !== 7 * NSTEP) return;
+      this.sicht();
+      this.u8.set(b.d, this.zeiger.s);
+      x.tw_schritte_setzen(b.m, b.t);
+    } else if (c === "len") { x.tm_set_len(b.m, b.v); if (b.m >= 0 && b.m < NPAT) this.plen[b.m] = b.v; }
+    else if (c === "tlen") x.tm_set_tlen(b.m, b.t, b.v);
+    else if (c === "play") {
+      if (b.an) {
+        this.kette.pos = -1;
+        if (this.kette.an && this.kette.liste.length) {
+          this.kette.pos = 0; this.kette.rest = this.kette.n[0] || 1; this.kette.scharf = true;
+          x.tm_queue(this.kette.liste[0]);
+        }
+        this.letzter = -1; this.schritte = 0;
+      } else { this.takt_anwenden(); this.ueb = null; this.sprung = null; this.autofillAn = false; this.live(); }
+      x.tm_play(b.an ? 1 : 0);
+    } else if (c === "muster") { x.tm_queue(b.m); if (!b.kette) this.kette.pos = -1; }
+    else if (c === "trig") x.tm_trigger(b.t, b.n || 0, b.v == null ? 110 : b.v);
+    else if (c === "los") x.tm_release(b.t);
+    else if (c === "szene") x.tm_szene(b.v & 255);
+    else if (c === "sample") {
+      const n = b.d.length, p = x.tw_sample_platz(n);
+      if (!p) return this.port.postMessage({ fehler: "Zu wenig Speicher für den Klang" });
+      this.sicht();
+      this.f32.set(b.d, p >> 2);
+      this.f32.fill(0, (p >> 2) + n, (p >> 2) + n + 4);
+      const alt = this.samples.get(b.slot);
+      x.tm_set_sample(b.slot, p, n + 1);
+      if (alt) x.tw_sample_frei(alt);
+      this.samples.set(b.slot, p);
+      if (b.trig != null) x.tm_trigger(b.trig, b.n || 0, 110);
+      this.port.postMessage({ geladen: b.slot });
+    } else if (c === "sample_weg") {
+      const alt = this.samples.get(b.slot);
+      if (alt) { x.tm_set_sample(b.slot, 0, 0); x.tw_sample_frei(alt); this.samples.delete(b.slot); }
+    } else if (c === "takt") {                           // ein ganzer neuer Track: erst zur nächsten Eins umschalten
+      this.takt = (this.takt || []).concat(b.befehle);
+      if (!this.spielt) this.takt_anwenden();
+    } else if (c === "kette") {
+      const k = this.kette;
+      k.an = !!b.an; k.liste = b.liste || []; k.n = b.n || [];
+      if (!k.an || !k.liste.length) k.pos = -1; else if (k.pos >= k.liste.length) k.pos = 0;
+    } else if (c === "autofill") this.autofill = b.n | 0;
+    else if (c === "sprung") {
+      if (b.an && !this.sprung) { this.sprung = { von: b.von, wahl: b.wahl || [], scharf: false }; this.springen(); }
+      else if (!b.an && this.sprung) { x.tm_queue(this.sprung.von); this.sprung = null; }
+    } else if (c === "uebergang") {
+      if (this.ueb) { this.ueb = null; this.live(); }
+      else if (this.spielt) { this.ueb = { ziel: b.ziel, stufe: 0, vor: (16 - this.pos % 16) + 32, ende: (16 - this.pos % 16) + 48 }; this.live(); }
+    } else if (c === "ueb_ziel") { if (this.ueb && this.ueb.stufe === 0) this.ueb.ziel = b.ziel; }
+  }
+
+  takt_anwenden() {
+    const liste = this.takt;
+    this.takt = null;
+    if (!liste) return;
+    for (const b of liste) this.befehl(b);
+    this.port.postMessage({ taktFertig: true });
+  }
+  springen() {
+    const w = this.sprung.wahl.filter((m) => m !== this.cur);
+    if (w.length) this.x.tm_queue(w[Math.floor(Math.random() * w.length)]);
+  }
+
+  // ---- einmal je Schritt des Musters ----
+  schritt(pos) {
+    this.schritte++;
+    if (this.takt && pos % 16 === 15) this.takt_anwenden();
+    const u = this.ueb;
+    if (u) {                                             // Übergang: Aufbau schwillt an · letzter Takt ohne Kick und Bass · Einschlag
+      u.vor--; u.ende--;
+      if (u.stufe === 0 && u.vor <= 0) { u.stufe = 1; this.x.tm_queue(u.ziel); this.kette.pos = -1; this.live(); }
+      else if (u.ende <= 0) { this.ueb = null; this.live(); this.x.tm_trigger(7, 0, 120); }
+    }
+    const s = this.sprung;
+    if (s) {
+      if (pos % 16 >= 8) s.scharf = true;
+      else if (s.scharf) { s.scharf = false; this.springen(); }
+    }
+  }
+
+  // ---- aufgezeichnete Regler-Bewegungen (wie maschine.py _auto) ----
+  autoLauf(spielt, m, schritt) {
+    if (!spielt || m !== this.autoM) {
+      for (const ziel of this.autoSoll.keys()) {
+        const bahn = this.auto.get(m);
+        if (this.basis.has(ziel) && (!spielt || !(bahn && bahn.has(ziel)))) { this.setz(ziel, this.basis.get(ziel)); this.autoIst.delete(ziel); }
+      }
+      for (const ziel of [...this.autoSoll.keys()]) if (!this.autoIst.has(ziel)) this.autoSoll.delete(ziel);
+      this.autoM = spielt ? m : -1;
+      this.autoSchritt = -1;
+      if (!spielt) return;
+    }
+    const bahnen = this.auto.get(m);
+    if (!bahnen || !bahnen.size) return;
+    if (schritt !== this.autoSchritt) {
+      this.autoSchritt = schritt;
+      for (const [ziel, werte] of bahnen) {
+        const v = schritt < werte.length ? werte[schritt] : null;
+        if (v != null) {
+          this.autoSoll.set(ziel, v);
+          if (!this.autoIst.has(ziel)) this.autoIst.set(ziel, this.basis.has(ziel) ? this.basis.get(ziel) : v);
+        }
+      }
+    }
+    for (const [ziel, soll] of this.autoSoll) {
+      let ist = this.autoIst.get(ziel);
+      if (ist === undefined || ist === soll) continue;
+      ist += (soll - ist) * 0.3;
+      if (Math.abs(soll - ist) < 1e-3) ist = soll;
+      this.autoIst.set(ziel, ist);
+      this.setz(ziel, ist);
+    }
+  }
+
+  process(_ein, aus) {
+    const o = aus[0];
+    if (!this.ok || !o || !o[0]) return true;
+    const n = o[0].length, x = this.x;
+    x.tw_block(n, 0, 0);
+    this.sicht();
+    const l = this.zeiger.l >> 2, r = this.zeiger.r >> 2;
+    o[0].set(this.f32.subarray(l, l + n));
+    if (o[1]) o[1].set(this.f32.subarray(r, r + n));
+    const zp = x.tw_zustand() >> 2;
+    this.sicht();
+    const z = this.f32.subarray(zp, zp + 64);
+    const spielt = z[0] > 0.5, pos = z[1] | 0;
+    this.spielt = spielt; this.cur = z[2] | 0; this.pos = pos;
+    for (let i = 0; i < 11; i++) if (z[5 + i] > this.spitze[i]) this.spitze[i] = z[5 + i];
+    this.trig |= z[16];
+    if (z[61] < this.limmin) this.limmin = z[61];
+    if (spielt) {
+      if (pos !== this.letzter) { this.letzter = pos; this.schritt(pos); }
+      const k = this.kette;                              // Lied-Kette: im letzten halben Takt das nächste Muster vormerken
+      if (k.an && k.pos >= 0 && k.liste.length && z[3] < 0 && !this.ueb && !this.sprung) {
+        const ln = this.plen[this.cur] || 16;
+        if (pos < ln - 8) k.scharf = true;
+        else if (k.scharf && this.cur === k.liste[k.pos % k.liste.length]) {
+          k.scharf = false;
+          if (--k.rest <= 0) {
+            k.pos = (k.pos + 1) % k.liste.length;
+            k.rest = k.n[k.pos] || 1;
+            if (k.liste[k.pos] !== this.cur) x.tm_queue(k.liste[k.pos]);
+          }
+        }
+      }
+      const soll = !!(this.autofill && (z[18] | 0) % this.autofill === this.autofill - 1 && pos % 16 >= 12);
+      if (soll !== this.autofillAn) { this.autofillAn = soll; this.live(); }
+    }
+    if (this.auto.size || this.autoSoll.size) this.autoLauf(spielt, this.cur, pos);
+    if (++this.block % 10 === 0) {                       // rund 37-mal je Sekunde reicht für die Anzeige
+      const raus = new Float32Array(64);
+      raus.set(z);
+      for (let i = 0; i < 11; i++) { raus[5 + i] = this.spitze[i]; this.spitze[i] = 0; }
+      raus[16] = this.trig; this.trig = 0;
+      raus[61] = this.limmin; this.limmin = 1;
+      raus[41] = this.kette.pos; raus[42] = this.ueb ? 1 + this.ueb.stufe : 0; raus[43] = this.takt ? 1 : 0; raus[44] = this.samples.size;
+      this.port.postMessage(raus);
+    }
+    return true;
+  }
+}
+
+registerProcessor("tekk-ton", TekkTon);

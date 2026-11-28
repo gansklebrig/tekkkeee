@@ -1,0 +1,279 @@
+/* Tekk-Maschine für Android – Maschinenraum: Start, Würfel (Python), Ton, Klänge laden, Projekt senden, Speichern.
+ * Die Oberfläche (ui.js) ruft nur die Funktionen von hier auf. */
+"use strict";
+
+const NT = 8, NSTEP = 64, NPAT = 16;
+const T = {                                    // alles, was gerade gilt
+  p: null,                                     // das Projekt (gleiches Format wie auf dem Zynthian)
+  info: null, klaenge: null,
+  spur: 0, seite: 0, cur: 0, ansicht: "raster",
+  z: null, spielt: false, pos: 0, lauf: 0,
+  vorgabe: [100, 0, 1, 100, 1, 0, 0],
+  rueck: [], solo: 0, live: {}, figurNr: {}, figurName: {},
+  e: { stil: "Tekk", art: "Gemischt", lied: false, folgen: true, autofill: 0, metronom: false, stotter: 0, im_takt: true, xy: "fres", halten: false, bank: "vol" },
+};
+let pyRuf = null, ctx = null, knoten = null, tonBereit = false;
+const geladen = new Map();                     // Sample-Platz → { versprechen, zeit }
+let ladeZaehler = 0;
+
+function py(name, ...argumente) { return JSON.parse(pyRuf(name, JSON.stringify(argumente))); }
+const SOFORT = { sample: 1, sample_weg: 1, trig: 1, los: 1, play: 1, takt: 1 };
+function ton(b) {
+  if (!knoten) return;
+  /* Wartet ein gewürfelter Track noch auf die nächste Eins, reihen sich spätere Änderungen dahinter ein –
+     sonst würde der wartende Track sie gleich wieder überschreiben. */
+  if (T.taktOffen && !SOFORT[b.c]) knoten.port.postMessage({ c: "takt", befehle: [b] });
+  else knoten.port.postMessage(b);
+}
+function hexBytes(h) { const a = new Uint8Array(h.length >> 1); for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
+function wandeln(b) { return b.c === "schritte" ? { c: "schritte", m: b.m, t: b.t, d: hexBytes(b.d) } : b; }
+function lager(key, standard) { try { const v = localStorage.getItem(key); return v == null ? standard : JSON.parse(v); } catch (e) { return standard; } }
+function lagern(key, wert) { try { localStorage.setItem(key, JSON.stringify(wert)); return true; } catch (e) { return false; } }
+
+// ------------------------------------------------------------------------------------------------ Start
+async function starten(melden) {
+  T.e = Object.assign(T.e, lager("tekk.e", {}));
+  melden("Klänge", 0.05);
+  T.klaenge = await (await fetch("klaenge.json")).json();
+  melden("Klang-Kern", 0.15);
+  await tonStarten();
+  melden("Würfel", 0.3);
+  const pyodide = await loadPyodide({ indexURL: "pyodide/" });
+  melden("Würfel", 0.7);
+  const FS = pyodide.FS;
+  for (const o of ["/app", "/app/samples", "/app/samples/frei", "/daten"]) FS.mkdir(o);
+  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py"];
+  const texte = await Promise.all(dateien.map((f) => fetch("py/" + f).then((r) => r.text())));
+  dateien.forEach((f, i) => FS.writeFile("/app/" + f, texte[i]));
+  FS.writeFile("/app/api.py", await (await fetch("api.py")).text());
+  FS.writeFile("/app/samples/merkmale.json", await (await fetch("py/merkmale.json")).text());
+  for (const n of T.klaenge.frei) FS.writeFile("/app/samples/frei/" + n + ".wav", "");   // nur die Namen zählen: daraus wird die Klang-Liste
+  FS.writeFile("/daten/geschmack.json", JSON.stringify(lager("tekk.geschmack", { gut: {}, raus: [] })));
+  pyodide.runPython("import sys\nsys.path.insert(0, '/app')\nimport api");
+  pyRuf = pyodide.runPython("api.ruf");
+  T.info = py("info");
+  T.GI = {}; T.info.G.forEach((n, i) => { T.GI[n] = i; });
+  T.PI = {}; T.info.P.forEach((n, i) => { T.PI[n] = i; });
+  melden("Klänge", 0.85);
+  await Promise.all(T.klaenge.werk.map((_, i) => klangLaden(i)));
+  let p = null;
+  const alt = lager("tekk.aktuell", null);
+  if (alt) { try { p = py("entpacken", alt); } catch (e) { p = null; } }
+  if (!p) p = py("wuerfeln", null, T.e.stil, T.e.art);
+  T.p = p;
+  await allesSenden();
+  melden("Fertig", 1);
+}
+
+async function tonStarten() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  try { ctx = new AC({ sampleRate: 48000, latencyHint: "interactive" }); } catch (e) { ctx = new AC(); }
+  const wasm = await (await fetch("tekk.wasm")).arrayBuffer();
+  await ctx.audioWorklet.addModule("ton.js");
+  const GI = {};
+  ["bpm", "swing", "vol", "dly_time", "dly_fb", "dly_mix", "rev_size", "rev_mix", "rev_damp", "filter", "fres", "drive", "sc_time", "in_gain", "in_dly",
+    "in_rev", "clock_src", "clock_out", "stutter", "breakmask", "fill", "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec",
+    "solomask", "notes_out", "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7"]
+    .forEach((n, i) => { GI[n] = i; });
+  knoten = new AudioWorkletNode(ctx, "tekk-ton", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2], processorOptions: { wasm, GI } });
+  await new Promise((gut, schlecht) => {
+    knoten.port.onmessage = (e) => {
+      const d = e.data;
+      if (d instanceof Float32Array) return zustand(d);
+      if (d.taktFertig) { T.taktOffen = false; return; }
+      if (d.geladen !== undefined) return;
+      if (d.bereit !== undefined) { tonBereit = d.bereit; T.rate = d.rate; return d.bereit ? gut() : schlecht(new Error("Der Klang-Kern startet nicht")); }
+      if (d.fehler && window.melde) window.melde("Ton: " + d.fehler, 4);
+    };
+    knoten.onprocessorerror = () => { if (window.melde) window.melde("Der Ton-Faden ist stehen geblieben – App neu starten", 10); schlecht(new Error("Ton-Faden")); };
+  });
+  knoten.connect(ctx.destination);
+  const wecken = () => { if (ctx.state !== "running") ctx.resume(); };
+  document.addEventListener("pointerdown", wecken, true);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) wecken(); });
+}
+
+function zustand(z) {
+  T.z = z;
+  T.spielt = z[0] > 0.5;
+  T.pos = z[1] | 0;
+  T.lauf = z[2] | 0;
+  if (window.takt) window.takt(z);
+}
+
+// ------------------------------------------------------------------------------------------------ Klänge
+function klangLaden(slot, anspielen) {
+  let g = geladen.get(slot);
+  if (g) {
+    g.zeit = ++ladeZaehler;
+    if (anspielen != null) g.versprechen.then(() => ton({ c: "trig", t: anspielen, n: 0, v: 110 }));
+    return g.versprechen;
+  }
+  const versprechen = (async () => {
+    const roh = await (await fetch("k/" + slot + ".opus")).arrayBuffer();
+    const puffer = await ctx.decodeAudioData(roh);
+    let d = puffer.getChannelData(0);
+    const max = Math.floor(puffer.sampleRate * 30);
+    if (d.length > max) d = d.subarray(0, max);
+    d = new Float32Array(d);
+    const g2 = geladen.get(slot);
+    if (g2) g2.bytes = d.length * 4;
+    const b = { c: "sample", slot, d };
+    if (anspielen != null) b.trig = anspielen;
+    knoten.port.postMessage(b, [d.buffer]);
+  })().catch((e) => { geladen.delete(slot); if (window.melde) window.melde("Ein Klang lässt sich nicht laden (" + slot + ")", 3); throw e; });
+  geladen.set(slot, { versprechen, zeit: ++ladeZaehler, bytes: 0 });
+  aufraeumen();
+  return versprechen;
+}
+
+function aufraeumen() {                          // beim Stöbern im Regal sammeln sich Klänge an: die ältesten unbenutzten wieder freigeben
+  let summe = 0;
+  for (const g of geladen.values()) summe += g.bytes;
+  if (geladen.size <= 72 && summe <= 96e6) return;
+  const gebraucht = new Set(T.klaenge.werk.map((_, i) => i));
+  if (T.p) T.p.spuren.forEach((sp) => gebraucht.add(sp.p.sample | 0));
+  const alt = [...geladen.entries()].filter(([s]) => !gebraucht.has(s)).sort((a, b) => a[1].zeit - b[1].zeit);
+  for (const [slot, g] of alt) {
+    if (geladen.size <= 56 && summe <= 72e6) break;
+    summe -= g.bytes;
+    geladen.delete(slot);
+    ton({ c: "sample_weg", slot });
+  }
+}
+
+function spurPlatz(t) {
+  /* Spur mit mitgeliefertem Klang („frei/kick Tek“): der Platz ergibt sich aus dem Namen (die Liste kann mit neuen Versionen wachsen) */
+  const sp = T.p.spuren[t], name = sp.eigen || "";
+  if (name.startsWith("frei/")) {
+    const i = T.klaenge.frei.indexOf(name.slice(5));
+    if (i < 0) { sp.eigen = ""; sp.p.sample = 0; } else sp.p.sample = T.klaenge.frei_ab + i;
+  } else if (name) sp.p.sample = 0;               // eigene WAV vom Zynthian: gibt es am Handy nicht
+  else if (!(sp.p.sample >= 0 && sp.p.sample < T.klaenge.werk.length)) sp.p.sample = 0;
+  return sp.p.sample | 0;
+}
+
+function spurKlangLaden(t, anspielen) {
+  const sp = T.p.spuren[t];
+  if (sp.p.typ >= 0.5) { if (anspielen) vorhoeren(t); return Promise.resolve(); }
+  return klangLaden(spurPlatz(t), anspielen ? t : null).catch(() => {});
+}
+
+let vorhoerAus = null;
+function vorhoeren(t, note) {
+  const syn = T.p.spuren[t].p.typ >= 0.5;
+  ton({ c: "trig", t, n: note == null ? (syn ? T.vorgabe[1] : 0) : note, v: 110 });
+  if (syn) { clearTimeout(vorhoerAus); vorhoerAus = setTimeout(() => ton({ c: "los", t }), 260); }
+}
+
+// ------------------------------------------------------------------------------------------------ zur Ton-Maschine
+function einstBefehle() {
+  return [{ c: "g", k: "metro", v: T.e.metronom ? 1 : 0 }, { c: "g", k: "solomask", v: T.solo },
+    { c: "kette", an: T.e.lied, liste: T.p.kette || [], n: T.p.kette_n || [] }, { c: "autofill", n: T.e.autofill | 0 }];
+}
+
+async function allesSenden(imTakt) {
+  const p = T.p;
+  await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)));
+  if (p !== T.p) return;                         // inzwischen wurde schon wieder gewürfelt
+  const liste = py("befehle", p).map(wandeln).concat(einstBefehle());
+  if (imTakt && T.spielt) {
+    let m = T.lauf;                              // läuft gerade eine Variation, die es im neuen Track nicht gibt: auf eine gefüllte wechseln
+    const leer = py("muster_leer_liste", p);
+    if (leer[m]) m = leer[p.akt] ? Math.max(0, leer.indexOf(false)) : p.akt;
+    p.akt = m;
+    liste.push({ c: "muster", m, kette: true });
+    ton({ c: "takt", befehle: liste });
+    T.taktOffen = true;
+  } else {
+    liste.forEach(ton);
+    ton({ c: "muster", m: p.akt, kette: true });
+  }
+  T.seite = Math.min(T.seite, ((p.muster[p.akt].len - 1) / 16) | 0);
+  geaendert();
+  if (window.zeichnen) window.zeichnen();
+}
+
+function musterSenden(spuren, m) {
+  m = m == null ? T.p.akt : m;
+  py("befehle_muster", T.p, m, spuren == null ? null : spuren).map(wandeln).forEach(ton);
+  geaendert();
+}
+function spurSenden(t) { py("befehle_spur", T.p, t).forEach(ton); geaendert(); }
+function ketteSenden() { ton({ c: "kette", an: T.e.lied, liste: T.p.kette || [], n: T.p.kette_n || [] }); }
+
+// ------------------------------------------------------------------------------------------------ merken, sichern, Projekte
+function merken() {
+  T.rueck.push(JSON.stringify(T.p));
+  if (T.rueck.length > 16) T.rueck.shift();
+}
+function zurueck() {
+  const s = T.rueck.pop();
+  if (!s) return false;
+  T.p = JSON.parse(s);
+  allesSenden();
+  return true;
+}
+let sicherZeit = null;
+function geaendert() {
+  clearTimeout(sicherZeit);
+  sicherZeit = setTimeout(sichern, 1200);
+}
+function sichern() {
+  clearTimeout(sicherZeit);
+  if (T.p && pyRuf) lagern("tekk.aktuell", py("packen", T.p));
+  lagern("tekk.e", T.e);
+}
+window.addEventListener("pagehide", sichern);
+document.addEventListener("visibilitychange", () => { if (document.hidden) sichern(); });
+
+const ADJ = ["Rostige", "Wilde", "Dunkle", "Goldene", "Schräge", "Fette", "Heiße", "Tanzende", "Glühende", "Wackelnde", "Tiefe", "Freche"];
+const NOMEN = ["Säge", "Wumme", "Glut", "Hummel", "Lawine", "Nacht", "Walze", "Welle", "Kralle", "Trommel", "Höhle", "Sirene"];
+function projektListe() { return lager("tekk.projekte", []); }       // [{name, zeit}] – der Inhalt liegt je Projekt einzeln
+function projektSpeichern(neu) {
+  const p = T.p, liste = projektListe();
+  if (neu || !p.datei) {
+    const da = new Set(liste.map((x) => x.name));
+    let n = "";
+    for (let i = 0; i < 300 && (!n || da.has(n)); i++) n = (p.stil || "Track") + " · " + ADJ[Math.floor(Math.random() * ADJ.length)] + " " + NOMEN[Math.floor(Math.random() * NOMEN.length)];
+    p.datei = n;
+  }
+  p.name = p.datei;
+  if (!lagern("tekk.projekt." + p.datei, py("packen", p))) return null;
+  lagern("tekk.projekte", [{ name: p.datei, zeit: Date.now() }].concat(liste.filter((x) => x.name !== p.datei)));
+  return p.datei;
+}
+function projektLaden(name) {
+  const roh = lager("tekk.projekt." + name, null);
+  if (!roh) return false;
+  merken();
+  T.p = py("entpacken", roh);
+  T.p.datei = name;
+  allesSenden();
+  return true;
+}
+function projektLoeschen(name) {                 // nicht wirklich weg: wandert in den Papierkorb (die letzten 8)
+  const roh = lager("tekk.projekt." + name, null);
+  const korb = lager("tekk.papierkorb", []);
+  if (roh) korb.unshift({ name, roh });
+  lagern("tekk.papierkorb", korb.slice(0, 8));
+  try { localStorage.removeItem("tekk.projekt." + name); } catch (e) { /* egal */ }
+  lagern("tekk.projekte", projektListe().filter((x) => x.name !== name));
+}
+function projektZurueckholen() {
+  const korb = lager("tekk.papierkorb", []);
+  const x = korb.shift();
+  if (!x) return null;
+  lagern("tekk.papierkorb", korb);
+  lagern("tekk.projekt." + x.name, x.roh);
+  lagern("tekk.projekte", [{ name: x.name, zeit: Date.now() }].concat(projektListe().filter((y) => y.name !== x.name)));
+  return x.name;
+}
+function projektText() { return JSON.stringify(py("packen", T.p)); }
+function projektAusText(text) {
+  const p = py("entpacken", JSON.parse(text));
+  merken();
+  T.p = p;
+  delete T.p.datei;
+  allesSenden();
+}

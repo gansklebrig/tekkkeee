@@ -1,0 +1,59 @@
+# Tekk-Maschine für Android – Anleitung
+
+## Oben: immer da
+
+| | |
+|---|---|
+| ▶ / ■ | Start und Stop |
+| Tempo | antippen: Tempo einstellen, tippen, Swing, Metronom |
+| Muster und Tonart | antippen: zur Muster-Ansicht |
+| Würfel | ein kompletter neuer Track im gewählten Stil. Läuft Musik, kommt er auf die nächste Eins |
+| Stil / Art | daneben: Stil und Art wählen, Spuren festhalten |
+| ↶ | nimmt den letzten Eingriff zurück (16 Schritte weit) – darum fragt die App nie nach |
+| ☰ | Speichern, Laden, fertige Tracks, Datei sichern/laden |
+
+## Raster
+
+- **Tippen** setzt oder löscht einen Schritt. **Wischen** setzt (oder löscht) mehrere in einem Zug.
+- **Lange drücken** öffnet den Schritt: Ton, Anschlag (ab 110 = Akzent), Länge, Chance, Versatz, Wirbel, Slide.
+  Neue Schritte übernehmen die Werte des zuletzt eingestellten.
+- Hochformat: oben alle acht Spuren zur Übersicht (antippen = Spur wählen), darunter 16 große Felder für die gewählte
+  Spur. Querformat: alle Spuren direkt im Raster.
+- **Bauen:** Spur würfeln · Figur ◀ ▶ (fertige Rhythmen und Linien) · ⇤ ⇥ drehen · Dichte · Lebendig · Takt 1 → alle.
+- Takt 1–4 blättert, „Länge“ stellt das Muster auf 1 bis 4 Takte. Streifen = Schritt mit Chance unter 100 %.
+
+## Klang
+
+Jede Spur ist ein Sample oder ein Synth. „Klang wählen“ öffnet das Regal: oben die Fächer, antippen = hören und
+nehmen. Samples werden dabei gepegelt und auf die Tonart gestimmt. **gut** = kommt beim Würfeln öfter, **raus** = kommt
+nie wieder (die Spur bekommt sofort einen anderen). Darunter alle Regler der Spur.
+
+Regler: wischen, antippen (springt dorthin) oder doppelt tippen (Grundwert).
+
+## Mischer
+
+Acht Fader und die Summe. Die Reihe oben stellt um, was die Fader regeln: Pegel, Pan, Filter, Delay, Hall, Pumpen,
+Psy-Effekt, Zerre. M = stumm, S = solo. Unten acht Stumm-Szenen: „Szene speichern“ und eine Nummer antippen merkt sich,
+was gerade stumm ist; die Nummer allein ruft sie ab (bei laufender Musik auf den nächsten Takt).
+
+## Muster
+
+16 Plätze (A1–D4). Antippen wechselt im Takt. Ein gewürfelter Track füllt A1–C4 (Intro, Haupt, Voll, Break und acht
+Variationen), D bleibt frei für Kopien und Variationen.
+
+- **Übergang → nächstes:** rund vier Takte Aufbau, im letzten Takt ohne Kick und Bass, dann Einschlag.
+- **Lied-Kette:** Muster der Reihe nach, mit Wiederholungen. Gilt ab dem nächsten Start.
+- **Tonart** und **Akkordfolge:** alle Melodien ziehen mit.
+- **Auto-Fill:** alle 4 oder 8 Takte ein Wirbel.
+
+## Live
+
+Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
+Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
+
+## Projekte
+
+Der Stand wird laufend gesichert; nach dem Schließen geht es dort weiter. „Speichern“ legt einen benannten Track an
+(die Namen vergibt die App). „Als Datei sichern“ schreibt eine `.json`-Datei im Format der Tekk-Maschine des Zynthian –
+dort in den Ordner `tekkmaschine/projekte` gelegt, lässt sie sich laden; umgekehrt genauso mit „Datei laden“.
+Gelöschtes lässt sich zurückholen.
