@@ -260,8 +260,4 @@ def live_zurueck(app):
     t_.cmd(c="g", k="stutter", v=M.STOTTER[app.e["stotter"] % len(M.STOTTER)][0] if app.live.get("stutter") else 0)
     t_.cmd(c="g", k="transpose", v=float(app.projekt["g"].get("transpose", 0)))
     t_.cmd(c="g", k="build", v=1 if app.live.get("build") else 0)
-    maske = 0
-    for k, m in M.MASKEN.items():
-        if app.live.get(k):
-            maske |= m
-    t_.cmd(c="g", k="breakmask", v=maske)
+    t_.cmd(c="g", k="breakmask", v=app._maske())               # samt dem, was am Regler „Ausdünnen“ gerade herausgedreht ist

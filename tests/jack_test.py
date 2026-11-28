@@ -75,6 +75,10 @@ def process(frames):
     rahmen[0] += frames
 
 
+# zwei „Geräte“: ein gewöhnliches – und die USB-Buchse „Zynthian als MIDI-Gerät“ (f_midi), an der kein Rechner hängt
+geraet_normal = c.midi_inports.register("geraet", is_physical=True, is_terminal=True)
+geraet_sackgasse = c.midi_inports.register("out-hw-3-0-0-f-midi", is_physical=True, is_terminal=True)
+quelle_sackgasse = c.midi_outports.register("in-hw-3-0-0-f-midi", is_physical=True, is_terminal=True)
 c.activate()
 t0 = time.time()
 while time.time() - t0 < 30:
@@ -86,6 +90,19 @@ while time.time() - t0 < 30:
     time.sleep(0.1)
 z = zustand()
 pruef(z[68] == 1, f"läuft über JACK ({z[65]} Hz, Block {z[70]})")
+t0 = time.time()
+while time.time() - t0 < 8 and not c.get_all_connections(geraet_normal):
+    time.sleep(0.2)
+time.sleep(2.5)                                                # eine weitere Runde der Geräte-Suche abwarten
+pruef(any(p.name.startswith("tekk:") for p in c.get_all_connections(geraet_normal)), "MIDI geht von selbst an ein gewöhnliches Gerät")
+pruef(not c.get_all_connections(geraet_sackgasse) and not c.get_all_connections(quelle_sackgasse),
+      "… aber nie an die USB-Buchse „Zynthian als MIDI-Gerät“ (dort blieb der Ton-Server nach 11½ Minuten stehen)")
+try:                                                           # und sollte jemand sie doch verbinden, löst die Ton-Maschine das wieder
+    c.connect("tekk:" + [p.name for p in c.get_all_connections(geraet_normal) if p.name.startswith("tekk:")][0].split(":", 1)[1], geraet_sackgasse)
+except Exception as e_:
+    print("   (verbinden ging nicht:", e_, ")")
+time.sleep(3.0)
+pruef(not c.get_all_connections(geraet_sackgasse), "… und eine fremde Verbindung dorthin wird wieder gelöst")
 t0 = time.time()
 fertig = False
 while time.time() - t0 < 60 and not fertig:

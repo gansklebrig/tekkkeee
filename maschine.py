@@ -469,6 +469,18 @@ class Maschine:
             name = name.replace(v, "")
         return name[:40]
 
+    @staticmethod
+    def _sackgasse(port):
+        """Die USB-Buchse „Zynthian als MIDI-Gerät am Rechner“ (f_midi). Hängt dort kein Rechner, nimmt sie nichts ab – und der
+        Ton-Server wartet nach jedem Byte zehn Sekunden auf sie. Nach gut elf Minuten Takt-Signal (2^18 Blöcke: dann ist seine
+        Weck-Leitung voll) bleibt der ganze Ton-Server stehen. Genau das war der Ton-Abriss alle 11½ Minuten. Dorthin senden wir nie."""
+        namen = [port.name]
+        try:
+            namen += list(port.aliases)
+        except Exception:
+            pass
+        return any(w in n.lower().replace("_", "-") for n in namen for w in ("f-midi", "gadget"))
+
     def _midi_suchen(self):
         """Neue MIDI-Geräte finden (auch frisch eingesteckte): Eingänge einzeln, Ausgänge an unseren MIDI-Ausgang."""
         n = 0
@@ -476,7 +488,7 @@ class Maschine:
         while self.laeuft:
             try:
                 for q in self.c.get_ports(is_midi=True, is_output=True):
-                    if q.name in self.midi_ports or q.name.startswith("tekk:") or "through" in q.name.lower():
+                    if q.name in self.midi_ports or q.name.startswith("tekk:") or "through" in q.name.lower() or self._sackgasse(q):
                         continue
                     n += 1
                     port = self.c.midi_inports.register(f"midi_{n}")
@@ -487,6 +499,13 @@ class Maschine:
                         log("MIDI verbinden:", e)
                 for z in self.c.get_ports(is_midi=True, is_input=True, is_physical=True):
                     if z.name.startswith("tekk:") or "through" in z.name.lower():
+                        continue
+                    if self._sackgasse(z):                      # nie dorthin senden (siehe oben) – und lösen, falls doch verbunden
+                        try:
+                            if any(p.name == z.name for p in self.c.get_all_connections(self.midi_aus)):
+                                self.c.disconnect(self.midi_aus, z)
+                        except Exception:
+                            pass
                         continue
                     anz = self._anzeige(z)
                     self.midi_aus_ziele[z.name] = anz
@@ -729,6 +748,16 @@ class Maschine:
                 self.melden(f"F {e2}")
                 time.sleep(1.0)
                 return 1
+        try:                                                    # hängt die Ton-Maschine, schickt die Oberfläche SIGUSR1: dann steht hier,
+            import faulthandler                                 # wo jeder Faden gerade steckt – das kommt in den Fehlerbericht
+            import signal
+            self._hf = open(os.path.join(DATEN, "ton-haenger.log"), "a")
+            self._hf.write(f"\n===== Ton-Maschine gestartet {time.strftime('%Y-%m-%d %H:%M:%S')} · PID {os.getpid()} =====\n")
+            self._hf.flush()
+            faulthandler.enable(self._hf)
+            faulthandler.register(signal.SIGUSR1, file=self._hf, all_threads=True)
+        except Exception:
+            pass
         gc.disable()
         sys.setswitchinterval(0.0005)        # der Ton-Faden bekommt Python binnen einer halben Millisekunde, auch wenn hier gerade Befehle gelesen werden
         probe = lage = time.monotonic()

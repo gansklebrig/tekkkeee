@@ -492,6 +492,16 @@ def _klaenge_grund(r, projekt, stil):
                     p.update(tune=st or 0, keyref=grundton, folgt=2 if st is not None else 0)
         p.pop("mal", None)
         sp[i]["p"].update(p)
+        gemerkt = geschmack.einstellung(kennung, i) if kennung else None
+        if gemerkt:                                        # „gut“ bewertet: so, wie er damals eingestellt war (in dieser Tonart, bei diesem Pegel)
+            q = sp[i]["p"]
+            for k_, v_ in gemerkt.items():
+                if k_ == "tune_d":
+                    q["tune"] = max(-24.0, min(24.0, q.get("tune", 0) + v_))
+                elif k_ == "vol_f":
+                    q["vol"] = round(max(0.03, min(1.2, q.get("vol", 0.5) * v_)), 3)
+                elif k_ in q:
+                    q[k_] = v_
 
     psy = d.get("psy", 0)
     if d.get("ruhig"):

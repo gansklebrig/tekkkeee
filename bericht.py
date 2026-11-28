@@ -63,6 +63,43 @@ def _ende(pfad, zeilen):
         return "(leer)"
 
 
+def ausgabe_datei(daten):
+    """Hierhin schreibt die Ton-Maschine ihre Meldungen (Arbeitsspeicher, damit nie die SD-Karte den Ton bremst)."""
+    if os.environ.get("TM_TON_AUSGABE"):
+        return os.environ["TM_TON_AUSGABE"]
+    return "/dev/shm/tekk-ton-ausgabe.log" if os.path.isdir("/dev/shm") and os.path.exists("/zynthian") else os.path.join(daten, "ton-ausgabe.log")
+
+
+def geraet_kurz():
+    """Schnelle Momentaufnahme (ohne journalctl/dmesg): Soundkarte und Fäden – dauert wenige Millisekunden."""
+    teile = []
+    try:
+        import glob
+        for pf in sorted(glob.glob("/proc/asound/card*/pcm*/sub0/status"))[:8]:
+            with open(pf) as f:
+                t_ = " ".join(f.read().split())
+            if t_ and t_ != "closed":
+                teile.append(f"{pf[13:]}: {t_[:230]}")
+    except OSError:
+        pass
+    for pid in [p_ for p_ in os.listdir("/proc") if p_.isdigit()]:
+        try:
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                cmd = f.read().replace(b"\0", b" ").decode("utf-8", "replace")
+            if "maschine.py" not in cmd and "jackd" not in cmd:
+                continue
+            zeilen = []
+            for tid in sorted(os.listdir(f"/proc/{pid}/task"))[:24]:
+                with open(f"/proc/{pid}/task/{tid}/stat") as f:
+                    roh = f.read()
+                fn, s_ = roh[roh.index("(") + 1:roh.rindex(")")], roh.rsplit(")", 1)[1].split()
+                zeilen.append(f"{fn}:{s_[0]}:{(int(s_[11]) + int(s_[12])) / 100:.1f}s")
+            teile.append(f"{cmd[:40]} (PID {pid}): " + " ".join(zeilen))
+        except (OSError, ValueError, IndexError):
+            continue
+    return "\n".join(teile)
+
+
 def geraet():
     """Was am Gerät gerade los ist – alles, was beim Suchen nach „Ton weg“ hilft."""
     teile = []
@@ -76,10 +113,38 @@ def geraet():
         teile.append("Temperatur: %.1f °C" % (int(open("/sys/class/thermal/thermal_zone0/temp").read()) / 1000.0))
     except (OSError, ValueError):
         pass
+    # Soundkarte: läuft sie noch, wo steht ihr Zähler? (zeigt, ob der Ton-Server oder die Karte stehen geblieben ist)
+    try:
+        import glob
+        for pf in sorted(glob.glob("/proc/asound/card*/pcm*/sub0/status"))[:8]:
+            with open(pf) as f:
+                t_ = " ".join(f.read().split())
+            if t_ and t_ != "closed":
+                teile.append(f"{pf[13:]}: {t_[:230]}")
+    except OSError:
+        pass
+    # die Ton-Maschine selbst und der Ton-Server: was tun ihre Fäden gerade? (R = rechnet, S = wartet, D = hängt an der Karte)
+    for name in ("maschine.py", "jackd"):
+        try:
+            for pid in _aus(["pgrep", "-f", name]).split()[:2]:
+                zeilen = []
+                for tid in sorted(os.listdir(f"/proc/{pid}/task"))[:24]:
+                    with open(f"/proc/{pid}/task/{tid}/stat") as f:
+                        s_ = f.read().rsplit(")", 1)[1].split()
+                    try:
+                        with open(f"/proc/{pid}/task/{tid}/comm") as f:
+                            fn = f.read().strip()
+                    except OSError:
+                        fn = "?"
+                    zeilen.append(f"{fn}:{s_[0]}:{(int(s_[11]) + int(s_[12])) // 100}s")
+                teile.append(f"{name} (PID {pid}) Fäden [Name:Zustand:Rechenzeit]: " + " ".join(zeilen))
+        except (OSError, ValueError, IndexError):
+            pass
     if os.path.exists("/zynthian"):
         teile.append("Drosselung (vcgencmd get_throttled): " + _aus(["vcgencmd", "get_throttled"]))
         teile.append("jack2.service: " + _aus(["systemctl", "is-active", "jack2.service"]))
-        teile.append("--- JACK, letzte Zeilen ---\n" + _aus(["journalctl", "-u", "jack2", "-n", "40", "--no-pager", "-o", "short-precise"], 6))
+        teile.append("--- JACK, letzte Zeilen ---\n" + _aus(["journalctl", "-u", "jack2", "-n", "25", "--no-pager", "-o", "short-precise"], 6))
+        teile.append("--- System-Protokoll, letzte zwei Minuten ---\n" + _aus(["journalctl", "--since", "-2min", "-n", "60", "--no-pager", "-o", "short-precise"], 8)[-5000:])
         teile.append("--- Kern-Meldungen (Ton, USB, Speicher) ---\n" + "\n".join(
             z for z in _aus(["dmesg", "--ctime"], 6).splitlines()[-400:] if any(w in z.lower() for w in ("xrun", "snd", "usb", "oom", "killed", "voltage", "alsa", "jack")))[-3000:])
     return "\n".join(teile)
@@ -101,6 +166,8 @@ def anlegen(daten, art, text, version="?", mehr=""):
             f"Tekk-Maschine {version} · {art}", time.strftime("%Y-%m-%d %H:%M:%S"), "", text, "",
             "--- ton.log ---", _ende(os.path.join(daten, "ton.log"), 80), "",
             "--- haenger.log ---", _ende(os.path.join(daten, "haenger.log"), 60), "",
+            "--- ton-haenger.log (wo die Ton-Maschine hing) ---", _ende(os.path.join(daten, "ton-haenger.log"), 120), "",
+            "--- ton-ausgabe.log (Meldungen der Ton-Maschine und der JACK-Bibliothek) ---", _ende(ausgabe_datei(daten), 60), "",
             "--- Gerät ---", geraet(), "", mehr])
         o = _ordner(daten, "offen")
         for alt in offen(daten)[:-MAX_OFFEN + 1]:

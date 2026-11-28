@@ -377,7 +377,7 @@ def muster(app):
     blink = int(time.monotonic() * 4) % 2
     wucht = intensitaet(p)
     for i in range(M.NPAT):
-        r = _r(app, 4 + (i % 4) * 100, 44 + (i // 4) * 70, 96, 66)
+        r = _r(app, 4 + (i % 4) * 107, 44 + (i // 4) * 70, 103, 66)       # (etwas breiter – dafür ist die rechte Spalte schmaler)
         leer = M.muster_leer(p["muster"][i])
         akt = i == p["akt"]
         farbe = B.GRUEN if i == spielt else (B.GOLD if akt else B.LINIE)
@@ -410,15 +410,15 @@ def muster(app):
         app.zonen.neu(r, tipp=lambda q: minus() if q[0] < r.centerx else plus())
     skalen = list(M.SKALEN)
     si = skalen.index(p["skala"]) if p["skala"] in skalen else 0
-    pfeile(4, 130, M.NOTEN[p["grundton"] % 12], lambda: app.tonart(grundton=p["grundton"] - 1), lambda: app.tonart(grundton=p["grundton"] + 1))
-    pfeile(140, 264, p["skala"], lambda: app.tonart(skala=skalen[(si - 1) % len(skalen)]), lambda: app.tonart(skala=skalen[(si + 1) % len(skalen)]))
+    pfeile(4, 138, M.NOTEN[p["grundton"] % 12], lambda: app.tonart(grundton=p["grundton"] - 1), lambda: app.tonart(grundton=p["grundton"] + 1))
+    pfeile(148, 284, p["skala"], lambda: app.tonart(skala=skalen[(si - 1) % len(skalen)]), lambda: app.tonart(skala=skalen[(si + 1) % len(skalen)]))
     kn_ = (p.get("kette_n") or []) + [1] * 32
     kette = " ".join(M.MUSTER_NAMEN[k] + (f"×{kn_[i]}" if kn_[i] > 1 else "") for i, k in enumerate(p["kette"])) or "leer"
-    B.text(s, f"Kette: {kette}", 12, (app.x0 + S(8), app.y0 + S(410)), B.GOLD2 if app.e["lied"] else B.TX2, "links", max_b=S(396))
+    B.text(s, f"Kette: {kette}", 12, (app.x0 + S(8), app.y0 + S(410)), B.GOLD2 if app.e["lied"] else B.TX2, "links", max_b=S(424))
     # rechte Spalte: Aktionen
-    x, bw = 412, 274
+    x, bw = 436, 250
     # Würfel (sofort, im gewählten Stil) und daneben der Stil: Pfeile blättern, Mitte öffnet die Liste
-    r = _r(app, x, 44, 126, 34)
+    r = _r(app, x, 44, 114, 34)
 
     def wuerfel_los(q):
         if time.monotonic() - app.wuerfel_druck > 0.6:          # lang gedrückt: welcher Übergang?
@@ -427,12 +427,12 @@ def muster(app):
             app.wuerfeln(app.stil())
     knopf(app, r, "", down=lambda q: setattr(app, "wuerfel_druck", time.monotonic()), tipp=wuerfel_los, farbe=B.GOLD, aktiv=True)
     B.symbol(s, "wuerfel", (r.x + S(22), r.centery), S(11), (255, 250, 240))
-    B.text(s, "Würfeln", 14, (r.x + S(80), r.centery), (255, 250, 240), fett=True)
+    B.text(s, "Würfeln", 14, (r.x + S(72), r.centery), (255, 250, 240), fett=True)
     # darunter: den ganzen Wurf bewerten – „passt“ (kommt öfter) oder „passt nicht“ (wird seltener, würfelt gleich neu)
     urteil = getattr(app, "wurf_bewertet", (None, None))
     hier = urteil[0] == (p.get("name"), p.get("saat"))
     for j, (zeichen, wort, farbe, gut_) in enumerate((("+", "passt", B.GRUEN, True), ("–", "nein", B.ROT, False))):
-        rb = _r(app, x + j * 64, 81, 62, 25)
+        rb = _r(app, x + j * 58, 81, 56, 25)
         an = hier and urteil[1] == gut_
         B.kasten(s, B.misch(B.KARTE2, farbe, 0.6 if an else 0.14), rb, 6)
         B.kasten(s, farbe, rb, 6, 2 if an else 1)
@@ -440,7 +440,7 @@ def muster(app):
         B.text(s, wort, 10, (rb.centerx + S(7), rb.centery), B.CHAMP, max_b=rb.w - S(22))
         app.zonen.neu(rb, tipp=lambda q, gut_=gut_: app.wurf_bewerten(gut_))
     # oben der Stil (Pfeile blättern, Mitte öffnet die Liste), darunter die Würfel-Art (antippen = nächste)
-    rs = _r(app, x + 130, 44, bw - 130, 34)
+    rs = _r(app, x + 118, 44, bw - 118, 34)
     B.kasten(s, B.KARTE2, rs, 7)
     B.kasten(s, B.GOLD, rs, 7, 1)
     B.symbol(s, "pfeil_l", (rs.x + S(13), rs.centery), S(7), B.GOLD)
@@ -455,7 +455,7 @@ def muster(app):
         else:
             app.stil_liste()
     app.zonen.neu(rs, tipp=stil_tipp)
-    ra = _r(app, x + 130, 81, bw - 130, 25)
+    ra = _r(app, x + 118, 81, bw - 118, 25)
     art_farbe = {"Gemischt": B.GOLD, "Klassisch": B.ORANGE, "Instrumente": B.GRUEN, "Orchester": B.GELB, "Verträumt": B.ROSA, "Dunkel": B.VIOLETT, "Minimal": B.TX2, "Wild": B.ROT}[app.art()]
     B.kasten(s, B.misch(B.KARTE2, art_farbe, 0.22), ra, 6)
     B.kasten(s, art_farbe, ra, 6, 1)

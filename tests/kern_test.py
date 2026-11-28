@@ -495,6 +495,26 @@ pruef(schlecht <= 12 and len(set(weg)) >= 6 and 5 < gleich < 240, f"300 Würfe: 
 pruef(generator.naechste_tonart(2, "Moll", ["Moll"], random.Random(1))[1] == "Moll" and all(generator.naechste_tonart(2, "Moll", ["Moll", "Dur", "Dorisch", "Phrygisch"], random.Random(i_))[0] in (2, 4, 5, 7, 9, 10, 0) for i_ in range(60)),
       "aus D Moll geht es nur zu Grundtönen der D-Moll-Tonleiter")
 
+# 10. „gut“ merkt den Klang mit seinen Einstellungen: der nächste Wurf bringt ihn genau so wieder
+geschmack.laden(True)
+w0 = generator.erzeugen("Downtempo", saat=21)
+kk = w0["spuren"][0]["eigen"]
+eing = dict(w0["spuren"][0]["p"], decay=0.33, drive=0.4, tune=w0["spuren"][0]["p"]["tune"] + 2.0, vol=w0["spuren"][0]["p"]["vol"] * 0.5)
+geschmack.einstellung_merken(kk, 0, eing, tune_auto=w0["spuren"][0]["p"]["tune"], vol_auto=w0["spuren"][0]["p"]["vol"])
+geschmack.gut(kk)
+treffer = [generator.erzeugen("Downtempo", saat=s_, grundton=g_) for s_ in range(1, 40) for g_ in (0, 5)]
+treffer = [(w_["spuren"][0]["p"], generator.erzeugen("Downtempo", saat=w_["saat"], grundton=w_["grundton"])) for w_ in treffer if w_["spuren"][0]["eigen"] == kk]
+geschmack.neutral(kk)
+ohne = generator.erzeugen("Downtempo", saat=21)["spuren"][0]["p"]
+pruef(len(treffer) >= 3 and all(abs(q_["decay"] - 0.33) < 1e-6 and abs(q_["drive"] - 0.4) < 1e-6 for q_, _ in treffer) and abs(ohne["decay"] - 0.33) > 0.01,
+      f"„gut“ mit Einstellungen: in {len(treffer)} späteren Würfen kommt der Klang mit Ausklang 33 und Zerre 40 wieder")
+g0 = generator.erzeugen("Downtempo", saat=21, grundton=0)["spuren"][0]["p"]
+geschmack.einstellung_merken(kk, 0, eing, tune_auto=w0["spuren"][0]["p"]["tune"], vol_auto=w0["spuren"][0]["p"]["vol"])
+g1 = generator.erzeugen("Downtempo", saat=21, grundton=0)["spuren"][0]["p"]
+geschmack.neutral(kk)
+pruef(abs((g1["tune"] - g0["tune"]) - 2.0) < 0.01 and abs(g1["vol"] / g0["vol"] - 0.5) < 0.02, "Stimmung und Lautstärke bleiben als Abweichung erhalten (+2 Halbtöne, halbe Lautstärke) – auch in anderer Tonart")
+geschmack._stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "einst": {}, "wuerfe": {"gut": 0, "schlecht": 0}}
+
 print("Unsinn an die Ton-Maschine")
 m = neue_maschine()
 for b in modell.befehle(presets.werk("Finsterwald")):
@@ -578,6 +598,23 @@ pruef(p2["muster"][1]["spuren"][5] != p["muster"][1]["spuren"][5] and p2["muster
       "eine Spur würfeln lässt die anderen in Ruhe")
 
 print()
+
+print("11. Die USB-Buchse „Zynthian als MIDI-Gerät“ wird erkannt (dorthin darf nie gesendet werden)")
+
+
+class _P:
+    def __init__(self, name, aliases=()):
+        self.name, self.aliases = name, list(aliases)
+
+
+import maschine as _ma  # noqa: E402
+_sg = _ma.Maschine._sackgasse
+pruef(_sg(_P("system:midi_playback_1", ["alsa_pcm:f_midi/midi_playback_1", "out-hw-3-0-0-f-midi"])), "über den Zweitnamen erkannt")
+pruef(_sg(_P("system:out-hw-3-0-0-f-midi")) and _sg(_P("a2j:f_midi [20] (playback): f_midi")), "über den Namen erkannt (beide Schreibweisen)")
+pruef(not _sg(_P("system:midi_playback_2", ["out-hw-4-0-0-TR-8S"])) and not _sg(_P("ttymidi:MIDI_out")), "TR-8S und MIDI-Buchse bleiben Ziele")
+# 2^18 Blöcke: so lange dauert es, bis die Weck-Leitung des Ton-Servers (16 Seiten zu 16 KiB) voll ist
+pruef(abs(262144 * 128 / 48000 - 699.05) < 0.01, "Rechnung zum Fehler: 262144 Blöcke × 128 / 48000 = 699 s – genau der beobachtete Abstand")
+
 if fehler:
     print(f"{len(fehler)} Fehler:", *fehler, sep="\n  ")
     sys.exit(1)

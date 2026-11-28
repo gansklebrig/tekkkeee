@@ -79,7 +79,7 @@ Intro, Aufbau und Voll 3 bringen eine Filterfahrt mit (löschbar über „Bewegu
 eine veränderte Kopie auf den nächsten freien Platz (nochmal tippen = stärker: leicht, deutlich, kräftig). „Auto-Fill“
 spielt am Ende jedes 4. oder 8. Takts von selbst einen kurzen Wirbel. Kopieren, Leeren,
 Rückgängig (12 Schritte), Kette (Reihenfolge der Muster als Lied), Tonart, Metronom, Takt von hier/von außen.
-Regler: Tempo · Swing · Musterlänge · Länge der gewählten Spur (für versetzte Rhythmen).
+Regler: Tempo · Filter · Echo · Ausdünnen (drücken + drehen schaltet weitere durch).
 
 **Live** – sechs Flächen zum Festhalten, Filter (Mitte = offen), Delay-Echos, Master-Zerre, Mitschnitt.
 Regler: Filter (drücken: Mitte) · Delay-Echos · Hall-Pegel · Transponieren.
@@ -216,6 +216,12 @@ Ton-Server). Lesen: **Einstellungen → Protokoll**, oder am Handy die Fernbedie
 ganz unten auf „Protokoll“ tippen – der Text lässt sich dort kopieren. Muss der Ton mitten im Spiel neu starten, spielt
 die Maschine danach von selbst weiter.
 
+**Ton-Abriss alle 11½ Minuten (behoben in 0.23):** Die Tekk-Maschine schickte ihr Takt-Signal auch an die USB-Buchse, über
+die sich der Zynthian einem Rechner als MIDI-Gerät zeigt. Hängt dort kein Rechner, nimmt sie nichts ab, und der Ton-Server
+blieb nach genau 699 Sekunden Spielzeit für einige Sekunden stehen. An diese Buchse wird nun nie mehr gesendet.
+Bleibt der Ton doch einmal stehen, steht im Fehlerbericht jetzt, wo: Zustand der Soundkarte, was jeder Faden der
+Ton-Maschine und des Ton-Servers gerade tat, und die Meldungen der JACK-Bibliothek.
+
 ## Würfeln mit Übergang
 
 Läuft Musik und du würfelst, schaltet die Maschine nicht hart um, sondern wandert in ein paar Takten zum neuen Track –
@@ -287,6 +293,8 @@ Koto, Nylon-Gitarre, Sitar, Cello, Geige, kurze Streicher, Akkordeon, Celesta, V
   Klang und Schritte. Ein goldener Riegel am Spur-Reiter zeigt es. Bleibt Bass, Melodie oder Akkord, bleibt auch die Tonleiter.
 - **Daumen** (nur bei Sample-Klängen, abschaltbar unter Einstellungen): „+ gut“ (CTRL + PLAY) = der Würfel nimmt diesen Klang
   öfter. „– raus“ (CTRL + MENU) = er kommt nie wieder, und die Spur bekommt sofort einen passenden anderen.
+  „+ gut“ merkt sich den Klang **so, wie du ihn gerade eingestellt hast** (Stimmung, Ausklang, Filter, Lautstärke …):
+  würfelt die Maschine ihn später wieder, kommt er mit diesen Einstellungen. Erst einstellen, dann „+ gut“.
   Gespeichert in `geschmack.json`, bleibt bei Updates erhalten.
 - **Set-Liste:** ZS3 + MIXER legt den laufenden Track hinein, ZS3 + CTRL spielt den nächsten, ZS3 + PAD den vorigen –
   bei laufender Musik mit Übergang. Ansehen, antippen, entfernen: Menü → Set-Liste.
@@ -297,11 +305,28 @@ Koto, Nylon-Gitarre, Sitar, Cello, Geige, kurze Streicher, Akkordeon, Celesta, V
 ## Drehregler durchschalten
 
 Jeder der vier Drehregler kann mehr als seine Grundbelegung: **Regler drücken und dabei drehen** (oder oben auf sein Feld
-tippen) schaltet durch, was er einstellt – Filter, Resonanz, Delay-Echos, Delay-Pegel, Delay-Zeit, Hall-Pegel, Hall-Größe,
-Master-Zerre, Lautstärke, Transponieren, Tempo, Swing, zweiter Effekt, dazu für die gewählte Spur Lautstärke, Panorama, Filter,
-Ausklang, Stimmung, Echo, Hall, Zerre, Lebendig – und Musterlänge / Spurlänge. Die Wahl merkt sich die Maschine je Fenster und
-Regler; ein goldener Punkt im Feld zeigt, dass ein Regler umbelegt ist. Zurückdrehen führt zur Grundbelegung.
-Nur drücken (ohne Drehen) löst wie bisher die Zweitfunktion aus. Im Muster-Fenster liegt auf Regler 2 jetzt der Filter statt Swing.
+tippen) schaltet durch, was er einstellt. Die Auswahl ist auf das Spielen zugeschnitten – grobe Griffe zuerst:
+
+| Regler | drehen | drücken |
+|---|---|---|
+| Filter | zu ⇄ offen ⇄ hoch | Mitte |
+| Echo | Pegel und Länge der Echos zusammen | aus ⇄ zwei Drittel |
+| Hall | Pegel und Raumgröße zusammen | aus ⇄ zwei Drittel |
+| Master-Zerre | Zerre über alles | – |
+| Ausdünnen | nimmt Spur um Spur heraus: FX, Stab, Acid, Becken, Hat, Snare, Bass – die Kick bleibt | alles wieder da |
+| Variation | zur nächsten / vorigen Variation, in der etwas steht (wechselt im Takt) | nächste |
+| Drums · Bass · Melodie | Pegel der ganzen Gruppe, das Verhältnis der Spuren bleibt | – |
+| Transponieren, Tempo | Halbtöne, BPM | – |
+| Stil | Stil für den nächsten Wurf | würfelt |
+| gewählte Spur | Lautstärke, Filter, Ausklang, Stimmung | – |
+| Effekt-Pegel, Lautstärke | zweiter Effekt, Gesamtlautstärke | – |
+| Musterlänge, Spurlänge | zum Bauen, ganz hinten | – |
+
+Die Wahl merkt sich die Maschine je Fenster und Regler; ein goldener Punkt im Feld zeigt, dass ein Regler umbelegt ist.
+Zurückdrehen führt zur Grundbelegung. Nur drücken (ohne Drehen) löst die Zweitfunktion aus.
+Grundbelegung im Live-Fenster: Filter · Echo · Hall · Ausdünnen. Im Muster-Fenster: Tempo · Filter · Echo · Ausdünnen.
+Ein neuer Wurf bringt herausgedrehte Spuren von selbst zurück. (Swing, Resonanz, Delay-Zeit und Panorama stehen nicht mehr zur
+Wahl – sie bleiben im Klang- und Effekt-Fenster. Mit Version 0.23 beginnt die gemerkte Wahl einmal neu.)
 
 **Musterlänge** = wie viele Schritte das Muster hat, bevor es von vorn beginnt (16, 32, 48 oder 64 = ein bis vier Takte).
 **Länge <Spur>** = diese eine Spur beginnt schon früher wieder von vorn (z. B. nach 12 Schritten), während der Rest weiterläuft –

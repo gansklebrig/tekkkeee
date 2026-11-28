@@ -23,9 +23,10 @@ def laden(neu=False):
             _stand = {"gut": {str(k): int(v) for k, v in dict(d.get("gut", {})).items()}, "raus": [str(k) for k in d.get("raus", [])],
                       "punkte": {str(k): float(v) for k, v in dict(d.get("punkte", {})).items()},
                       "arten": {str(k): float(v) for k, v in dict(d.get("arten", {})).items()},
+                      "einst": {str(k): dict(v) for k, v in dict(d.get("einst", {})).items() if isinstance(v, dict)},
                       "wuerfe": {str(k): int(v) for k, v in dict(d.get("wuerfe", {"gut": 0, "schlecht": 0})).items()}}
         except (OSError, ValueError, TypeError, AttributeError):
-            _stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "wuerfe": {"gut": 0, "schlecht": 0}}
+            _stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "einst": {}, "wuerfe": {"gut": 0, "schlecht": 0}}
     return _stand
 
 
@@ -50,6 +51,29 @@ def urteil(kennung):
     return "raus" if kennung in s["raus"] else ("gut" if s["gut"].get(kennung) else "")
 
 
+# Was zu „so wie er jetzt eingestellt ist“ gehört – Tonhöhe und Lautstärke werden als Abweichung vom automatisch Gestimmten /
+# Gepegelten gemerkt, damit es in jeder Tonart stimmt
+EINST_REGLER = ("decay", "cut", "res", "drive", "rev", "dly", "pan", "accent", "var", "fx2", "sc")
+
+
+def einstellung_merken(kennung, spur, p, tune_auto=0.0, vol_auto=None):
+    """Zum „gut“ gehören die Einstellungen von jetzt: beim nächsten Wurf bekommt der Klang auf dieser Spur genau sie wieder."""
+    s = laden()
+    e = {k: round(float(p[k]), 4) for k in EINST_REGLER if k in p}
+    e["tune_d"] = round(float(p.get("tune", 0.0)) - float(tune_auto or 0.0), 3)
+    if vol_auto:
+        e["vol_f"] = round(max(0.25, min(4.0, float(p.get("vol", vol_auto)) / float(vol_auto))), 3)
+    elif "vol" in p:
+        e["vol"] = round(float(p["vol"]), 3)
+    s.setdefault("einst", {})[kennung] = {"spur": int(spur), "p": e}
+
+
+def einstellung(kennung, spur):
+    """Die gemerkten Einstellungen dieses Klangs für diese Spur – oder None."""
+    e = laden().get("einst", {}).get(kennung)
+    return e["p"] if e and e.get("spur") == spur and isinstance(e.get("p"), dict) else None
+
+
 def gut(kennung):
     s = laden()
     if kennung in s["raus"]:
@@ -68,6 +92,7 @@ def raus(kennung):
 
 def neutral(kennung):
     s = laden()
+    s.get("einst", {}).pop(kennung, None)
     s["gut"].pop(kennung, None)
     if kennung in s["raus"]:
         s["raus"].remove(kennung)

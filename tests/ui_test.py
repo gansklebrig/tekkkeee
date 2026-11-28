@@ -663,7 +663,32 @@ for _ in range(40):
     app.regler_weiter(3, 1)
     alle.add(app.regler()[3][0])
 app.e["regler_wahl"] = {}
-pruef(len(alle) >= 20, f"zur Wahl stehen {len(alle)} Regler (Effekte, Spur-Klang, Tempo, Längen)")
+pruef(12 <= len(alle) <= 20 and {"Hall", "Variation", "Transponieren"} <= alle and not any("Swing" in x for x in alle),
+      f"zur Wahl stehen {len(alle)} Regler für den Auftritt (Echo, Hall, Ausdünnen, Variation, Gruppen …)")
+app.duenn_dreh(3)
+pruef(app.duenn == 3 and app._maske() == (1 << 7 | 1 << 6 | 1 << 5), "Ausdünnen: drei Klicks nehmen FX, Stab und Acid heraus")
+app.live_setzen("drums", True)
+pruef(app._maske() == (0b1111 | 1 << 7 | 1 << 6 | 1 << 5), "… und verträgt sich mit „Drums weg“")
+app.live_setzen("drums", False)
+app.duenn_dreh(99)
+pruef(app.duenn == 7 and not app._maske() & 1, "ganz aufgedreht bleibt nur die Kick")
+app.duenn_dreh(wert=0)
+pruef(app._maske() == 0, "Regler drücken bringt alles zurück")
+app.echo_dreh(wert=0.0)
+m0, f0 = app.projekt["g"]["dly_mix"], app.projekt["g"]["dly_fb"]
+app.echo_dreh(10)
+pruef(m0 == 0 and app.projekt["g"]["dly_mix"] > 0.5 and app.projekt["g"]["dly_fb"] > f0, "Echo: ein Regler hebt Pegel und Fahnenlänge zusammen")
+v_ = [app.projekt["spuren"][t_]["p"]["vol"] for t_ in (0, 1, 2, 3)]
+app.gruppe_dreh("drums", -30)
+pruef(all(app.projekt["spuren"][t_]["p"]["vol"] == 0 for t_ in (0, 1, 2, 3)), "Drums-Regler zieht alle vier Schlagzeug-Spuren zu")
+app.gruppe_dreh("drums", 30)
+app.gruppe_dreh("drums", round((max(v_) - app.gruppe_pegel("drums")) / 0.04))
+n_ = [app.projekt["spuren"][t_]["p"]["vol"] for t_ in (0, 1, 2, 3)]
+pruef(all(abs(a_ - b_) <= 0.05 for a_, b_ in zip(v_, n_)), f"… und beim Aufdrehen stimmt das Verhältnis wieder ({v_} → {n_})")
+akt0 = app.projekt["akt"]
+app.variation_dreh(1)
+pruef(app.projekt["akt"] != akt0 and any(s for sp in app.muster["spuren"] for s in sp), f"Variation-Regler: weiter zu {M.MUSTER_NAMEN[app.projekt['akt']]} (leere werden übersprungen)")
+app.muster_wahl(akt0, sofort=True)
 app.ansicht = "raster"
 
 print("Mithören: gespielte Noten → Tonart")

@@ -266,7 +266,19 @@ class Ton:
             pass
         try:
             Ton.python = Ton.python or python_mit("numpy", "jack")
-            self.proc = subprocess.Popen([Ton.python, os.path.join(HIER, "maschine.py")])
+            aus = None
+            try:                                               # was die Ton-Maschine und die JACK-Bibliothek melden, kommt in den Fehlerbericht
+                pf = bericht.ausgabe_datei(DATEN)               # im Arbeitsspeicher – auf der SD-Karte könnte das Schreiben den Ton aufhalten
+                if os.path.exists(pf) and os.path.getsize(pf) > 150000:
+                    os.replace(pf, pf + ".alt")
+                aus = open(pf, "ab")
+                aus.write(f"\n===== Start {time.strftime('%Y-%m-%d %H:%M:%S')} =====\n".encode())
+                aus.flush()
+            except OSError:
+                aus = None
+            self.proc = subprocess.Popen([Ton.python, os.path.join(HIER, "maschine.py")], stderr=aus)
+            if aus:
+                aus.close()
         except OSError as e:
             print("Ton-Maschine startet nicht:", e, file=sys.stderr)
 
@@ -311,6 +323,10 @@ class Ton:
                 self.spielte = bool(self.z and self.z[0] > 0.5) or getattr(self, "spielte", False)
                 protokoll(f"Oberfläche: Ton-Maschine {'ist beendet' if tot else 'antwortet seit 4 s nicht'} – wird neu gestartet (Start Nr. {self.starts + 1})")
                 if self.bereit:                                # (nicht beim allerersten Start und nicht in der Startphase)
+                    try:                                       # Momentaufnahme, solange die hängende Maschine noch lebt
+                        self.lage = getattr(self, "lage", "") + "\n--- im Augenblick des Stillstands ---\n" + bericht.geraet_kurz()
+                    except Exception:
+                        pass
                     bericht.anlegen_spaeter(DATEN, "ton-neustart", f"Die Ton-Maschine {'ist beendet' if tot else 'antwortet seit 4 s nicht'} und wird neu gestartet. "
                                             f"Rückgabewert: {self.proc.poll() if self.proc else '–'} · spielte: {self.spielte}", version(), getattr(self, "lage", ""))
                 self.z = None
@@ -319,6 +335,14 @@ class Ton:
         return self.z
 
     def beenden_hart(self):
+        try:
+            import signal
+            pid = self.proc.pid if self.proc is not None else self.fremd_pid
+            if pid and (self.proc is None or self.proc.poll() is None):
+                os.kill(pid, signal.SIGUSR1)                    # erst aufschreiben lassen, wo sie hängt (ton-haenger.log) …
+                time.sleep(0.25)
+        except (OSError, AttributeError):
+            pass
         try:
             if self.proc is not None:
                 self.proc.kill()
@@ -407,6 +431,10 @@ class App:
         self.haenger = 0
         self.stick_lauf = None
         self.live = {k: False for k in M.LIVE}
+        self.duenn = 0                                         # „Ausdünnen“: so viele Spuren sind gerade herausgedreht
+        self.gruppe_merk = {}
+        if self.e.get("regler_stand") != self.REGLER_STAND:    # die Auswahl der Drehregler wurde neu geordnet – alte Wahl verwerfen
+            self.e["regler_wahl"], self.e["regler_stand"] = {}, self.REGLER_STAND
         self.rec = False
         self.mitschnitt = False
         self.toast = ("", 0.0)
@@ -763,7 +791,7 @@ class App:
             for k, m in M.MASKEN.items():
                 if self.live[k]:
                     maske |= m
-            self.ton.cmd(c="g", k="breakmask", v=maske)
+            self.ton.cmd(c="g", k="breakmask", v=self._maske())
         else:
             self.ton.cmd(c="g", k=name, v=1 if an else 0)
 
@@ -1190,6 +1218,7 @@ class App:
     # ------------------------------------------------------------------ Projekt
     def wuerfeln(self, stil=None):
         self.merken()
+        self.duenn = 0                                         # der neue Track kommt vollständig
         war = self.spielt()
         alt = self.projekt
         fest = [x for x in alt.get("fest", []) if 0 <= x < M.NT]
@@ -1310,8 +1339,14 @@ class App:
         if geschmack.urteil(k) == "gut":
             geschmack.neutral(k)
             return self.melde("Bewertung zurückgenommen", 1.5)
+        # mit den Einstellungen von jetzt (Stimmung, Ausklang, Filter, Hall …) – nicht so, wie er gewürfelt wurde
+        sp = self.projekt["spuren"][self.spur]
+        rolle = {0: "kick", 1: "snare", 2: "hat"}.get(self.spur)
+        probe = {"p": dict(sp["p"]), "eigen": sp.get("eigen", ""), "name": sp["name"]}
+        st = PR.einpassen(probe, k, self.projekt["grundton"], rolle)          # was die Automatik für diese Tonart einstellen würde
+        geschmack.einstellung_merken(k, self.spur, sp["p"], tune_auto=st or 0.0, vol_auto=probe["p"].get("vol") if rolle else None)
         geschmack.gut(k)
-        self.melde(f"Gemerkt: „{k.split('/')[-1]}“ kommt beim Würfeln öfter", 2.5)
+        self.melde(f"Gemerkt: „{k.split('/')[-1]}“ kommt öfter – mit den Einstellungen von jetzt", 2.5)
 
     def daumen_runter(self):
         """Klang verbannen – und die Spur bekommt sofort einen anderen, der zur selben Aufgabe passt."""
@@ -1796,10 +1831,65 @@ class App:
 
     # Was ein Drehregler außer seiner Grundbelegung noch sein kann: Regler drücken + drehen (oder oben auf sein Feld tippen)
     # schaltet durch. Gemerkt je Fenster und Regler – so spart man sich den Sprung in ein anderes Fenster.
-    REGLER_FACH = [("g", "filter"), ("g", "fres"), ("g", "dly_fb"), ("g", "dly_mix"), ("g", "dly_time"), ("g", "rev_mix"), ("g", "rev_size"), ("g", "drive"),
-                   ("g", "vol"), ("g", "transpose"), ("g", "bpm"), ("g", "swing"), ("g", "fx2_mix"), ("g", "fx2_rate"), ("g", "fx2_tiefe"),
-                   ("p", "vol"), ("p", "pan"), ("p", "cut"), ("p", "res"), ("p", "decay"), ("p", "tune"), ("p", "dly"), ("p", "rev"), ("p", "drive"),
-                   ("p", "fx2"), ("p", "var"), ("x", "musterlaenge"), ("x", "spurlaenge")]
+    # Bewusst wenige, dafür solche, die man beim Spielen wirklich greift – grobe Griffe zuerst, Feinheiten der gewählten Spur zuletzt.
+    REGLER_FACH = [("g", "filter"), ("m", "echo"), ("m", "hall"), ("g", "drive"), ("m", "duenn"), ("m", "variation"),
+                   ("m", "drums"), ("m", "bass"), ("m", "melodie"), ("g", "transpose"), ("g", "bpm"), ("m", "stil"),
+                   ("p", "vol"), ("p", "cut"), ("p", "decay"), ("p", "tune"), ("g", "fx2_mix"), ("g", "vol"),
+                   ("x", "musterlaenge"), ("x", "spurlaenge")]         # zum Bauen, ganz hinten
+    REGLER_STAND = 2                                            # ändert sich die Liste, gilt die gemerkte Wahl nicht mehr
+    GRUPPEN = {"drums": ("Drums", (0, 1, 2, 3)), "bass": ("Bass", (4,)), "melodie": ("Melodie", (5, 6, 7))}
+    DUENN_FOLGE = (7, 6, 5, 3, 2, 1, 4)                         # in dieser Reihenfolge fallen die Spuren weg – die Kick bleibt bis zuletzt
+
+    def _maske(self):
+        maske = 0
+        for k, m in M.MASKEN.items():
+            if self.live[k]:
+                maske |= m
+        for t_ in self.DUENN_FOLGE[:getattr(self, "duenn", 0)]:
+            maske |= 1 << t_
+        return maske
+
+    def duenn_dreh(self, d=0, wert=None):
+        """Ausdünnen: ein Dreh nimmt Spur um Spur heraus (FX, Stab, Acid, Becken … zuletzt der Bass) und bringt sie zurück."""
+        self.duenn = max(0, min(len(self.DUENN_FOLGE), (self.duenn + d) if wert is None else wert))
+        self.ton.cmd(c="g", k="breakmask", v=self._maske())
+
+    def echo_dreh(self, d=0, wert=None):
+        g = self.projekt["g"]
+        m = max(0.0, min(1.0, (g["dly_mix"] / 1.5 + d * 0.04) if wert is None else wert))
+        self.glob_aendern("dly_mix", wert=m * 1.5)
+        self.glob_aendern("dly_fb", wert=0.25 + m * 0.6)        # mehr Echo = auch längere Fahnen
+
+    def hall_dreh(self, d=0, wert=None):
+        g = self.projekt["g"]
+        m = max(0.0, min(1.0, (g["rev_mix"] / 1.5 + d * 0.04) if wert is None else wert))
+        self.glob_aendern("rev_mix", wert=m * 1.5)
+        self.glob_aendern("rev_size", wert=0.35 + m * 0.6)
+
+    def gruppe_pegel(self, name):
+        sp = self.projekt["spuren"]
+        return max(sp[t_]["p"]["vol"] for t_ in self.GRUPPEN[name][1])
+
+    def gruppe_dreh(self, name, d):
+        """Pegel einer ganzen Gruppe – das Verhältnis der Spuren untereinander bleibt."""
+        alt = self.gruppe_pegel(name)
+        neu = max(0.0, min(1.2, alt + d * 0.04))
+        merk = self.gruppe_merk.setdefault(name, {})
+        if alt > 0.02:                                          # Verhältnis merken, solange etwas zu hören ist
+            for t_ in self.GRUPPEN[name][1]:
+                merk[t_] = self.projekt["spuren"][t_]["p"]["vol"] / alt
+        for t_ in self.GRUPPEN[name][1]:
+            self.spur_aendern(t_, "vol", wert=neu * merk.get(t_, 1.0))
+
+    def variation_dreh(self, d):
+        """Zur nächsten Variation, in der etwas steht (leere Muster werden übersprungen)."""
+        ms = self.projekt["muster"]
+        m = self.projekt["akt"]
+        for _ in range(len(ms)):
+            m = (m + (1 if d > 0 else -1)) % len(ms)
+            if any(s for sp in ms[m]["spuren"] for s in sp):
+                break
+        self.muster_wahl(m)
 
     def _regler_ort(self):
         a = self.ansicht
@@ -1811,6 +1901,29 @@ class App:
         if art == "p" and key in M.SPUR_REGLER:
             r = self.r_spur(key)
             return (f"{r[0]} · {self.projekt['spuren'][self.spur]['name']}",) + tuple(r[1:])
+        if art == "m":
+            g = self.projekt["g"]
+            if key == "echo":
+                v = g["dly_mix"] / 1.5
+                return ("Echo", f"{v * 100:.0f} %", v, lambda d: self.echo_dreh(d), lambda: self.echo_dreh(wert=0.0 if v > 0.02 else 0.67))
+            if key == "hall":
+                v = g["rev_mix"] / 1.5
+                return ("Hall", f"{v * 100:.0f} %", v, lambda d: self.hall_dreh(d), lambda: self.hall_dreh(wert=0.0 if v > 0.02 else 0.67))
+            if key == "duenn":
+                n = self.duenn
+                namen = [self.projekt["spuren"][t_]["name"] for t_ in self.DUENN_FOLGE[:n]]
+                return ("Ausdünnen", "alles da" if not n else ("nur Kick" if n >= 7 else f"ohne {namen[-1]} +{n - 1}" if n > 1 else f"ohne {namen[0]}"),
+                        n / 7, lambda d: self.duenn_dreh(d), lambda: self.duenn_dreh(wert=0))
+            if key == "variation":
+                return ("Variation", M.MUSTER_NAMEN[self.projekt["akt"]], (self.projekt["akt"] + 1) / len(self.projekt["muster"]),
+                        self.variation_dreh, lambda: self.variation_dreh(1))
+            if key == "stil":
+                n = generator.STIL_NAMEN
+                return ("Stil · drücken würfelt", self.stil(), (n.index(self.stil()) + 1) / len(n), self.stil_weiter, lambda: self.wuerfeln())
+            if key in self.GRUPPEN:
+                v = self.gruppe_pegel(key)
+                return (self.GRUPPEN[key][0] + " leiser/lauter", f"{v * 100:.0f} %", v / 1.2, lambda d: self.gruppe_dreh(key, d), None)
+            return None
         m = self.muster
         if key == "musterlaenge":
             return ("Musterlänge", f"{m['len']} Schritte", m["len"] / 64, self.muster_laenge, None)
@@ -1901,13 +2014,10 @@ class App:
         if a == "live" and self.lseite == 1:
             return [self.r_glob("fx2_rate", None, 2), self.r_glob("fx2_tiefe", None, 2), self.r_glob("fx2_mix", None, 2), self.r_glob("rev_size", None, 2)]
         if a == "muster":
-            m = self.muster
             return [self.r_glob("bpm", self.tippen), self.r_glob("filter", lambda: self.glob_aendern("filter", wert=0.5), 2),
-                    ("Musterlänge", f"{m['len']} Schritte", m["len"] / 64, self.muster_laenge, None),
-                    (f"Länge {self.projekt['spuren'][self.spur]['name']}", "wie Muster" if not m["tlen"][self.spur] else str(m["tlen"][self.spur]),
-                     self.laenge() / 64, self.spur_laenge, lambda: (m["tlen"].__setitem__(self.spur, 0), self.muster_senden([self.spur])))]
-        return [self.r_glob("filter", lambda: self.glob_aendern("filter", wert=0.5), 2), self.r_glob("dly_fb", None, 2),
-                self.r_glob("rev_mix", None, 2), self.r_glob("transpose")]
+                    self._regler_aus_fach("m", "echo"), self._regler_aus_fach("m", "duenn")]
+        return [self.r_glob("filter", lambda: self.glob_aendern("filter", wert=0.5), 2), self._regler_aus_fach("m", "echo"),
+                self._regler_aus_fach("m", "hall"), self._regler_aus_fach("m", "duenn")]
 
     # ------------------------------------------------------------------ Eingaben
     def taste(self, name, an):
