@@ -36,9 +36,9 @@ STILE = {
     # Hi-Tech: hell, zappelig, verspielt – Laser, Zwitschern, Stotter-Leads über kurzen, klickenden Kicks
     "Hi-Tech": dict(bpm=(178, 198), swing=0.0, kick=[], kickdrive=0.15, bass="roll", acid=1.0, stab=0.2, snare="off", hat="16",
                     hall=0.45, zerre=0.2, psy=3, skalen=["Phrygisch", "Hijaz", "Harmonisch", "Phrygisch"]),
-    # Psycore: finster und roh – noch schneller, wenig Melodie, Grollen, Schreie, reibende Flächen, viel Zerre
-    "Psycore": dict(bpm=(205, 235), swing=0.0, kick=[], kickdrive=0.3, bass="roll", acid=0.6, stab=0.2, snare="off", hat="16",
-                    hall=0.7, zerre=0.35, psy=4, skalen=["Chromatisch", "Phrygisch", "Phrygisch"]),
+    # Psycore: finster, schnell und melodisch – rasende Läufe über Grollen, Schreien und reibenden Flächen
+    "Psycore": dict(bpm=(205, 235), swing=0.0, kick=[], kickdrive=0.3, bass="roll", acid=0.9, stab=0.2, snare="off", hat="16",
+                    hall=0.7, zerre=0.35, psy=4, skalen=["Harmonisch", "Phrygisch", "Hijaz", "Moll", "Harmonisch"]),
 }
 # die ruhigen: echte Instrumente statt Acid-Linie, weiche Trommeln, viel Raum
 STILE.update({
@@ -308,6 +308,42 @@ def arpeggio(r, skala, dichte=0.8):
             continue
         s[i] = schritt(vel=104 if i % 4 == 0 else 84, note=toene[form[k % len(form)]], laenge=1)
         k += 1
+    return s
+
+
+def core_melodie(r, skala, form="lauf"):
+    """Melodischer Psycore: ein kleines Motiv, das Schlag für Schlag die Tonleiter hinab- oder hinaufwandert (Sequenz).
+    form: „lauf“ Sechzehntel-Sequenz · „bogen“ gebrochene Akkorde mit Antwort · „triller“ Wechselnoten und Sprünge · „weit“ langsam, für den Break"""
+    n = len(SKALEN[skala])
+    grad = lambda st: _grad(skala, st % n) + 12 * (st // n)       # noqa: E731  (Stufe darf über die Oktave hinaus)
+    s = {}
+    if form == "weit":                                            # wenige lange Töne, fallend – der Atemzug im Break
+        st, pos = r.choice([7, 9, 4]), 0
+        while pos < L:
+            ln = r.choice([3, 4, 6])
+            s[pos] = schritt(vel=100, note=grad(st), laenge=ln, slide=1 if pos and r.random() < 0.3 else 0)
+            st += r.choice([-1, -1, -2, 2])
+            pos += ln + r.choice([0, 1, 2])
+        return s
+    motive = {"lauf": [[0, 1, 2, 1], [0, 2, 1, 0], [2, 1, 0, 1], [0, 1, 2, 4], [4, 2, 1, 0]],
+              "bogen": [[0, 2, 4, 7], [7, 4, 2, 0], [0, 4, 2, 4], [0, 2, 4, 2]],
+              "triller": [[0, 1, 0, 1], [0, 7, 0, 7], [0, 1, 0, 4], [4, 0, 4, 0]]}[form]
+    motiv = r.choice(motive)
+    weg = r.choice([[7, 6, 5, 4, 5, 4, 3, 2], [4, 5, 6, 7, 6, 5, 4, 4], [7, 7, 5, 5, 4, 4, 2, 2], [2, 4, 5, 7, 5, 4, 2, 0], [7, 5, 6, 4, 5, 3, 4, 2]])
+    if form == "bogen":
+        weg = r.choice([[0, 0, 3, 3, 4, 4, 0, 0], [0, 3, 0, 4, 0, 3, 4, 0], [0, 0, 5, 5, 3, 3, 4, 4]])
+    for schlag in range(8):
+        halten = schlag in (3, 7) and r.random() < 0.6           # Phrasen-Ende: ein langer Ton statt vier kurzer
+        pause = schlag in (1, 5) and form == "bogen" and r.random() < 0.35
+        if pause:
+            continue
+        if halten:
+            s[schlag * 4] = schritt(vel=112, note=grad(weg[schlag] + motiv[0]), laenge=3)
+            continue
+        for i in range(4):
+            if i == 3 and r.random() < 0.12:
+                continue
+            s[schlag * 4 + i] = schritt(vel=112 if i == 0 else 90, note=grad(weg[schlag] + motiv[i]), slide=1 if (i == 2 and r.random() < 0.15) else 0)
     return s
 
 
@@ -641,9 +677,9 @@ def _klaenge_grund(r, projekt, stil):
     if psy == 3:                                       # Hi-Tech: heller, quietschender, schneller Lead
         sp[5]["p"].update(okt=1, cut=r.uniform(0.4, 0.52), res=r.uniform(0.78, 0.88), envmod=r.uniform(0.6, 0.75), fdecay=r.uniform(0.14, 0.24),
                           decay=0.3, glide=0.4, dly=0.4, rev=0.15)
-    elif psy == 4:                                     # Psycore: tief, zugeschnürt, verzerrt – eher Knurren als Melodie
-        sp[5]["p"].update(okt=0, wave=0, cut=r.uniform(0.2, 0.3), res=r.uniform(0.5, 0.65), envmod=r.uniform(0.4, 0.55), fdecay=r.uniform(0.1, 0.18),
-                          decay=0.25, drive=0.75, dly=0.5, rev=0.35, vol=0.5, glide=0.15)
+    elif psy == 4:                                     # Psycore: ein singender, angezerrter Lead – dunkler als Hi-Tech, aber klar genug für Melodien
+        sp[5]["p"].update(okt=1, wave=r.choice([0, 0, 1]), cut=r.uniform(0.4, 0.5), res=r.uniform(0.45, 0.6), envmod=r.uniform(0.4, 0.55),
+                          fdecay=r.uniform(0.16, 0.26), decay=0.35, rel=0.1, drive=0.5, dly=0.42, rev=0.3, vol=0.5, glide=0.1, fat=0.3)
         sp[4]["p"].update(cut=r.uniform(0.22, 0.27), drive=min(1.0, 0.45 + d["zerre"]), decay=0.13)
         projekt["g"].update(rev_size=0.85, dly_fb=0.6)
     if psy >= 2:
@@ -956,16 +992,10 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
             for s_ in teile[7].values():
                 if r.random() < 0.4:
                     s_[4] = r.choice([2, 3, 4])
-        if d["psy"] == 4:                              # Psycore: gerade Kick ohne Gnade, kaum Melodie, dafür Reibung und Lärm
+        if d["psy"] == 4:                              # Psycore: gerade Kick ohne Gnade, darüber rasende Melodien, Reibung und Lärm
             teile[0] = {i: schritt(vel=124) for i in range(L) if i % 4 == 0}
             if not instr5:
-                duenn = {}
-                for i, s_ in teile[5].items():
-                    if i % 8 == 0 or r.random() < 0.5:
-                        s_[1] = min(12, max(-12, s_[1] % 12 - (12 if s_[1] % 12 > 6 else 0))) + r.choice([0, 0, 0, 1, -1, 6])   # eng, reibend
-                        s_[4] = 2 if r.random() < 0.2 else 1
-                        duenn[i] = s_
-                teile[5] = duenn
+                teile[5] = core_melodie(r, sk, "lauf")
             teile[3] = {i: schritt(vel=r.choice([84, 100, 112]), prob=r.choice([100, 100, 80])) for i in range(L) if euklid(r.choice([7, 9]), 16, r.randint(0, 5))[i % 16] and i % 4}
             teile[6] = {0: schritt(vel=100), 16: schritt(vel=92)}
             for s_ in teile[7].values():
@@ -985,6 +1015,9 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         acid_b, acid_c = melodie(r, sk, 0.5), melodie(r, sk, 0.85)
     if flaeche and not ruhig:
         stab_b = {0: schritt(vel=84, laenge=30)}
+    break_mel = None
+    if d.get("psy") == 4 and not instr5:               # drei verschiedene Melodien für die vollen Muster, eine weite für den Break
+        acid_b, acid_c, break_mel = core_melodie(r, sk, "bogen"), core_melodie(r, sk, r.choice(["triller", "lauf"])), core_melodie(r, sk, "weit")
     if welle:
         acid_b = arpeggio(r, sk, 0.5 if welle == 1 else 0.4) if welle == 1 else klage(r, sk)
         acid_c = arpeggio(r, sk, 0.9) if welle == 1 else melodie(r, sk, 0.6)
@@ -1005,7 +1038,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         ("Intro", {2: teile[2], 3: teile[3], 4: teile[4], 6: teile[6] if d["stab"] > 0.5 else {}}),
         ("Haupt", {0: kick2, 1: teile[1], 2: teile[2], 3: teile[3], 4: teile[4], 6: mit_stab, 7: teile[7]}),
         ("Voll", {0: teile[0], 1: teile[1], 2: teile[2], 3: teile[3], 4: teile[4], 5: teile[5], 6: teile[6], 7: teile[7]}),
-        ("Break", {1: halb, 3: teile[3], 5: teile[5] if d["acid"] >= 0.5 else {}, 6: teile[6], 7: {0: schritt(vel=100)}}),
+        ("Break", {1: halb, 3: teile[3], 5: break_mel if break_mel is not None else (teile[5] if d["acid"] >= 0.5 else {}), 6: teile[6], 7: {0: schritt(vel=100)}}),
         ("Haupt 2", {0: kick_b, 1: teile[1], 2: hat_b, 3: offen_b, 4: teile[4], 6: stab_b, 7: teile[7]}),
         ("Haupt 3", {0: kick2, 1: snare_b, 2: teile[2], 3: teile[3], 4: bass_b, 5: {k: v for k, v in teile[5].items() if k < 16}, 7: teile[7]}),
         ("Voll 2", {0: teile[0], 1: teile[1], 2: hat_b, 3: teile[3], 4: teile[4], 5: acid_b, 6: teile[6], 7: teile[7]}),

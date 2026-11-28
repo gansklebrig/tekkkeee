@@ -383,9 +383,11 @@ Seit 0.24 sind das zwei getrennte Stile:
 
 - **Hi-Tech** (178–198 BPM): hell, zappelig, verspielt. Kurze, klickende Kicks, ein quietschender Lead, der stottert und in
   Oktaven springt, dazu Laser, Zwitschern, Morse-Blips und Gummi-Töne auf der Effekt-Spur.
-- **Psycore** (205–235 BPM): finster und roh. Gerade Kick ohne Vorschlag, kaum Melodie – der Lead knurrt tief und verzerrt in
-  engen, reibenden Tönen. Auf der Effekt-Spur Grollen, Schreie, Kettensäge; darunter nur die dunklen Flächen (Abgrund, Dröhnen,
-  Höhle, Metall). Mehr Zerre, größerer Hall.
+- **Psycore** (205–235 BPM): finster, schnell und melodisch. Gerade Kick ohne Vorschlag, darüber ein singender, angezerrter
+  Lead mit rasenden Läufen: ein kleines Motiv wandert Schlag für Schlag die Tonleiter hinab oder hinauf. Jeder Track hat drei
+  verschiedene Melodien (Voll, Voll 2, Voll 3 – im Gipfel eine Oktave höher) und eine weite, langsame für den Break.
+  Intro, Haupt, Haupt 2, Nackt und Outro bleiben ohne Melodie: das sind die leeren, düsteren Schichten mit Grollen, Schreien
+  und dunklen Flächen. Tonarten: Harmonisch, Phrygisch, Hijaz, Moll.
 
 Dafür kamen 67 neue, selbst berechnete Klänge dazu (frei, CC0): 8 Hi-Tech-Kicks, 4 weitere Psycore-Kicks, Hats, Snares und
 46 Effekte. Jede Psy-Stufe (Psytrance, Dark Psy, Hi-Tech, Psycore) würfelt ihre Effekte jetzt nur noch aus den Familien, die zu
