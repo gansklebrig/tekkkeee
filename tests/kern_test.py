@@ -3,6 +3,7 @@
 """Kern-Test ohne JACK: jeden Stil erzeugen, 8 Takte rechnen, auf Stille/Übersteuerung/NaN/Tempo prüfen,
 MIDI-Clock als Master (24 Ticks je Viertel) und als Slave (folgt einem fremden Tempo), Speichern/Laden."""
 import os
+import random
 import sys
 import tempfile
 import time
@@ -446,6 +447,26 @@ m.befehl({"c": "trig", "t": 5, "n": 3, "v": 110})
 aus, _ = rechnen(m, 0.3)
 pruef(np.isfinite(aus).all() and np.abs(aus).max() > 0.01, "unsinnige Lagen-Befehle stören nicht")
 pruef(klang.lagen("frei/kick Dub 1") == [] and klang.lagen("kick/Rund") == [], "Trommeln und Einzelklänge bleiben einlagig")
+
+# 8. Ganzen Wurf bewerten: die Chancen verschieben sich sanft – für die Klänge und für Stil + Art
+geschmack.laden(True)
+w_ = generator.erzeugen("Techno", saat=41, art="Orchester")
+kl_ = [sp["eigen"] for sp in w_["spuren"] if sp["eigen"]]
+mel = w_["spuren"][5]["eigen"]
+def haeufig(n=150):  # noqa: E306
+    return sum(1 for s_ in range(1, n) if generator.erzeugen("Techno", saat=s_, art="Orchester")["spuren"][5]["eigen"] == mel)
+normal = haeufig()
+for _ in range(3):
+    geschmack.wurf(kl_, "Techno", "Orchester", False)
+selten = haeufig()
+arten_schlecht = [generator.art_waehlen(random.Random(i), "Techno") for i in range(400)].count("Orchester")
+for _ in range(7):
+    geschmack.wurf(kl_, "Techno", "Orchester", True)
+oft = haeufig()
+arten_gut = [generator.art_waehlen(random.Random(i), "Techno") for i in range(400)].count("Orchester")
+pruef(selten <= normal and oft > max(normal, selten) and mel not in geschmack.laden()["raus"], f"Melodie-Klang des Wurfs: normal {normal}×, nach „passt nicht“ {selten}×, nach „passt“ {oft}× (nie verbannt)")
+pruef(arten_gut > arten_schlecht * 1.5, f"„Gemischt“ zieht Orchester im Techno nach schlechten Würfen {arten_schlecht}×, nach guten {arten_gut}× von 400")
+geschmack._stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "wuerfe": {"gut": 0, "schlecht": 0}}
 
 print("Unsinn an die Ton-Maschine")
 m = neue_maschine()

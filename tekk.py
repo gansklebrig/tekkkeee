@@ -1279,6 +1279,23 @@ class App:
         nr = int(sp["p"].get("sample", 0))
         return klang.NAMEN[nr] if not eig and nr < len(klang.NAMEN) else None
 
+    def wurf_bewerten(self, gut):
+        """Den ganzen Wurf bewerten – die Mischung, nicht einen einzelnen Klang. Gut: alle Klänge darin und die Verbindung
+        Stil + Art bekommen einen Pluspunkt. Schlecht: je einen Minuspunkt (kein Bann), und es wird gleich neu gewürfelt."""
+        p = self.projekt
+        klaenge = [k for k in (self.spur_kennung(t) for t in range(M.NT)) if k]
+        marke = (p.get("name"), p.get("saat"))
+        if getattr(self, "wurf_bewertet", None) == (marke, gut):
+            return self.melde("Dieser Wurf ist schon bewertet", 1.5)
+        if getattr(self, "wurf_bewertet", (None, None))[0] == marke:     # Meinung geändert: die erste Bewertung zurücknehmen
+            geschmack.wurf(klaenge, p.get("stil", ""), p.get("art", "Klassisch"), not self.wurf_bewertet[1])
+        geschmack.wurf(klaenge, p.get("stil", ""), p.get("art", "Klassisch"), gut)
+        self.wurf_bewertet = (marke, gut)
+        if gut:
+            return self.melde(f"Guter Wurf – gemerkt: {p.get('stil', '')} · {p.get('art', '')} und seine {len(klaenge)} Klänge kommen öfter", 3)
+        self.melde("Wurf passt nicht – gemerkt. Es wird neu gewürfelt …", 2)
+        self.wuerfeln(self.stil())
+
     def daumen_hoch(self):
         k = self.spur_kennung()
         if not k:

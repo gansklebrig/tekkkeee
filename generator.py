@@ -345,9 +345,9 @@ INSTR_SCHLAG = ["saite Streicher kurz", "taste Dub Orgel", "ton Dub Akkord", "sa
                 "taste Marimba weich", "taste Steeldrum", "saite Koto"]
 
 
-def art_waehlen(r=random):
-    """Für „Gemischt“: eine Art auslosen (Instrumente am häufigsten)."""
-    return r.choices([a for a, _ in ART_GEWICHT], [w for _, w in ART_GEWICHT])[0]
+def art_waehlen(r=random, stil=None):
+    """Für „Gemischt“: eine Art auslosen (Instrumente am häufigsten) – bewertete Würfe verschieben die Chancen je Stil."""
+    return r.choices([a for a, _ in ART_GEWICHT], [w * (geschmack.art_gewicht(stil, a) if stil else 1.0) for a, w in ART_GEWICHT])[0]
 
 
 def _art_klaenge(r, projekt, stil, setz):
@@ -652,7 +652,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if stil not in STILE:
         stil = "Tekk"
     if art not in ARTEN or art == "Gemischt":
-        art = art_waehlen() if art == "Gemischt" else "Klassisch"
+        art = art_waehlen(stil=stil) if art == "Gemischt" else "Klassisch"
     saat = random.randrange(1, 10 ** 6) if saat is None else int(saat)
     r = random.Random(f"{stil}/{saat}" + ("" if art == "Klassisch" else "/" + art))
     alt = projekt

@@ -418,15 +418,27 @@ def muster(app):
     # rechte Spalte: Aktionen
     x, bw = 412, 274
     # Würfel (sofort, im gewählten Stil) und daneben der Stil: Pfeile blättern, Mitte öffnet die Liste
-    r = _r(app, x, 44, 126, 62)
-    def wuerfel_los(q, t0=[0.0]):
+    r = _r(app, x, 44, 126, 34)
+
+    def wuerfel_los(q):
         if time.monotonic() - app.wuerfel_druck > 0.6:          # lang gedrückt: welcher Übergang?
             app.uebergang_liste()
         else:
             app.wuerfeln(app.stil())
     knopf(app, r, "", down=lambda q: setattr(app, "wuerfel_druck", time.monotonic()), tipp=wuerfel_los, farbe=B.GOLD, aktiv=True)
-    B.symbol(s, "wuerfel", (r.x + S(26), r.centery), S(15), (255, 250, 240))
-    B.text(s, "Würfeln", 15, (r.x + S(84), r.centery), (255, 250, 240), fett=True)
+    B.symbol(s, "wuerfel", (r.x + S(22), r.centery), S(11), (255, 250, 240))
+    B.text(s, "Würfeln", 14, (r.x + S(80), r.centery), (255, 250, 240), fett=True)
+    # darunter: den ganzen Wurf bewerten – „passt“ (kommt öfter) oder „passt nicht“ (wird seltener, würfelt gleich neu)
+    urteil = getattr(app, "wurf_bewertet", (None, None))
+    hier = urteil[0] == (p.get("name"), p.get("saat"))
+    for j, (zeichen, wort, farbe, gut_) in enumerate((("+", "passt", B.GRUEN, True), ("–", "nein", B.ROT, False))):
+        rb = _r(app, x + j * 64, 81, 62, 25)
+        an = hier and urteil[1] == gut_
+        B.kasten(s, B.misch(B.KARTE2, farbe, 0.6 if an else 0.14), rb, 6)
+        B.kasten(s, farbe, rb, 6, 2 if an else 1)
+        B.text(s, zeichen, 15, (rb.x + S(10), rb.centery - S(1)), (255, 250, 240) if an else farbe, fett=True)
+        B.text(s, wort, 10, (rb.centerx + S(7), rb.centery), B.CHAMP, max_b=rb.w - S(22))
+        app.zonen.neu(rb, tipp=lambda q, gut_=gut_: app.wurf_bewerten(gut_))
     # oben der Stil (Pfeile blättern, Mitte öffnet die Liste), darunter die Würfel-Art (antippen = nächste)
     rs = _r(app, x + 130, 44, bw - 130, 34)
     B.kasten(s, B.KARTE2, rs, 7)

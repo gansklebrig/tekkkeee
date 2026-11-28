@@ -20,9 +20,12 @@ def laden(neu=False):
         try:
             with open(_pfad(), encoding="utf-8") as f:
                 d = json.load(f)
-            _stand = {"gut": {str(k): int(v) for k, v in dict(d.get("gut", {})).items()}, "raus": [str(k) for k in d.get("raus", [])]}
+            _stand = {"gut": {str(k): int(v) for k, v in dict(d.get("gut", {})).items()}, "raus": [str(k) for k in d.get("raus", [])],
+                      "punkte": {str(k): float(v) for k, v in dict(d.get("punkte", {})).items()},
+                      "arten": {str(k): float(v) for k, v in dict(d.get("arten", {})).items()},
+                      "wuerfe": {str(k): int(v) for k, v in dict(d.get("wuerfe", {"gut": 0, "schlecht": 0})).items()}}
         except (OSError, ValueError, TypeError, AttributeError):
-            _stand = {"gut": {}, "raus": []}
+            _stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "wuerfe": {"gut": 0, "schlecht": 0}}
     return _stand
 
 
@@ -71,10 +74,32 @@ def neutral(kennung):
     _sichern()
 
 
-def filtern(liste):
-    """Für den Würfel: Verbanntes raus (außer es bliebe nichts übrig), Gutes mehrfach – so wird es öfter gezogen."""
+def wurf(klaenge, stil, art, gut_):
+    """Ein ganzer Wurf wird bewertet: jeder Klang darin bekommt einen kleinen Plus- oder Minuspunkt (kein Bann – vielleicht
+    passte nur die Mischung nicht), und die Verbindung Stil + Würfel-Art ebenso. Viele Bewertungen ergeben ein Bild."""
     s = laden()
-    if not s["raus"] and not s["gut"]:
+    d = 1.0 if gut_ else -1.0
+    for k in set(klaenge):
+        s["punkte"][k] = max(-4.0, min(4.0, s["punkte"].get(k, 0.0) + d))
+        if abs(s["punkte"][k]) < 0.01:
+            del s["punkte"][k]
+    key = f"{stil}/{art}"
+    s["arten"][key] = max(-5.0, min(5.0, s["arten"].get(key, 0.0) + d))
+    s["wuerfe"]["gut" if gut_ else "schlecht"] = s["wuerfe"].get("gut" if gut_ else "schlecht", 0) + 1
+    _sichern()
+
+
+def art_gewicht(stil, art):
+    """Faktor für die Auslosung der Würfel-Art bei „Gemischt“: 0,3 (oft daneben) … 3 (oft gut)."""
+    p = laden()["arten"].get(f"{stil}/{art}", 0.0)
+    return max(0.3, min(3.0, 1.0 + 0.4 * p)) if p >= 0 else max(0.3, 1.0 / (1.0 - 0.45 * p))
+
+
+def filtern(liste):
+    """Für den Würfel: Verbanntes raus (außer es bliebe nichts übrig), Gutes mehrfach – so wird es öfter gezogen.
+    Punkte aus bewerteten Würfen verschieben die Chancen sanft (¼- bis 3-fach)."""
+    s = laden()
+    if not s["raus"] and not s["gut"] and not s["punkte"]:
         return list(liste)
     raus_ = set(s["raus"])
     bleibt = [k for k in liste if k not in raus_]
@@ -82,5 +107,7 @@ def filtern(liste):
         return list(liste)
     aus = []
     for k in bleibt:
-        aus += [k] * (1 + 2 * min(3, s["gut"].get(k, 0)))
+        p = s["punkte"].get(k, 0.0)
+        faktor = (1.0 + 0.5 * p) if p >= 0 else 1.0 / (1.0 - 0.75 * p)          # +4 → ×3 · −4 → ×¼
+        aus += [k] * max(1, int(round(4 * faktor * (1 + 2 * min(3, s["gut"].get(k, 0))))))
     return aus

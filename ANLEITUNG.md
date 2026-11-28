@@ -323,3 +323,14 @@ Ein Update lädt nur noch, was sich geändert hat: Die Maschine holt die Dateili
 installierten Stand (Prüfsumme je Datei) und lädt nur die geänderten Dateien – die Klänge bleiben, wie sie sind. Meist sind das
 ein paar Dutzend Kilobyte statt 110 MB. Unveränderte Dateien werden auf der Karte nicht einmal neu geschrieben. Gibt GitHub die
 Liste nicht her oder passt etwas nicht, kommt von selbst wie früher das ganze Paket.
+
+## Den ganzen Wurf bewerten
+
+Im Muster-Fenster sitzen unter dem Würfel zwei kleine Knöpfe: **+ passt** und **– nein** (Tasten: ZS3 halten + Regler 1
+bzw. Regler 2 drücken). Das bewertet die Mischung als Ganzes:
+
+- **passt:** jeder Klang dieses Wurfs und die Verbindung Stil + Würfel-Art bekommen einen Pluspunkt – beides kommt öfter.
+- **nein (passt nicht):** je ein Minuspunkt, und es wird sofort neu gewürfelt. Kein Klang wird dadurch verbannt – vielleicht passte
+  nur die Mischung nicht. Erst viele Bewertungen verschieben die Chancen deutlich (bis ¼ bzw. bis 3-fach).
+
+Einzelne Klänge bewertest du weiter im Klang-Fenster („+ gut“ / „– raus“): das ist die harte Aussage über genau einen Klang.

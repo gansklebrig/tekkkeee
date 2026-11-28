@@ -692,6 +692,30 @@ app.menue()
 foto("30-menue-mitspielen")
 app.liste = None
 
+print("Ganzen Wurf bewerten")
+app.liste = None
+app.ansicht, app.mseite = "muster", 0
+geschmack.laden(True)
+app.wuerfeln("Tekk")
+runde(2)
+name_w = app.projekt["name"]
+app.taste("ZS3", True)
+app.taste("DREH1", True)
+app.taste("DREH1", False)
+app.taste("ZS3", False)
+foto("31-wurf-bewerten")
+s_ = geschmack.laden()
+pruef(s_["wuerfe"].get("gut") == 1 and s_["arten"].get("Tekk/Klassisch") == 1.0 and app.projekt["name"] == name_w, "ZS3 + Regler 1 drücken: Wurf passt – gemerkt, der Track bleibt")
+app.taste("ZS3", True)
+app.taste("DREH2", True)
+app.taste("DREH2", False)
+app.taste("ZS3", False)
+runde(2)
+s_ = geschmack.laden()
+pruef(s_["arten"].get("Tekk/Klassisch") == -1.0 and app.projekt["name"] != name_w, "ZS3 + Regler 2 drücken: passt doch nicht – Bewertung gedreht, es wird neu gewürfelt")
+geschmack._stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "wuerfe": {"gut": 0, "schlecht": 0}}
+app.ansicht = "raster"
+
 print("Kette, Speichern, Laden")
 app.e["lied"] = True
 app.projekt["kette"] = [0, 1]
