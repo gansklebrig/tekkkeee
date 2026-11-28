@@ -57,7 +57,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True}
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -432,6 +432,8 @@ class App:
         self.stick_lauf = None
         self.live = {k: False for k in M.LIVE}
         self.duenn = 0                                         # „Ausdünnen“: so viele Spuren sind gerade herausgedreht
+        self.echo = ("", (0, 0, 0), 0.0)                       # Rückmeldung zum letzten Tastendruck (Text, Farbe, Zeit)
+        self.regler_puls = [0.0] * 4
         self.gruppe_merk = {}
         if self.e.get("regler_stand") != self.REGLER_STAND:    # die Auswahl der Drehregler wurde neu geordnet – alte Wahl verwerfen
             self.e["regler_wahl"], self.e["regler_stand"] = {}, self.REGLER_STAND
@@ -1662,6 +1664,7 @@ class App:
               {"text": "Daumen-Tasten im Klang-Fenster (Klänge bewerten)", "wert": janein("daumen"), "dreh": schalter("daumen", False)},
               {"kopf": True, "text": "Anzeige"},
               {"text": "Tastenkarte immer zeigen (was jede Taste gerade tut)", "wert": janein("karte_immer"), "dreh": schalter("karte_immer", False)},
+              {"text": "Tasten-Echo (kurz zeigen, was ein Druck gerade auslöst)", "wert": janein("druck_echo"), "dreh": schalter("druck_echo", False)},
               {"text": "Raster läuft bei langen Mustern mit", "wert": janein("folgen"), "dreh": schalter("folgen", False)},
               {"text": "Bild", "wert": lambda: {"auto": "automatisch", "display": "Zynthian-Display", "hdmi": "HDMI", "beide": "beide"}[e["ausgabe"]],
                "dreh": wahl("ausgabe", ["auto", "display", "hdmi", "beide"], False), "hinweis": "gilt ab dem nächsten Start"},
@@ -2023,6 +2026,16 @@ class App:
     def taste(self, name, an):
         """Zynthian-Taste (oder ihr Ersatz auf der Tastatur) – die ganze Logik steht in steuerung.py"""
         self.eingabe_zeit = time.monotonic()
+        if an and self.e.get("druck_echo", True):              # kurz und leise zeigen, was diese Taste hier gerade tut
+            try:
+                if name.startswith("DREH"):
+                    self.regler_puls[int(name[4]) - 1] = time.monotonic()
+                elif self.liste is None and not self.hilfe:
+                    text, farbe = ST.karte(self)[1].get(name, ("", ST.AUS))
+                    if text and farbe != ST.AUS:
+                        self.echo = (text, farbe, time.monotonic())
+            except Exception:
+                pass
         ST.taste(self, name, an)
 
     def metronom(self):
@@ -2100,6 +2113,8 @@ class App:
 
     def dreh(self, nr, d):
         self.eingabe_zeit = time.monotonic()
+        if 0 <= nr < 4:
+            self.regler_puls[nr] = time.monotonic()            # sein Feld rechts leuchtet kurz auf
         ST.dreh(self, nr, d)
 
     def meldungen(self):

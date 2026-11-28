@@ -66,6 +66,20 @@ def zeichnen(app):
         B.kasten(s, (52, 38, 20), r, 16)
         B.kasten(s, B.GOLD, r, 16, 1)
         B.text(s, app.toast[0], 15, r.center, B.GOLD2, max_b=w - S(20))
+    elif app.echo[0] and app.liste is None and not ST.karte_sichtbar(app):
+        alt = time.monotonic() - app.echo[2]                   # Tasten-Echo: kleiner als eine Meldung, in der Farbe der Taste, blendet aus
+        if alt < ECHO_DAUER:
+            k_ = min(1.0, (ECHO_DAUER - alt) / 0.35)
+            spitze = max(app.echo[1]) or 1
+            farbe = tuple(int(c * 255 / spitze) for c in app.echo[1])
+            misch = lambda a1, b1: tuple(int(b1[i_] + (a1[i_] - b1[i_]) * k_) for i_ in range(3))  # noqa: E731
+            f = B.schrift(12)
+            w = min(S(300), f.size(app.echo[0])[0] + S(34))
+            r = pygame.Rect((app.b - w) // 2, app.y0 + S(9), w, S(22))
+            B.kasten(s, misch((30, 24, 18), B.BG), r, 11)
+            B.kasten(s, misch(farbe, B.BG), r, 11, 1)
+            pygame.draw.circle(s, misch(farbe, B.BG), (r.x + S(12), r.centery), S(4))
+            B.text(s, app.echo[0], 12, (r.centerx + S(7), r.centery), misch(B.CHAMP, B.BG), max_b=w - S(30))
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -127,13 +141,20 @@ def fuss(app):
     B.text(s, "Aufn.", 14, (r.x + S(64), r.centery), B.CHAMP)
 
 
+ECHO_DAUER = 1.1
+
+
 def regler(app):
     """Die vier Drehregler: Name, Wert, Balken. Ziehen (hoch/runter) dreht, antippen drückt."""
     s = app.s
     for i, (name, wert, anteil, dreh, druck) in enumerate(app.regler()):
         r = _r(app, 694, 44 + i * 97, 104, 93)
         B.kasten(s, B.KARTE, r, 8)
-        B.kasten(s, B.LINIE, r, 8, 1)
+        puls = 1.0 - (time.monotonic() - app.regler_puls[i]) / 0.7        # gerade bewegt: der Rand glüht kurz
+        if puls > 0:
+            B.kasten(s, tuple(int(B.LINIE[j] + (B.GLUT[j] - B.LINIE[j]) * puls) for j in range(3)), r, 8, 2)
+        else:
+            B.kasten(s, B.LINIE, r, 8, 1)
         B.text(s, name, 11, (r.centerx, r.y + S(14)), B.TX2, max_b=r.w - S(6))
         B.text(s, wert, 19 if len(str(wert)) < 8 else 14, (r.centerx, r.y + S(44)), B.GOLD2, fett=True, max_b=r.w - S(6))
         bx, bw = r.x + S(10), r.w - S(20)

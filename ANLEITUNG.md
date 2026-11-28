@@ -376,3 +376,37 @@ zweimal derselbe Aufbau hintereinander: meist beide nacheinander, manchmal nur e
   eine Tonart mit denselben Tönen (D Moll → F Dur → A Phrygisch → G Dorisch), dieselbe mit anderer Färbung – oder sie bleibt.
   Der neue Grundton liegt immer in der alten Tonleiter. Abschalten: Einstellungen → „Tonart beim Würfeln: bleibt“. Sie bleibt
   auch von selbst, wenn Bass, Melodie oder Akkord festgehalten sind oder „Tonart folgt von selbst“ (Handpan) an ist.
+
+## Hi-Tech und Psycore
+
+Seit 0.24 sind das zwei getrennte Stile:
+
+- **Hi-Tech** (178–198 BPM): hell, zappelig, verspielt. Kurze, klickende Kicks, ein quietschender Lead, der stottert und in
+  Oktaven springt, dazu Laser, Zwitschern, Morse-Blips und Gummi-Töne auf der Effekt-Spur.
+- **Psycore** (205–235 BPM): finster und roh. Gerade Kick ohne Vorschlag, kaum Melodie – der Lead knurrt tief und verzerrt in
+  engen, reibenden Tönen. Auf der Effekt-Spur Grollen, Schreie, Kettensäge; darunter nur die dunklen Flächen (Abgrund, Dröhnen,
+  Höhle, Metall). Mehr Zerre, größerer Hall.
+
+Dafür kamen 67 neue, selbst berechnete Klänge dazu (frei, CC0): 8 Hi-Tech-Kicks, 4 weitere Psycore-Kicks, Hats, Snares und
+46 Effekte. Jede Psy-Stufe (Psytrance, Dark Psy, Hi-Tech, Psycore) würfelt ihre Effekte jetzt nur noch aus den Familien, die zu
+ihr passen.
+
+## Synthwave und Darkwave
+
+Zwei Stile im Klang der Achtziger, beide mit eigener, berechneter Trommel-Maschine (runde Kicks, Snares mit Gate-Hall,
+metallische Hats, Toms):
+
+- **Synthwave** (84–116 BPM): Achtel-Bass mit Oktav-Hüpfern oder Galopp, Arpeggio in Sechzehnteln, warme breite Fläche,
+  Tom-Lauf ins nächste Muster. Tonarten: Moll, Dorisch, Dur.
+- **Darkwave** (104–128 BPM): sturer, hohler Achtel-Bass mit Chor-Schimmer, eine klagende Melodie aus wenigen langen Tönen
+  mit viel Echo, dunkle Fläche, dunklere Gate-Snares. Tonarten: Moll, Phrygisch, Harmonisch.
+
+Die Würfel-Arten (Instrumente, Orchester, Verträumt …) gelten auch hier.
+
+
+## Tasten-Echo
+
+Drückst du eine Taste, erscheint oben in der Leiste für eine gute Sekunde ein kleines Feld in der Farbe der Taste: es nennt,
+was dieser Druck hier gerade auslöst („Fill (halten)“, „Drums weg“, „würfeln“ …). Tasten, die im Augenblick nichts tun, zeigen
+nichts. Drehst oder drückst du einen Drehregler, glüht der Rand seines Feldes rechts kurz auf.
+Abschalten: Einstellungen → „Tasten-Echo“.

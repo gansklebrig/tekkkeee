@@ -90,6 +90,10 @@ def messen(x):
     else:
         e = np.mean(gewichtet ** 2)
     ton, sicher = tonhoehe(x)
+    if ton is not None and not np.isfinite(ton):                # (NaN stünde sonst in der Datei – das ist kein gültiges JSON)
+        ton, sicher = None, 0.0
+    if not np.isfinite(sicher):
+        sicher = 0.0
     return {"ton": None if ton is None else round(ton, 2), "sicher": round(sicher, 2), "laut": round(10 * np.log10(e + 1e-12), 1),
             "hell": round(hell), "lang": round(lang, 3), "flach": round(flach, 3)}
 
@@ -104,5 +108,5 @@ if __name__ == "__main__":
     for name in klang.frei_liste():
         raus["frei/" + name] = messen(klang.wav_lesen(klang.frei_pfad(name), SR))
     with open(os.path.join(hier, "samples", "merkmale.json"), "w", encoding="utf-8") as f:
-        json.dump(raus, f, ensure_ascii=False, indent=0, sort_keys=True)
+        json.dump(raus, f, ensure_ascii=False, indent=0, sort_keys=True, allow_nan=False)
     print(len(raus), "Klänge vermessen")

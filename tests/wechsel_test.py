@@ -94,7 +94,7 @@ app.wuerfeln("Tekk")
 app.ton.cmd(c="play", an=1)
 runden(1.5)
 pruef(app.spielt(), "Musik läuft")
-STILE = ["Psytrance", "Ambient-Techno", "Hardtekk", "Acid", "Dark Psy", "Techno", "Tekk"]
+STILE = ["Psytrance", "Ambient-Techno", "Hardtekk", "Acid", "Dark Psy", "Techno", "Tekk", "Hi-Tech", "Psycore", "Synthwave", "Darkwave"]
 for i, art in enumerate(["schicht", "filter", "break", "duenn", "echo", "schnitt", "schicht", "treppe", "bremse", "trommeln", "melodie", "leiter"]):
     alt = app.projekt
     app.merken()

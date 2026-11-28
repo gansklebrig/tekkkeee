@@ -8,10 +8,10 @@ im Vollbild, ohne Rechner.
 - 1086 Klänge ab Werk, alle gemeinfrei (CC0): echte Aufnahmen (Sonic Pi, Versilian VCSL, Meadowlark, VSCO 2 CE, Karoryfer, Virtuosity Drums) –
   darunter Flügel, E-Pianos, Orgeln, Gitarren, Harfen, Saxofone, Kontrabass, akustische und Lofi-Schlagzeuge –, 155 berechnete
   Psy-/Dunkel-Klänge, 164 berechnete ruhige Klänge und Instrumente und 31 Tekk-Klänge;
-- 12 Würfel-Stile von Hardtekk und Psycore bis Downtempo, Dub und Dub-Techno, dazu 8 Würfel-Arten (Instrumente, Orchester, Verträumt, Dunkel, Minimal, Wild …); Würfeln bei laufender Musik mit Übergang;
+- 15 Würfel-Stile von Hardtekk, Hi-Tech und Psycore über Synthwave und Darkwave bis Downtempo, Dub und Dub-Techno, dazu 8 Würfel-Arten (Instrumente, Orchester, Verträumt, Dunkel, Minimal, Wild …); Würfeln bei laufender Musik mit Übergang;
   Nachweis in `samples/frei/LIZENZ.md`. Klang-Regal zum Durchstöbern, eigene WAVs dazu
 - Synth mit Filter-Hüllkurve, Slide, Sub, Akkorden – von Hüpf-Bass über Acid bis Fläche
-- Würfel: Tekk, Hardtekk, Techno, Acid, Psy-Bounce, Psytrance, Dark Psy, Psycore, Ambient-Techno – je Track zwölf Muster (Intro, Haupt, Voll, Break und acht Variationen)
+- Würfel: Tekk, Hardtekk, Techno, Acid, Psy-Bounce, Psytrance, Dark Psy, Hi-Tech, Psycore, Ambient-Techno – je Track zwölf Muster (Intro, Haupt, Voll, Break und acht Variationen)
 - Beat bauen mit vier Reglern: Figur (80 fertige Rhythmen und Linien) · Dichte · Drehen · Lebendig; Variation und Auto-Fill
 - 7 Werk-Presets (Tekk, Hardtekk, Acid, Dark Psy, Psytrance, Ambient), 16 Synth-Klänge; eigene Klänge und Stimmungen speichern, laden, löschen
 - Regler-Bewegungen aufzeichnen (Automation je Muster), Klänge vom USB-Stick holen

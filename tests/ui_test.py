@@ -717,6 +717,25 @@ app.menue()
 foto("30-menue-mitspielen")
 app.liste = None
 
+print("Tasten-Echo und Regler-Glühen")
+app.liste = None
+app.ansicht = "live"
+app.toast = ("", 0)
+app.taste("F1", True)
+pruef(app.echo[0] != "" and time.monotonic() - app.echo[2] < 0.5, f"Tastendruck zeigt kurz, was er tut: „{app.echo[0]}“")
+runde(1)
+foto("31-tasten-echo")
+app.taste("F1", False)
+app.dreh(1, 1)
+pruef(time.monotonic() - app.regler_puls[1] < 0.5 and app.regler_puls[1] > app.regler_puls[3], "gedrehter Regler: sein Feld glüht kurz")
+app.dreh(1, -1)
+app.e["druck_echo"] = False
+app.echo = ("", (0, 0, 0), 0.0)
+app.taste("F2", True)
+app.taste("F2", False)
+pruef(app.echo[0] == "", "abschaltbar in den Einstellungen")
+app.e["druck_echo"] = True
+
 print("Ganzen Wurf bewerten")
 app.liste = None
 app.ansicht, app.mseite = "muster", 0
