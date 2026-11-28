@@ -228,7 +228,12 @@ class Ton:
                 return                                    # Maschine beschäftigt: beim nächsten Bild weiter
             except OSError:
                 self.verworfen += 1                       # Maschine (noch) nicht da: verwerfen – nach ihrem Start kommt alles neu
-            w.popleft()
+            except IndexError:
+                return                                    # inzwischen geleert (Neustart der Ton-Maschine)
+            try:
+                w.popleft()
+            except IndexError:
+                return
 
     def lesen(self):
         self.schicken()
