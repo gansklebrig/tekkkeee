@@ -101,7 +101,7 @@ foto("1-raster-leer")
 app.e["art"], app.e["wuerfel_ueb"] = "Klassisch", False      # im Test ohne Zufall: klassische Art, sofort umschalten
 print("Würfeln und Abspielen")
 app.wuerfeln("Tekk")
-pruef(sum(1 for m in app.projekt["muster"] if not M.muster_leer(m)) == 12, "Würfel füllt zwölf Muster")
+pruef(sum(1 for m in app.projekt["muster"] if not M.muster_leer(m)) == 13, "Würfel füllt dreizehn Muster (zwölf + zweiter Aufbau)")
 tt("PLAY")
 runde(30, 0.03)
 for _ in range(100):                                   # auf langsamen Rechnern braucht der Würfelwurf (460 Befehle) etwas länger bis zur Ton-Maschine
@@ -144,7 +144,7 @@ while int(app.z[2]) != 2 and time.time() - t0 < 5:
     runde(1, 0.03)
 pruef(int(app.z[2]) == 2, "… und die Maschine wechselt im Takt")
 app.muster_kopieren()
-pruef(app.projekt["akt"] == 12 and not M.muster_leer(app.projekt["muster"][12]), "Muster kopieren auf den nächsten freien Platz (Reihe D)")
+pruef(app.projekt["akt"] == 13 and not M.muster_leer(app.projekt["muster"][13]), "Muster kopieren auf den nächsten freien Platz (Reihe D)")
 app.tonart(grundton=9, skala="Phrygisch")
 pruef(all(s is None or (s[1] % 12) in M.SKALEN["Phrygisch"] for s in app.projekt["muster"][2]["spuren"][5]), "Tonart-Wechsel zieht die Melodie mit")
 tt("ALT")
@@ -720,6 +720,10 @@ print("Kette, Speichern, Laden")
 app.e["lied"] = True
 app.projekt["kette"] = [0, 1]
 tt("STOP")
+for _ in range(100):                                   # warten, bis der Stop wirklich angekommen ist (nach einem Wurf stehen noch Befehle an)
+    runde(1, 0.03)
+    if not app.spielt() and not app.ton.wartend:
+        break
 runde(5, 0.03)
 tt("PLAY")
 gesehen = set()

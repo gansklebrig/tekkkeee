@@ -57,7 +57,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True}
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -1194,8 +1194,15 @@ class App:
         alt = self.projekt
         fest = [x for x in alt.get("fest", []) if 0 <= x < M.NT]
         # festgehaltene Spuren bleiben: hängt eine tonale dabei, bleibt auch die Tonleiter – sonst klänge sie schief
-        self.projekt = generator.erzeugen(stil or self.stil(), projekt=self.projekt, art=self.art(),
-                                          skala=alt.get("skala") if any(x in (4, 5, 6) for x in fest) else None)
+        stil_ = stil or self.stil()
+        art_ = self.art()
+        if art_ == "Gemischt":
+            art_ = generator.art_waehlen(stil=stil_)
+        if any(x in (4, 5, 6) for x in fest) or self.e.get("tonart_folgt") or not self.e.get("tonart_wandert", True):
+            grund_, skala_ = alt["grundton"], (alt.get("skala") if any(x in (4, 5, 6) for x in fest) or self.e.get("tonart_folgt") else None)
+        else:                                               # durch die Tonarten wandern – nur in Sprüngen, die zur laufenden passen
+            grund_, skala_ = generator.naechste_tonart(alt["grundton"], alt.get("skala", "Moll"), generator.skalen_fuer(stil_, art_))
+        self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_)
         if fest:
             generator.festhalten(self.projekt, alt, fest)
         self.cur = self.seite = 0
@@ -1613,6 +1620,8 @@ class App:
         for key in ("in_gain", "in_rev", "in_dly"):
             z.append({"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)})
         z += [{"text": "Eingang direkt hören", "wert": janein("ein_monitor"), "dreh": schalter("ein_monitor")},
+              {"text": "Tonart beim Würfeln", "wert": lambda: "wandert (nur in verwandte Tonarten)" if e.get("tonart_wandert", True) else "bleibt, wie sie ist",
+               "dreh": lambda d=0: (e.__setitem__("tonart_wandert", not e.get("tonart_wandert", True)), json_speichern(EINST, e))},
               {"text": "Übergang beim Würfeln", "wert": lambda: "sofort umschalten" if not e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(e.get("ueb_art")) or "jedes Mal anders"),
                "ok": self.uebergang_liste},
               {"text": "Daumen-Tasten im Klang-Fenster (Klänge bewerten)", "wert": janein("daumen"), "dreh": schalter("daumen", False)},

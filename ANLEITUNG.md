@@ -334,3 +334,20 @@ bzw. Regler 2 drücken). Das bewertet die Mischung als Ganzes:
   nur die Mischung nicht. Erst viele Bewertungen verschieben die Chancen deutlich (bis ¼ bzw. bis 3-fach).
 
 Einzelne Klänge bewertest du weiter im Klang-Fenster („+ gut“ / „– raus“): das ist die harte Aussage über genau einen Klang.
+
+## Zwei Aufbauten
+
+Der Würfel baut jetzt zwei verschiedene Aufbau-Muster: **Aufbau** (C2) und **Aufbau 2** (D1). Der zweite setzt den ersten fort –
+der Wirbel läuft durch und wird immer dichter, die Hats gehen in Sechzehntel, die Linie liegt höher, der Filter zieht von dort
+weiter auf, wo der erste aufgehört hat, und ganz am Ende steht ein Atemzug Stille vor dem Einschlag. In der Kette steht nie
+zweimal derselbe Aufbau hintereinander: meist beide nacheinander, manchmal nur einer von beiden. D2–D4 bleiben frei.
+
+## Ketten und Tonarten beim Würfeln
+
+- **Jede Kette ist anders:** Der Würfel baut die Lied-Kette jedes Mal neu – nach denselben Regeln (ruhiger Anfang, voller werden,
+  einmal durchatmen, Aufbau, Gipfel, Auslaufen), aber mit anderer Reihenfolge, anderen Wiederholungen, manchmal mit zweiter Welle.
+  Kein Muster steht zweimal hintereinander.
+- **Die Tonart wandert – in Sprüngen, die passen:** Beim Neuwürfeln wechselt die Tonart nur in eine verwandte: Quinte oder Quarte,
+  eine Tonart mit denselben Tönen (D Moll → F Dur → A Phrygisch → G Dorisch), dieselbe mit anderer Färbung – oder sie bleibt.
+  Der neue Grundton liegt immer in der alten Tonleiter. Abschalten: Einstellungen → „Tonart beim Würfeln: bleibt“. Sie bleibt
+  auch von selbst, wenn Bass, Melodie oder Akkord festgehalten sind oder „Tonart folgt von selbst“ (Handpan) an ist.

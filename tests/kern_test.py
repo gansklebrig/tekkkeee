@@ -93,9 +93,14 @@ for stil in generator.STIL_NAMEN:
     print(f"Stil {stil}")
     p = generator.erzeugen(stil, saat=7)
     pruef(generator.erzeugen(stil, saat=7) == p, "gleiche Saat = gleicher Track")
-    voll = [modell._packen(p)["muster"][i]["spuren"] for i in range(12)]
-    pruef(all(not modell.muster_leer(p["muster"][i]) for i in range(12)) and all(modell.muster_leer(p["muster"][i]) for i in range(12, 16))
-          and len({str(v) for v in voll}) == 12 and modell._entpacken(modell._packen(p)) == p, "zwölf verschiedene Muster, Reihe D frei, speicherbar")
+    voll = [modell._packen(p)["muster"][i]["spuren"] for i in range(13)]
+    pruef(all(not modell.muster_leer(p["muster"][i]) for i in range(13)) and all(modell.muster_leer(p["muster"][i]) for i in range(13, 16))
+          and len({str(v) for v in voll}) == 13 and modell._entpacken(modell._packen(p)) == p, "dreizehn verschiedene Muster (zwölf + zweiter Aufbau auf D1), D2–D4 frei, speicherbar")
+    pruef(all(a_ != b_ for a_, b_ in zip(p["kette"], p["kette"][1:])) and 8 <= len(p["kette"]) <= 16 and p["kette"][-1] == 11
+          and all(not modell.muster_leer(p["muster"][m_]) for m_ in p["kette"]), f"Kette: {len(p['kette'])} Abschnitte, nichts doppelt hintereinander, endet im Outro")
+    kn_ = list(zip(p["kette"], p["kette_n"]))
+    pruef(all(n_ == 1 for m_, n_ in kn_ if m_ in (9, 12)) and any(m_ in (9, 12) for m_, _ in kn_) and len(p["kette"]) == len(p["kette_n"])
+          and p["muster"][9]["spuren"] != p["muster"][12]["spuren"], f"Kette: kein Aufbau wird wiederholt ({[m_ for m_, _ in kn_ if m_ in (9, 12)]}), die zwei Aufbauten sind verschieden")
     pruef(all(sp["p"]["typ"] or int(sp["p"]["sample"]) in VORRAT or not VORRAT for sp in p["spuren"]), "alle Sample-Plätze sind belegt")
     m = neue_maschine()
     for b in modell.befehle(p):
@@ -367,7 +372,7 @@ schief, instr, leer = [], 0, []
 for stil in generator.STIL_NAMEN:
     for art in generator.ART_NAMEN:
         p = generator.erzeugen(stil, saat=7, art=art)
-        if sum(1 for mu in p["muster"] if not modell.muster_leer(mu)) != 12 or any(k_.startswith("_") for k_ in p):
+        if sum(1 for mu in p["muster"] if not modell.muster_leer(mu)) != 13 or any(k_.startswith("_") for k_ in p):
             leer.append((stil, art))
         for i, sp in enumerate(p["spuren"]):
             if sp["p"]["typ"] < 0.5 and sp["p"]["folgt"] >= 0.5:
@@ -381,7 +386,7 @@ for stil in generator.STIL_NAMEN:
 pruef(not leer and not schief, f"{len(generator.STIL_NAMEN) * len(generator.ART_NAMEN)} Würfe (Stil × Art): vollständig und gestimmt {leer[:2]} {schief[:2]}")
 pruef(instr >= 2 * len(generator.STIL_NAMEN) - 2, f"Instrumente/Verträumt: in {instr} von {2 * len(generator.STIL_NAMEN)} Würfen spielt ein Instrument die Melodie")
 a_, b_ = generator.erzeugen("Tekk", saat=3, art="Minimal"), generator.erzeugen("Tekk", saat=3, art="Wild")
-zahl = lambda p_: sum(1 for mu in p_["muster"][:12] for sp_ in mu["spuren"] for s_ in sp_ if s_)   # noqa: E731
+zahl = lambda p_: sum(1 for mu in p_["muster"][:13] for sp_ in mu["spuren"] for s_ in sp_ if s_)   # noqa: E731
 pruef(zahl(a_) < 0.8 * zahl(b_), f"Minimal hat deutlich weniger Schritte als Wild ({zahl(a_)} gegen {zahl(b_)})")
 pruef(generator.erzeugen("Tekk", saat=5) == generator.erzeugen("Tekk", saat=5, art="Klassisch") and generator.erzeugen("Tekk", saat=5)["art"] == "Klassisch",
       "ohne Angabe wird klassisch gewürfelt (alte Saaten ergeben dieselben Tracks)")
@@ -467,6 +472,28 @@ arten_gut = [generator.art_waehlen(random.Random(i), "Techno") for i in range(40
 pruef(selten <= normal and oft > max(normal, selten) and mel not in geschmack.laden()["raus"], f"Melodie-Klang des Wurfs: normal {normal}×, nach „passt nicht“ {selten}×, nach „passt“ {oft}× (nie verbannt)")
 pruef(arten_gut > arten_schlecht * 1.5, f"„Gemischt“ zieht Orchester im Techno nach schlechten Würfen {arten_schlecht}×, nach guten {arten_gut}× von 400")
 geschmack._stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "wuerfe": {"gut": 0, "schlecht": 0}}
+
+# 9. Ketten sind verschieden, Tonarten wandern nur in verwandte
+ketten = {tuple(generator.erzeugen("Tekk", saat=s_)["kette"]) for s_ in range(1, 41)}
+pruef(len(ketten) >= 25, f"40 Würfe ergeben {len(ketten)} verschiedene Ketten")
+def toene_(g_, s_):  # noqa: E306
+    return {(g_ + x_) % 12 for x_ in modell.SKALEN[s_]}
+rr = random.Random(5)
+g_, s_ = 2, "Moll"
+weg, schlecht, gleich = [], 0, 0
+for i in range(300):
+    erlaubt = generator.skalen_fuer(rr.choice(generator.STIL_NAMEN), rr.choice(generator.ART_NAMEN[1:]))
+    g2, s2 = generator.naechste_tonart(g_, s_, erlaubt, rr)
+    a_, b_ = toene_(g_, s_), toene_(g2, s2)
+    gem = len(a_ & b_) / min(len(a_), len(b_))
+    if s2 in erlaubt and (g2, s2) != (g_, s_) and (gem < 0.7 or g2 not in a_):
+        schlecht += 1
+    gleich += (g2, s2) == (g_, s_)
+    weg.append(g2)
+    g_, s_ = g2, s2
+pruef(schlecht <= 12 and len(set(weg)) >= 6 and 5 < gleich < 240, f"300 Würfe: Tonart wandert durch {len(set(weg))} Grundtöne, blieb {gleich}-mal, {schlecht} unverwandte Sprünge (nur wenn der Stil nichts Verwandtes erlaubt)")
+pruef(generator.naechste_tonart(2, "Moll", ["Moll"], random.Random(1))[1] == "Moll" and all(generator.naechste_tonart(2, "Moll", ["Moll", "Dur", "Dorisch", "Phrygisch"], random.Random(i_))[0] in (2, 4, 5, 7, 9, 10, 0) for i_ in range(60)),
+      "aus D Moll geht es nur zu Grundtönen der D-Moll-Tonleiter")
 
 print("Unsinn an die Ton-Maschine")
 m = neue_maschine()

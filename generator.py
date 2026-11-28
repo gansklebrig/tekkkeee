@@ -48,7 +48,7 @@ STILE.update({
 for _s in STILE.values():
     _s["skalen"] = [x for x in (_s.get("skalen") or []) if x in SKALEN] or _s.get("skalen")
 STIL_NAMEN = list(STILE)
-MUSTER_TITEL = ["Intro", "Haupt", "Voll", "Break", "Haupt 2", "Haupt 3", "Voll 2", "Voll 3", "Gipfel", "Aufbau", "Nackt", "Outro"]
+MUSTER_TITEL = ["Intro", "Haupt", "Voll", "Break", "Haupt 2", "Haupt 3", "Voll 2", "Voll 3", "Gipfel", "Aufbau", "Nackt", "Outro", "Aufbau 2"]
 TAKT = 16
 L = 32                                   # zwei Takte je Muster
 
@@ -430,7 +430,7 @@ def _art_klaenge(r, projekt, stil, setz):
 def _art_muster(r, p, art):
     """Minimal dünnt aus, Wild legt nach – auf den fertigen zwölf Mustern."""
     if art == "Minimal":
-        for nr, m in enumerate(p["muster"][:12]):
+        for nr, m in enumerate(p["muster"][:13]):
             voll = nr in (2, 6, 7, 8)
             m["spuren"][7] = [None] * len(m["spuren"][7])
             if not voll:
@@ -442,7 +442,7 @@ def _art_muster(r, p, art):
             if nr not in (2, 8):
                 m["spuren"][6] = [s if (s and i % 16 < 8) else None for i, s in enumerate(m["spuren"][6])]
     elif art == "Wild":
-        for nr, m in enumerate(p["muster"][:12]):
+        for nr, m in enumerate(p["muster"][:13]):
             if nr in (0, 3, 10, 11):
                 continue
             n = m["len"]
@@ -631,6 +631,88 @@ def _folge(r, skala):
     return f
 
 
+def skalen_fuer(stil, art):
+    """Welche Tonleitern Stil und Würfel-Art erlauben."""
+    if art == "Dunkel":
+        return ["Phrygisch", "Harmonisch", "Hijaz"]
+    if art == "Verträumt":
+        return ["Dorisch", "Dur", "Moll", "Pentatonik"]
+    return [s for s in (STILE.get(stil, {}).get("skalen") or ["Moll", "Phrygisch", "Dorisch"]) if s in SKALEN and s != "Chromatisch"] or ["Moll"]
+
+
+def naechste_tonart(grund, skala, erlaubt, r=random):
+    """Beim Neuwürfeln durch die Tonarten wandern – aber nur in Sprüngen, die gut klingen: die neue Tonart teilt (fast) alle
+    Töne mit der alten, und ihr Grundton kommt in der alten vor. Also: Quinte hoch/runter, die verwandten Tonarten mit
+    denselben Tönen (D Moll → F Dur → A Phrygisch → G Dorisch), dieselbe Tonart mit einer anderen Färbung – oder sie bleibt."""
+    def toene(g_, s_):
+        st = SKALEN.get(s_) or SKALEN["Moll"]
+        return {(g_ + x) % 12 for x in (st if len(st) < 12 else SKALEN["Moll"])}
+    grund = int(grund) % 12
+    alt = toene(grund, skala)
+    wahl, gewicht = [], []
+    for s_ in dict.fromkeys(erlaubt):
+        for g_ in range(12):
+            neu = toene(g_, s_)
+            gemeinsam = len(alt & neu) / float(min(len(alt), len(neu)))
+            if g_ not in alt or grund not in neu:              # der neue Grundton muss im alten Klang liegen (und umgekehrt)
+                continue
+            if g_ == grund and s_ == skala:
+                w = 1.2                                        # manchmal bleibt sie einfach
+            elif gemeinsam >= 0.999:
+                w = 2.0 if (g_ - grund) % 12 in (5, 7, 3, 9, 4, 8) else 1.0     # dieselben Töne, anderer Mittelpunkt
+            elif gemeinsam >= 0.84:
+                w = 1.6 if (g_ - grund) % 12 in (0, 5, 7) else 0.5              # ein Ton anders: Quinte, Quarte, andere Färbung
+            elif gemeinsam >= 0.7 and g_ == grund:
+                w = 0.4                                        # zwei Töne anders, aber derselbe Grundton
+            else:
+                continue
+            wahl.append((g_, s_))
+            gewicht.append(w)
+    if not wahl:                                               # nichts Verwandtes erlaubt: Grundton halten, nächstliegende Tonleiter
+        return grund, max(dict.fromkeys(erlaubt), key=lambda s_: len(alt & toene(grund, s_)))
+    return r.choices(wahl, gewicht)[0]
+
+
+def _kette(r, aufbau):
+    """Die Lied-Kette jedes Mal anders bauen – nach denselben Regeln: es fängt ruhig an, wird voller, atmet einmal durch,
+    baut auf, erreicht den Gipfel und läuft aus. Kein Muster steht zweimal hintereinander, kein Aufbau wird wiederholt."""
+    haupt, voll = r.sample([1, 4, 5], 3), r.sample([2, 6, 7], 3)
+    k = []
+
+    def dazu(m, n):
+        if not k or k[-1][0] != m:
+            k.append((m, n))
+
+    start = r.random()
+    if start < 0.65:
+        dazu(0, r.choice([1, 2, 2]))
+    elif start < 0.85:
+        dazu(10, r.choice([1, 2]))
+    dazu(haupt.pop(), r.choice([1, 2, 2]))
+    if r.random() < 0.5:
+        dazu(haupt.pop(), r.choice([1, 2]))
+    dazu(voll.pop(), r.choice([1, 2, 2]))
+    if r.random() < 0.45:
+        dazu(voll.pop(), r.choice([1, 2]))
+    dazu(r.choice([3, 3, 10]), 1)
+    for a in aufbau:
+        dazu(a, 1)
+    dazu(8, r.choice([1, 2, 2]))
+    if voll and r.random() < 0.8:
+        dazu(voll.pop(), r.choice([1, 2, 2]))
+    if haupt and r.random() < 0.6:
+        dazu(haupt.pop(), r.choice([1, 2]))
+    if r.random() < 0.35 and len(aufbau) == 1:                 # zweite Welle mit dem anderen Aufbau
+        dazu(r.choice([3, 10]), 1)
+        dazu(12 if aufbau[0] == 9 else 9, 1)
+        dazu(r.choice([8, 2, 7]), 2)
+    if r.random() < 0.3:
+        dazu(10, 1)
+    dazu(11, r.choice([1, 2]))
+    k = k[:16]
+    return [m for m, _ in k], [n for _, n in k]
+
+
 def festhalten(neu, alt, spuren):
     """Würfel festhalten: diese Spuren behalten Klang und Schritte des alten Tracks – der Rest ist neu."""
     for t in spuren:
@@ -735,6 +817,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         bass_b = bass(r, d["bass"], sk, folge)
     halb = {k: v for k, v in teile[1].items() if k % 8 == 4}
     wirbel = {i: schritt(vel=58 + i * 2, ratch=2 if i >= 28 else 1) for i in range(L) if i >= 24 or (i >= 16 and i % 2 == 0) or i % 4 == 0}
+    wirbel2 = {i: schritt(vel=min(124, 66 + i * 2), ratch=1 if i < 16 else (2 if i < 26 else 3)) for i in range(L - 2) if i >= 8 or i % 2 == 0}
     gipfel_kick = dict(teile[0])
     gipfel_kick.update({L - 3: schritt(vel=92), L - 1: schritt(vel=104)})
     hoch = {k: v[:1] + [v[1] + 12] + v[2:] for k, v in acid_c.items()} if not (ruhig or instr5) else acid_c
@@ -752,6 +835,10 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         ("Aufbau", {1: wirbel, 2: teile[2], 5: acid_b, 6: teile[6], 7: {0: schritt(vel=90)}}),
         ("Nackt", {0: kick2, 2: teile[2], 4: teile[4]}),
         ("Outro", {0: kick2, 2: teile[2], 3: teile[3], 6: teile[6]}),
+        # zweiter Aufbau (auf D1): setzt den ersten fort statt ihn zu wiederholen – Wirbel durchgehend und immer dichter,
+        # Hats in Sechzehnteln, die Linie eine Lage höher, und ganz am Ende ein Atemzug Stille vor dem Einschlag
+        ("Aufbau 2", {1: wirbel2, 2: {k: v for k, v in hat_b.items() if k < L - 2}, 3: {k: v for k, v in offen_b.items() if k >= 16 and k < L - 2},
+                      5: {k: v for k, v in hoch.items() if k < L - 2}, 6: stab_b if not d.get("ruhig") else teile[6], 7: {0: schritt(vel=100)}}),
     ]
     p["titel"] = [t for t, _ in plan]
     for nr, (_, spuren) in enumerate(plan):
@@ -763,12 +850,16 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     _art_muster(r, p, art)
     # eingebaute Bewegungen: das Intro macht den Filter auf, der Aufbau zieht ihn hoch, Voll 3 öffnet die Acid-Linie
     p["muster"][0]["auto"] = {"g:filter": {str(i): round(0.22 + 0.28 * i / (L - 1), 3) for i in range(L)}}
-    p["muster"][9]["auto"] = {"g:filter": {**{str(i): round(0.5 + 0.3 * (i / (L - 1)) ** 2, 3) for i in range(L)}}}
+    # die beiden Aufbauten ziehen den Filter nacheinander hoch: der erste bis zur Hälfte, der zweite von dort bis oben
+    p["muster"][9]["auto"] = {"g:filter": {str(i): round(0.5 + 0.16 * (i / (L - 1)) ** 2, 3) for i in range(L)}}
+    p["muster"][12]["auto"] = {"g:filter": {str(i): round(0.66 + 0.2 * (i / (L - 1)) ** 1.5, 3) for i in range(L)}}
     cut0 = p["spuren"][5]["p"]["cut"]
     if p["spuren"][5]["p"]["typ"] >= 0.5:              # nur die Synth-Linie bekommt die Filterfahrt
         p["muster"][7]["auto"] = {"p:5:cut": {str(i): round(cut0 + 0.25 * i / (L - 1), 3) for i in range(L)}}
-    p["kette"] = [0, 1, 4, 2, 6, 3, 9, 8, 7, 5, 10, 11]
-    p["kette_n"] = [2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1, 2]
+    # nie zweimal derselbe Aufbau hintereinander (das klingt wie ein Hänger): meist beide nacheinander, sonst einer von beiden
+    wahl_ = r.random()
+    aufbau = [9, 12] if wahl_ < 0.6 else ([9] if wahl_ < 0.8 else [12])
+    p["kette"], p["kette_n"] = _kette(r, aufbau)
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"
     p.pop("_flaeche", None)
