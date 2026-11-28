@@ -28,5 +28,7 @@ else
     echo "(kein systemd – Dienst übersprungen)"
 fi
 
+# alles wirklich auf die Karte bringen, solange noch die Installations-Anzeige steht – sonst stockt die Karte später mitten im Spiel
+sync 2>/dev/null || true
 echo "SCHRITT 3/3 Fertig"
 echo "Fertig! Version $VER ist installiert."

@@ -52,19 +52,40 @@ def log(*a):
     print("Ton:", *a, file=sys.stderr, flush=True)
 
 
+_notizen = collections.deque(maxlen=200)
+_notiz_da = threading.Event()
+
+
+def _notiz_schreiber():
+    """eigener Faden: die SD-Karte kann sekundenlang stehen – darauf darf weder der Ton noch die Befehls-Schleife warten"""
+    while True:
+        _notiz_da.wait()
+        _notiz_da.clear()
+        zeilen = []
+        while _notizen:
+            zeilen.append(_notizen.popleft())
+        if not zeilen:
+            continue
+        try:
+            pfad = os.path.join(DATEN, "ton.log")
+            alt = []
+            if os.path.exists(pfad):
+                with open(pfad, encoding="utf-8", errors="replace") as f:
+                    alt = f.readlines()[-200:]
+            with open(pfad, "w", encoding="utf-8") as f:
+                f.writelines(alt + zeilen)
+        except OSError:
+            pass
+
+
 def notiz(text):
     """Für die Fehlersuche: wichtige Ereignisse des Tons landen mit Uhrzeit in <daten>/ton.log (höchstens ~200 Zeilen)."""
     log(text)
-    try:
-        pfad = os.path.join(DATEN, "ton.log")
-        alt = []
-        if os.path.exists(pfad):
-            with open(pfad, encoding="utf-8", errors="replace") as f:
-                alt = f.readlines()[-200:]
-        with open(pfad, "w", encoding="utf-8") as f:
-            f.writelines(alt + [f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n"])
-    except OSError:
-        pass
+    _notizen.append(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
+    if not getattr(notiz, "faden", None):
+        notiz.faden = threading.Thread(target=_notiz_schreiber, daemon=True)
+        notiz.faden.start()
+    _notiz_da.set()
 
 
 def lib_pfad():
@@ -737,6 +758,10 @@ class Maschine:
                 self.c.close()
         except Exception:
             pass
+        for _ in range(30):                                    # letzte Protokoll-Zeilen noch auf die Karte lassen (höchstens 1,5 s)
+            if not _notizen and not _notiz_da.is_set():
+                break
+            time.sleep(0.05)
         return 0
 
 

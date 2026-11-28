@@ -74,13 +74,66 @@ def json_laden(pfad, standard):
     return e
 
 
+# ---- Schreiben auf die SD-Karte: NIE im Faden der Oberfläche ----
+# Eine SD-Karte kann beim Schreiben sekunden- bis minutenlang stehen (vor allem kurz nach einem Update, wenn noch
+# 90 MB Klänge auf die Karte wandern). Deshalb landet alles, was regelmäßig gespeichert wird (Zwischenstand des
+# Tracks, Einstellungen), in dieser Schlange; ein eigener Faden schreibt es weg. Je Datei zählt nur der neueste Stand.
+_schreib = {}                     # pfad → (text, sync)
+_schreib_da = threading.Event()
+_schreib_sperre = threading.Lock()
+_schreib_ruhe = threading.Event()
+_schreib_ruhe.set()
+schreib_stand = {"laengste": 0.0, "fehler": ""}
+
+
+def _schreiber():
+    while True:
+        _schreib_da.wait()
+        with _schreib_sperre:
+            if not _schreib:
+                _schreib_da.clear()
+                _schreib_ruhe.set()
+                continue
+            pfad, (text, sync) = next(iter(_schreib.items()))
+            del _schreib[pfad]
+        t0 = time.monotonic()
+        try:
+            os.makedirs(os.path.dirname(pfad), exist_ok=True)
+            with open(pfad + ".neu", "w", encoding="utf-8") as f:
+                f.write(text)
+                if sync:
+                    f.flush()
+                    os.fsync(f.fileno())
+            os.replace(pfad + ".neu", pfad)
+        except OSError as e:
+            schreib_stand["fehler"] = str(e)
+            print("Speichern ging nicht:", e, file=sys.stderr)
+        d = time.monotonic() - t0
+        if d > schreib_stand["laengste"]:
+            schreib_stand["laengste"] = d
+        if d > 2.0:
+            protokoll(f"Speichern auf die Karte dauerte {d:.1f} s ({os.path.basename(pfad)}) – die Oberfläche lief weiter")
+
+
+def spaeter_schreiben(pfad, text, sync=False):
+    with _schreib_sperre:
+        _schreib[pfad] = (text, sync)
+        _schreib_ruhe.clear()
+        _schreib_da.set()
+    if not getattr(spaeter_schreiben, "faden", None):
+        spaeter_schreiben.faden = threading.Thread(target=_schreiber, daemon=True)
+        spaeter_schreiben.faden.start()
+
+
+def schreiben_abwarten(sek=5.0):
+    """Vor dem Beenden / vor einem Programmwechsel: warten, bis alles auf der Karte ist (höchstens sek)."""
+    return _schreib_ruhe.wait(sek)
+
+
 def json_speichern(pfad, daten):
     try:
-        os.makedirs(os.path.dirname(pfad), exist_ok=True)
-        with open(pfad + ".neu", "w", encoding="utf-8") as f:
-            json.dump(daten, f, ensure_ascii=False, indent=1)
-        os.replace(pfad + ".neu", pfad)
-    except OSError as e:
+        spaeter_schreiben(pfad, json.dumps(daten, ensure_ascii=False, indent=1))
+    except (TypeError, ValueError) as e:
         print("Speichern ging nicht:", e, file=sys.stderr)
 
 
@@ -1397,6 +1450,7 @@ class App:
                     f.write("anderes")
             except OSError:
                 pass
+        schreiben_abwarten(3.0)                             # der Zwischenstand soll auf der Karte sein, bevor etwas anderes startet oder das Gerät ausgeht
         losgeloest(cmd)
 
     # ---- Updates ----
@@ -1443,9 +1497,10 @@ class App:
         self.melde(f"{akt.groesse_text(akt.aufraeumen(akt.bestand()['weg']))} freigegeben")
 
     def sichern(self):
+        """Zwischenstand des Tracks – der eigene Schreib-Faden bringt ihn auf die Karte, die Oberfläche wartet nie darauf."""
         try:
-            M.speichern(AKTUELL, self.projekt)
-        except OSError as e:
+            spaeter_schreiben(AKTUELL, json.dumps(M._packen(self.projekt), ensure_ascii=False, separators=(",", ":")), sync=True)
+        except (TypeError, ValueError) as e:
             print("Sichern:", e, file=sys.stderr)
         self.geaendert = 0.0
 
@@ -1875,6 +1930,7 @@ class App:
     def ende(self):
         self.sichern()
         json_speichern(EINST, self.e)
+        schreiben_abwarten(8.0)
         try:
             self.led_sock.sendto(b"A 0 0 0", TASTEN_SOCK)
         except OSError:
