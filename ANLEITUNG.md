@@ -67,9 +67,9 @@ auf ein Muster ohne Bewegung springt alles auf die Regler-Stellung zurück. Temp
 ## Presets, Klänge, Stimmungen
 
 - **Werk-Presets** (MENU → Laden): Hüpfburg (Tekk 172), Sägewerk (Hardtekk 186), Kellerrave (Tekk 165), Säurebad (Acid 168),
-  Nebeltanz (Ambient-Techno 120) – je vier Muster und eine fertige Kette.
-- **Klang einer Spur** (Klang → Klang wählen): ganz oben „Diesen Klang speichern“, darunter „Meine Klänge“, 14 Synth-Klänge
-  ab Werk (Hüpf-Bass, Acid 303, Kreischer, Rave-Stab, Fläche …) und alle Samples.
+  Finsterwald (Dark Psy 160), Zappelwald (Psytrance 146), Nebeltanz (Ambient-Techno 120) – je vier Muster und eine fertige Kette.
+- **Klang einer Spur** (Klang → Klang wählen), im Klang-Regal: Fach „Meine Klänge“ (dort auch „＋ speichern“), Fach „Synth“ mit
+  16 Klängen ab Werk (Hüpf-Bass, Psy-Bass, Acid 303, Kreischer, Dunkel-Lead, Rave-Stab, Fläche …).
 - **Stimmung** (MENU → Stimmung speichern / laden): alle 8 Klänge, Effekte und Tempo – Muster und Tonart
   bleiben. Läuft die Maschine gerade, bleibt auch das Tempo. Die Klänge der Werk-Presets gibt es dort ebenfalls.
 - Namen vergibt die Maschine selbst („Rostige Säge“) – es gibt keine Tastatur. **Eigenes löschen** legt Dateien in den
@@ -87,10 +87,15 @@ auf ein Muster ohne Bewegung springt alles auf die Regler-Stellung zurück. Temp
 
 ## Klänge
 
-Ab Werk sind 211 Klänge dabei, sortiert in Kicks, Snares & Claps, Hats & Becken, Percussion, Bass-Töne, Töne & Flächen
-und Effekte. 180 davon sind freie Aufnahmen (CC0, gemeinfrei – auch für Auftritte und Veröffentlichungen), die Quellen
-stehen in `samples/frei/LIZENZ.md`. Der Würfel greift bei jedem Wurf in diesen Vorrat. Jeder Klang lässt sich im Raster
-mit Regler 1 auch in der Tonhöhe spielen – so werden Bass-Töne und Flächen zu Melodien.
+Ab Werk sind 490 Klänge dabei, alle gemeinfrei (CC0 – auch für Auftritte und Veröffentlichungen); die Quellen stehen in
+`samples/frei/LIZENZ.md`. **Klang → Klang wählen** öffnet das Klang-Regal: links die Fächer (Kicks, Snares & Claps, Hats &
+Becken, Percussion, Bass, Töne, Flächen & Dunkles, Psy, Stimmen, Effekte, dazu Synth, Meine Klänge und Eigene vom
+Stick), rechts die Klänge. Antippen spielt einen Klang an und legt ihn auf die Spur. Am schnellsten geht es mit den
+Reglern: 1 wechselt das Fach, 2 geht Klang für Klang durch und spielt jeden an, 4 blättert seitenweise.
+
+Für schnelle, dunkle Sachen: Fach **Psy** (Zaps, Quetscher, Aliens, Blubber, Glitches), **Flächen & Dunkles** (Dröhnen,
+Geisterchor, Höhle, Wind, Metall), bei den Kicks „Psy“, „Psycore“ und „Dunkel“, bei den Effekten Aufbau, Abfall, Einschlag
+und Sog. Jeder Klang lässt sich im Raster mit Regler 1 in der Tonhöhe spielen.
 
 ### Eigene Klänge
 

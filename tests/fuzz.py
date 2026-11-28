@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Zufallstest gegen Abstürze: tausende zufällige Tipper, Wischer, Tasten, Regler-Drehungen und Meldungen – in jeder
+Ansicht, in allen Listen und im Klang-Regal, bei laufender Ton-Maschine. Jede Ausnahme zählt als Fehler.
+  python3 tests/fuzz.py [anzahl=6000] [saat=1]"""
+import os
+import random
+import socket
+import sys
+import tempfile
+import traceback
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HIER))
+TMP = tempfile.mkdtemp(prefix="tekk-fuzz-")
+os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
+                  TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
+                  TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE="800x480")
+ANZAHL = int(sys.argv[1]) if len(sys.argv) > 1 else 6000
+SAAT = int(sys.argv[2]) if len(sys.argv) > 2 else 1
+
+import numpy as np  # noqa: E402
+import pygame  # noqa: E402
+
+import aktualisieren  # noqa: E402
+import ansichten  # noqa: E402
+import klang  # noqa: E402
+import modell as M  # noqa: E402
+import stick  # noqa: E402
+import tekk  # noqa: E402
+
+# nichts darf das Gerät verlassen oder ausschalten
+gestartet = []
+tekk.losgeloest = lambda cmd: gestartet.append(cmd) or True
+aktualisieren.pruefen = lambda timeout=10: {"installiert": "0.1", "neueste": "9.9", "verfuegbar": True, "fehler": None, "zweig": "stabil", "zeit": 0}
+aktualisieren.Updater.starten = lambda self, *a, **k: None
+sd = os.path.join(TMP, "stick", "Ordner")
+os.makedirs(sd)
+for n in ("a.wav", "b.wav"):
+    klang.wav_schreiben(os.path.join(sd, n), np.sin(np.arange(3000) * 0.1), 44100)
+open(os.path.join(sd, "kaputt.wav"), "w").write("x")
+stick.sticks = lambda: [("FUZZ", os.path.dirname(sd))]
+
+r = random.Random(SAAT)
+app = tekk.App()
+melder = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+TASTEN = ["MENU", "MIXER", "CTRL", "ZS3", "ALT", "TEMPO", "PAD", "F1", "REC", "STOP", "PLAY", "F2", "BACK", "UP", "SEL", "F3", "LEFT",
+          "DOWN", "RIGHT", "F4", "DREH1", "DREH2", "DREH3", "DREH4", "BACK_LANG", "GIBTSNICHT"]
+MELDUNGEN = ["R 5 3 7 100", "R 0 63 -40 127", "R 9 99 0 0", "R x", "W 0.5 Test", "W", "F Fehlertext", "A /tmp/x.wav", "T PLAY 1", "T", "D 1 3",
+             "D 9 1", "D a b", "", "Q", "R 7 0 200 300"]
+fehler = {}
+verlauf = []
+
+
+def runde():
+    app.meldungen()
+    app.ereignisse()
+    app.schritt_zeit()
+    ansichten.zeichnen(app)
+    pygame.display.flip()
+
+
+def tun(i):
+    w = r.random()
+    if w < 0.42 and app.zonen.liste:
+        z = r.choice(app.zonen.liste[-40:])
+        pos = (r.randint(z[0].left, max(z[0].left, z[0].right - 1)), r.randint(z[0].top, max(z[0].top, z[0].bottom - 1)))
+        verlauf.append(f"tipp {pos} [{app.ansicht}{' L' if app.liste else ''}]")
+        app.zonen.druck(pos)
+        if r.random() < 0.35:
+            for _ in range(r.randint(1, 4)):
+                app.zonen.zieh((pos[0] + r.randint(-200, 200), pos[1] + r.randint(-150, 150)))
+        app.zonen.los(pos)
+    elif w < 0.47:
+        pos = (r.randint(-5, app.b + 5), r.randint(-5, app.h + 5))
+        verlauf.append(f"irgendwo {pos}")
+        app.zonen.druck(pos)
+        app.zonen.zieh((r.randint(0, app.b), r.randint(0, app.h)))
+        app.zonen.los(pos)
+    elif w < 0.72:
+        t = r.choice(TASTEN)
+        verlauf.append(f"taste {t}")
+        app.taste(t, True)
+        if r.random() < 0.8:
+            app.taste(t, False)
+    elif w < 0.92:
+        nr, d = r.randint(0, 3), r.choice([-3, -1, -1, 1, 1, 2, 8, -9])
+        verlauf.append(f"dreh {nr} {d}")
+        app.dreh(nr, d)
+    elif w < 0.96:
+        m = r.choice(MELDUNGEN)
+        verlauf.append(f"meldung {m!r}")
+        melder.sendto(m.encode(), TMP + "/ui.sock")
+    else:
+        was = r.choice(["wuerfeln", "werk", "leer", "zurueck", "auto", "hilfe", "lang", "kaputt"])
+        verlauf.append(f"aktion {was}")
+        if was == "wuerfeln":
+            app.wuerfeln(r.choice(tekk.generator.STIL_NAMEN))
+        elif was == "werk":
+            app.werk_laden(r.choice(tekk.PR.WERK_NAMEN))
+        elif was == "leer":
+            app.projekt = M.neues_projekt()
+            app.alles_senden()
+        elif was == "zurueck":
+            app.zurueck()
+        elif was == "auto":
+            app.e["autofill"] = r.choice([0, 4, 8])
+            app.e["lied"] = r.random() < 0.5
+            app.rec_setzen(r.random() < 0.5)
+        elif was == "hilfe":
+            app.hilfe = True
+        elif was == "lang":
+            app.muster_laenge(r.choice([-1, 1, 1]))
+            app.spur_laenge(r.choice([-20, -3, 5, 40]))
+        elif was == "kaputt":                           # verbogene Zustände, wie sie nach einem Absturz in einer Datei stehen könnten
+            app.cur, app.seite, app.kseite = r.randint(0, 80), r.randint(0, 9), r.randint(0, 9)
+
+
+import time  # noqa: E402
+t0 = time.time()
+while not app.ton.bereit and time.time() - t0 < 30:
+    runde()
+    time.sleep(0.05)
+for i in range(ANZAHL):
+    try:
+        tun(i)
+        runde()
+        if i % 400 == 399:                              # Projekt muss jederzeit speicher- und ladbar sein
+            M.speichern(TMP + "/pruef.json", app.projekt)
+            assert M._packen(M.laden(TMP + "/pruef.json"))["muster"] == M._packen(app.projekt)["muster"], "Speichern/Laden verändert das Projekt"
+            time.sleep(0.05)
+    except Exception:
+        tb = traceback.format_exc()
+        ort = [z for z in tb.splitlines() if z.strip().startswith("File")][-1].strip() + " · " + tb.strip().splitlines()[-1]
+        if ort not in fehler:
+            fehler[ort] = (i, list(verlauf[-6:]), tb)
+        app.liste = None
+        app.zonen.aktiv = None
+tot = app.ton.proc.poll() is not None
+try:
+    app.ende()
+except Exception:
+    fehler["Beenden"] = (ANZAHL, [], traceback.format_exc())
+print(f"{ANZAHL} Aktionen, Saat {SAAT}: {len(fehler)} verschiedene Fehler · gestartete Programme abgefangen: {len(gestartet)}"
+      + (" · TON-MASCHINE ABGESTÜRZT" if tot else ""))
+for ort, (i, v, tb) in fehler.items():
+    print(f"\n--- bei Aktion {i}: {ort}\n    davor: {v}\n{tb}")
+sys.exit(1 if fehler or tot else 0)

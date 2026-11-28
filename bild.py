@@ -254,3 +254,93 @@ class Liste:
             hh = rahmen.h - S(60)
             pygame.draw.rect(s, LINIE, (rahmen.right - S(7), rahmen.y + S(50) + hh * self.oben // len(self.zeilen), S(4),
                                         max(S(20), hh * n // len(self.zeilen))), border_radius=2)
+
+
+class Regal:
+    """Klänge durchstöbern: links die Fächer, rechts die Klänge in drei Spalten. Antippen = hören und auf die Spur legen.
+    Regler 1 wechselt das Fach, Regler 2 geht Klang für Klang durch (und spielt jeden an) – so hört man schnell viel."""
+
+    SPALTEN, ZEILEN = 3, 7
+
+    def __init__(self, app, titel, faecher, fach=0, jetzt=None):
+        self.app, self.titel, self.faecher, self.fach, self.jetzt = app, titel, faecher, fach, jetzt
+        eintraege = faecher[fach][1]
+        self.wahl = next((i for i, e in enumerate(eintraege) if jetzt is not None and e[2] == jetzt), 0)
+        self.zeilen = []                                   # (für Tests: wie Liste)
+
+    def _nimm(self, i):
+        es = self.faecher[self.fach][1]
+        if 0 <= i < len(es):
+            self.wahl = i
+            self.jetzt = es[i][2]
+            es[i][1]()
+
+    def _fach(self, i):
+        self.fach = i % len(self.faecher)
+        self.wahl = 0
+
+    def nav(self, n):
+        es = self.faecher[self.fach][1]
+        seite = self.SPALTEN * self.ZEILEN
+        if n == "zurueck":
+            self.app.liste = None
+        elif n == "ok":
+            self._nimm(self.wahl)
+        elif n in ("links", "rechts"):
+            self.wahl = max(0, min(len(es) - 1, self.wahl + (1 if n == "rechts" else -1)))
+        elif n in ("hoch", "runter"):
+            self.wahl = max(0, min(len(es) - 1, self.wahl + (self.SPALTEN if n == "runter" else -self.SPALTEN)))
+        elif isinstance(n, tuple):
+            d, nr = n[1], (n[2] if len(n) > 2 else 1)
+            if nr == 0:
+                self._fach(self.fach + (1 if d > 0 else -1))
+            elif nr == 3:
+                self.wahl = max(0, min(len(es) - 1, self.wahl + (seite if d > 0 else -seite)))
+            else:
+                self._nimm(max(0, min(len(es) - 1, self.wahl + (1 if d > 0 else -1))))
+
+    def zeichnen(self, s):
+        app = self.app
+        s.fill(BG)
+        x0, y0 = app.x0, app.y0
+        app.zonen.neu(pygame.Rect(0, 0, app.b, app.h), tipp=lambda p: None)
+        text(s, self.titel, 18, (x0 + S(10), y0 + S(20)), GOLD, "links", fett=True, max_b=S(420))
+        text(s, "Regler 1 Fach · 2 Klang für Klang · 4 blättern", 11, (x0 + S(560), y0 + S(20)), TX2, max_b=S(250))
+        zu = pygame.Rect(x0 + S(694), y0 + S(4), S(102), S(32))
+        kasten(s, KARTE2, zu, 8)
+        text(s, "Fertig", 15, zu.center, CHAMP)
+        app.zonen.neu(zu, tipp=lambda p: setattr(app, "liste", None))
+        # Fächer
+        fh = min(34.0, 436.0 / len(self.faecher))
+        for i, (name, es) in enumerate(self.faecher):
+            r = pygame.Rect(x0 + S(4), y0 + S(42 + i * fh), S(168), S(fh - 3))
+            aktiv = i == self.fach
+            kasten(s, misch(KARTE2, GOLD, 0.5) if aktiv else KARTE2, r, 6)
+            text(s, name, 13, (r.x + S(8), r.centery), CHAMP if aktiv else TX2, "links", fett=aktiv, max_b=S(120))
+            text(s, str(len(es)), 10, (r.right - S(6), r.centery), GOLD2 if aktiv else LINIE, "rechts")
+            app.zonen.neu(r, tipp=lambda p, i=i: self._fach(i))
+        # Klänge
+        es = self.faecher[self.fach][1]
+        seite = self.SPALTEN * self.ZEILEN
+        seiten = max(1, (len(es) - 1) // seite + 1)
+        ab = (self.wahl // seite) * seite
+        kb, kh = 620.0 / self.SPALTEN, 55.0
+        for j in range(seite):
+            i = ab + j
+            if i >= len(es):
+                break
+            r = pygame.Rect(x0 + S(178 + (j % self.SPALTEN) * kb), y0 + S(42 + (j // self.SPALTEN) * kh), S(kb - 5), S(kh - 5))
+            ist = es[i][2] is not None and es[i][2] == self.jetzt
+            kasten(s, misch(KARTE2, GRUEN, 0.45) if ist else KARTE2, r, 7)
+            if i == self.wahl:
+                kasten(s, GOLD2, r, 7, 2)
+            text(s, es[i][0], 14, r.center, CHAMP, max_b=r.w - S(10))
+            app.zonen.neu(r, tipp=lambda p, i=i: self._nimm(i))
+        # Blättern
+        y = y0 + S(42 + self.ZEILEN * kh + 2)
+        for dx, art, d in ((178, "pfeil_l", -seite), (688, "pfeil_r", seite)):
+            r = pygame.Rect(x0 + S(dx), y, S(108), S(46))
+            kasten(s, KARTE2, r, 7)
+            symbol(s, art, r.center, S(10), GOLD if seiten > 1 else LINIE)
+            app.zonen.neu(r, tipp=lambda p, d=d: setattr(self, "wahl", max(0, min(len(es) - 1, (self.wahl // seite) * seite + d))))
+        text(s, f"Seite {ab // seite + 1} von {seiten} · {len(es)} Klänge", 13, (x0 + S(488), y + S(23)), TX2)

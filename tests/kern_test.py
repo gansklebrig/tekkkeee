@@ -74,7 +74,8 @@ print("Freie Klänge (CC0)")
 frei = klang.frei_liste()
 pruef(len(frei) >= 150 and os.path.isfile(os.path.join(klang.FREI_ORDNER, "LIZENZ.md")), f"{len(frei)} freie Klänge mit Lizenz-Nachweis")
 lizenz = open(os.path.join(klang.FREI_ORDNER, "LIZENZ.md"), encoding="utf-8").read()
-pruef(all(f"| {n} |" in lizenz for n in frei), "jeder freie Klang steht mit Quelle in LIZENZ.md")
+berechnet = {x.strip() for x in lizenz.split("## Selbst berechnet")[-1].split("\n\n")[-1].split(",")}
+pruef(all(f"| {n} |" in lizenz or n in berechnet for n in frei), "jeder freie Klang steht mit Quelle in LIZENZ.md")
 for n in frei:
     x = klang.wav_lesen(klang.frei_pfad(n), RATE)
     if not (np.isfinite(x).all() and 0.3 < np.max(np.abs(x)) <= 1.0 and len(x) > 400):
@@ -82,7 +83,7 @@ for n in frei:
 for g, _ in klang.GRUPPEN:
     pruef(len(klang.auswahl(g)) >= 8, f"Gruppe {g}: {len(klang.auswahl(g))} Klänge")
 alle = {k for g, _ in klang.GRUPPEN for k in klang.auswahl(g)}
-gemeint = [k for l in list(generator.KICKS.values()) + list(generator.SNARES.values()) + [generator.HATS_ZU, generator.HATS_OFFEN] for k in l]
+gemeint = [k for l in list(generator.KICKS.values()) + list(generator.SNARES.values()) + [generator.HATS_ZU, generator.HATS_OFFEN, generator.PSY_HATS, generator.PSY_SNARES] for k in l]
 pruef(not [k for k in gemeint if k not in alle], f"alle Klänge, die der Würfel kennt, gibt es: {[k for k in gemeint if k not in alle]}")
 vielfalt = {(generator.erzeugen("Tekk", saat=s)["spuren"][i]["eigen"], generator.erzeugen("Tekk", saat=s)["spuren"][i]["p"]["sample"]) for s in range(40) for i in (0, 1, 2, 3, 7)}
 pruef(len(vielfalt) > 40, f"40 Tekk-Würfe benutzen {len(vielfalt)} verschiedene Klänge")
@@ -228,6 +229,29 @@ ok, nein = stick.uebernehmen([p_ for _, p_ in stick.inhalt(quelle)[1]], klang.ei
 x = klang.wav_lesen(os.path.join(klang.eigene_ordner(maschine.DATEN), "bumm.wav"), RATE)
 pruef(sorted(ok) == ["bumm.wav", "klack.wav"] and len(nein) == 1 and abs(len(x) / RATE - 30) < 0.1, f"Übernehmen: 2 geholt, kaputte Datei übersprungen, lange auf {len(x) / RATE:.0f} s gekürzt")
 pruef(stick.uebernehmen([os.path.join(quelle, "klack.wav")], klang.eigene_ordner(maschine.DATEN))[1][0][1] == "gibt es schon", "Vorhandenes wird nicht überschrieben")
+
+print("Unsinn an die Ton-Maschine")
+m = neue_maschine()
+for b in modell.befehle(presets.werk("Finsterwald")):
+    m.befehl(b)
+m.befehl({"c": "play", "an": 1})
+boese = [{"c": "p", "t": 0, "k": 0, "v": float("nan")}, {"c": "p", "t": 99, "k": 0, "v": 1}, {"c": "p", "t": 0, "k": 99, "v": 1}, {"c": "g", "k": 2, "v": float("inf")},
+         {"c": "trig", "t": 0, "n": 100000, "v": 9999}, {"c": "trig", "t": -3, "n": 0}, {"c": "muster", "m": 77}, {"c": "len", "m": 0, "v": 0},
+         {"c": "len", "m": 0, "v": 5000}, {"c": "tlen", "m": 0, "t": 0, "v": -4}, {"c": "schritte", "m": 0, "t": 0, "d": "00"}, {"c": "p", "t": 4, "k": modell.PI["cut"], "v": -50},
+         {"c": "p", "t": 4, "k": modell.PI["res"], "v": 50}, {"c": "p", "t": 0, "k": modell.PI["sample"], "v": 99999}, {"c": "p", "t": 0, "k": modell.PI["tune"], "v": 5000},
+         {"c": "g", "k": "bpm", "v": 0}, {"c": "g", "k": "bpm", "v": 1e5}, {"c": "g", "k": "dly_time", "v": 1e5}, {"c": "g", "k": "stutter", "v": 1e5}, {"c": "g", "k": "swing", "v": 9},
+         {"c": "auto", "m": 2, "z": ["g", 9], "d": [float("nan"), 1e9, 0.3] + [None] * 61}, {"c": "auto", "m": 2, "z": ["p", 4, 5], "d": [0.2] * 64}, {"c": "los", "t": 44}]
+schlimm = 0
+for b in boese:
+    try:
+        m.befehl(b)
+    except Exception:
+        pass
+    a_, b_ = np.zeros(BLOCK, np.float32), np.zeros(BLOCK, np.float32)
+    for i in range(40):
+        m._lauf(BLOCK, None, None, a_, b_, [(0, bytes([0x90, 127, 127])), (5, bytes([0xF8])), (300, bytes([0x80, 0, 0]))] if i == 3 else [])
+        schlimm += int(not np.isfinite(a_).all() or np.abs(a_).max() > 1.0)
+pruef(schlimm == 0, f"{len(boese)} unsinnige Befehle: der Ton bleibt sauber und begrenzt")
 
 print("Effekte, Eingang, Live-Noten")
 p = generator.erzeugen("Acid", saat=3)

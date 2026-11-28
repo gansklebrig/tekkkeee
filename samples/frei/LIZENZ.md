@@ -2,25 +2,27 @@
 
 Alle Klänge in diesem Ordner sind **gemeinfrei (Creative Commons 0, CC0 1.0)** –
 https://creativecommons.org/publicdomain/zero/1.0/ – und dürfen ohne Auflagen benutzt werden, auch auf der Bühne
-und in veröffentlichter Musik.
+und in veröffentlichter Musik. Für die Tekk-Maschine wurden sie mit `werkzeug/frei_bauen.py` auf mono/44,1 kHz
+gebracht, gekürzt, ausgeblendet und ausgesteuert.
 
-Sie stammen aus der Sample-Sammlung von Sonic Pi (https://github.com/sonic-pi-net/sonic-pi, Ordner `etc/samples`,
-Stand 00fc9994), die CC0-Aufnahmen von freesound.org und gespendete Klänge von The Black Dog zusammenstellt. Für die Tekk-Maschine wurden sie
-mit `werkzeug/frei_bauen.py` auf mono/44,1 kHz gebracht, gekürzt, ausgeblendet und ausgesteuert.
+## Aus Sonic Pi
+
+https://github.com/sonic-pi-net/sonic-pi, Ordner `etc/samples` – CC0-Aufnahmen von freesound.org und gespendete
+Klänge von The Black Dog.
 
 | Klang | Name bei Sonic Pi | Ursprung |
 |---|---|---|
 | ton Choir | `ambi_choir` | http://freesound.org/people/Exsomniel/sounds/207809/ |
-| fx Dark Woosh | `ambi_dark_woosh` | http://freesound.org/people/EcoDTR/sounds/27281/ |
-| fx Drone | `ambi_drone` | http://freesound.org/people/Autistic%20Lucario/sounds/195341/ |
-| ton Glass Hum | `ambi_glass_hum` | http://freesound.org/people/kaligari/sounds/35391/ |
-| fx Glass Rub | `ambi_glass_rub` | http://freesound.org/people/ani_music/sounds/198403/ |
-| fx Haunted Hum | `ambi_haunted_hum` | http://freesound.org/people/kaligari/sounds/35392/ |
-| fx Lunar Land | `ambi_lunar_land` | http://freesound.org/people/maqsim/sounds/172157/ |
+| atmo Dark Woosh | `ambi_dark_woosh` | http://freesound.org/people/EcoDTR/sounds/27281/ |
+| atmo Drone | `ambi_drone` | http://freesound.org/people/Autistic%20Lucario/sounds/195341/ |
+| atmo Glass Hum | `ambi_glass_hum` | http://freesound.org/people/kaligari/sounds/35391/ |
+| atmo Glass Rub | `ambi_glass_rub` | http://freesound.org/people/ani_music/sounds/198403/ |
+| atmo Haunted Hum | `ambi_haunted_hum` | http://freesound.org/people/kaligari/sounds/35392/ |
+| atmo Lunar Land | `ambi_lunar_land` | http://freesound.org/people/maqsim/sounds/172157/ |
 | ton Piano | `ambi_piano` | http://freesound.org/people/RutgerMuller/sounds/51245/ |
-| fx Sauna | `ambi_sauna` | https://freesound.org/people/hullum/sounds/415551/ |
-| fx Soft Buzz | `ambi_soft_buzz` | http://freesound.org/people/ludvique/sounds/71852/ |
-| fx Swoosh Lang | `ambi_swoosh` | http://freesound.org/people/Halgrimm/sounds/169867/ |
+| atmo Sauna | `ambi_sauna` | https://freesound.org/people/hullum/sounds/415551/ |
+| atmo Soft Buzz | `ambi_soft_buzz` | http://freesound.org/people/ludvique/sounds/71852/ |
+| atmo Swoosh Lang | `ambi_swoosh` | http://freesound.org/people/Halgrimm/sounds/169867/ |
 | bass Dnb F | `bass_dnb_f` | http://freesound.org/people/Exsomniel/sounds/206134/ |
 | bass Drop C | `bass_drop_c` | http://freesound.org/people/ani_music/sounds/165320/ |
 | bass Hard C | `bass_hard_c` | http://freesound.org/people/ani_music/sounds/165309/ |
@@ -122,17 +124,17 @@ mit `werkzeug/frei_bauen.py` auf mono/44,1 kHz gebracht, gekürzt, ausgeblendet 
 | hat Zan | `hat_zan` | https://freesound.org/people/zinzan_101/sounds/91683/ |
 | hat Zap | `hat_zap` | https://freesound.org/people/TheEndOfACycle/sounds/674295/ |
 | hat Zild | `hat_zild` | https://freesound.org/people/pjcohen/sounds/45668/ |
-| fx Mehackit Phone1 | `mehackit_phone1` | https://freesound.org/people/hullum/sounds/415577/ |
-| fx Mehackit Phone2 | `mehackit_phone2` | https://freesound.org/people/hullum/sounds/415576/ |
-| fx Mehackit Phone3 | `mehackit_phone3` | https://freesound.org/people/hullum/sounds/415562/ |
-| fx Mehackit Phone4 | `mehackit_phone4` | https://freesound.org/people/hullum/sounds/415563/ |
-| fx Mehackit Robot1 | `mehackit_robot1` | https://freesound.org/people/hullum/sounds/415560/ |
-| fx Mehackit Robot2 | `mehackit_robot2` | https://freesound.org/people/hullum/sounds/415561/ |
-| fx Mehackit Robot3 | `mehackit_robot3` | https://freesound.org/people/hullum/sounds/415566/ |
-| fx Mehackit Robot4 | `mehackit_robot4` | https://freesound.org/people/hullum/sounds/415567/ |
-| fx Mehackit Robot5 | `mehackit_robot5` | https://freesound.org/people/hullum/sounds/415564/ |
-| fx Mehackit Robot6 | `mehackit_robot6` | https://freesound.org/people/hullum/sounds/415565/ |
-| fx Mehackit Robot7 | `mehackit_robot7` | https://freesound.org/people/hullum/sounds/415558/ |
+| stimme Mehackit Phone1 | `mehackit_phone1` | https://freesound.org/people/hullum/sounds/415577/ |
+| stimme Mehackit Phone2 | `mehackit_phone2` | https://freesound.org/people/hullum/sounds/415576/ |
+| stimme Mehackit Phone3 | `mehackit_phone3` | https://freesound.org/people/hullum/sounds/415562/ |
+| stimme Mehackit Phone4 | `mehackit_phone4` | https://freesound.org/people/hullum/sounds/415563/ |
+| stimme Mehackit Robot1 | `mehackit_robot1` | https://freesound.org/people/hullum/sounds/415560/ |
+| stimme Mehackit Robot2 | `mehackit_robot2` | https://freesound.org/people/hullum/sounds/415561/ |
+| stimme Mehackit Robot3 | `mehackit_robot3` | https://freesound.org/people/hullum/sounds/415566/ |
+| stimme Mehackit Robot4 | `mehackit_robot4` | https://freesound.org/people/hullum/sounds/415567/ |
+| stimme Mehackit Robot5 | `mehackit_robot5` | https://freesound.org/people/hullum/sounds/415564/ |
+| stimme Mehackit Robot6 | `mehackit_robot6` | https://freesound.org/people/hullum/sounds/415565/ |
+| stimme Mehackit Robot7 | `mehackit_robot7` | https://freesound.org/people/hullum/sounds/415558/ |
 | fx Cineboom | `misc_cineboom` | http://freesound.org/people/Northern_Monkey/sounds/177242/ **(link deprecated)** |
 | fx Crow | `misc_crow` | http://freesound.org/people/davidworksonline/sounds/54973/ |
 | ton Bell | `perc_bell` | http://freesound.org/people/AlaskaRobotics/sounds/221515/ |
@@ -190,3 +192,149 @@ mit `werkzeug/frei_bauen.py` auf mono/44,1 kHz gebracht, gekürzt, ausgeblendet 
 | fx Vinyl Backspin | `vinyl_backspin` | http://freesound.org/people/il112/sounds/182316/ |
 | fx Vinyl Rewind | `vinyl_rewind` | http://freesound.org/people/TasmanianPower/sounds/162493/ |
 | fx Vinyl Scratch | `vinyl_scratch` | http://freesound.org/people/hello_flowers/sounds/28681/ |
+
+## Aus der Versilian Community Sample Library (VCSL)
+
+https://github.com/sgossner/VCSL – „This collection is under a Creative Commons 0 license“ (Versilian Studios).
+Echte Schlaginstrumente, Metall, Glocken, Trommeln.
+
+| Klang | Datei in VCSL |
+|---|---|
+| perc Amboss 1 | `Idiophones/Struck Idiophones/Anvil/Anvil_Hit1_v3_rr1_Mid.wav` |
+| perc Amboss 2 | `Idiophones/Struck Idiophones/Anvil/Anvil_Hit2_v3_rr1_Mid.wav` |
+| perc Amboss 3 | `Idiophones/Struck Idiophones/Anvil/Anvil_Hit3_v3_rr1_Mid.wav` |
+| perc Bremstrommel 1 | `Idiophones/Struck Idiophones/Brake Drum/BrakeDrum1_Hammer_v3_rr1_Mid.wav` |
+| perc Bremstrommel 2 | `Idiophones/Struck Idiophones/Brake Drum/BrakeDrum1_Susp_v3_rr1_Mid.wav` |
+| perc Bremstrommel 3 | `Idiophones/Struck Idiophones/Brake Drum/BrakeDrum1_YarnM_v3_rr1_Mid.wav` |
+| fx Gong 1 | `Idiophones/Struck Idiophones/Gong 1/gong_fff.wav` |
+| atmo Weinglas 1 | `Idiophones/Friction Idiophones/Wine Glasses/Releases/Fast/glass1_D#4_Fast_1_Decay.wav` |
+| atmo Weinglas 2 | `Idiophones/Friction Idiophones/Wine Glasses/Releases/Slow/glass1_D#4_Slow_1_Decay.wav` |
+| atmo Weinglas 3 | `Idiophones/Friction Idiophones/Wine Glasses/Sustains/Fast/glass1_D#4_Fast_1_main.wav` |
+| atmo Weinglas 4 | `Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow/glass1_D#4_Slow_1_Main.wav` |
+| perc Agogo 1 | `Idiophones/Struck Idiophones/Agogo Bells/Agogo_High_v3_rr1_Mid.wav` |
+| perc Agogo 2 | `Idiophones/Struck Idiophones/Agogo Bells/Legacy/agogoBell3_ff_1.wav` |
+| hat Cabasa 1 | `Idiophones/Struck Idiophones/Cabasa/Cabasa1_Hit_rr1_Mid.wav` |
+| hat Cabasa 2 | `Idiophones/Struck Idiophones/Cabasa/Cabasa1_Rub_v1_rr2_Mid.wav` |
+| perc Cajon 1 | `Idiophones/Struck Idiophones/Cajon/Cajon_hit1_f_rr1.wav` |
+| perc Cajon 2 | `Idiophones/Struck Idiophones/Cajon/Cajon_hit1_fff_rr1.wav` |
+| perc Cajon 3 | `Idiophones/Struck Idiophones/Cajon/Cajon_hit2_f_rr1.wav` |
+| perc Cajon 4 | `Idiophones/Struck Idiophones/Cajon/Cajon_hit3_f_rr1.wav` |
+| snare Klatschen 1 | `Idiophones/Struck Idiophones/Claps/SoloClap_vl3.wav` |
+| snare Klatschen 2 | `Idiophones/Struck Idiophones/Claps/SoloClap_vl4.wav` |
+| hat Becken Schlag 1 | `Idiophones/Struck Idiophones/Clash Cymbals 1/cymbal_crash1_ff2.wav` |
+| hat Becken Schlag 2 | `Idiophones/Struck Idiophones/Clash Cymbals 1/cymbal_crash1_ff3.wav` |
+| perc Claves | `Idiophones/Struck Idiophones/Claves/Claves1_Hit_v3_rr1_Mid.wav` |
+| perc Kuhglocke 1 | `Idiophones/Struck Idiophones/Cowbells/Cowbell1_Hit_v3_rr1_Mid.wav` |
+| perc Kuhglocke 2 | `Idiophones/Struck Idiophones/Cowbells/Cowbell1_Normal_v3_rr1_Mid.wav` |
+| fx Flexaton 1 | `Idiophones/Struck Idiophones/Flexatone/flexatone1.wav` |
+| fx Flexaton 2 | `Idiophones/Struck Idiophones/Flexatone/flexatone_long.wav` |
+| perc Guiro 1 | `Idiophones/Struck Idiophones/Guiro/Guiro_Fast_rr1_Mid.wav` |
+| perc Guiro 2 | `Idiophones/Struck Idiophones/Guiro/Legacy/guiro_short.wav` |
+| ton Handglocke 1 | `Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav` |
+| ton Handglocke 2 | `Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_2.wav` |
+| hat Hi-Hat echt 1 | `Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v3_rr1_Mid.wav` |
+| hat Hi-Hat echt 2 | `Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v3_rr2_Mid.wav` |
+| hat Hi-Hat echt 3 | `Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v4_rr1_Mid.wav` |
+| hat Hi-Hat echt 4 | `Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v4_rr2_Mid.wav` |
+| fx Ratsche | `Idiophones/Struck Idiophones/Ratchet/Ratchet1_Crank_rr1_Mid.wav` |
+| hat Shaker klein 1 | `Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerDouble_Down_rr1.wav` |
+| hat Shaker klein 2 | `Idiophones/Struck Idiophones/Shaker, Small/Mid_ShakerLowFaster_Down_rr1.wav` |
+| hat Shaker gross 1 | `Idiophones/Struck Idiophones/Shaker, Large/LShaker_Hit_rr1_Mid.wav` |
+| hat Shaker gross 2 | `Idiophones/Struck Idiophones/Shaker, Large/LShaker_Shake1D_rr3_Mid.wav` |
+| snare Peitsche | `Idiophones/Struck Idiophones/Slapstick/slapstick_quiet_rr1.wav` |
+| hat Schellen | `Idiophones/Struck Idiophones/Sleigh Bells/sleighbell2_hit_loud.wav` |
+| perc Schlitztrommel 1 | `Idiophones/Struck Idiophones/Slit Drum/LogDrumHi_MedM_v3_rr1_Sum.wav` |
+| perc Schlitztrommel 2 | `Idiophones/Struck Idiophones/Slit Drum/LogDrumLo_MedM_v3_rr1_Sum.wav` |
+| hat Becken 1 | `Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_hit_bell_fff1.wav` |
+| hat Becken 2 | `Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_hit_fff1.wav` |
+| hat Becken 3 | `Idiophones/Struck Idiophones/Suspended Cymbal 1/susCymb1_roll_ff2_nloop.wav` |
+| hat Tamburin 1 | `Idiophones/Struck Idiophones/Tambourine 1/Tamb1_Roll_v3_rr1_Mid.wav` |
+| hat Triangel 1 | `Idiophones/Struck Idiophones/Triangles/Legacy/1/triangle1_hit_mf_pt2.wav` |
+| ton Röhrenglocke 1 | `Idiophones/Struck Idiophones/Tubular Bells 1/chimes_A#3_ff_rr1.wav` |
+| ton Röhrenglocke 2 | `Idiophones/Struck Idiophones/Tubular Bells 1/chimes_D3_ff_rr1.wav` |
+| ton Röhrenglocke 3 | `Idiophones/Struck Idiophones/Tubular Bells 1/chimes_E4_ff_rr2.wav` |
+| fx Vibraslap | `Idiophones/Struck Idiophones/Vibraslap/Legacy/vibraslap_rr1.wav` |
+| perc Holzblock 1 | `Idiophones/Struck Idiophones/Woodblock/wood_click_f_rr1.wav` |
+| perc Holzblock 2 | `Idiophones/Struck Idiophones/Woodblock/wood_click_f_rr2.wav` |
+| ton Kalimba 1 | `Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_A4_k1_vl3_rr2.wav` |
+| ton Kalimba 2 | `Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_B3_k3_vl3_rr2.wav` |
+| ton Kalimba 3 | `Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_C#4_k2_vl3_rr2.wav` |
+| ton Kalimba 4 | `Idiophones/Plucked Idiophones/Kalimba, Kenya/Mbira6_Normal_MainSpirit_D#4_k13_vl3_rr2.wav` |
+| ton Mbira 1 | `Idiophones/Plucked Idiophones/Mbira dzaVadzimu Nyamaropa, Zimbabwe, Low B/MBira4_pluck_Main_A#1_14_50_100_rr1.wav` |
+| ton Mbira 2 | `Idiophones/Plucked Idiophones/Mbira dzaVadzimu Nyamaropa, Zimbabwe, Low B/MBira4_pluck_Main_C#3_2_50_100_rr5.wav` |
+| ton Mbira 3 | `Idiophones/Plucked Idiophones/Mbira dzaVadzimu Nyamaropa, Zimbabwe, Low B/MBira4_pluck_Main_E3_9_50_100_rr4.wav` |
+| kick Grosse Trommel 1 | `Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v3_rr1_Sum.wav` |
+| kick Grosse Trommel 2 | `Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v5_rr1_Sum.wav` |
+| kick Grosse Trommel 3 | `Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v7_rr1_Sum.wav` |
+| kick Pauke dumpf 1 | `Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_ff.wav` |
+| kick Pauke dumpf 2 | `Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_fast_f_rel.wav` |
+| kick Pauke dumpf 3 | `Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_roll_ff.wav` |
+| perc Bongo 1 | `Membranophones/Struck Membranophones/Bongos/BongoH_Hit1_v3_rr1_Mid.wav` |
+| perc Bongo 2 | `Membranophones/Struck Membranophones/Bongos/BongoH_HitMuted1_v3_rr1_Mid.wav` |
+| perc Bongo 3 | `Membranophones/Struck Membranophones/Bongos/BongoH_Roll_v3_rr1_Mid.wav` |
+| perc Bongo 4 | `Membranophones/Struck Membranophones/Bongos/BongoL_Hit1_v3_rr2_Mid.wav` |
+| perc Conga echt 1 | `Membranophones/Struck Membranophones/Conga/Conga_HitN_v3_rr1_Sum.wav` |
+| perc Conga echt 2 | `Membranophones/Struck Membranophones/Conga/Quinto_HitN_v3_rr2_Sum.wav` |
+| perc Conga echt 3 | `Membranophones/Struck Membranophones/Conga/Tumba_HitFM_v4_rr1_Sum.wav` |
+| perc Conga echt 4 | `Membranophones/Struck Membranophones/Conga/Tumba_HitN_v3_rr2_Sum.wav` |
+| perc Darbuka 1 | `Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl1_rr1.wav` |
+| perc Darbuka 2 | `Membranophones/Struck Membranophones/Darbuka/Darbuka_2_hit_vl1_rr1.wav` |
+| perc Darbuka 3 | `Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl1_rr1.wav` |
+| perc Darbuka 4 | `Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl1_rr1.wav` |
+| perc Darbuka 5 | `Membranophones/Struck Membranophones/Darbuka/Darbuka_5_hit_vl1_rr1.wav` |
+| perc Rahmentrommel 1 | `Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v3_rr1_Sum.wav` |
+| perc Rahmentrommel 2 | `Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav` |
+| perc Rahmentrommel 3 | `Membranophones/Struck Membranophones/Frame Drum/HDrumS_HitMuted_v3_rr1_Sum.wav` |
+| perc Rahmentrommel 4 | `Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hit_v3_rr1_Sum.wav` |
+| snare Snare echt 1 | `Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitNS_v4_rr1_Mid.wav` |
+| snare Snare echt 2 | `Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v3_rr2_Mid.wav` |
+| snare Snare echt 3 | `Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v9_rr1_Mid.wav` |
+| perc Kesselpauke 1 | `Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani1_Hit_v3_rr3_Sum.wav` |
+| perc Kesselpauke 2 | `Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani3_Hit_v3_rr2_Sum.wav` |
+| perc Kesselpauke 3 | `Membranophones/Struck Membranophones/Timpani 1/Hit/Timpani5_Hit_v4_rr1_Sum.wav` |
+| perc Tom echt 1 | `Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_HitM_v3_rr1_Mid.wav` |
+| perc Tom echt 2 | `Membranophones/Struck Membranophones/Tom 1/Mallet/TomH_HitM_v4_rr2_Mid.wav` |
+| perc Tom echt 3 | `Membranophones/Struck Membranophones/Tom 1/Stick/TomH_HitS_v4_rr1_Mid.wav` |
+| ton Marimba 1 | `Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_B2_loud_01.wav` |
+| ton Marimba 2 | `Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav` |
+| ton Marimba 3 | `Idiophones/Struck Idiophones/Marimba/Marimba_hit_Outrigger_F3_loud_01.wav` |
+| ton Vibraphon 1 | `Idiophones/Struck Idiophones/Vibraphone/Hard Mallets/Vibes_hard_A2_v3_rr1_Main.wav` |
+| ton Vibraphon 2 | `Idiophones/Struck Idiophones/Vibraphone/Hard Mallets/Vibes_hard_C3_v3_rr1_Main.wav` |
+| ton Vibraphon 3 | `Idiophones/Struck Idiophones/Vibraphone/Hard Mallets/Vibes_hard_E3_v3_rr1_Main.wav` |
+| ton Glockenspiel 1 | `Idiophones/Struck Idiophones/Glockenspiel/glock_loud_C5_01.wav` |
+| ton Glockenspiel 2 | `Idiophones/Struck Idiophones/Glockenspiel/glock_loud_G#6_01.wav` |
+| ton Balafon 1 | `Idiophones/Struck Idiophones/Balafon/Hard Mallet/EthnicXylo_hardM_C#3_vl3_rr1_Mid.wav` |
+| ton Balafon 2 | `Idiophones/Struck Idiophones/Balafon/Soft Mallet/EthnicXylo_softM_C#3_vl3_rr1_Mid.wav` |
+| ton Balafon 3 | `Idiophones/Struck Idiophones/Balafon/Traditional Mallet/EthnicXylo_tradM_C#3_vl3_rr1_Mid.wav` |
+| fx Chimes | `Idiophones/Struck Idiophones/Mark Trees/Legacy/windchimes_asc1.wav` |
+
+## Aus der Meadowlark Factory Library
+
+https://github.com/BillyDM/meadowlark-factory-library – „All samples and presets found in this repo are licensed
+under the Creative Commons Zero (CC0) license.“
+
+| Klang | Datei |
+|---|---|
+| kick Mess Deep 1 | `Drums - One Shot/Kicks/Deep/Kickmess Deep 1.wav` |
+| kick Mess Deep 2 | `Drums - One Shot/Kicks/Deep/Kickmess Deep 2.wav` |
+| kick Mess Deep 3 | `Drums - One Shot/Kicks/Deep/Kickmess Deep 3.wav` |
+| kick Mess Deep 4 | `Drums - One Shot/Kicks/Deep/Kickmess Deep 4.wav` |
+| kick Mess Deep 5 | `Drums - One Shot/Kicks/Deep/Kickmess Deep 5.wav` |
+| kick Mess Deep 6 | `Drums - One Shot/Kicks/Deep/Kickmess Deep 6.wav` |
+| kick Mess Deep 7 | `Drums - One Shot/Kicks/Deep/Kickmess Deep 7.wav` |
+| kick Mess Distorted 1 | `Drums - One Shot/Kicks/Distorted/Kickmess Distorted 1.wav` |
+| kick Mess Distorted 2 | `Drums - One Shot/Kicks/Distorted/Kickmess Distorted 2.wav` |
+| kick Mess Distorted 3 | `Drums - One Shot/Kicks/Distorted/Kickmess Distorted 3.wav` |
+| kick Mess Snappy 1 | `Drums - One Shot/Kicks/Snappy/Kickmess Snappy 1.wav` |
+| kick Mess Snappy 2 | `Drums - One Shot/Kicks/Snappy/Kickmess Snappy 2.wav` |
+| kick Mess Snappy 3 | `Drums - One Shot/Kicks/Snappy/Kickmess Snappy 3.wav` |
+| kick Mess Snappy 4 | `Drums - One Shot/Kicks/Snappy/Kickmess Snappy 4.wav` |
+| kick Mess Snappy 5 | `Drums - One Shot/Kicks/Snappy/Kickmess Snappy 5.wav` |
+| kick Mess Snappy 6 | `Drums - One Shot/Kicks/Snappy/Kickmess Snappy 6.wav` |
+| kick Mess Snappy 7 | `Drums - One Shot/Kicks/Snappy/Kickmess Snappy 7.wav` |
+
+## Selbst berechnet
+
+Diese Klänge hat `werkzeug/psy_bauen.py` aus Sinus, Säge, Rauschen, Filtern und Hall errechnet – keine fremden Aufnahmen. Sie werden hiermit ebenfalls unter CC0 gestellt.
+
+kick Psy 1, kick Psy 2, kick Psy 3, kick Psy 4, kick Psy 5, kick Psy 6, kick Psy 7, kick Psy 8, kick Psy 9, kick Psy 10, kick Psycore 1, kick Psycore 2, kick Psycore 3, kick Psycore 4, kick Psycore 5, kick Psycore 6, kick Dunkel 1, kick Dunkel 2, kick Dunkel 3, kick Dunkel 4, bass Psy Kurz 1, bass Psy Kurz 2, bass Psy Kurz 3, bass Psy Kurz 4, bass Reese 1, bass Reese 2, bass Reese 3, bass FM Knurr 1, bass FM Knurr 2, bass FM Knurr 3, bass FM Knurr 4, bass Sub Schlag 1, bass Sub Schlag 2, psy Zap 1, psy Zap 2, psy Zap 3, psy Zap 4, psy Zap 5, psy Zap 6, psy Zap 7, psy Zap 8, psy Zap 9, psy Zap 10, psy Quetscher 1, psy Quetscher 2, psy Quetscher 3, psy Quetscher 4, psy Quetscher 5, psy Quetscher 6, psy Quetscher 7, psy Quetscher 8, psy Alien 1, psy Alien 2, psy Alien 3, psy Alien 4, psy Alien 5, psy Alien 6, psy Alien 7, psy Alien 8, psy Blubber 1, psy Blubber 2, psy Blubber 3, psy Blubber 4, psy Blubber 5, psy Blubber 6, psy Kreisch 1, psy Kreisch 2, psy Kreisch 3, psy Kreisch 4, psy Glitch 1, psy Glitch 2, psy Glitch 3, psy Glitch 4, psy Glitch 5, psy Glitch 6, psy Glitch 7, psy Glitch 8, psy Tropfen 1, psy Tropfen 2, psy Tropfen 3, psy Tropfen 4, atmo Dröhnen 1, atmo Dröhnen 2, atmo Dröhnen 3, atmo Dröhnen 4, atmo Dröhnen 5, atmo Dröhnen 6, atmo Dröhnen 7, atmo Dröhnen 8, atmo Wind 1, atmo Wind 2, atmo Wind 3, atmo Höhle 1, atmo Höhle 2, atmo Höhle 3, atmo Geisterchor 1, atmo Geisterchor 2, atmo Geisterchor 3, atmo Metall 1, atmo Metall 2, atmo Metall 3, fx Aufbau 1, fx Aufbau 2, fx Aufbau 3, fx Aufbau 4, fx Aufbau 5, fx Abfall 1, fx Abfall 2, fx Abfall 3, fx Abfall 4, fx Einschlag 1, fx Sog 1, fx Einschlag 2, fx Sog 2, fx Einschlag 3, fx Sog 3, fx Einschlag 4, fx Einschlag 5, fx Stotter 1, fx Stotter 2, fx Stotter 3, stimme Ah dunkel, stimme Oh dunkel, stimme Uh dunkel, stimme Ih dunkel, stimme Roboter 1, stimme Roboter 2, stimme Roboter 3, hat Psy 1, hat Psy 2, hat Psy 3, hat Psy 4, hat Psy 5, hat Psy 6, snare Psy 1, snare Psy 2, snare Psy 3, snare Psy 4, snare Psycore Clap, perc FM Tom 1, perc FM Tom 2, perc FM Tom 3, perc FM Tom 4, perc Metall 1, perc Metall 2, perc Metall 3, perc Metall 4, perc Klick 1, perc Klick 2, perc Klick 3, perc Klick 4, perc Tribal 1, perc Tribal 2, perc Tribal 3, perc Tribal 4

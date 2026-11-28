@@ -228,6 +228,8 @@ class Maschine:
             self.kern.lib.tm_set_g(ziel[1], v)
 
     def _basis(self, ziel, v):
+        if not (v == v and abs(v) < 1e6):                       # NaN oder Unsinn nie in den Kern lassen
+            return
         self.basis[ziel] = v
         if ziel in self.auto_ist:
             self.auto_ist[ziel] = v
@@ -504,9 +506,11 @@ class Maschine:
             pass
 
     # ---- Samples ----
-    def sample_laden(self, slot, pfad):
+    def sample_laden(self, slot, pfad, trig=None):
         try:
             self.kern.sample_setzen(int(slot), klang.wav_lesen(pfad, self.rate))
+            if trig is not None:                                # gleich anspielen (Vorhören beim Durchstöbern)
+                self.kern.befehl(self.kern.lib.tm_trigger, int(trig), 0, 110)
         except Exception as e:
             log("Sample:", pfad, e)
             self.melden(f"F Klang „{os.path.basename(pfad)}“ lässt sich nicht laden")
@@ -523,8 +527,6 @@ class Maschine:
             klang.werk_bauen(DATEN, self.rate)
         for i in range(len(klang.NAMEN)):
             self.sample_laden(i, klang.pfad(DATEN, i))
-        for name in klang.frei_liste():
-            self.sample_laden(klang.frei_slot(name), klang.frei_pfad(name))
         self.melden("W 1 fertig")
 
     # ---- Mitschnitt ----
@@ -562,7 +564,8 @@ class Maschine:
             k.befehl(self._basis, ("p", int(b["t"]), int(b["k"])), float(b["v"]))
         elif c == "auto":
             d = b.get("d")
-            k.befehl(self._auto_setzen, int(b["m"]), tuple(b["z"]), None if d is None else [None if x is None else float(x) for x in d][:NSTEP])
+            k.befehl(self._auto_setzen, int(b["m"]), tuple(int(x) if i else str(x) for i, x in enumerate(b["z"])),
+                     None if d is None else [None if (x is None or x != x or abs(x) > 1e6) else float(x) for x in d][:NSTEP])
         elif c == "auto_leer":
             k.befehl(self._auto_setzen, int(b["m"]), None, None)
         elif c == "schritte":
@@ -582,7 +585,7 @@ class Maschine:
         elif c == "los":
             k.befehl(L.tm_release, int(b["t"]))
         elif c == "sample":
-            threading.Thread(target=self.sample_laden, args=(b["slot"], b["pfad"]), daemon=True).start()
+            threading.Thread(target=self.sample_laden, args=(b["slot"], b["pfad"], b.get("trig")), daemon=True).start()
         elif c == "mitschnitt":
             self.mitschnitt(bool(b["an"]))
         elif c == "midi":

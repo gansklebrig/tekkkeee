@@ -27,6 +27,12 @@ STILE = {
                        bass="roll", acid=0.6, stab=0.4, snare="back", hat="off", hall=0.5, zerre=0.1),
     "Ambient-Techno": dict(bpm=(112, 124), swing=0.08, kick=["kick/Weich", "kick/Rund"], kickdrive=0.0,
                            bass="tief", acid=0.3, stab=1.0, snare="rim", hat="off", hall=0.9, zerre=0.0),
+    "Psytrance": dict(bpm=(142, 148), swing=0.0, kick=[], kickdrive=0.05, bass="roll", acid=0.8, stab=0.2, snare="back", hat="off",
+                      hall=0.6, zerre=0.08, psy=1, skalen=["Phrygisch", "Moll", "Harmonisch"]),
+    "Dark Psy": dict(bpm=(152, 166), swing=0.0, kick=[], kickdrive=0.1, bass="roll", acid=0.7, stab=0.2, snare="rim", hat="off",
+                     hall=0.75, zerre=0.14, psy=2, skalen=["Phrygisch", "Harmonisch", "Hijaz", "Phrygisch"]),
+    "Psycore": dict(bpm=(190, 215), swing=0.0, kick=[], kickdrive=0.2, bass="roll", acid=0.9, stab=0.2, snare="off", hat="16",
+                    hall=0.5, zerre=0.25, psy=3, skalen=["Phrygisch", "Hijaz", "Chromatisch"]),
 }
 STIL_NAMEN = list(STILE)
 MUSTER_TITEL = ["Intro", "Haupt", "Voll", "Break"]
@@ -192,6 +198,11 @@ KICKS = {
     "Psy-Bounce": ["kick/Punch", "kick/Bounce", "frei/kick Klub", "frei/kick Tek", "frei/kick Sone", "frei/kick Chip"],
     "Ambient-Techno": ["kick/Weich", "kick/Rund", "frei/kick Pure", "frei/kick Soft Kick", "frei/kick Hollow Kick", "frei/kick 808", "frei/kick Bass Soft"],
 }
+KICKS["Psytrance"] = [f"frei/kick Psy {i}" for i in (1, 2, 3, 4, 6, 7, 10)] + ["frei/kick Mess Snappy 2", "frei/kick Mess Snappy 5"]
+KICKS["Dark Psy"] = [f"frei/kick Psy {i}" for i in (5, 8, 9, 3)] + [f"frei/kick Dunkel {i}" for i in (1, 3)] + ["frei/kick Mess Deep 3", "frei/kick Mess Distorted 1"]
+KICKS["Psycore"] = [f"frei/kick Psycore {i}" for i in range(1, 7)] + ["frei/kick Mess Distorted 2", "frei/kick Mess Distorted 3"]
+PSY_HATS = [f"frei/hat Psy {i}" for i in range(1, 7)]
+PSY_SNARES = [f"frei/snare Psy {i}" for i in range(1, 5)] + ["frei/snare Psycore Clap"]
 HATS_ZU = ["hat/Zu", "hat/Zu Hell", "hat/Shaker", "frei/hat Tick", "frei/hat Cymbal Closed", "frei/hat Snap", "frei/hat Tap", "frei/hat Zap",
            "frei/hat Bdu", "frei/hat Gnu", "frei/hat Hier", "frei/hat Len", "frei/hat Raw", "frei/hat Yosh", "frei/hat Perc Hat", "frei/hat Cab"]
 HATS_OFFEN = ["hat/Offen", "hat/Offen Hell", "hat/Ride", "frei/hat Cymbal Open", "frei/hat Cymbal Pedal", "frei/hat Gem", "frei/hat Metal",
@@ -225,18 +236,28 @@ def _klaenge(r, projekt, stil):
             p["sample"], sp[i]["eigen"] = klang.platz(kennung)
         sp[i]["p"].update(p)
 
+    psy = d.get("psy", 0)
     setz(0, "Kick", _nimm(r, KICKS[stil]), vol=1.0, drive=d["kickdrive"], decay=d.get("kickdecay", 1.0))
-    if d["snare"] == "rim":
+    if psy:
+        setz(1, "Snare", _nimm(r, PSY_SNARES), vol=0.55, rev=0.3 * d["hall"], dly=0.15)
+    elif d["snare"] == "rim":
         setz(1, "Rim", _nimm(r, SNARES["rim"]), vol=0.6, rev=0.5, dly=0.3)
     else:
         setz(1, "Snare" if d["snare"] == "off" else "Clap", _nimm(r, SNARES[d["snare"]], "snare", 0.15), vol=0.72, rev=0.36 * d["hall"])
-    setz(2, "Hat", _nimm(r, HATS_ZU), vol=0.5, pan=-0.15, sc=0.2, decay=r.choice([1.0, 1.0, 0.25, 0.15]))
-    if d["hat"] == "16" or r.random() < 0.5:
+    setz(2, "Hat", _nimm(r, PSY_HATS if psy else HATS_ZU), vol=0.5, pan=-0.15, sc=0.2, decay=r.choice([1.0, 1.0, 0.25, 0.15]), var=0.2 if psy else 0)
+    if psy:                                            # Psy: treibende Trommeln statt offener Hat
+        setz(3, "Perc", _nimm(r, [f"frei/perc Tribal {i}" for i in range(1, 5)] + [f"frei/perc FM Tom {i}" for i in range(1, 5)]
+                              + [f"frei/perc Metall {i}" for i in range(1, 5)] + ["frei/perc Darbuka 2", "frei/perc Rahmentrommel 1"], "perc", 0.3),
+             vol=0.5, pan=0.2, sc=0.2, rev=0.3, dly=0.25, var=0.3)
+    elif d["hat"] == "16" or r.random() < 0.5:
         setz(3, "Offen", _nimm(r, HATS_OFFEN), vol=0.42, pan=0.2, sc=0.3, rev=0.15, decay=r.choice([0.3, 0.45, 1.0]))
     else:                                              # statt offener Hat: irgendeine Percussion – Tabla, Conga, Holz, Blip …
         setz(3, "Perc", _nimm(r, [], "perc", 1.0), vol=0.5, pan=0.2, sc=0.2, rev=0.25, dly=r.choice([0, 0.2]))
     if d["bass"] == "tief":
         setz(4, "Bass", typ=1, wave=2, okt=0, cut=0.5, envmod=0.1, decay=0.8, rel=0.3, sub=0.5, vol=0.85, sc=0.7, drive=0.1)
+    elif psy:                                          # kurzer, trockener Roll-Bass – das Herz von Psy
+        setz(4, "Bass", typ=1, wave=0, okt=0, cut=r.uniform(0.27, 0.33), res=0.35, envmod=0.5, fdecay=0.12, decay=0.16, rel=0.03,
+             sub=0.2, vol=0.85, sc=0.6, drive=0.3 + d["zerre"])
     elif d["bass"] == "roll":
         setz(4, "Bass", typ=1, wave=0, okt=0, cut=0.36, res=0.25, envmod=0.4, fdecay=0.18, decay=0.22, rel=0.05, sub=0.4,
              vol=0.8, sc=0.55, drive=0.25)
@@ -246,14 +267,21 @@ def _klaenge(r, projekt, stil):
     setz(5, "Acid", typ=1, wave=r.choice([0, 0, 1]), okt=1, cut=r.uniform(0.3, 0.42), res=r.uniform(0.7, 0.85), envmod=r.uniform(0.45, 0.65),
          fdecay=r.uniform(0.2, 0.4), decay=0.5, rel=0.06, glide=0.25, accent=0.85, drive=0.35 + d["zerre"], vol=0.55, dly=0.3,
          rev=0.12, sc=0.25)
-    if stil == "Ambient-Techno":
+    if psy:
+        sp[5]["p"].update(glide=0.35, dly=0.45, rev=0.25, wave=r.choice([0, 1, 1]))
+    if psy >= 2:
+        setz(6, "Dunkel", _nimm(r, [], "atmo", 1.0), vol=0.4, rev=0.5, sc=0.3)
+    elif stil == "Ambient-Techno":
         setz(6, "Fläche", typ=1, wave=0, okt=2, chord=r.choice([3, 7, 4]), fat=0.9, cut=0.5, res=0.15, envmod=0.15, fdecay=0.9,
              decay=1.0, rel=0.75, vol=0.42, rev=0.8, dly=0.4, sc=0.5)
     else:
         setz(6, "Stab", typ=1, wave=0, okt=2, chord=r.choice([1, 1, 3, 4]), fat=0.75, cut=r.uniform(0.5, 0.62), res=0.3, envmod=0.35,
              fdecay=0.25, decay=0.28, rel=0.2, vol=0.5, rev=0.45, dly=0.4, sc=0.4, pan=0.1)
-    setz(7, "FX", _nimm(r, ["fx/Crash", "fx/Laser", "fx/Wumms", "fx/Sirene", "perc/Blip", "perc/Handpan"], "fx" if r.random() < 0.6 else "ton", 0.6),
-         vol=0.5, rev=0.5, dly=0.35)
+    if psy:
+        setz(7, "Psy", _nimm(r, [], "psy", 1.0), vol=0.45, rev=0.4, dly=0.45, pan=r.uniform(-0.4, 0.4), var=0.2)
+    else:
+        setz(7, "FX", _nimm(r, ["fx/Crash", "fx/Laser", "fx/Wumms", "fx/Sirene", "perc/Blip", "perc/Handpan"], "fx" if r.random() < 0.6 else "ton", 0.6),
+             vol=0.5, rev=0.5, dly=0.35)
 
 
 def _folge(r, skala):
@@ -277,7 +305,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None):
     p = neues_projekt()
     p["stil"], p["saat"] = stil, saat
     p["grundton"] = (alt["grundton"] if alt else r.choice([0, 2, 4, 5, 7, 9])) if grundton is None else grundton
-    p["skala"] = (alt["skala"] if alt else r.choice(["Moll", "Moll", "Phrygisch", "Dorisch"])) if skala is None else skala
+    p["skala"] = (alt["skala"] if (alt and not STILE[stil].get("skalen")) else r.choice(STILE[stil].get("skalen") or ["Moll", "Moll", "Phrygisch", "Dorisch"])) if skala is None else skala
     d = STILE[stil]
     p["g"] = dict(G_STANDARD)
     p["g"].update(bpm=r.randint(*d["bpm"]), swing=d["swing"], rev_size=0.45 + 0.5 * d["hall"], drive=d["zerre"] * 0.5,
@@ -294,6 +322,14 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None):
     p["folge"] = list(folge)
     teile = {0: kick(r, stil), 1: snare(r, d["snare"]), 2: hat(r, d["hat"]), 3: offen(r, d["hat"]),
              4: bass(r, d["bass"], sk, folge), 5: acid(r, sk, 0.4 + 0.4 * d["acid"]), 6: stab(r, sk, folge, stil), 7: fx(r)}
+    if d.get("psy"):
+        teile[3] = {i: schritt(vel=r.choice([70, 84, 100]), prob=r.choice([100, 100, 75])) for i in range(L) if euklid(r.choice([5, 7]), 16, r.randint(0, 5))[i % 16] and i % 4}
+        teile[7] = {pos: schritt(vel=r.choice([80, 96, 110]), note=r.choice([0, 0, -5, 3, 7, 12]), prob=r.choice([100, 80, 60]))
+                    for pos in r.sample([3, 6, 10, 13, 14, 19, 22, 27, 30], 3 + d["psy"])}
+        if d["psy"] >= 2:
+            teile[6] = {0: schritt(vel=96)}
+        if d["psy"] == 3:
+            teile[0] = {i: schritt(vel=120 if i % 4 == 0 else 96) for i in range(L) if i % 4 == 0 or (i % 16 in (14,) and r.random() < 0.7)}
     kick2 = dict(teile[0])
     kick2.pop(L - 2, None)
     plan = [  # welche Spuren in welchem Muster

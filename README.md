@@ -5,12 +5,13 @@ im Vollbild, ohne Rechner.
 
 - 8 Spuren (jede Sample oder Synth), 16 Muster mit bis zu 64 Schritten, eigene Länge je Spur
 - je Schritt: Ton, Anschlag/Akzent, Länge, Slide, Wirbel (Ratchet), Chance
-- 211 Klänge ab Werk: 31 berechnete (Tekk-Kicks, Claps, Hats …) und 180 freie Aufnahmen (CC0, gemeinfrei – Kicks, Snares,
-  Hats, Tabla, Percussion, Bass-Töne, Flächen, Effekte; Nachweis in `samples/frei/LIZENZ.md`), eigene WAVs dazu
+- 490 Klänge ab Werk, alle gemeinfrei (CC0): echte Aufnahmen (Sonic Pi, Versilian VCSL, Meadowlark), 155 eigens berechnete
+  Psy-/Dunkel-Klänge (harte kurze Kicks, Zaps, Quetscher, Aliens, Dröhnen, Aufbauten, Einschläge) und 31 Tekk-Klänge;
+  Nachweis in `samples/frei/LIZENZ.md`. Klang-Regal zum Durchstöbern, eigene WAVs dazu
 - Synth mit Filter-Hüllkurve, Slide, Sub, Akkorden – von Hüpf-Bass über Acid bis Fläche
-- Würfel: Tekk, Hardtekk, Techno, Acid, Psy-Bounce, Ambient-Techno – je Track vier Muster (Intro, Haupt, Voll, Break)
+- Würfel: Tekk, Hardtekk, Techno, Acid, Psy-Bounce, Psytrance, Dark Psy, Psycore, Ambient-Techno – je Track vier Muster (Intro, Haupt, Voll, Break)
 - Beat bauen mit vier Reglern: Figur (80 fertige Rhythmen und Linien) · Dichte · Drehen · Lebendig; Variation und Auto-Fill
-- 5 Werk-Presets mit Tekk-Klang, 14 Synth-Klänge; eigene Klänge und Stimmungen speichern, laden, löschen
+- 7 Werk-Presets (Tekk, Hardtekk, Acid, Dark Psy, Psytrance, Ambient), 16 Synth-Klänge; eigene Klänge und Stimmungen speichern, laden, löschen
 - Regler-Bewegungen aufzeichnen (Automation je Muster), Klänge vom USB-Stick holen
 - Live: Fill, Aufbau, Stotter, Break zum Festhalten (F1–F4), Filter, Delay, Hall, Zerre, Pumpen (Sidechain)
 - MIDI-Clock als Master oder Slave, Noten rein (spielen, aufnehmen) und raus (Kanal je Spur)

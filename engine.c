@@ -15,7 +15,7 @@
 #define NT 8
 #define NSTEP 64
 #define NPAT 16
-#define NSAMP 320
+#define NSAMP 1344
 #define NPEND 160
 #define CH 256
 #define PI 3.14159265358979f
@@ -100,6 +100,8 @@ static const float CHORD[8][4] = { {0, -1, -1, -1}, {0, 3, 7, -1}, {0, 4, 7, -1}
 /* ---- eine Spur anschlagen ---- */
 static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_abs) {
     Trk *t = &E.t[ti];
+    note = note > 96 ? 96 : (note < -96 ? -96 : note);
+    vel = vel > 127 ? 127 : (vel < 1 ? 1 : vel);
     float v = vel / 127.0f;
     E.trigmask |= 1u << ti;
     if (ti == 0) E.sc = 1.0f;

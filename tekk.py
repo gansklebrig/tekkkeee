@@ -106,6 +106,7 @@ class Ton:
         self.zaehler = -1
         self.bereit = False
         self.neu = False                  # frisch gestartet → Projekt (nochmal) schicken
+        self.neu_geladen = True           # … und die Klänge neu laden
         self.still_seit = time.monotonic()
         self.starten()
 
@@ -138,7 +139,7 @@ class Ton:
                 jetzt = time.monotonic()
                 if z[64] != self.zaehler:
                     if not self.bereit and z[64] > 0 and os.path.exists(TON_SOCK):
-                        self.bereit = self.neu = True
+                        self.bereit = self.neu = self.neu_geladen = True
                     self.zaehler = z[64]
                     self.still_seit = jetzt
                 self.z = z
@@ -166,6 +167,7 @@ class Ton:
 class App:
     def __init__(self):
         os.makedirs(PROJEKTE, exist_ok=True)
+        erster_start = not os.path.exists(EINST)
         self.e = json_laden(EINST, STANDARD)
         pygame.init()
         pygame.mouse.set_visible(bool(os.environ.get("TM_FENSTER")))
@@ -194,6 +196,7 @@ class App:
         self.werk = (0.0, "Klänge werden gebaut")
         self.rueck = []
         self.eigene = {}
+        self.geladen = set()
         self.kette_pos = -1
         self.tipps = []
         self.geaendert = 0.0
@@ -219,6 +222,9 @@ class App:
         self.ton = Ton()
         self.tasten_proc = self._tasten_starten()
         self.z = None
+        if erster_start:
+            json_speichern(EINST, self.e)
+            self.melde("Willkommen! PLAY startet das Preset „Hüpfburg“ · MENU → Kurzanleitung erklärt alles", 12)
 
     # ------------------------------------------------------------------ Grundlagen
     def bild_neu(self):
@@ -288,7 +294,9 @@ class App:
             t.cmd(**b)
         self.einst_senden()
         t.cmd(c="muster", m=self.projekt["akt"])
-        self.eigene = {}
+        if self.ton.neu_geladen:
+            self.ton.neu_geladen = False
+            self.eigene, self.geladen = {}, set()
         for i in range(M.NT):
             self.eigen_laden(i)
         self.dirty()
@@ -305,28 +313,38 @@ class App:
         t.cmd(c="g", k="rec", v=1 if self.rec else 0)
         t.cmd(c="midi", ein_aus=e["ein_aus"], aus_aus=e["aus_aus"])
 
-    def eigen_laden(self, t):
-        """Spur mit eigenem („datei.wav“) oder mitgeliefertem freien Klang („frei/kick Tek“): den Sample-Platz bestimmen."""
+    def eigen_laden(self, t, anspielen=False):
+        """Spur mit eigenem („datei.wav“) oder mitgeliefertem freien Klang („frei/kick Tek“): den Sample-Platz bestimmen
+        und den Klang – falls noch nicht geschehen – in die Ton-Maschine laden (erst dann, wenn er gebraucht wird)."""
         sp = self.projekt["spuren"][t]
         name = sp.get("eigen")
         if not name:
+            if anspielen:
+                self.ton.cmd(c="trig", t=t, n=0, v=110)
             return
+        pfad = None
         if name.startswith("frei/"):
             slot = klang.frei_slot(name[5:])
             if slot is None:
                 sp["eigen"], slot = "", 0
-            sp["p"]["sample"] = slot
+            else:
+                pfad = klang.frei_pfad(name[5:])
         else:
             pfad = os.path.join(klang.eigene_ordner(DATEN), name)
             if not os.path.isfile(pfad):
-                sp["eigen"] = ""
-                sp["p"]["sample"] = 0
+                sp["eigen"], slot, pfad = "", 0, None
             else:
                 if name not in self.eigene:
-                    self.eigene[name] = klang.EIGENE_AB + len(self.eigene) % 64
-                    self.ton.cmd(c="sample", slot=self.eigene[name], pfad=pfad)
-                sp["p"]["sample"] = self.eigene[name]
-        self.ton.cmd(c="p", t=t, k=M.PI["sample"], v=sp["p"]["sample"])
+                    self.eigene[name] = klang.EIGENE_AB + len(self.eigene) % klang.EIGENE_PLAETZE
+                    self.geladen.discard(self.eigene[name])
+                slot = self.eigene[name]
+        sp["p"]["sample"] = slot
+        self.ton.cmd(c="p", t=t, k=M.PI["sample"], v=slot)
+        if pfad and slot not in self.geladen:
+            self.geladen.add(slot)
+            self.ton.cmd(c="sample", slot=slot, pfad=pfad, **({"trig": t} if anspielen else {}))
+        elif anspielen:
+            self.ton.cmd(c="trig", t=t, n=0, v=110)
 
     def muster_senden(self, spuren=None, m=None):
         m = self.projekt["akt"] if m is None else m
@@ -801,8 +819,10 @@ class App:
         self.melde(f"„{neu.get('name', '')}“ geladen")
 
     def klang_wahl(self):
+        """Das Klang-Regal: links die Fächer, rechts die Klänge – antippen (oder Regler 2 drehen) = hören und nehmen."""
         t = self.spur
         sp = self.projekt["spuren"][t]
+        self.merken()
 
         def nimm(kennung=None, eigen=""):
             sp["p"]["typ"] = 0
@@ -811,39 +831,26 @@ class App:
                 sp["p"]["sample"], sp["eigen"] = klang.platz(kennung)
             else:
                 sp["eigen"] = eigen
-            if sp["eigen"]:
-                self.eigen_laden(t)
-            else:
+            if not sp["eigen"]:
                 self.ton.cmd(c="p", t=t, k=M.PI["sample"], v=sp["p"]["sample"])
-            self.ton.cmd(c="trig", t=t, n=0, v=110)
+            self.eigen_laden(t, anspielen=True)
             self.dirty()
-        zeilen = [{"text": "＋ Diesen Klang speichern", "farbe": B.GOLD2, "ok": self.klang_speichern}]
-        meine = PR.liste(DATEN, "klang")
-        if meine:
-            zeilen.append({"kopf": True, "text": "Meine Klänge"})
-            zeilen += [{"text": n, "ok": lambda p=p: self.klang_laden(PR.lesen(p))} for n, p in meine]
-        zeilen.append({"kopf": True, "text": f"Synth-Klänge ({len(PR.SYNTH_KLAENGE)})"})
-        zeilen += [{"text": n, "wert": lambda: "Synth", "ok": lambda n=n: self.klang_laden(werk=n)} for n in PR.SYNTH_KLAENGE]
+
+        def kurz(k):
+            return k[5:].split(" ", 1)[1] if k.startswith("frei/") else k.split("/")[1]
+        faecher = [("Meine Klänge", [("＋ speichern", self.klang_speichern, None)] + [(n, lambda p=p: self.klang_laden(PR.lesen(p)), None) for n, p in PR.liste(DATEN, "klang")]),
+                   ("Synth", [(n, lambda n=n: self.klang_laden(werk=n), None) for n in PR.SYNTH_KLAENGE])]
         eig = klang.eigene_liste(DATEN)
-        if eig:
-            zeilen.append({"kopf": True, "text": "Eigene Klänge"})
-            zeilen += [{"text": n[:-4], "ok": lambda n=n: nimm(eigen=n), "id": n} for n in eig]
-        # die zur Spur passende Gruppe zuerst
-        vorn = {0: "kick", 1: "snare", 2: "hat", 3: "hat", 4: "bass", 5: "bass", 6: "ton", 7: "fx"}[t]
-        for g, titel in sorted(klang.GRUPPEN, key=lambda x: x[0] != vorn):
+        faecher.append(("Eigene (Stick)", [(n[:-4], lambda n=n: nimm(eigen=n), n) for n in eig] or [("vom USB-Stick holen …", self.stick_liste, None)]))
+        for g, titel in klang.GRUPPEN:
             ks = klang.auswahl(g)
-            if not ks:
-                continue
-            zeilen.append({"kopf": True, "text": f"{titel} ({len(ks)})"})
-            for k in ks:
-                zeilen.append({"text": k.split("/")[1] if not k.startswith("frei/") else k[5:].split(" ", 1)[1],
-                               "wert": (lambda: "frei") if k.startswith("frei/") else None, "ok": lambda k=k: nimm(k),
-                               "id": k if k.startswith("frei/") else klang.NAMEN.index(k)})
-        if not eig:
-            zeilen.append({"kopf": True, "text": "Eigene WAVs: nach tekkmaschine/samples/eigene legen"})
+            if ks:
+                faecher.append((titel, [(kurz(k), lambda k=k: nimm(k), k if k.startswith("frei/") else klang.NAMEN.index(k)) for k in ks]))
         jetzt = None if self.ist_synth(t) else (sp.get("eigen") or int(sp["p"]["sample"]))
-        wahl = next((i for i, z in enumerate(zeilen) if not z.get("kopf") and "id" in z and z["id"] == jetzt), 1 if self.ist_synth(t) else None)
-        self.liste = B.Liste(self, f"Klang für {sp['name']} – antippen zum Hören", zeilen, wahl)
+        vorn = {0: "Kicks", 1: "Snares & Claps", 2: "Hats & Becken", 3: "Percussion", 4: "Bass", 5: "Synth", 6: "Synth", 7: "Effekte"}[t]
+        fach = next((i for i, (_, es) in enumerate(faecher) if jetzt is not None and any(e[2] == jetzt and e[2] is not None for e in es)),
+                    next(i for i, f in enumerate(faecher) if f[0] == vorn))
+        self.liste = B.Regal(self, f"Klang für {sp['name']}", faecher, fach, jetzt)
 
     def typ_wechsel(self):
         t = self.spur
@@ -1157,7 +1164,7 @@ class App:
 
     def dreh(self, nr, d):
         if self.liste is not None:
-            return self.liste.nav(("dreh", d))
+            return self.liste.nav(("dreh", d, nr))
         r = self.regler()
         if 0 <= nr < 4:
             r[nr][3](d)
@@ -1225,6 +1232,10 @@ class App:
     # ------------------------------------------------------------------ Ablauf
     def schritt_zeit(self):
         jetzt = time.monotonic()
+        # nie mit verbogenen Zeigern zeichnen (z. B. nach dem Kürzen eines Musters)
+        self.spur = max(0, min(M.NT - 1, self.spur))
+        self.cur = max(0, min(self.laenge() - 1, self.cur))
+        self.seite = max(0, min((self.muster["len"] - 1) // 16, self.seite))
         self.z = self.ton.lesen()
         if self.ton.neu:
             self.ton.neu = False

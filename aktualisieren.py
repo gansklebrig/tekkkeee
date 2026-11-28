@@ -224,7 +224,7 @@ class Updater:
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r, \
                     open(teil, "wb") as f:
-                total = int(r.headers.get("Content-Length") or 0) or 9_000_000
+                total = int(r.headers.get("Content-Length") or 0) or 45_000_000
                 n = 0
                 while True:
                     b = r.read(64 * 1024)
@@ -232,7 +232,7 @@ class Updater:
                         break
                     f.write(b)
                     n += len(b)
-                    if n > 40 * 1024 * 1024:
+                    if n > 250 * 1024 * 1024:
                         raise RuntimeError("Download ist unerwartet groß")
                     self._setzen(anteil=min(0.97, n / total), text=f"{groesse_text(n)} geladen")
         except Exception as e:

@@ -13,10 +13,12 @@ import numpy as np
 RATE = 48000
 HIER = os.path.dirname(os.path.abspath(__file__))
 FREI_ORDNER = os.path.join(HIER, "samples", "frei")     # mitgelieferte freie Klänge (CC0), Dateiname „gruppe Name.wav“
-FREI_AB = 48                                            # Sample-Plätze: 0–47 berechnete, 48–255 freie, ab 256 eigene
-EIGENE_AB = 256
+FREI_AB = 48                                            # Sample-Plätze: 0–47 berechnete, 48–1023 freie, ab 1024 eigene
+EIGENE_AB = 1024
+EIGENE_PLAETZE = 320
 GRUPPEN = [("kick", "Kicks"), ("snare", "Snares & Claps"), ("hat", "Hats & Becken"), ("perc", "Percussion"),
-           ("bass", "Bass-Töne"), ("ton", "Töne & Flächen"), ("fx", "Effekte")]
+           ("bass", "Bass"), ("ton", "Töne"), ("atmo", "Flächen & Dunkles"), ("psy", "Psy"), ("stimme", "Stimmen"),
+           ("fx", "Effekte")]
 
 
 def _t(sek, rate):
