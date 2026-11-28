@@ -170,8 +170,17 @@ def daumen_hoch(p, t):
     if geschmack.urteil(k) == "gut":
         geschmack.neutral(k)
         return {"text": "Bewertung zurückgenommen", "geschmack": geschmack.laden()}
+    # wie am Zynthian: „gut“ gilt dem Klang so, wie er gerade eingestellt ist (Stimmung, Ausklang, Filter, Lautstärke …)
+    sp = p["spuren"][t]
+    rolle = {0: "kick", 1: "snare", 2: "hat"}.get(t)
+    probe = {"p": dict(sp["p"]), "eigen": sp.get("eigen", ""), "name": sp["name"]}
+    try:
+        st = PR.einpassen(probe, k, p["grundton"], rolle)
+    except Exception:
+        st = 0.0
+    geschmack.einstellung_merken(k, t, sp["p"], tune_auto=st or 0.0, vol_auto=probe["p"].get("vol") if rolle else None)
     geschmack.gut(k)
-    return {"text": f"Gemerkt: „{k.split('/')[-1]}“ kommt beim Würfeln öfter", "geschmack": geschmack.laden()}
+    return {"text": f"Gemerkt: „{k.split('/')[-1]}“ kommt öfter – mit den Einstellungen von jetzt", "geschmack": geschmack.laden()}
 
 
 def daumen_runter(p, t, stil):
