@@ -26,6 +26,8 @@ jobs:
         run: python3 tests/ui_test.py /tmp/tm-fotos
       - name: Zufallstest gegen Abstürze
         run: python3 tests/fuzz.py 2500 7
+      - name: Hänger-Test (blockierte Sockets, Meldungsflut, stehende Ton-Maschine, Wächter)
+        run: python3 tests/haenge_test.py
       - name: Installation testen
         run: |
           TM_KEIN_DIENST=1 TM_DIR=/tmp/tm-install bash install.sh

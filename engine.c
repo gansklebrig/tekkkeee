@@ -38,7 +38,7 @@ typedef struct {
     /* Synth */
     int active, gate, stage; uint32_t serial;
     float freq, ftarget, aenv, fenv, vel, acc; double ph[4], ph2[4], phs;
-    Svf f; float g, k; int fcount;
+    Svf f; float g, k; int fcount; float cut_s, vol_s;
     float peak, lastmidi; int midinote;
 } Trk;
 
@@ -60,7 +60,7 @@ static struct {
     float mpeak[2], inpeak; uint32_t trigmask;
     float rec[8][4]; int nrec;
     MEv *mo; int nmo, maxmo;
-    float noise_lp; int pm; float limmin;
+    float noise_lp; int pm; float limmin; float fk_s, vol_s, drive_s; int glatt;
 } E;
 
 static inline float frand(void) { E.rnd ^= E.rnd << 13; E.rnd ^= E.rnd >> 17; E.rnd ^= E.rnd << 5; return (E.rnd & 0xFFFFFF) / 8388608.0f - 1.0f; }
@@ -239,7 +239,8 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             for (int i = 0; i < n; i++) {
                 if (t->fcount-- <= 0) {
                     t->fcount = 15;
-                    svf_set(t->p[P_CUT] + t->p[P_ENVMOD] * t->fenv * (0.55f + 0.25f * t->acc), t->p[P_RES] + 0.12f * t->acc, &t->g, &t->k);
+                    t->cut_s += (t->p[P_CUT] - t->cut_s) * 0.12f;
+                    svf_set(t->cut_s + t->p[P_ENVMOD] * t->fenv * (0.55f + 0.25f * t->acc), t->p[P_RES] + 0.12f * t->acc, &t->g, &t->k);
                 }
                 t->freq += (t->ftarget - t->freq) * glc;
                 double inc = t->freq / sr; float x = 0;
@@ -264,20 +265,24 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             if (t->aenv < 2e-4f && (!t->gate || t->stage == 1)) { t->active = 0; t->f.ic1 = t->f.ic2 = 0; }
         }
         if (!any) continue;
-        if (t->p[P_TYPE] < 0.5f && t->p[P_CUT] < 0.985f) {
-            svf_set(t->p[P_CUT], t->p[P_RES], &t->g, &t->k);
-            for (int i = 0; i < n; i++) b[i] = svf_lp(&t->f, b[i], t->g, t->k, 0);
-        }
+        if (t->p[P_TYPE] < 0.5f && (t->p[P_CUT] < 0.985f || t->cut_s < 0.98f)) {
+            for (int i = 0; i < n; i++) {                       /* Filter folgt dem Regler in kleinen Schritten – kein Kratzen */
+                if ((i & 15) == 0) { t->cut_s += (t->p[P_CUT] - t->cut_s) * 0.12f; svf_set(t->cut_s, t->p[P_RES], &t->g, &t->k); }
+                b[i] = svf_lp(&t->f, b[i], t->g, t->k, 0);
+            }
+        } else if (t->p[P_TYPE] < 0.5f) t->cut_s = t->p[P_CUT];
         float dr = t->p[P_DRIVE];
         if (dr > 0.01f) { float gn = 1.0f + dr * 9.0f, nm = 1.0f / sqrtf(gn); for (int i = 0; i < n; i++) b[i] = sat(b[i] * gn) * nm; }
-        float vol = t->p[P_VOL], pan = clampf(t->p[P_PAN], -1, 1);
-        float gl = vol * sqrtf(0.5f * (1 - pan)) * 1.4142f, gr = vol * sqrtf(0.5f * (1 + pan)) * 1.4142f;
-        float sca = t->p[P_SC], sc = sc0, pk = t->peak, ds = t->p[P_DLY], rs = t->p[P_REV];
+        float vziel = t->p[P_VOL], pan = clampf(t->p[P_PAN], -1, 1);
+        float pl = sqrtf(0.5f * (1 - pan)) * 1.4142f, pr = sqrtf(0.5f * (1 + pan)) * 1.4142f;
+        float sca = t->p[P_SC], sc = sc0, pk = t->peak, ds = t->p[P_DLY], rs = t->p[P_REV], vol = t->vol_s;
         for (int i = 0; i < n; i++) {
-            float x = b[i] * (1.0f - sca * sc); sc *= sc_coef;
-            float a = fabsf(x * vol); if (a > pk) pk = a;
-            oL[off + i] += x * gl; oR[off + i] += x * gr; sd[i] += x * vol * ds; sr_[i] += x * vol * rs;
+            vol += (vziel - vol) * 0.002f;                      /* Pegel gleitet (rund 10 ms) */
+            float x = b[i] * (1.0f - sca * sc) * vol; sc *= sc_coef;
+            float a = fabsf(x); if (a > pk) pk = a;
+            oL[off + i] += x * pl; oR[off + i] += x * pr; sd[i] += x * ds; sr_[i] += x * rs;
         }
+        t->vol_s = vol;
         t->peak = pk;
     }
     /* Eingang (Handpan, Mikrofon, anderes Instrument) */
@@ -294,12 +299,19 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     float fb = clampf(E.g[G_DLY_FB], 0, 0.93f), dmix = E.g[G_DLY_MIX], rmix = E.g[G_REV_MIX];
     float room = 0.7f + 0.28f * clampf(E.g[G_REV_SIZE], 0, 1), damp = 0.1f + 0.7f * clampf(E.g[G_REV_DAMP], 0, 1);
     /* Master-Filter: unter 0,5 Tiefpass zu, über 0,5 Hochpass auf; Aufbau schiebt den Hochpass hoch */
-    float fk = E.g[G_FILTER], lpc = fk < 0.48f ? 0.25f + fk / 0.48f * 0.75f : 1.0f;
-    float hpc = fk > 0.52f ? (fk - 0.52f) / 0.48f * 0.8f : 0.0f; hpc += E.build * 0.55f; if (hpc > 0.85f) hpc = 0.85f;
-    float g1, k1, g2, k2; svf_set(lpc, E.g[G_FRES], &g1, &k1); svf_set(hpc, E.g[G_FRES], &g2, &k2);
-    float mdr = E.g[G_DRIVE], mg = 1.0f + mdr * 5.0f, mvol = E.g[G_VOL];
+    float lpc = 1.0f, hpc = 0.0f, g1 = 0, k1 = 1, g2 = 0, k2 = 1;
+    float mdr = E.drive_s, mg = 1.0f + mdr * 5.0f, mvol = E.vol_s;
     float limrel = expf(-1.0f / (sr * 0.12f));
     for (int i = 0; i < n; i++) {
+        if ((E.glatt++ & 15) == 0 || i == 0) {                  /* Master-Regler gleiten in 16-Sample-Schritten nach */
+            E.fk_s += (E.g[G_FILTER] - E.fk_s) * 0.06f; E.drive_s += (E.g[G_DRIVE] - E.drive_s) * 0.06f;
+            float fk = E.fk_s;
+            lpc = fk < 0.48f ? 0.25f + fk / 0.48f * 0.75f : 1.0f;
+            hpc = fk > 0.52f ? (fk - 0.52f) / 0.48f * 0.8f : 0.0f; hpc += E.build * 0.55f; if (hpc > 0.85f) hpc = 0.85f;
+            svf_set(lpc, E.g[G_FRES], &g1, &k1); svf_set(hpc, E.g[G_FRES], &g2, &k2);
+            mdr = E.drive_s; mg = 1.0f + mdr * 5.0f;
+        }
+        mvol += (E.g[G_VOL] - mvol) * 0.002f;
         int rp = E.dw - dt; if (rp < 0) rp += E.dn;
         float dl = E.dl[rp], dR = E.dr[rp];
         E.dlp[0] += (dl - E.dlp[0]) * 0.45f; E.dlp[1] += (dR - E.dlp[1]) * 0.45f;
@@ -354,6 +366,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         if (fabsf(r) > E.mpeak[1]) E.mpeak[1] = fabsf(r);
         oL[off + i] = clampf(l, -1, 1); oR[off + i] = clampf(r, -1, 1);
     }
+    E.vol_s = mvol;
 }
 
 static void do_play(int on, uint32_t off) {
@@ -417,6 +430,7 @@ static void midi_in(const MEv *m) {
 /* ===================== Schnittstelle ===================== */
 int tm_init(double sr) {
     memset(&E, 0, sizeof(E));
+    E.fk_s = 0.5f; E.vol_s = 0.8f;
     E.sr = sr; E.rnd = 0x2545F491u; E.queued = -1; E.lim = 1.0f; E.limmin = 1.0f;
     E.dn = (int)(sr * 2.5); E.dl = calloc(E.dn, sizeof(float)); E.dr = calloc(E.dn, sizeof(float));
     E.stn = (int)(sr * 2.0); E.st[0] = calloc(E.stn, sizeof(float)); E.st[1] = calloc(E.stn, sizeof(float));
@@ -429,7 +443,7 @@ int tm_init(double sr) {
     for (int p = 0; p < NPAT; p++) E.plen[p] = 16;
     for (int i = 0; i < NT; i++) {
         Trk *t = &E.t[i]; t->p[P_VOL] = 0.8f; t->p[P_CUT] = 1.0f; t->p[P_DECAY] = 1.0f; t->p[P_SAMPLE] = -1; t->midinote = -1;
-        t->p[P_REL] = 0.1f; t->p[P_FDECAY] = 0.3f;
+        t->p[P_REL] = 0.1f; t->p[P_FDECAY] = 0.3f; t->cut_s = 1.0f; t->vol_s = 0.8f;
     }
     E.g[G_BPM] = 170; E.g[G_VOL] = 0.8f; E.g[G_DLY_TIME] = 3; E.g[G_DLY_FB] = 0.45f; E.g[G_DLY_MIX] = 1.0f;
     E.g[G_REV_SIZE] = 0.6f; E.g[G_REV_MIX] = 1.0f; E.g[G_REV_DAMP] = 0.4f; E.g[G_FILTER] = 0.5f; E.g[G_FRES] = 0.25f;

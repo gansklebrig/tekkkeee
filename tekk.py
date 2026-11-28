@@ -9,12 +9,16 @@ Fünf Ansichten – jede hat eine Taste, nichts ist verschachtelt:
   PLAY/STOP/REC · F1 Fill · F2 Aufbau · F3 Stotter · F4 Break (festhalten) · TEMPO tippen · Pfeile + SEL im Raster
 Die vier Drehregler stehen rechts im Bild und zeigen immer, was sie gerade tun (drücken = Zweitfunktion).
 """
+import collections
+import faulthandler
 import json
 import os
 import shutil
 import socket
+import struct
 import subprocess
 import sys
+import threading
 import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -29,6 +33,7 @@ import generator  # noqa: E402
 import klang  # noqa: E402
 import modell as M  # noqa: E402
 import presets as PR  # noqa: E402
+import steuerung as ST  # noqa: E402
 import stick  # noqa: E402
 from bild import S  # noqa: E402
 
@@ -37,6 +42,7 @@ UI_SOCK = os.environ.get("TM_UI_SOCK", "/tmp/tekk-ui.sock")
 TON_SOCK = os.environ.get("TM_TON_SOCK", "/tmp/tekk-ton.sock")
 TASTEN_SOCK = os.environ.get("TM_TASTEN_SOCK", "/tmp/tekk-tasten.sock")
 BEFEHL = "/usr/local/bin/tekk-maschine"
+HAENGER = os.path.join(DATEN, "haenger.log")
 EINST = os.path.join(DATEN, "einstellungen.json")
 AKTUELL = os.path.join(DATEN, "aktuell.json")
 PROJEKTE = os.path.join(DATEN, "projekte")
@@ -46,7 +52,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": ""}
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -95,24 +101,82 @@ def losgeloest(cmd):
 
 
 class Ton:
-    """Verbindung zur Ton-Maschine (maschine.py, eigener Prozess)."""
+    """Verbindung zur Ton-Maschine (maschine.py, eigener Prozess).
+
+    Nichts hier darf die Oberfläche je anhalten: Befehle gehen über einen nicht blockierenden Socket; ist die
+    Maschine gerade beschäftigt, warten sie in einer Schlange und gehen mit dem nächsten Bild raus."""
+
+    PID_DATEI = os.environ.get("TM_TON_PID", "/tmp/tekk-ton.pid")
+    python = None
 
     def __init__(self):
         from maschine import ZUSTAND, ZUSTAND_DATEI
         self.ZUSTAND, self.datei = ZUSTAND, ZUSTAND_DATEI
         self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.sock.setblocking(False)
+        self.wartend = collections.deque(maxlen=6000)
         self.proc = None
+        self.fremd_pid = None             # übernommene Maschine (nach einem Neustart der Oberfläche läuft der Ton weiter)
+        self.fd = None
         self.z = None
         self.zaehler = -1
         self.bereit = False
         self.neu = False                  # frisch gestartet → Projekt (nochmal) schicken
         self.neu_geladen = True           # … und die Klänge neu laden
         self.still_seit = time.monotonic()
-        self.starten()
+        self.verworfen = 0
+        if not self.uebernehmen():
+            self.starten()
+
+    def _zustand_roh(self):
+        try:
+            if self.fd is None:
+                self.fd = os.open(self.datei, os.O_RDONLY)
+            d = os.pread(self.fd, self.ZUSTAND.size, 0)
+            return self.ZUSTAND.unpack(d) if len(d) == self.ZUSTAND.size else None
+        except (OSError, struct.error):
+            self.zu()
+            return None
+
+    def zu(self):
+        if self.fd is not None:
+            try:
+                os.close(self.fd)
+            except OSError:
+                pass
+            self.fd = None
+
+    def uebernehmen(self):
+        """Läuft schon eine Ton-Maschine (weil nur die Oberfläche neu gestartet wurde)? Dann weiterbenutzen."""
+        if os.environ.get("TM_TON_EXTERN"):
+            return True
+        try:
+            with open(self.PID_DATEI) as f:
+                pid = int(f.read().strip())
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                if b"maschine.py" not in f.read():
+                    return False
+        except (OSError, ValueError):
+            return False
+        a = self._zustand_roh()
+        time.sleep(0.15)
+        b = self._zustand_roh()
+        if a and b and b[64] != a[64] and os.path.exists(TON_SOCK):
+            self.fremd_pid = pid
+            return True
+        try:
+            os.kill(pid, 9)                               # hängt oder ist halb tot: weg damit
+        except OSError:
+            pass
+        self.zu()
+        return False
 
     def starten(self):
         self.bereit = False
+        self.fremd_pid = None
         self.still_seit = time.monotonic()
+        self.wartend.clear()
+        self.zu()
         if os.environ.get("TM_TON_EXTERN"):
             return
         try:
@@ -120,48 +184,78 @@ class Ton:
         except OSError:
             pass
         try:
-            self.proc = subprocess.Popen([python_mit("numpy", "jack"), os.path.join(HIER, "maschine.py")])
+            Ton.python = Ton.python or python_mit("numpy", "jack")
+            self.proc = subprocess.Popen([Ton.python, os.path.join(HIER, "maschine.py")])
         except OSError as e:
             print("Ton-Maschine startet nicht:", e, file=sys.stderr)
 
     def cmd(self, **k):
-        try:
-            self.sock.sendto(json.dumps(k).encode("utf-8"), TON_SOCK)
-        except OSError:
-            pass
+        self.wartend.append(json.dumps(k).encode("utf-8"))
+        self.schicken()
+
+    def schicken(self):
+        """So viel aus der Schlange senden, wie die Maschine gerade annimmt – ohne zu warten."""
+        w = self.wartend
+        while w:
+            try:
+                self.sock.sendto(w[0], TON_SOCK)
+            except (BlockingIOError, InterruptedError):
+                return                                    # Maschine beschäftigt: beim nächsten Bild weiter
+            except OSError:
+                self.verworfen += 1                       # Maschine (noch) nicht da: verwerfen – nach ihrem Start kommt alles neu
+            w.popleft()
 
     def lesen(self):
-        try:
-            with open(self.datei, "rb") as f:
-                d = f.read(self.ZUSTAND.size)
-            if len(d) == self.ZUSTAND.size:
-                z = self.ZUSTAND.unpack(d)
-                jetzt = time.monotonic()
-                if z[64] != self.zaehler:
-                    if not self.bereit and z[64] > 0 and os.path.exists(TON_SOCK):
-                        self.bereit = self.neu = self.neu_geladen = True
-                    self.zaehler = z[64]
-                    self.still_seit = jetzt
-                self.z = z
-        except OSError:
-            pass
+        self.schicken()
+        z = self._zustand_roh()
+        if z is not None:
+            if z[64] != self.zaehler:
+                if not self.bereit and z[64] > 0 and os.path.exists(TON_SOCK):
+                    self.bereit = self.neu = self.neu_geladen = True
+                self.zaehler = z[64]
+                self.still_seit = time.monotonic()
+            self.z = z
         # abgestürzt oder hängt? neu starten
-        if self.proc is not None and not os.environ.get("TM_TON_EXTERN"):
-            if self.proc.poll() is not None or (self.bereit and time.monotonic() - self.still_seit > 4.0):
-                try:
-                    self.proc.kill()
-                except OSError:
-                    pass
+        if not os.environ.get("TM_TON_EXTERN"):
+            if self.proc is not None:
+                tot = self.proc.poll() is not None
+            else:
+                tot = self.fremd_pid is None or not os.path.exists(f"/proc/{self.fremd_pid}")
+            if tot or (time.monotonic() - self.still_seit > (4.0 if self.bereit else 25.0)):
+                self.beenden_hart()
                 self.starten()
         return self.z
 
+    def beenden_hart(self):
+        try:
+            if self.proc is not None:
+                self.proc.kill()
+                self.proc.wait(timeout=2)
+            elif self.fremd_pid:
+                os.kill(self.fremd_pid, 9)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        self.proc = None
+
     def ende(self):
         self.cmd(c="ende")
+        t0 = time.monotonic()
+        while self.wartend and time.monotonic() - t0 < 0.5:
+            time.sleep(0.02)
+            self.schicken()
         if self.proc is not None:
             try:
                 self.proc.wait(timeout=2)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
+        elif self.fremd_pid:
+            for _ in range(20):
+                if not os.path.exists(f"/proc/{self.fremd_pid}"):
+                    break
+                time.sleep(0.1)
+            else:
+                self.beenden_hart()
+        self.zu()
 
 
 class App:
@@ -188,6 +282,16 @@ class App:
         self.merk_zeit = 0.0
         self.auto_fill = False
         self.auto_letzt = {}
+        self.halt = None                   # gehaltene Ebenen-Taste (siehe steuerung.py)
+        self.halt_seit = 0.0
+        self.halt_benutzt = False
+        self.alt_fx = set()
+        self.bank = 0
+        self.solo_maske = 0
+        self.eingabe_zeit = time.monotonic()
+        self.bild_zeit = time.monotonic()
+        self.bilder = 0
+        self.haenger = 0
         self.stick_lauf = None
         self.live = {k: False for k in M.LIVE}
         self.rec = False
@@ -202,6 +306,7 @@ class App:
         self.geaendert = 0.0
         self.led_alt = {}
         self.led_zeit = 0.0
+        self.led_voll = 0.0
         self.geraete = {"ein": [], "aus": [], "din": ""}
         self.update = {"stand": None, "zeit": 0.0}
         self.updater = akt.Updater()
@@ -219,10 +324,14 @@ class App:
         self.sock.bind(UI_SOCK)
         self.sock.setblocking(False)
         self.led_sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.led_sock.setblocking(False)
+        self.tasten_sock = TASTEN_SOCK
         self.ton = Ton()
         self.tasten_proc = self._tasten_starten()
         self.z = None
-        if erster_start:
+        if os.environ.pop("TM_NACH_HAENGER", None):
+            self.melde("Die Oberfläche hing und wurde neu gestartet – der Ton lief weiter. Bericht: haenger.log", 12)
+        elif erster_start:
             json_speichern(EINST, self.e)
             self.melde("Willkommen! PLAY startet das Preset „Hüpfburg“ · MENU → Kurzanleitung erklärt alles", 12)
 
@@ -725,10 +834,10 @@ class App:
     def wuerfeln(self, stil=None):
         self.merken()
         war = self.spielt()
-        self.projekt = generator.erzeugen(stil or self.projekt.get("stil", "Tekk"), projekt=self.projekt)
+        self.projekt = generator.erzeugen(stil or self.stil(), projekt=self.projekt)
         self.alles_senden()
         self.cur = self.seite = 0
-        self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 4)
+        self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)} · 12 Muster", 4)
         if war and self.e["lied"]:
             self.kette_pos = 0
 
@@ -926,6 +1035,7 @@ class App:
             z.append({"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)})
         z += [{"text": "Eingang direkt hören", "wert": janein("ein_monitor"), "dreh": schalter("ein_monitor")},
               {"kopf": True, "text": "Anzeige"},
+              {"text": "Tastenkarte immer zeigen (was jede Taste gerade tut)", "wert": janein("karte_immer"), "dreh": schalter("karte_immer", False)},
               {"text": "Raster läuft bei langen Mustern mit", "wert": janein("folgen"), "dreh": schalter("folgen", False)},
               {"text": "Bild", "wert": lambda: {"auto": "automatisch", "display": "Zynthian-Display", "hdmi": "HDMI", "beide": "beide"}[e["ausgabe"]],
                "dreh": wahl("ausgabe", ["auto", "display", "hdmi", "beide"], False), "hinweis": "gilt ab dem nächsten Start"},
@@ -948,11 +1058,24 @@ class App:
             for n, w in zip(PR.WERK_NAMEN, PR.WERK)] + [{"kopf": True, "text": "Eigene Projekte"}] + (z or [{"text": "noch nichts gespeichert", "farbe": B.TX2}])
         self.liste = B.Liste(self, "Laden", z)
 
+    def stil(self):
+        """Der Stil, in dem gewürfelt wird (bleibt gewählt, bis man ihn ändert)."""
+        s = self.e.get("stil") or self.projekt.get("stil")
+        return s if s in generator.STILE else "Tekk"
+
+    def stil_weiter(self, d):
+        n = generator.STIL_NAMEN
+        self.e["stil"] = n[(n.index(self.stil()) + d) % len(n)]
+        json_speichern(EINST, self.e)
+
     def stil_liste(self):
-        z = [{"text": n, "wert": lambda n=n: f"{generator.STILE[n]['bpm'][0]}–{generator.STILE[n]['bpm'][1]} BPM",
-              "ok": lambda n=n: (setattr(self, "liste", None), self.wuerfeln(n))} for n in generator.STIL_NAMEN]
-        self.liste = B.Liste(self, "Neuen Track würfeln – welcher Stil?", z,
-                             generator.STIL_NAMEN.index(self.projekt["stil"]) if self.projekt.get("stil") in generator.STIL_NAMEN else 0)
+        def nimm(n):
+            self.e["stil"] = n
+            json_speichern(EINST, self.e)
+            self.liste = None
+        z = [{"text": n, "wert": lambda n=n: f"{generator.STILE[n]['bpm'][0]}–{generator.STILE[n]['bpm'][1]} BPM", "ok": lambda n=n: nimm(n)}
+             for n in generator.STIL_NAMEN]
+        self.liste = B.Liste(self, "Stil für den Würfel", z, generator.STIL_NAMEN.index(self.stil()))
 
     def programm(self, cmd, name):
         self.sichern()
@@ -1067,56 +1190,28 @@ class App:
 
     # ------------------------------------------------------------------ Eingaben
     def taste(self, name, an):
-        """Zynthian-Taste (oder ihr Ersatz auf der Tastatur)"""
-        self.gedrueckt[name] = an
-        fx = {"F1": "fill", "F2": "build", "F3": "stutter", "F4": "break"}
-        if name in fx:
-            return self.live_setzen(fx[name], an)
-        if not an:
-            return
-        if name == "BACK_LANG":
-            return self.menue()
-        if self.hilfe:
-            self.hilfe = False
-            return
-        nav = {"UP": "hoch", "DOWN": "runter", "LEFT": "links", "RIGHT": "rechts", "SEL": "ok", "BACK": "zurueck"}.get(name)
-        if self.liste is not None:
-            if nav:
-                self.liste.nav(nav)
-            elif name == "MENU":
-                self.liste = None
-            elif name.startswith("DREH"):
-                self.liste.nav("ok")
-            return
-        for a, _, t in M.ANSICHTEN:
-            if name == t:
-                if self.ansicht == a == "raster":
-                    self.rmodus_wechsel()
-                elif self.ansicht == a == "klang":
-                    self.kseite = (self.kseite + 1) % len(self.klang_seiten())
-                self.ansicht = a
-                return
-        if name == "PLAY":
-            self.play()
-        elif name == "STOP":
-            self.play(False)
-            for t in range(M.NT):
-                self.ton.cmd(c="los", t=t)
-        elif name == "REC":
-            if self.gedrueckt.get("ALT"):
-                self.mitschnitt_setzen(not self.mitschnitt)
-            else:
-                self.rec_setzen(not self.rec)
-        elif name == "TEMPO":
-            self.tippen()
-        elif name == "MENU":
-            self.menue()
-        elif name.startswith("DREH"):
-            r = self.regler()[int(name[4]) - 1]
-            if r[4]:
-                r[4]()
-        elif nav:
-            self.navigieren(nav)
+        """Zynthian-Taste (oder ihr Ersatz auf der Tastatur) – die ganze Logik steht in steuerung.py"""
+        self.eingabe_zeit = time.monotonic()
+        ST.taste(self, name, an)
+
+    def metronom(self):
+        self.e["metronom"] = not self.e["metronom"]
+        self.einst_senden()
+        self.melde("Metronom an" if self.e["metronom"] else "Metronom aus", 1.5)
+
+    def panik(self):
+        self.play(False)
+        for t in range(M.NT):
+            self.ton.cmd(c="los", t=t)
+
+    def stotter_weiter(self):
+        self.e["stotter"] = (self.e["stotter"] + 1) % len(M.STOTTER)
+        self.melde("Stotter " + M.STOTTER[self.e["stotter"]][1], 1.5)
+
+    def kette_schalten(self):
+        self.e["lied"] = not self.e["lied"]
+        self.kette_pos = -1
+        self.melde("Kette an: ab dem nächsten Start läuft die Reihenfolge durch" if self.e["lied"] else "Kette aus – das Muster bleibt, bis du wechselst", 3)
 
     def navigieren(self, n):
         a = self.ansicht
@@ -1148,7 +1243,7 @@ class App:
             if d:
                 self.muster_wahl((self.projekt["akt"] + d) % M.NPAT)
             elif n == "ok":
-                self.stil_liste()
+                self.wuerfeln(self.stil())
         elif a == "live" and n == "ok":
             self.glob_aendern("filter", wert=0.5)
 
@@ -1159,28 +1254,31 @@ class App:
         self.dirty()
 
     def solo(self, t):
-        self.solo_maske = getattr(self, "solo_maske", 0) ^ (1 << t)
+        self.solo_maske = self.solo_maske ^ (1 << t)
         self.ton.cmd(c="g", k="solomask", v=self.solo_maske)
 
     def dreh(self, nr, d):
-        if self.liste is not None:
-            return self.liste.nav(("dreh", d, nr))
-        r = self.regler()
-        if 0 <= nr < 4:
-            r[nr][3](d)
+        self.eingabe_zeit = time.monotonic()
+        ST.dreh(self, nr, d)
 
     def meldungen(self):
-        while True:
+        """Höchstens 400 Meldungen je Bild (was darüber hinausgeht, kommt beim nächsten) – eine Flut von einem
+        klemmenden Regler oder Gerät kann die Oberfläche so nie festhalten. Drehungen werden je Regler zusammengezählt."""
+        drehungen = {}
+        for _ in range(400):
             try:
                 d = self.sock.recv(4096).decode("utf-8", "replace")
             except (BlockingIOError, OSError):
-                return
+                break
             t = d.split(" ")
             try:
                 if t[0] == "T":
+                    for nr, summe in drehungen.items():
+                        self.dreh(nr, max(-24, min(24, summe)))
+                    drehungen = {}
                     self.taste(t[1], t[2] == "1")
                 elif t[0] == "D":
-                    self.dreh(int(t[1]), int(t[2]))
+                    drehungen[int(t[1])] = drehungen.get(int(t[1]), 0) + int(t[2])
                 elif t[0] == "R":                         # live gespielte Note → ins Muster, das gerade läuft
                     sp, pos, note, vel = (int(x) for x in t[1:5])
                     m = int(self.z[2]) if self.z else self.projekt["akt"]
@@ -1192,6 +1290,11 @@ class App:
                     self.melde(d[2:], 6)
                 elif t[0] == "A":
                     self.melde("Mitschnitt gespeichert: " + os.path.basename(d[2:]), 5)
+            except (ValueError, IndexError, KeyError):
+                pass
+        for nr, summe in drehungen.items():
+            try:
+                self.dreh(nr, max(-24, min(24, summe)))
             except (ValueError, IndexError, KeyError):
                 pass
 
@@ -1217,11 +1320,13 @@ class App:
             elif ev.type == pygame.KEYUP and ev.key in self.TASTATUR:
                 self.taste(self.TASTATUR[ev.key], False)
             elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+                self.eingabe_zeit = time.monotonic()
                 if self.hilfe:
                     self.hilfe = False
                 else:
                     self.zonen.druck(ev.pos)
             elif ev.type == pygame.MOUSEMOTION and ev.buttons[0]:
+                self.eingabe_zeit = time.monotonic()
                 self.zonen.zieh(ev.pos)
             elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
                 self.zonen.los(ev.pos)
@@ -1250,6 +1355,10 @@ class App:
         if spaet and jetzt > spaet[0]:
             self.vorhoer_spaet = None
             self.ton.cmd(c="trig", t=spaet[1], n=0, v=110)
+        if self.z and self.z[63] > self.werk[0]:
+            self.werk = (self.z[63], self.werk[1])
+        if self.ton.neu:
+            self.werk = (self.z[63] if self.z else 0.0, self.werk[1])
         aus = getattr(self, "vorhoer_aus", None)
         if aus and jetzt > aus[0]:
             self.ton.cmd(c="los", t=aus[1])
@@ -1295,35 +1404,65 @@ class App:
             self.leds()
 
     def leds(self):
-        h = self.e.get("led_hell", 1.0)
-        dunkel, z = (10, 6, 2), self.z
-        schlag = bool(z and z[0] > 0.5 and int(z[1]) % 4 == 0)
-        soll = {"PLAY": (0, 120 if schlag else 40, 20) if self.spielt() else (0, 14, 4), "STOP": (30, 4, 4),
-                "REC": (150, 0, 0) if self.rec else ((120, 30, 0) if self.mitschnitt else (16, 2, 2)),
-                "MENU": (40, 28, 8), "TEMPO": (90, 60, 0) if schlag else dunkel,
-                "UP": dunkel, "DOWN": dunkel, "LEFT": dunkel, "RIGHT": dunkel, "SEL": (30, 20, 4), "BACK": dunkel}
-        for a, _, t in M.ANSICHTEN:
-            soll[t] = (120, 80, 16) if a == self.ansicht else dunkel
-        for t, k in (("F1", "fill"), ("F2", "build"), ("F3", "stutter"), ("F4", "break")):
-            soll[t] = (150, 60, 0) if self.live[k] else (24, 10, 0)
-        for name, rgb in soll.items():
-            rgb = tuple(int(c * h) for c in rgb)
-            if self.led_alt.get(name) != rgb:
-                self.led_alt[name] = rgb
-                try:
-                    self.led_sock.sendto(f"L {name} {rgb[0]} {rgb[1]} {rgb[2]}".encode(), TASTEN_SOCK)
-                except OSError:
-                    pass
+        ST.leds(self)
+
+    def waechter(self):
+        """Eigener Faden: steht die Oberfläche länger als 6 s, schreibt er auf, wo sie hängt (haenger.log), und startet
+        nur die Oberfläche neu – der Ton läuft dabei weiter, das Projekt ist gesichert."""
+        while self.laeuft:
+            time.sleep(1.0)
+            # scharf erst nach den ersten Bildern (der allererste Aufbau darf dauern: Schriften suchen, Klänge bauen)
+            if not self.laeuft or self.bilder < 5 or time.monotonic() - self.bild_zeit < 6.0:
+                continue
+            try:
+                with open(HAENGER, "a", encoding="utf-8") as f:
+                    f.write(f"\n===== Oberfläche hing · {time.strftime('%Y-%m-%d %H:%M:%S')} · Version {version()} · Ansicht {self.ansicht} "
+                            f"· Liste {type(self.liste).__name__} · gehalten {self.halt} · wartende Befehle {len(self.ton.wartend)} =====\n")
+                    f.flush()
+                    faulthandler.dump_traceback(file=f, all_threads=True)
+            except Exception:
+                pass
+            try:
+                M.speichern(AKTUELL, self.projekt)
+            except Exception:
+                pass
+            if os.environ.get("TM_WAECHTER_NUR_MELDEN"):
+                self.haenger += 1
+                self.bild_zeit = time.monotonic()
+                continue
+            zahl = int(os.environ.get("TM_HAENGER_ZAHL", "0")) + 1
+            if zahl > 3:                                    # hängt es immer wieder, bringt Neustarten nichts: aufgeben statt Schleife
+                self.bild_zeit = time.monotonic() + 3600
+                continue
+            os.environ["TM_HAENGER_ZAHL"] = str(zahl)
+            os.environ["TM_NACH_HAENGER"] = "1"
+            try:
+                if self.tasten_proc is not None:
+                    self.tasten_proc.kill()
+            except OSError:
+                pass
+            os.execv(sys.executable, [sys.executable, os.path.abspath(__file__)])
+
+    def bild(self, ansichten):
+        """Ein Durchlauf: Eingaben, Zustand, Zeichnen."""
+        self.meldungen()
+        self.ereignisse()
+        self.schritt_zeit()
+        ansichten.zeichnen(self)
+        pygame.display.flip()
+        self.bild_zeit = time.monotonic()
+        self.bilder += 1
 
     def lauf(self):
         import ansichten
+        if not os.environ.get("TM_KEIN_WAECHTER"):
+            threading.Thread(target=self.waechter, daemon=True).start()
         while self.laeuft:
-            self.meldungen()
-            self.ereignisse()
-            self.schritt_zeit()
-            ansichten.zeichnen(self)
-            pygame.display.flip()
-            self.uhr.tick(30)
+            self.bild(ansichten)
+            # volle Bildrate nur, wenn etwas passiert: es läuft Musik, jemand bedient, eine Meldung steht da
+            jetzt = time.monotonic()
+            wach = self.spielt() or jetzt - self.eingabe_zeit < 3.0 or jetzt < self.toast[1] or self.werk[0] < 1.0 or self.zonen.aktiv is not None
+            self.uhr.tick(30 if wach else 8)
         self.ende()
 
     def ende(self):

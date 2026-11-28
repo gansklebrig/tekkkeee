@@ -2,10 +2,10 @@
 """
 Tekk-Maschine – der Würfel: baut aus Stil + Saat einen kompletten, tanzbaren Track (Klänge und vier Muster).
 
-  A1 Intro   Hats, Percussion, Bass – noch ohne Kick
-  A2 Haupt   alles, was schiebt
-  A3 Voll    Haupt + Acid-Linie, zweiter Takt variiert
-  A4 Break   ohne Kick und Bass – Fläche, Stabs, Luft holen
+  A  Intro · Haupt · Voll · Break                 die vier Grundmuster
+  B  Haupt 2 · Haupt 3 · Voll 2 · Voll 3          andere Kick-/Hat-/Bass-Figuren, neue Acid-Linien
+  C  Gipfel · Aufbau · Nackt · Outro              alles drauf · Snare-Wirbel mit Filterfahrt · nur Kick/Bass/Hat · Ausklang
+  D  frei                                         für eigene Kopien und Variationen
 
 Gleiche Saat = gleicher Track. Jede Spur lässt sich einzeln neu würfeln (spur_wuerfeln).
 """
@@ -35,7 +35,7 @@ STILE = {
                     hall=0.5, zerre=0.25, psy=3, skalen=["Phrygisch", "Hijaz", "Chromatisch"]),
 }
 STIL_NAMEN = list(STILE)
-MUSTER_TITEL = ["Intro", "Haupt", "Voll", "Break"]
+MUSTER_TITEL = ["Intro", "Haupt", "Voll", "Break", "Haupt 2", "Haupt 3", "Voll 2", "Voll 3", "Gipfel", "Aufbau", "Nackt", "Outro"]
 TAKT = 16
 L = 32                                   # zwei Takte je Muster
 
@@ -332,20 +332,46 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None):
             teile[0] = {i: schritt(vel=120 if i % 4 == 0 else 96) for i in range(L) if i % 4 == 0 or (i % 16 in (14,) and r.random() < 0.7)}
     kick2 = dict(teile[0])
     kick2.pop(L - 2, None)
-    plan = [  # welche Spuren in welchem Muster
-        {2: teile[2], 3: teile[3], 4: teile[4], 6: teile[6] if d["stab"] > 0.5 else {}},
-        {0: kick2, 1: teile[1], 2: teile[2], 3: teile[3], 4: teile[4], 6: teile[6] if d["stab"] >= 0.4 else {}, 7: teile[7]},
-        {0: teile[0], 1: teile[1], 2: teile[2], 3: teile[3], 4: teile[4], 5: teile[5], 6: teile[6], 7: teile[7]},
-        {1: {k: v for k, v in teile[1].items() if k % 8 == 4}, 3: teile[3], 5: teile[5] if d["acid"] >= 0.5 else {}, 6: teile[6],
-         7: {0: schritt(vel=100)}},
+    # ---- zwölf Muster aus demselben Stoff: vier Grundmuster und acht Variationen; die Reihe D bleibt frei ----
+    snare_art = "back" if d["snare"] == "rim" else d["snare"]
+    kick_b, snare_b, hat_b = kick(r, stil), snare(r, snare_art), hat(r, "16" if d["hat"] != "16" else "off")
+    offen_b = offen(r, "x")
+    bass_b = bass(r, {"huepf": "off", "off": "huepf", "roll": "roll", "tief": "tief"}[d["bass"]], sk, [x for x in folge[:4]] + [folge[6]] * 2 + folge[6:])
+    acid_b, acid_c = acid(r, sk, 0.5 + 0.3 * d["acid"]), acid(r, sk, 0.75)
+    stab_b = stab(r, sk, folge, stil)
+    halb = {k: v for k, v in teile[1].items() if k % 8 == 4}
+    wirbel = {i: schritt(vel=58 + i * 2, ratch=2 if i >= 28 else 1) for i in range(L) if i >= 24 or (i >= 16 and i % 2 == 0) or i % 4 == 0}
+    gipfel_kick = dict(teile[0])
+    gipfel_kick.update({L - 3: schritt(vel=92), L - 1: schritt(vel=104)})
+    hoch = {k: v[:1] + [v[1] + 12] + v[2:] for k, v in acid_c.items()}
+    mit_stab = teile[6] if d["stab"] >= 0.4 or d.get("psy", 0) >= 2 else {}
+    plan = [
+        ("Intro", {2: teile[2], 3: teile[3], 4: teile[4], 6: teile[6] if d["stab"] > 0.5 else {}}),
+        ("Haupt", {0: kick2, 1: teile[1], 2: teile[2], 3: teile[3], 4: teile[4], 6: mit_stab, 7: teile[7]}),
+        ("Voll", {0: teile[0], 1: teile[1], 2: teile[2], 3: teile[3], 4: teile[4], 5: teile[5], 6: teile[6], 7: teile[7]}),
+        ("Break", {1: halb, 3: teile[3], 5: teile[5] if d["acid"] >= 0.5 else {}, 6: teile[6], 7: {0: schritt(vel=100)}}),
+        ("Haupt 2", {0: kick_b, 1: teile[1], 2: hat_b, 3: offen_b, 4: teile[4], 6: stab_b, 7: teile[7]}),
+        ("Haupt 3", {0: kick2, 1: snare_b, 2: teile[2], 3: teile[3], 4: bass_b, 5: {k: v for k, v in teile[5].items() if k < 16}, 7: teile[7]}),
+        ("Voll 2", {0: teile[0], 1: teile[1], 2: hat_b, 3: teile[3], 4: teile[4], 5: acid_b, 6: teile[6], 7: teile[7]}),
+        ("Voll 3", {0: kick_b, 1: snare_b, 2: teile[2], 3: offen_b, 4: bass_b, 5: acid_c, 6: stab_b, 7: teile[7]}),
+        ("Gipfel", {0: gipfel_kick, 1: teile[1], 2: hat_b, 3: offen_b, 4: teile[4], 5: hoch, 6: stab_b, 7: {0: schritt(vel=110), 16: schritt(vel=90)}}),
+        ("Aufbau", {1: wirbel, 2: teile[2], 5: acid_b, 6: teile[6], 7: {0: schritt(vel=90)}}),
+        ("Nackt", {0: kick2, 2: teile[2], 4: teile[4]}),
+        ("Outro", {0: kick2, 2: teile[2], 3: teile[3], 6: teile[6]}),
     ]
-    for nr, spuren in enumerate(plan):
+    p["titel"] = [t for t, _ in plan]
+    for nr, (_, spuren) in enumerate(plan):
         m = leeres_muster(L)
         for t, schritte in spuren.items():
             for pos, s in schritte.items():
                 m["spuren"][t][pos] = list(s)
         p["muster"][nr] = m
-    p["kette"] = [0, 1, 1, 2, 2, 3, 2, 2]
+    # eingebaute Bewegungen: das Intro macht den Filter auf, der Aufbau zieht ihn hoch, Voll 3 öffnet die Acid-Linie
+    p["muster"][0]["auto"] = {"g:filter": {str(i): round(0.22 + 0.28 * i / (L - 1), 3) for i in range(L)}}
+    p["muster"][9]["auto"] = {"g:filter": {**{str(i): round(0.5 + 0.3 * (i / (L - 1)) ** 2, 3) for i in range(L)}}}
+    cut0 = p["spuren"][5]["p"]["cut"]
+    p["muster"][7]["auto"] = {"p:5:cut": {str(i): round(cut0 + 0.25 * i / (L - 1), 3) for i in range(L)}}
+    p["kette"] = [0, 1, 4, 2, 6, 3, 9, 8, 7, 5, 10, 11]
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"
     return p

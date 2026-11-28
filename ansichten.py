@@ -11,7 +11,7 @@ import time
 import pygame
 
 import bild as B
-import generator
+import steuerung as ST
 import modell as M
 from bild import S
 
@@ -56,6 +56,8 @@ def zeichnen(app):
     if app.liste is not None:
         app.zonen.leeren()
         app.liste.zeichnen(s)
+    if ST.karte_sichtbar(app):
+        tastenkarte(app)
     if app.toast[0] and time.monotonic() < app.toast[1] and app.liste is None:
         f = B.schrift(15)
         w = min(app.b - S(40), f.size(app.toast[0])[0] + S(36))
@@ -348,13 +350,13 @@ def muster(app):
         B.kasten(s, B.GOLD2 if (i == vor and blink) else farbe, r, 8, 3 if (akt or i == spielt or i == vor) else 1)
         B.text(s, M.MUSTER_NAMEN[i], 20, (r.x + S(26), r.y + S(20)), B.CHAMP if not leer else B.LINIE, fett=True)
         if not leer:
-            if p.get("saat") and i < 4:
-                B.text(s, generator.MUSTER_TITEL[i], 11, (r.right - S(6), r.y + S(18)), B.TX2, "rechts")
+            titel = p.get("titel") or []
+            if i < len(titel):
+                B.text(s, str(titel[i]), 11, (r.right - S(6), r.y + S(18)), B.TX2, "rechts", max_b=S(54))
             # kleine Vorschau: welche Spuren spielen
             for t in range(M.NT):
                 if any(p["muster"][i]["spuren"][t]):
                     pygame.draw.rect(s, B.SPUR_FARBEN[t], (r.x + S(8 + t * 10), r.bottom - S(16), S(8), S(8)), border_radius=2)
-            B.text(s, f"{p['muster'][i]['len'] // 16} T", 10, (r.right - S(6), r.bottom - S(12)), B.TX2, "rechts")
         app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
     # Tonart
     y = 330
@@ -375,11 +377,27 @@ def muster(app):
     B.text(s, f"Kette: {kette}", 12, (app.x0 + S(8), app.y0 + S(410)), B.GOLD2 if app.e["lied"] else B.TX2, "links", max_b=S(396))
     # rechte Spalte: Aktionen
     x, bw = 412, 274
-    r = _r(app, x, 44, bw, 62)
-    knopf(app, r, "", tipp=lambda q: app.stil_liste(), farbe=B.GOLD, aktiv=True)
-    B.symbol(s, "wuerfel", (r.x + S(34), r.centery), S(17), (255, 250, 240))
-    B.text(s, "Neuen Track würfeln", 16, (r.x + S(160), r.centery - S(9)), (255, 250, 240), fett=True)
-    B.text(s, f"jetzt: {p.get('name', '')}", 11, (r.x + S(160), r.centery + S(13)), (60, 40, 10), max_b=S(200))
+    # Würfel (sofort, im gewählten Stil) und daneben der Stil: Pfeile blättern, Mitte öffnet die Liste
+    r = _r(app, x, 44, 126, 62)
+    knopf(app, r, "", tipp=lambda q: app.wuerfeln(app.stil()), farbe=B.GOLD, aktiv=True)
+    B.symbol(s, "wuerfel", (r.x + S(26), r.centery), S(15), (255, 250, 240))
+    B.text(s, "Würfeln", 15, (r.x + S(84), r.centery), (255, 250, 240), fett=True)
+    rs = _r(app, x + 130, 44, bw - 130, 62)
+    B.kasten(s, B.KARTE2, rs, 7)
+    B.kasten(s, B.GOLD, rs, 7, 1)
+    B.symbol(s, "pfeil_l", (rs.x + S(14), rs.centery), S(8), B.GOLD)
+    B.symbol(s, "pfeil_r", (rs.right - S(14), rs.centery), S(8), B.GOLD)
+    B.text(s, "Stil", 10, (rs.centerx, rs.y + S(12)), B.TX2)
+    B.text(s, app.stil(), 15, (rs.centerx, rs.centery + S(5)), B.GOLD2, fett=True, max_b=rs.w - S(52))
+
+    def stil_tipp(q):
+        if q[0] < rs.x + S(34):
+            app.stil_weiter(-1)
+        elif q[0] > rs.right - S(34):
+            app.stil_weiter(1)
+        else:
+            app.stil_liste()
+    app.zonen.neu(rs, tipp=stil_tipp)
     hb = bw / 2
     knopf(app, _r(app, x, 112, hb - 3, 46), "Muster kopieren", tipp=lambda q: app.muster_kopieren(), groesse=13)
     knopf(app, _r(app, x + hb + 3, 112, hb - 3, 46), "Muster leeren", tipp=lambda q: app.muster_leeren(), groesse=13)
@@ -470,3 +488,38 @@ def hilfe(app):
         B.text(s, zeile, 13, (r.x + S(24), y), B.CHAMP, "links")
         pygame.draw.circle(s, B.GOLD, (r.x + S(13), y), S(3))
         y += S(24)
+
+
+def tastenkarte(app):
+    """Was jede der 20 Tasten und jeder Regler gerade tut – in den Farben, in denen die Tasten leuchten.
+    Erscheint, solange eine Ebenen-Taste gehalten wird (oder dauerhaft, wenn im Menü eingeschaltet)."""
+    s = app.s
+    titel, k, regler_namen = ST.karte(app)
+    klein = bool(app.e.get("karte_immer")) and not ST.ebene(app)
+    zh = 22 if klein else 31
+    hoehe = 26 + 5 * zh + 6
+    r = _r(app, 0, 480 - hoehe, 800, hoehe)
+    flaeche = pygame.Surface(r.size, pygame.SRCALPHA)
+    flaeche.fill((8, 6, 5, 238))
+    s.blit(flaeche, r.topleft)
+    pygame.draw.line(s, B.GOLD, r.topleft, r.topright, 2)
+    B.text(s, titel, 14, (r.x + S(10), r.y + S(14)), B.GOLD2, "links", fett=True)
+    if ST.ebene(app):
+        B.text(s, "loslassen = zurück", 11, (r.right - S(120), r.y + S(14)), B.TX2, "rechts")
+    zb = 690 / 4
+    for zi, reihe in enumerate(ST.RASTER):
+        for si, t in enumerate(reihe):
+            label, rgb = k[t]
+            f = _r(app, 4 + si * zb, 480 - hoehe + 26 + zi * zh, zb - 4, zh - 3)
+            hell = max(rgb)
+            farbe = tuple(min(255, int(c * 255 / hell)) for c in rgb) if hell else B.LINIE
+            staerke = min(1.0, hell / 110.0)
+            B.kasten(s, B.misch(B.KARTE2, farbe, 0.12 + 0.5 * staerke) if hell else (16, 13, 11), f, 6)
+            pygame.draw.rect(s, farbe if hell else B.LINIE, (f.x, f.y, S(5), f.h), border_radius=S(2))
+            B.text(s, t, 9, (f.x + S(10), f.centery), B.TX2 if hell else B.LINIE, "links")
+            B.text(s, label, 12 if not klein else 11, (f.x + S(50), f.centery), B.CHAMP if hell else B.LINIE, "links", max_b=f.w - S(54))
+    for i, name in enumerate(regler_namen):
+        f = _r(app, 696, 480 - hoehe + 26 + i * zh * 1.25, 100, zh * 1.25 - 3)
+        B.kasten(s, B.misch(B.KARTE2, B.GOLD, 0.25), f, 6)
+        B.text(s, f"Regler {i + 1}", 9, (f.centerx, f.y + S(8)), B.TX2)
+        B.text(s, name, 12, (f.centerx, f.centery + S(5)), B.GOLD2, max_b=f.w - S(6))

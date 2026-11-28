@@ -121,6 +121,7 @@ case "$1" in
     echo "== MIDI =="; amidi -l 2>&1; jack_lsp -A -t 2>/dev/null | grep -B2 midi | head -40
     echo "DIN-Buchse: $(ls /dev/ttyAMA* 2>/dev/null | tr '\n' ' ')"; cat /dev/shm/tekk-geraete.json 2>/dev/null; echo
     echo "== Bildschirme =="; DISPLAY=:0 xrandr 2>/dev/null | grep " connected"
+    echo "== Hänger (falls die Oberfläche einmal stand) =="; tail -n 60 "$DATEN/haenger.log" 2>/dev/null || echo "keine"
     echo "== Log =="; journalctl -u tekk-maschine -n 60 --no-pager 2>&1 | tail -60
     ;;
   *)

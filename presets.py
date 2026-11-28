@@ -179,7 +179,13 @@ def werk(name):
             for pos, st in quelle.items():
                 m["spuren"][t][pos] = list(st)
         p["muster"][nr] = m
-    p["kette"] = [0, 1, 1, 2, 2, 3, 2, 2]
+    # Reihe B: vier Variationen von Haupt und Voll (fest gewürfelt, damit das Preset immer gleich ist)
+    import generator
+    for nr, (quelle, staerke) in enumerate([(1, 1), (1, 2), (2, 1), (2, 3)]):
+        p["muster"][4 + nr] = generator.variation(p, quelle, staerke, saat=f"{name}/{nr}")
+    p["titel"] = ["Intro", "Haupt", "Voll", "Break", "Haupt 2", "Haupt 3", "Voll 2", "Voll 3"]
+    p["muster"][0]["auto"] = {"g:filter": {str(i): round(0.22 + 0.28 * i / 31, 3) for i in range(32)}}
+    p["kette"] = [0, 1, 4, 2, 6, 3, 2, 7, 5]
     p["akt"] = 1
     return p
 

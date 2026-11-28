@@ -92,6 +92,9 @@ for stil in generator.STIL_NAMEN:
     print(f"Stil {stil}")
     p = generator.erzeugen(stil, saat=7)
     pruef(generator.erzeugen(stil, saat=7) == p, "gleiche Saat = gleicher Track")
+    voll = [modell._packen(p)["muster"][i]["spuren"] for i in range(12)]
+    pruef(all(not modell.muster_leer(p["muster"][i]) for i in range(12)) and all(modell.muster_leer(p["muster"][i]) for i in range(12, 16))
+          and len({str(v) for v in voll}) == 12 and modell._entpacken(modell._packen(p)) == p, "zwölf verschiedene Muster, Reihe D frei, speicherbar")
     pruef(all(sp["p"]["typ"] or int(sp["p"]["sample"]) in VORRAT or not VORRAT for sp in p["spuren"]), "alle Sample-Plätze sind belegt")
     m = neue_maschine()
     for b in modell.befehle(p):
@@ -139,7 +142,7 @@ for name in presets.WERK_NAMEN:
     rms, spitze, z = float(np.sqrt(np.mean(aus ** 2))), float(np.abs(aus).max()), m.kern.zustand()
     pruef(np.isfinite(aus).all() and 0.08 < rms < 0.5 and 0.4 < spitze <= 1.0 and z[61] > 0.5,
           f"{name}: Lautheit {rms:.2f}, Spitze {spitze:.2f}, Begrenzer {z[61]:.2f}")
-    pruef(all(not modell.muster_leer(p["muster"][i]) for i in range(4)) and modell._entpacken(modell._packen(p)) == p, f"{name}: vier Muster, speicherbar")
+    pruef(all(not modell.muster_leer(p["muster"][i]) for i in range(8)) and modell._entpacken(modell._packen(p)) == p, f"{name}: acht Muster, speicherbar")
     if name == "Hüpfburg":
         viertel = int(RATE * 60 / p["g"]["bpm"])
         mono = np.abs(aus[:, 0])

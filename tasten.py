@@ -76,6 +76,7 @@ class Leds:
 
 def main():
     sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+    sock.setblocking(False)            # ist die Oberfläche beschäftigt, geht die Meldung verloren – besser als zu hängen
 
     def senden(text):
         try:

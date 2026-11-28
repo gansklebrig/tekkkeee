@@ -190,6 +190,11 @@ class Maschine:
         self.din_fd = None
         self.din_status = ""
         self.ui = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.ui.setblocking(False)             # hängt die Oberfläche, darf die Maschine nie mit hängen
+        self.block_nr = 0
+        self.werk_stand = 0.0
+        self.eltern = os.getppid()
+        self.zustand_jeder = 1
         self.melde_q = collections.deque(maxlen=64)
         self.rec_q = None
         self.rec_datei = ""
@@ -217,6 +222,7 @@ class Maschine:
         if z[19] > 0:                                           # live eingespielte Noten → Oberfläche trägt sie ein
             for i in range(int(z[19])):
                 self.melde_q.append("R %d %d %d %d" % tuple(int(x) for x in z[20 + 4 * i:24 + 4 * i]))
+        z[63] = self.werk_stand                                  # Fortschritt beim Klänge-Bauen (1 = fertig)
         ZUSTAND.pack_into(self.zm, 0, *z.tolist(), self.zaehler, self.rate, self.aussetzer, self.last, self.backend,
                           1 if self.rec_q is not None else 0, self.block)
 
@@ -292,7 +298,9 @@ class Maschine:
                 self.rec_q.put_nowait(np.stack([aus_l, aus_r], axis=1))
             except queue.Full:
                 pass
-        self._zustand_schreiben()
+        self.block_nr += 1                                      # Zustand für die Anzeige: gut 40-mal je Sekunde genügt
+        if self.auto or self.auto_soll or self.block_nr % self.zustand_jeder == 0:
+            self._zustand_schreiben()
         self.last = self.last * 0.95 + 0.05 * ((time.perf_counter() - t0) / (n / self.rate))
         return raus
 
@@ -347,6 +355,7 @@ class Maschine:
         def xrun(delay):
             self.aussetzer += 1
 
+        self.zustand_jeder = max(1, int(self.rate / self.block / 45))
         c.activate()
         self._audio_verbinden()
         self.backend = 1
@@ -476,6 +485,7 @@ class Maschine:
     # ---- ohne JACK: stumm weiterlaufen (PC, Tests) ----
     def stumm_starten(self):
         self.kern = Kern(self.rate)
+        self.zustand_jeder = max(1, int(self.rate / self.block / 45))
         self.backend = 2
         log("Kein JACK – die Maschine läuft stumm (Takt und Anzeige gehen)")
 
@@ -521,12 +531,17 @@ class Maschine:
                                  stdout=subprocess.PIPE, text=True)
             for zeile in p.stdout:
                 self.melden(zeile.strip())
+                try:
+                    self.werk_stand = min(0.99, float(zeile.split()[1]))
+                except (ValueError, IndexError):
+                    pass
             p.wait()
         except OSError as e:
             log("Klänge bauen:", e)
             klang.werk_bauen(DATEN, self.rate)
         for i in range(len(klang.NAMEN)):
             self.sample_laden(i, klang.pfad(DATEN, i))
+        self.werk_stand = 1.0
         self.melden("W 1 fertig")
 
     # ---- Mitschnitt ----
@@ -601,6 +616,11 @@ class Maschine:
             pass
         s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
         s.bind(STEUER)
+        try:
+            with open(os.environ.get("TM_TON_PID", "/tmp/tekk-ton.pid"), "w") as f:
+                f.write(str(os.getpid()))
+        except OSError:
+            pass
         s.settimeout(0.02)
         try:
             self.jack_starten()
@@ -623,6 +643,8 @@ class Maschine:
             except socket.timeout:
                 d = None
             except OSError:
+                break
+            if os.getppid() != self.eltern:                     # Oberfläche abgestürzt: nicht allein weiterspielen
                 break
             while self.melde_q:
                 self.melden(self.melde_q.popleft())

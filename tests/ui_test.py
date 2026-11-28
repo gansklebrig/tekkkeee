@@ -50,6 +50,12 @@ def foto(name):
     pygame.image.save(app.s, os.path.join(FOTOS, name + ".png"))
 
 
+def tt(name):
+    """Taste antippen: drücken und loslassen"""
+    app.taste(name, True)
+    app.taste(name, False)
+
+
 def tipp(x, y):
     """Tipp in Entwurfs-Koordinaten (800×480)"""
     pos = (app.x0 + tekk.S(x), app.y0 + tekk.S(y))
@@ -81,24 +87,24 @@ tipp(98 + 37 * 2 + 10, 42 + 24 + 45.5 * 5 + 20)  # Acid, Schritt 3
 pruef(app.spur == 5 and app.muster["spuren"][5][2] is not None, "Tipp in anderer Zeile wählt die Spur")
 app.dreh(0, 2)
 pruef(app.muster["spuren"][5][2][1] == M.skala_schritt(0, "Moll", 2), "Drehregler 1 ändert den Ton in der Skala")
-app.taste("DREH3", True)
+tt("DREH3")
 pruef(app.muster["spuren"][5][2][4] == 2, "Drehregler 3 drücken = Wirbel")
-app.taste("RIGHT", True)
-app.taste("SEL", True)
+tt("RIGHT")
+tt("SEL")
 pruef(app.muster["spuren"][5][3] is not None, "Pfeil + SEL setzt einen Schritt")
 foto("1-raster-leer")
 
 print("Würfeln und Abspielen")
 app.wuerfeln("Tekk")
-pruef(sum(1 for m in app.projekt["muster"] if not M.muster_leer(m)) == 4, "Würfel füllt vier Muster")
-app.taste("PLAY", True)
+pruef(sum(1 for m in app.projekt["muster"] if not M.muster_leer(m)) == 12, "Würfel füllt zwölf Muster")
+tt("PLAY")
 runde(30, 0.03)
 pruef(app.spielt() and app.z[1] > 0, f"läuft (Schritt {app.z[1]:.0f}, Muster {M.MUSTER_NAMEN[int(app.z[2])]})")
 foto("2-raster-tekk")
-app.taste("CTRL", True)
+tt("CTRL")
 foto("3-klang-kick")
 app.spur_wahl(5)
-app.taste("RIGHT", True)
+tt("RIGHT")
 foto("4-klang-acid")
 vor = app.projekt["spuren"][5]["p"]["cut"]
 tipp(400, 120 + 28)
@@ -114,12 +120,12 @@ pruef(app.muster["spuren"][5] == alt, "Rückgängig holt sie zurück")
 app.klang_wahl()
 foto("5-klang-waehlen")
 app.liste = None
-app.taste("MIXER", True)
+tt("MIXER")
 foto("6-mischer")
 tipp(38, 400)
 pruef(app.projekt["spuren"][0]["p"]["mute"] == 1, "Stumm im Mischer")
 tipp(38, 400)
-app.taste("ZS3", True)
+tt("ZS3")
 foto("7-muster")
 tipp(4 + 2 * 100 + 40, 44 + 30)
 runde(40, 0.03)
@@ -129,10 +135,10 @@ while int(app.z[2]) != 2 and time.time() - t0 < 5:
     runde(1, 0.03)
 pruef(int(app.z[2]) == 2, "… und die Maschine wechselt im Takt")
 app.muster_kopieren()
-pruef(app.projekt["akt"] == 4 and not M.muster_leer(app.projekt["muster"][4]), "Muster kopieren auf den nächsten freien Platz")
+pruef(app.projekt["akt"] == 12 and not M.muster_leer(app.projekt["muster"][12]), "Muster kopieren auf den nächsten freien Platz (Reihe D)")
 app.tonart(grundton=9, skala="Phrygisch")
 pruef(all(s is None or (s[1] % 12) in M.SKALEN["Phrygisch"] for s in app.projekt["muster"][2]["spuren"][5]), "Tonart-Wechsel zieht die Melodie mit")
-app.taste("ALT", True)
+tt("ALT")
 app.taste("F1", True)
 app.taste("F3", True)
 foto("8-live")
@@ -140,13 +146,13 @@ pruef(app.live["fill"] and app.live["stutter"], "F1/F3 halten Fill und Stotter")
 app.taste("F1", False)
 app.taste("F3", False)
 pruef(not app.live["fill"], "loslassen beendet sie")
-app.taste("MENU", True)
+tt("MENU")
 foto("9-menue")
 pruef(app.liste is not None, "Menü offen")
 for _ in range(12):
-    app.taste("DOWN", True)
+    tt("DOWN")
 foto("10-menue-takt")
-app.taste("BACK", True)
+tt("BACK")
 pruef(app.liste is None, "BACK schließt das Menü")
 app.stil_liste()
 foto("11-stil")
@@ -159,8 +165,8 @@ print("Beat bauen, Presets, Stimmungen")
 import presets as PR  # noqa: E402
 app.werk_laden("Hüpfburg")
 pruef(app.projekt["name"] == "Hüpfburg" and app.projekt["g"]["bpm"] == 172, "Werk-Preset laden")
-app.taste("PAD", True)
-app.taste("PAD", True)
+tt("PAD")
+tt("PAD")
 pruef(app.ansicht == "raster" and app.rmodus == "spur", "PAD nochmal = Regler zum Bauen")
 app.spur_wahl(0)
 app.dreh(0, 1)
@@ -175,11 +181,11 @@ pruef([bool(s) for s in app.muster["spuren"][3]] == vor and [bool(s) for s in ap
 app.dreh(3, 4)
 pruef(abs(app.projekt["spuren"][2]["p"]["var"] - 0.45) < 0.01, "Regler 4 = Lebendig")
 foto("13-raster-bauen")
-app.taste("DREH1", True)
+tt("DREH1")
 pruef(not any(app.muster["spuren"][2]), "Regler 1 drücken leert die Spur")
 app.zurueck()
 pruef(any(app.muster["spuren"][2]), "… und Rückgängig holt sie wieder")
-app.taste("PAD", True)
+tt("PAD")
 akt = app.projekt["akt"]
 app.variation()
 pruef(app.projekt["akt"] != akt and app.muster["spuren"] != app.projekt["muster"][akt]["spuren"], "„Variation davon“ legt ein verändertes Muster an")
@@ -214,9 +220,111 @@ while time.time() - t0 < 8 and not gesehen_fill:
     gesehen_fill = app.live["fill"]
 pruef(gesehen_fill, "Auto-Fill wirbelt am Ende jedes 4. Takts")
 app.e["autofill"] = 0
-app.taste("STOP", True)
+tt("STOP")
 runde(3, 0.02)
 pruef(not app.live["fill"], "… und hört wieder auf")
+
+print("Halte-Ebenen, Schnellgriffe, Licht")
+import socket as _so  # noqa: E402
+import steuerung as ST  # noqa: E402
+led_sock = _so.socket(_so.AF_UNIX, _so.SOCK_DGRAM)
+led_sock.bind(os.environ["TM_TASTEN_SOCK"])
+led_sock.setblocking(False)
+licht = {}
+
+
+def leds_lesen():
+    for _ in range(6):                             # ein Socket fasst hier nur wenige Meldungen: in mehreren Runden abholen
+        app.led_zeit = 0
+        runde()
+        while True:
+            try:
+                t = led_sock.recv(256).decode().split()
+            except BlockingIOError:
+                break
+            licht[t[1]] = tuple(int(x) for x in t[2:5])
+
+
+def halten(name):
+    app.taste(name, True)
+    app.halt_seit -= 1.0                           # so, als wäre sie schon eine Sekunde gehalten
+
+
+app.werk_laden("Hüpfburg")
+app.liste = None
+app.ansicht = "raster"
+app.rmodus = "schritt"
+tt("MIXER")
+pruef(app.ansicht == "mischer", "MIXER antippen = Mischer")
+leds_lesen()
+pruef(licht["MIXER"] == ST.GOLD and licht["PAD"] == ST.MATT, "die Taste der offenen Ansicht leuchtet gold")
+halten("MIXER")
+leds_lesen()
+foto("19-ebene-stumm")
+pruef(all(licht[t] == ST.SPUR_LED[i] for i, t in enumerate(ST.NUMMERN)), "MIXER halten: die acht Nummern-Tasten leuchten in den Spurfarben")
+app.taste("UP", True)
+app.taste("UP", False)
+leds_lesen()
+pruef(app.projekt["spuren"][1]["p"]["mute"] == 1 and licht["UP"] == ST.dunkler(ST.SPUR_LED[1], 0.1), "… Nummern-Taste 2 schaltet die Snare stumm, ihr Licht wird matt")
+app.taste("F1", True)
+app.taste("F1", False)
+pruef(app.projekt["spuren"][1]["p"]["mute"] == 0 and not app.live["fill"], "… F1 macht alle wieder laut (und löst dabei keinen Fill aus)")
+app.ansicht = "raster"
+app.taste("MIXER", False)
+pruef(app.ansicht == "raster", "nach dem Halten wechselt die Ansicht nicht")
+halten("CTRL")
+app.taste("RIGHT", True)
+app.taste("RIGHT", False)
+app.taste("CTRL", False)
+pruef(app.spur == 6, "CTRL halten + Nummern-Taste 7 wählt die Spur Stab")
+halten("ZS3")
+app.taste("SEL", True)
+app.taste("SEL", False)
+leds_lesen()
+pruef(app.projekt["akt"] == 2 and licht["SEL"] in (ST.GOLD, ST.GRUEN), "ZS3 halten + Nummern-Taste 3 wechselt auf Muster A3")
+app.taste("ZS3", False)
+vor = [bool(s) for s in app.muster["spuren"][0]]
+halten("PAD")
+app.taste("BACK", True)
+app.taste("BACK", False)
+app.taste("PAD", False)
+pruef([bool(s) for s in app.muster["spuren"][0]] != vor and app.ansicht == "raster", "PAD halten + Nummern-Taste 1 gibt der Kick die nächste Figur")
+app.zurueck()
+bpm = app.projekt["g"]["bpm"]
+halten("ALT")
+leds_lesen()
+foto("20-ebene-alt")
+pruef(licht["ALT"] == ST.VIOLETT and licht["MENU"] == ST.GOLD and licht["BACK"] == ST.ORANGE, "ALT halten: Schnellgriff-Tasten leuchten")
+app.dreh(0, 3)
+app.taste("F1", True)
+pruef(app.projekt["g"]["bpm"] == bpm + 3 and app.live["drums"], "ALT + Regler 1 = Tempo, ALT + F1 hält die Drums weg")
+app.taste("LEFT", True)
+app.taste("LEFT", False)
+pruef(app.projekt["akt"] == 1, "ALT + ← = voriges Muster")
+app.taste("ALT", False)
+app.taste("F1", False)
+pruef(not app.live["drums"] and app.ansicht == "raster", "ALT loslassen gibt alles frei; nach Schnellgriffen kein Sprung zu Live")
+tt("ALT")
+pruef(app.ansicht == "live", "ALT nur antippen = Live")
+tt("MENU")
+leds_lesen()
+pruef(licht["SEL"] == ST.GRUEN and licht["BACK"] == ST.ROT and licht["F1"] == (0, 0, 0) and licht["PAD"] == (0, 0, 0), "im Menü leuchten nur die Tasten, die dort etwas tun")
+tt("BACK")
+app.e["karte_immer"] = True
+foto("21-tastenkarte")
+app.e["karte_immer"] = False
+for a_, _, _ in M.ANSICHTEN:                       # jede Ansicht, jede Ebene: jede Taste hat Beschriftung und Licht
+    app.ansicht = a_
+    for e_ in [None] + list(ST.EBENEN):
+        app.halt = e_
+        titel, k_, r_ = ST.karte(app)
+        if set(k_) != set(ST.ALLE) or len(r_) != 4 or any(len(v) != 2 or len(v[1]) != 3 for v in k_.values()):
+            pruef(False, f"Tastenkarte unvollständig: {a_} / {e_}")
+app.halt = None
+app.ansicht = "raster"
+pruef(True, "Tastenkarte ist für alle 30 Kombinationen aus Ansicht und Ebene vollständig")
+led_sock.close()
+os.remove(os.environ["TM_TASTEN_SOCK"])
 
 print("Regler-Bewegungen aufzeichnen, USB-Stick")
 app.werk_laden("Hüpfburg")
@@ -240,7 +348,7 @@ pruef(app.auto_anzahl() == 0, "Bewegungen löschen")
 app.zurueck()
 pruef(app.auto_anzahl() == 1, "… und Rückgängig holt sie zurück")
 app.auto_loeschen()
-app.taste("STOP", True)
+tt("STOP")
 import stick  # noqa: E402
 import numpy as np  # noqa: E402
 import klang as KL  # noqa: E402
@@ -262,16 +370,16 @@ app.liste = None
 print("Kette, Speichern, Laden")
 app.e["lied"] = True
 app.projekt["kette"] = [0, 1]
-app.taste("STOP", True)
+tt("STOP")
 runde(5, 0.03)
-app.taste("PLAY", True)
+tt("PLAY")
 gesehen = set()
 t0 = time.time()
 while time.time() - t0 < 12 and not gesehen >= {0, 1}:
     runde(1, 0.03)
     gesehen.add(int(app.z[2]))
 pruef(gesehen >= {0, 1}, f"Kette läuft durch die Muster ({sorted(gesehen)})")
-app.taste("STOP", True)
+tt("STOP")
 app.speichern()
 name = app.projekt["datei"]
 kopie = M._packen(app.projekt)

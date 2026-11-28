@@ -53,6 +53,7 @@ HILFE = [
     "Takt von außen (z. B. TR-8S): Menü → Takt kommt von → außen. Dann startet und stoppt die TR-8S die Maschine.",
     "Tonart passend zu Handpan/Didgeridoo: Muster → Tonart. Alle Melodien ziehen mit.",
     "MIDI-Noten (Keytar, Handpan) spielen die gewählte Spur; mit REC werden sie ins Muster geschrieben.",
+    "Tasten: antippen = was draufsteht, HALTEN = Ebene. MIXER halten: Spuren stumm · CTRL: Spur wählen · ZS3: Muster · PAD: Figuren · ALT: Schnellgriffe. Unten erscheint die Tastenkarte.",
     "Beats bauen ohne Tippen: im Raster PAD nochmal drücken → die Regler heißen Figur · Dichte · Drehen · Lebendig.",
     "Muster → „Variation davon“ legt eine veränderte Kopie an; „Auto-Fill“ spielt alle 4 oder 8 Takte einen Wirbel.",
     "Regler-Bewegungen aufzeichnen: REC an, Start, dann drehen oder ziehen – die Bewegung läuft mit dem Muster mit. Löschen: Muster → Bewegungen.",

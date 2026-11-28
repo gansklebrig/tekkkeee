@@ -18,15 +18,39 @@
 
 ## Tasten am Zynthian
 
-| Taste | Funktion |
+**Ein Gedanke für alles: antippen = was draufsteht, halten = die Ebene dieser Taste.** Solange eine Ebenen-Taste gehalten
+wird, haben die anderen Tasten eine zweite Bedeutung, leuchten in den passenden Farben, und unten im Bild steht die
+Tastenkarte: was jede Taste und jeder Regler gerade tut. Loslassen = alles wie vorher. In Listen, im Klang-Regal und
+in der Hilfe leuchten nur die Tasten, die dort etwas tun. (MENU → „Tastenkarte immer zeigen“ lässt sie stehen.)
+
+| Antippen | |
 |---|---|
-| PAD · CTRL · MIXER · ZS3 · ALT | Raster · Klang · Mischer · Muster · Live |
-| PLAY · STOP | Start/Stop · Stop (alle Töne aus) |
-| REC | gespielte Noten ins Muster schreiben · ALT+REC = Mitschnitt als WAV |
+| PAD · CTRL · MIXER · ZS3 · ALT | Raster · Klang · Mischer · Muster · Live (nochmal PAD = Bauen-Regler, nochmal CTRL = nächste Seite) |
+| PLAY · STOP · REC | Start/Stop · Stop · Aufnahme (Noten und Regler-Bewegungen) |
 | F1 · F2 · F3 · F4 | Fill · Aufbau · Stotter · Break – solange gehalten |
-| TEMPO | Tempo tippen (3× oder öfter) |
-| Pfeile · SEL · BACK | bewegen · setzen/auslösen · zurück zum Raster |
-| MENU | Projekt, andere Programme, Takt und MIDI, Eingang, Update |
+| TEMPO · MENU | Tempo tippen · Menü |
+| Pfeile · SEL · BACK | je nach Ansicht (steht in der Tastenkarte) · zurück zum Raster |
+
+Die **acht Nummern-Tasten** sind die beiden unteren Viererreihen: BACK ↑ SEL F3 = 1–4, ← ↓ → F4 = 5–8.
+
+| Halten | Nummern-Tasten 1–8 | außerdem |
+|---|---|---|
+| **MIXER** (Stumm-Ebene) | Spur stumm/laut – leuchten in Spurfarbe, stumm = matt | F1 alle laut · F2 Solo |
+| **CTRL** (Spur-Ebene) | Spur wählen und anspielen | F1 Klang-Regal · F2 Spur würfeln |
+| **ZS3** (Muster-Ebene) | Muster wechseln (im Takt) – grün läuft, gold gewählt, matt leer | F1 Bank A/B ↔ C/D · F2 Variation · PLAY Kette |
+| **PAD** (Bau-Ebene) | nächste Figur für diese Spur | F1 Bauen-Regler · F2 Takt 1 → alle |
+
+| **ALT** halten (Schnellgriffe, überall) | |
+|---|---|
+| Regler 1 · 2 · 3 · 4 | Tempo · Swing · Filter · Lautstärke (drücken: tippen · Spur würfeln · Filter Mitte · Lautstärke normal) |
+| ← → · ↑ ↓ · SEL | Muster zurück/weiter · Spur hoch/runter · Spur stumm |
+| F1 · F2 (halten) · F3 · F4 | Drums weg · Melodie weg · Stotter-Länge · Filter Mitte |
+| MENU · BACK · REC | Speichern · Rückgängig · Mitschnitt |
+| PLAY · STOP · TEMPO | von vorn · alles still · Metronom |
+| PAD · CTRL · MIXER · ZS3 | Bauen-Regler · Klang-Regal · alle Spuren laut · Variation davon |
+
+Falls die acht Nummern-Tasten an deinem Gerät nicht als zwei Viererreihen liegen: die Liste `NUMMERN` in
+`steuerung.py` legt sie fest.
 
 ## Die Ansichten
 
@@ -47,7 +71,10 @@ kann Sample oder Synth sein. „Klang wählen“ zeigt alle Klänge zum Durchhö
 
 **Mischer** – Pegel ziehen, Solo, Stumm, Summe, Eingangspegel. Regler: Pegel · Pan · Hall · Lautstärke.
 
-**Muster** – 16 Plätze; antippen wechselt im Takt. „Neuen Track würfeln“ fragt nur nach dem Stil. „Variation davon“ legt
+**Muster** – 16 Plätze; antippen wechselt im Takt. „Würfeln“ baut sofort einen neuen Track im Stil, der daneben steht
+(Pfeile blättern, Mitte öffnet die Liste). Jeder Wurf füllt zwölf Muster: Reihe A Intro · Haupt · Voll · Break, Reihe B
+Haupt 2 · Haupt 3 · Voll 2 · Voll 3, Reihe C Gipfel · Aufbau · Nackt · Outro; Reihe D bleibt frei für eigene Kopien.
+Intro, Aufbau und Voll 3 bringen eine Filterfahrt mit (löschbar über „Bewegungen“). „Variation davon“ legt
 eine veränderte Kopie auf den nächsten freien Platz (nochmal tippen = stärker: leicht, deutlich, kräftig). „Auto-Fill“
 spielt am Ende jedes 4. oder 8. Takts von selbst einen kurzen Wirbel. Kopieren, Leeren,
 Rückgängig (12 Schritte), Kette (Reihenfolge der Muster als Lied), Tonart, Metronom, Takt von hier/von außen.
@@ -123,5 +150,9 @@ MENU → „Nach Updates suchen“. Kanal „Stabil“ bekommt nur Versionen, de
 fortgesetzt, alte Dateien räumt „Alte Update-Dateien aufräumen“ weg. Das Repository steht in der Datei `REPO`.
 
 ## Wenn etwas nicht geht
+
+Steht die Oberfläche länger als 6 Sekunden, startet ein Wächter nur sie neu – der Ton läuft weiter, das Projekt ist
+gesichert – und schreibt nach `tekkmaschine/haenger.log`, an welcher Stelle sie hing.
+
 
 `tekk-maschine pruefen` (per SSH) zeigt Pakete, Dienste, JACK, MIDI und das Protokoll.
