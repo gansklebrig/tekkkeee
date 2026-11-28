@@ -100,6 +100,10 @@ app.wuerfeln("Tekk")
 pruef(sum(1 for m in app.projekt["muster"] if not M.muster_leer(m)) == 12, "Würfel füllt zwölf Muster")
 tt("PLAY")
 runde(30, 0.03)
+for _ in range(100):                                   # auf langsamen Rechnern braucht der Würfelwurf (460 Befehle) etwas länger bis zur Ton-Maschine
+    if app.spielt() and app.z[1] > 0:
+        break
+    runde(1, 0.03)
 pruef(app.spielt() and app.z[1] > 0, f"läuft (Schritt {app.z[1]:.0f}, Muster {M.MUSTER_NAMEN[int(app.z[2])]})")
 foto("2-raster-tekk")
 tt("CTRL")
