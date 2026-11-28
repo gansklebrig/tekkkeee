@@ -241,7 +241,9 @@ class Updater:
                     fertig = self._laden_teilweise()
                 except Exception as e:
                     fertig = None
-                    self._setzen(text=f"Teil-Update ging nicht ({str(e)[:50]}) – lade das ganze Paket")
+                    self.hinweis = f"Teil-Update ging nicht ({type(e).__name__}: {str(e)[:120]}) – lade das ganze Paket"
+                    self._setzen(text=self.hinweis)
+                    print(self.hinweis, flush=True)
                 if fertig:
                     return self._starten_install(*fertig)
             pfad = bereit or self._laden(version)
@@ -253,13 +255,17 @@ class Updater:
         """Dateiliste von GitHub holen, mit dem installierten Stand vergleichen, nur Geändertes laden. → (Quellordner, Arbeitsordner)"""
         repo, zweig = kanal()
         self._setzen(phase="laden", anteil=0.0, text="Vergleiche mit dem installierten Stand")
+        # erst den genauen Stand (Commit) des Zweigs festhalten: Liste und Dateien kommen dann garantiert aus demselben Stand –
+        # über den Zweignamen liefert GitHub Dateien bis zu fünf Minuten lang noch aus dem alten
         try:
-            liste = json.loads(_holen_alles(f"https://api.github.com/repos/{repo}/git/trees/{zweig}?recursive=1"))
+            stand = json.loads(_holen_alles(f"https://api.github.com/repos/{repo}/commits/{zweig}"))["sha"]
         except Exception:
             if zweig == "main":
                 raise
-            zweig = "main"
-            liste = json.loads(_holen_alles(f"https://api.github.com/repos/{repo}/git/trees/{zweig}?recursive=1"))
+            stand = json.loads(_holen_alles(f"https://api.github.com/repos/{repo}/commits/main"))["sha"]
+        if not re.fullmatch(r"[0-9a-f]{40}", str(stand)):
+            raise RuntimeError("Stand nicht lesbar")
+        liste = json.loads(_holen_alles(f"https://api.github.com/repos/{repo}/git/trees/{stand}?recursive=1"))
         if liste.get("truncated") or not liste.get("tree"):
             raise RuntimeError("Dateiliste unvollständig")
         dateien = [e for e in liste["tree"] if e.get("type") == "blob" and not e["path"].startswith(("tests/", ".github/"))
@@ -291,7 +297,7 @@ class Updater:
         gesamt = sum(int(e.get("size", 0)) for e in holen) or 1
         n = 0
         for e in holen:
-            url = f"https://raw.githubusercontent.com/{repo}/{zweig}/" + urllib.request.quote(e["path"])
+            url = f"https://raw.githubusercontent.com/{repo}/{stand}/" + urllib.request.quote(e["path"])
             ziel = os.path.join(src, e["path"])
             for versuch in range(3):
                 try:
