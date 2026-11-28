@@ -230,7 +230,7 @@ def stab_ruhig(r, ruhig):
 
 
 def fx_ruhig(r):
-    return {r.choice([0, 16]): schritt(vel=r.choice([70, 84]), prob=r.choice([100, 60, 40]))}
+    return {r.choice([0, 16]): schritt(vel=r.choice([70, 84]), prob=r.choice([50, 35, 25]))}
 
 
 def acid(r, skala, dichte=0.6):
@@ -678,6 +678,11 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if ruhig:
         teile[5], teile[6], teile[7] = melodie(r, sk, 0.3 + 0.4 * d["acid"]), stab_ruhig(r, ruhig), fx_ruhig(r)
         teile[3] = {i: schritt(vel=r.choice([60, 72, 84]), prob=r.choice([100, 80, 60])) for i in range(L) if euklid(r.choice([3, 4, 5]), 16, r.randint(0, 7))[i % 16] and i % 4}
+    # lange Effekte (Becken, Regen, Aufbauten, Sirenen) nur ab und zu – nicht in jeder Runde
+    fx_k = p["spuren"][7].get("eigen") or (klang.NAMEN[int(p["spuren"][7]["p"]["sample"])] if p["spuren"][7]["p"]["typ"] < 0.5 else "")
+    fx_m = klang.merkmal(fx_k) or {}
+    if fx_m.get("lang", 0) >= 1.0 and not d.get("psy"):
+        teile[7] = {0: schritt(vel=84, prob=20 if klang.rauschig(fx_k) else 35)}
     instr5 = p["spuren"][5]["p"]["typ"] < 0.5 and not ruhig        # ein Instrument statt der Acid-Linie: singen statt zwitschern
     if instr5:
         teile[5] = melodie(r, sk, {"Verträumt": 0.3, "Wild": 0.9}.get(art, 0.6))

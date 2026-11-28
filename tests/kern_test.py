@@ -385,6 +385,20 @@ pruef(zahl(a_) < 0.8 * zahl(b_), f"Minimal hat deutlich weniger Schritte als Wil
 pruef(generator.erzeugen("Tekk", saat=5) == generator.erzeugen("Tekk", saat=5, art="Klassisch") and generator.erzeugen("Tekk", saat=5)["art"] == "Klassisch",
       "ohne Angabe wird klassisch gewürfelt (alte Saaten ergeben dieselben Tracks)")
 
+# 5. Effekt-Spur: Rauschen bleibt Hintergrund, nichts wird hochgezogen
+laut_fx = []
+for stil in generator.STIL_NAMEN:
+    for saat in range(1, 9):
+        p = generator.erzeugen(stil, saat=saat, art=generator.ART_NAMEN[saat % len(generator.ART_NAMEN)] if saat > 3 else "Klassisch")
+        sp = p["spuren"][7]
+        if sp["p"]["typ"] < 0.5:
+            kn = sp["eigen"] or klang.NAMEN[int(sp["p"]["sample"])]
+            mk = klang.merkmal(kn)
+            laut_fx.append((mk["laut"] + 20 * np.log10(max(1e-6, sp["p"]["vol"])), klang.rauschig(kn), kn, sp["p"]["vol"]))
+rausch = [x for x in laut_fx if x[1]]
+pruef(all(x[3] <= 0.61 for x in laut_fx) and all(x[0] <= -23 for x in rausch),
+      f"Effekt-Spur in {len(laut_fx)} Würfen: nie über Pegel 0,6; Rauschen ({len(rausch)}-mal) höchstens {max([x[0] for x in rausch] or [-99]):.0f} dB")
+
 print("Unsinn an die Ton-Maschine")
 m = neue_maschine()
 for b in modell.befehle(presets.werk("Finsterwald")):

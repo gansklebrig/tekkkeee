@@ -354,6 +354,12 @@ def snares():
     return [k for k in auswahl("snare") if (merkmal(k) or {}).get("sicher", 1) <= 0.6 and 0.08 <= merkmal(k)["lang"] <= 0.45 and 1500 <= merkmal(k)["hell"] <= 6500]
 
 
+def rauschig(kennung):
+    """Ist der Klang vor allem Rauschen (kein klarer Ton, breites oder helles Spektrum)?"""
+    m = merkmal(kennung)
+    return bool(m) and ((m["sicher"] < 0.3 and (m["flach"] > 0.06 or m["hell"] > 3500)) or (m["sicher"] < 0.25 and m["lang"] >= 2.0 and m["ton"] is None))
+
+
 def pegel(kennung, rolle, grenzen=(0.2, 1.2)):
     """Pegel, mit dem der Klang in seiner Rolle gleich laut wirkt wie jeder andere an dieser Stelle."""
     m = merkmal(kennung)
@@ -362,6 +368,13 @@ def pegel(kennung, rolle, grenzen=(0.2, 1.2)):
     v = 10 ** ((KICK_BEZUG + ROLLE_DB[rolle] - m["laut"]) / 20.0)
     if rolle == "kick":
         grenzen = (0.6, 1.2)
+    if rolle == "fx":
+        # Effekte nie hochziehen – und Rauschen (Regen, Knistern, Crash, Rückwärts-Becken, Aufbauten) nur als leiser Hintergrund:
+        # gleich laut gepegelt wie ein Instrument, deckt breites Rauschen alles zu
+        grenzen = (0.1, 0.6)
+        if rauschig(kennung):
+            v *= 0.3 if m["lang"] >= 1.0 else 0.55
+            grenzen = (0.06, 0.3 if m["lang"] >= 1.0 else 0.45)
     return round(max(grenzen[0], min(grenzen[1], v)), 3)
 
 

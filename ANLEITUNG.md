@@ -220,7 +220,7 @@ die Maschine danach von selbst weiter.
 
 Läuft Musik und du würfelst, schaltet die Maschine nicht hart um, sondern wandert in ein paar Takten zum neuen Track –
 jedes Mal anders: Schicht für Schicht (erst Hats, dann Bass, dann Kick … in zufälliger Reihenfolge), Filterfahrt,
-Break und Einschlag, ausdünnen und neu aufbauen, Echo-Wolke oder ein Schnitt genau auf die Eins. Das Tempo gleitet mit,
+Break und Einschlag, ausdünnen und neu aufbauen, Echo-Wolke, Stotter-Treppe (immer kürzer bis zum Einschlag), Bandbremse (läuft aus wie ein Tonband), Trommel-Brücke und Melodie-Brücke (ein Teil geht raus, darunter wechselt der Track), Tonleiter hinauf oder ein Schnitt genau auf die Eins. Das Tempo gleitet mit,
 Tonart und alles Tonale wechseln gemeinsam. Nochmal würfeln mitten im Übergang startet einfach den nächsten.
 Abschalten: Einstellungen → „Würfeln bei laufender Musik“.
 

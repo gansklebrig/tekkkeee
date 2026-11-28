@@ -81,7 +81,7 @@ def stimmt():
         soll, ist = b.get("v", b.get("d")), stand.get(s)
         if ist is None or (isinstance(soll, str) and soll != ist) or (not isinstance(soll, str) and abs(float(soll) - float(ist)) > 1e-4):
             falsch.append((s, soll, ist))
-    for k in ("stutter", "breakmask", "build"):
+    for k in ("stutter", "breakmask", "build", "transpose"):
         if abs(float(stand.get(("g", k), 0))) > 1e-6:
             falsch.append((k, 0, stand.get(("g", k))))
     return falsch
@@ -95,11 +95,11 @@ app.ton.cmd(c="play", an=1)
 runden(1.5)
 pruef(app.spielt(), "Musik läuft")
 STILE = ["Psytrance", "Ambient-Techno", "Hardtekk", "Acid", "Dark Psy", "Techno", "Tekk"]
-for i, art in enumerate(["schicht", "filter", "break", "duenn", "echo", "schnitt", "schicht"]):
+for i, art in enumerate(["schicht", "filter", "break", "duenn", "echo", "schnitt", "schicht", "treppe", "bremse", "trommeln", "melodie", "leiter"]):
     alt = app.projekt
     app.merken()
     import generator
-    app.projekt = generator.erzeugen(STILE[i], projekt=app.projekt, saat=100 + i)
+    app.projekt = generator.erzeugen(STILE[i % len(STILE)], projekt=app.projekt, saat=100 + i)
     wechsel.starten(app, alt, art)
     ende = app.wue["ende"]
     mitte = False
@@ -110,6 +110,18 @@ for i, art in enumerate(["schicht", "filter", "break", "duenn", "echo", "schnitt
     f = stimmt()
     pruef(ok and not f and app.spielt() and dauer > 0.3, f"{wechsel.NAMEN[art]}: {ende} Takte, {dauer:.1f} s, danach steht der neue Track vollständig {f[:3] if f else ''}")
     pruef(abs(app.z[4] - app.projekt["g"]["bpm"]) < 0.6, f"   Tempo angekommen: {app.z[4]:.0f} BPM")
+# eigene Variation auf D2 spielt – die gibt es im neuen Track nicht: es darf nicht still werden
+app.projekt["muster"][13] = __import__("json").loads(__import__("json").dumps(app.projekt["muster"][2]))
+app.muster_senden(m=13)
+app.muster_wahl(13)
+runden(6, lambda: int(app.z[2]) == 13)
+pruef(int(app.z[2]) == 13, "spielt die eigene Variation D2")
+alt = app.projekt
+app.projekt = generator.erzeugen("Techno", projekt=app.projekt, saat=555)
+wechsel.starten(app, alt, "schnitt")
+runden(30, lambda: app.wue is None)
+runden(3.0)
+pruef(app.spielt() and not M.muster_leer(app.projekt["muster"][int(app.z[2])]), f"nach dem Würfeln von D2 aus spielt ein gefülltes Muster ({M.MUSTER_NAMEN[int(app.z[2])]})")
 # abbrechen: mitten im Übergang nochmal würfeln, anhalten, laden
 arten = set()
 for i in range(12):

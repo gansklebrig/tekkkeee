@@ -1287,7 +1287,7 @@ class App:
             if kennung:
                 sp["p"]["sample"], sp["eigen"] = klang.platz(kennung)
                 # passend machen: gleiche Lautheit wie der Klang davor in dieser Rolle, tonale Klänge auf die Tonart gestimmt
-                rolle = {0: "kick", 1: "snare", 2: "hat"}.get(t)
+                rolle = {0: "kick", 1: "snare", 2: "hat"}.get(t) or ("fx" if klang.rauschig(kennung) and kennung.split("/")[-1].startswith(("fx ", "psy ", "Crash", "Rückwärts")) else None)
                 sp["p"].update(folgt=0, tune=0, keyref=int(self.projekt["grundton"]) % 12)
                 st = PR.einpassen(sp, kennung, self.projekt["grundton"], rolle)
                 for k_ in ("folgt", "keyref", "tune", "vol"):
