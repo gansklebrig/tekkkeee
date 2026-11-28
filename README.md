@@ -9,6 +9,8 @@ im Vollbild, ohne Rechner.
   Hats, Tabla, Percussion, Bass-Töne, Flächen, Effekte; Nachweis in `samples/frei/LIZENZ.md`), eigene WAVs dazu
 - Synth mit Filter-Hüllkurve, Slide, Sub, Akkorden – von Hüpf-Bass über Acid bis Fläche
 - Würfel: Tekk, Hardtekk, Techno, Acid, Psy-Bounce, Ambient-Techno – je Track vier Muster (Intro, Haupt, Voll, Break)
+- Beat bauen mit vier Reglern: Figur (80 fertige Rhythmen und Linien) · Dichte · Drehen · Lebendig; Variation und Auto-Fill
+- 5 Werk-Presets mit Tekk-Klang, 14 Synth-Klänge; eigene Klänge und Stimmungen speichern, laden, löschen
 - Live: Fill, Aufbau, Stotter, Break zum Festhalten (F1–F4), Filter, Delay, Hall, Zerre, Pumpen (Sidechain)
 - MIDI-Clock als Master oder Slave, Noten rein (spielen, aufnehmen) und raus (Kanal je Spur)
 - Audio-Eingang (Handpan, Mikrofon, Instrument) mit Hall und Delay, Mitschnitt als WAV

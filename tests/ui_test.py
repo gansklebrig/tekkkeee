@@ -155,6 +155,69 @@ app.hilfe = True
 foto("12-hilfe")
 app.hilfe = False
 
+print("Beat bauen, Presets, Stimmungen")
+import presets as PR  # noqa: E402
+app.werk_laden("Hüpfburg")
+pruef(app.projekt["name"] == "Hüpfburg" and app.projekt["g"]["bpm"] == 172, "Werk-Preset laden")
+app.taste("PAD", True)
+app.taste("PAD", True)
+pruef(app.ansicht == "raster" and app.rmodus == "spur", "PAD nochmal = Regler zum Bauen")
+app.spur_wahl(0)
+app.dreh(0, 1)
+app.dreh(0, 1)
+pruef(app.figur_name[(app.projekt["akt"], 0)] == "Ende doppelt", "Regler 1 dreht durch die Figuren")
+app.spur_wahl(2)
+app.dreh(1, -10)
+pruef(app.muster["dichte"][2] == 50, "Regler 2 = Dichte")
+vor = [bool(s) for s in app.muster["spuren"][3]]
+app.dreh(2, 1)
+pruef([bool(s) for s in app.muster["spuren"][3]] == vor and [bool(s) for s in app.muster["spuren"][2]][1] == [bool(s) for s in PR.werk("Hüpfburg")["muster"][1]["spuren"][2]][0], "Regler 3 dreht nur die gewählte Spur")
+app.dreh(3, 4)
+pruef(abs(app.projekt["spuren"][2]["p"]["var"] - 0.45) < 0.01, "Regler 4 = Lebendig")
+foto("13-raster-bauen")
+app.taste("DREH1", True)
+pruef(not any(app.muster["spuren"][2]), "Regler 1 drücken leert die Spur")
+app.zurueck()
+pruef(any(app.muster["spuren"][2]), "… und Rückgängig holt sie wieder")
+app.taste("PAD", True)
+akt = app.projekt["akt"]
+app.variation()
+pruef(app.projekt["akt"] != akt and app.muster["spuren"] != app.projekt["muster"][akt]["spuren"], "„Variation davon“ legt ein verändertes Muster an")
+app.spur_wahl(5)
+app.klang_speichern()
+app.klang_laden(werk="Kreischer")
+pruef(app.projekt["spuren"][5]["p"]["res"] == 0.9, "Synth-Klang ab Werk laden")
+app.klang_laden(PR.lesen(PR.liste(tekk.DATEN, "klang")[0][1]))
+pruef(app.projekt["spuren"][5]["p"]["res"] == 0.82, "eigenen Klang speichern und wieder laden")
+app.klang_wahl()
+foto("14-klang-liste")
+app.stimmung_speichern()
+m_vor = M._packen(app.projekt)["muster"]
+app.stimmung_laden(dict(PR.werk_stimmung("Sägewerk"), name="Sägewerk"))
+pruef(M._packen(app.projekt)["muster"] == m_vor and app.projekt["spuren"][0]["p"]["drive"] == 0.3, "Stimmung laden: neue Klänge, gleiche Muster")
+app.stimmung_laden(PR.lesen(PR.liste(tekk.DATEN, "stimmung")[0][1]))
+pruef(app.projekt["spuren"][0]["p"]["drive"] == 0.12, "eigene Stimmung speichern und wieder laden")
+app.stimmung_liste()
+foto("15-stimmungen")
+app.laden_liste()
+foto("16-laden")
+app.loesch_liste()
+n = len(app.liste.zeilen)
+next(z for z in app.liste.zeilen if z.get("ok"))["ok"]()
+pruef(len(app.liste.zeilen) == n - 1, "Eigenes löschen")
+app.liste = None
+app.e["autofill"] = 4
+app.play(True)
+t0, gesehen_fill = time.time(), False
+while time.time() - t0 < 8 and not gesehen_fill:
+    runde(1, 0.02)
+    gesehen_fill = app.live["fill"]
+pruef(gesehen_fill, "Auto-Fill wirbelt am Ende jedes 4. Takts")
+app.e["autofill"] = 0
+app.taste("STOP", True)
+runde(3, 0.02)
+pruef(not app.live["fill"], "… und hört wieder auf")
+
 print("Kette, Speichern, Laden")
 app.e["lied"] = True
 app.projekt["kette"] = [0, 1]

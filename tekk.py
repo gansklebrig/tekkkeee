@@ -28,6 +28,7 @@ import bild as B  # noqa: E402
 import generator  # noqa: E402
 import klang  # noqa: E402
 import modell as M  # noqa: E402
+import presets as PR  # noqa: E402
 from bild import S  # noqa: E402
 
 DATEN = os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine")
@@ -44,7 +45,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0}
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -178,6 +179,11 @@ class App:
         self.seite = 0
         self.kseite = 0
         self.vorgabe = M.schritt()
+        self.rmodus = "schritt"            # Regler im Raster: „schritt“ (Ton, Anschlag …) oder „spur“ (Figur, Dichte …)
+        self.figur_nr = {}
+        self.figur_name = {}
+        self.merk_zeit = 0.0
+        self.auto_fill = False
         self.live = {k: False for k in M.LIVE}
         self.rec = False
         self.mitschnitt = False
@@ -198,7 +204,7 @@ class App:
         try:
             self.projekt = M.laden(AKTUELL)
         except (OSError, ValueError, KeyError, TypeError):
-            self.projekt = generator.erzeugen("Tekk")
+            self.projekt = PR.werk("Hüpfburg")
         try:
             os.remove(UI_SOCK)
         except OSError:
@@ -246,6 +252,13 @@ class App:
     def merken(self):
         self.rueck.append(json.dumps(M._packen(self.projekt)))
         del self.rueck[:-12]
+
+    def merken_sanft(self):
+        """Beim Drehen an einem Regler nur einmal je Geste merken."""
+        jetzt = time.monotonic()
+        if jetzt - self.merk_zeit > 1.5:
+            self.merken()
+        self.merk_zeit = jetzt
 
     def zurueck(self):
         if not self.rueck:
@@ -470,6 +483,121 @@ class App:
             self.muster["spuren"][self.spur][self.cur] = None
         self.muster_senden([self.spur])
 
+    # ------------------------------------------------------------------ Beat bauen: Figur · Dichte · Drehen · Lebendig
+    def figur_dreh(self, d):
+        self.merken_sanft()
+        key = (self.projekt["akt"], self.spur)
+        n = generator.figuren_anzahl(self.spur, self.ist_synth())
+        self.figur_nr[key] = (self.figur_nr.get(key, -1 if d > 0 else 0) + (1 if d > 0 else -1)) % n
+        self.figur_name[key] = generator.figur(self.projekt, key[0], self.spur, self.figur_nr[key])
+        self.muster_senden([self.spur])
+
+    def dichte_dreh(self, d=0, wert=None):
+        m = self.muster
+        m.setdefault("dichte", [100] * M.NT)
+        m["dichte"][self.spur] = max(5, min(100, m["dichte"][self.spur] + 5 * d if wert is None else wert))
+        self.muster_senden([self.spur])
+
+    def drehen(self, d):
+        self.merken_sanft()
+        generator.drehen(self.projekt, self.projekt["akt"], self.spur, 1 if d > 0 else -1)
+        self.dreh_stand = getattr(self, "dreh_stand", 0) + (1 if d > 0 else -1)
+        self.muster_senden([self.spur])
+
+    def spur_leeren(self):
+        self.merken()
+        self.muster["spuren"][self.spur] = [None] * M.NSTEP
+        self.muster_senden([self.spur])
+        self.melde(f"{self.projekt['spuren'][self.spur]['name']} geleert (Rückgängig holt sie zurück)")
+
+    def takt_kopieren(self):
+        self.merken()
+        generator.takt_kopieren(self.projekt, self.projekt["akt"], self.spur)
+        self.muster_senden([self.spur])
+        self.melde("Takt 1 auf alle Takte kopiert")
+
+    def rmodus_wechsel(self):
+        self.rmodus = "spur" if self.rmodus == "schritt" else "schritt"
+        self.melde("Regler: Figur · Dichte · Drehen · Lebendig – der Beat baut sich beim Drehen" if self.rmodus == "spur"
+                   else "Regler: Ton · Anschlag · Länge · Chance für den gewählten Schritt", 3.5)
+
+    def variation(self):
+        frei = next((i for i in list(range(self.projekt["akt"] + 1, M.NPAT)) + list(range(self.projekt["akt"]))
+                     if M.muster_leer(self.projekt["muster"][i])), None)
+        if frei is None:
+            return self.melde("Kein freier Platz – erst ein Muster leeren")
+        self.merken()
+        self.var_staerke = getattr(self, "var_staerke", 0) % 3 + 1
+        self.projekt["muster"][frei] = generator.variation(self.projekt, self.projekt["akt"], self.var_staerke)
+        self.muster_senden(m=frei)
+        self.muster_wahl(frei)
+        self.melde(f"Variation ({['leicht', 'deutlich', 'kräftig'][self.var_staerke - 1]}) liegt auf {M.MUSTER_NAMEN[frei]} – nochmal tippen = stärker", 4)
+
+    # ------------------------------------------------------------------ Klänge und Stimmungen
+    def spur_klang_senden(self, t):
+        for b in M.befehle_spur(self.projekt, t):
+            self.ton.cmd(**b)
+        self.eigen_laden(t)
+        self.kseite = 0
+        self.dirty()
+
+    def klang_speichern(self):
+        sp = self.projekt["spuren"][self.spur]
+        name = PR.speichern(DATEN, "klang", PR.klang_von(sp), sp["name"])
+        self.liste = None
+        self.melde(f"Klang gespeichert als „{name}“", 4)
+
+    def klang_laden(self, inhalt=None, werk=None):
+        self.merken()
+        sp = self.projekt["spuren"][self.spur]
+        if werk:
+            PR.klang_setzen(sp, werk)
+        else:
+            PR.klang_auf(sp, inhalt)
+        self.spur_klang_senden(self.spur)
+        self.ton.cmd(c="trig", t=self.spur, n=0, v=110)
+        self.vorhoer_aus = (time.monotonic() + 0.3, self.spur)
+
+    def stimmung_speichern(self):
+        name = PR.speichern(DATEN, "stimmung", PR.stimmung_von(self.projekt), self.projekt.get("stil", ""))
+        self.liste = None
+        self.melde(f"Stimmung gespeichert als „{name}“ (alle 8 Klänge, Effekte, Tempo)", 4)
+
+    def stimmung_laden(self, inhalt):
+        self.merken()
+        PR.stimmung_auf(self.projekt, inhalt, mit_tempo=not self.spielt())
+        self.alles_senden()
+        self.liste = None
+        self.melde(f"Stimmung „{inhalt.get('name', '')}“ – die Muster bleiben" + ("" if not self.spielt() else ", das Tempo auch"), 4)
+
+    def stimmung_liste(self):
+        z = [{"text": "＋ Jetzige Stimmung speichern", "farbe": B.GOLD2, "ok": self.stimmung_speichern},
+             {"kopf": True, "text": "Eigene Stimmungen"}]
+        eigene = PR.liste(DATEN, "stimmung")
+        z += [{"text": n, "ok": lambda p=p: self.stimmung_laden(PR.lesen(p))} for n, p in eigene] or [{"text": "noch keine", "farbe": B.TX2}]
+        z.append({"kopf": True, "text": "Ab Werk"})
+        z += [{"text": n, "ok": lambda n=n: self.stimmung_laden(dict(PR.werk_stimmung(n), name=n))} for n in PR.WERK_NAMEN]
+        self.liste = B.Liste(self, "Stimmung: alle 8 Klänge + Effekte (Muster bleiben)", z)
+
+    def loesch_liste(self):
+        z = []
+        for art, titel in (("klang", "Eigene Klänge"), ("stimmung", "Eigene Stimmungen")):
+            z.append({"kopf": True, "text": titel + " – antippen wirft sie in den Papierkorb"})
+            z += [{"text": n, "wert": lambda: "löschen", "ok": lambda p=p: (PR.loeschen(DATEN, p), self.loesch_liste())} for n, p in PR.liste(DATEN, art)]
+        z.append({"kopf": True, "text": "Gespeicherte Projekte"})
+        z += [{"text": n, "wert": lambda: "löschen", "ok": lambda p=p: (PR.loeschen(DATEN, p), self.loesch_liste())} for n, p, _ in M.projekte(PROJEKTE)]
+        if len(z) == 3:
+            z.append({"text": "Es gibt noch nichts Eigenes", "farbe": B.TX2})
+        self.liste = B.Liste(self, "Eigenes löschen (landet im Ordner „papierkorb“)", z)
+
+    def werk_laden(self, name):
+        self.merken()
+        self.projekt = PR.werk(name)
+        self.alles_senden()
+        self.liste = None
+        self.cur = self.seite = 0
+        self.melde(f"Preset „{name}“ · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 4)
+
     def noten_name(self, note, t=None):
         if not self.ist_synth(t):
             return f"{note:+d}" if note else "0"
@@ -590,7 +718,13 @@ class App:
                 self.ton.cmd(c="p", t=t, k=M.PI["sample"], v=sp["p"]["sample"])
             self.ton.cmd(c="trig", t=t, n=0, v=110)
             self.dirty()
-        zeilen = []
+        zeilen = [{"text": "＋ Diesen Klang speichern", "farbe": B.GOLD2, "ok": self.klang_speichern}]
+        meine = PR.liste(DATEN, "klang")
+        if meine:
+            zeilen.append({"kopf": True, "text": "Meine Klänge"})
+            zeilen += [{"text": n, "ok": lambda p=p: self.klang_laden(PR.lesen(p))} for n, p in meine]
+        zeilen.append({"kopf": True, "text": f"Synth-Klänge ({len(PR.SYNTH_KLAENGE)})"})
+        zeilen += [{"text": n, "wert": lambda: "Synth", "ok": lambda n=n: self.klang_laden(werk=n)} for n in PR.SYNTH_KLAENGE]
         eig = klang.eigene_liste(DATEN)
         if eig:
             zeilen.append({"kopf": True, "text": "Eigene Klänge"})
@@ -609,7 +743,7 @@ class App:
         if not eig:
             zeilen.append({"kopf": True, "text": "Eigene WAVs: nach tekkmaschine/samples/eigene legen"})
         jetzt = None if self.ist_synth(t) else (sp.get("eigen") or int(sp["p"]["sample"]))
-        wahl = next((i for i, z in enumerate(zeilen) if not z.get("kopf") and z.get("id") == jetzt), None)
+        wahl = next((i for i, z in enumerate(zeilen) if not z.get("kopf") and "id" in z and z["id"] == jetzt), 1 if self.ist_synth(t) else None)
         self.liste = B.Liste(self, f"Klang für {sp['name']} – antippen zum Hören", zeilen, wahl)
 
     def typ_wechsel(self):
@@ -659,7 +793,9 @@ class App:
         z = [{"kopf": True, "text": "Projekt"},
              {"text": "Speichern", "wert": lambda: self.projekt.get("datei", "noch ohne Namen"), "ok": self.speichern},
              {"text": "Als neues Projekt speichern", "ok": lambda: self.speichern(True)},
-             {"text": "Laden …", "ok": self.laden_liste},
+             {"text": "Laden … (eigene Projekte und Werk-Presets)", "ok": self.laden_liste},
+             {"text": "Stimmung speichern / laden … (Klänge + Effekte)", "ok": self.stimmung_liste},
+             {"text": "Eigenes löschen …", "ok": self.loesch_liste},
              {"text": "Rückgängig", "wert": lambda: f"{len(self.rueck)} Schritte", "ok": self.zurueck},
              {"kopf": True, "text": "Andere Programme"}]
         for name, cmd, datei in PROGRAMME:
@@ -700,9 +836,10 @@ class App:
     def laden_liste(self):
         z = [{"text": n, "wert": lambda t=t: time.strftime("%d.%m. %H:%M", time.localtime(t)), "ok": lambda p=p: self.laden(p)}
              for n, p, t in M.projekte(PROJEKTE)]
-        if not z:
-            z = [{"text": "Noch nichts gespeichert", "farbe": B.TX2}]
-        self.liste = B.Liste(self, "Projekt laden", z)
+        z = [{"kopf": True, "text": "Werk-Presets"}] + [
+            {"text": n, "wert": lambda w=w: f"{w[1]} · {w[2]} BPM", "farbe": B.GOLD2, "ok": lambda n=n: self.werk_laden(n)}
+            for n, w in zip(PR.WERK_NAMEN, PR.WERK)] + [{"kopf": True, "text": "Eigene Projekte"}] + (z or [{"text": "noch nichts gespeichert", "farbe": B.TX2}])
+        self.liste = B.Liste(self, "Laden", z)
 
     def stil_liste(self):
         z = [{"text": n, "wert": lambda n=n: f"{generator.STILE[n]['bpm'][0]}–{generator.STILE[n]['bpm'][1]} BPM",
@@ -790,6 +927,15 @@ class App:
 
     def regler(self):
         a = self.ansicht
+        if a == "raster" and self.rmodus == "spur":
+            key = (self.projekt["akt"], self.spur)
+            d = (self.muster.get("dichte") or [100] * M.NT)[self.spur]
+            gesetzt = sum(1 for s in self.muster["spuren"][self.spur] if s)
+            n = generator.figuren_anzahl(self.spur, self.ist_synth())
+            return [("Figur", self.figur_name.get(key, "drehen …"), (self.figur_nr.get(key, 0) + 1) / n, self.figur_dreh, self.spur_leeren),
+                    ("Dichte", f"{d} %", d / 100, self.dichte_dreh, lambda: self.dichte_dreh(wert=100)),
+                    ("Drehen", f"{gesetzt} Schritte", 0.5, self.drehen, self.takt_kopieren),
+                    self.r_spur("var")[:4] + (lambda: self.spur_aendern(self.spur, "var", wert=0),)]
         if a == "raster":
             s = self.schritt()
             z = s or self.vorgabe
@@ -837,6 +983,10 @@ class App:
             return
         for a, _, t in M.ANSICHTEN:
             if name == t:
+                if self.ansicht == a == "raster":
+                    self.rmodus_wechsel()
+                elif self.ansicht == a == "klang":
+                    self.kseite = (self.kseite + 1) % len(self.klang_seiten())
                 self.ansicht = a
                 return
         if name == "PLAY":
@@ -1001,6 +1151,12 @@ class App:
             if self.e["folgen"] and self.ansicht == "raster" and m == self.projekt["akt"] and self.zonen.aktiv is None \
                     and jetzt - getattr(self, "seite_zeit", 0) > 4:
                 self.seite = min(int(z[1]) // 16, (self.muster["len"] - 1) // 16)
+        n = self.e.get("autofill", 0)
+        soll = bool(n and z and z[0] > 0.5 and int(z[18]) % n == n - 1 and int(z[1]) % 16 >= 12)
+        if soll != self.auto_fill:
+            self.auto_fill = soll
+            if not self.gedrueckt.get("F1"):
+                self.live_setzen("fill", soll)
         if self.geaendert and jetzt - self.geaendert > 3.0:
             self.sichern()
         if self.updater.stand["fertig"]:

@@ -21,7 +21,7 @@
 #define PI 3.14159265358979f
 
 enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUNE, P_SC, P_TYPE, P_WAVE, P_ENVMOD,
-       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, NP };
+       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, P_VAR, NP };
 enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
        G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
        G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT, NG };
@@ -166,11 +166,24 @@ static void fire_step(int64_t k, uint32_t off) {
             float b = E.build; int tei = b < 0.33f ? 4 : (b < 0.66f ? 2 : 1);
             if ((rel % tei) == 0) { on = 1; vel = 60 + (int)(60 * b); ratch = b > 0.85f ? 2 : 1; }
         }
+        int note = s->note;
+        float var = t->p[P_VAR];
+        if (var > 0.01f && !stumm) {                           /* „Lebendig“: kleine Zufälle, damit nichts starr klingt */
+            float a = frand() * 0.5f + 0.5f, b = frand() * 0.5f + 0.5f;
+            if (on && vel < 110 && a < var * 0.2f) on = 0;
+            else if (on && a > 1.0f - var * 0.14f) ratch = ratch < 2 ? 2 : ratch;
+            else if (!on && sample && ti > 0 && (rel & 1) && a < var * 0.1f) { on = 1; vel = 52; note = 0; }
+            if (on) {
+                int v2 = vel + (int)(frand() * var * 16.0f);
+                vel = vel >= 110 ? (v2 < 110 ? 110 : (v2 > 127 ? 127 : v2)) : (v2 < 20 ? 20 : (v2 > 109 ? 109 : v2));
+                if (!sample && b < var * 0.1f) note += 12;
+            }
+        }
         if (!on || stumm) continue;
         int slide = (s->flags & 2) != 0;
-        trig(ti, s->note, vel, slide, off, 0);
+        trig(ti, note, vel, slide, off, 0);
         for (int r = 1; r < ratch; r++)
-            pend_add(E.frame + off + (uint64_t)(steplen * r / ratch), 1, ti, s->note, vel * 0.8f, 0, 0);
+            pend_add(E.frame + off + (uint64_t)(steplen * r / ratch), 1, ti, note, vel * 0.8f, 0, 0);
         if (!sample || t->p[P_MIDICH] > 0) {
             int gl = s->len < 1 ? 1 : s->len;
             Step *nx = &E.pat[E.cur][ti][(idx + gl) % len];

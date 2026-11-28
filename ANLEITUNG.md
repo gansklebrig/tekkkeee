@@ -35,17 +35,37 @@ aus, nochmal antippen löscht ihn. Regler: 1 Ton (drücken: Slide) · 2 Anschlag
 Wirbel ×2–4) · 4 Chance (drücken: löschen). Spurname = wählen und vorhören, M = stumm. Bei langen Mustern blättert
 „Takt 1/2“.
 
+**Beat bauen ohne Tippen** – im Raster PAD nochmal drücken (oder „Bauen“ antippen). Die Regler gelten dann für die
+gewählte Spur: 1 **Figur** dreht durch fertige Rhythmen bzw. Bass-Linien, Motive und Stab-Muster (drücken: Spur leeren) ·
+2 **Dichte** dünnt aus, ohne etwas zu löschen – die wichtigsten Schläge bleiben am längsten (drücken: 100 %) ·
+3 **Drehen** schiebt die Spur schrittweise (drücken: Takt 1 auf alle Takte kopieren) · 4 **Lebendig** streut kleine
+Zufälle ein: mal ein Wirbel, ein leiser Zwischenschlag, ein Oktavsprung (drücken: aus). So entsteht ein Beat in
+Sekunden: Spur wählen, Figur drehen, Dichte einstellen, nächste Spur.
+
 **Klang** – oben die Spur, darunter Seiten mit je vier Reglern. „Spur würfeln“ erfindet nur diese Spur neu. Jede Spur
 kann Sample oder Synth sein. „Klang wählen“ zeigt alle Klänge zum Durchhören.
 
 **Mischer** – Pegel ziehen, Solo, Stumm, Summe, Eingangspegel. Regler: Pegel · Pan · Hall · Lautstärke.
 
-**Muster** – 16 Plätze; antippen wechselt im Takt. „Neuen Track würfeln“ fragt nur nach dem Stil. Kopieren, Leeren,
+**Muster** – 16 Plätze; antippen wechselt im Takt. „Neuen Track würfeln“ fragt nur nach dem Stil. „Variation davon“ legt
+eine veränderte Kopie auf den nächsten freien Platz (nochmal tippen = stärker: leicht, deutlich, kräftig). „Auto-Fill“
+spielt am Ende jedes 4. oder 8. Takts von selbst einen kurzen Wirbel. Kopieren, Leeren,
 Rückgängig (12 Schritte), Kette (Reihenfolge der Muster als Lied), Tonart, Metronom, Takt von hier/von außen.
 Regler: Tempo · Swing · Musterlänge · Länge der gewählten Spur (für versetzte Rhythmen).
 
 **Live** – sechs Flächen zum Festhalten, Filter (Mitte = offen), Delay-Echos, Master-Zerre, Mitschnitt.
 Regler: Filter (drücken: Mitte) · Delay-Echos · Hall-Pegel · Transponieren.
+
+## Presets, Klänge, Stimmungen
+
+- **Werk-Presets** (MENU → Laden): Hüpfburg (Tekk 172), Sägewerk (Hardtekk 186), Kellerrave (Tekk 165), Säurebad (Acid 168),
+  Nebeltanz (Ambient-Techno 120) – je vier Muster und eine fertige Kette.
+- **Klang einer Spur** (Klang → Klang wählen): ganz oben „Diesen Klang speichern“, darunter „Meine Klänge“, 14 Synth-Klänge
+  ab Werk (Hüpf-Bass, Acid 303, Kreischer, Rave-Stab, Fläche …) und alle Samples.
+- **Stimmung** (MENU → Stimmung speichern / laden): alle 8 Klänge, Effekte, Tempo und Tonart-unabhängig – die Muster
+  bleiben. Läuft die Maschine gerade, bleibt auch das Tempo. Die Klänge der Werk-Presets gibt es dort ebenfalls.
+- Namen vergibt die Maschine selbst („Rostige Säge“) – es gibt keine Tastatur. **Eigenes löschen** legt Dateien in den
+  Ordner `papierkorb`.
 
 ## Mit der Band
 
@@ -73,6 +93,7 @@ WAV-Dateien (mono oder stereo, beliebige Rate, bis 30 s) nach
 
 | Ordner in `/zynthian/zynthian-my-data/tekkmaschine` | Inhalt |
 |---|---|
+| `klaenge` · `stimmungen` · `papierkorb` | eigene Klänge, Stimmungen, Gelöschtes |
 | `projekte` | gespeicherte Projekte (der letzte Stand wird zusätzlich automatisch gesichert) |
 | `samples/eigene` · `samples/werk` | eigene und eingebaute Klänge |
 | `aufnahmen` | Mitschnitte |

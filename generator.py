@@ -291,6 +291,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None):
             p["spuren"][i]["p"]["midich"] = alt["spuren"][i]["p"].get("midich", 0)
     sk = p["skala"]
     folge = _folge(r, sk)
+    p["folge"] = list(folge)
     teile = {0: kick(r, stil), 1: snare(r, d["snare"]), 2: hat(r, d["hat"]), 3: offen(r, d["hat"]),
              4: bass(r, d["bass"], sk, folge), 5: acid(r, sk, 0.4 + 0.4 * d["acid"]), 6: stab(r, sk, folge, stil), 7: fx(r)}
     kick2 = dict(teile[0])
@@ -353,3 +354,164 @@ def spur_wuerfeln(projekt, muster_nr, spur, saat=None):
             src = m["spuren"][spur][pos % L]
             m["spuren"][spur][pos] = list(src) if src else None
     return projekt
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Figuren: fertige Rhythmen zum Durchdrehen (Regler „Figur“ im Raster) – so entsteht ein Beat ohne einzelnes Tippen
+#   X Akzent · x normal · o leise · . Pause      (ein Takt; längere Muster wiederholen ihn)
+# ---------------------------------------------------------------------------------------------------------
+FIGUREN = {
+    0: [("Vier gerade", "X...x...x...x..."), ("Ende doppelt", "X...x...x...x.x."), ("Hüpfer", "X...x...x..xx..."),
+        ("Galopp", "X..xx...x..xx..."), ("Tresillo", "X..x..x.X..x..x."), ("Bruch", "X..x..x...x.x..."),
+        ("Stampfer", "X.x.x.x.X.x.x.x."), ("Halbzeit", "X.......x......."), ("Nur die Eins", "X...............")],
+    1: [("Backbeat", "....X.......X..."), ("Mit Geist", "....X..o....X..o"), ("Offbeat-Hüpfer", "..x...X...x...X."),
+        ("Spät", "....X.......X.xx"), ("Doppelt", "....X..x.x..X..."), ("Marsch", "..x.X.x...x.X.xx"),
+        ("Dreier", "...x..x...x..x.."), ("Nur die Drei", "........X.......")],
+    2: [("Offbeat", "..x...x...x...x."), ("Sechzehntel", "XoxoXoxoXoxoXoxo"), ("Achtel", "x.x.x.x.x.x.x.x."),
+        ("Schieber", "x.xx.xx.x.xx.xx."), ("Lücke auf der Kick", ".xxx.xxx.xxx.xxx"), ("Zischel", "..x..x..x.x...xx"),
+        ("Offbeat + Geist", "..xo..x...xo..xo")],
+    3: [("Offbeat", "..x...x...x...x."), ("Drei auf acht", "x..x..x.x..x..x."), ("Fünf auf sechzehn", "x..x.x..x..x.x.."),
+        ("Sieben auf sechzehn", "x.xx.x.xx.x.x.x."), ("Antwort", "......x.......x."), ("Synkope", ".x..x..x.x..x..."),
+        ("Clave", "x..x..x...x.x...")],
+    7: [("Auf die Eins", "X..............."), ("Vor der Eins", "..............x."), ("Zwei Rufe", "......x.......o."),
+        ("Echo", "x..o..o........."), ("Auftakt", "............x.xx")],
+}
+FIGUREN_STAB = [[3, 11], [0, 3, 6], [2, 5, 10, 13], [6, 14], [0, 3, 6, 8, 11, 14], [4, 7, 12], [2, 10], [0, 6, 12]]
+BASS_ARTEN = [("Offbeat", "off"), ("Hüpfer", "huepf"), ("Rollend", "roll"), ("Tief und lang", "tief")]
+
+
+def figuren_anzahl(spur, synth):
+    if synth:
+        return {4: len(BASS_ARTEN) + 8, 6: len(FIGUREN_STAB)}.get(spur, 24)
+    return len(FIGUREN.get(spur, FIGUREN[3]))
+
+
+def figur(projekt, muster_nr, spur, nr):
+    """Figur nr in die Spur schreiben. → Name der Figur"""
+    m = projekt["muster"][muster_nr]
+    laenge = m["tlen"][spur] or m["len"]
+    synth = projekt["spuren"][spur]["p"].get("typ", 0) >= 0.5
+    sk = projekt.get("skala") if projekt.get("skala") in SKALEN else "Moll"
+    folge = projekt.get("folge") or [0] * 8
+    nr %= figuren_anzahl(spur, synth)
+    if not synth:
+        name, bild = FIGUREN.get(spur, FIGUREN[3])[nr]
+        s = {i: schritt(vel={"X": 120, "x": 100, "o": 58}[c]) for i, c in enumerate(bild) if c != "."}
+        periode = 16
+    else:
+        periode = L
+        r = random.Random(f"figur/{spur}/{nr}")
+        if spur == 4 and nr < len(BASS_ARTEN):
+            name, art = BASS_ARTEN[nr]
+            s = bass(r, art, sk, folge)
+        elif spur == 4:
+            name = f"Linie {nr - len(BASS_ARTEN) + 1}"
+            s = {k: v[:2] + [1] + v[3:] for k, v in acid(r, sk, 0.35).items()}
+            for v in s.values():
+                v[1] = v[1] % 12 if v[1] < 12 else 12
+        elif spur == 6:
+            name = f"Stab {nr + 1}"
+            s = {t * 16 + p: schritt(vel=[84, 96, 112][(p + t) % 3], note=folge[(t * 16 + p) // 4], laenge=1 + (p % 3 == 0))
+                 for t in range(2) for p in FIGUREN_STAB[nr]}
+        else:
+            name = f"Motiv {nr + 1}"
+            s = acid(r, sk, 0.35 + 0.5 * (nr % 6) / 5)
+    m["spuren"][spur] = [None] * 64
+    for pos in range(laenge):
+        v = s.get(pos % periode)
+        if v:
+            m["spuren"][spur][pos] = list(v)
+    return name
+
+
+def drehen(projekt, muster_nr, spur, d):
+    """Die Spur um d Schritte nach rechts (+) oder links (−) schieben."""
+    m = projekt["muster"][muster_nr]
+    laenge = m["tlen"][spur] or m["len"]
+    alt = m["spuren"][spur][:laenge]
+    m["spuren"][spur][:laenge] = [alt[(i - d) % laenge] for i in range(laenge)]
+
+
+def takt_kopieren(projekt, muster_nr, spur):
+    """Den ersten Takt der Spur auf alle weiteren Takte legen."""
+    m = projekt["muster"][muster_nr]
+    laenge = m["tlen"][spur] or m["len"]
+    for pos in range(16, laenge):
+        q = m["spuren"][spur][pos % 16]
+        m["spuren"][spur][pos] = list(q) if q else None
+
+
+def variation(projekt, quelle, staerke=1, saat=None):
+    """Eine veränderte Kopie eines Musters: gleicher Charakter, andere Kleinigkeiten (staerke 1 leicht · 2 deutlich · 3 kräftig)."""
+    r = random.Random(saat if saat is not None else random.randrange(10 ** 9))
+    alt = projekt["muster"][quelle]
+    m = {"len": alt["len"], "tlen": list(alt["tlen"]), "dichte": list(alt.get("dichte") or [100] * NT),
+         "spuren": [[list(s) if s else None for s in sp] for sp in alt["spuren"]]}
+    n = m["len"]
+    sk = projekt.get("skala") if projekt.get("skala") in SKALEN else "Moll"
+
+    def syn(t):
+        return projekt["spuren"][t]["p"].get("typ", 0) >= 0.5
+    kandidaten = []
+
+    def kick_ende():
+        sp = m["spuren"][0]
+        if any(sp):
+            sp[n - 2] = None if sp[n - 2] else schritt(vel=96)
+            if staerke > 1:
+                sp[n - 5] = None if sp[n - 5] else schritt(vel=88)
+
+    def snare_geist():
+        sp = m["spuren"][1]
+        if any(sp):
+            for pos in r.sample(sorted({n - 1, n - 3, n // 2 - 1, 7 % n}), min(3, staerke)):
+                sp[pos] = None if (sp[pos] and sp[pos][0] < 100) else (sp[pos] or schritt(vel=62, prob=80))
+
+    def hat_wirbel():
+        sp = m["spuren"][2]
+        gesetzt = [i for i in range(n) if sp[i]]
+        for i in r.sample(gesetzt, min(len(gesetzt), staerke)):
+            sp[i][4] = 1 if sp[i][4] > 1 else r.choice([2, 3])
+        frei = [i for i in range(n) if not sp[i] and i % 2] if gesetzt else []
+        for i in r.sample(frei, min(len(frei), staerke, 2)):
+            sp[i] = schritt(vel=50, prob=70)
+
+    def perc_drehen():
+        t = 3
+        if any(m["spuren"][t]):
+            ln = m["tlen"][t] or n
+            a = m["spuren"][t][:ln]
+            d = r.choice([1, 2, 3, -1])
+            m["spuren"][t][:ln] = [a[(i - d) % ln] for i in range(ln)]
+
+    def bass_ende():
+        sp = m["spuren"][4]
+        if syn(4):
+            d = r.choice([SKALEN[sk][2 % len(SKALEN[sk])], -2, 5, 7, 12])
+            for i in range(n - 4 * staerke, n):
+                if sp[i]:
+                    sp[i][1] += d if i >= n - 4 or r.random() < 0.5 else 0
+
+    def melodie_antwort():
+        t = 5
+        sp = m["spuren"][t]
+        if syn(t) and any(sp):
+            neu = acid(random.Random(r.random()), sk, 0.6)
+            ab = n - 8 * staerke
+            for i in range(max(0, ab), n):
+                q = neu.get(i % L)
+                sp[i] = list(q) if q else None
+
+    def stab_schieben():
+        sp = m["spuren"][6]
+        gesetzt = [i for i in range(n) if sp[i]]
+        if gesetzt:
+            i = r.choice(gesetzt)
+            j = (i + r.choice([-1, 1, 2])) % n
+            if not sp[j]:
+                sp[j], sp[i] = sp[i], None
+
+    kandidaten = [kick_ende, snare_geist, hat_wirbel, perc_drehen, bass_ende, melodie_antwort, stab_schieben]
+    for f in r.sample(kandidaten, min(len(kandidaten), 2 + 2 * staerke)):
+        f()
+    return m

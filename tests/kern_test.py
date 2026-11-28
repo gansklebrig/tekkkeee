@@ -19,6 +19,7 @@ import generator  # noqa: E402
 import klang  # noqa: E402
 import maschine  # noqa: E402
 import modell  # noqa: E402
+import presets  # noqa: E402
 
 RATE, BLOCK = 48000, 256
 VORRAT = {}
@@ -124,6 +125,72 @@ for stil in generator.STIL_NAMEN:
         an = [mono[i * viertel:i * viertel + viertel // 8].mean() for i in range(1, 16)]
         zw = [mono[i * viertel + viertel // 2 - 200:i * viertel + viertel // 2 + 200].mean() for i in range(1, 16)]
         pruef(np.mean(an) > 0.12, f"Kick auf den Vierteln hörbar ({np.mean(an):.2f} / dazwischen {np.mean(zw):.2f})")
+
+print("Werk-Presets")
+for name in presets.WERK_NAMEN:
+    p = presets.werk(name)
+    m = neue_maschine()
+    for b in modell.befehle(p):
+        m.befehl(b)
+    m.befehl({"c": "muster", "m": 2})
+    m.befehl({"c": "play", "an": 1})
+    aus, _ = rechnen(m, 8 * 4 * 60 / p["g"]["bpm"])
+    rms, spitze, z = float(np.sqrt(np.mean(aus ** 2))), float(np.abs(aus).max()), m.kern.zustand()
+    pruef(np.isfinite(aus).all() and 0.08 < rms < 0.5 and 0.4 < spitze <= 1.0 and z[61] > 0.5,
+          f"{name}: Lautheit {rms:.2f}, Spitze {spitze:.2f}, Begrenzer {z[61]:.2f}")
+    pruef(all(not modell.muster_leer(p["muster"][i]) for i in range(4)) and modell._entpacken(modell._packen(p)) == p, f"{name}: vier Muster, speicherbar")
+    if name == "Hüpfburg":
+        viertel = int(RATE * 60 / p["g"]["bpm"])
+        mono = np.abs(aus[:, 0])
+        an = np.mean([mono[i * viertel:i * viertel + viertel // 6].mean() for i in range(1, 30)])
+        zw = np.mean([mono[i * viertel + viertel // 4:i * viertel + viertel // 4 + viertel // 8].mean() for i in range(1, 30)])
+        pruef(an > zw * 1.25, f"Hüpfburg: die Kick steht vorn (auf der Viertel {an:.2f}, dazwischen {zw:.2f})")
+for n, k in presets.SYNTH_KLAENGE.items():
+    if set(k) - set(modell.P_STANDARD):
+        pruef(False, f"Synth-Klang {n} hat unbekannte Regler {set(k) - set(modell.P_STANDARD)}")
+
+print("Beat bauen: Figuren, Dichte, Drehen, Variation, Lebendig")
+p = presets.werk("Hüpfburg")
+anz = 0
+for spur in range(modell.NT):
+    syn = p["spuren"][spur]["p"]["typ"] >= 0.5
+    for nr in range(generator.figuren_anzahl(spur, syn)):
+        generator.figur(p, 1, spur, nr)
+        anz += 1
+        if not any(p["muster"][1]["spuren"][spur]):
+            pruef(False, f"Figur {nr} auf Spur {spur} ist leer")
+pruef(anz > 60, f"{anz} Figuren, keine leer")
+generator.figur(p, 1, 2, 1)                       # Hat: Sechzehntel = 32 Schritte
+p["muster"][1]["dichte"][2] = 50
+maske = modell.dichte_maske(p["muster"][1], 2)
+pruef(len(maske) == 16 and all(i % 2 == 0 for i in maske), "Dichte 50 % lässt von Sechzehnteln genau die Achtel übrig")
+p["muster"][1]["dichte"][2] = 25
+pruef(sorted(modell.dichte_maske(p["muster"][1], 2)) == [0, 4, 8, 12, 16, 20, 24, 28], "Dichte 25 % lässt die Viertel übrig")
+vorher = [list(s) if s else None for s in p["muster"][1]["spuren"][0]]
+generator.drehen(p, 1, 0, 1)
+generator.drehen(p, 1, 0, -1)
+pruef(p["muster"][1]["spuren"][0] == vorher, "Drehen hin und zurück ändert nichts")
+p = presets.werk("Hüpfburg")
+v1, v3 = generator.variation(p, 2, 1, saat=4), generator.variation(p, 2, 3, saat=4)
+def unterschied(a, b):
+    return sum(1 for t in range(8) for i in range(64) if a["spuren"][t][i] != b["spuren"][t][i])
+pruef(0 < unterschied(v1, p["muster"][2]) < unterschied(v3, p["muster"][2]) < 120,
+      f"Variation leicht ändert {unterschied(v1, p['muster'][2])} Schritte, kräftig {unterschied(v3, p['muster'][2])}")
+m = neue_maschine()
+for b in modell.befehle(p):
+    m.befehl(b)
+for tt in range(8):
+    m.befehl({"c": "p", "t": tt, "k": modell.PI["var"], "v": 1.0})
+m.befehl({"c": "play", "an": 1})
+aus, _ = rechnen(m, 6.0)
+pruef(np.isfinite(aus).all() and 0.05 < float(np.sqrt(np.mean(aus ** 2))) < 0.6, "„Lebendig“ voll aufgedreht: sauber")
+inhalt = presets.stimmung_von(presets.werk("Sägewerk"))
+presets.stimmung_auf(p, inhalt)
+pruef(p["spuren"][0]["p"]["sample"] == klang.nummer("kick/Säge") and p["g"]["bpm"] == 186 and not modell.muster_leer(p["muster"][1]), "Stimmung übernimmt Klänge und Tempo, Muster bleiben")
+name = presets.speichern(maschine.DATEN, "klang", presets.klang_von(p["spuren"][5]), "Acid")
+pruef(presets.lesen(dict(presets.liste(maschine.DATEN, "klang"))[name])["p"]["res"] == p["spuren"][5]["p"]["res"], f"Klang speichern und lesen („{name}“)")
+presets.loeschen(maschine.DATEN, dict(presets.liste(maschine.DATEN, "klang"))[name])
+pruef(not presets.liste(maschine.DATEN, "klang") and os.listdir(os.path.join(maschine.DATEN, "papierkorb")), "Löschen legt in den Papierkorb")
 
 print("Effekte, Eingang, Live-Noten")
 p = generator.erzeugen("Acid", saat=3)

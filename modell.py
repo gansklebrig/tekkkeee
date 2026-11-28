@@ -15,7 +15,7 @@ NSTEP = 64
 NPAT = 16
 # Reihenfolge wie in engine.c
 P = ["vol", "pan", "mute", "dly", "rev", "cut", "res", "drive", "decay", "tune", "sc", "typ", "wave", "envmod",
-     "fdecay", "glide", "okt", "midich", "sample", "fat", "sub", "chord", "rel", "accent"]
+     "fdecay", "glide", "okt", "midich", "sample", "fat", "sub", "chord", "rel", "accent", "var"]
 G = ["bpm", "swing", "vol", "dly_time", "dly_fb", "dly_mix", "rev_size", "rev_mix", "rev_damp", "filter", "fres",
      "drive", "sc_time", "in_gain", "in_dly", "in_rev", "clock_src", "clock_out", "stutter", "breakmask", "fill",
      "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec", "solomask", "notes_out"]
@@ -53,6 +53,9 @@ HILFE = [
     "Takt von außen (z. B. TR-8S): Menü → Takt kommt von → außen. Dann startet und stoppt die TR-8S die Maschine.",
     "Tonart passend zu Handpan/Didgeridoo: Muster → Tonart. Alle Melodien ziehen mit.",
     "MIDI-Noten (Keytar, Handpan) spielen die gewählte Spur; mit REC werden sie ins Muster geschrieben.",
+    "Beats bauen ohne Tippen: im Raster PAD nochmal drücken → die Regler heißen Figur · Dichte · Drehen · Lebendig.",
+    "Muster → „Variation davon“ legt eine veränderte Kopie an; „Auto-Fill“ spielt alle 4 oder 8 Takte einen Wirbel.",
+    "Menü → Laden: Werk-Presets. Eigene Klänge und Stimmungen (alle 8 Klänge + Effekte) lassen sich speichern.",
 ]
 
 
@@ -70,6 +73,7 @@ SPUR_REGLER = {
     "okt": ("Oktave", -2, 3, 1, lambda v: f"{int(v):+d}"), "fat": ("Fett", 0, 1, 0.02, _pz), "sub": ("Sub", 0, 1, 0.02, _pz),
     "rel": ("Nachklang", 0, 1, 0.01, _pz), "accent": ("Akzent", 0, 1, 0.02, _pz),
     "wave": ("Welle", 0, 2, 1, lambda v: WELLEN[int(v)]), "chord": ("Akkord", 0, 7, 1, lambda v: AKKORDE[int(v)]),
+    "var": ("Lebendig", 0, 1, 0.05, _pz),
     "midich": ("MIDI-Kanal raus", 0, 16, 1, lambda v: "aus" if v < 1 else str(int(v))),
 }
 # Seiten der Klang-Ansicht: je 4 Regler (= die 4 Drehregler)
@@ -92,7 +96,7 @@ G_STANDARD = {"bpm": 170, "swing": 0.0, "vol": 0.8, "dly_time": 3, "dly_fb": 0.4
               "in_gain": 0.0, "in_dly": 0.0, "in_rev": 0.2, "transpose": 0}
 P_STANDARD = {"vol": 0.8, "pan": 0, "mute": 0, "dly": 0, "rev": 0, "cut": 1.0, "res": 0.1, "drive": 0, "decay": 1.0,
               "tune": 0, "sc": 0, "typ": 0, "wave": 0, "envmod": 0.3, "fdecay": 0.3, "glide": 0, "okt": 0, "midich": 0,
-              "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6}
+              "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6, "var": 0}
 
 
 def schritt(vel=100, note=0, laenge=1, prob=100, ratch=1, slide=0):
@@ -100,7 +104,7 @@ def schritt(vel=100, note=0, laenge=1, prob=100, ratch=1, slide=0):
 
 
 def leeres_muster(laenge=16):
-    return {"len": laenge, "tlen": [0] * NT, "spuren": [[None] * NSTEP for _ in range(NT)]}
+    return {"len": laenge, "tlen": [0] * NT, "dichte": [100] * NT, "spuren": [[None] * NSTEP for _ in range(NT)]}
 
 
 def neues_projekt():
@@ -115,10 +119,25 @@ def neues_projekt():
             "spuren": spuren, "muster": [leeres_muster() for _ in range(NPAT)], "kette": [], "akt": 0}
 
 
+# Wichtigkeit der 16 Plätze eines Takts: die Eins zuerst, dann die Viertel, die Achtel, zuletzt die Sechzehntel dazwischen
+_RANG = {p: i for i, p in enumerate([0, 8, 4, 12, 2, 10, 6, 14, 3, 11, 7, 15, 1, 9, 5, 13])}
+
+
+def dichte_maske(muster, spur):
+    """Welche gesetzten Schritte bei der eingestellten Dichte klingen (die wichtigsten bleiben am längsten)."""
+    d = (muster.get("dichte") or [100] * NT)[spur]
+    gesetzt = [i for i, s in enumerate(muster["spuren"][spur]) if s]
+    if d >= 100 or not gesetzt:
+        return set(gesetzt)
+    gesetzt.sort(key=lambda i: (_RANG[i % 16] - (6 if muster["spuren"][spur][i][0] >= 110 else 0), i))
+    return set(gesetzt[:max(1, -(-len(gesetzt) * d // 100))])
+
+
 def muster_bytes(muster, spur):
     teile = []
-    for s in muster["spuren"][spur]:
-        if not s:
+    an = dichte_maske(muster, spur)
+    for i, s in enumerate(muster["spuren"][spur]):
+        if not s or i not in an:
             teile.append(b"\0\0\0\0\0\0")
         else:
             vel, note, ln, prob, ratch, slide = (list(s) + [100, 0, 1, 100, 1, 0][len(s):])[:6]
@@ -179,6 +198,7 @@ def _entpacken(p):
         ziel = basis["muster"][i]
         ziel["len"] = max(1, min(NSTEP, int(m.get("len", 16))))
         ziel["tlen"] = ([max(0, min(NSTEP, int(x))) for x in m.get("tlen", [])] + [0] * NT)[:NT]
+        ziel["dichte"] = ([max(5, min(100, int(x))) for x in m.get("dichte", [])] + [100] * NT)[:NT]
         for t, sp in enumerate((m.get("spuren") or [])[:NT]):
             for k, s in (sp.items() if isinstance(sp, dict) else []):
                 if str(k).isdigit() and int(k) < NSTEP and isinstance(s, list) and s:

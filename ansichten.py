@@ -161,12 +161,12 @@ def raster(app):
     ab = app.seite * 16
     spielt_hier = bool(z and z[0] > 0.5 and int(z[2]) == p["akt"])
     # Kopfzeile: Seite umschalten, Schlagzahlen
-    r = _r(app, 2, 42, nb - 4, kopf_h - 2)
-
     def blaettern(q):
         app.seite = (app.seite + 1) % seiten
         app.seite_zeit = time.monotonic()
-    knopf(app, r, f"Takt {app.seite + 1}/{seiten}" if seiten > 1 else f"{mu['len']} Schritte", tipp=blaettern if seiten > 1 else None, groesse=12)
+    knopf(app, _r(app, 2, 42, 44, kopf_h - 2), f"T {app.seite + 1}/{seiten}", tipp=blaettern if seiten > 1 else None, groesse=11)
+    bauen = app.rmodus == "spur"
+    knopf(app, _r(app, 48, 42, nb - 50, kopf_h - 2), "Bauen", tipp=lambda q: app.rmodus_wechsel(), aktiv=bauen, farbe=B.GRUEN, groesse=11)
     for i in range(16):
         if i % 4 == 0:
             B.text(s, str(ab + i + 1), 11, (app.x0 + S(x0 + i * fb + 4), app.y0 + S(42 + kopf_h / 2)), B.TX2, "links")
@@ -191,6 +191,7 @@ def raster(app):
         tl = mu["tlen"][t] or mu["len"]
         pos_t = int(z[52 + t]) if (z and spielt_hier) else -1
         zeile = mu["spuren"][t]
+        klingt = M.dichte_maske(mu, t)
         for i in range(16):
             pos = ab + i
             rf = _r(app, x0 + i * fb + 1, y + 2, fb - 2, zh - 4)
@@ -201,7 +202,7 @@ def raster(app):
             grund = B.KARTE2 if (i // 4) % 2 == 0 else (28, 22, 18)
             if st:
                 kraft = 0.45 + 0.55 * st[0] / 127
-                f = B.misch(grund, farbe, kraft * (0.45 if stumm else 1.0))
+                f = B.misch(grund, farbe, kraft * (0.45 if stumm else 1.0) * (1.0 if pos in klingt else 0.22))
                 if st[3] < 100:
                     f = B.misch(grund, f, 0.35 + 0.65 * st[3] / 100)
                 # Länge als Balken über die Folgefelder
@@ -398,13 +399,13 @@ def muster(app):
     knopf(app, _r(app, x + hb + 3, 216, hb - 3, 46), "Kette leeren", tipp=lambda q: (p["kette"].clear(), app.dirty()), groesse=13)
     knopf(app, _r(app, x, 268, hb - 3, 46), "Rückgängig", tipp=lambda q: app.zurueck(), groesse=13)
     knopf(app, _r(app, x + hb + 3, 268, hb - 3, 46), "Speichern", tipp=lambda q: app.speichern(), groesse=13)
-    met = app.e["metronom"]
+    knopf(app, _r(app, x, 320, hb - 3, 46), "Variation davon", tipp=lambda q: app.variation(), groesse=13, text_farbe=B.GOLD2)
+    af = app.e.get("autofill", 0)
 
-    def metro(q):
-        app.e["metronom"] = not met
-        app.einst_senden()
-    knopf(app, _r(app, x, 320, hb - 3, 46), "Metronom", tipp=metro, aktiv=met, groesse=13)
-    knopf(app, _r(app, x + hb + 3, 320, hb - 3, 46), "Tempo tippen", tipp=lambda q: app.tippen(), groesse=13)
+    def autofill(q):
+        app.e["autofill"] = {0: 4, 4: 8, 8: 0}.get(af, 0)
+        app.melde("Auto-Fill aus" if not app.e["autofill"] else f"Auto-Fill: am Ende jedes {app.e['autofill']}. Takts ein kurzer Wirbel")
+    knopf(app, _r(app, x + hb + 3, 320, hb - 3, 46), "Auto-Fill: " + (f"alle {af} T." if af else "aus"), tipp=autofill, aktiv=bool(af), farbe=B.ORANGE, groesse=13)
     ext = app.e["clock"] == "extern"
 
     def takt(q):
