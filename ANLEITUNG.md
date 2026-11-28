@@ -412,3 +412,9 @@ Drückst du eine Taste, erscheint oben in der Leiste für eine gute Sekunde ein 
 was dieser Druck hier gerade auslöst („Fill (halten)“, „Drums weg“, „würfeln“ …). Tasten, die im Augenblick nichts tun, zeigen
 nichts. Drehst oder drückst du einen Drehregler, glüht der Rand seines Feldes rechts kurz auf.
 Abschalten: Einstellungen → „Tasten-Echo“.
+
+## Zurück zum letzten Wurf
+
+**ZS3 + ALT** holt den Track zurück, der vor dem letzten Würfeln lief – bei laufender Musik mit Übergang. Nochmal drücken
+wechselt wieder zum neuen Wurf: so lassen sich zwei Würfe gegeneinander hören.
+Eine vorgemerkte Variation blinkt im Live-Fenster jetzt als ganzes Feld, bis der Takt wechselt.

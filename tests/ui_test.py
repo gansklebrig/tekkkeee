@@ -717,6 +717,19 @@ app.menue()
 foto("30-menue-mitspielen")
 app.liste = None
 
+print("Zurück zum letzten Wurf")
+app.liste = None
+app.e["wuerfel_ueb"] = False
+app.wuerfeln("Tekk")
+name_a = app.projekt["name"]
+app.wuerfeln("Dub")
+name_b = app.projekt["name"]
+app.taste("ZS3", True); app.taste("ALT", True); app.taste("ALT", False); app.taste("ZS3", False)   # noqa: E702
+pruef(app.projekt["name"] == name_a and app.projekt["stil"] == "Tekk", f"ZS3 + ALT holt den Track davor zurück ({name_a})")
+app.wurf_zurueck()
+pruef(app.projekt["name"] == name_b, "nochmal = wieder der neue Wurf")
+runde(2)
+
 print("Tasten-Echo und Regler-Glühen")
 app.liste = None
 app.ansicht = "live"

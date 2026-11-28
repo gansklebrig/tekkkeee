@@ -432,6 +432,7 @@ class App:
         self.stick_lauf = None
         self.live = {k: False for k in M.LIVE}
         self.duenn = 0                                         # „Ausdünnen“: so viele Spuren sind gerade herausgedreht
+        self.wurf_davor = None                                 # der Track vor dem letzten Würfeln
         self.echo = ("", (0, 0, 0), 0.0)                       # Rückmeldung zum letzten Tastendruck (Text, Farbe, Zeit)
         self.regler_puls = [0.0] * 4
         self.gruppe_merk = {}
@@ -1233,6 +1234,7 @@ class App:
             grund_, skala_ = alt["grundton"], (alt.get("skala") if any(x in (4, 5, 6) for x in fest) or self.e.get("tonart_folgt") else None)
         else:                                               # durch die Tonarten wandern – nur in Sprüngen, die zur laufenden passen
             grund_, skala_ = generator.naechste_tonart(alt["grundton"], alt.get("skala", "Moll"), generator.skalen_fuer(stil_, art_))
+        self.wurf_davor = json.dumps(M._packen(alt))          # für „zurück zum letzten Wurf“ (ZS3 + ALT)
         self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_)
         if fest:
             generator.festhalten(self.projekt, alt, fest)
@@ -1391,6 +1393,28 @@ class App:
         s["pos"] = len(s["liste"]) - 1
         json_speichern(SETLISTE, s)
         self.melde(f"In der Set-Liste: {p.get('name', 'Track')} (Platz {len(s['liste'])})", 2.5)
+
+    def wurf_zurueck(self):
+        """Der neue Wurf war schlechter? Zurück zum Track davor – bei laufender Musik mit Übergang. Nochmal = wieder der neue."""
+        if not self.wurf_davor:
+            return self.melde("Noch kein Wurf davor", 2)
+        self.merken()
+        alt = self.projekt
+        neu = M._entpacken(json.loads(self.wurf_davor))
+        neu.pop("datei", None)
+        self.wurf_davor = json.dumps(M._packen(alt))
+        self.projekt = neu
+        self.duenn = 0
+        self.cur = self.seite = 0
+        if self.e.get("wuerfel_ueb", True) and not self.ueb and self.z and self.z[0] > 0.5:
+            if self.wue:
+                self.wue = None
+                wechsel.live_zurueck(self)
+            wechsel.starten(self, alt, self.e.get("ueb_art") if self.e.get("ueb_art") in wechsel.NAMEN else None)
+            self.dirty()
+        else:
+            self.alles_senden()
+        self.melde(f"Zurück zu: {self.projekt.get('name', '')} · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 3)
 
     def set_gehen(self, d=1, i=None):
         """Zum nächsten/vorigen (oder einem bestimmten) Track der Set-Liste – bei laufender Musik mit Übergang."""

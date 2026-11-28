@@ -691,7 +691,10 @@ def live(app):
         leer = M.muster_leer(p["muster"][i])
         akt = i == p["akt"]
         farbe = B.GRUEN if i == spielt else (B.GOLD if akt else B.LINIE)
-        B.kasten(s, (18, 15, 12) if leer else B.misch(B.KARTE2, farbe, 0.5 if (akt or i == spielt) else 0.0), r, 7)
+        if i == vor and blink and i != spielt:                 # vorgemerkt: das ganze Feld blinkt, bis der Takt wechselt
+            B.kasten(s, B.misch(B.KARTE2, B.GOLD2, 0.55), r, 7)
+        else:
+            B.kasten(s, (18, 15, 12) if leer else B.misch(B.KARTE2, farbe, 0.5 if (akt or i == spielt) else 0.0), r, 7)
         B.kasten(s, B.GOLD2 if (i == vor and blink) else farbe, r, 7, 3 if (i == spielt or i == vor) else (2 if akt else 1))
         B.text(s, M.MUSTER_NAMEN[i], 15, (r.centerx, r.y + S(15)), B.LINIE if leer else B.CHAMP, fett=True)
         if not leer and i < len(titel):
