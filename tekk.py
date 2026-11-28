@@ -57,7 +57,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}}
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -379,6 +379,7 @@ class App:
         self.halt_benutzt = False
         self.alt_fx = set()
         self.wuerfel_druck = 0.0
+        self.dreh_gedreht = [False] * 4
         self.set = None
         self.muster_fx = {}                # im Muster-Fenster gedrückte F-Tasten → was sie gerade halten
         self.wurf = False                  # Echo-Wurf wird gehalten
@@ -1703,7 +1704,68 @@ class App:
     def klang_seiten(self):
         return M.SEITEN_SYNTH if self.ist_synth() else M.SEITEN_SAMPLE
 
+    # Was ein Drehregler außer seiner Grundbelegung noch sein kann: Regler drücken + drehen (oder oben auf sein Feld tippen)
+    # schaltet durch. Gemerkt je Fenster und Regler – so spart man sich den Sprung in ein anderes Fenster.
+    REGLER_FACH = [("g", "filter"), ("g", "fres"), ("g", "dly_fb"), ("g", "dly_mix"), ("g", "dly_time"), ("g", "rev_mix"), ("g", "rev_size"), ("g", "drive"),
+                   ("g", "vol"), ("g", "transpose"), ("g", "bpm"), ("g", "swing"), ("g", "fx2_mix"), ("g", "fx2_rate"), ("g", "fx2_tiefe"),
+                   ("p", "vol"), ("p", "pan"), ("p", "cut"), ("p", "res"), ("p", "decay"), ("p", "tune"), ("p", "dly"), ("p", "rev"), ("p", "drive"),
+                   ("p", "fx2"), ("p", "var"), ("x", "musterlaenge"), ("x", "spurlaenge")]
+
+    def _regler_ort(self):
+        a = self.ansicht
+        return a + {"raster": ":" + self.rmodus, "klang": f":{self.kseite}", "muster": f":{self.mseite}", "live": f":{self.lseite}"}.get(a, "")
+
+    def _regler_aus_fach(self, art, key):
+        if art == "g" and key in M.GLOBAL_REGLER:
+            return self.r_glob(key, None, 2 if key in ("filter", "vol", "dly_fb", "rev_mix", "rev_size", "drive", "dly_mix", "fx2_mix", "fx2_rate", "fx2_tiefe", "fres") else 1)
+        if art == "p" and key in M.SPUR_REGLER:
+            r = self.r_spur(key)
+            return (f"{r[0]} · {self.projekt['spuren'][self.spur]['name']}",) + tuple(r[1:])
+        m = self.muster
+        if key == "musterlaenge":
+            return ("Musterlänge", f"{m['len']} Schritte", m["len"] / 64, self.muster_laenge, None)
+        if key == "spurlaenge":
+            return (f"Länge {self.projekt['spuren'][self.spur]['name']}", "wie Muster" if not m["tlen"][self.spur] else str(m["tlen"][self.spur]),
+                    self.laenge() / 64, self.spur_laenge, lambda: (m["tlen"].__setitem__(self.spur, 0), self.muster_senden([self.spur])))
+        return None
+
     def regler(self):
+        grund = list(self._regler_grund())
+        wahl = self.e.get("regler_wahl") or {}
+        ort = self._regler_ort()
+        for i in range(4):
+            w = wahl.get(f"{ort}:{i}", 0)
+            if w:
+                r = self._regler_aus_fach(*self.REGLER_FACH[(w - 1) % len(self.REGLER_FACH)])
+                if r:
+                    grund[i] = tuple(r) + ((None,) if len(r) < 5 else ())
+        return grund
+
+    def regler_gewaehlt(self, i):
+        return bool((self.e.get("regler_wahl") or {}).get(f"{self._regler_ort()}:{i}", 0))
+
+    def regler_weiter(self, i, d=1):
+        """Belegung dieses Drehreglers weiterschalten (0 = Grundbelegung des Fensters)."""
+        wahl = self.e.setdefault("regler_wahl", {})
+        key = f"{self._regler_ort()}:{i}"
+        grund_namen = {r[0] for r in self._regler_grund()}
+        n = len(self.REGLER_FACH) + 1
+        w = wahl.get(key, 0)
+        for _ in range(n):                                      # überspringen, was es hier nicht gibt oder schon auf einem Regler liegt
+            w = (w + (1 if d > 0 else -1)) % n
+            if w == 0:
+                break
+            r = self._regler_aus_fach(*self.REGLER_FACH[w - 1])
+            if r and r[0] not in grund_namen and not any(wahl.get(f"{self._regler_ort()}:{j}", 0) == w for j in range(4) if j != i):
+                break
+        if w:
+            wahl[key] = w
+        else:
+            wahl.pop(key, None)
+        json_speichern(EINST, self.e)
+        self.melde(f"Regler {i + 1}: {self.regler()[i][0]}" + ("" if w else " (Grundbelegung)"), 1.5)
+
+    def _regler_grund(self):
         a = self.ansicht
         if a == "raster" and self.rmodus == "spur":
             key = (self.projekt["akt"], self.spur)
@@ -1750,7 +1812,7 @@ class App:
             return [self.r_glob("fx2_rate", None, 2), self.r_glob("fx2_tiefe", None, 2), self.r_glob("fx2_mix", None, 2), self.r_glob("rev_size", None, 2)]
         if a == "muster":
             m = self.muster
-            return [self.r_glob("bpm", self.tippen), self.r_glob("swing"),
+            return [self.r_glob("bpm", self.tippen), self.r_glob("filter", lambda: self.glob_aendern("filter", wert=0.5), 2),
                     ("Musterlänge", f"{m['len']} Schritte", m["len"] / 64, self.muster_laenge, None),
                     (f"Länge {self.projekt['spuren'][self.spur]['name']}", "wie Muster" if not m["tlen"][self.spur] else str(m["tlen"][self.spur]),
                      self.laenge() / 64, self.spur_laenge, lambda: (m["tlen"].__setitem__(self.spur, 0), self.muster_senden([self.spur])))]

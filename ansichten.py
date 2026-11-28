@@ -151,6 +151,13 @@ def regler(app):
                 halt["y"] -= d * S(7)
                 dreh(int(d))
         app.zonen.neu(r, down=down, drag=drag, tipp=(lambda q, druck=druck: druck()) if druck else None)
+        # oben auf das Feld tippen = nächste Belegung (wie Regler drücken + drehen); ein goldener Punkt zeigt: nicht die Grundbelegung
+        kopf_ = pygame.Rect(r.x, r.y, r.w, S(26))
+        if app.regler_gewaehlt(i):
+            pygame.draw.circle(s, B.GOLD2, (r.right - S(9), r.y + S(10)), S(3))
+        else:
+            pygame.draw.circle(s, B.LINIE, (r.right - S(9), r.y + S(10)), S(3), 1)
+        app.zonen.neu(kopf_, tipp=lambda q, i=i: app.regler_weiter(i, 1))
 
 
 # ---------------------------------------------------------------------------------------------------------

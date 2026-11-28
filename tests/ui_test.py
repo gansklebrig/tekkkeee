@@ -630,6 +630,42 @@ pruef(app.liste is not None and len(app.liste.zeilen) == 13, "Übergangs-Liste: 
 app.liste = None
 app.ansicht = "raster"
 
+print("Drehregler durchschalten")
+app.liste = None
+app.ansicht, app.mseite = "muster", 0
+runde(2)
+namen0 = [r[0] for r in app.regler()]
+pruef(namen0[0].startswith("Tempo") and namen0[1].startswith("Filter") and "Swing" not in " ".join(namen0), f"Muster-Fenster: Grundbelegung {namen0}")
+bpm0 = app.projekt["g"]["bpm"]
+app.taste("DREH2", True)
+app.dreh(1, 1)
+app.dreh(1, 1)
+app.taste("DREH2", False)
+namen1 = [r[0] for r in app.regler()]
+pruef(namen1[1] != namen0[1] and namen1[0] == namen0[0] and app.projekt["g"]["bpm"] == bpm0, f"Regler 2 drücken + drehen schaltet seine Belegung weiter ({namen0[1]} → {namen1[1]}), ohne etwas zu verstellen")
+wert0 = app.regler()[1][1]
+app.dreh(1, 3)
+pruef(app.regler()[1][1] != wert0, f"… und der Regler stellt jetzt das Neue ein ({wert0} → {app.regler()[1][1]})")
+app.ansicht = "mischer"
+runde(2)
+pruef([r[0] for r in app.regler()][1] != namen1[1], "die Wahl gilt je Fenster – der Mischer hat seine eigene Belegung")
+app.ansicht = "muster"
+foto("29-regler-gewaehlt")
+for _ in range(60):
+    app.taste("DREH2", True)
+    app.dreh(1, -1)
+    app.taste("DREH2", False)
+    if not app.regler_gewaehlt(1):
+        break
+pruef(not app.regler_gewaehlt(1) and [r[0] for r in app.regler()] == namen0, "zurückdrehen landet wieder bei der Grundbelegung")
+alle = set()
+for _ in range(40):
+    app.regler_weiter(3, 1)
+    alle.add(app.regler()[3][0])
+app.e["regler_wahl"] = {}
+pruef(len(alle) >= 20, f"zur Wahl stehen {len(alle)} Regler (Effekte, Spur-Klang, Tempo, Längen)")
+app.ansicht = "raster"
+
 print("Kette, Speichern, Laden")
 app.e["lied"] = True
 app.projekt["kette"] = [0, 1]

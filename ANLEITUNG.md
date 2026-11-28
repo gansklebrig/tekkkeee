@@ -293,3 +293,16 @@ Koto, Nylon-Gitarre, Sitar, Cello, Geige, kurze Streicher, Akkordeon, Celesta, V
 - **Würfeln per Taste:** ZS3 + REC würfelt, ZS3 + MENU schaltet die Würfel-Art weiter.
 - **Übergang wählen:** Würfel-Knopf lang drücken (oder Einstellungen → „Übergang beim Würfeln“): jedes Mal anders,
   ein bestimmter der elf – oder keiner.
+
+## Drehregler durchschalten
+
+Jeder der vier Drehregler kann mehr als seine Grundbelegung: **Regler drücken und dabei drehen** (oder oben auf sein Feld
+tippen) schaltet durch, was er einstellt – Filter, Resonanz, Delay-Echos, Delay-Pegel, Delay-Zeit, Hall-Pegel, Hall-Größe,
+Master-Zerre, Lautstärke, Transponieren, Tempo, Swing, zweiter Effekt, dazu für die gewählte Spur Lautstärke, Panorama, Filter,
+Ausklang, Stimmung, Echo, Hall, Zerre, Lebendig – und Musterlänge / Spurlänge. Die Wahl merkt sich die Maschine je Fenster und
+Regler; ein goldener Punkt im Feld zeigt, dass ein Regler umbelegt ist. Zurückdrehen führt zur Grundbelegung.
+Nur drücken (ohne Drehen) löst wie bisher die Zweitfunktion aus. Im Muster-Fenster liegt auf Regler 2 jetzt der Filter statt Swing.
+
+**Musterlänge** = wie viele Schritte das Muster hat, bevor es von vorn beginnt (16, 32, 48 oder 64 = ein bis vier Takte).
+**Länge <Spur>** = diese eine Spur beginnt schon früher wieder von vorn (z. B. nach 12 Schritten), während der Rest weiterläuft –
+so verschiebt sie sich gegen die anderen und das Muster klingt länger nicht gleich. „wie Muster“ = aus.

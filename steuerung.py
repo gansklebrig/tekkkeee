@@ -287,6 +287,16 @@ def taste(app, name, an):
             elif name.startswith("DREH"):
                 app.liste.nav("ok")
         return
+    # ---- Drehregler drücken: wirkt beim Loslassen – wurde dazwischen gedreht, hat das die Belegung weitergeschaltet ----
+    if name.startswith("DREH") and name[4:].isdigit() and 1 <= int(name[4:]) <= 4 and not app.halt:
+        i = int(name[4:]) - 1
+        if an:
+            app.dreh_gedreht[i] = False
+        elif not app.dreh_gedreht[i]:
+            r = app.regler()[i]
+            if r[4]:
+                r[4]()
+        return
     # ---- Ebenen-Tasten: antippen oder halten ----
     if name in EBENEN:
         if an:
@@ -353,6 +363,9 @@ def dreh(app, nr, d):
         key = ("bpm", "swing", "filter", "vol")[nr]
         app.glob_aendern(key, d * (2 if key in ("filter", "vol") else 1))
         return app.melde(f"{M.GLOBAL_REGLER[key][0]}: {app.glob_text(key)}", 1.2)
+    if 0 <= nr < 4 and app.gedrueckt.get(f"DREH{nr + 1}"):       # gedrückt drehen = Belegung durchschalten
+        app.dreh_gedreht[nr] = True
+        return app.regler_weiter(nr, d)
     r = app.regler()
     if 0 <= nr < 4:
         r[nr][3](d)
