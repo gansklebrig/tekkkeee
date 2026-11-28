@@ -30,6 +30,26 @@ jobs:
           ref: main
           path: zynthian
 
+      # Ohne das Secret wird trotzdem gebaut (zum Prüfen, mit Test-Schlüssel) – veröffentlicht wird dann aber nichts:
+      # eine APK mit wechselndem Schlüssel ließe sich später nicht aktualisieren.
+      - name: Signaturschlüssel entschlüsseln
+        env:
+          KEYSTORE_PASSPHRASE: ${{ secrets.SECRETEKK }}
+        run: |
+          if [ -z "$KEYSTORE_PASSPHRASE" ]; then
+            echo "::warning::Secret „secretekk“ fehlt (Settings → Secrets and variables → Actions) – es wird nur zur Probe gebaut, ohne Release."
+            echo "TEKK_SIGNIERT=nein" >> "$GITHUB_ENV"
+          else
+            # Leerzeichen und Zeilenumbrüche vom Einfügen zählen nicht
+            export KENNWORT="$(printf %s "$KEYSTORE_PASSPHRASE" | tr -d '[:space:]')"
+            if ! openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
+              -in android/keystore/tekk.jks.enc -out android/keystore/tekk.jks -pass env:KENNWORT; then
+              echo "::error::Das Secret „secretekk“ passt nicht zum Signaturschlüssel. Als Wert gehört genau der Inhalt der Datei tekk-passphrase.txt hinein."
+              exit 1
+            fi
+            echo "TEKK_SIGNIERT=ja" >> "$GITHUB_ENV"
+          fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -82,21 +102,6 @@ jobs:
         run: |
           echo "TEKK_LAUF=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           echo "TEKK_VERSION=$(cat VERSION).${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
-
-      # Ohne das Secret wird trotzdem gebaut (zum Prüfen, mit Test-Schlüssel) – veröffentlicht wird dann aber nichts:
-      # eine APK mit wechselndem Schlüssel ließe sich später nicht aktualisieren.
-      - name: Signaturschlüssel entschlüsseln
-        env:
-          KEYSTORE_PASSPHRASE: ${{ secrets.SECRETEKK }}
-        run: |
-          if [ -z "$KEYSTORE_PASSPHRASE" ]; then
-            echo "::warning::Secret „secretekk“ fehlt (Settings → Secrets and variables → Actions) – es wird nur zur Probe gebaut, ohne Release."
-            echo "TEKK_SIGNIERT=nein" >> "$GITHUB_ENV"
-          else
-            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \
-              -in android/keystore/tekk.jks.enc -out android/keystore/tekk.jks -pass env:KEYSTORE_PASSPHRASE
-            echo "TEKK_SIGNIERT=ja" >> "$GITHUB_ENV"
-          fi
 
       - name: APK bauen
         run: |
