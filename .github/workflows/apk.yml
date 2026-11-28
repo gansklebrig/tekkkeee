@@ -28,7 +28,7 @@ jobs:
         with:
           repository: gansklebrig/tekkkeee
           ref: main
-          path: kern
+          path: zynthian
 
       - uses: actions/setup-java@v4
         with:
@@ -52,17 +52,17 @@ jobs:
           mkdir -p .tmp && cd .tmp && npm pack pyodide@314.0.8 && tar xzf pyodide-314.0.8.tgz
 
       - name: App-Inhalt bauen (Kern → WebAssembly, Klänge → Opus)
-        run: python3 werkzeug/bauen.py kern .tmp/package
+        run: python3 werkzeug/bauen.py zynthian .tmp/package
 
       - name: Code-Prüfung
         run: bash tests/statisch.sh
 
       - name: Kern-Vergleich (WebAssembly gegen den C-Kern des Zynthian)
         run: |
-          python3 tests/kern_bezug.py kern /tmp/bezug "Tekk" 11 && node tests/kern_vergleich.js dist/www /tmp/bezug
-          python3 tests/kern_bezug.py kern /tmp/bezug "Dark Psy" 5 && node tests/kern_vergleich.js dist/www /tmp/bezug
-          python3 tests/kern_bezug.py kern /tmp/bezug "Dub" 9 && node tests/kern_vergleich.js dist/www /tmp/bezug
-          python3 tests/kern_bezug.py kern /tmp/bezug "Acid" 3 && node tests/kern_vergleich.js dist/www /tmp/bezug
+          python3 tests/kern_bezug.py zynthian /tmp/bezug "Tekk" 11 && node tests/kern_vergleich.js dist/www /tmp/bezug
+          python3 tests/kern_bezug.py zynthian /tmp/bezug "Dark Psy" 5 && node tests/kern_vergleich.js dist/www /tmp/bezug
+          python3 tests/kern_bezug.py zynthian /tmp/bezug "Dub" 9 && node tests/kern_vergleich.js dist/www /tmp/bezug
+          python3 tests/kern_bezug.py zynthian /tmp/bezug "Acid" 3 && node tests/kern_vergleich.js dist/www /tmp/bezug
 
       - name: App durchspielen (Handy-Format hoch und quer, mit Zufallstest)
         run: |
