@@ -208,3 +208,10 @@ gesichert – und schreibt nach `tekkmaschine/haenger.log`, an welcher Stelle si
 
 
 `tekk-maschine pruefen` (per SSH) zeigt Pakete, Dienste, JACK, MIDI und das Protokoll.
+
+## Wenn der Ton aussetzt oder neu startet
+
+Die Tekk-Maschine führt ein Protokoll über alles, was dem Ton passiert (Neustarts, Aussetzer, verlorene Verbindung zum
+Ton-Server). Lesen: **Einstellungen → Protokoll**, oder am Handy die Fernbedienung öffnen (`http://<zynthian>:8085`) und
+ganz unten auf „Protokoll“ tippen – der Text lässt sich dort kopieren. Muss der Ton mitten im Spiel neu starten, spielt
+die Maschine danach von selbst weiter.

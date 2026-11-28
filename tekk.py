@@ -101,6 +101,26 @@ def losgeloest(cmd):
         return False
 
 
+def protokoll(text):
+    """Eine Zeile ins Ton-Protokoll (dieselbe Datei, in die die Ton-Maschine schreibt)."""
+    try:
+        with open(os.path.join(DATEN, "ton.log"), "a", encoding="utf-8") as f:
+            f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
+    except OSError:
+        pass
+
+
+def protokoll_text(zeilen=60):
+    raus = [f"Tekk-Maschine {version()}"]
+    for name in ("ton.log", "haenger.log"):
+        try:
+            with open(os.path.join(DATEN, name), encoding="utf-8", errors="replace") as f:
+                raus += [f"--- {name} ---"] + [z.rstrip() for z in f.readlines()[-zeilen:]]
+        except OSError:
+            raus.append(f"--- {name}: leer ---")
+    return "\n".join(raus)
+
+
 class Ton:
     """Verbindung zur Ton-Maschine (maschine.py, eigener Prozess).
 
@@ -172,7 +192,10 @@ class Ton:
         self.zu()
         return False
 
+    starts = 0
+
     def starten(self):
+        self.starts += 1
         self.bereit = False
         self.fremd_pid = None
         self.still_seit = time.monotonic()
@@ -223,6 +246,9 @@ class Ton:
             else:
                 tot = self.fremd_pid is None or not os.path.exists(f"/proc/{self.fremd_pid}")
             if tot or (time.monotonic() - self.still_seit > (4.0 if self.bereit else 25.0)):
+                self.spielte = bool(self.z and self.z[0] > 0.5) or getattr(self, "spielte", False)
+                protokoll(f"Oberfläche: Ton-Maschine {'ist beendet' if tot else 'antwortet seit 4 s nicht'} – wird neu gestartet (Start Nr. {self.starts + 1})")
+                self.z = None
                 self.beenden_hart()
                 self.starten()
         return self.z
@@ -1266,10 +1292,19 @@ class App:
               {"text": "Beim Start nach Updates suchen", "wert": janein("update_check"), "dreh": schalter("update_check", False)},
               {"text": "Alte Update-Dateien aufräumen", "wert": self.aufraeum_text, "ok": self.aufraeumen},
               {"kopf": True, "text": "Gerät"},
+              {"text": "Protokoll (was dem Ton zuletzt passiert ist)", "ok": self.protokoll_liste},
               {"text": "Kurzanleitung", "ok": lambda: (setattr(self, "liste", None), setattr(self, "hilfe", True))},
               {"text": "Neu starten", "ok": lambda: self.programm([BEFEHL, "neustart"], "Neustart")},
               {"text": "Ausschalten", "farbe": B.ROT, "ok": lambda: self.programm([BEFEHL, "aus"], "Ausschalten")}]
         self.liste = B.Liste(self, "Tekk-Maschine", z)
+
+    def protokoll_liste(self):
+        zeilen = protokoll_text(40).split("\n")
+        z = [{"text": "Am Handy lesen und kopieren: Fernbedienung öffnen → ganz unten „Protokoll“", "farbe": B.GOLD2}]
+        z += [{"text": (s[11:] if len(s) > 20 and s[4] == "-" and s[13] == ":" else s)[:110], "farbe": B.TX2} for s in reversed(zeilen)]
+        self.liste = B.Liste(self, "Protokoll – das Neueste oben", z)
+
+    protokoll_text = staticmethod(protokoll_text)
 
     def laden_liste(self):
         z = [{"text": n, "wert": lambda t=t: time.strftime("%d.%m. %H:%M", time.localtime(t)), "ok": lambda p=p: self.laden(p)}
@@ -1597,6 +1632,10 @@ class App:
         if self.ton.neu:
             self.ton.neu = False
             self.alles_senden()
+            if getattr(self.ton, "spielte", False):         # der Ton musste mitten im Spiel neu starten: von selbst weiterspielen
+                self.ton.spielte = False
+                self.play(True)
+                self.melde("Der Ton ist neu gestartet und spielt weiter · Einzelheiten: Einstellungen → Protokoll", 6)
             if self.e["update_check"] and self.update["stand"] is None and os.path.exists("/zynthian"):
                 self.update_suchen()
         fertig = getattr(self, "stick_fertig", None)
@@ -1609,8 +1648,10 @@ class App:
             self.ton.cmd(c="trig", t=spaet[1], n=0, v=110)
         if self.z and self.z[68] == 2 and os.path.exists("/zynthian") and jetzt - getattr(self, "jack_versuch", 0) > 8.0:
             self.jack_versuch = jetzt                      # kein Ton, weil der Ton-Server fehlt: anstoßen (die Maschine merkt selbst, wenn er da ist)
+            self.jack_n = getattr(self, "jack_n", 0) + 1     # erst anstoßen; hilft das dreimal nicht, hängt der Ton-Server selbst: neu starten
             try:
-                subprocess.Popen(["systemctl", "start", "--no-block", "jack2.service"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                subprocess.Popen(["systemctl", "restart" if self.jack_n % 4 == 3 else "start", "--no-block", "jack2.service"],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             except OSError:
                 pass
         if self.z and self.z[40] > getattr(self, "geheilt", 0):

@@ -6,6 +6,7 @@ und als WAV in <daten>/samples/werk abgelegt. Eigene WAVs kommen nach <daten>/sa
 Gruppen: kick · snare · hat · perc · fx  –  die Reihenfolge in WERK ist die feste Nummer eines Klangs.
 """
 import os
+import time
 import wave
 
 import numpy as np
@@ -216,7 +217,14 @@ def wav_lesen(pfad, rate, max_sek=30.0):
     a = a[:len(a) // ch * ch].reshape(-1, ch).mean(axis=1)
     if r != rate and len(a) > 1:
         n = int(len(a) * rate / r)
-        a = np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a)
+        # in Häppchen umrechnen und dazwischen kurz abgeben: in der Ton-Maschine darf das Laden den Ton-Faden nie aufhalten
+        x = np.arange(len(a))
+        raus = np.empty(n, np.float32)
+        schritt = (len(a) - 1) / max(1, n - 1)
+        for i in range(0, n, 8192):
+            raus[i:i + 8192] = np.interp(np.arange(i, min(n, i + 8192)) * schritt, x, a)
+            time.sleep(0)
+        a = raus
     a = np.concatenate([a, np.zeros(2)]).astype(np.float32)
     return np.ascontiguousarray(a)
 

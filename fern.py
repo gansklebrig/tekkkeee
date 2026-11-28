@@ -89,6 +89,8 @@ def starten(app):
                         return self._raus(200, "text/html; charset=utf-8", f.read())
                 except OSError:
                     return self._raus(500, "text/plain", b"fern.html fehlt")
+            if weg == "/protokoll":                              # für die Fehlersuche: am Handy öffnen, kopieren, schicken
+                return self._raus(200, "text/plain; charset=utf-8", app.protokoll_text(120).encode("utf-8"))
             if weg == "/api/stand":
                 return self._raus(200, "application/json", json.dumps(app.fern_stand, ensure_ascii=False).encode("utf-8"))
             self._raus(404, "text/plain", b"nicht gefunden")

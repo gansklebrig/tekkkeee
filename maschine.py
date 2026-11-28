@@ -123,6 +123,8 @@ class Kern:
         self.zu = np.zeros(64, np.float32)
         self._stumm = np.zeros(8192, np.float32)
 
+    je_block = 1 << 30                      # mit JACK: 48 (siehe jack_starten)
+
     def befehl(self, f, *a):
         self.q.append((f, a))
 
@@ -134,8 +136,11 @@ class Kern:
 
     def block(self, n, ein_l, ein_r, aus_l, aus_r, midi_ein):
         """midi_ein: [(versatz, bytes)] → Liste [(versatz, bytes)] für MIDI raus"""
-        while self.q:
-            f, a = self.q.popleft()
+        q = self.q
+        for _ in range(self.je_block):      # ein Würfelwurf schickt hunderte Befehle: über mehrere Blöcke verteilen, keiner darf zu lang werden
+            if not q:
+                break
+            f, a = q.popleft()
             f(*a)
         nmi = 0
         for off, d in midi_ein:
@@ -189,6 +194,7 @@ class MidiLeser:
 
 class Maschine:
     def __init__(self):
+        self.lade_q = queue.Queue()
         self.kern = None
         self.rate = 48000
         self.block = 256
@@ -297,6 +303,20 @@ class Maschine:
             self.auto_ist[ziel] = ist
             self._setz(ziel, ist)
 
+    spitze = 0.0
+    aussetzer_gemeldet = 0
+    eng_zeit = 0.0
+
+    def lage_pruefen(self):
+        """alle paar Sekunden aus dem Hauptfaden: wurde es eng (Block zu lang, Aussetzer), kommt das ins Protokoll"""
+        s, self.spitze = self.spitze, 0.0
+        neu = self.aussetzer - self.aussetzer_gemeldet
+        if (s > 0.8 or neu > 0) and time.monotonic() - self.eng_zeit > 20.0:
+            self.eng_zeit = time.monotonic()
+            self.aussetzer_gemeldet = self.aussetzer
+            notiz(f"eng: längster Block {s * 100:.0f} % der Zeit, {neu} neue Aussetzer (gesamt {self.aussetzer}), Last {self.last * 100:.0f} %, "
+                  f"Befehle wartend {len(self.kern.q)}")
+
     def melden(self, text):
         try:
             self.ui.sendto(text.encode("utf-8"), UI_SOCK)
@@ -317,7 +337,10 @@ class Maschine:
         self.block_nr += 1                                      # Zustand für die Anzeige: gut 40-mal je Sekunde genügt
         if self.auto or self.auto_soll or self.block_nr % self.zustand_jeder == 0:
             self._zustand_schreiben()
-        self.last = self.last * 0.95 + 0.05 * ((time.perf_counter() - t0) / (n / self.rate))
+        anteil = (time.perf_counter() - t0) / (n / self.rate)
+        self.last = self.last * 0.95 + 0.05 * anteil
+        if anteil > self.spitze:
+            self.spitze = anteil
         return raus
 
     # ---- JACK ----
@@ -327,6 +350,7 @@ class Maschine:
         self.c = c
         self.rate, self.block = c.samplerate, c.blocksize
         self.kern = Kern(self.rate)
+        self.kern.je_block = 48
         self.aus = [c.outports.register("aus_l"), c.outports.register("aus_r")]
         self.ein = [c.inports.register("ein_1"), c.inports.register("ein_2")]
         self.midi_aus = c.midi_outports.register("midi_aus")
@@ -540,6 +564,12 @@ class Maschine:
             pass
 
     # ---- Samples ----
+    def _lader(self):
+        while True:
+            slot, pfad, trig = self.lade_q.get()
+            self.sample_laden(slot, pfad, trig)
+            time.sleep(0.002)
+
     def sample_laden(self, slot, pfad, trig=None):
         try:
             self.kern.sample_setzen(int(slot), klang.wav_lesen(pfad, self.rate))
@@ -624,7 +654,7 @@ class Maschine:
         elif c == "los":
             k.befehl(L.tm_release, int(b["t"]))
         elif c == "sample":
-            threading.Thread(target=self.sample_laden, args=(b["slot"], b["pfad"], b.get("trig")), daemon=True).start()
+            self.lade_q.put((b["slot"], b["pfad"], b.get("trig")))
         elif c == "szene":
             k.befehl(L.tm_szene, int(b["v"]) & 255)
         elif c == "mitschnitt":
@@ -661,10 +691,12 @@ class Maschine:
                 time.sleep(1.0)
                 return 1
         gc.disable()
-        probe = time.monotonic()
+        sys.setswitchinterval(0.0005)        # der Ton-Faden bekommt Python binnen einer halben Millisekunde, auch wenn hier gerade Befehle gelesen werden
+        probe = lage = time.monotonic()
         if self.backend == 1:
             notiz(f"läuft über JACK ({self.rate} Hz, Block {self.block})")
         threading.Thread(target=self.werk_laden, daemon=True).start()
+        threading.Thread(target=self._lader, daemon=True).start()
         if self.backend != 1:
             self._geraete_schreiben(self.geraete())
         while self.laeuft:
@@ -687,6 +719,9 @@ class Maschine:
                     pass
             while self.melde_q:
                 self.melden(self.melde_q.popleft())
+            if time.monotonic() - lage > 5.0:
+                lage = time.monotonic()
+                self.lage_pruefen()
             if not d:
                 continue
             try:

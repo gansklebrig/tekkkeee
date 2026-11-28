@@ -74,4 +74,4 @@ $('wuerfeln').onclick = () => tun('wuerfeln'); $('stil').onchange = e => tun('st
 document.querySelectorAll('[data-bpm]').forEach(b => b.onclick = () => tun('bpm', +b.dataset.bpm));
 for (const k of ['filter', 'vol']) { const e = $(k); e.oninput = () => { fass[k] = true; tun(k, +e.value); }; e.onchange = () => { fass[k] = false; }; }
 setInterval(holen, 400); holen();
-</script></body></html>
+</script><p style="text-align:center;margin:18px 0"><a href="/protokoll" style="color:#b9a27a">Protokoll (für die Fehlersuche)</a></p></body></html>
