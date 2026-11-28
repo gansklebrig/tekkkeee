@@ -193,6 +193,12 @@ class Maschine:
         self.melde_q = collections.deque(maxlen=64)
         self.rec_q = None
         self.rec_datei = ""
+        self.auto = {}                     # Muster → {Ziel: [64 Werte oder None]}   Ziel = ("p", spur, nr) oder ("g", nr)
+        self.basis = {}                    # Ziel → Wert, den die Oberfläche zuletzt gesetzt hat
+        self.auto_ist = {}                 # Ziel → Wert, der gerade klingt (läuft dem Ziel weich nach)
+        self.auto_soll = {}
+        self.auto_m = -1
+        self.auto_schritt = -1
         self.fenster = None
         self._zustand_oeffnen()
 
@@ -206,11 +212,66 @@ class Maschine:
     def _zustand_schreiben(self):
         self.zaehler += 1
         z = self.kern.zustand()
+        if self.auto or self.auto_soll:
+            self._auto(z)
         if z[19] > 0:                                           # live eingespielte Noten → Oberfläche trägt sie ein
             for i in range(int(z[19])):
                 self.melde_q.append("R %d %d %d %d" % tuple(int(x) for x in z[20 + 4 * i:24 + 4 * i]))
         ZUSTAND.pack_into(self.zm, 0, *z.tolist(), self.zaehler, self.rate, self.aussetzer, self.last, self.backend,
                           1 if self.rec_q is not None else 0, self.block)
+
+    # ---- aufgezeichnete Regler-Bewegungen (läuft im Ton-Rückruf, je Block) ----
+    def _setz(self, ziel, v):
+        if ziel[0] == "p":
+            self.kern.lib.tm_set_p(ziel[1], ziel[2], v)
+        else:
+            self.kern.lib.tm_set_g(ziel[1], v)
+
+    def _basis(self, ziel, v):
+        self.basis[ziel] = v
+        if ziel in self.auto_ist:
+            self.auto_ist[ziel] = v
+        self._setz(ziel, v)
+
+    def _auto_setzen(self, m, ziel, werte):
+        if ziel is None:
+            self.auto.pop(m, None)
+        elif werte is None:
+            self.auto.get(m, {}).pop(ziel, None)
+        else:
+            self.auto.setdefault(m, {})[ziel] = werte
+
+    def _auto(self, z):
+        spielt, m, schritt = z[0] > 0.5, int(z[2]), int(z[1])
+        if not spielt or m != self.auto_m:
+            for ziel in self.auto_soll:                         # Muster gewechselt oder Stop: zurück auf die Regler-Stellung
+                if ziel in self.basis and (not spielt or ziel not in self.auto.get(m, {})):
+                    self._setz(ziel, self.basis[ziel])
+                    self.auto_ist.pop(ziel, None)
+            self.auto_soll = {zi: v for zi, v in self.auto_soll.items() if zi in self.auto_ist}
+            self.auto_m = m if spielt else -1
+            self.auto_schritt = -1
+            if not spielt:
+                return
+        bahnen = self.auto.get(m)
+        if not bahnen:
+            return
+        if schritt != self.auto_schritt:
+            self.auto_schritt = schritt
+            for ziel, werte in bahnen.items():
+                v = werte[schritt] if schritt < len(werte) else None
+                if v is not None:
+                    self.auto_soll[ziel] = v
+                    self.auto_ist.setdefault(ziel, self.basis.get(ziel, v))
+        for ziel, soll in self.auto_soll.items():
+            ist = self.auto_ist.get(ziel)
+            if ist is None or ist == soll:
+                continue
+            ist += (soll - ist) * 0.3
+            if abs(soll - ist) < 1e-3:
+                ist = soll
+            self.auto_ist[ziel] = ist
+            self._setz(ziel, ist)
 
     def melden(self, text):
         try:
@@ -496,9 +557,14 @@ class Maschine:
         c, k = b.get("c"), self.kern
         L = k.lib
         if c == "g":
-            k.befehl(L.tm_set_g, GI[b["k"]] if isinstance(b["k"], str) else int(b["k"]), float(b["v"]))
+            k.befehl(self._basis, ("g", GI[b["k"]] if isinstance(b["k"], str) else int(b["k"])), float(b["v"]))
         elif c == "p":
-            k.befehl(L.tm_set_p, int(b["t"]), int(b["k"]), float(b["v"]))
+            k.befehl(self._basis, ("p", int(b["t"]), int(b["k"])), float(b["v"]))
+        elif c == "auto":
+            d = b.get("d")
+            k.befehl(self._auto_setzen, int(b["m"]), tuple(b["z"]), None if d is None else [None if x is None else float(x) for x in d][:NSTEP])
+        elif c == "auto_leer":
+            k.befehl(self._auto_setzen, int(b["m"]), None, None)
         elif c == "schritte":
             d = bytes.fromhex(b["d"])
             if len(d) == 6 * NSTEP:

@@ -29,6 +29,7 @@ import generator  # noqa: E402
 import klang  # noqa: E402
 import modell as M  # noqa: E402
 import presets as PR  # noqa: E402
+import stick  # noqa: E402
 from bild import S  # noqa: E402
 
 DATEN = os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine")
@@ -184,6 +185,8 @@ class App:
         self.figur_name = {}
         self.merk_zeit = 0.0
         self.auto_fill = False
+        self.auto_letzt = {}
+        self.stick_lauf = None
         self.live = {k: False for k in M.LIVE}
         self.rec = False
         self.mitschnitt = False
@@ -338,6 +341,7 @@ class App:
         v = max(mn, min(mx, round(v / st) * st))
         p[key] = v
         self.ton.cmd(c="p", t=t, k=M.PI[key], v=v)
+        self.auto_schreiben(f"p:{t}:{key}", v)
         self.dirty()
 
     def glob_aendern(self, key, d=0, wert=None):
@@ -347,6 +351,101 @@ class App:
         v = max(mn, min(mx, round(v / st) * st))
         g[key] = v
         self.ton.cmd(c="g", k=key, v=M.DLY_ZEITEN[int(v)][0] if key == "dly_time" else v)
+        self.auto_schreiben(f"g:{key}", M.DLY_ZEITEN[int(v)][0] if key == "dly_time" else v)
+        self.dirty()
+
+    # ------------------------------------------------------------------ Regler-Bewegungen aufzeichnen
+    def auto_schreiben(self, key, v):
+        """Läuft die Aufnahme (REC) und die Maschine, wandert jede Regler-Bewegung Schritt für Schritt ins Muster."""
+        z = self.z
+        if not (self.rec and z and z[0] > 0.5) or not M.auto_ziel(key):
+            return
+        m, schritt = int(z[2]), int(z[1])
+        mu = self.projekt["muster"][m]
+        bahn = mu.setdefault("auto", {}).setdefault(key, {})
+        jetzt = time.monotonic()
+        letzt = self.auto_letzt.get(key)
+        if letzt and letzt[0] == m and jetzt - letzt[1] < 0.7 and letzt[2] != schritt:
+            i = letzt[2]                               # was die alte Bewegung auf den überfahrenen Schritten hatte, fliegt raus
+            for _ in range(M.NSTEP):
+                i = (i + 1) % mu["len"]
+                if i == schritt:
+                    break
+                bahn.pop(str(i), None)
+        elif not letzt or jetzt - letzt[1] > 4:
+            self.melde(f"Bewegung wird aufgezeichnet: {M.auto_name(key)}", 2)
+        bahn[str(schritt)] = float(v)
+        self.auto_letzt[key] = (m, jetzt, schritt)
+        for b in M.befehle_auto(self.projekt, m, key):
+            self.ton.cmd(**b)
+
+    def auto_anzahl(self):
+        return len(self.muster.get("auto") or {})
+
+    def auto_loeschen(self):
+        if not self.auto_anzahl():
+            return self.melde("In diesem Muster ist keine Bewegung aufgezeichnet – REC an, Start, Regler drehen")
+        self.merken()
+        self.muster["auto"] = {}
+        for b in M.befehle_auto(self.projekt, self.projekt["akt"]):
+            self.ton.cmd(**b)
+        self.dirty()
+        self.melde("Bewegungen dieses Musters gelöscht (Rückgängig holt sie zurück)")
+
+    def hat_auto(self, key):
+        return key in (self.muster.get("auto") or {})
+
+    # ------------------------------------------------------------------ Klänge vom USB-Stick
+    def stick_liste(self, pfad=None, wurzel=None):
+        if pfad is None:
+            da = stick.sticks()
+            if not da:
+                self.liste = B.Liste(self, "Klänge vom USB-Stick", [
+                    {"text": "Kein Stick gefunden – anstecken, kurz warten, dann hier tippen", "ok": self.stick_liste},
+                    {"text": "Es gehen WAV, MP3, FLAC, AIFF, OGG – höchstens 30 Sekunden je Klang", "farbe": B.TX2}])
+                return
+            if len(da) > 1:
+                self.liste = B.Liste(self, "Welcher Stick?", [{"text": n, "ok": lambda o=o: self.stick_liste(o, o)} for n, o in da])
+                return
+            pfad = wurzel = da[0][1]
+        ordner, dateien = stick.inhalt(pfad)
+        z = []
+        if pfad != wurzel:
+            z.append({"text": "← zurück", "farbe": B.TX2, "ok": lambda: self.stick_liste(os.path.dirname(pfad), wurzel)})
+        if dateien:
+            z.append({"text": f"Alle {len(dateien)} Klänge dieses Ordners holen", "farbe": B.GOLD2, "ok": lambda: self.stick_holen([p for _, p in dateien])})
+        z += [{"text": n, "wert": lambda a=a: f"{a} Klänge" if a else "Ordner", "ok": lambda p=p: self.stick_liste(p, wurzel)} for n, p, a in ordner]
+        if dateien:
+            z.append({"kopf": True, "text": f"Antippen = holen und auf die Spur „{self.projekt['spuren'][self.spur]['name']}“ legen"})
+            z += [{"text": n, "ok": lambda p=p: self.stick_holen([p], True)} for n, p in dateien]
+        if not z:
+            z = [{"text": "Hier liegen keine Klänge", "farbe": B.TX2}]
+        self.liste = B.Liste(self, "USB-Stick: " + (os.path.basename(pfad) or "Stick"), z)
+
+    def stick_holen(self, dateien, auf_spur=False):
+        import threading
+        if self.stick_lauf is not None and self.stick_lauf.is_alive():
+            return self.melde("Es wird gerade noch kopiert …")
+        ziel = klang.eigene_ordner(DATEN)
+
+        def lauf():
+            ok, nein = stick.uebernehmen(dateien, ziel, lambda i, n, name: self.melde(f"Hole {i + 1}/{n}: {name}", 30))
+            if auf_spur and (ok or nein):
+                name = ok[0] if ok else nein[0][0] + ".wav"
+                if os.path.isfile(os.path.join(ziel, name)):
+                    self.stick_fertig = name
+            grund = f" · {len(nein)} übersprungen ({nein[0][1]})" if nein else ""
+            self.melde(f"{len(ok)} Klänge geholt{grund} – zu finden unter Klang → Klang wählen → Eigene Klänge", 6)
+        self.stick_lauf = threading.Thread(target=lauf, daemon=True)
+        self.stick_lauf.start()
+
+    def stick_auf_spur(self, name):
+        sp = self.projekt["spuren"][self.spur]
+        sp["eigen"] = name
+        sp["p"]["typ"] = 0
+        self.ton.cmd(c="p", t=self.spur, k=M.PI["typ"], v=0)
+        self.eigen_laden(self.spur)
+        self.vorhoer_spaet = (time.monotonic() + 0.4, self.spur)
         self.dirty()
 
     def glob_text(self, key):
@@ -406,7 +505,7 @@ class App:
     def rec_setzen(self, an):
         self.rec = an
         self.ton.cmd(c="g", k="rec", v=1 if an else 0)
-        self.melde("Aufnahme: gespielte Noten landen im Muster" if an else "Aufnahme aus")
+        self.melde("Aufnahme: gespielte Noten und Regler-Bewegungen landen im Muster" if an else "Aufnahme aus", 3)
 
     def mitschnitt_setzen(self, an):
         self.mitschnitt = an
@@ -795,6 +894,7 @@ class App:
              {"text": "Als neues Projekt speichern", "ok": lambda: self.speichern(True)},
              {"text": "Laden … (eigene Projekte und Werk-Presets)", "ok": self.laden_liste},
              {"text": "Stimmung speichern / laden … (Klänge + Effekte)", "ok": self.stimmung_liste},
+             {"text": "Klänge vom USB-Stick holen …", "ok": self.stick_liste},
              {"text": "Eigenes löschen …", "ok": self.loesch_liste},
              {"text": "Rückgängig", "wert": lambda: f"{len(self.rueck)} Schritte", "ok": self.zurueck},
              {"kopf": True, "text": "Andere Programme"}]
@@ -915,12 +1015,12 @@ class App:
         t = self.spur if t is None else t
         name, mn, mx, st, fmt = M.SPUR_REGLER[key]
         v = self.projekt["spuren"][t]["p"][key]
-        return (name, fmt(v), (v - mn) / (mx - mn), lambda d: self.spur_aendern(t, key, d), None)
+        return (name + (" ~" if self.hat_auto(f"p:{t}:{key}") else ""), fmt(v), (v - mn) / (mx - mn), lambda d: self.spur_aendern(t, key, d), None)
 
     def r_glob(self, key, druck=None, faktor=1):
         name, mn, mx, st, fmt = M.GLOBAL_REGLER[key]
         v = self.projekt["g"][key]
-        return (name, self.glob_text(key), (v - mn) / (mx - mn), lambda d: self.glob_aendern(key, d * faktor), druck)
+        return (name + (" ~" if self.hat_auto(f"g:{key}") else ""), self.glob_text(key), (v - mn) / (mx - mn), lambda d: self.glob_aendern(key, d * faktor), druck)
 
     def klang_seiten(self):
         return M.SEITEN_SYNTH if self.ist_synth() else M.SEITEN_SAMPLE
@@ -1131,6 +1231,14 @@ class App:
             self.alles_senden()
             if self.e["update_check"] and self.update["stand"] is None and os.path.exists("/zynthian"):
                 self.update_suchen()
+        fertig = getattr(self, "stick_fertig", None)
+        if fertig:
+            self.stick_fertig = None
+            self.stick_auf_spur(fertig)
+        spaet = getattr(self, "vorhoer_spaet", None)
+        if spaet and jetzt > spaet[0]:
+            self.vorhoer_spaet = None
+            self.ton.cmd(c="trig", t=spaet[1], n=0, v=110)
         aus = getattr(self, "vorhoer_aus", None)
         if aus and jetzt > aus[0]:
             self.ton.cmd(c="los", t=aus[1])

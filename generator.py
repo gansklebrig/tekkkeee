@@ -446,6 +446,7 @@ def variation(projekt, quelle, staerke=1, saat=None):
     r = random.Random(saat if saat is not None else random.randrange(10 ** 9))
     alt = projekt["muster"][quelle]
     m = {"len": alt["len"], "tlen": list(alt["tlen"]), "dichte": list(alt.get("dichte") or [100] * NT),
+         "auto": {k: dict(v) for k, v in (alt.get("auto") or {}).items()},
          "spuren": [[list(s) if s else None for s in sp] for sp in alt["spuren"]]}
     n = m["len"]
     sk = projekt.get("skala") if projekt.get("skala") in SKALEN else "Moll"

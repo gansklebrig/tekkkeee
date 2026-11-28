@@ -258,7 +258,7 @@ def pfad(daten, nr):
 def eigene_liste(daten):
     o = eigene_ordner(daten)
     try:
-        return sorted(f for f in os.listdir(o) if f.lower().endswith(".wav"))[:48]
+        return sorted((f for f in os.listdir(o) if f.lower().endswith(".wav")), key=str.lower)[:300]
     except OSError:
         return []
 

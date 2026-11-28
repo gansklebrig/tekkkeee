@@ -55,6 +55,8 @@ HILFE = [
     "MIDI-Noten (Keytar, Handpan) spielen die gewählte Spur; mit REC werden sie ins Muster geschrieben.",
     "Beats bauen ohne Tippen: im Raster PAD nochmal drücken → die Regler heißen Figur · Dichte · Drehen · Lebendig.",
     "Muster → „Variation davon“ legt eine veränderte Kopie an; „Auto-Fill“ spielt alle 4 oder 8 Takte einen Wirbel.",
+    "Regler-Bewegungen aufzeichnen: REC an, Start, dann drehen oder ziehen – die Bewegung läuft mit dem Muster mit. Löschen: Muster → Bewegungen.",
+    "Klänge vom USB-Stick: Stick anstecken, Menü → Klänge vom USB-Stick holen.",
     "Menü → Laden: Werk-Presets. Eigene Klänge und Stimmungen (alle 8 Klänge + Effekte) lassen sich speichern.",
 ]
 
@@ -104,7 +106,7 @@ def schritt(vel=100, note=0, laenge=1, prob=100, ratch=1, slide=0):
 
 
 def leeres_muster(laenge=16):
-    return {"len": laenge, "tlen": [0] * NT, "dichte": [100] * NT, "spuren": [[None] * NSTEP for _ in range(NT)]}
+    return {"len": laenge, "tlen": [0] * NT, "dichte": [100] * NT, "auto": {}, "spuren": [[None] * NSTEP for _ in range(NT)]}
 
 
 def neues_projekt():
@@ -199,6 +201,9 @@ def _entpacken(p):
         ziel["len"] = max(1, min(NSTEP, int(m.get("len", 16))))
         ziel["tlen"] = ([max(0, min(NSTEP, int(x))) for x in m.get("tlen", [])] + [0] * NT)[:NT]
         ziel["dichte"] = ([max(5, min(100, int(x))) for x in m.get("dichte", [])] + [100] * NT)[:NT]
+        for key, werte in (m.get("auto") or {}).items():
+            if auto_ziel(key) and isinstance(werte, dict):
+                ziel["auto"][key] = {str(int(k)): float(v) for k, v in werte.items() if str(k).isdigit() and int(k) < NSTEP}
         for t, sp in enumerate((m.get("spuren") or [])[:NT]):
             for k, s in (sp.items() if isinstance(sp, dict) else []):
                 if str(k).isdigit() and int(k) < NSTEP and isinstance(s, list) and s:
@@ -253,8 +258,43 @@ def befehle_spur(projekt, t):
             yield {"c": "p", "t": t, "k": PI[k], "v": float(v)}
 
 
+# Aufgezeichnete Regler-Bewegungen: muster["auto"] = {"p:5:cut": {"3": 0.42, …}, "g:filter": {…}}  (Schritt → Wert)
+AUTO_NICHT = {"bpm", "midich", "typ", "sample", "mute"}
+
+
+def auto_ziel(key):
+    """„p:5:cut“ → ("p", 5, Regler-Nr) · „g:filter“ → ("g", Regler-Nr) · sonst None"""
+    t = str(key).split(":")
+    if t[0] == "p" and len(t) == 3 and t[1].isdigit() and int(t[1]) < NT and t[2] in PI and t[2] not in AUTO_NICHT:
+        return ("p", int(t[1]), PI[t[2]])
+    if t[0] == "g" and len(t) == 2 and t[1] in GLOBAL_REGLER and t[1] not in AUTO_NICHT:
+        return ("g", GI[t[1]])
+    return None
+
+
+def auto_name(key):
+    t = key.split(":")
+    return SPUR_REGLER.get(t[2], (t[2],))[0] if t[0] == "p" else GLOBAL_REGLER[t[1]][0]
+
+
+def befehle_auto(projekt, m, key=None):
+    mu = projekt["muster"][m]
+    if key is None:
+        yield {"c": "auto_leer", "m": m}
+    for k, werte in (mu.get("auto") or {}).items():
+        if key is not None and k != key:
+            continue
+        z = auto_ziel(k)
+        if z:
+            yield {"c": "auto", "m": m, "z": list(z), "d": [werte.get(str(i)) for i in range(NSTEP)]}
+    if key is not None and key not in (mu.get("auto") or {}) and auto_ziel(key):
+        yield {"c": "auto", "m": m, "z": list(auto_ziel(key)), "d": None}
+
+
 def befehle_muster(projekt, m, spuren=None):
     mu = projekt["muster"][m]
+    if spuren is None:
+        yield from befehle_auto(projekt, m)
     yield {"c": "len", "m": m, "v": int(mu["len"])}
     for t in (range(NT) if spuren is None else spuren):
         yield {"c": "tlen", "m": m, "t": t, "v": int(mu["tlen"][t])}

@@ -56,6 +56,14 @@ Regler: Tempo · Swing · Musterlänge · Länge der gewählten Spur (für verse
 **Live** – sechs Flächen zum Festhalten, Filter (Mitte = offen), Delay-Echos, Master-Zerre, Mitschnitt.
 Regler: Filter (drücken: Mitte) · Delay-Echos · Hall-Pegel · Transponieren.
 
+## Regler-Bewegungen aufzeichnen
+
+REC an, Start – dann einen Regler drehen oder einen Schieber ziehen (Filter, Hall, Zerre, jeder Klang-Regler einer Spur).
+Die Bewegung wird Schritt für Schritt ins laufende Muster geschrieben und läuft ab der nächsten Runde von selbst mit.
+Nochmal drüberdrehen überschreibt sie. Ein Regler, der sich von selbst bewegt, trägt ein `~` im Namen. Ohne REC kann man
+jederzeit dazwischengreifen, ohne etwas zu zerstören. Löschen: Muster → „Bewegungen: n ×“. Nach Stop und beim Wechsel
+auf ein Muster ohne Bewegung springt alles auf die Regler-Stellung zurück. Tempo lässt sich nicht aufzeichnen.
+
 ## Presets, Klänge, Stimmungen
 
 - **Werk-Presets** (MENU → Laden): Hüpfburg (Tekk 172), Sägewerk (Hardtekk 186), Kellerrave (Tekk 165), Säurebad (Acid 168),
@@ -85,6 +93,12 @@ stehen in `samples/frei/LIZENZ.md`. Der Würfel greift bei jedem Wurf in diesen 
 mit Regler 1 auch in der Tonhöhe spielen – so werden Bass-Töne und Flächen zu Melodien.
 
 ### Eigene Klänge
+
+**Vom USB-Stick:** Stick anstecken, MENU → „Klänge vom USB-Stick holen“. Ordner durchblättern, einen Klang antippen (er
+landet gleich auf der gewählten Spur) oder „Alle Klänge dieses Ordners holen“. Es gehen WAV, MP3, FLAC, AIFF und OGG;
+jeder Klang wird auf 30 Sekunden begrenzt, Vorhandenes wird nicht überschrieben. Der Stick wird nur gelesen.
+
+**Von Hand:**
 
 WAV-Dateien (mono oder stereo, beliebige Rate, bis 30 s) nach
 `/zynthian/zynthian-my-data/tekkmaschine/samples/eigene` legen. Sie erscheinen in „Klang wählen“ ganz oben.

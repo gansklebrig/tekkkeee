@@ -398,7 +398,8 @@ def muster(app):
     knopf(app, _r(app, x, 216, hb - 3, 46), f"+ {M.MUSTER_NAMEN[p['akt']]} in Kette", tipp=anhaengen, groesse=13)
     knopf(app, _r(app, x + hb + 3, 216, hb - 3, 46), "Kette leeren", tipp=lambda q: (p["kette"].clear(), app.dirty()), groesse=13)
     knopf(app, _r(app, x, 268, hb - 3, 46), "Rückgängig", tipp=lambda q: app.zurueck(), groesse=13)
-    knopf(app, _r(app, x + hb + 3, 268, hb - 3, 46), "Speichern", tipp=lambda q: app.speichern(), groesse=13)
+    na = app.auto_anzahl()
+    knopf(app, _r(app, x + hb + 3, 268, hb - 3, 46), f"Bewegungen: {na} ×" if na else "Bewegungen: 0", tipp=lambda q: app.auto_loeschen(), aktiv=bool(na), farbe=B.VIOLETT, groesse=13)
     knopf(app, _r(app, x, 320, hb - 3, 46), "Variation davon", tipp=lambda q: app.variation(), groesse=13, text_farbe=B.GOLD2)
     af = app.e.get("autofill", 0)
 

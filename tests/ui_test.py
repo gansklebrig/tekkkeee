@@ -218,6 +218,47 @@ app.taste("STOP", True)
 runde(3, 0.02)
 pruef(not app.live["fill"], "… und hört wieder auf")
 
+print("Regler-Bewegungen aufzeichnen, USB-Stick")
+app.werk_laden("Hüpfburg")
+app.ansicht = "live"
+app.play(True)
+app.rec_setzen(True)
+t0 = time.time()
+while time.time() - t0 < 3.0:
+    app.dreh(0, -1)                                # Filter langsam zudrehen
+    runde(1, 0.04)
+bahn = app.projekt["muster"][int(app.z[2])].get("auto", {}).get("g:filter", {})
+pruef(len(bahn) >= 8 and min(bahn.values()) < 0.2, f"REC + Drehen zeichnet die Bewegung auf ({len(bahn)} Schritte)")
+app.rec_setzen(False)
+app.glob_aendern("filter", wert=0.5)
+pruef(len(app.projekt["muster"][int(app.z[2])]["auto"]["g:filter"]) == len(bahn), "ohne REC bleibt die Aufzeichnung unberührt")
+pruef(app.regler()[0][0].endswith("~"), "der Regler zeigt mit ~, dass er sich von selbst bewegt")
+app.ansicht = "muster"
+foto("17-muster-bewegung")
+app.auto_loeschen()
+pruef(app.auto_anzahl() == 0, "Bewegungen löschen")
+app.zurueck()
+pruef(app.auto_anzahl() == 1, "… und Rückgängig holt sie zurück")
+app.auto_loeschen()
+app.taste("STOP", True)
+import stick  # noqa: E402
+import numpy as np  # noqa: E402
+import klang as KL  # noqa: E402
+sd = os.path.join(TMP, "stick", "Meine Kicks")
+os.makedirs(sd)
+KL.wav_schreiben(os.path.join(sd, "wumm.wav"), np.sin(np.arange(9000) * 0.05), 44100)
+stick.sticks = lambda: [("TESTSTICK", os.path.dirname(sd))]
+app.spur_wahl(0)
+app.stick_liste()
+foto("18-stick")
+next(z for z in app.liste.zeilen if z["text"] == "Meine Kicks")["ok"]()
+next(z for z in app.liste.zeilen if z["text"] == "wumm.wav")["ok"]()
+t0 = time.time()
+while app.projekt["spuren"][0].get("eigen") != "wumm.wav" and time.time() - t0 < 5:
+    runde(1, 0.05)
+pruef(app.projekt["spuren"][0].get("eigen") == "wumm.wav" and app.projekt["spuren"][0]["p"]["sample"] >= 256, "Klang vom Stick holen und auf die Spur legen")
+app.liste = None
+
 print("Kette, Speichern, Laden")
 app.e["lied"] = True
 app.projekt["kette"] = [0, 1]

@@ -192,6 +192,43 @@ pruef(presets.lesen(dict(presets.liste(maschine.DATEN, "klang"))[name])["p"]["re
 presets.loeschen(maschine.DATEN, dict(presets.liste(maschine.DATEN, "klang"))[name])
 pruef(not presets.liste(maschine.DATEN, "klang") and os.listdir(os.path.join(maschine.DATEN, "papierkorb")), "Löschen legt in den Papierkorb")
 
+print("Regler-Bewegungen")
+p = presets.werk("Hüpfburg")
+p["muster"][1]["auto"] = {"g:filter": {"0": 0.5, "8": 0.1, "16": 0.5}, "p:5:cut": {"4": 0.9}, "quatsch": {"1": 1}, "g:bpm": {"0": 99}}
+p = modell._entpacken(modell._packen(p))
+pruef(sorted(p["muster"][1]["auto"]) == ["g:filter", "p:5:cut"], "Bewegungen werden gespeichert, Unsinn und Tempo fliegen raus")
+m = neue_maschine()
+for b in modell.befehle(p):
+    m.befehl(b)
+m.befehl({"c": "muster", "m": 1})
+m.befehl({"c": "play", "an": 1})
+a_, b_ = np.zeros(BLOCK, np.float32), np.zeros(BLOCK, np.float32)
+tief, cut = 1.0, 0.0
+for i in range(int(3.0 * RATE / BLOCK)):
+    m._lauf(BLOCK, None, None, a_, b_, [])
+    tief = min(tief, m.kern.lib.tm_get_g(modell.GI["filter"]))
+    cut = max(cut, m.auto_ist.get(("p", 5, modell.PI["cut"]), 0))
+pruef(tief < 0.12 and cut > 0.85, f"Bewegung läuft mit: Filter fährt bis {tief:.2f}, Acid-Filter bis {cut:.2f}")
+m.befehl({"c": "play", "an": 0})
+for i in range(20):
+    m._lauf(BLOCK, None, None, a_, b_, [])
+pruef(abs(m.kern.lib.tm_get_g(modell.GI["filter"]) - 0.5) < 1e-6, "nach Stop steht der Filter wieder auf der Regler-Stellung")
+
+print("USB-Stick")
+import stick  # noqa: E402
+quelle = os.path.join(TMP, "stickdaten", "Kicks")
+os.makedirs(quelle)
+klang.wav_schreiben(os.path.join(quelle, "bumm.wav"), np.sin(np.arange(RATE * 40) * 0.02), RATE)
+klang.wav_schreiben(os.path.join(quelle, "klack.wav"), np.sin(np.arange(4000) * 0.3), RATE)
+open(os.path.join(quelle, "liesmich.txt"), "w").write("x")
+open(os.path.join(quelle, "kaputt.wav"), "w").write("kein wav")
+ordner, dateien = stick.inhalt(os.path.dirname(quelle))
+pruef(ordner == [("Kicks", quelle, 3)] and len(stick.inhalt(quelle)[1]) == 3, "Stick durchblättern: Ordner mit Klang-Zahl, nur Klang-Dateien")
+ok, nein = stick.uebernehmen([p_ for _, p_ in stick.inhalt(quelle)[1]], klang.eigene_ordner(maschine.DATEN))
+x = klang.wav_lesen(os.path.join(klang.eigene_ordner(maschine.DATEN), "bumm.wav"), RATE)
+pruef(sorted(ok) == ["bumm.wav", "klack.wav"] and len(nein) == 1 and abs(len(x) / RATE - 30) < 0.1, f"Übernehmen: 2 geholt, kaputte Datei übersprungen, lange auf {len(x) / RATE:.0f} s gekürzt")
+pruef(stick.uebernehmen([os.path.join(quelle, "klack.wav")], klang.eigene_ordner(maschine.DATEN))[1][0][1] == "gibt es schon", "Vorhandenes wird nicht überschrieben")
+
 print("Effekte, Eingang, Live-Noten")
 p = generator.erzeugen("Acid", saat=3)
 m = neue_maschine()
