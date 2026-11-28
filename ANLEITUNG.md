@@ -316,3 +316,10 @@ so verschiebt sie sich gegen die anderen und das Muster klingt länger nicht gle
   „Tonart daraus“ die erkannte Tonart (tiefster wiederholter Ton = Grundton, engste passende Tonleiter) – antippen stellt den
   Track darauf um. „Tonart folgt von selbst“ macht das laufend. „Nur mithören“ sorgt dafür, dass die gespielten Noten keinen
   Klang der Maschine auslösen. Das Tempo kommt wie immer per Tipp auf TEMPO.
+
+## Sparsame Updates
+
+Ein Update lädt nur noch, was sich geändert hat: Die Maschine holt die Dateiliste von GitHub, vergleicht sie mit dem
+installierten Stand (Prüfsumme je Datei) und lädt nur die geänderten Dateien – die Klänge bleiben, wie sie sind. Meist sind das
+ein paar Dutzend Kilobyte statt 110 MB. Unveränderte Dateien werden auf der Karte nicht einmal neu geschrieben. Gibt GitHub die
+Liste nicht her oder passt etwas nicht, kommt von selbst wie früher das ganze Paket.

@@ -44,6 +44,20 @@ LOG = os.path.join(CACHE, "update.log")                     # auf der Karte: ist
 ENTPACK = os.path.join(CACHE, "entpackt")                   # auf der Karte, NICHT in /tmp: /tmp liegt im Arbeitsspeicher und ist für 150 MB Klänge zu klein
 
 
+def blob_sha(pfad):
+    """Git-Prüfsumme einer Datei (dieselbe, die GitHub in seiner Dateiliste nennt) – so erkennt man, was sich geändert hat."""
+    import hashlib
+    h = hashlib.sha1()
+    h.update(b"blob %d\0" % os.path.getsize(pfad))
+    with open(pfad, "rb") as f:
+        while True:
+            b = f.read(1 << 20)
+            if not b:
+                break
+            h.update(b)
+    return h.hexdigest()
+
+
 def platz_pruefen(ordner, noetig):
     """Reicht der Platz dort? Sonst eine Meldung, die sagt wo es fehlt und wie viel da ist."""
     try:
@@ -78,6 +92,11 @@ def kanal():
     except (OSError, ValueError):
         s = {}
     return s.get("update_repo") or REPO, "main" if s.get("update_kanal", "stabil") == "test" else "stabil"
+
+
+def _holen_alles(url, timeout=20, grenze=8_000_000):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=dict(UA, Accept="application/vnd.github+json")), timeout=timeout) as r:
+        return r.read(grenze).decode("utf-8", "replace")
 
 
 def _holen(url, timeout=10):
@@ -215,10 +234,82 @@ class Updater:
 
     def _lauf(self, version, bereit):
         try:
+            if not bereit:
+                # erst der sparsame Weg: nur laden, was sich geändert hat (Klänge bleiben, wie sie sind). Klappt das nicht
+                # (GitHub gibt die Dateiliste nicht her, etwas passt nicht), kommt wie früher das ganze Paket.
+                try:
+                    fertig = self._laden_teilweise()
+                except Exception as e:
+                    fertig = None
+                    self._setzen(text=f"Teil-Update ging nicht ({str(e)[:50]}) – lade das ganze Paket")
+                if fertig:
+                    return self._starten_install(*fertig)
             pfad = bereit or self._laden(version)
             self._installieren(pfad)
         except Exception as e:
             self._setzen(aktiv=False, fehler=str(e))
+
+    def _laden_teilweise(self):
+        """Dateiliste von GitHub holen, mit dem installierten Stand vergleichen, nur Geändertes laden. → (Quellordner, Arbeitsordner)"""
+        repo, zweig = kanal()
+        self._setzen(phase="laden", anteil=0.0, text="Vergleiche mit dem installierten Stand")
+        try:
+            liste = json.loads(_holen_alles(f"https://api.github.com/repos/{repo}/git/trees/{zweig}?recursive=1"))
+        except Exception:
+            if zweig == "main":
+                raise
+            zweig = "main"
+            liste = json.loads(_holen_alles(f"https://api.github.com/repos/{repo}/git/trees/{zweig}?recursive=1"))
+        if liste.get("truncated") or not liste.get("tree"):
+            raise RuntimeError("Dateiliste unvollständig")
+        dateien = [e for e in liste["tree"] if e.get("type") == "blob" and not e["path"].startswith(("tests/", ".github/"))
+                   and ".." not in e["path"].split("/") and not e["path"].startswith("/")]
+        if not any(e["path"] == "install.sh" for e in dateien) or not any(e["path"] == "tekk.py" for e in dateien):
+            raise RuntimeError("Dateiliste passt nicht")
+        shutil.rmtree(ENTPACK, ignore_errors=True)
+        os.makedirs(ENTPACK, exist_ok=True)
+        platz_pruefen(ENTPACK, sum(int(e.get("size", 0)) for e in dateien) + 30_000_000)
+        tmp = tempfile.mkdtemp(prefix="tekk-update-", dir=ENTPACK)
+        src = os.path.join(tmp, "neu")
+        holen, gleich = [], 0
+        for i, e in enumerate(dateien):
+            ziel, hier = os.path.join(src, e["path"]), os.path.join(HIER, e["path"])
+            os.makedirs(os.path.dirname(ziel), exist_ok=True)
+            try:
+                if os.path.isfile(hier) and os.path.getsize(hier) == int(e.get("size", -1)) and blob_sha(hier) == e["sha"]:
+                    try:
+                        os.link(hier, ziel)                    # unverändert: kein Download, kein zweites Mal auf die Karte
+                    except OSError:
+                        shutil.copy2(hier, ziel)
+                    gleich += 1
+                    continue
+            except OSError:
+                pass
+            holen.append(e)
+            if i % 50 == 0:
+                self._setzen(anteil=0.2 * i / len(dateien), text=f"Vergleiche … {gleich} unverändert")
+        gesamt = sum(int(e.get("size", 0)) for e in holen) or 1
+        n = 0
+        for e in holen:
+            url = f"https://raw.githubusercontent.com/{repo}/{zweig}/" + urllib.request.quote(e["path"])
+            ziel = os.path.join(src, e["path"])
+            for versuch in range(3):
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r, open(ziel, "wb") as f:
+                        shutil.copyfileobj(r, f, 256 * 1024)
+                    if blob_sha(ziel) == e["sha"]:
+                        break
+                except Exception:
+                    pass
+                if versuch == 2:
+                    shutil.rmtree(tmp, ignore_errors=True)
+                    raise RuntimeError(f"{e['path']} kam nicht heil an")
+            if e.get("mode") == "100755":
+                os.chmod(ziel, 0o755)
+            n += int(e.get("size", 0))
+            self._setzen(anteil=0.2 + 0.8 * n / gesamt, text=f"{len(holen)} geänderte Dateien · {groesse_text(n)} von {groesse_text(gesamt)} ({gleich} bleiben)")
+        self._setzen(anteil=1.0, text=f"{len(holen)} Dateien geladen, {gleich} unverändert")
+        return src, tmp
 
     def _laden(self, version):
         os.makedirs(CACHE, exist_ok=True)
@@ -287,6 +378,10 @@ class Updater:
         if not src:
             shutil.rmtree(tmp, ignore_errors=True)
             raise RuntimeError("In der ZIP fehlt install.sh")
+        self._starten_install(src, tmp, pfad)
+
+    def _starten_install(self, src, tmp, pfad=None):
+        self._setzen(phase="installieren", anteil=0.0, text="Wird installiert")
         try:
             os.remove(LOG)
         except OSError:
@@ -318,7 +413,8 @@ class Updater:
                     letzte = [z for z in zeilen if not z.startswith(("ENDE", "SCHRITT", "=="))][-1:]
                     raise RuntimeError("Installation fehlgeschlagen" + (f": {letzte[0][:80]}" if letzte else ""))
                 try:
-                    os.remove(pfad)                    # installiert → die ZIP braucht es nicht mehr
+                    if pfad:
+                        os.remove(pfad)                # installiert → die ZIP braucht es nicht mehr
                 except OSError:
                     pass
                 self._setzen(aktiv=False, fertig=True, anteil=1.0, text="Installiert – Tekk-Maschine startet neu")
@@ -331,3 +427,31 @@ def neu_starten():
     if shutil.which("systemd-run"):
         cmd = ["systemd-run", "--no-block", "--collect", "--quiet"] + cmd
     subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+if __name__ == "__main__":
+    # ohne Oberfläche (so ruft es die Zynthian-Zentrale auf):  python3 aktualisieren.py --jetzt [--auch-wenn-aktuell]
+    import sys
+    if "--jetzt" not in sys.argv:
+        print("Aufruf: aktualisieren.py --jetzt")
+        sys.exit(2)
+    st = pruefen()
+    if st.get("fehler"):
+        print("FEHLER " + str(st["fehler"]))
+        sys.exit(1)
+    if not st.get("verfuegbar") and "--auch-wenn-aktuell" not in sys.argv:
+        print(f"Schon aktuell (Version {st.get('installiert')})")
+        sys.exit(0)
+    u = Updater()
+    u.starten(st.get("neueste"))
+    letzter = ""
+    while u.stand["aktiv"]:
+        t_ = f"{u.stand['text']} {int(u.stand['anteil'] * 100)} %"
+        if t_ != letzter:
+            print(t_, flush=True)
+            letzter = t_
+        time.sleep(0.3)
+    if u.stand.get("fehler"):
+        print("FEHLER " + str(u.stand["fehler"]))
+        sys.exit(1)
+    print("Fertig! " + str(u.stand["text"]))

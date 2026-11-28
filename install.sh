@@ -15,7 +15,8 @@ if [ "$SRC" != "$DEST" ]; then
         mv "$DEST" "$DEST.vorher"
     fi
     mkdir -p "$DEST"
-    cp -r "$SRC"/. "$DEST"/
+    # liegt die Quelle auf derselben Karte, genügen Verweise (geht sofort, braucht keinen zweiten Platz) – sonst kopieren
+    cp -al "$SRC"/. "$DEST"/ 2>/dev/null || { rm -rf "$DEST"; mkdir -p "$DEST"; cp -r "$SRC"/. "$DEST"/; }
     rm -rf "$DEST/.git" "$DEST/.github" "$DEST/tests"
 fi
 find "$DEST" -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
