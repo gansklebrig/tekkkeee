@@ -226,3 +226,17 @@ Abschalten: Einstellungen → „Würfeln bei laufender Musik“.
 
 Im **Live**-Fenster liegt unter den sechs großen Tasten eine Reihe mit allen 16 Mustern/Variationen: antippen schaltet
 ab dem nächsten Takt um (grün = spielt, blinkender Rand = kommt gleich).
+
+## Ruhige Stile und echte Instrumente
+
+Drei neue Würfel-Stile: **Downtempo** (84–104 BPM, versetzte Kick, Besen- und Staub-Snares, eine Fläche), **Dub**
+(66–80 BPM, One Drop / Steppers, Rimshot, schwerer Bass, Akkord-Schläge mit viel Echo) und **Dub-Techno** (114–124 BPM,
+gerade Kick, Rim, Dub-Akkorde im Hall). Statt der Acid-Linie spielt hier ein Instrument eine kleine Melodie mit Frage
+und Antwort; der Bass ist meist ein echter (Kontrabass, E-Bass, Sub).
+
+Dazu über 320 neue freie Klänge (jetzt 785, alle CC0, Herkunft in `samples/frei/LIZENZ.md`), im Klang-Regal in den neuen
+Fächern **Tasten** (Flügel, Klavier, E-Piano, Rhodes, Wurli, Clavi, Orgeln, Cembalo), **Saiten** (Gitarren, E-Gitarren,
+Harfen, Zupfer, Psalter, Dan Tranh) und **Bläser** (Tenor- und Altsax, Okarina, Mundharmonika, Flöten, Didgeridoo);
+außerdem Kontrabass und E-Bass, akustische und Lofi-Schlagzeuge, Besen, Cajon, Congas, Bongos, Djembe, Darbuka, warme
+Flächen, Chöre, Dub-Sirenen, Knistern, Regen, Vögel. Jeder tonale Klang wird beim Auswählen auf die Tonart gestimmt und
+lässt sich über die Noten im Raster spielen.

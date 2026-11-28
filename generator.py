@@ -34,6 +34,17 @@ STILE = {
     "Psycore": dict(bpm=(190, 215), swing=0.0, kick=[], kickdrive=0.2, bass="roll", acid=0.9, stab=0.2, snare="off", hat="16",
                     hall=0.5, zerre=0.25, psy=3, skalen=["Phrygisch", "Hijaz", "Chromatisch"]),
 }
+# die ruhigen: echte Instrumente statt Acid-Linie, weiche Trommeln, viel Raum
+STILE.update({
+    "Downtempo": dict(bpm=(84, 104), swing=0.14, kick=[], kickdrive=0.0, bass="dub", acid=0.6, stab=1.0, snare="weich", hat="locker",
+                      hall=0.75, zerre=0.0, ruhig=1, skalen=["Moll", "Dorisch", "Dorisch", "Dur", "Mixolydisch"]),
+    "Dub": dict(bpm=(66, 80), swing=0.1, kick=[], kickdrive=0.0, bass="dub", acid=0.5, stab=1.0, snare="onedrop", hat="locker",
+                hall=0.85, zerre=0.0, ruhig=2, skalen=["Moll", "Moll", "Dorisch", "Phrygisch"]),
+    "Dub-Techno": dict(bpm=(114, 124), swing=0.06, kick=[], kickdrive=0.0, bass="tief", acid=0.4, stab=1.0, snare="rim", hat="off",
+                       hall=0.95, zerre=0.0, ruhig=3, skalen=["Moll", "Moll", "Dorisch"]),
+})
+for _s in STILE.values():
+    _s["skalen"] = [x for x in (_s.get("skalen") or []) if x in SKALEN] or _s.get("skalen")
 STIL_NAMEN = list(STILE)
 MUSTER_TITEL = ["Intro", "Haupt", "Voll", "Break", "Haupt 2", "Haupt 3", "Voll 2", "Voll 3", "Gipfel", "Aufbau", "Nackt", "Outro"]
 TAKT = 16
@@ -60,6 +71,20 @@ def _setze(m, spur, pos, **k):
 # ---------------------------------------------------------------------------------------------------------
 def kick(r, stil, voll=True):
     s = {}
+    ruhig = STILE.get(stil, {}).get("ruhig", 0)
+    if ruhig == 1:                                     # Downtempo: die Eins, dann versetzt – nie stur durch
+        v = r.choice([[0, 10], [0, 7, 10], [0, 6], [0, 10, 11], [0, 3, 10], [0, 8, 10]])
+        w = r.choice([v, v, [0, 7], [0, 10, 14]])
+        return {**{i: schritt(vel=118 if i == 0 else 98) for i in v}, **{16 + i: schritt(vel=114 if i == 0 else 96) for i in w}}
+    if ruhig == 2:                                     # Dub: „One Drop“ (Kick erst auf der Drei) oder „Steppers“ (jede Viertel)
+        art = r.choice(["onedrop", "onedrop", "steppers", "rockers"])
+        if art == "steppers":
+            return {i: schritt(vel=112 if i % 16 == 0 else 104) for i in range(0, L, 4)}
+        if art == "rockers":
+            return {i: schritt(vel=116 if i % 16 == 0 else 104) for i in (0, 8, 16, 24, 30)}
+        return {8: schritt(vel=118), 24: schritt(vel=118), **({30: schritt(vel=84, prob=60)} if r.random() < 0.4 else {})}
+    if ruhig == 3:
+        return {**{i: schritt(vel=112 if i % 16 == 0 else 106) for i in range(0, L, 4)}, **({L - 2: schritt(vel=84)} if r.random() < 0.3 else {})}
     for i in range(0, L, 4):
         s[i] = schritt(vel=120 if i % 16 == 0 else 112)
     art = r.choice(["glatt", "ende", "doppel", "huepf"] if stil in ("Tekk", "Hardtekk") else ["glatt", "glatt", "ende"])
@@ -76,6 +101,18 @@ def kick(r, stil, voll=True):
 
 def snare(r, art):
     s = {}
+    if art == "weich":                                 # Downtempo: Zwei und Vier, dazu leise Geisternoten
+        for i in (4, 12, 20, 28):
+            s[i] = schritt(vel=104)
+        for i in r.sample([7, 9, 15, 23, 25, 31], r.randint(1, 3)):
+            s[i] = schritt(vel=r.choice([44, 52, 60]), prob=r.choice([100, 70]))
+        return s
+    if art == "onedrop":                               # Dub: Rimshot mit der Kick auf der Drei, kleine Antworten dazwischen
+        for i in (8, 24):
+            s[i] = schritt(vel=108)
+        for i in r.sample([3, 6, 14, 19, 22, 27, 30], r.randint(1, 3)):
+            s[i] = schritt(vel=r.choice([56, 68]), prob=r.choice([100, 75, 60]))
+        return s
     if art == "off":                                   # Hardtekk: Snare hüpft auf den Off-Beats
         for i in range(2, L, 4):
             s[i] = schritt(vel=100 if i % 8 == 2 else 112)
@@ -95,6 +132,13 @@ def snare(r, art):
 
 def hat(r, art):
     s = {}
+    if art == "locker":                                # Achtel mit Betonung, ab und zu ein Sechzehntel dazwischen
+        betont = r.choice([0, 2])
+        for i in range(0, L, 2):
+            s[i] = schritt(vel=(96 if i % 4 == betont else 66) + r.choice([-6, 0, 6]))
+        for i in r.sample([3, 7, 11, 15, 19, 23, 27, 31], r.randint(0, 3)):
+            s[i] = schritt(vel=48, prob=70)
+        return s
     if art == "16":
         for i in range(L):
             v = [96, 56, 84, 60][i % 4]
@@ -136,12 +180,57 @@ def bass(r, art, skala, folge):
         elif art == "roll":                            # rollender 16tel-Bass, Kick-Schlag bleibt frei
             if i % 4 != 0:
                 s[i] = schritt(vel=[0, 96, 112, 90][i % 4], note=ton + (12 if (i % 8 == 7 and r.random() < 0.3) else 0))
+        elif art == "dub":
+            continue
         else:                                          # tief und lang
             if i % 8 == 0:
                 s[i] = schritt(vel=100, note=ton, laenge=6)
             elif i % 8 == 6 and r.random() < 0.5:
                 s[i] = schritt(vel=84, note=ton, laenge=2, slide=1)
+    if art == "dub":                                   # wenige, schwere Töne mit Luft dazwischen – Grundton, Quinte, Septime, Oktave
+        q, sept, terz = _grad(skala, 4), _grad(skala, 6) - 12, _grad(skala, 2)
+        figuren = [[(0, 0, 3), (6, 0, 2), (10, q - 12, 3)], [(0, 0, 2), (3, 0, 1), (6, sept, 2), (10, 0, 3)], [(0, 0, 4), (8, terz, 2), (11, q - 12, 2), (14, 0, 2)],
+                   [(0, 0, 2), (4, 12, 1), (6, 0, 2), (12, q - 12, 3)], [(2, 0, 2), (6, 0, 2), (8, sept, 3), (14, q - 12, 2)], [(0, 0, 6), (10, 0, 2), (13, terz, 2)]]
+        a = r.choice(figuren)
+        b = r.choice([a, a, r.choice(figuren)])
+        for takt, fig in enumerate((a, b)):
+            for pos, n, ln in fig:
+                s[takt * 16 + pos] = schritt(vel=112 if pos == 0 else 98, note=n, laenge=ln)
     return s
+
+
+def melodie(r, skala, dichte=0.5):
+    """Für echte Instrumente: wenige Töne, die singen – Frage im ersten Takt, Antwort im zweiten; viel Pause."""
+    n_st = len(SKALEN[skala])
+    vorrat = [0, 2, 4, 4, 1, 5, 7] if n_st >= 7 else [0, 1, 2, 3, 4, 5]
+    orte = sorted(r.sample([0, 3, 4, 6, 8, 10, 11, 12, 14], max(2, min(6, int(2 + dichte * 5 + r.random())))))
+    frage = [(o, r.choice(vorrat)) for o in orte]
+    antwort = [(o, t) for o, t in frage[:-1]] + [(frage[-1][0], r.choice([0, 0, 4, 7]))]
+    if r.random() < 0.4:
+        antwort = [(o, t) for o, t in antwort if o < 12]
+    s = {}
+    for takt, teil in enumerate((frage, antwort)):
+        for j, (o, t) in enumerate(teil):
+            bis = teil[j + 1][0] if j + 1 < len(teil) else 16
+            s[takt * 16 + o] = schritt(vel=r.choice([84, 96, 108]), note=_grad(skala, t % n_st) + (12 if t >= n_st else 0), laenge=max(1, min(6, bis - o)))
+    return s
+
+
+def stab_ruhig(r, ruhig):
+    """Akkord-Spur der ruhigen Stile: Dub = kurze Schläge neben dem Schlag (das Echo macht den Rest), sonst lange Fläche."""
+    if ruhig == 1:
+        return {0: schritt(vel=88, laenge=14), **({16: schritt(vel=84, laenge=14)} if r.random() < 0.7 else {})}
+    if ruhig == 2:                                     # Skank: auf Zwei und Vier, manchmal doppelt
+        s = {i: schritt(vel=r.choice([88, 100]), laenge=1) for i in (4, 12, 20, 28)}
+        if r.random() < 0.5:
+            s[r.choice([6, 14, 22, 30])] = schritt(vel=72, laenge=1)
+        return s
+    v = r.choice([[3], [6], [3, 11], [2, 10], [6, 14], [3, 9]])
+    return {takt * 16 + p_: schritt(vel=r.choice([80, 92, 104]), laenge=r.choice([1, 2])) for takt in range(2) for p_ in v if takt == 0 or r.random() < 0.8}
+
+
+def fx_ruhig(r):
+    return {r.choice([0, 16]): schritt(vel=r.choice([70, 84]), prob=r.choice([100, 60, 40]))}
 
 
 def acid(r, skala, dichte=0.6):
@@ -253,6 +342,8 @@ def _klaenge(r, projekt, stil):
         sp[i]["p"].update(p)
 
     psy = d.get("psy", 0)
+    if d.get("ruhig"):
+        return _klaenge_ruhig(r, projekt, stil, setz)
     gute_snares, zu, auf = set(klang.snares()), klang.becken("zu"), klang.becken("offen")
 
     def passend(liste, erlaubt):
@@ -310,6 +401,70 @@ def _klaenge(r, projekt, stil):
              "fx", rev=0.5, dly=0.35)
 
 
+def _da(praefixe):
+    """alle freien Klänge, deren Name mit einem der Anfänge beginnt („snare Staub“ → frei/snare Staub 1 …)"""
+    return ["frei/" + n for n in klang.frei_liste() if n.startswith(tuple(praefixe))]
+
+
+RUHIG = {
+    1: dict(kick=["kick Samt", "kick Staub", "kick Lofi", "kick Akustik", "kick Cajon", "kick Dub 3", "kick Soft Kick", "kick Rost"],
+            snare=["snare Staub", "snare Lofi 1", "snare Lofi 2", "snare Besen 1", "snare Besen 2", "snare Akustik", "snare Franken gedämpft", "snare Franken Besen",
+                   "snare Schnipser", "snare Rost"],
+            hat=["hat Staub 1", "hat Staub 2", "hat Staub 3", "hat Staub 4", "hat Staub 5", "hat Rassel weich", "hat Lofi 2", "hat Akustik 2", "hat Besen zu", "hat Rost zu"],
+            fl=["atmo Fläche warm", "atmo Streicher weich", "atmo Chor", "atmo Fläche Glas", "taste Dub Orgel", "taste Orgel", "taste Truhenorgel"]),
+    2: dict(kick=["kick Dub", "kick Rost", "kick Pauke 1", "kick Akustik", "kick Samt 3"],
+            snare=["snare Dub Rim", "snare Lofi Rim", "snare Rim Holz", "snare Rost", "snare Lofi Knall", "snare Franken Rimshot"],
+            hat=["hat Staub 1", "hat Staub 3", "hat Staub 5", "hat Rost zu", "hat Akustik 2", "hat Lofi 2", "hat Rassel weich"],
+            fl=["ton Dub Akkord", "taste Dub Orgel 2", "taste Dub Orgel 3", "saite E-Gitarre kurz", "taste Clavi"]),
+    3: dict(kick=["kick Dub 1", "kick Dub 3", "kick Samt", "kick Soft Kick", "kick Pure"],
+            snare=["snare Dub Rim", "snare Schnipser", "snare Lofi Rim", "snare Rim Holz"],
+            hat=["hat Staub 1", "hat Staub 2", "hat Staub 3", "hat Staub 4", "hat Staub 5", "hat Rassel weich"],
+            fl=["ton Dub Akkord"]),
+}
+RUHIG_PERC = ["perc Conga V", "perc Bongo hoch", "perc Bongo tief", "perc Shaker V", "perc Tamburin V", "perc Djembe", "perc Darbuka S", "perc Cajon G", "perc Bobobo",
+              "perc Dub Tom", "perc Tropfen", "perc Holz weich", "perc Guiro V", "perc Claves V", "perc Tumba", "perc Agogo V", "perc Triangel V", "perc Cabasa V"]
+RUHIG_BASS = ["bass Sub", "bass Dub", "bass Warm", "bass Reese weich", "bass Kontrabass", "bass E-Bass", "bass Jazzbass", "bass FM Tief"]
+RUHIG_MELODIE = ["taste Rhodes", "taste E-Piano", "taste Flügel", "taste Klavier", "taste Wurli", "taste Clavi", "taste Digitalpiano", "saite Zupfer", "saite Gitarre",
+                 "saite Harfe", "saite E-Gitarre", "saite Stahlgitarre", "saite Jazzgitarre", "saite Volksharfe", "saite Psalter", "saite Dan Tranh", "blas Tenorsax",
+                 "blas Altsax", "blas Okarina", "blas Mundharmonika", "blas Blockflöte", "ton Kalimba", "ton Glöckchen weich", "ton Vibraphon", "ton Marimba", "ton Mbira"]
+RUHIG_FX = ["fx Vinyl Knistern", "fx Regen", "fx Meer", "fx Vogel", "fx Echo Tropfen", "fx Dub Sirene", "fx Handsirene", "fx Bandstopp"]
+
+
+def _klaenge_ruhig(r, projekt, stil, setz):
+    """Downtempo, Dub, Dub-Techno: weiche Trommeln, ein echter Bass, ein Instrument als Melodie, Fläche oder Dub-Akkord."""
+    d = STILE[stil]
+    art = RUHIG[d["ruhig"]]
+    grundton = int(projekt.get("grundton", 0)) % 12
+    hall = d["hall"]
+
+    def nimm(namen, ersatz):
+        da = _da(namen)
+        return r.choice(da) if da else ersatz
+
+    def hoehe(k, von, bis):                             # liegt der Klang (nach dem Stimmen) in dieser Lage?
+        m = klang.merkmal(k)
+        st = klang.stimmung(k, grundton)
+        return bool(m) and st is not None and von <= m["ton"] + st <= bis
+
+    setz(0, "Kick", nimm(art["kick"], "kick/Weich"), "kick", decay=1.0)
+    setz(1, "Rim" if d["ruhig"] >= 2 else "Snare", nimm(art["snare"], "snare/Rim"), "snare", mal=0.9, rev=0.35 * hall, dly=0.25 if d["ruhig"] >= 2 else 0.05)
+    setz(2, "Hat", nimm(art["hat"], "hat/Zu"), "hat", pan=-0.15, cut=0.9, var=0.2, sc=0.1)
+    setz(3, "Perc", nimm(RUHIG_PERC, "perc/Rim"), "perc", pan=0.2, rev=0.3 * hall, dly=r.choice([0, 0.2, 0.35]), var=0.2)
+    baesse = [k for k in _da(RUHIG_BASS) if hoehe(k, 24, 46)]
+    if baesse and r.random() < 0.85:
+        setz(4, "Bass", r.choice(baesse), "ton", mal=1.5, sc=0.3 if d["ruhig"] != 2 else 0.1, cut=0.85)
+    else:
+        setz(4, "Bass", typ=1, wave=r.choice([0, 1]), okt=0, cut=0.3, res=0.2, envmod=0.3, fdecay=0.3, decay=0.6, rel=0.12, sub=0.8, vol=0.85, sc=0.3)
+    melo = [k for k in _da(RUHIG_MELODIE) if hoehe(k, 52, 80)]
+    setz(5, "Melodie", r.choice(melo) if melo else "perc/Handpan", "ton", mal=1.0, rev=0.45 * hall, dly=r.choice([0.25, 0.4, 0.5]), pan=r.uniform(-0.25, 0.25), sc=0.15)
+    fl = [k for k in _da(art["fl"]) if klang.stimmung(k, grundton) is not None]
+    dub = d["ruhig"] >= 2
+    setz(6, "Akkord" if dub else "Fläche", r.choice(fl) if fl else "perc/Handpan", "ton", mal=0.8 if dub else 0.7,
+         rev=0.5 * hall, dly=0.75 if dub else 0.2, sc=0.35 if d["ruhig"] != 2 else 0.1, pan=0.12, cut=0.8 if dub else 1.0)
+    setz(7, "FX", nimm(RUHIG_FX, "fx/Crash"), "fx", mal=0.7, rev=0.5, dly=0.5)
+    projekt["g"].update(dly_fb=r.uniform(0.55, 0.72) if dub else 0.45, dly_time=r.choice([2, 3, 3]) if dub else r.choice([3, 4]))
+
+
 def _folge(r, skala):
     """Stufen-Folge für zwei Takte in Vierteltakten: meist Grundton, am Ende ein Schritt weg – das zieht nach vorn."""
     st = SKALEN[skala]
@@ -349,7 +504,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None):
     vorlagen = [[0, 0, 5, 6], [0, 0, 3, 2], [0, 3, 0, 4], [0, 5, 3, 4], [0, 0, 0, 6], [0, 2, 0, 5], [0, 0, 5, 3], [0, 6, 5, 6]]
     grade = r.choice(vorlagen)
     p["akkorde"] = {"stufen": [(_grad(sk, d_ % len(st_)) - (12 if d_ % len(st_) >= 4 else 0)) for d_ in grade] + [0] * 4, "n": 4,
-                    "schritte": 32 if d.get("psy") or stil == "Ambient-Techno" else 16}
+                    "schritte": 32 if d.get("psy") or d.get("ruhig") or stil == "Ambient-Techno" else 16}
     _folge(r, sk)
     folge = [0] * 8
     p["folge"] = list(folge)
@@ -359,6 +514,10 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None):
         p["spuren"][i_]["p"]["keyref"] = p["grundton"]
     teile = {0: kick(r, stil), 1: snare(r, d["snare"]), 2: hat(r, d["hat"]), 3: offen(r, d["hat"]),
              4: bass(r, d["bass"], sk, folge), 5: acid(r, sk, 0.4 + 0.4 * d["acid"]), 6: stab(r, sk, folge, stil), 7: fx(r)}
+    ruhig = d.get("ruhig", 0)
+    if ruhig:
+        teile[5], teile[6], teile[7] = melodie(r, sk, 0.3 + 0.4 * d["acid"]), stab_ruhig(r, ruhig), fx_ruhig(r)
+        teile[3] = {i: schritt(vel=r.choice([60, 72, 84]), prob=r.choice([100, 80, 60])) for i in range(L) if euklid(r.choice([3, 4, 5]), 16, r.randint(0, 7))[i % 16] and i % 4}
     if d.get("psy"):
         teile[3] = {i: schritt(vel=r.choice([70, 84, 100]), prob=r.choice([100, 100, 75])) for i in range(L) if euklid(r.choice([5, 7]), 16, r.randint(0, 5))[i % 16] and i % 4}
         teile[7] = {pos: schritt(vel=r.choice([80, 96, 110]), note=r.choice([0, 0, 0, _grad(sk, 2), _grad(sk, 4), _grad(sk, 4) - 12, 12]), prob=r.choice([100, 80, 60]))
@@ -373,14 +532,18 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None):
     snare_art = "back" if d["snare"] == "rim" else d["snare"]
     kick_b, snare_b, hat_b = kick(r, stil), snare(r, snare_art), hat(r, "16" if d["hat"] != "16" else "off")
     offen_b = offen(r, "x")
-    bass_b = bass(r, {"huepf": "off", "off": "huepf", "roll": "roll", "tief": "tief"}[d["bass"]], sk, [x for x in folge[:4]] + [folge[6]] * 2 + folge[6:])
+    bass_b = bass(r, {"huepf": "off", "off": "huepf", "roll": "roll", "tief": "tief"}.get(d["bass"], d["bass"]), sk, [x for x in folge[:4]] + [folge[6]] * 2 + folge[6:])
     acid_b, acid_c = acid(r, sk, 0.5 + 0.3 * d["acid"]), acid(r, sk, 0.75)
     stab_b = stab(r, sk, folge, stil)
+    if ruhig:
+        acid_b, acid_c, stab_b = melodie(r, sk, 0.5), melodie(r, sk, 0.8), stab_ruhig(r, ruhig)
+        snare_b, hat_b = snare(r, d["snare"]), hat(r, "off" if d["hat"] == "locker" else "locker")
+        bass_b = bass(r, d["bass"], sk, folge)
     halb = {k: v for k, v in teile[1].items() if k % 8 == 4}
     wirbel = {i: schritt(vel=58 + i * 2, ratch=2 if i >= 28 else 1) for i in range(L) if i >= 24 or (i >= 16 and i % 2 == 0) or i % 4 == 0}
     gipfel_kick = dict(teile[0])
     gipfel_kick.update({L - 3: schritt(vel=92), L - 1: schritt(vel=104)})
-    hoch = {k: v[:1] + [v[1] + 12] + v[2:] for k, v in acid_c.items()}
+    hoch = {k: v[:1] + [v[1] + 12] + v[2:] for k, v in acid_c.items()} if not ruhig else acid_c
     mit_stab = teile[6] if d["stab"] >= 0.4 or d.get("psy", 0) >= 2 else {}
     plan = [
         ("Intro", {2: teile[2], 3: teile[3], 4: teile[4], 6: teile[6] if d["stab"] > 0.5 else {}}),
@@ -428,19 +591,19 @@ def spur_wuerfeln(projekt, muster_nr, spur, saat=None):
     if spur == 0:
         s = kick(r, stil)
     elif spur == 1:
-        s = snare(r, r.choice([d["snare"], "back"]))
+        s = snare(r, r.choice([d["snare"], "back"]) if not d.get("ruhig") else d["snare"])
     elif spur == 2:
-        s = hat(r, r.choice(["off", "16", d["hat"]]))
+        s = hat(r, r.choice(["off", "16", d["hat"]]) if not d.get("ruhig") else r.choice(["off", "locker", d["hat"]]))
     elif spur == 3:
         s = offen(r, "x")
     elif spur == 4:
-        s = bass(r, r.choice([d["bass"], "huepf", "roll", "off"]), sk, folge)
+        s = bass(r, r.choice([d["bass"], "huepf", "roll", "off"]) if not d.get("ruhig") else d["bass"], sk, folge)
     elif spur == 5:
-        s = acid(r, sk, r.uniform(0.4, 0.9))
+        s = melodie(r, sk, r.uniform(0.3, 0.9)) if d.get("ruhig") else acid(r, sk, r.uniform(0.4, 0.9))
     elif spur == 6:
-        s = stab(r, sk, folge, stil)
+        s = stab_ruhig(r, d["ruhig"]) if d.get("ruhig") else stab(r, sk, folge, stil)
     else:
-        s = fx(r)
+        s = fx_ruhig(r) if d.get("ruhig") else fx(r)
     if not syn:
         s = {k: (v if spur >= 4 else v[:1] + [0] + v[2:]) for k, v in s.items()}
     m = projekt["muster"][muster_nr]

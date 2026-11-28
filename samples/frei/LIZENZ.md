@@ -338,3 +338,325 @@ under the Creative Commons Zero (CC0) license.“
 Diese Klänge hat `werkzeug/psy_bauen.py` aus Sinus, Säge, Rauschen, Filtern und Hall errechnet – keine fremden Aufnahmen. Sie werden hiermit ebenfalls unter CC0 gestellt.
 
 kick Psy 1, kick Psy 2, kick Psy 3, kick Psy 4, kick Psy 5, kick Psy 6, kick Psy 7, kick Psy 8, kick Psy 9, kick Psy 10, kick Psycore 1, kick Psycore 2, kick Psycore 3, kick Psycore 4, kick Psycore 5, kick Psycore 6, kick Dunkel 1, kick Dunkel 2, kick Dunkel 3, kick Dunkel 4, bass Psy Kurz 1, bass Psy Kurz 2, bass Psy Kurz 3, bass Psy Kurz 4, bass Reese 1, bass Reese 2, bass Reese 3, bass FM Knurr 1, bass FM Knurr 2, bass FM Knurr 3, bass FM Knurr 4, bass Sub Schlag 1, bass Sub Schlag 2, psy Zap 1, psy Zap 2, psy Zap 3, psy Zap 4, psy Zap 5, psy Zap 6, psy Zap 7, psy Zap 8, psy Zap 9, psy Zap 10, psy Quetscher 1, psy Quetscher 2, psy Quetscher 3, psy Quetscher 4, psy Quetscher 5, psy Quetscher 6, psy Quetscher 7, psy Quetscher 8, psy Alien 1, psy Alien 2, psy Alien 3, psy Alien 4, psy Alien 5, psy Alien 6, psy Alien 7, psy Alien 8, psy Blubber 1, psy Blubber 2, psy Blubber 3, psy Blubber 4, psy Blubber 5, psy Blubber 6, psy Kreisch 1, psy Kreisch 2, psy Kreisch 3, psy Kreisch 4, psy Glitch 1, psy Glitch 2, psy Glitch 3, psy Glitch 4, psy Glitch 5, psy Glitch 6, psy Glitch 7, psy Glitch 8, psy Tropfen 1, psy Tropfen 2, psy Tropfen 3, psy Tropfen 4, atmo Dröhnen 1, atmo Dröhnen 2, atmo Dröhnen 3, atmo Dröhnen 4, atmo Dröhnen 5, atmo Dröhnen 6, atmo Dröhnen 7, atmo Dröhnen 8, atmo Wind 1, atmo Wind 2, atmo Wind 3, atmo Höhle 1, atmo Höhle 2, atmo Höhle 3, atmo Geisterchor 1, atmo Geisterchor 2, atmo Geisterchor 3, atmo Metall 1, atmo Metall 2, atmo Metall 3, fx Aufbau 1, fx Aufbau 2, fx Aufbau 3, fx Aufbau 4, fx Aufbau 5, fx Abfall 1, fx Abfall 2, fx Abfall 3, fx Abfall 4, fx Einschlag 1, fx Sog 1, fx Einschlag 2, fx Sog 2, fx Einschlag 3, fx Sog 3, fx Einschlag 4, fx Einschlag 5, fx Stotter 1, fx Stotter 2, fx Stotter 3, stimme Ah dunkel, stimme Oh dunkel, stimme Uh dunkel, stimme Ih dunkel, stimme Roboter 1, stimme Roboter 2, stimme Roboter 3, hat Psy 1, hat Psy 2, hat Psy 3, hat Psy 4, hat Psy 5, hat Psy 6, snare Psy 1, snare Psy 2, snare Psy 3, snare Psy 4, snare Psycore Clap, perc FM Tom 1, perc FM Tom 2, perc FM Tom 3, perc FM Tom 4, perc Metall 1, perc Metall 2, perc Metall 3, perc Metall 4, perc Klick 1, perc Klick 2, perc Klick 3, perc Klick 4, perc Tribal 1, perc Tribal 2, perc Tribal 3, perc Tribal 4
+
+## Zweite Ladung: Instrumente und akustische Schlagzeuge
+
+Gebaut mit `werkzeug/mehr_bauen.py`. Alle Quellen stehen unter **CC0 1.0** (Lizenzdatei im jeweiligen Repo).
+
+### VCSL
+
+https://github.com/sgossner/VCSL
+
+| Klang | Datei |
+|---|---|
+| taste Flügel 1 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C2_vl3_rr1.wav` |
+| taste Flügel 2 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#2_vl3_rr1.wav` |
+| taste Flügel 3 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C3_vl3_rr1.wav` |
+| taste Flügel 4 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#3_vl3_rr1.wav` |
+| taste Flügel 5 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C4_vl3_rr1.wav` |
+| taste Flügel 6 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_F#4_vl3_rr1.wav` |
+| taste Flügel 7 | `Chordophones/Zithers/Grand Piano, Steinway B/Sus/JHPiano_Sus_Close_C5_vl3_rr1.wav` |
+| taste Klavier 1 | `Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl2_rr1_B2.wav` |
+| taste Klavier 2 | `Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl2_rr1_G3.wav` |
+| taste Klavier 3 | `Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl2_rr1_B3.wav` |
+| taste Klavier 4 | `Chordophones/Zithers/Upright Piano, Knight/Sustains/Player_vl2_rr1_B4.wav` |
+| taste E-Piano 1 | `Electrophones/TX81Z/FM Piano/FMPiano_C2_vl2.wav` |
+| taste E-Piano 2 | `Electrophones/TX81Z/FM Piano/FMPiano_C3_vl2.wav` |
+| taste E-Piano 3 | `Electrophones/TX81Z/FM Piano/FMPiano_G#3_vl2.wav` |
+| taste E-Piano 4 | `Electrophones/TX81Z/FM Piano/FMPiano_C4_vl2.wav` |
+| taste E-Piano 5 | `Electrophones/TX81Z/FM Piano/FMPiano_C5_vl2.wav` |
+| bass FM Tief 1 | `Electrophones/TX81Z/FM Piano/FMPiano_C1_vl2.wav` |
+| bass FM Tief 2 | `Electrophones/TX81Z/FM Piano/FMPiano_G#1_vl2.wav` |
+| taste Clavi 1 | `Electrophones/TX81Z/Clavisynth/Clavisynth_C2_vl2.wav` |
+| taste Clavi 2 | `Electrophones/TX81Z/Clavisynth/Clavisynth_C3_vl2.wav` |
+| taste Clavi 3 | `Electrophones/TX81Z/Clavisynth/Clavisynth_C4_vl2.wav` |
+| taste Digitalpiano 1 | `Electrophones/TX81Z/Piano 1/Piano 1_C3_vl2.wav` |
+| taste Digitalpiano 2 | `Electrophones/TX81Z/Piano 1/Piano 1_C4_vl2.wav` |
+| taste Orgel 1 | `Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_C2.wav` |
+| taste Orgel 2 | `Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_A2.wav` |
+| taste Orgel 3 | `Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_D#3.wav` |
+| taste Orgel 4 | `Aerophones/Edge-blown Aerophones/Pipe Organ/Loud/Rode_Man3Open_C4.wav` |
+| taste Truhenorgel 1 | `Aerophones/Edge-blown Aerophones/Renaissance Organ/4'/RenOrgan_4foot_Room_C3_rr1.wav` |
+| taste Truhenorgel 2 | `Aerophones/Edge-blown Aerophones/Renaissance Organ/4'/RenOrgan_4foot_Room_C4_rr1.wav` |
+| taste Cembalo 2 | `Chordophones/Zithers/Harpsichord, French/Releases/Harpsi2_Rel_C4_rr1_Main.wav` |
+| saite Harfe 1 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_C3_mf3.wav` |
+| saite Harfe 2 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_G3_mf1.wav` |
+| saite Harfe 3 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_B3_mf1.wav` |
+| saite Harfe 4 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_A4_mf1.wav` |
+| saite Harfe 5 | `Chordophones/Composite Chordophones/Concert Harp/KSHarp_C5_mf1.wav` |
+| saite Volksharfe 1 | `Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#2_v2_RR1.wav` |
+| saite Volksharfe 2 | `Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_F#3_v2_RR1.wav` |
+| saite Volksharfe 3 | `Chordophones/Composite Chordophones/Folk Harp/EWHarp_Normal_D4_v2_RR1.wav` |
+| saite Psalter 1 | `Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_A#3_Main_Pluck_rr1.wav` |
+| saite Psalter 2 | `Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_D4_Main_Pluck_rr1.wav` |
+| saite Psalter 3 | `Chordophones/Zithers/Psaltery, Bowed and Plucked/Pluck/BowedPsaltery_A#4_Main_Pluck_rr1.wav` |
+| atmo Psalter Bogen 1 | `Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_C4_Main_LongBow_rr1.wav` |
+| atmo Psalter Bogen 2 | `Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_D4_Main_LongBow_rr1.wav` |
+| saite Dan Tranh 1 | `Chordophones/Zithers/Dan Tranh/Normal/B2_f_1.wav` |
+| saite Dan Tranh 2 | `Chordophones/Zithers/Dan Tranh/Normal/G#3_f_1.wav` |
+| saite Dan Tranh 3 | `Chordophones/Zithers/Dan Tranh/Normal/D#4_f_1.wav` |
+| saite Strumstick 1 | `Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str2_Main_D3_vl2_rr1.wav` |
+| saite Strumstick 2 | `Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_G3_vl2_rr1.wav` |
+| saite Strumstick 3 | `Chordophones/Composite Chordophones/Strumstick/Finger/Strumstick_Finger_Str3_Main_D4_vl2_rr1.wav` |
+| blas Didgeridoo 1 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Sus2_Main.wav` |
+| blas Didgeridoo 2 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Sus3_Main.wav` |
+| blas Didgeridoo 3 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Sus8_Main.wav` |
+| blas Didgeridoo Stoß 1 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Bark1_Main_rr3.wav` |
+| blas Didgeridoo Stoß 2 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_BarkDown2_Main.wav` |
+| blas Tenorsax 1 | `Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_F#2_vl2_rr1.wav` |
+| blas Tenorsax 2 | `Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_D3_vl2_rr1.wav` |
+| blas Tenorsax 3 | `Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_F#3_vl2_rr1.wav` |
+| blas Tenorsax 4 | `Aerophones/Reed Aerophones/Tenor Saxophone/Non-Vibrato/BrettTenor_NV_Main_C4_vl2_rr1.wav` |
+| blas Tenorsax kurz 1 | `Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#2_vl2_rr1.wav` |
+| blas Tenorsax kurz 2 | `Aerophones/Reed Aerophones/Tenor Saxophone/Staccato/BrettTenor_Staccato_Main_G#3_vl2_rr1.wav` |
+| blas Okarina 1 | `Aerophones/Edge-blown Aerophones/Ocarina, Typical/Sustains/Sus/StdOcarina_Sus_E4.wav` |
+| blas Okarina 2 | `Aerophones/Edge-blown Aerophones/Ocarina, Typical/Sustains/Sus/StdOcarina_Sus_A4.wav` |
+| blas Okarina 3 | `Aerophones/Edge-blown Aerophones/Ocarina, Typical/Sustains/Sus/StdOcarina_Sus_C5.wav` |
+| blas Mundharmonika 1 | `Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_C4.wav` |
+| blas Mundharmonika 2 | `Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_G4.wav` |
+| blas Mundharmonika 3 | `Aerophones/Free Aerophones/Harmonica-Hohner-Special20-C/Sustains/Normal/Hohner-Special20_Normal_C5.wav` |
+| blas Blockflöte 1 | `Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/Staccato/TenRecorder_Stac_C4_rr1_Main.wav` |
+| blas Blockflöte 2 | `Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_G4_rr1_Main.wav` |
+| blas Bassflöte 1 | `Aerophones/Edge-blown Aerophones/Baroque Bass Recorder/Staccato/BassRecorder_Stac_C3_rr1_Main.wav` |
+| blas Bassflöte 2 | `Aerophones/Edge-blown Aerophones/Baroque Bass Recorder/Staccato/BassRecorder_Stac_G3_rr1_Main.wav` |
+| fx Handsirene 1 | `Aerophones/Free Aerophones/Siren/Main_SirenWhistle-002.wav` |
+| fx Handsirene 2 | `Aerophones/Free Aerophones/Siren/Main_SirenWhistle-008.wav` |
+
+### karoryfer.meatbass
+
+https://github.com/sfzinstruments/karoryfer.meatbass
+
+| Klang | Datei |
+|---|---|
+| bass Kontrabass 1 | `Samples/pizz/eb1_vl3_rr1.wav` |
+| bass Kontrabass 2 | `Samples/pizz/a1_vl3_rr1.wav` |
+| bass Kontrabass 3 | `Samples/pizz/eb2_vl3_rr1.wav` |
+| bass Kontrabass 4 | `Samples/pizz/gb2_vl3_rr1.wav` |
+| bass Kontrabass Bogen 1 | `Samples/arco/eb1_vl3_down.wav` |
+| bass Kontrabass Bogen 2 | `Samples/arco/a1_vl3_down.wav` |
+| bass Kontrabass Bogen 3 | `Samples/arco/eb2_vl3_down.wav` |
+
+### dsmolken.double-bass
+
+https://github.com/sfzinstruments/dsmolken.double-bass
+
+| Klang | Datei |
+|---|---|
+| bass Jazzbass 1 | `pizz/pizz_g1_ma.wav` |
+| bass Jazzbass 2 | `pizz/pizz_bb1_ma.wav` |
+| bass Jazzbass 3 | `pizz/pizz_a2_ma.wav` |
+
+### karoryfer.growlybass
+
+https://github.com/sfzinstruments/karoryfer.growlybass
+
+| Klang | Datei |
+|---|---|
+| bass E-Bass 1 | `sustain/db2_f_rr1.wav` |
+| bass E-Bass 2 | `sustain/gb2_f_rr1.wav` |
+| bass E-Bass kurz 1 | `staccato/db2_staccato_rr1.wav` |
+| bass E-Bass kurz 2 | `staccato/e2_staccato_rr1.wav` |
+
+### karoryfer.black-and-green-guitars
+
+https://github.com/sfzinstruments/karoryfer.black-and-green-guitars
+
+| Klang | Datei |
+|---|---|
+| saite E-Gitarre 1 | `Samples/green/ord/twang_e3_mf_rr1.wav` |
+| saite E-Gitarre 2 | `Samples/green/ord/twang_g3_mf_rr1.wav` |
+| saite E-Gitarre 3 | `Samples/green/ord/twang_b3_mf_rr1.wav` |
+| saite E-Gitarre 4 | `Samples/green/ord/twang_e4_mf_rr1.wav` |
+| saite E-Gitarre dunkel 1 | `Samples/black/ord/twang_e3_mf_rr1.wav` |
+| saite E-Gitarre dunkel 2 | `Samples/black/ord/twang_a3_mf_rr1.wav` |
+| saite E-Gitarre kurz 1 | `Samples/green/stac/staccato_e3_rr1.wav` |
+| saite E-Gitarre kurz 2 | `Samples/green/stac/staccato_a3_rr1.wav` |
+| saite E-Gitarre kurz 3 | `Samples/green/stac/staccato_e4_rr1.wav` |
+
+### karoryfer.emilyguitar
+
+https://github.com/sfzinstruments/karoryfer.emilyguitar
+
+| Klang | Datei |
+|---|---|
+| saite Gitarre 1 | `notes/eb3_mf_rr1.wav` |
+| saite Gitarre 2 | `notes/a3_mf_rr1.wav` |
+| saite Gitarre 3 | `notes/eb4_mf_rr1.wav` |
+| saite Gitarre 4 | `notes/gb4_mf_rr1.wav` |
+
+### karoryfer.shinyguitar
+
+https://github.com/sfzinstruments/karoryfer.shinyguitar
+
+| Klang | Datei |
+|---|---|
+| saite Stahlgitarre 1 | `Samples/acoustic/a2_vl3_rr1_1.wav` |
+| saite Stahlgitarre 2 | `Samples/acoustic/eb3_vl3_rr1_1.wav` |
+| saite Stahlgitarre 3 | `Samples/acoustic/a3_vl3_rr1_1.wav` |
+| saite Stahlgitarre 4 | `Samples/acoustic/eb4_vl3_rr1_1.wav` |
+| saite Jazzgitarre 1 | `Samples/electric/a2_vl3_rr1_2.wav` |
+| saite Jazzgitarre 2 | `Samples/electric/eb3_vl3_rr1_2.wav` |
+| saite Jazzgitarre 3 | `Samples/electric/c4_vl3_rr1_2.wav` |
+
+### karoryfer.weresax
+
+https://github.com/sfzinstruments/karoryfer.weresax
+
+| Klang | Datei |
+|---|---|
+| blas Altsax 1 | `Samples/alto/g3_p_rr1_cnd.wav` |
+| blas Altsax 2 | `Samples/alto/c4_p_rr1_cnd.wav` |
+| blas Altsax 3 | `Samples/alto/e4_p_rr1_cnd.wav` |
+
+### virtuosity_drums
+
+https://github.com/sfzinstruments/virtuosity_drums
+
+| Klang | Datei |
+|---|---|
+| kick Lofi 1 | `Samples/lofi/kick/lofi_kick_snoff_vl3_rr1.flac` |
+| kick Lofi 2 | `Samples/lofi/kick/lofi_kick_snoff_vl4_rr2.flac` |
+| kick Akustik 1 | `Samples/mid/kick/mid_kick_snoff_vl3_rr1.flac` |
+| kick Akustik 2 | `Samples/mid/kick/mid_kick_snoff_vl4_rr2.flac` |
+| snare Lofi 1 | `Samples/lofi/snare/lofi_snare_center_vl26.flac` |
+| snare Lofi 2 | `Samples/lofi/snare/lofi_snare_offcenter_vl26.flac` |
+| snare Lofi Rim 1 | `Samples/lofi/snare/lofi_snare_crossstick_vl9.flac` |
+| snare Lofi Rim 2 | `Samples/lofi/snare/lofi_snare_crossstick_vl14.flac` |
+| snare Lofi Knall 1 | `Samples/lofi/snare/lofi_snare_rimshot_vl9.flac` |
+| snare Akustik 1 | `Samples/mid/snare/mid_snare_center_vl26.flac` |
+| snare Akustik 2 | `Samples/mid/snare/mid_snare_offcenter_vl26.flac` |
+| snare Rim Holz 1 | `Samples/mid/snare/mid_snare_crossstick_vl9.flac` |
+| snare Rim Holz 2 | `Samples/mid/snare/mid_snare_crossstick_vl14.flac` |
+| hat Lofi 1 | `Samples/lofi/hh/lofi_hh_34_vl3_rr4.flac` |
+| hat Lofi 2 | `Samples/lofi/hh/lofi_hh_closed_vl3_rr4.flac` |
+| hat Lofi 3 | `Samples/lofi/hh/lofi_hh_open_vl3_rr3.flac` |
+| hat Lofi 4 | `Samples/lofi/hh/lofi_hh_pedal_vl3_rr1.flac` |
+| hat Akustik 1 | `Samples/mid/hh/mid_hh_34_vl3_rr4.flac` |
+| hat Akustik 2 | `Samples/mid/hh/mid_hh_closed_vl3_rr4.flac` |
+| hat Akustik 3 | `Samples/mid/hh/mid_hh_open_vl3_rr3.flac` |
+| hat Akustik 4 | `Samples/mid/hh/mid_hh_pedal_vl3_rr1.flac` |
+| hat Ride Akustik 1 | `Samples/mid/ride/mid_ride_bell_vl3_rr1.flac` |
+| hat Ride Akustik 2 | `Samples/mid/ride/mid_ride_ride_vl3_rr1.flac` |
+| perc Lofi Tom tief 1 | `Samples/lofi/ltom/lofi_ltom_center_vl12.flac` |
+| perc Lofi Tom hoch 1 | `Samples/lofi/htom/lofi_htom_center_vl12.flac` |
+| perc Agogo V 2 | `Samples/perc/close/agogo/Agogo_High_v3_rr6_Close.wav` |
+| perc Bongo hoch 2 | `Samples/perc/close/bongoh/BongoH_Hit1_v2_rr6_Close.wav` |
+| perc Bongo tief 1 | `Samples/perc/close/bongol/BongoL_Hit1_v1_rr6_Close.wav` |
+| perc Bongo tief 2 | `Samples/perc/close/bongol/BongoL_Hit1_v2_rr6_Close.wav` |
+| perc Cabasa V 1 | `Samples/perc/close/cabasa/Cabasa1_Rub_v1_rr6_Close.wav` |
+| perc Conga V 1 | `Samples/perc/close/conga/Conga_17_HitHM1_1_70_rr6_Close.wav` |
+| perc Conga V 2 | `Samples/perc/close/conga/Conga_17_HitHM1_71_127_rr6_Close.wav` |
+| perc Conga V 3 | `Samples/perc/close/conga/Conga_22_HitN_1_50_rr6_Close.wav` |
+| perc Kuhglocke V 1 | `Samples/perc/close/cowbell/Cowbell1_Normal_v1_rr6_Close.wav` |
+| perc Guiro V 1 | `Samples/perc/close/guiro/Guiro_Fast_rr6_Close.wav` |
+| perc Guiro V 2 | `Samples/perc/close/guiro/Guiro_Med_rr6_Close.wav` |
+| perc Shaker V 1 | `Samples/perc/close/shaker/LShaker_Shake1D_rr6_Close.wav` |
+| perc Shaker V 2 | `Samples/perc/close/shaker/LShaker_Shake1U_rr6_Close.wav` |
+| perc Tamburin V 1 | `Samples/perc/close/tambourine/Tamb1_Shake_rr5_Close.wav` |
+| perc Tamburin V 2 | `Samples/perc/close/tambourine/Tamb1_Shake_rr8_Close.wav` |
+| perc Triangel V 1 | `Samples/perc/close/triangle/Triangle1_HitM_v1_rr6_Close.wav` |
+| perc Tumba 1 | `Samples/perc/close/tumba/Tumba_24_HitN_101_127_rr6_Close.wav` |
+| perc Tumba 2 | `Samples/perc/close/tumba/Tumba_24_HitN_41_70_rr6_Close.wav` |
+| perc Vibraslap V 1 | `Samples/perc/close/vibraslap/Vibraslap1_1_Hit_1_70_rr6_Close.wav` |
+| perc Cuica 1 | `Samples/perc/oh/cuica/Long_p2_Main_vl1_rr6.wav` |
+| perc Cuica 2 | `Samples/perc/oh/cuica/Long_p7_Main_vl1_rr4.wav` |
+| perc Timbales 1 | `Samples/perc/oh/timbales/timb13_vl4_rr3.wav` |
+| perc Timbales 2 | `Samples/perc/oh/timbales/timb14_vl3_rr4.wav` |
+| perc Holzblock V 1 | `Samples/perc/oh/woodblock/woodblock_hi_vl5_rr2.wav` |
+
+### karoryfer.swirly-drums
+
+https://github.com/sfzinstruments/karoryfer.swirly-drums
+
+| Klang | Datei |
+|---|---|
+| kick Cajon 1 | `Samples/cajon_kick/cajon_kick_vl10_rr1_front.wav` |
+| kick Cajon 2 | `Samples/cajon_kick/cajon_kick_vl10_rr1_rear.wav` |
+| kick Schnarr 1 | `Samples/kick_buzz/buzz_kick_with_snare_buzz_vl8_rr1.wav` |
+| kick Pauke 1 | `Samples/marching_kick/marching_kick_vl16_rr1_beater.wav` |
+| kick Pauke 2 | `Samples/marching_kick/marching_kick_vl16_rr1_reso.wav` |
+| snare Besen 1 | `Samples/snare_main/snare_hit_vl9_rr1_btm.wav` |
+| snare Besen 2 | `Samples/snare_main/snare_hit_vl9_rr1_top.wav` |
+| snare Besen Stich 1 | `Samples/snare_dig/snare_dig_vl6_rr1_btm.wav` |
+| snare Besen Rand 1 | `Samples/snare_edge/snare_edge_vl8_rr1_btm.wav` |
+| snare Besen Flattern 1 | `Samples/snare_flutter/flutter_rr1.wav` |
+| snare Besen Rühren 1 | `Samples/snare_stir/stir_dl1_rr1.wav` |
+| snare Besen Rühren 2 | `Samples/snare_stir/stir_dl3_rr1.wav` |
+| hat Besen zu 1 | `Samples/hat_closed/hh_closed_vl7_rr1.wav` |
+| hat Besen zu 2 | `Samples/hat_closed/hh_closed_vl11_rr1.wav` |
+| hat Besen eng 1 | `Samples/hat_tight/hh_tight_vl11_rr1.wav` |
+| hat Besen halb 1 | `Samples/hat_half/hh_half_vl7_rr1.wav` |
+| hat Besen offen 1 | `Samples/hat_open/hh_open_vl8_rr1.wav` |
+| hat Besen offen 2 | `Samples/hat_open/hh_open_vl12_rr1.wav` |
+| hat Besen Fuß 1 | `Samples/hat_foot/hh_foot_vl7_rr1.wav` |
+| hat Besen Sizzle 1 | `Samples/hat_sizzling/hh_sizzling_vl8_rr1.wav` |
+| hat Besen Ride 1 | `Samples/ride/ride_vl9_rr1.wav` |
+| hat Besen Ride 2 | `Samples/ride/ride_vl13_rr1.wav` |
+| hat Besen Splash 1 | `Samples/splash/splash_vl9_rr1.wav` |
+| perc Darbuka S 1 | `Samples/darbouka/darbouka_vl5_rr1.wav` |
+| perc Darbuka S 2 | `Samples/darbouka/darbouka_vl8_rr1.wav` |
+| perc Darbuka S 3 | `Samples/darbouka/darbouka_vl11_rr1.wav` |
+| perc Djembe 1 | `Samples/djembe/djembe_vl5_rr1.wav` |
+| perc Djembe 2 | `Samples/djembe/djembe_vl8_rr1.wav` |
+| perc Djembe 3 | `Samples/djembe/djembe_vl11_rr1.wav` |
+| perc Bongo S hoch 1 | `Samples/hbongo/hbongo_vl8_rr1.wav` |
+| perc Bongo S tief 1 | `Samples/lbongo/lbongo_vl8_rr1.wav` |
+| perc Kuhglocke S 1 | `Samples/cowbell/cowbell_vl7_rr1.wav` |
+| perc Standtom 1 | `Samples/tom_floor/tom_floor_vl9_rr1.wav` |
+| perc Tom Besen 1 | `Samples/tom_mhi/tom_mhi_vl8_rr1.wav` |
+
+### karoryfer.big-rusty-drums
+
+https://github.com/sfzinstruments/karoryfer.big-rusty-drums
+
+| Klang | Datei |
+|---|---|
+| kick Rost 1 | `Samples/kick_24/kick/kick/k_vl8_rr1.flac` |
+| kick Rost 2 | `Samples/kick_24/kick/kick/k_vl12_rr1.flac` |
+| snare Rost 1 | `Samples/snare_14/center/top/sn_center_vl6_rr1.flac` |
+| snare Rost 2 | `Samples/snare_14/center/top/sn_center_vl9_rr1.flac` |
+| hat Rost zu 1 | `Samples/hihat_14/cl/cl/ht_cl_vl4_rr1.flac` |
+| hat Rost zu 2 | `Samples/hihat_14/cl/cl/ht_cl_vl6_rr1.flac` |
+| hat Rost Tritt 1 | `Samples/hihat_14/chik/cl/ht_chik_vl4_rr1.flac` |
+| hat Rost halb 1 | `Samples/hihat_14/ho/cl/ht_ho_vl3_rr1.flac` |
+| hat Rost offen 1 | `Samples/hihat_14/open/cl/ht_open_vl4_rr1.flac` |
+| hat Rost offen 2 | `Samples/hihat_14/open/cl/ht_open_vl6_rr1.flac` |
+| hat Rost Besen 1 | `Samples/hihat_14/cl_brush/cl/ht_cl_b_vl4_rr1.flac` |
+
+### karoryfer.frankensnare
+
+https://github.com/sfzinstruments/karoryfer.frankensnare
+
+| Klang | Datei |
+|---|---|
+| snare Franken 14 1 | `Samples/14a_basic/top/sn_vl8_rr1.flac` |
+| snare Franken Rimshot 1 | `Samples/13b_rimshot/top/sn_vl5_rr1.flac` |
+| snare Franken gedämpft 1 | `Samples/14p_muted/top/sm_vl6_rr1.flac` |
+| snare Franken Besen 1 | `Samples/14d_brush/top/sb_vl4_rr1.flac` |
+| snare Franken klein 1 | `Samples/10_basic/top/sn_vl5_rr1.flac` |
+| snare Franken groß 1 | `Samples/20_basic/top/sn_vl5_rr1.flac` |
+| snare Franken Feder 1 | `Samples/22_spring/top/sn_vl6_rr1.flac` |
+| snare Franken Schellen 1 | `Samples/13b_tamb/top/sn_vl6_rr1.flac` |
+| snare Klatscher 1 | `Samples/xtra_claps/clap_person1_rr1.flac` |
+| snare Klatscher 2 | `Samples/xtra_claps/clap_person3_rr1.flac` |
+
+### karoryfer.gogodze-phu-vol-i
+
+https://github.com/sfzinstruments/karoryfer.gogodze-phu-vol-i
+
+| Klang | Datei |
+|---|---|
+| perc Bobobo tief 1 | `Samples/bobobo/bobobo_bass_vl3_rr1.wav` |
+| perc Bobobo tief 2 | `Samples/bobobo/bobobo_bass_vl4_rr1.wav` |
+| perc Bobobo hoch 1 | `Samples/bobobo/bobobo_treble_l_vl3_rr1.wav` |
+| perc Bobobo hoch 2 | `Samples/bobobo/bobobo_treble_s_vl3_rr1.wav` |
+| perc Cajon G 1 | `Samples/cajon/dyn/cajon_rl1_rr1_dyn.wav` |
+| perc Cajon G 2 | `Samples/cajon/dyn/cajon_rl2_rel_rr1_dyn.wav` |
+| perc Cajon G 3 | `Samples/cajon/dyn/cajon_sl2_vl3_rr1_dyn.wav` |
+| perc Cajon G 4 | `Samples/cajon/dyn/cajon_sl6_rr1_dyn.wav` |
+
+## Selbst berechnet: die ruhige Bank
+
+Diese Klänge hat `werkzeug/ruhig_bauen.py` errechnet (Dub, Downtempo, Gemütliches) – keine fremden Aufnahmen. Sie werden hiermit ebenfalls unter CC0 gestellt.
+
+kick Dub 1, kick Dub 2, kick Dub 3, kick Dub 4, kick Samt 1, kick Samt 2, kick Samt 3, kick Staub 1, kick Staub 2, snare Dub Rim 1, snare Dub Rim 2, snare Dub Rim 3, snare Dub Rim 4, snare Staub 1, snare Staub 2, snare Staub 3, snare Staub 4, snare Schnipser 1, snare Schnipser 2, hat Staub 1, hat Staub 2, hat Staub 3, hat Staub 4, hat Staub 5, hat Staub offen 1, hat Staub offen 2, hat Staub offen 3, hat Rassel weich 1, hat Rassel weich 2, hat Rassel weich 3, bass Sub 1, bass Sub 2, bass Sub 3, bass Dub 1, bass Dub 2, bass Dub 3, bass Dub 4, bass Reese weich 1, bass Reese weich 2, bass Warm 1, bass Warm 2, taste Rhodes 1, taste Rhodes 2, taste Rhodes 3, taste Rhodes 4, taste Rhodes 5, taste Wurli 1, taste Wurli 2, taste Dub Orgel 1, taste Dub Orgel 2, taste Dub Orgel 3, taste Dub Orgel 4, ton Dub Akkord 1, ton Dub Akkord 2, ton Dub Akkord 3, ton Dub Akkord 4, ton Dub Akkord 5, ton Dub Akkord 6, saite Zupfer 1, saite Zupfer 2, saite Zupfer 3, saite Zupfer 4, saite Zupfer 5, ton Glöckchen weich 1, ton Glöckchen weich 2, ton Glöckchen weich 3, ton Glöckchen weich 4, ton Kalimba weich 1, ton Kalimba weich 2, ton Kalimba weich 3, atmo Fläche warm 1, atmo Fläche warm 2, atmo Fläche warm 3, atmo Fläche warm 4, atmo Streicher weich 1, atmo Streicher weich 2, atmo Chor 1, atmo Chor 2, atmo Chor 3, atmo Fläche Glas 1, atmo Fläche Glas 2, fx Dub Sirene 1, fx Dub Sirene 2, fx Dub Sirene 3, fx Dub Sirene 4, fx Vinyl Knistern, fx Bandstopp 1, fx Bandstopp 2, fx Regen, fx Meer, fx Vogel 1, fx Vogel 2, fx Vogel 3, fx Echo Tropfen 1, fx Echo Tropfen 2, fx Echo Tropfen 3, perc Dub Tom 1, perc Dub Tom 2, perc Dub Tom 3, perc Tropfen 1, perc Tropfen 2, perc Tropfen 3, perc Holz weich 1, perc Holz weich 2, perc Holz weich 3

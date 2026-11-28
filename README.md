@@ -5,8 +5,10 @@ im Vollbild, ohne Rechner.
 
 - 8 Spuren (jede Sample oder Synth), 16 Muster mit bis zu 64 Schritten, eigene Länge je Spur
 - je Schritt: Ton, Anschlag/Akzent, Länge, Slide, Wirbel (Ratchet), Chance
-- 490 Klänge ab Werk, alle gemeinfrei (CC0): echte Aufnahmen (Sonic Pi, Versilian VCSL, Meadowlark), 155 eigens berechnete
-  Psy-/Dunkel-Klänge (harte kurze Kicks, Zaps, Quetscher, Aliens, Dröhnen, Aufbauten, Einschläge) und 31 Tekk-Klänge;
+- 816 Klänge ab Werk, alle gemeinfrei (CC0): echte Aufnahmen (Sonic Pi, Versilian VCSL, Meadowlark, Karoryfer, Virtuosity Drums) –
+  darunter Flügel, E-Pianos, Orgeln, Gitarren, Harfen, Saxofone, Kontrabass, akustische und Lofi-Schlagzeuge –, 155 berechnete
+  Psy-/Dunkel-Klänge, 105 berechnete ruhige Klänge (Dub, Downtempo) und 31 Tekk-Klänge;
+- 12 Würfel-Stile von Hardtekk und Psycore bis Downtempo, Dub und Dub-Techno; Würfeln bei laufender Musik mit Übergang;
   Nachweis in `samples/frei/LIZENZ.md`. Klang-Regal zum Durchstöbern, eigene WAVs dazu
 - Synth mit Filter-Hüllkurve, Slide, Sub, Akkorden – von Hüpf-Bass über Acid bis Fläche
 - Würfel: Tekk, Hardtekk, Techno, Acid, Psy-Bounce, Psytrance, Dark Psy, Psycore, Ambient-Techno – je Track zwölf Muster (Intro, Haupt, Voll, Break und acht Variationen)

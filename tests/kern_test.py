@@ -74,7 +74,7 @@ print("Freie Klänge (CC0)")
 frei = klang.frei_liste()
 pruef(len(frei) >= 150 and os.path.isfile(os.path.join(klang.FREI_ORDNER, "LIZENZ.md")), f"{len(frei)} freie Klänge mit Lizenz-Nachweis")
 lizenz = open(os.path.join(klang.FREI_ORDNER, "LIZENZ.md"), encoding="utf-8").read()
-berechnet = {x.strip() for x in lizenz.split("## Selbst berechnet")[-1].split("\n\n")[-1].split(",")}
+berechnet = {x.strip() for teil in lizenz.split("## Selbst berechnet")[1:] for absatz in teil.split("\n## ")[0].split("\n\n") for x in absatz.split(",")}
 pruef(all(f"| {n} |" in lizenz or n in berechnet for n in frei), "jeder freie Klang steht mit Quelle in LIZENZ.md")
 for n in frei:
     x = klang.wav_lesen(klang.frei_pfad(n), RATE)
@@ -349,7 +349,7 @@ for stil in generator.STIL_NAMEN:
                 naechster = min(min(abs(klasse - s), 12 - abs(klasse - s)) for s in ziele)
                 if naechster > 0.06:
                     schief.append((stil, saat, sp["name"], kennung, round(naechster, 2)))
-pruef(geprueft > 25 and not schief, f"{geprueft} tonale Klänge in 27 Würfen: alle auf die Tonart gestimmt {schief[:3]}")
+pruef(geprueft > 25 and not schief, f"{geprueft} tonale Klänge in {3 * len(generator.STIL_NAMEN)} Würfen: alle auf die Tonart gestimmt {schief[:3]}")
 pruef(np.std(snare_db) < 2.0 and np.std(hat_db) < 2.5 and np.mean(kick_db) - np.mean(snare_db) > 3.5 and np.mean(snare_db) - np.mean(hat_db) > 4,
       f"Lautheit: Kick {np.mean(kick_db):.1f} dB · Snare {np.mean(snare_db):.1f} ± {np.std(snare_db):.1f} · Hat {np.mean(hat_db):.1f} ± {np.std(hat_db):.1f}")
 pruef(len(klang.becken("zu")) >= 12 and len(klang.becken("offen")) >= 8 and len(klang.snares()) >= 12,

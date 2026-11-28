@@ -18,7 +18,7 @@ FREI_AB = 48                                            # Sample-Plätze: 0–47
 EIGENE_AB = 1024
 EIGENE_PLAETZE = 320
 GRUPPEN = [("kick", "Kicks"), ("snare", "Snares & Claps"), ("hat", "Hats & Becken"), ("perc", "Percussion"),
-           ("bass", "Bass"), ("ton", "Töne"), ("atmo", "Flächen & Dunkles"), ("psy", "Psy"), ("stimme", "Stimmen"),
+           ("bass", "Bass"), ("ton", "Töne"), ("atmo", "Flächen & Dunkles"), ("psy", "Psy"), ("taste", "Tasten"), ("saite", "Saiten"), ("blas", "Bläser"), ("stimme", "Stimmen"),
            ("fx", "Effekte")]
 
 

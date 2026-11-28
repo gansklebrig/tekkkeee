@@ -1,4 +1,28 @@
 {
+"frei/atmo Chor 1": {
+"flach": 0.0,
+"hell": 782,
+"lang": 3.951,
+"laut": -11.1,
+"sicher": 0.98,
+"ton": 48.03
+},
+"frei/atmo Chor 2": {
+"flach": 0.0,
+"hell": 629,
+"lang": 3.949,
+"laut": -8.3,
+"sicher": 1.0,
+"ton": 59.99
+},
+"frei/atmo Chor 3": {
+"flach": 0.0,
+"hell": 532,
+"lang": 3.972,
+"laut": -8.4,
+"sicher": 0.99,
+"ton": 54.99
+},
 "frei/atmo Dark Woosh": {
 "flach": 0.0,
 "hell": 156,
@@ -78,6 +102,54 @@
 "laut": -13.3,
 "sicher": 0.63,
 "ton": 23.68
+},
+"frei/atmo Fläche Glas 1": {
+"flach": 0.0,
+"hell": 459,
+"lang": 3.969,
+"laut": -8.1,
+"sicher": 0.94,
+"ton": 59.98
+},
+"frei/atmo Fläche Glas 2": {
+"flach": 0.0,
+"hell": 1346,
+"lang": 3.972,
+"laut": -7.7,
+"sicher": 1.0,
+"ton": 60.01
+},
+"frei/atmo Fläche warm 1": {
+"flach": 0.0,
+"hell": 276,
+"lang": 3.967,
+"laut": -11.4,
+"sicher": 0.94,
+"ton": 35.98
+},
+"frei/atmo Fläche warm 2": {
+"flach": 0.0,
+"hell": 308,
+"lang": 3.965,
+"laut": -10.8,
+"sicher": 0.93,
+"ton": 35.93
+},
+"frei/atmo Fläche warm 3": {
+"flach": 0.0,
+"hell": 189,
+"lang": 3.96,
+"laut": -10.2,
+"sicher": 0.95,
+"ton": 36.02
+},
+"frei/atmo Fläche warm 4": {
+"flach": 0.0,
+"hell": 518,
+"lang": 3.967,
+"laut": -8.4,
+"sicher": 0.98,
+"ton": 48.08
 },
 "frei/atmo Geisterchor 1": {
 "flach": 0.0,
@@ -183,6 +255,22 @@
 "sicher": 0.84,
 "ton": 47.35
 },
+"frei/atmo Psalter Bogen 1": {
+"flach": 0.002,
+"hell": 5190,
+"lang": 3.945,
+"laut": -8.3,
+"sicher": 0.97,
+"ton": 71.95
+},
+"frei/atmo Psalter Bogen 2": {
+"flach": 0.0,
+"hell": 2606,
+"lang": 3.741,
+"laut": -7.1,
+"sicher": 0.98,
+"ton": 73.92
+},
 "frei/atmo Sauna": {
 "flach": 0.27,
 "hell": 3269,
@@ -198,6 +286,22 @@
 "laut": -11.4,
 "sicher": 0.85,
 "ton": 30.65
+},
+"frei/atmo Streicher weich 1": {
+"flach": 0.0,
+"hell": 387,
+"lang": 3.968,
+"laut": -10.1,
+"sicher": 0.99,
+"ton": 47.99
+},
+"frei/atmo Streicher weich 2": {
+"flach": 0.0,
+"hell": 657,
+"lang": 3.969,
+"laut": -8.8,
+"sicher": 0.98,
+"ton": 47.99
 },
 "frei/atmo Swoosh Lang": {
 "flach": 0.0,
@@ -279,6 +383,70 @@
 "sicher": 0.88,
 "ton": 35.75
 },
+"frei/bass Dub 1": {
+"flach": 0.0,
+"hell": 70,
+"lang": 1.377,
+"laut": -11.5,
+"sicher": 0.95,
+"ton": 36.02
+},
+"frei/bass Dub 2": {
+"flach": 0.0,
+"hell": 71,
+"lang": 1.361,
+"laut": -10.7,
+"sicher": 0.95,
+"ton": 36.02
+},
+"frei/bass Dub 3": {
+"flach": 0.0,
+"hell": 69,
+"lang": 1.392,
+"laut": -11.9,
+"sicher": 0.95,
+"ton": 36.01
+},
+"frei/bass Dub 4": {
+"flach": 0.0,
+"hell": 72,
+"lang": 1.131,
+"laut": -10.2,
+"sicher": 0.95,
+"ton": 36.03
+},
+"frei/bass E-Bass 1": {
+"flach": 0.0,
+"hell": 143,
+"lang": 1.892,
+"laut": -17.5,
+"sicher": 0.77,
+"ton": 25.24
+},
+"frei/bass E-Bass 2": {
+"flach": 0.0,
+"hell": 146,
+"lang": 1.882,
+"laut": -15.0,
+"sicher": 0.84,
+"ton": 29.97
+},
+"frei/bass E-Bass kurz 1": {
+"flach": 0.001,
+"hell": 1059,
+"lang": 0.314,
+"laut": -12.5,
+"sicher": 0.38,
+"ton": 26.01
+},
+"frei/bass E-Bass kurz 2": {
+"flach": 0.001,
+"hell": 694,
+"lang": 0.428,
+"laut": -9.3,
+"sicher": 0.82,
+"ton": 28.61
+},
 "frei/bass FM Knurr 1": {
 "flach": 0.0,
 "hell": 75,
@@ -311,6 +479,22 @@
 "sicher": 0.54,
 "ton": 20.99
 },
+"frei/bass FM Tief 1": {
+"flach": 0.0,
+"hell": 88,
+"lang": 1.957,
+"laut": -15.4,
+"sicher": 0.81,
+"ton": 24.02
+},
+"frei/bass FM Tief 2": {
+"flach": 0.0,
+"hell": 114,
+"lang": 1.959,
+"laut": -13.2,
+"sicher": 0.92,
+"ton": 32.01
+},
 "frei/bass Glitch Bass G": {
 "flach": 0.001,
 "hell": 164,
@@ -334,6 +518,86 @@
 "laut": -16.2,
 "sicher": 0.43,
 "ton": 26.19
+},
+"frei/bass Jazzbass 1": {
+"flach": 0.0,
+"hell": 183,
+"lang": 1.921,
+"laut": -12.7,
+"sicher": 0.86,
+"ton": 31.09
+},
+"frei/bass Jazzbass 2": {
+"flach": 0.0,
+"hell": 86,
+"lang": 1.464,
+"laut": -12.1,
+"sicher": 0.9,
+"ton": 33.92
+},
+"frei/bass Jazzbass 3": {
+"flach": 0.0,
+"hell": 154,
+"lang": 1.854,
+"laut": -10.6,
+"sicher": 0.97,
+"ton": 45.15
+},
+"frei/bass Kontrabass 1": {
+"flach": 0.0,
+"hell": 81,
+"lang": 1.315,
+"laut": -13.8,
+"sicher": 0.89,
+"ton": 38.97
+},
+"frei/bass Kontrabass 2": {
+"flach": 0.0,
+"hell": 70,
+"lang": 1.845,
+"laut": -12.4,
+"sicher": 0.89,
+"ton": 32.92
+},
+"frei/bass Kontrabass 3": {
+"flach": 0.0,
+"hell": 100,
+"lang": 1.813,
+"laut": -14.0,
+"sicher": 0.94,
+"ton": 39.14
+},
+"frei/bass Kontrabass 4": {
+"flach": 0.0,
+"hell": 98,
+"lang": 1.099,
+"laut": -15.3,
+"sicher": 0.82,
+"ton": 42.05
+},
+"frei/bass Kontrabass Bogen 1": {
+"flach": 0.0,
+"hell": 109,
+"lang": 1.983,
+"laut": -11.8,
+"sicher": 0.83,
+"ton": 26.77
+},
+"frei/bass Kontrabass Bogen 2": {
+"flach": 0.0,
+"hell": 106,
+"lang": 1.985,
+"laut": -10.4,
+"sicher": 0.92,
+"ton": 33.06
+},
+"frei/bass Kontrabass Bogen 3": {
+"flach": 0.0,
+"hell": 100,
+"lang": 1.981,
+"laut": -12.3,
+"sicher": 0.95,
+"ton": 39.0
 },
 "frei/bass Psy Kurz 1": {
 "flach": 0.0,
@@ -391,6 +655,46 @@
 "sicher": 0.53,
 "ton": 21.19
 },
+"frei/bass Reese weich 1": {
+"flach": 0.0,
+"hell": 104,
+"lang": 1.992,
+"laut": -8.9,
+"sicher": 0.86,
+"ton": 36.06
+},
+"frei/bass Reese weich 2": {
+"flach": 0.0,
+"hell": 111,
+"lang": 1.993,
+"laut": -9.1,
+"sicher": 0.68,
+"ton": 36.07
+},
+"frei/bass Sub 1": {
+"flach": 0.246,
+"hell": 65,
+"lang": 1.58,
+"laut": -12.0,
+"sicher": 0.95,
+"ton": 36.05
+},
+"frei/bass Sub 2": {
+"flach": 0.0,
+"hell": 68,
+"lang": 1.181,
+"laut": -11.8,
+"sicher": 0.95,
+"ton": 36.04
+},
+"frei/bass Sub 3": {
+"flach": 0.0,
+"hell": 73,
+"lang": 1.986,
+"laut": -11.8,
+"sicher": 0.95,
+"ton": 36.03
+},
 "frei/bass Sub Schlag 1": {
 "flach": 0.0,
 "hell": 41,
@@ -439,6 +743,22 @@
 "sicher": 0.91,
 "ton": 35.99
 },
+"frei/bass Warm 1": {
+"flach": 0.0,
+"hell": 95,
+"lang": 1.181,
+"laut": -10.2,
+"sicher": 0.8,
+"ton": 23.94
+},
+"frei/bass Warm 2": {
+"flach": 0.0,
+"hell": 111,
+"lang": 1.165,
+"laut": -10.2,
+"sicher": 0.8,
+"ton": 23.96
+},
 "frei/bass Woodsy C": {
 "flach": 0.0,
 "hell": 106,
@@ -446,6 +766,198 @@
 "laut": -11.4,
 "sicher": 0.95,
 "ton": 35.94
+},
+"frei/blas Altsax 1": {
+"flach": 0.0,
+"hell": 648,
+"lang": 2.489,
+"laut": -8.2,
+"sicher": 1.0,
+"ton": 67.0
+},
+"frei/blas Altsax 2": {
+"flach": 0.0,
+"hell": 573,
+"lang": 2.489,
+"laut": -5.7,
+"sicher": 1.0,
+"ton": 71.99
+},
+"frei/blas Altsax 3": {
+"flach": 0.0,
+"hell": 745,
+"lang": 2.489,
+"laut": -5.4,
+"sicher": 1.0,
+"ton": 76.01
+},
+"frei/blas Bassflöte 1": {
+"flach": 0.0,
+"hell": 465,
+"lang": 0.248,
+"laut": -7.4,
+"sicher": 0.99,
+"ton": 60.03
+},
+"frei/blas Bassflöte 2": {
+"flach": 0.0,
+"hell": 395,
+"lang": 0.282,
+"laut": -6.4,
+"sicher": 1.0,
+"ton": 66.85
+},
+"frei/blas Blockflöte 1": {
+"flach": 0.0,
+"hell": 552,
+"lang": 0.31,
+"laut": -5.8,
+"sicher": 1.0,
+"ton": 72.07
+},
+"frei/blas Blockflöte 2": {
+"flach": 0.0,
+"hell": 828,
+"lang": 2.488,
+"laut": -4.7,
+"sicher": 1.0,
+"ton": 78.92
+},
+"frei/blas Didgeridoo 1": {
+"flach": 0.0,
+"hell": 261,
+"lang": 2.476,
+"laut": -11.0,
+"sicher": 0.91,
+"ton": 36.89
+},
+"frei/blas Didgeridoo 2": {
+"flach": 0.0,
+"hell": 317,
+"lang": 2.432,
+"laut": -14.5,
+"sicher": 0.41,
+"ton": 36.76
+},
+"frei/blas Didgeridoo 3": {
+"flach": 0.0,
+"hell": 453,
+"lang": 2.455,
+"laut": -12.9,
+"sicher": 0.88,
+"ton": 37.52
+},
+"frei/blas Didgeridoo Stoß 1": {
+"flach": 0.0,
+"hell": 697,
+"lang": 0.278,
+"laut": -8.1,
+"sicher": 0.86,
+"ton": 76.72
+},
+"frei/blas Didgeridoo Stoß 2": {
+"flach": 0.0,
+"hell": 457,
+"lang": 1.895,
+"laut": -9.6,
+"sicher": 0.51,
+"ton": 36.9
+},
+"frei/blas Mundharmonika 1": {
+"flach": 0.0,
+"hell": 3593,
+"lang": 2.491,
+"laut": -7.6,
+"sicher": 0.99,
+"ton": 71.99
+},
+"frei/blas Mundharmonika 2": {
+"flach": 0.001,
+"hell": 4123,
+"lang": 2.489,
+"laut": -8.6,
+"sicher": 0.98,
+"ton": 79.0
+},
+"frei/blas Mundharmonika 3": {
+"flach": 0.0,
+"hell": 3537,
+"lang": 2.49,
+"laut": -7.9,
+"sicher": 0.99,
+"ton": 83.97
+},
+"frei/blas Okarina 1": {
+"flach": 0.0,
+"hell": 661,
+"lang": 2.49,
+"laut": -4.5,
+"sicher": 1.0,
+"ton": 75.94
+},
+"frei/blas Okarina 2": {
+"flach": 0.0,
+"hell": 883,
+"lang": 2.489,
+"laut": -4.0,
+"sicher": 1.0,
+"ton": 81.12
+},
+"frei/blas Okarina 3": {
+"flach": 0.0,
+"hell": 1057,
+"lang": 2.485,
+"laut": -4.4,
+"sicher": 0.99,
+"ton": 83.82
+},
+"frei/blas Tenorsax 1": {
+"flach": 0.0,
+"hell": 449,
+"lang": 2.489,
+"laut": -7.7,
+"sicher": 0.99,
+"ton": 54.01
+},
+"frei/blas Tenorsax 2": {
+"flach": 0.0,
+"hell": 520,
+"lang": 2.488,
+"laut": -6.8,
+"sicher": 1.0,
+"ton": 62.0
+},
+"frei/blas Tenorsax 3": {
+"flach": 0.0,
+"hell": 424,
+"lang": 2.489,
+"laut": -6.3,
+"sicher": 1.0,
+"ton": 66.0
+},
+"frei/blas Tenorsax 4": {
+"flach": 0.0,
+"hell": 720,
+"lang": 2.485,
+"laut": -6.5,
+"sicher": 1.0,
+"ton": 72.0
+},
+"frei/blas Tenorsax kurz 1": {
+"flach": 0.0,
+"hell": 595,
+"lang": 0.298,
+"laut": -9.0,
+"sicher": 0.98,
+"ton": 56.04
+},
+"frei/blas Tenorsax kurz 2": {
+"flach": 0.001,
+"hell": 979,
+"lang": 0.338,
+"laut": -7.9,
+"sicher": 0.99,
+"ton": 68.02
 },
 "frei/fx Abfall 1": {
 "flach": 0.141,
@@ -519,6 +1031,22 @@
 "sicher": 0.57,
 "ton": 35.44
 },
+"frei/fx Bandstopp 1": {
+"flach": 0.003,
+"hell": 313,
+"lang": 1.167,
+"laut": -6.3,
+"sicher": 0.52,
+"ton": 54.79
+},
+"frei/fx Bandstopp 2": {
+"flach": 0.003,
+"hell": 313,
+"lang": 1.982,
+"laut": -6.1,
+"sicher": 0.63,
+"ton": 56.0
+},
 "frei/fx Chimes": {
 "flach": 0.065,
 "hell": 8184,
@@ -550,6 +1078,62 @@
 "laut": -10.3,
 "sicher": 0.42,
 "ton": 38.18
+},
+"frei/fx Dub Sirene 1": {
+"flach": 0.002,
+"hell": 960,
+"lang": 2.474,
+"laut": -0.6,
+"sicher": 0.47,
+"ton": 82.9
+},
+"frei/fx Dub Sirene 2": {
+"flach": 0.009,
+"hell": 1159,
+"lang": 2.474,
+"laut": -0.7,
+"sicher": 0.58,
+"ton": 84.07
+},
+"frei/fx Dub Sirene 3": {
+"flach": 0.001,
+"hell": 673,
+"lang": 2.474,
+"laut": -0.7,
+"sicher": 0.62,
+"ton": 81.42
+},
+"frei/fx Dub Sirene 4": {
+"flach": 0.019,
+"hell": 1383,
+"lang": 2.474,
+"laut": -0.1,
+"sicher": 0.72,
+"ton": 71.59
+},
+"frei/fx Echo Tropfen 1": {
+"flach": 0.0,
+"hell": 519,
+"lang": 1.148,
+"laut": -9.6,
+"sicher": 1.0,
+"ton": 72.0
+},
+"frei/fx Echo Tropfen 2": {
+"flach": 0.0,
+"hell": 777,
+"lang": 1.127,
+"laut": -9.2,
+"sicher": 0.99,
+"ton": 79.0
+},
+"frei/fx Echo Tropfen 3": {
+"flach": 0.0,
+"hell": 258,
+"lang": 1.263,
+"laut": -10.5,
+"sicher": 0.99,
+"ton": 60.01
 },
 "frei/fx Einschlag 1": {
 "flach": 0.001,
@@ -631,6 +1215,22 @@
 "sicher": 0.52,
 "ton": 36.7
 },
+"frei/fx Handsirene 1": {
+"flach": 0.015,
+"hell": 715,
+"lang": 2.893,
+"laut": -7.2,
+"sicher": 0.64,
+"ton": 69.53
+},
+"frei/fx Handsirene 2": {
+"flach": 0.004,
+"hell": 1029,
+"lang": 2.982,
+"laut": -7.3,
+"sicher": 0.29,
+"ton": 51.05
+},
 "frei/fx Impact1": {
 "flach": 0.004,
 "hell": 198,
@@ -647,6 +1247,14 @@
 "sicher": 0.24,
 "ton": 29.35
 },
+"frei/fx Meer": {
+"flach": 0.004,
+"hell": 907,
+"lang": 2.708,
+"laut": -11.1,
+"sicher": 0.23,
+"ton": 81.99
+},
 "frei/fx Ratsche": {
 "flach": 0.188,
 "hell": 5243,
@@ -654,6 +1262,14 @@
 "laut": -12.8,
 "sicher": 0.1,
 "ton": 77.78
+},
+"frei/fx Regen": {
+"flach": 0.493,
+"hell": 10100,
+"lang": 2.958,
+"laut": -14.6,
+"sicher": 0.06,
+"ton": 28.98
 },
 "frei/fx Sog 1": {
 "flach": 0.001,
@@ -735,6 +1351,14 @@
 "sicher": 0.29,
 "ton": 58.94
 },
+"frei/fx Vinyl Knistern": {
+"flach": 0.131,
+"hell": 2138,
+"lang": 2.978,
+"laut": -19.9,
+"sicher": 0.16,
+"ton": 31.68
+},
 "frei/fx Vinyl Rewind": {
 "flach": 0.079,
 "hell": 2089,
@@ -750,6 +1374,62 @@
 "laut": -10.6,
 "sicher": 0.22,
 "ton": 57.61
+},
+"frei/fx Vogel 1": {
+"flach": 0.0,
+"hell": 3506,
+"lang": 0.516,
+"laut": -2.3,
+"sicher": 0.42,
+"ton": 86.16
+},
+"frei/fx Vogel 2": {
+"flach": 0.0,
+"hell": 3082,
+"lang": 0.316,
+"laut": -2.3,
+"sicher": 0.59,
+"ton": 90.73
+},
+"frei/fx Vogel 3": {
+"flach": 0.0,
+"hell": 4851,
+"lang": 0.816,
+"laut": -3.2,
+"sicher": 0.66,
+"ton": 91.63
+},
+"frei/hat Akustik 1": {
+"flach": 0.07,
+"hell": 3692,
+"lang": 1.176,
+"laut": -11.8,
+"sicher": 0.23,
+"ton": 71.83
+},
+"frei/hat Akustik 2": {
+"flach": 0.169,
+"hell": 2748,
+"lang": 0.225,
+"laut": -14.7,
+"sicher": 0.24,
+"ton": 60.96
+},
+"frei/hat Akustik 3": {
+"flach": 0.007,
+"hell": 2321,
+"lang": 1.185,
+"laut": -11.4,
+"sicher": 0.25,
+"ton": 55.53
+},
+"frei/hat Akustik 4": {
+"flach": 0.027,
+"hell": 669,
+"lang": 0.25,
+"laut": -10.9,
+"sicher": 0.69,
+"ton": 63.66
 },
 "frei/hat Bdu": {
 "flach": 0.092,
@@ -798,6 +1478,94 @@
 "laut": -11.9,
 "sicher": 0.27,
 "ton": 75.62
+},
+"frei/hat Besen Fuß 1": {
+"flach": 0.225,
+"hell": 2100,
+"lang": 0.219,
+"laut": -13.3,
+"sicher": 0.27,
+"ton": 22.92
+},
+"frei/hat Besen Ride 1": {
+"flach": 0.001,
+"hell": 4638,
+"lang": 1.137,
+"laut": -15.5,
+"sicher": 0.24,
+"ton": 63.85
+},
+"frei/hat Besen Ride 2": {
+"flach": 0.001,
+"hell": 4956,
+"lang": 1.161,
+"laut": -16.1,
+"sicher": 0.3,
+"ton": 42.49
+},
+"frei/hat Besen Sizzle 1": {
+"flach": 0.19,
+"hell": 5074,
+"lang": 0.703,
+"laut": -12.5,
+"sicher": 0.16,
+"ton": 70.76
+},
+"frei/hat Besen Splash 1": {
+"flach": 0.015,
+"hell": 5363,
+"lang": 0.846,
+"laut": -11.1,
+"sicher": 0.17,
+"ton": 74.17
+},
+"frei/hat Besen eng 1": {
+"flach": 0.085,
+"hell": 1558,
+"lang": 0.285,
+"laut": -13.2,
+"sicher": 0.27,
+"ton": 29.17
+},
+"frei/hat Besen halb 1": {
+"flach": 0.03,
+"hell": 2103,
+"lang": 1.189,
+"laut": -13.0,
+"sicher": 0.44,
+"ton": 69.15
+},
+"frei/hat Besen offen 1": {
+"flach": 0.002,
+"hell": 1238,
+"lang": 1.172,
+"laut": -11.7,
+"sicher": 0.58,
+"ton": 71.39
+},
+"frei/hat Besen offen 2": {
+"flach": 0.001,
+"hell": 859,
+"lang": 1.177,
+"laut": -12.2,
+"sicher": 0.73,
+"ton": 72.27
+},
+"frei/hat Besen zu 1": {
+"flach": 0.17,
+"hell": 2697,
+"lang": 0.247,
+"laut": -15.3,
+"sicher": 0.16,
+"ton": 70.83
+},
+"frei/hat Besen zu 2": {
+"flach": 0.234,
+"hell": 4960,
+"lang": 0.353,
+"laut": -13.6,
+"sicher": 0.17,
+"ton": 70.84
 },
 "frei/hat Cab": {
 "flach": 0.467,
@@ -951,6 +1719,38 @@
 "sicher": 0.41,
 "ton": 60.75
 },
+"frei/hat Lofi 1": {
+"flach": 0.036,
+"hell": 3729,
+"lang": 1.183,
+"laut": -9.2,
+"sicher": 0.22,
+"ton": 68.53
+},
+"frei/hat Lofi 2": {
+"flach": 0.081,
+"hell": 3852,
+"lang": 0.221,
+"laut": -10.9,
+"sicher": 0.12,
+"ton": 64.81
+},
+"frei/hat Lofi 3": {
+"flach": 0.003,
+"hell": 2779,
+"lang": 1.184,
+"laut": -11.7,
+"sicher": 0.27,
+"ton": 74.19
+},
+"frei/hat Lofi 4": {
+"flach": 0.039,
+"hell": 1565,
+"lang": 0.247,
+"laut": -11.1,
+"sicher": 0.63,
+"ton": 63.81
+},
 "frei/hat Mess": {
 "flach": 0.453,
 "hell": 7617,
@@ -1039,6 +1839,30 @@
 "sicher": 0.2,
 "ton": 78.86
 },
+"frei/hat Rassel weich 1": {
+"flach": 0.182,
+"hell": 5661,
+"lang": 0.179,
+"laut": -11.8,
+"sicher": 0.08,
+"ton": 37.61
+},
+"frei/hat Rassel weich 2": {
+"flach": 0.169,
+"hell": 5573,
+"lang": 0.228,
+"laut": -9.8,
+"sicher": 0.09,
+"ton": 39.94
+},
+"frei/hat Rassel weich 3": {
+"flach": 0.169,
+"hell": 5498,
+"lang": 0.13,
+"laut": -10.3,
+"sicher": 0.07,
+"ton": 35.77
+},
 "frei/hat Raw": {
 "flach": 0.12,
 "hell": 9764,
@@ -1046,6 +1870,78 @@
 "laut": -12.7,
 "sicher": 0.13,
 "ton": 67.45
+},
+"frei/hat Ride Akustik 1": {
+"flach": 0.003,
+"hell": 2857,
+"lang": 1.188,
+"laut": -9.9,
+"sicher": 0.48,
+"ton": 62.13
+},
+"frei/hat Ride Akustik 2": {
+"flach": 0.015,
+"hell": 2360,
+"lang": 1.183,
+"laut": -13.5,
+"sicher": 0.23,
+"ton": 68.84
+},
+"frei/hat Rost Besen 1": {
+"flach": 0.22,
+"hell": 4086,
+"lang": 0.273,
+"laut": -14.1,
+"sicher": 0.23,
+"ton": 34.98
+},
+"frei/hat Rost Tritt 1": {
+"flach": 0.273,
+"hell": 4218,
+"lang": 0.161,
+"laut": -15.5,
+"sicher": 0.23,
+"ton": 84.26
+},
+"frei/hat Rost halb 1": {
+"flach": 0.08,
+"hell": 3868,
+"lang": 1.156,
+"laut": -14.9,
+"sicher": 0.43,
+"ton": 76.21
+},
+"frei/hat Rost offen 1": {
+"flach": 0.001,
+"hell": 2773,
+"lang": 1.176,
+"laut": -15.5,
+"sicher": 0.47,
+"ton": 76.38
+},
+"frei/hat Rost offen 2": {
+"flach": 0.002,
+"hell": 2544,
+"lang": 1.169,
+"laut": -14.0,
+"sicher": 0.61,
+"ton": 76.34
+},
+"frei/hat Rost zu 1": {
+"flach": 0.174,
+"hell": 5250,
+"lang": 0.186,
+"laut": -17.6,
+"sicher": 0.17,
+"ton": 47.57
+},
+"frei/hat Rost zu 2": {
+"flach": 0.245,
+"hell": 6623,
+"lang": 0.191,
+"laut": -19.3,
+"sicher": 0.15,
+"ton": 47.59
 },
 "frei/hat Schellen": {
 "flach": 0.019,
@@ -1126,6 +2022,70 @@
 "laut": -15.2,
 "sicher": 0.19,
 "ton": 47.47
+},
+"frei/hat Staub 1": {
+"flach": 0.23,
+"hell": 10067,
+"lang": 0.081,
+"laut": -16.3,
+"sicher": 0.11,
+"ton": 82.18
+},
+"frei/hat Staub 2": {
+"flach": 0.195,
+"hell": 10916,
+"lang": 0.102,
+"laut": -15.8,
+"sicher": 0.08,
+"ton": 69.92
+},
+"frei/hat Staub 3": {
+"flach": 0.259,
+"hell": 9348,
+"lang": 0.067,
+"laut": -15.1,
+"sicher": 0.09,
+"ton": 72.57
+},
+"frei/hat Staub 4": {
+"flach": 0.178,
+"hell": 11813,
+"lang": 0.13,
+"laut": -15.4,
+"sicher": 0.07,
+"ton": 42.06
+},
+"frei/hat Staub 5": {
+"flach": 0.202,
+"hell": 10757,
+"lang": 0.043,
+"laut": -17.5,
+"sicher": 0.1,
+"ton": 63.94
+},
+"frei/hat Staub offen 1": {
+"flach": 0.076,
+"hell": 8454,
+"lang": 0.563,
+"laut": -11.5,
+"sicher": 0.56,
+"ton": 42.51
+},
+"frei/hat Staub offen 2": {
+"flach": 0.074,
+"hell": 9134,
+"lang": 0.664,
+"laut": -11.3,
+"sicher": 0.54,
+"ton": 42.51
+},
+"frei/hat Staub offen 3": {
+"flach": 0.073,
+"hell": 8746,
+"lang": 0.685,
+"laut": -10.8,
+"sicher": 0.56,
+"ton": 42.51
 },
 "frei/hat Tamburin 1": {
 "flach": 0.095,
@@ -1223,6 +2183,22 @@
 "sicher": 0.65,
 "ton": 32.15
 },
+"frei/kick Akustik 1": {
+"flach": 0.0,
+"hell": 108,
+"lang": 0.471,
+"laut": -13.5,
+"sicher": 0.88,
+"ton": 39.64
+},
+"frei/kick Akustik 2": {
+"flach": 0.0,
+"hell": 130,
+"lang": 0.425,
+"laut": -11.6,
+"sicher": 0.87,
+"ton": 40.36
+},
 "frei/kick Bass Hard": {
 "flach": 0.0,
 "hell": 69,
@@ -1247,6 +2223,22 @@
 "sicher": 0.94,
 "ton": 34.57
 },
+"frei/kick Cajon 1": {
+"flach": 0.0,
+"hell": 147,
+"lang": 0.132,
+"laut": -17.1,
+"sicher": 0.7,
+"ton": 45.43
+},
+"frei/kick Cajon 2": {
+"flach": 0.0,
+"hell": 101,
+"lang": 0.128,
+"laut": -14.4,
+"sicher": 0.76,
+"ton": 44.58
+},
 "frei/kick Chip": {
 "flach": 0.036,
 "hell": 44,
@@ -1254,6 +2246,38 @@
 "laut": -12.7,
 "sicher": 0.3,
 "ton": 44.78
+},
+"frei/kick Dub 1": {
+"flach": 0.0,
+"hell": 47,
+"lang": 0.785,
+"laut": -9.3,
+"sicher": 0.66,
+"ton": 30.53
+},
+"frei/kick Dub 2": {
+"flach": 0.0,
+"hell": 42,
+"lang": 0.792,
+"laut": -10.5,
+"sicher": 0.65,
+"ton": 29.3
+},
+"frei/kick Dub 3": {
+"flach": 0.0,
+"hell": 50,
+"lang": 0.774,
+"laut": -8.6,
+"sicher": 0.79,
+"ton": 31.82
+},
+"frei/kick Dub 4": {
+"flach": 0.0,
+"hell": 40,
+"lang": 0.792,
+"laut": -11.2,
+"sicher": 0.64,
+"ton": 28.67
 },
 "frei/kick Dunkel 1": {
 "flach": 0.0,
@@ -1366,6 +2390,22 @@
 "laut": -11.1,
 "sicher": 0.92,
 "ton": 31.97
+},
+"frei/kick Lofi 1": {
+"flach": 0.002,
+"hell": 233,
+"lang": 0.6,
+"laut": -10.4,
+"sicher": 0.74,
+"ton": 38.51
+},
+"frei/kick Lofi 2": {
+"flach": 0.0,
+"hell": 386,
+"lang": 0.392,
+"laut": -10.6,
+"sicher": 0.6,
+"ton": 38.78
 },
 "frei/kick Mehackit": {
 "flach": 0.0,
@@ -1510,6 +2550,22 @@
 "laut": -9.4,
 "sicher": 0.46,
 "ton": 41.61
+},
+"frei/kick Pauke 1": {
+"flach": 0.0,
+"hell": 105,
+"lang": 0.142,
+"laut": -18.2,
+"sicher": 0.38,
+"ton": 31.39
+},
+"frei/kick Pauke 2": {
+"flach": 0.0,
+"hell": 73,
+"lang": 0.291,
+"laut": -15.3,
+"sicher": 0.51,
+"ton": 37.37
 },
 "frei/kick Pauke dumpf 1": {
 "flach": 0.0,
@@ -1671,6 +2727,54 @@
 "sicher": 0.9,
 "ton": 30.17
 },
+"frei/kick Rost 1": {
+"flach": 0.008,
+"hell": 42,
+"lang": 0.152,
+"laut": -17.2,
+"sicher": 0.68,
+"ton": 22.52
+},
+"frei/kick Rost 2": {
+"flach": 0.005,
+"hell": 55,
+"lang": 0.105,
+"laut": -17.4,
+"sicher": 0.59,
+"ton": 22.04
+},
+"frei/kick Samt 1": {
+"flach": 0.0,
+"hell": 56,
+"lang": 0.486,
+"laut": -8.5,
+"sicher": 0.8,
+"ton": 33.3
+},
+"frei/kick Samt 2": {
+"flach": 0.0,
+"hell": 61,
+"lang": 0.479,
+"laut": -9.5,
+"sicher": 0.81,
+"ton": 34.71
+},
+"frei/kick Samt 3": {
+"flach": 0.0,
+"hell": 48,
+"lang": 0.49,
+"laut": -10.5,
+"sicher": 0.79,
+"ton": 30.88
+},
+"frei/kick Schnarr 1": {
+"flach": 0.003,
+"hell": 481,
+"lang": 0.229,
+"laut": -14.5,
+"sicher": 0.51,
+"ton": 43.25
+},
 "frei/kick Soft Kick": {
 "flach": 0.0,
 "hell": 129,
@@ -1686,6 +2790,22 @@
 "laut": -9.0,
 "sicher": 0.6,
 "ton": 37.43
+},
+"frei/kick Staub 1": {
+"flach": 0.028,
+"hell": 55,
+"lang": 0.444,
+"laut": -8.5,
+"sicher": 0.8,
+"ton": 32.49
+},
+"frei/kick Staub 2": {
+"flach": 0.016,
+"hell": 54,
+"lang": 0.446,
+"laut": -8.4,
+"sicher": 0.8,
+"ton": 32.48
 },
 "frei/kick Tek": {
 "flach": 0.0,
@@ -1726,6 +2846,14 @@
 "laut": -13.7,
 "sicher": 0.98,
 "ton": 77.0
+},
+"frei/perc Agogo V 2": {
+"flach": 0.001,
+"hell": 1514,
+"lang": 0.178,
+"laut": -12.2,
+"sicher": 0.72,
+"ton": 78.76
 },
 "frei/perc Amboss 1": {
 "flach": 0.0,
@@ -1775,6 +2903,38 @@
 "sicher": 0.66,
 "ton": 54.21
 },
+"frei/perc Bobobo hoch 1": {
+"flach": 0.0,
+"hell": 210,
+"lang": 0.248,
+"laut": -10.3,
+"sicher": 0.71,
+"ton": 41.91
+},
+"frei/perc Bobobo hoch 2": {
+"flach": 0.0,
+"hell": 213,
+"lang": 0.269,
+"laut": -11.2,
+"sicher": 0.83,
+"ton": 57.69
+},
+"frei/perc Bobobo tief 1": {
+"flach": 0.0,
+"hell": 156,
+"lang": 0.347,
+"laut": -10.0,
+"sicher": 0.92,
+"ton": 50.63
+},
+"frei/perc Bobobo tief 2": {
+"flach": 0.0,
+"hell": 154,
+"lang": 0.325,
+"laut": -10.7,
+"sicher": 0.92,
+"ton": 50.78
+},
 "frei/perc Bong": {
 "flach": 0.0,
 "hell": 296,
@@ -1815,6 +2975,46 @@
 "sicher": 0.76,
 "ton": 48.11
 },
+"frei/perc Bongo S hoch 1": {
+"flach": 0.071,
+"hell": 1055,
+"lang": 0.093,
+"laut": -13.7,
+"sicher": 0.41,
+"ton": 55.4
+},
+"frei/perc Bongo S tief 1": {
+"flach": 0.017,
+"hell": 539,
+"lang": 0.147,
+"laut": -13.9,
+"sicher": 0.92,
+"ton": 58.32
+},
+"frei/perc Bongo hoch 2": {
+"flach": 0.009,
+"hell": 618,
+"lang": 0.14,
+"laut": -11.9,
+"sicher": 0.44,
+"ton": 34.62
+},
+"frei/perc Bongo tief 1": {
+"flach": 0.008,
+"hell": 564,
+"lang": 0.212,
+"laut": -13.1,
+"sicher": 0.92,
+"ton": 59.69
+},
+"frei/perc Bongo tief 2": {
+"flach": 0.002,
+"hell": 377,
+"lang": 0.165,
+"laut": -12.7,
+"sicher": 0.83,
+"ton": 59.5
+},
 "frei/perc Bremstrommel 1": {
 "flach": 0.002,
 "hell": 1496,
@@ -1838,6 +3038,14 @@
 "laut": -6.9,
 "sicher": 0.82,
 "ton": 65.48
+},
+"frei/perc Cabasa V 1": {
+"flach": 0.257,
+"hell": 12424,
+"lang": 0.085,
+"laut": -14.5,
+"sicher": 0.09,
+"ton": 91.22
 },
 "frei/perc Cajon 1": {
 "flach": 0.019,
@@ -1871,6 +3079,38 @@
 "sicher": 0.58,
 "ton": 28.18
 },
+"frei/perc Cajon G 1": {
+"flach": 0.0,
+"hell": 106,
+"lang": 0.327,
+"laut": -14.9,
+"sicher": 0.78,
+"ton": 36.95
+},
+"frei/perc Cajon G 2": {
+"flach": 0.021,
+"hell": 162,
+"lang": 0.262,
+"laut": -14.6,
+"sicher": 0.93,
+"ton": 36.98
+},
+"frei/perc Cajon G 3": {
+"flach": 0.002,
+"hell": 123,
+"lang": 0.141,
+"laut": -16.1,
+"sicher": 0.91,
+"ton": 37.13
+},
+"frei/perc Cajon G 4": {
+"flach": 0.034,
+"hell": 769,
+"lang": 0.166,
+"laut": -13.7,
+"sicher": 0.88,
+"ton": 49.29
+},
 "frei/perc Claves": {
 "flach": 0.014,
 "hell": 2781,
@@ -1878,6 +3118,30 @@
 "laut": -16.1,
 "sicher": 0.4,
 "ton": 84.4
+},
+"frei/perc Conga V 1": {
+"flach": 0.012,
+"hell": 106,
+"lang": 0.121,
+"laut": -14.8,
+"sicher": 0.89,
+"ton": 39.79
+},
+"frei/perc Conga V 2": {
+"flach": 0.0,
+"hell": 110,
+"lang": 0.229,
+"laut": -14.3,
+"sicher": 0.95,
+"ton": 39.51
+},
+"frei/perc Conga V 3": {
+"flach": 0.0,
+"hell": 165,
+"lang": 0.32,
+"laut": -9.3,
+"sicher": 0.96,
+"ton": 51.93
 },
 "frei/perc Conga echt 1": {
 "flach": 0.0,
@@ -1919,6 +3183,22 @@
 "sicher": 0.98,
 "ton": 63.59
 },
+"frei/perc Cuica 1": {
+"flach": 0.0,
+"hell": 272,
+"lang": 0.491,
+"laut": -7.5,
+"sicher": 0.99,
+"ton": 50.58
+},
+"frei/perc Cuica 2": {
+"flach": 0.0,
+"hell": 928,
+"lang": 0.349,
+"laut": -5.6,
+"sicher": 0.86,
+"ton": 74.8
+},
 "frei/perc Darbuka 1": {
 "flach": 0.0,
 "hell": 144,
@@ -1958,6 +3238,78 @@
 "laut": -13.7,
 "sicher": 0.7,
 "ton": 49.82
+},
+"frei/perc Darbuka S 1": {
+"flach": 0.131,
+"hell": 2028,
+"lang": 0.15,
+"laut": -11.0,
+"sicher": 0.38,
+"ton": 60.01
+},
+"frei/perc Darbuka S 2": {
+"flach": 0.077,
+"hell": 1704,
+"lang": 0.125,
+"laut": -11.1,
+"sicher": 0.63,
+"ton": 35.38
+},
+"frei/perc Darbuka S 3": {
+"flach": 0.118,
+"hell": 2723,
+"lang": 0.13,
+"laut": -9.7,
+"sicher": 0.61,
+"ton": 47.58
+},
+"frei/perc Djembe 1": {
+"flach": 0.002,
+"hell": 211,
+"lang": 0.281,
+"laut": -11.4,
+"sicher": 0.64,
+"ton": 60.21
+},
+"frei/perc Djembe 2": {
+"flach": 0.006,
+"hell": 78,
+"lang": 0.381,
+"laut": -13.3,
+"sicher": 0.73,
+"ton": 36.48
+},
+"frei/perc Djembe 3": {
+"flach": 0.006,
+"hell": 73,
+"lang": 0.541,
+"laut": -14.5,
+"sicher": 0.92,
+"ton": 37.39
+},
+"frei/perc Dub Tom 1": {
+"flach": 0.0,
+"hell": 98,
+"lang": 0.58,
+"laut": -9.0,
+"sicher": 0.98,
+"ton": 43.13
+},
+"frei/perc Dub Tom 2": {
+"flach": 0.0,
+"hell": 131,
+"lang": 0.571,
+"laut": -7.8,
+"sicher": 0.99,
+"ton": 48.15
+},
+"frei/perc Dub Tom 3": {
+"flach": 0.0,
+"hell": 166,
+"lang": 0.544,
+"laut": -7.6,
+"sicher": 0.99,
+"ton": 52.14
 },
 "frei/perc FM Tom 1": {
 "flach": 0.0,
@@ -2063,6 +3415,46 @@
 "sicher": 0.18,
 "ton": 63.56
 },
+"frei/perc Guiro V 1": {
+"flach": 0.135,
+"hell": 2975,
+"lang": 0.24,
+"laut": -17.9,
+"sicher": 0.17,
+"ton": 28.86
+},
+"frei/perc Guiro V 2": {
+"flach": 0.075,
+"hell": 2685,
+"lang": 0.602,
+"laut": -15.8,
+"sicher": 0.18,
+"ton": 21.43
+},
+"frei/perc Holz weich 1": {
+"flach": 0.0,
+"hell": 422,
+"lang": 0.097,
+"laut": -11.3,
+"sicher": 1.0,
+"ton": 68.2
+},
+"frei/perc Holz weich 2": {
+"flach": 0.0,
+"hell": 622,
+"lang": 0.071,
+"laut": -11.9,
+"sicher": 1.0,
+"ton": 74.94
+},
+"frei/perc Holz weich 3": {
+"flach": 0.0,
+"hell": 312,
+"lang": 0.13,
+"laut": -11.0,
+"sicher": 1.0,
+"ton": 62.94
+},
 "frei/perc Holzblock 1": {
 "flach": 0.005,
 "hell": 1487,
@@ -2078,6 +3470,14 @@
 "laut": -12.8,
 "sicher": 0.83,
 "ton": 88.8
+},
+"frei/perc Holzblock V 1": {
+"flach": 0.015,
+"hell": 1243,
+"lang": 0.25,
+"laut": -14.8,
+"sicher": 0.52,
+"ton": 90.0
 },
 "frei/perc Kesselpauke 1": {
 "flach": 0.0,
@@ -2150,6 +3550,38 @@
 "laut": -10.2,
 "sicher": 0.96,
 "ton": 76.71
+},
+"frei/perc Kuhglocke S 1": {
+"flach": 0.017,
+"hell": 1756,
+"lang": 0.257,
+"laut": -9.9,
+"sicher": 0.89,
+"ton": 70.18
+},
+"frei/perc Kuhglocke V 1": {
+"flach": 0.002,
+"hell": 767,
+"lang": 0.173,
+"laut": -11.9,
+"sicher": 0.99,
+"ton": 77.01
+},
+"frei/perc Lofi Tom hoch 1": {
+"flach": 0.0,
+"hell": 541,
+"lang": 0.513,
+"laut": -9.6,
+"sicher": 0.45,
+"ton": 52.74
+},
+"frei/perc Lofi Tom tief 1": {
+"flach": 0.0,
+"hell": 283,
+"lang": 0.674,
+"laut": -10.8,
+"sicher": 0.35,
+"ton": 26.24
 },
 "frei/perc Metall 1": {
 "flach": 0.0,
@@ -2270,6 +3702,30 @@
 "laut": -11.0,
 "sicher": 0.8,
 "ton": 44.56
+},
+"frei/perc Shaker V 1": {
+"flach": 0.112,
+"hell": 4801,
+"lang": 0.333,
+"laut": -9.1,
+"sicher": 0.14,
+"ton": 70.95
+},
+"frei/perc Shaker V 2": {
+"flach": 0.091,
+"hell": 5214,
+"lang": 0.369,
+"laut": -9.9,
+"sicher": 0.14,
+"ton": 69.31
+},
+"frei/perc Standtom 1": {
+"flach": 0.009,
+"hell": 138,
+"lang": 0.515,
+"laut": -11.6,
+"sicher": 0.31,
+"ton": 36.81
 },
 "frei/perc Tabla Dhec": {
 "flach": 0.051,
@@ -2479,6 +3935,22 @@
 "sicher": 1.0,
 "ton": 63.24
 },
+"frei/perc Tamburin V 1": {
+"flach": 0.096,
+"hell": 7645,
+"lang": 0.458,
+"laut": -10.1,
+"sicher": 0.61,
+"ton": 90.24
+},
+"frei/perc Tamburin V 2": {
+"flach": 0.08,
+"hell": 7949,
+"lang": 0.226,
+"laut": -10.9,
+"sicher": 0.41,
+"ton": 90.32
+},
 "frei/perc Till": {
 "flach": 0.112,
 "hell": 4891,
@@ -2486,6 +3958,30 @@
 "laut": -12.1,
 "sicher": 0.11,
 "ton": 80.83
+},
+"frei/perc Timbales 1": {
+"flach": 0.001,
+"hell": 336,
+"lang": 0.328,
+"laut": -8.9,
+"sicher": 0.88,
+"ton": 56.69
+},
+"frei/perc Timbales 2": {
+"flach": 0.0,
+"hell": 188,
+"lang": 0.434,
+"laut": -9.5,
+"sicher": 0.95,
+"ton": 53.08
+},
+"frei/perc Tom Besen 1": {
+"flach": 0.002,
+"hell": 237,
+"lang": 0.327,
+"laut": -10.5,
+"sicher": 0.66,
+"ton": 49.96
 },
 "frei/perc Tom Hi Hard": {
 "flach": 0.0,
@@ -2559,6 +4055,14 @@
 "sicher": 0.7,
 "ton": 45.13
 },
+"frei/perc Triangel V 1": {
+"flach": 0.0,
+"hell": 11675,
+"lang": 0.288,
+"laut": -12.1,
+"sicher": 0.81,
+"ton": 65.05
+},
 "frei/perc Tribal 1": {
 "flach": 0.0,
 "hell": 70,
@@ -2591,6 +4095,46 @@
 "sicher": 0.93,
 "ton": 33.07
 },
+"frei/perc Tropfen 1": {
+"flach": 0.0,
+"hell": 1431,
+"lang": 0.122,
+"laut": -7.5,
+"sicher": 1.0,
+"ton": 89.53
+},
+"frei/perc Tropfen 2": {
+"flach": 0.0,
+"hell": 1813,
+"lang": 0.122,
+"laut": -6.1,
+"sicher": 1.0,
+"ton": 74.56
+},
+"frei/perc Tropfen 3": {
+"flach": 0.0,
+"hell": 1190,
+"lang": 0.122,
+"laut": -8.3,
+"sicher": 1.0,
+"ton": 86.37
+},
+"frei/perc Tumba 1": {
+"flach": 0.0,
+"hell": 140,
+"lang": 0.31,
+"laut": -11.1,
+"sicher": 0.92,
+"ton": 49.03
+},
+"frei/perc Tumba 2": {
+"flach": 0.0,
+"hell": 138,
+"lang": 0.315,
+"laut": -10.9,
+"sicher": 0.95,
+"ton": 49.02
+},
 "frei/perc Twip": {
 "flach": 0.066,
 "hell": 2061,
@@ -2598,6 +4142,14 @@
 "laut": -14.1,
 "sicher": 0.36,
 "ton": 71.39
+},
+"frei/perc Vibraslap V 1": {
+"flach": 0.042,
+"hell": 3184,
+"lang": 0.384,
+"laut": -14.1,
+"sicher": 0.49,
+"ton": 82.85
 },
 "frei/perc Wood": {
 "flach": 0.0,
@@ -2991,6 +4543,414 @@
 "sicher": 0.16,
 "ton": NaN
 },
+"frei/saite Dan Tranh 1": {
+"flach": 0.0,
+"hell": 312,
+"lang": 2.503,
+"laut": -10.0,
+"sicher": 0.99,
+"ton": 59.44
+},
+"frei/saite Dan Tranh 2": {
+"flach": 0.0,
+"hell": 546,
+"lang": 1.093,
+"laut": -10.3,
+"sicher": 1.0,
+"ton": 68.01
+},
+"frei/saite Dan Tranh 3": {
+"flach": 0.0,
+"hell": 1058,
+"lang": 0.809,
+"laut": -9.5,
+"sicher": 1.0,
+"ton": 75.08
+},
+"frei/saite E-Gitarre 1": {
+"flach": 0.0,
+"hell": 197,
+"lang": 2.725,
+"laut": -12.6,
+"sicher": 0.96,
+"ton": 40.1
+},
+"frei/saite E-Gitarre 2": {
+"flach": 0.0,
+"hell": 145,
+"lang": 2.724,
+"laut": -12.3,
+"sicher": 0.97,
+"ton": 43.17
+},
+"frei/saite E-Gitarre 3": {
+"flach": 0.0,
+"hell": 187,
+"lang": 2.728,
+"laut": -11.5,
+"sicher": 0.98,
+"ton": 47.11
+},
+"frei/saite E-Gitarre 4": {
+"flach": 0.0,
+"hell": 322,
+"lang": 2.717,
+"laut": -11.0,
+"sicher": 0.99,
+"ton": 52.11
+},
+"frei/saite E-Gitarre dunkel 1": {
+"flach": 0.0,
+"hell": 150,
+"lang": 2.765,
+"laut": -11.9,
+"sicher": 0.96,
+"ton": 40.01
+},
+"frei/saite E-Gitarre dunkel 2": {
+"flach": 0.0,
+"hell": 265,
+"lang": 2.715,
+"laut": -11.4,
+"sicher": 0.98,
+"ton": 44.98
+},
+"frei/saite E-Gitarre kurz 1": {
+"flach": 0.0,
+"hell": 337,
+"lang": 0.218,
+"laut": -14.4,
+"sicher": 0.96,
+"ton": 40.23
+},
+"frei/saite E-Gitarre kurz 2": {
+"flach": 0.0,
+"hell": 472,
+"lang": 0.224,
+"laut": -14.4,
+"sicher": 0.98,
+"ton": 45.18
+},
+"frei/saite E-Gitarre kurz 3": {
+"flach": 0.0,
+"hell": 633,
+"lang": 0.213,
+"laut": -11.5,
+"sicher": 0.98,
+"ton": 52.09
+},
+"frei/saite Gitarre 1": {
+"flach": 0.0,
+"hell": 325,
+"lang": 2.539,
+"laut": -12.6,
+"sicher": 0.99,
+"ton": 51.04
+},
+"frei/saite Gitarre 2": {
+"flach": 0.0,
+"hell": 311,
+"lang": 2.644,
+"laut": -12.4,
+"sicher": 0.99,
+"ton": 57.08
+},
+"frei/saite Gitarre 3": {
+"flach": 0.0,
+"hell": 522,
+"lang": 2.67,
+"laut": -11.6,
+"sicher": 1.0,
+"ton": 63.08
+},
+"frei/saite Gitarre 4": {
+"flach": 0.0,
+"hell": 525,
+"lang": 1.704,
+"laut": -11.8,
+"sicher": 1.0,
+"ton": 66.03
+},
+"frei/saite Harfe 1": {
+"flach": 0.0,
+"hell": 303,
+"lang": 2.634,
+"laut": -7.6,
+"sicher": 0.99,
+"ton": 47.98
+},
+"frei/saite Harfe 2": {
+"flach": 0.0,
+"hell": 204,
+"lang": 2.724,
+"laut": -8.9,
+"sicher": 0.99,
+"ton": 54.97
+},
+"frei/saite Harfe 3": {
+"flach": 0.0,
+"hell": 248,
+"lang": 2.315,
+"laut": -8.9,
+"sicher": 1.0,
+"ton": 58.9
+},
+"frei/saite Harfe 4": {
+"flach": 0.0,
+"hell": 457,
+"lang": 1.188,
+"laut": -10.1,
+"sicher": 1.0,
+"ton": 68.9
+},
+"frei/saite Harfe 5": {
+"flach": 0.0,
+"hell": 522,
+"lang": 1.47,
+"laut": -10.3,
+"sicher": 1.0,
+"ton": 71.9
+},
+"frei/saite Jazzgitarre 1": {
+"flach": 0.0,
+"hell": 156,
+"lang": 2.46,
+"laut": -13.9,
+"sicher": 0.98,
+"ton": 45.07
+},
+"frei/saite Jazzgitarre 2": {
+"flach": 0.0,
+"hell": 402,
+"lang": 2.555,
+"laut": -13.6,
+"sicher": 0.99,
+"ton": 51.06
+},
+"frei/saite Jazzgitarre 3": {
+"flach": 0.0,
+"hell": 595,
+"lang": 2.084,
+"laut": -12.2,
+"sicher": 0.99,
+"ton": 60.07
+},
+"frei/saite Psalter 1": {
+"flach": 0.0,
+"hell": 1181,
+"lang": 2.428,
+"laut": -10.6,
+"sicher": 0.98,
+"ton": 70.09
+},
+"frei/saite Psalter 2": {
+"flach": 0.0,
+"hell": 1757,
+"lang": 1.963,
+"laut": -7.4,
+"sicher": 0.99,
+"ton": 74.04
+},
+"frei/saite Psalter 3": {
+"flach": 0.0,
+"hell": 998,
+"lang": 2.145,
+"laut": -9.9,
+"sicher": 0.99,
+"ton": 82.06
+},
+"frei/saite Stahlgitarre 1": {
+"flach": 0.0,
+"hell": 264,
+"lang": 1.309,
+"laut": -10.3,
+"sicher": 0.98,
+"ton": 45.07
+},
+"frei/saite Stahlgitarre 2": {
+"flach": 0.0,
+"hell": 452,
+"lang": 2.695,
+"laut": -10.7,
+"sicher": 0.99,
+"ton": 51.05
+},
+"frei/saite Stahlgitarre 3": {
+"flach": 0.0,
+"hell": 358,
+"lang": 2.688,
+"laut": -10.3,
+"sicher": 0.99,
+"ton": 57.0
+},
+"frei/saite Stahlgitarre 4": {
+"flach": 0.0,
+"hell": 964,
+"lang": 1.58,
+"laut": -9.2,
+"sicher": 0.98,
+"ton": 63.05
+},
+"frei/saite Strumstick 1": {
+"flach": 0.0,
+"hell": 389,
+"lang": 2.662,
+"laut": -9.4,
+"sicher": 0.99,
+"ton": 62.06
+},
+"frei/saite Strumstick 2": {
+"flach": 0.0,
+"hell": 402,
+"lang": 2.232,
+"laut": -9.1,
+"sicher": 1.0,
+"ton": 67.04
+},
+"frei/saite Strumstick 3": {
+"flach": 0.0,
+"hell": 594,
+"lang": 1.848,
+"laut": -8.3,
+"sicher": 1.0,
+"ton": 74.03
+},
+"frei/saite Volksharfe 1": {
+"flach": 0.0,
+"hell": 235,
+"lang": 2.728,
+"laut": -10.3,
+"sicher": 0.99,
+"ton": 54.02
+},
+"frei/saite Volksharfe 2": {
+"flach": 0.0,
+"hell": 426,
+"lang": 2.434,
+"laut": -8.3,
+"sicher": 1.0,
+"ton": 66.08
+},
+"frei/saite Volksharfe 3": {
+"flach": 0.0,
+"hell": 666,
+"lang": 2.079,
+"laut": -7.8,
+"sicher": 1.0,
+"ton": 74.02
+},
+"frei/saite Zupfer 1": {
+"flach": 0.0,
+"hell": 598,
+"lang": 2.115,
+"laut": -7.5,
+"sicher": 0.98,
+"ton": 47.98
+},
+"frei/saite Zupfer 2": {
+"flach": 0.0,
+"hell": 737,
+"lang": 1.14,
+"laut": -9.3,
+"sicher": 0.99,
+"ton": 60.01
+},
+"frei/saite Zupfer 3": {
+"flach": 0.0,
+"hell": 850,
+"lang": 0.824,
+"laut": -9.0,
+"sicher": 1.0,
+"ton": 67.0
+},
+"frei/saite Zupfer 4": {
+"flach": 0.0,
+"hell": 176,
+"lang": 0.83,
+"laut": -12.0,
+"sicher": 1.0,
+"ton": 71.95
+},
+"frei/saite Zupfer 5": {
+"flach": 0.0,
+"hell": 1126,
+"lang": 2.349,
+"laut": -7.6,
+"sicher": 0.95,
+"ton": 35.99
+},
+"frei/snare Akustik 1": {
+"flach": 0.011,
+"hell": 706,
+"lang": 0.202,
+"laut": -12.6,
+"sicher": 0.4,
+"ton": 57.46
+},
+"frei/snare Akustik 2": {
+"flach": 0.003,
+"hell": 572,
+"lang": 0.316,
+"laut": -11.8,
+"sicher": 0.74,
+"ton": 58.84
+},
+"frei/snare Besen 1": {
+"flach": 0.004,
+"hell": 743,
+"lang": 0.257,
+"laut": -12.0,
+"sicher": 0.42,
+"ton": 43.4
+},
+"frei/snare Besen 2": {
+"flach": 0.0,
+"hell": 595,
+"lang": 0.413,
+"laut": -12.9,
+"sicher": 0.72,
+"ton": 35.19
+},
+"frei/snare Besen Flattern 1": {
+"flach": 0.317,
+"hell": 5038,
+"lang": 0.997,
+"laut": -10.1,
+"sicher": 0.22,
+"ton": 63.96
+},
+"frei/snare Besen Rand 1": {
+"flach": 0.002,
+"hell": 641,
+"lang": 0.438,
+"laut": -11.5,
+"sicher": 0.78,
+"ton": 50.67
+},
+"frei/snare Besen Rühren 1": {
+"flach": 0.032,
+"hell": 1475,
+"lang": 0.997,
+"laut": -10.3,
+"sicher": 0.29,
+"ton": 50.79
+},
+"frei/snare Besen Rühren 2": {
+"flach": 0.115,
+"hell": 3072,
+"lang": 0.997,
+"laut": -8.5,
+"sicher": 0.21,
+"ton": 50.64
+},
+"frei/snare Besen Stich 1": {
+"flach": 0.009,
+"hell": 818,
+"lang": 0.177,
+"laut": -13.8,
+"sicher": 0.55,
+"ton": 63.0
+},
 "frei/snare Dolf": {
 "flach": 0.073,
 "hell": 2496,
@@ -3007,6 +4967,38 @@
 "sicher": 0.41,
 "ton": 59.19
 },
+"frei/snare Dub Rim 1": {
+"flach": 0.0,
+"hell": 861,
+"lang": 0.06,
+"laut": -13.7,
+"sicher": 0.97,
+"ton": 79.91
+},
+"frei/snare Dub Rim 2": {
+"flach": 0.0,
+"hell": 1205,
+"lang": 0.049,
+"laut": -13.5,
+"sicher": 0.98,
+"ton": 85.73
+},
+"frei/snare Dub Rim 3": {
+"flach": 0.0,
+"hell": 678,
+"lang": 0.082,
+"laut": -13.2,
+"sicher": 0.96,
+"ton": 75.68
+},
+"frei/snare Dub Rim 4": {
+"flach": 0.001,
+"hell": 1782,
+"lang": 0.037,
+"laut": -12.5,
+"sicher": 0.99,
+"ton": 73.37
+},
 "frei/snare Filt Snare": {
 "flach": 0.008,
 "hell": 3575,
@@ -3014,6 +5006,70 @@
 "laut": -9.4,
 "sicher": 0.23,
 "ton": 90.55
+},
+"frei/snare Franken 14 1": {
+"flach": 0.04,
+"hell": 1152,
+"lang": 0.171,
+"laut": -13.8,
+"sicher": 0.22,
+"ton": 45.37
+},
+"frei/snare Franken Besen 1": {
+"flach": 0.09,
+"hell": 1902,
+"lang": 0.194,
+"laut": -13.9,
+"sicher": 0.15,
+"ton": 57.17
+},
+"frei/snare Franken Feder 1": {
+"flach": 0.009,
+"hell": 398,
+"lang": 0.309,
+"laut": -11.4,
+"sicher": 0.36,
+"ton": 43.0
+},
+"frei/snare Franken Rimshot 1": {
+"flach": 0.012,
+"hell": 569,
+"lang": 0.1,
+"laut": -15.6,
+"sicher": 0.51,
+"ton": 39.25
+},
+"frei/snare Franken Schellen 1": {
+"flach": 0.096,
+"hell": 2733,
+"lang": 0.166,
+"laut": -13.4,
+"sicher": 0.2,
+"ton": 89.97
+},
+"frei/snare Franken gedämpft 1": {
+"flach": 0.025,
+"hell": 796,
+"lang": 0.115,
+"laut": -15.2,
+"sicher": 0.47,
+"ton": 61.16
+},
+"frei/snare Franken groß 1": {
+"flach": 0.014,
+"hell": 973,
+"lang": 0.193,
+"laut": -14.3,
+"sicher": 0.35,
+"ton": 46.01
+},
+"frei/snare Franken klein 1": {
+"flach": 0.028,
+"hell": 1052,
+"lang": 0.144,
+"laut": -12.6,
+"sicher": 0.48,
+"ton": 58.59
 },
 "frei/snare Generic": {
 "flach": 0.013,
@@ -3047,6 +5103,22 @@
 "sicher": 0.27,
 "ton": 93.68
 },
+"frei/snare Klatscher 1": {
+"flach": 0.022,
+"hell": 2038,
+"lang": 0.231,
+"laut": -16.2,
+"sicher": 0.24,
+"ton": 93.49
+},
+"frei/snare Klatscher 2": {
+"flach": 0.045,
+"hell": 1894,
+"lang": 0.24,
+"laut": -16.4,
+"sicher": 0.1,
+"ton": 33.05
+},
 "frei/snare Lo Snare": {
 "flach": 0.0,
 "hell": 395,
@@ -3054,6 +5126,46 @@
 "laut": -6.7,
 "sicher": 0.47,
 "ton": 29.87
+},
+"frei/snare Lofi 1": {
+"flach": 0.011,
+"hell": 2126,
+"lang": 0.312,
+"laut": -9.4,
+"sicher": 0.18,
+"ton": 54.77
+},
+"frei/snare Lofi 2": {
+"flach": 0.005,
+"hell": 1039,
+"lang": 0.399,
+"laut": -10.0,
+"sicher": 0.57,
+"ton": 52.02
+},
+"frei/snare Lofi Knall 1": {
+"flach": 0.006,
+"hell": 1324,
+"lang": 0.457,
+"laut": -10.6,
+"sicher": 0.33,
+"ton": 36.94
+},
+"frei/snare Lofi Rim 1": {
+"flach": 0.008,
+"hell": 2079,
+"lang": 0.199,
+"laut": -11.5,
+"sicher": 0.28,
+"ton": 82.71
+},
+"frei/snare Lofi Rim 2": {
+"flach": 0.005,
+"hell": 2024,
+"lang": 0.215,
+"laut": -11.9,
+"sicher": 0.18,
+"ton": 83.55
 },
 "frei/snare Mid Snare": {
 "flach": 0.001,
@@ -3110,6 +5222,54 @@
 "laut": -2.9,
 "sicher": 0.17,
 "ton": 63.21
+},
+"frei/snare Rim Holz 1": {
+"flach": 0.021,
+"hell": 1646,
+"lang": 0.168,
+"laut": -15.1,
+"sicher": 0.25,
+"ton": 82.72
+},
+"frei/snare Rim Holz 2": {
+"flach": 0.016,
+"hell": 1661,
+"lang": 0.202,
+"laut": -13.3,
+"sicher": 0.2,
+"ton": 83.65
+},
+"frei/snare Rost 1": {
+"flach": 0.057,
+"hell": 1657,
+"lang": 0.147,
+"laut": -15.5,
+"sicher": 0.18,
+"ton": 51.48
+},
+"frei/snare Rost 2": {
+"flach": 0.039,
+"hell": 1619,
+"lang": 0.153,
+"laut": -16.6,
+"sicher": 0.15,
+"ton": 38.43
+},
+"frei/snare Schnipser 1": {
+"flach": 0.069,
+"hell": 2670,
+"lang": 0.031,
+"laut": -11.8,
+"sicher": 0.26,
+"ton": 82.9
+},
+"frei/snare Schnipser 2": {
+"flach": 0.086,
+"hell": 3315,
+"lang": 0.03,
+"laut": -12.1,
+"sicher": 0.16,
+"ton": 60.89
 },
 "frei/snare Snap": {
 "flach": 0.048,
@@ -3174,6 +5334,38 @@
 "laut": -11.0,
 "sicher": 0.28,
 "ton": 56.73
+},
+"frei/snare Staub 1": {
+"flach": 0.327,
+"hell": 5677,
+"lang": 0.371,
+"laut": -6.8,
+"sicher": 0.19,
+"ton": 54.8
+},
+"frei/snare Staub 2": {
+"flach": 0.307,
+"hell": 5458,
+"lang": 0.385,
+"laut": -7.0,
+"sicher": 0.23,
+"ton": 44.72
+},
+"frei/snare Staub 3": {
+"flach": 0.308,
+"hell": 5696,
+"lang": 0.35,
+"laut": -6.9,
+"sicher": 0.2,
+"ton": 40.13
+},
+"frei/snare Staub 4": {
+"flach": 0.311,
+"hell": 5326,
+"lang": 0.39,
+"laut": -7.0,
+"sicher": 0.2,
+"ton": 56.75
 },
 "frei/snare Zome": {
 "flach": 0.105,
@@ -3327,6 +5519,318 @@
 "sicher": 0.96,
 "ton": 42.96
 },
+"frei/taste Cembalo 2": {
+"flach": 0.009,
+"hell": 174,
+"lang": 0.498,
+"laut": -14.2,
+"sicher": 0.48,
+"ton": 29.79
+},
+"frei/taste Clavi 1": {
+"flach": 0.0,
+"hell": 566,
+"lang": 2.871,
+"laut": -8.9,
+"sicher": 0.97,
+"ton": 60.04
+},
+"frei/taste Clavi 2": {
+"flach": 0.0,
+"hell": 1076,
+"lang": 1.791,
+"laut": -7.7,
+"sicher": 0.99,
+"ton": 72.02
+},
+"frei/taste Clavi 3": {
+"flach": 0.0,
+"hell": 2079,
+"lang": 0.91,
+"laut": -5.8,
+"sicher": 1.0,
+"ton": 84.01
+},
+"frei/taste Digitalpiano 1": {
+"flach": 0.0,
+"hell": 274,
+"lang": 2.428,
+"laut": -6.9,
+"sicher": 1.0,
+"ton": 60.0
+},
+"frei/taste Digitalpiano 2": {
+"flach": 0.0,
+"hell": 544,
+"lang": 2.147,
+"laut": -5.7,
+"sicher": 1.0,
+"ton": 72.0
+},
+"frei/taste Dub Orgel 1": {
+"flach": 0.0,
+"hell": 132,
+"lang": 1.592,
+"laut": -9.3,
+"sicher": 0.95,
+"ton": 36.01
+},
+"frei/taste Dub Orgel 2": {
+"flach": 0.0,
+"hell": 267,
+"lang": 1.392,
+"laut": -7.2,
+"sicher": 0.99,
+"ton": 48.0
+},
+"frei/taste Dub Orgel 3": {
+"flach": 0.0,
+"hell": 423,
+"lang": 1.192,
+"laut": -8.3,
+"sicher": 0.99,
+"ton": 48.0
+},
+"frei/taste Dub Orgel 4": {
+"flach": 0.188,
+"hell": 41,
+"lang": 1.588,
+"laut": -16.5,
+"sicher": 0.81,
+"ton": 24.1
+},
+"frei/taste E-Piano 1": {
+"flach": 0.0,
+"hell": 121,
+"lang": 2.94,
+"laut": -11.8,
+"sicher": 0.95,
+"ton": 36.02
+},
+"frei/taste E-Piano 2": {
+"flach": 0.0,
+"hell": 206,
+"lang": 2.92,
+"laut": -8.9,
+"sicher": 0.99,
+"ton": 48.01
+},
+"frei/taste E-Piano 3": {
+"flach": 0.0,
+"hell": 289,
+"lang": 2.871,
+"laut": -7.9,
+"sicher": 0.99,
+"ton": 56.01
+},
+"frei/taste E-Piano 4": {
+"flach": 0.0,
+"hell": 362,
+"lang": 2.873,
+"laut": -7.3,
+"sicher": 1.0,
+"ton": 60.01
+},
+"frei/taste E-Piano 5": {
+"flach": 0.0,
+"hell": 653,
+"lang": 2.761,
+"laut": -5.9,
+"sicher": 1.0,
+"ton": 72.01
+},
+"frei/taste Flügel 1": {
+"flach": 0.0,
+"hell": 515,
+"lang": 2.945,
+"laut": -10.1,
+"sicher": 0.77,
+"ton": 36.07
+},
+"frei/taste Flügel 2": {
+"flach": 0.0,
+"hell": 236,
+"lang": 2.934,
+"laut": -11.3,
+"sicher": 0.91,
+"ton": 42.03
+},
+"frei/taste Flügel 3": {
+"flach": 0.0,
+"hell": 270,
+"lang": 2.88,
+"laut": -8.5,
+"sicher": 0.96,
+"ton": 48.04
+},
+"frei/taste Flügel 4": {
+"flach": 0.0,
+"hell": 331,
+"lang": 2.877,
+"laut": -8.7,
+"sicher": 0.97,
+"ton": 54.11
+},
+"frei/taste Flügel 5": {
+"flach": 0.0,
+"hell": 484,
+"lang": 2.813,
+"laut": -8.8,
+"sicher": 0.99,
+"ton": 60.06
+},
+"frei/taste Flügel 6": {
+"flach": 0.0,
+"hell": 467,
+"lang": 2.867,
+"laut": -9.1,
+"sicher": 0.99,
+"ton": 66.12
+},
+"frei/taste Flügel 7": {
+"flach": 0.0,
+"hell": 691,
+"lang": 2.785,
+"laut": -8.5,
+"sicher": 0.99,
+"ton": 72.11
+},
+"frei/taste Klavier 1": {
+"flach": 0.0,
+"hell": 473,
+"lang": 2.876,
+"laut": -8.4,
+"sicher": 0.99,
+"ton": 59.02
+},
+"frei/taste Klavier 2": {
+"flach": 0.0,
+"hell": 651,
+"lang": 2.3,
+"laut": -8.9,
+"sicher": 1.0,
+"ton": 67.05
+},
+"frei/taste Klavier 3": {
+"flach": 0.0,
+"hell": 693,
+"lang": 2.749,
+"laut": -9.3,
+"sicher": 0.99,
+"ton": 71.09
+},
+"frei/taste Klavier 4": {
+"flach": 0.0,
+"hell": 1002,
+"lang": 1.304,
+"laut": -8.2,
+"sicher": 1.0,
+"ton": 83.09
+},
+"frei/taste Orgel 1": {
+"flach": 0.0,
+"hell": 632,
+"lang": 2.988,
+"laut": -11.3,
+"sicher": 0.92,
+"ton": 36.01
+},
+"frei/taste Orgel 2": {
+"flach": 0.0,
+"hell": 985,
+"lang": 2.98,
+"laut": -10.7,
+"sicher": 0.96,
+"ton": 44.98
+},
+"frei/taste Orgel 3": {
+"flach": 0.0,
+"hell": 631,
+"lang": 2.989,
+"laut": -8.4,
+"sicher": 0.98,
+"ton": 50.97
+},
+"frei/taste Orgel 4": {
+"flach": 0.0,
+"hell": 1138,
+"lang": 2.986,
+"laut": -9.0,
+"sicher": 0.99,
+"ton": 59.99
+},
+"frei/taste Rhodes 1": {
+"flach": 0.0,
+"hell": 137,
+"lang": 2.544,
+"laut": -8.8,
+"sicher": 0.99,
+"ton": 48.0
+},
+"frei/taste Rhodes 2": {
+"flach": 0.0,
+"hell": 278,
+"lang": 2.346,
+"laut": -6.7,
+"sicher": 1.0,
+"ton": 60.0
+},
+"frei/taste Rhodes 3": {
+"flach": 0.0,
+"hell": 421,
+"lang": 2.146,
+"laut": -6.2,
+"sicher": 1.0,
+"ton": 67.0
+},
+"frei/taste Rhodes 4": {
+"flach": 0.0,
+"hell": 583,
+"lang": 1.947,
+"laut": -4.3,
+"sicher": 1.0,
+"ton": 72.0
+},
+"frei/taste Rhodes 5": {
+"flach": 0.0,
+"hell": 268,
+"lang": 2.547,
+"laut": -7.9,
+"sicher": 1.0,
+"ton": 60.0
+},
+"frei/taste Truhenorgel 1": {
+"flach": 0.0,
+"hell": 523,
+"lang": 2.991,
+"laut": -4.9,
+"sicher": 1.0,
+"ton": 72.0
+},
+"frei/taste Truhenorgel 2": {
+"flach": 0.0,
+"hell": 1052,
+"lang": 2.991,
+"laut": -3.7,
+"sicher": 1.0,
+"ton": 84.0
+},
+"frei/taste Wurli 1": {
+"flach": 0.0,
+"hell": 162,
+"lang": 1.967,
+"laut": -4.6,
+"sicher": 0.99,
+"ton": 48.0
+},
+"frei/taste Wurli 2": {
+"flach": 0.0,
+"hell": 316,
+"lang": 1.969,
+"laut": -2.7,
+"sicher": 1.0,
+"ton": 60.0
+},
 "frei/ton Balafon 1": {
 "flach": 0.001,
 "hell": 814,
@@ -3391,6 +5895,54 @@
 "sicher": 0.73,
 "ton": 56.49
 },
+"frei/ton Dub Akkord 1": {
+"flach": 0.0,
+"hell": 497,
+"lang": 0.743,
+"laut": -10.2,
+"sicher": 0.82,
+"ton": 35.97
+},
+"frei/ton Dub Akkord 2": {
+"flach": 0.0,
+"hell": 516,
+"lang": 0.866,
+"laut": -10.5,
+"sicher": 0.65,
+"ton": 36.02
+},
+"frei/ton Dub Akkord 3": {
+"flach": 0.0,
+"hell": 588,
+"lang": 0.496,
+"laut": -13.1,
+"sicher": 0.98,
+"ton": 47.97
+},
+"frei/ton Dub Akkord 4": {
+"flach": 0.0,
+"hell": 542,
+"lang": 0.756,
+"laut": -11.1,
+"sicher": 0.62,
+"ton": 40.96
+},
+"frei/ton Dub Akkord 5": {
+"flach": 0.0,
+"hell": 729,
+"lang": 0.752,
+"laut": -7.1,
+"sicher": 0.82,
+"ton": 35.97
+},
+"frei/ton Dub Akkord 6": {
+"flach": 0.0,
+"hell": 432,
+"lang": 0.861,
+"laut": -12.9,
+"sicher": 0.98,
+"ton": 47.97
+},
 "frei/ton E Fifths": {
 "flach": 0.0,
 "hell": 346,
@@ -3438,6 +5990,38 @@
 "laut": -3.8,
 "sicher": 1.0,
 "ton": 85.14
+},
+"frei/ton Glöckchen weich 1": {
+"flach": 0.0,
+"hell": 525,
+"lang": 1.904,
+"laut": -6.8,
+"sicher": 0.97,
+"ton": 71.72
+},
+"frei/ton Glöckchen weich 2": {
+"flach": 0.0,
+"hell": 786,
+"lang": 1.818,
+"laut": -6.4,
+"sicher": 0.98,
+"ton": 78.78
+},
+"frei/ton Glöckchen weich 3": {
+"flach": 0.0,
+"hell": 1048,
+"lang": 1.564,
+"laut": -5.8,
+"sicher": 0.99,
+"ton": 83.83
+},
+"frei/ton Glöckchen weich 4": {
+"flach": 0.0,
+"hell": 395,
+"lang": 1.947,
+"laut": -7.1,
+"sicher": 0.96,
+"ton": 66.64
 },
 "frei/ton Handglocke 1": {
 "flach": 0.0,
@@ -3502,6 +6086,30 @@
 "laut": -11.3,
 "sicher": 0.75,
 "ton": 47.38
+},
+"frei/ton Kalimba weich 1": {
+"flach": 0.0,
+"hell": 265,
+"lang": 1.144,
+"laut": -2.6,
+"sicher": 0.85,
+"ton": 48.0
+},
+"frei/ton Kalimba weich 2": {
+"flach": 0.0,
+"hell": 526,
+"lang": 1.144,
+"laut": -1.9,
+"sicher": 0.86,
+"ton": 60.0
+},
+"frei/ton Kalimba weich 3": {
+"flach": 0.0,
+"hell": 201,
+"lang": 1.144,
+"laut": -2.6,
+"sicher": 0.84,
+"ton": 43.0
 },
 "frei/ton Marimba 1": {
 "flach": 0.0,
