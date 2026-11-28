@@ -40,7 +40,7 @@ def _repo_datei():
 REPO = _repo_datei() or "gansklebrig/tekkkeee"
 CACHE = os.path.join(DATEN, "updates")
 UA = {"User-Agent": "TekkMaschine-Updater"}
-LOG = os.path.join(tempfile.gettempdir(), "tekk-update.log")
+LOG = os.path.join(CACHE, "update.log")                     # auf der Karte: ist /tmp voll, käme sonst keine Zeile mehr an
 ENTPACK = os.path.join(CACHE, "entpackt")                   # auf der Karte, NICHT in /tmp: /tmp liegt im Arbeitsspeicher und ist für 150 MB Klänge zu klein
 
 
@@ -266,6 +266,10 @@ class Updater:
     def _installieren(self, pfad):
         self._setzen(phase="installieren", anteil=0.0, text="Wird ausgepackt")
         shutil.rmtree(ENTPACK, ignore_errors=True)             # Reste eines abgebrochenen Versuchs
+        for alt in glob.glob(os.path.join(tempfile.gettempdir(), "tekk-update-*")) + glob.glob(os.path.join(tempfile.gettempdir(), "tekk-app-*")):
+            # frühere Versionen packten in /tmp aus (Arbeitsspeicher) – liegengebliebene Reste machen ihn voll, und dann scheitert alles
+            if os.path.isdir(alt):
+                shutil.rmtree(alt, ignore_errors=True)
         os.makedirs(ENTPACK, exist_ok=True)
         with zipfile.ZipFile(pfad) as z:
             for name in z.namelist():
@@ -288,7 +292,7 @@ class Updater:
         except OSError:
             pass
         # außerhalb des Spiel-Dienstes installieren (der Dienst wird danach neu gestartet)
-        cmd = f"bash '{src}/install.sh' > '{LOG}' 2>&1; echo \"ENDE $?\" >> '{LOG}'; rm -rf '{tmp}'"
+        cmd = f"TMPDIR='{ENTPACK}' bash '{src}/install.sh' > '{LOG}' 2>&1; echo \"ENDE $?\" >> '{LOG}'; rm -rf '{tmp}'"
         if shutil.which("systemd-run") and not os.environ.get("TM_OHNE_SYSTEMD"):
             subprocess.Popen(["systemd-run", "--no-block", "--collect", "--quiet",
                               f"--unit=tekk-update-{int(time.time())}", "/bin/bash", "-c", cmd],
