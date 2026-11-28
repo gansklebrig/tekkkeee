@@ -354,6 +354,39 @@ def snares():
     return [k for k in auswahl("snare") if (merkmal(k) or {}).get("sicher", 1) <= 0.6 and 0.08 <= merkmal(k)["lang"] <= 0.45 and 1500 <= merkmal(k)["hell"] <= 6500]
 
 
+LAGEN_GRUPPEN = ("taste", "saite", "streich", "blas", "bass", "ton")
+
+
+def lagen(kennung, hoechstens=7):
+    """Weitere Aufnahmen desselben Instruments („frei/streich Violine 1…6“): [(Kennung, Halbtöne über diesem Klang, Pegel-Ausgleich)].
+    Nur wenn die Familie verlässlich vermessen ist und die Töne mit der Nummer steigen – sonst lieber keine Lagen."""
+    if not kennung.startswith("frei/"):
+        return []
+    name = kennung[5:]
+    teile = name.rsplit(" ", 1)
+    if len(teile) != 2 or not teile[1].isdigit() or name.split(" ")[0] not in LAGEN_GRUPPEN:
+        return []
+    ich = merkmal(kennung)
+    if not ich or ich["ton"] is None or ich["sicher"] < 0.55:
+        return []
+    familie = []
+    for n in frei_liste():
+        t_ = n.rsplit(" ", 1)
+        if len(t_) == 2 and t_[0] == teile[0] and t_[1].isdigit():
+            m = merkmal("frei/" + n)
+            if not m or m["ton"] is None or m["sicher"] < 0.55:
+                return []                                   # ein unsicheres Mitglied: die ganze Familie bleibt einlagig
+            familie.append((int(t_[1]), "frei/" + n, m))
+    familie.sort()
+    toene = [m["ton"] for _, _, m in familie]
+    if len(familie) < 2 or any(b_ - a_ < 1.5 for a_, b_ in zip(toene, toene[1:])) or toene[-1] - toene[0] > 62:
+        return []
+    raus = [(k_, round(m["ton"] - ich["ton"], 2), round(max(0.5, min(2.0, 10 ** ((ich["laut"] - m["laut"]) / 20.0))), 3))
+            for _, k_, m in familie if k_ != kennung]
+    raus.sort(key=lambda e: abs(e[1]))
+    return raus[:hoechstens]
+
+
 def rauschig(kennung):
     """Ist der Klang vor allem Rauschen (kein klarer Ton, breites oder helles Spektrum)?"""
     m = merkmal(kennung)

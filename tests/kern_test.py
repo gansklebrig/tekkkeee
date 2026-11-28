@@ -419,6 +419,34 @@ neu = generator.festhalten(generator.erzeugen("Dub", saat=32, projekt=alt, skala
 pruef(neu["spuren"][0] == alt["spuren"][0] and neu["spuren"][4] == alt["spuren"][4] and all(neu["muster"][m]["spuren"][t] == alt["muster"][m]["spuren"][t] for m in range(12) for t in (0, 4))
       and neu["spuren"][2] != alt["spuren"][2] and neu["fest"] == [0, 4], "Festhalten: Kick und Bass bleiben samt Schritten, der Rest ist neu")
 
+# 7. Mehrere Lagen: je Ton spielt die nächstliegende Aufnahme – kaum gedehnt, richtige Tonhöhe
+kenn = "frei/streich Violine 3"
+lg = klang.lagen(kenn)
+pruef(len(lg) >= 4 and all(abs(b_) > 1 for _, b_, _ in lg), f"Violine 3 hat {len(lg)} weitere Lagen ({[round(b_) for _, b_, _ in lg]} Halbtöne)")
+m = neue_maschine()
+slot = klang.frei_slot(kenn[5:])
+basis = klang.merkmal(kenn)["ton"]
+for cmd in ({"c": "p", "t": 5, "k": modell.PI["typ"], "v": 0}, {"c": "p", "t": 5, "k": modell.PI["sample"], "v": slot},
+            {"c": "p", "t": 5, "k": modell.PI["decay"], "v": 1.0}, {"c": "p", "t": 5, "k": modell.PI["vol"], "v": 1.0}):
+    m.befehl(cmd)
+m.befehl({"c": "lagen", "t": 5, "s": [klang.frei_slot(k_[5:]) for k_, _, _ in lg], "b": [b_ for _, b_, _ in lg], "g": [g_ for _, _, g_ in lg]})
+abw, dehnung = [], []
+for note in (-12, -7, 0, 5, 12, 17):
+    m.befehl({"c": "trig", "t": 5, "n": note, "v": 110})
+    aus, _ = rechnen(m, 0.9)
+    ton, sicher = klang_messen.tonhoehe(aus[2000:, 0].astype(np.float64))
+    abw.append(abs(((ton - (basis + note)) + 6) % 12 - 6))
+    dehnung.append(min(abs(note - b_) for b_ in [0.0] + [b_ for _, b_, _ in lg]))
+    m.befehl({"c": "los", "t": 5})
+    rechnen(m, 0.3)
+pruef(max(abw) < 0.35, f"alle sechs Töne (eine Oktave tiefer bis anderthalb höher) stimmen auf {max(abw):.2f} Halbtöne")
+pruef(max(dehnung) < 1.2, f"dafür wird keine Aufnahme mehr als {max(dehnung):.1f} Halbtöne gedehnt (ohne Lagen: bis 17)")
+m.befehl({"c": "lagen", "t": 5, "s": [99999, -5, "x"], "b": [1e9, None], "g": []})
+m.befehl({"c": "trig", "t": 5, "n": 3, "v": 110})
+aus, _ = rechnen(m, 0.3)
+pruef(np.isfinite(aus).all() and np.abs(aus).max() > 0.01, "unsinnige Lagen-Befehle stören nicht")
+pruef(klang.lagen("frei/kick Dub 1") == [] and klang.lagen("kick/Rund") == [], "Trommeln und Einzelklänge bleiben einlagig")
+
 print("Unsinn an die Ton-Maschine")
 m = neue_maschine()
 for b in modell.befehle(presets.werk("Finsterwald")):

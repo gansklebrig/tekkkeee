@@ -30,12 +30,15 @@ enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV
 typedef struct { uint8_t flags, vel; int8_t note; uint8_t len, prob, ratch; int8_t mt; } Step;   /* flags: 1 an, 2 slide · mt: Versatz in % eines Schritts */
 typedef struct { uint32_t off; uint8_t len, d[3]; } MEv;
 typedef struct { float ic1, ic2; } Svf;
-typedef struct { double pos; float rate, gain, env, fade; int on; } SVoice;
+typedef struct { double pos; float rate, gain, env, fade; int on, slot; } SVoice;
+#define NLAGE 8
 typedef struct { uint64_t at; uint8_t type, track, vel, flags; int8_t note; uint32_t serial; } Pend;
 
 typedef struct {
     float p[NP];
     SVoice sv[2];
+    /* Lagen: weitere Aufnahmen desselben Instruments in anderen Tonhöhen – je Ton spielt die nächstliegende */
+    int nlage, lslot[NLAGE]; float lbasis[NLAGE], lgain[NLAGE];
     /* Synth */
     int active, gate, stage; uint32_t serial;
     float freq, ftarget, aenv, fenv, vel, acc; double ph[4], ph2[4], phs;
@@ -134,9 +137,17 @@ static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_ab
         SVoice *n = (!a->on) ? a : (!b->on ? b : (a->pos > b->pos ? a : b));
         SVoice *o = (n == a) ? b : a;
         if (o->on && o->fade <= 0) o->fade = 1.0f;           /* alte Stimme kurz ausblenden */
-        n->on = 1; n->pos = 0; n->fade = 0; n->env = 1.0f;
-        n->rate = powf(2.0f, (t->p[P_TUNE] + (midi_abs ? note - 60 : note)) / 12.0f);
-        n->gain = v * v * (vel >= 110 ? 1.0f + 0.35f * t->p[P_ACCENT] : 1.0f);
+        float halb = t->p[P_TUNE] + (midi_abs ? note - 60 : note), lg = 1.0f, beste = fabsf(halb);
+        for (int i = 0; i < t->nlage; i++) {                 /* die Lage mit dem kürzesten Weg zum gewünschten Ton */
+            int ls = t->lslot[i];
+            float weg = fabsf(t->p[P_TUNE] + (midi_abs ? note - 60 : note) - t->lbasis[i]);
+            if (ls >= 0 && ls < NSAMP && E.smp[ls] && weg < beste - 0.01f) {
+                beste = weg; slot = ls; lg = t->lgain[i]; halb = t->p[P_TUNE] + (midi_abs ? note - 60 : note) - t->lbasis[i];
+            }
+        }
+        n->on = 1; n->pos = 0; n->fade = 0; n->env = 1.0f; n->slot = slot;
+        n->rate = powf(2.0f, halb / 12.0f);
+        n->gain = lg * v * v * (vel >= 110 ? 1.0f + 0.35f * t->p[P_ACCENT] : 1.0f);
     } else {                                                 /* Synth */
         float m = midi_abs ? note : E.g[G_ROOT] + E.g[G_TRANSPOSE] + note + 12.0f * t->p[P_OCT];
         m += t->p[P_TUNE];
@@ -250,7 +261,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             for (int v = 0; v < 2; v++) {
                 SVoice *s = &t->sv[v];
                 if (!s->on) continue;
-                int slot = (int)t->p[P_SAMPLE];
+                int slot = s->slot;
                 const float *d = (slot >= 0 && slot < NSAMP) ? E.smp[slot] : 0; int len = d ? E.slen[slot] : 0;
                 if (!d) { s->on = 0; continue; }
                 if (!any) { memset(b, 0, n * sizeof(float)); any = 1; }
@@ -551,14 +562,30 @@ void tm_set_p(int t, int id, float v) {
         case P_KEYREF: b = 11; break; case P_FOLGT: b = 2; break; default: break;
     }
     E.t[t].p[id] = clampf(v, a, b);
+    if (id == P_SAMPLE) E.t[t].nlage = 0;                    /* neuer Klang: seine Lagen kommen gleich hinterher (oder gar nicht) */
 }
 void tm_set_steps(int p, int t, const Step *s) { if (p >= 0 && p < NPAT && t >= 0 && t < NT) memcpy(E.pat[p][t], s, sizeof(Step) * NSTEP); }
 void tm_set_len(int p, int len) { if (p >= 0 && p < NPAT && len > 0 && len <= NSTEP) E.plen[p] = len; }
 void tm_set_tlen(int p, int t, int len) { if (p >= 0 && p < NPAT && t >= 0 && t < NT && len >= 0 && len <= NSTEP) E.tlen[p][t] = len; }
 void tm_set_sample(int slot, const float *d, int n) {
     if (slot < 0 || slot >= NSAMP) return;
-    for (int i = 0; i < NT; i++) if ((int)E.t[i].p[P_SAMPLE] == slot) E.t[i].sv[0].on = E.t[i].sv[1].on = 0;
+    for (int i = 0; i < NT; i++) for (int v = 0; v < 2; v++) if (E.t[i].sv[v].slot == slot) E.t[i].sv[v].on = 0;
     E.smp[slot] = d; E.slen[slot] = n;
+}
+/* Lagen einer Spur setzen (n = 0: keine). basis = um wie viele Halbtöne die Aufnahme höher klingt als der Haupt-Klang der Spur. */
+void tm_set_lagen(int t, int n, const int *slots, const float *basis, const float *gain) {
+    if (t < 0 || t >= NT) return;
+    Trk *k = &E.t[t];
+    k->nlage = 0;
+    if (n <= 0 || !slots || !basis) return;
+    if (n > NLAGE) n = NLAGE;
+    int m = 0;
+    for (int i = 0; i < n; i++) {
+        if (slots[i] < 0 || slots[i] >= NSAMP || !(basis[i] > -60.0f && basis[i] < 60.0f)) continue;
+        float g = gain ? gain[i] : 1.0f;
+        k->lslot[m] = slots[i]; k->lbasis[m] = basis[i]; k->lgain[m] = (g > 0.25f && g < 4.0f) ? g : 1.0f; m++;
+    }
+    k->nlage = m;
 }
 void tm_play(int on) { do_play(on, 0); }
 /* Stumm-Szene: Bit i = Spur i stumm. Läuft die Maschine, gilt sie ab dem nächsten Takt – sonst sofort. */

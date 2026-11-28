@@ -666,6 +666,32 @@ app.e["regler_wahl"] = {}
 pruef(len(alle) >= 20, f"zur Wahl stehen {len(alle)} Regler (Effekte, Spur-Klang, Tempo, Längen)")
 app.ansicht = "raster"
 
+print("Mithören: gespielte Noten → Tonart")
+app.liste = None
+melder_n = _so.socket(_so.AF_UNIX, _so.SOCK_DGRAM)
+app.tonart(grundton=0, skala="Dur")
+for n_ in (50, 57, 60, 62, 64, 65, 67, 69, 50, 57, 62, 65, 69, 60):        # D Kurd: D A C D E F G A
+    melder_n.sendto(f"N {n_} 100 1".encode(), os.environ["TM_UI_SOCK"])
+    runde(1)                                                   # (die Warteschlange des Sockets fasst nur wenige Meldungen)
+runde(4)
+pruef(len(app.gehoert) == 14 and "D3" in app.gehoert_text(), f"gespielte Noten kommen an ({app.gehoert_text()})")
+erk = app.tonart_erkennen()
+pruef(erk is not None and erk[0] == 2 and erk[1] == "Moll", f"erkannt: {M.NOTEN[erk[0]]} {erk[1]} aus {erk[2]} verschiedenen Tönen")
+app.tonart_aus_gehoert()
+pruef(app.projekt["grundton"] % 12 == 2 and app.projekt["skala"] == "Moll", "„Tonart daraus“ stellt den Track auf D Moll")
+app.gehoert.clear()
+app.e["tonart_folgt"] = True
+app.tonart_zeit = 0
+for n_ in (45, 52, 57, 58, 60, 62, 64, 45, 52, 57, 58, 60, 64, 62):        # A Phrygisch: A E A Bb C D E
+    melder_n.sendto(f"N {n_} 100 1".encode(), os.environ["TM_UI_SOCK"])
+    runde(1)                                                   # (die Warteschlange des Sockets fasst nur wenige Meldungen)
+runde(4)
+pruef(app.projekt["grundton"] % 12 == 9 and app.projekt["skala"] == "Phrygisch", f"„folgt von selbst“: jetzt {M.tonart_text(app.projekt)}")
+app.e["tonart_folgt"] = False
+app.menue()
+foto("30-menue-mitspielen")
+app.liste = None
+
 print("Kette, Speichern, Laden")
 app.e["lied"] = True
 app.projekt["kette"] = [0, 1]

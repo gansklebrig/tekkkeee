@@ -129,6 +129,7 @@ class Kern:
         L.tm_set_tlen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
         L.tm_set_sample.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
         L.tm_trigger.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
+        L.tm_set_lagen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
         L.tm_szene.argtypes = [ctypes.c_int]
         L.tm_process.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
                                  ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
@@ -148,6 +149,11 @@ class Kern:
 
     def befehl(self, f, *a):
         self.q.append((f, a))
+
+    def lagen_setzen(self, t, slots, basis, gain):
+        n = min(8, len(slots), len(basis), len(gain))
+        s, b, g = (ctypes.c_int * 8)(*slots[:n]), (ctypes.c_float * 8)(*basis[:n]), (ctypes.c_float * 8)(*gain[:n])
+        self.lib.tm_set_lagen(int(t), n, ctypes.addressof(s), ctypes.addressof(b), ctypes.addressof(g))
 
     def sample_setzen(self, slot, daten):
         def tun():
@@ -349,6 +355,9 @@ class Maschine:
         t0 = time.perf_counter()
         while self.roh_ein:
             midi.append((0, self.roh_ein.popleft()))
+        for _, d_ in midi:
+            if len(d_) == 3 and d_[0] & 0xF0 == 0x90 and d_[2] > 0 and len(self.melde_q) < 64:
+                self.melde_q.append("N %d %d %d" % (d_[1], d_[2], (d_[0] & 15) + 1))
         raus = self.kern.block(n, ein_l, ein_r, aus_l, aus_r, midi)
         if self.rec_q is not None:
             try:
@@ -676,6 +685,15 @@ class Maschine:
             k.befehl(L.tm_release, int(b["t"]))
         elif c == "sample":
             self.lade_q.put((b["slot"], b["pfad"], b.get("trig")))
+        elif c == "lagen":
+            def zahl(x, std=0.0):
+                try:
+                    x = float(x)
+                    return x if x == x and abs(x) < 1e6 else std
+                except (TypeError, ValueError):
+                    return std
+            s_ = [int(zahl(x, -1)) for x in (b.get("s") or [])][:8]
+            k.befehl(k.lagen_setzen, int(b["t"]), s_, [zahl(x) for x in (b.get("b") or [])][:8], [zahl(x, 1.0) for x in (b.get("g") or [1.0] * len(s_))][:8])
         elif c == "szene":
             k.befehl(L.tm_szene, int(b["v"]) & 255)
         elif c == "mitschnitt":

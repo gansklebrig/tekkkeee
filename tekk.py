@@ -57,7 +57,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False}
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -379,6 +379,7 @@ class App:
         self.halt_benutzt = False
         self.alt_fx = set()
         self.wuerfel_druck = 0.0
+        self.gehoert = collections.deque(maxlen=48)     # zuletzt gespielte MIDI-Noten: (Note, Zeit)
         self.dreh_gedreht = [False] * 4
         self.set = None
         self.muster_fx = {}                # im Muster-Fenster gedrückte F-Tasten → was sie gerade halten
@@ -534,7 +535,7 @@ class App:
         t.cmd(c="g", k="metro", v=1 if e["metronom"] else 0)
         t.cmd(c="g", k="in_mon", v=1 if e["ein_monitor"] else 0)
         t.cmd(c="g", k="midi_ch", v=e["midi_kanal"])
-        t.cmd(c="g", k="midi_track", v=self.spur)
+        t.cmd(c="g", k="midi_track", v=-1 if e.get("midi_stumm") else self.spur)
         t.cmd(c="g", k="rec", v=1 if self.rec else 0)
         t.cmd(c="midi", ein_aus=e["ein_aus"], aus_aus=e["aus_aus"])
 
@@ -565,6 +566,19 @@ class App:
                 slot = self.eigene[name]
         sp["p"]["sample"] = slot
         self.ton.cmd(c="p", t=t, k=M.PI["sample"], v=slot)
+        # mehrere Lagen: die anderen Aufnahmen desselben Instruments laden – je Ton spielt die Ton-Maschine die nächstliegende
+        lg = klang.lagen(name) if (self.e.get("lagen", True) and name.startswith("frei/")) else []
+        if lg:
+            ls = []
+            for k_, basis, gain in lg:
+                s_ = klang.frei_slot(k_[5:])
+                if s_ is None:
+                    continue
+                if s_ not in self.geladen:
+                    self.geladen.add(s_)
+                    self.ton.cmd(c="sample", slot=s_, pfad=klang.frei_pfad(k_[5:]))
+                ls.append((s_, basis, gain))
+            self.ton.cmd(c="lagen", t=t, s=[x[0] for x in ls], b=[x[1] for x in ls], g=[x[2] for x in ls])
         if pfad and slot not in self.geladen:
             self.geladen.add(slot)
             self.ton.cmd(c="sample", slot=slot, pfad=pfad, **({"trig": t} if anspielen else {}))
@@ -730,7 +744,7 @@ class App:
         self.spur = t
         self.kseite = 0
         self.cur = min(self.cur, self.laenge() - 1)
-        self.ton.cmd(c="g", k="midi_track", v=t)
+        self.ton.cmd(c="g", k="midi_track", v=-1 if self.e.get("midi_stumm") else t)
         if vorhoeren:
             self.ton.cmd(c="trig", t=t, n=self.vorgabe[1] if self.ist_synth(t) else 0, v=110)
             if self.ist_synth(t):
@@ -1199,6 +1213,49 @@ class App:
         if war and self.e["lied"]:
             self.kette_pos = 0
 
+    # ---- Mithören: gespielte Noten (Handpan …) → Tonart ----
+    def gehoert_text(self):
+        jetzt = time.monotonic()
+        n = [x for x, z_ in self.gehoert if jetzt - z_ < 60][-10:]
+        return " ".join(f"{M.NOTEN[x % 12]}{x // 12 - 1}" for x in n) if n else "noch nichts – spiel ein paar Töne"
+
+    def tonart_erkennen(self):
+        """Aus den Tönen der letzten zwei Minuten: (Grundton 0–11, Skala, wie viele verschiedene Töne) oder None.
+        Grundton = der tiefste Ton, der mehr als einmal vorkam (bei der Handpan der „Ding“); Skala = die engste, in die alle Töne passen."""
+        jetzt = time.monotonic()
+        noten = [x for x, z_ in self.gehoert if jetzt - z_ < 120]
+        klassen = {}
+        for x in noten:
+            klassen[x % 12] = klassen.get(x % 12, 0) + 1
+        if len(klassen) < 3:
+            return None
+        oft = [x for x in noten if noten.count(x) >= 2] or noten
+        grund = min(oft) % 12
+        rel = {(k - grund) % 12 for k, c in klassen.items() if c >= 2 or len(noten) < 24}      # erst bei vielen Tönen zählt ein einzelner als Ausrutscher
+        beste = None
+        for name in ("Moll", "Dorisch", "Phrygisch", "Dur", "Harmonisch", "Hijaz", "Pentatonik"):
+            sk = set(M.SKALEN[name])
+            fehlt = len(rel - sk)
+            wert = (fehlt, len(sk - rel))
+            if beste is None or wert < beste[0]:
+                beste = (wert, name)
+        return (grund, beste[1], len(klassen)) if beste and beste[0][0] <= 1 else (grund, self.projekt.get("skala", "Moll"), len(klassen))
+
+    def tonart_text(self):
+        e_ = self.tonart_erkennen()
+        return f"{M.NOTEN[e_[0]]} {e_[1]} ({e_[2]} verschiedene Töne gehört) – antippen übernimmt" if e_ else "braucht mindestens drei verschiedene Töne"
+
+    def tonart_aus_gehoert(self, still=False):
+        e_ = self.tonart_erkennen()
+        if not e_:
+            return None if still else self.melde("Noch zu wenig gehört – spiel ein paar Töne auf der Handpan", 3)
+        if (e_[0], e_[1]) == (int(self.projekt["grundton"]) % 12, self.projekt["skala"]):
+            return None if still else self.melde(f"Passt schon: {M.NOTEN[e_[0]]} {e_[1]}", 2)
+        if still and time.monotonic() - getattr(self, "tonart_zeit", 0) < 4.0:
+            return                                             # von selbst höchstens alle paar Sekunden umstellen
+        self.tonart_zeit = time.monotonic()
+        self.tonart(grundton=e_[0], skala=e_[1])
+
     # ---- Würfel festhalten ----
     def fest_schalten(self, t=None):
         """Diese Spur bleibt beim Würfeln, wie sie ist (Klang und Schritte) – der Rest wird neu."""
@@ -1521,7 +1578,14 @@ class App:
               {"text": "Noten nach außen senden (Kanal je Spur im Klang)", "wert": janein("noten_senden"), "dreh": schalter("noten_senden")},
               {"text": "MIDI-Kanal für gespielte Noten", "wert": lambda: "alle" if not e["midi_kanal"] else str(e["midi_kanal"]),
                "dreh": lambda d: (e.__setitem__("midi_kanal", (e["midi_kanal"] + d) % 17), json_speichern(EINST, e), self.einst_senden())},
-              {"text": "Metronom", "wert": janein("metronom"), "dreh": schalter("metronom")}]
+              {"text": "Metronom", "wert": janein("metronom"), "dreh": schalter("metronom")},
+              {"kopf": True, "text": "Mitspielen: Handpan oder Tastatur per MIDI"},
+              {"text": "Gehört", "wert": self.gehoert_text},
+              {"text": "Tonart daraus", "wert": self.tonart_text, "ok": self.tonart_aus_gehoert},
+              {"text": "Tonart folgt von selbst dem, was gespielt wird", "wert": janein("tonart_folgt"), "dreh": schalter("tonart_folgt", False)},
+              {"text": "Gespielte Noten nur mithören (lösen keinen Klang aus)", "wert": janein("midi_stumm"), "dreh": schalter("midi_stumm")},
+              {"text": "Instrumente in mehreren Lagen (je Ton die nächste Aufnahme)", "wert": janein("lagen"),
+               "dreh": lambda d=0: (e.__setitem__("lagen", not e["lagen"]), json_speichern(EINST, e), self.alles_senden())}]
         for name in self.geraete.get("ein", []):
             z.append({"text": f"Eingang: {name}", "wert": lambda name=name: "aus" if name in e["ein_aus"] else "an", "dreh": geraet("ein_aus", name)})
         for name in self.geraete.get("aus", []):
@@ -1920,6 +1984,10 @@ class App:
                     self.taste(t[1], t[2] == "1")
                 elif t[0] == "D":
                     drehungen[int(t[1])] = drehungen.get(int(t[1]), 0) + int(t[2])
+                elif t[0] == "N":                         # eine gespielte Note (Handpan, Tastatur): mithören, Tonart daraus lesen
+                    self.gehoert.append((int(t[1]), time.monotonic()))
+                    if self.e.get("tonart_folgt"):
+                        self.tonart_aus_gehoert(still=True)
                 elif t[0] == "R":                         # live gespielte Note → ins Muster, das gerade läuft
                     sp, pos, note, vel = (int(x) for x in t[1:5])
                     m = int(self.z[2]) if self.z else self.projekt["akt"]

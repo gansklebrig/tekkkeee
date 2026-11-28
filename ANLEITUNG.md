@@ -306,3 +306,13 @@ Nur drücken (ohne Drehen) löst wie bisher die Zweitfunktion aus. Im Muster-Fen
 **Musterlänge** = wie viele Schritte das Muster hat, bevor es von vorn beginnt (16, 32, 48 oder 64 = ein bis vier Takte).
 **Länge <Spur>** = diese eine Spur beginnt schon früher wieder von vorn (z. B. nach 12 Schritten), während der Rest weiterläuft –
 so verschiebt sie sich gegen die anderen und das Muster klingt länger nicht gleich. „wie Muster“ = aus.
+
+## Mehrere Lagen und Mitspielen
+
+- **Mehrere Lagen je Instrument:** Violine, Flügel, Harfe, Horn und rund 300 weitere Klänge gibt es in mehreren Tonhöhen
+  aufgenommen. Die Maschine spielt je Ton die Aufnahme, die am nächsten liegt, statt eine einzige weit zu dehnen – das klingt
+  natürlicher. Von selbst an; abschalten: Einstellungen → „Instrumente in mehreren Lagen“.
+- **Mitspielen (Handpan, Tastatur per MIDI):** Einstellungen → „Mitspielen“. „Gehört“ zeigt die zuletzt gespielten Töne,
+  „Tonart daraus“ die erkannte Tonart (tiefster wiederholter Ton = Grundton, engste passende Tonleiter) – antippen stellt den
+  Track darauf um. „Tonart folgt von selbst“ macht das laufend. „Nur mithören“ sorgt dafür, dass die gespielten Noten keinen
+  Klang der Maschine auslösen. Das Tempo kommt wie immer per Tipp auf TEMPO.

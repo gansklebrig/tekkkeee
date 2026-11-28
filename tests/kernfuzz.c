@@ -46,6 +46,11 @@ int main(int argc, char **argv) {
         else if (was == 4) tm_queue(rnd() % (NPAT + 2) - 1);
         else if (was == 5) tm_trigger(rnd() % (NT + 2) - 1, (int)rf(-300, 300), rnd() % 300);
         else if (was == 6) tm_release(rnd() % (NT + 2) - 1);
+        else if (was == 7 && rnd() % 6 == 0) {                 /* Lagen: auch mit Unsinn (falsche Plätze, wilde Abstände, zu viele) */
+            int sl[12]; float ba[12], ga[12]; int n = (int)(rnd() % 14) - 2;
+            for (int i = 0; i < 12; i++) { sl[i] = (int)(rnd() % 60) - 10; ba[i] = rf(-90, 90); ga[i] = rf(-1, 6); }
+            tm_set_lagen((int)(rnd() % (NT + 2)) - 1, n, sl, ba, rnd() % 5 ? ga : 0);
+        }
         else if (was == 7 && rnd() % 20 == 0) tm_play(rnd() % 2);
         else if (was == 8) tm_szene(rnd());
         else if (was == 9) { static const int wichtig[] = {G_BPM, G_SWING, G_DLY_TIME, G_STUTTER, G_FILTER, G_FRES, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_CLOCK_SRC, G_ROOT, G_TRANSPOSE, G_FOLGE_N, G_FOLGE_STEPS, G_SCALE, G_F0, G_BUILD, G_FILL};
