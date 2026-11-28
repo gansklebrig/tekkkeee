@@ -1,0 +1,256 @@
+# -*- coding: utf-8 -*-
+"""
+Tekk-Maschine – Zeichen-Werkzeug: Farben (warm, ohne Blau – wie Mischpult und Bard Hero), Schrift, Knöpfe, Symbole,
+Berührungs-Zonen und die Listen-Ansicht für Menü und Einstellungen.
+"""
+import pygame
+
+BG = (11, 9, 8)
+KARTE = (24, 19, 15)
+KARTE2 = (34, 27, 21)
+LINIE = (58, 46, 36)
+GOLD = (232, 176, 74)
+GOLD2 = (255, 217, 138)
+CHAMP = (243, 233, 216)
+TX2 = (166, 154, 138)
+GLUT = (242, 163, 58)
+ROT = (229, 72, 77)
+GRUEN = (61, 214, 140)
+GELB = (245, 217, 10)
+VIOLETT = (176, 74, 208)
+ORANGE = (255, 144, 0)
+ROSA = (255, 96, 150)
+# eine Farbe je Spur: Kick, Snare, Hat, Offen, Bass, Acid, Stab, FX
+SPUR_FARBEN = [ROT, ORANGE, GELB, GOLD2, GRUEN, (150, 225, 70), VIOLETT, ROSA]
+FONT_NAMEN = "audiowide,rajdhani,exo2,dejavusans,freesans,sans"
+
+_fonts = {}
+_cache = {}
+U = 1.0                                   # Maßstab: 1.0 = 800×480
+
+
+def massstab(breite, hoehe):
+    global U
+    U = min(breite / 800.0, hoehe / 480.0)
+    _fonts.clear()
+    _cache.clear()
+    return U
+
+
+def S(x):
+    return int(round(x * U))
+
+
+def R(x, y, w, h):
+    return pygame.Rect(S(x), S(y), S(w), S(h))
+
+
+def misch(a, b, t):
+    t = max(0.0, min(1.0, t))
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+
+def schrift(groesse, fett=False):
+    key = (int(groesse), fett)
+    if key not in _fonts:
+        try:
+            _fonts[key] = pygame.font.SysFont(FONT_NAMEN, max(8, int(groesse * U)), bold=fett)
+        except Exception:
+            _fonts[key] = pygame.font.Font(None, max(8, int(groesse * U * 1.3)))
+    return _fonts[key]
+
+
+def text(ziel, s, groesse, pos, farbe=CHAMP, anker="mitte", fett=False, max_b=None):
+    """pos in Bildpunkten (schon skaliert). max_b kürzt mit …"""
+    s = str(s)
+    key = (s, int(groesse), farbe, fett, max_b)
+    t = _cache.get(key)
+    if t is None:
+        f = schrift(groesse, fett)
+        if max_b:
+            while len(s) > 1 and f.size(s)[0] > max_b:
+                s = s[:-2] + "…"
+        t = f.render(s, True, farbe)
+        if len(_cache) > 900:
+            _cache.clear()
+        _cache[key] = t
+    r = t.get_rect()
+    setattr(r, {"mitte": "center", "links": "midleft", "rechts": "midright", "oben": "midtop", "obenlinks": "topleft"}[anker],
+            (int(pos[0]), int(pos[1])))
+    ziel.blit(t, r)
+    return r
+
+
+def kasten(ziel, farbe, rect, radius=6, rand=0):
+    pygame.draw.rect(ziel, farbe, rect, rand, border_radius=S(radius))
+
+
+def symbol(ziel, art, mitte, r, farbe):
+    """einfache Zeichen ohne Schrift: play, stop, rec, punkte, wuerfel, pfeil_l, pfeil_r, haken"""
+    x, y = mitte
+    if art == "play":
+        pygame.draw.polygon(ziel, farbe, [(x - r * 0.7, y - r), (x - r * 0.7, y + r), (x + r, y)])
+    elif art == "stop":
+        pygame.draw.rect(ziel, farbe, (x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6), border_radius=max(1, int(r * 0.15)))
+    elif art == "rec":
+        pygame.draw.circle(ziel, farbe, (int(x), int(y)), int(r * 0.85))
+    elif art == "punkte":
+        for dx in (-1, 0, 1):
+            pygame.draw.circle(ziel, farbe, (int(x + dx * r * 0.8), int(y)), max(2, int(r * 0.22)))
+    elif art == "wuerfel":
+        pygame.draw.rect(ziel, farbe, (x - r, y - r, 2 * r, 2 * r), max(2, int(r * 0.18)), border_radius=max(2, int(r * 0.3)))
+        for dx, dy in ((-0.45, -0.45), (0.45, 0.45), (0, 0), (-0.45, 0.45), (0.45, -0.45)):
+            pygame.draw.circle(ziel, farbe, (int(x + dx * r), int(y + dy * r)), max(1, int(r * 0.16)))
+    elif art == "pfeil_l":
+        pygame.draw.polygon(ziel, farbe, [(x + r * 0.5, y - r), (x + r * 0.5, y + r), (x - r * 0.7, y)])
+    elif art == "pfeil_r":
+        pygame.draw.polygon(ziel, farbe, [(x - r * 0.5, y - r), (x - r * 0.5, y + r), (x + r * 0.7, y)])
+
+
+class Zonen:
+    """Berührungs-Flächen, die beim Zeichnen angemeldet werden (die zuletzt gezeichnete liegt oben)."""
+
+    def __init__(self):
+        self.liste = []
+        self.aktiv = None
+        self.start = (0, 0)
+        self.bewegt = False
+
+    def leeren(self):
+        self.liste = []
+
+    def neu(self, rect, down=None, drag=None, up=None, tipp=None):
+        self.liste.append((pygame.Rect(rect), down, drag, up, tipp))
+
+    def druck(self, pos):
+        self.aktiv = None
+        for z in reversed(self.liste):
+            if z[0].collidepoint(pos):
+                self.aktiv, self.start, self.bewegt = z, pos, False
+                if z[1]:
+                    z[1](pos)
+                return True
+        return False
+
+    def zieh(self, pos):
+        z = self.aktiv
+        if z:
+            if abs(pos[0] - self.start[0]) + abs(pos[1] - self.start[1]) > S(10):
+                self.bewegt = True
+            if z[2]:
+                z[2](pos)
+
+    def los(self, pos):
+        z, self.aktiv = self.aktiv, None
+        if z:
+            if z[3]:
+                z[3](pos)
+            if z[4] and not self.bewegt:
+                z[4](pos)
+
+
+class Liste:
+    """Eine Liste über dem Bild: Menü, Einstellungen, Auswahl. Keine Verschachtelung – alles in einer Ebene.
+
+    Zeile = dict(text, wert=fn→str, ok=fn, dreh=fn(±1), kopf=True, hinweis=str, farbe)"""
+
+    H = 42
+
+    def __init__(self, app, titel, zeilen, wahl=None, bleibt=False):
+        self.app, self.titel, self.zeilen, self.bleibt = app, titel, zeilen, bleibt
+        self.wahl = wahl if wahl is not None else next((i for i, z in enumerate(zeilen) if not z.get("kopf")), 0)
+        self.oben = 0
+        self.zieh_y = None
+
+    def _sichtbar(self):
+        return max(3, int((self.app.h - S(56 + 12)) // S(self.H)))
+
+    def nav(self, n):
+        z = self.zeilen[self.wahl] if self.zeilen else {}
+        if n in ("hoch", "runter"):
+            d = -1 if n == "hoch" else 1
+            i = self.wahl
+            for _ in range(len(self.zeilen)):
+                i = (i + d) % len(self.zeilen)
+                if not self.zeilen[i].get("kopf"):
+                    break
+            self.wahl = i
+        elif n in ("links", "rechts") and z.get("dreh"):
+            z["dreh"](-1 if n == "links" else 1)
+        elif n == "ok":
+            if z.get("ok"):
+                z["ok"]()
+            elif z.get("dreh"):
+                z["dreh"](1)
+        elif n == "zurueck":
+            self.app.liste = None
+        elif isinstance(n, tuple):
+            if z.get("dreh"):
+                z["dreh"](n[1])
+            else:
+                for _ in range(abs(n[1])):
+                    self.nav("runter" if n[1] > 0 else "hoch")
+
+    def zeichnen(self, s):
+        app = self.app
+        dunkel = pygame.Surface((app.b, app.h), pygame.SRCALPHA)
+        dunkel.fill((0, 0, 0, 190))
+        s.blit(dunkel, (0, 0))
+        rahmen = pygame.Rect(S(40), S(8), app.b - S(80), app.h - S(16))
+        kasten(s, KARTE, rahmen, 10)
+        kasten(s, LINIE, rahmen, 10, 2)
+        text(s, self.titel, 20, (rahmen.x + S(18), rahmen.y + S(24)), GOLD, "links", fett=True)
+        zu = pygame.Rect(rahmen.right - S(120), rahmen.y + S(6), S(112), S(36))
+        kasten(s, KARTE2, zu, 8)
+        text(s, "Zurück", 15, zu.center, CHAMP)
+        app.zonen.neu(pygame.Rect(0, 0, app.b, app.h), tipp=lambda p: None)
+        app.zonen.neu(zu, tipp=lambda p: setattr(app, "liste", None))
+        n = self._sichtbar()
+        if self.wahl < self.oben:
+            self.oben = self.wahl
+        if self.wahl >= self.oben + n:
+            self.oben = self.wahl - n + 1
+        self.oben = max(0, min(self.oben, max(0, len(self.zeilen) - n)))
+        y = rahmen.y + S(50)
+
+        def ziehen(p):
+            if self.zieh_y is not None and abs(p[1] - self.zieh_y) > S(self.H):
+                d = -1 if p[1] > self.zieh_y else 1
+                self.oben = max(0, min(self.oben + d, max(0, len(self.zeilen) - n)))
+                self.wahl = max(self.oben, min(self.wahl, self.oben + n - 1))
+                self.zieh_y = p[1]
+        for i in range(self.oben, min(len(self.zeilen), self.oben + n)):
+            z = self.zeilen[i]
+            r = pygame.Rect(rahmen.x + S(10), y, rahmen.w - S(20), S(self.H - 4))
+            y += S(self.H)
+            if z.get("kopf"):
+                text(s, z["text"], 13, (r.x + S(6), r.centery + S(6)), TX2, "links")
+                pygame.draw.line(s, LINIE, (r.x + S(6), r.bottom - 1), (r.right - S(6), r.bottom - 1))
+                continue
+            aktiv = i == self.wahl
+            kasten(s, KARTE2 if not aktiv else misch(KARTE2, GOLD, 0.28), r, 7)
+            if aktiv:
+                kasten(s, GOLD, r, 7, 2)
+            text(s, z["text"], 16, (r.x + S(14), r.centery), z.get("farbe", CHAMP), "links", max_b=r.w * 0.6)
+            if z.get("wert"):
+                w = z["wert"]()
+                if z.get("dreh"):
+                    symbol(s, "pfeil_l", (r.right - S(206), r.centery), S(7), TX2)
+                    symbol(s, "pfeil_r", (r.right - S(16), r.centery), S(7), TX2)
+                    text(s, w, 16, (r.right - S(111), r.centery), GOLD2, max_b=S(170))
+                else:
+                    text(s, w, 15, (r.right - S(14), r.centery), TX2, "rechts", max_b=r.w * 0.45)
+
+            def tipp(p, i=i, z=z, r=r):
+                self.wahl = i
+                if z.get("dreh") and p[0] > r.right - S(230):
+                    z["dreh"](-1 if p[0] < r.right - S(111) else 1)
+                elif z.get("ok"):
+                    z["ok"]()
+                elif z.get("dreh"):
+                    z["dreh"](1)
+            app.zonen.neu(r, down=lambda p: setattr(self, "zieh_y", p[1]), drag=ziehen, tipp=tipp)
+        if len(self.zeilen) > n:
+            hh = rahmen.h - S(60)
+            pygame.draw.rect(s, LINIE, (rahmen.right - S(7), rahmen.y + S(50) + hh * self.oben // len(self.zeilen), S(4),
+                                        max(S(20), hh * n // len(self.zeilen))), border_radius=2)

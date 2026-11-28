@@ -1,0 +1,50 @@
+name: Test
+
+# Bei jedem Hochladen: Code prüfen, den Klang-Kern bauen und durchrechnen (alle Stile, MIDI-Clock als Master und Slave),
+# die Oberfläche ohne Bildschirm durchspielen, die Installation proben. Erst wenn das grün ist, wird die Version auf
+# „stabil“ gestellt – das holt der Updater im Kanal „Stabil“.
+on:
+  push:
+    branches-ignore: [stabil]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pyflakes pygame numpy
+      - name: Code-Prüfung
+        run: bash tests/statisch.sh
+      - name: Klang-Kern
+        run: python3 tests/kern_test.py
+      - name: Oberfläche durchspielen (ohne Bildschirm)
+        run: python3 tests/ui_test.py /tmp/tm-fotos
+      - name: Installation testen
+        run: |
+          TM_KEIN_DIENST=1 TM_DIR=/tmp/tm-install bash install.sh
+          test -f /tmp/tm-install/tekk.py && test ! -d /tmp/tm-install/tests
+          TM_KEIN_DIENST=1 TM_DIR=/tmp/tm-install bash install.sh | grep -q "Fertig!"
+          test -d /tmp/tm-install.vorher
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bildschirmfotos
+          path: /tmp/tm-fotos
+
+  stabil:
+    # grün auf main → diese Version bekommen jetzt auch alle im Update-Kanal „Stabil“
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git push origin HEAD:refs/heads/stabil

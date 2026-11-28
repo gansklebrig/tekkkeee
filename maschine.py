@@ -1,0 +1,586 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Tekk-Maschine – Ton-Prozess (eigener Prozess, damit das Bild den Takt nie stören kann).
+
+  • lädt den Kern (engine.c → libtekk.so, wird beim ersten Start mit gcc gebaut) und lässt ihn im JACK-Rückruf laufen
+  • Audio: 2 Ausgänge, 2 Eingänge (Handpan, Mikrofon, Instrument)
+  • MIDI rein: jedes Gerät einzeln (Noten spielen/aufnehmen, Clock als Slave) · MIDI raus: Clock (Master) und Noten
+  • DIN-Buchse direkt, falls JACK sie nicht anbietet
+  • Mitschnitt der Summe als WAV
+
+Steuerung:  JSON-Datagramme an /tmp/tekk-ton.sock      Zustand: /dev/shm/tekk-ton (ZUSTAND)
+Geräteliste: /dev/shm/tekk-geraete.json               Meldungen an die Oberfläche: /tmp/tekk-ui.sock
+"""
+import collections
+import ctypes
+import gc
+import json
+import mmap
+import os
+import queue
+import socket
+import struct
+import subprocess
+import sys
+import threading
+import time
+import wave
+
+import numpy as np
+
+import klang
+from modell import GI, NSTEP
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+DATEN = os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine")
+STEUER = os.environ.get("TM_TON_SOCK", "/tmp/tekk-ton.sock")
+UI_SOCK = os.environ.get("TM_UI_SOCK", "/tmp/tekk-ui.sock")
+_SHM = "/dev/shm" if os.path.isdir("/dev/shm") else "/tmp"
+ZUSTAND_DATEI = os.environ.get("TM_TON_SHM", os.path.join(_SHM, "tekk-ton"))
+GERAETE_DATEI = os.environ.get("TM_GERAETE", os.path.join(_SHM, "tekk-geraete.json"))
+DIN = os.environ.get("TM_DIN", "/dev/ttyAMA0")
+# 64 Werte aus dem Kern + Zähler, Rate, Aussetzer, Last (0–1), Backend (0 keins, 1 JACK, 2 stumm), Mitschnitt läuft, Block
+ZUSTAND = struct.Struct("<64f Q i i f i i i")
+
+
+class MEv(ctypes.Structure):
+    _fields_ = [("off", ctypes.c_uint32), ("len", ctypes.c_uint8), ("d", ctypes.c_uint8 * 3)]
+
+
+def log(*a):
+    print("Ton:", *a, file=sys.stderr, flush=True)
+
+
+def lib_pfad():
+    return os.environ.get("TM_LIB") or os.path.join(DATEN, "libtekk.so")
+
+
+def bauen(erzwingen=False):
+    """Den Kern übersetzen, wenn er fehlt oder engine.c neuer ist. → Pfad"""
+    ziel = lib_pfad()
+    quelle = os.path.join(HIER, "engine.c")
+    try:
+        if not erzwingen and os.path.getmtime(ziel) >= os.path.getmtime(quelle):
+            return ziel
+    except OSError:
+        pass
+    os.makedirs(os.path.dirname(ziel), exist_ok=True)
+    cmd = [os.environ.get("CC", "gcc"), "-O2", "-ffast-math", "-fPIC", "-shared", "-o", ziel + ".neu", quelle, "-lm"]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    except FileNotFoundError:
+        raise RuntimeError("Der Übersetzer gcc fehlt – einmal mit Internet „tekk-maschine installieren“ ausführen")
+    if r.returncode != 0:
+        raise RuntimeError("Der Klang-Kern ließ sich nicht bauen: " + r.stderr.strip()[-300:])
+    os.replace(ziel + ".neu", ziel)
+    return ziel
+
+
+class Kern:
+    """Der C-Kern. Alle Aufrufe über befehl() landen in einer Schlange und laufen im Ton-Rückruf."""
+
+    def __init__(self, rate):
+        self.lib = ctypes.CDLL(bauen())
+        L = self.lib
+        L.tm_init.argtypes = [ctypes.c_double]
+        L.tm_set_g.argtypes = [ctypes.c_int, ctypes.c_float]
+        L.tm_get_g.argtypes = [ctypes.c_int]
+        L.tm_get_g.restype = ctypes.c_float
+        L.tm_set_p.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_float]
+        L.tm_set_steps.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_char_p]
+        L.tm_set_len.argtypes = [ctypes.c_int, ctypes.c_int]
+        L.tm_set_tlen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
+        L.tm_set_sample.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
+        L.tm_trigger.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
+        L.tm_process.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+                                 ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
+        L.tm_state.argtypes = [ctypes.c_void_p]
+        self.rate = int(rate)
+        if not L.tm_init(float(rate)):
+            raise RuntimeError("Kern: zu wenig Speicher")
+        self.q = collections.deque()
+        self.samples = {}
+        self.mi = (MEv * 256)()
+        self.mo = (MEv * 256)()
+        self.nmo = ctypes.c_int(0)
+        self.zu = np.zeros(64, np.float32)
+        self._stumm = np.zeros(8192, np.float32)
+
+    def befehl(self, f, *a):
+        self.q.append((f, a))
+
+    def sample_setzen(self, slot, daten):
+        def tun():
+            self.lib.tm_set_sample(slot, daten.ctypes.data, len(daten) - 1)
+            self.samples[slot] = daten
+        self.q.append((tun, ()))
+
+    def block(self, n, ein_l, ein_r, aus_l, aus_r, midi_ein):
+        """midi_ein: [(versatz, bytes)] → Liste [(versatz, bytes)] für MIDI raus"""
+        while self.q:
+            f, a = self.q.popleft()
+            f(*a)
+        nmi = 0
+        for off, d in midi_ein:
+            if nmi >= 256 or not d or len(d) > 3:
+                continue
+            e = self.mi[nmi]
+            e.off = min(max(0, off), n - 1)
+            e.len = len(d)
+            for i in range(len(d)):
+                e.d[i] = d[i]
+            nmi += 1
+        self.nmo.value = 0
+        self.lib.tm_process(n, ein_l.ctypes.data if ein_l is not None else None,
+                            ein_r.ctypes.data if ein_r is not None else None, aus_l.ctypes.data, aus_r.ctypes.data,
+                            ctypes.addressof(self.mi), nmi, ctypes.addressof(self.mo), ctypes.addressof(self.nmo), 256)
+        return [(self.mo[i].off, bytes(self.mo[i].d[:self.mo[i].len])) for i in range(self.nmo.value)]
+
+    def zustand(self):
+        self.lib.tm_state(self.zu.ctypes.data)
+        return self.zu
+
+
+class MidiLeser:
+    """Rohe MIDI-Bytes → Nachrichten; Echtzeit-Bytes (Clock, Start, Stop) kommen sofort durch."""
+
+    def __init__(self):
+        self.status = 0
+        self.daten = []
+        self.sysex = False
+
+    def futter(self, bytes_):
+        raus = []
+        for b in bytes_:
+            if b >= 0xF8:
+                raus.append(bytes([b]))
+            elif b == 0xF0:
+                self.sysex = True
+            elif b == 0xF7:
+                self.sysex = False
+            elif self.sysex:
+                continue
+            elif b & 0x80:
+                self.status, self.daten = b, []
+            elif self.status:
+                self.daten.append(b)
+                if len(self.daten) == (1 if self.status & 0xF0 in (0xC0, 0xD0) else 2):
+                    raus.append(bytes([self.status] + self.daten))
+                    self.daten = []
+        return raus
+
+
+class Maschine:
+    def __init__(self):
+        self.kern = None
+        self.rate = 48000
+        self.block = 256
+        self.backend = 0
+        self.aussetzer = 0
+        self.last = 0.0
+        self.laeuft = True
+        self.zaehler = 0
+        self.midi_ports = {}               # JACK-Portname → (eigener Port, Anzeigename)
+        self.midi_aus_ziele = {}           # JACK-Portname → Anzeigename
+        self.ein_aus = set()               # abgeschaltete Eingänge (Anzeigenamen)
+        self.aus_aus = set()
+        self.roh_ein = collections.deque(maxlen=512)
+        self.roh_aus = queue.Queue(maxsize=2048)
+        self.din_fd = None
+        self.din_status = ""
+        self.ui = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.melde_q = collections.deque(maxlen=64)
+        self.rec_q = None
+        self.rec_datei = ""
+        self.fenster = None
+        self._zustand_oeffnen()
+
+    # ---- Zustand für die Oberfläche ----
+    def _zustand_oeffnen(self):
+        with open(ZUSTAND_DATEI, "wb") as f:
+            f.write(b"\0" * ZUSTAND.size)
+        self.zf = open(ZUSTAND_DATEI, "r+b")
+        self.zm = mmap.mmap(self.zf.fileno(), ZUSTAND.size)
+
+    def _zustand_schreiben(self):
+        self.zaehler += 1
+        z = self.kern.zustand()
+        if z[19] > 0:                                           # live eingespielte Noten → Oberfläche trägt sie ein
+            for i in range(int(z[19])):
+                self.melde_q.append("R %d %d %d %d" % tuple(int(x) for x in z[20 + 4 * i:24 + 4 * i]))
+        ZUSTAND.pack_into(self.zm, 0, *z.tolist(), self.zaehler, self.rate, self.aussetzer, self.last, self.backend,
+                          1 if self.rec_q is not None else 0, self.block)
+
+    def melden(self, text):
+        try:
+            self.ui.sendto(text.encode("utf-8"), UI_SOCK)
+        except OSError:
+            pass
+
+    # ---- ein Block Ton ----
+    def _lauf(self, n, ein_l, ein_r, aus_l, aus_r, midi):
+        t0 = time.perf_counter()
+        while self.roh_ein:
+            midi.append((0, self.roh_ein.popleft()))
+        raus = self.kern.block(n, ein_l, ein_r, aus_l, aus_r, midi)
+        if self.rec_q is not None:
+            try:
+                self.rec_q.put_nowait(np.stack([aus_l, aus_r], axis=1))
+            except queue.Full:
+                pass
+        self._zustand_schreiben()
+        self.last = self.last * 0.95 + 0.05 * ((time.perf_counter() - t0) / (n / self.rate))
+        return raus
+
+    # ---- JACK ----
+    def jack_starten(self):
+        import jack
+        c = jack.Client("tekk", no_start_server=True)
+        self.c = c
+        self.rate, self.block = c.samplerate, c.blocksize
+        self.kern = Kern(self.rate)
+        self.aus = [c.outports.register("aus_l"), c.outports.register("aus_r")]
+        self.ein = [c.inports.register("ein_1"), c.inports.register("ein_2")]
+        self.midi_aus = c.midi_outports.register("midi_aus")
+
+        self.rueckruf_fehler = 0
+
+        @c.set_process_callback
+        def process(frames):
+            try:
+                lauf(frames)
+            except Exception as e:                         # nie den Ton-Faden sterben lassen
+                self.rueckruf_fehler += 1
+                if self.rueckruf_fehler < 5:
+                    log("Rückruf:", repr(e))
+                for p in self.aus:
+                    p.get_array().fill(0)
+
+        def lauf(frames):
+            midi = []
+            for name, (port, anzeige) in list(self.midi_ports.items()):
+                if anzeige in self.ein_aus:
+                    continue
+                for off, daten in port.incoming_midi_events():
+                    midi.append((off, bytes(daten)))
+            if len(midi) > 1:
+                midi.sort(key=lambda e: e[0])
+            raus = self._lauf(frames, self.ein[0].get_array(), self.ein[1].get_array(),
+                              self.aus[0].get_array(), self.aus[1].get_array(), midi)
+            self.midi_aus.clear_buffer()
+            for off, d in raus:
+                try:
+                    self.midi_aus.write_midi_event(off, d)
+                except Exception:
+                    pass
+                if self.din_fd is not None:
+                    try:
+                        self.roh_aus.put_nowait(d)
+                    except queue.Full:
+                        pass
+
+        @c.set_xrun_callback
+        def xrun(delay):
+            self.aussetzer += 1
+
+        c.activate()
+        self._audio_verbinden()
+        self.backend = 1
+        log(f"JACK: {self.rate} Hz, Block {self.block}")
+        threading.Thread(target=self._midi_suchen, daemon=True).start()
+
+    def _audio_verbinden(self):
+        c = self.c
+        try:
+            for i, z in enumerate(c.get_ports(is_audio=True, is_input=True, is_physical=True)[:2]):
+                try:
+                    c.connect(self.aus[i], z)
+                except Exception:
+                    pass
+            for i, q in enumerate(c.get_ports(is_audio=True, is_output=True, is_physical=True)[:2]):
+                try:
+                    c.connect(q, self.ein[i])
+                except Exception:
+                    pass
+        except Exception as e:
+            log("Verbinden:", e)
+
+    @staticmethod
+    def _anzeige(port):
+        name = port.name
+        try:
+            al = [a for a in port.aliases if ":" in a]
+            if al:
+                name = al[-1].split(":", 1)[1]
+        except Exception:
+            pass
+        for v in ("alsa_pcm:", "a2j:", "system:"):
+            name = name.replace(v, "")
+        return name[:40]
+
+    def _midi_suchen(self):
+        """Neue MIDI-Geräte finden (auch frisch eingesteckte): Eingänge einzeln, Ausgänge an unseren MIDI-Ausgang."""
+        n = 0
+        alt = None
+        while self.laeuft:
+            try:
+                for q in self.c.get_ports(is_midi=True, is_output=True):
+                    if q.name in self.midi_ports or q.name.startswith("tekk:") or "through" in q.name.lower():
+                        continue
+                    n += 1
+                    port = self.c.midi_inports.register(f"midi_{n}")
+                    self.midi_ports[q.name] = (port, self._anzeige(q))
+                    try:
+                        self.c.connect(q, port)
+                    except Exception as e:
+                        log("MIDI verbinden:", e)
+                for z in self.c.get_ports(is_midi=True, is_input=True, is_physical=True):
+                    if z.name.startswith("tekk:") or "through" in z.name.lower():
+                        continue
+                    anz = self._anzeige(z)
+                    self.midi_aus_ziele[z.name] = anz
+                    verbunden = any(p.name == z.name for p in self.c.get_all_connections(self.midi_aus))
+                    try:
+                        if anz in self.aus_aus and verbunden:
+                            self.c.disconnect(self.midi_aus, z)
+                        elif anz not in self.aus_aus and not verbunden:
+                            self.c.connect(self.midi_aus, z)
+                    except Exception:
+                        pass
+                da = {z.name for z in self.c.get_ports(is_midi=True, is_input=True, is_physical=True)}
+                for k in [k for k in self.midi_aus_ziele if k not in da]:
+                    self.midi_aus_ziele.pop(k, None)
+            except Exception as e:
+                log("MIDI suchen:", e)
+            self._din_pruefen()
+            stand = self.geraete()
+            if stand != alt:
+                alt = stand
+                self._geraete_schreiben(stand)
+            time.sleep(2.0)
+
+    # ---- DIN-Buchse direkt (wenn JACK sie nicht hat) ----
+    def _din_in_jack(self):
+        namen = [a for _, a in self.midi_ports.values()] + list(self.midi_aus_ziele.values())
+        return any(any(w in a.lower() for w in ("ttymidi", "serial", "uart", "din")) for a in namen)
+
+    def _din_pruefen(self):
+        if self.din_fd is not None or not os.path.exists(DIN) or self._din_in_jack():
+            if self._din_in_jack():
+                self.din_status = "über JACK"
+            return
+        baud = os.environ.get("TM_DIN_BAUD") or "38400"
+        try:
+            with open("/boot/firmware/config.txt", encoding="utf-8", errors="replace") as f:
+                if "midi-uart" not in f.read():
+                    baud = os.environ.get("TM_DIN_BAUD") or "31250"
+        except OSError:
+            pass
+        try:
+            if subprocess.call(["stty", "-F", DIN, baud, "raw", "-echo"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) != 0:
+                subprocess.call(["stty", "-F", DIN, "38400", "raw", "-echo"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.din_fd = os.open(DIN, os.O_RDWR | os.O_NOCTTY)
+            self.din_status = "direkt"
+            threading.Thread(target=self._din_lesen, daemon=True).start()
+            threading.Thread(target=self._din_schreiben, daemon=True).start()
+            log("DIN-Buchse direkt geöffnet")
+        except OSError as e:
+            self.din_status = "belegt" if e.errno == 16 else "geht nicht"
+
+    def _din_lesen(self):
+        leser = MidiLeser()
+        while self.laeuft and self.din_fd is not None:
+            try:
+                d = os.read(self.din_fd, 64)
+            except OSError:
+                break
+            if "MIDI-Buchse" in self.ein_aus:
+                continue
+            for m in leser.futter(d):
+                self.roh_ein.append(m)
+
+    def _din_schreiben(self):
+        while self.laeuft and self.din_fd is not None:
+            d = self.roh_aus.get()
+            if "MIDI-Buchse" in self.aus_aus:
+                continue
+            try:
+                os.write(self.din_fd, d)
+            except OSError:
+                break
+
+    # ---- ohne JACK: stumm weiterlaufen (PC, Tests) ----
+    def stumm_starten(self):
+        self.kern = Kern(self.rate)
+        self.backend = 2
+        log("Kein JACK – die Maschine läuft stumm (Takt und Anzeige gehen)")
+
+        def lauf():
+            a, b = np.zeros(self.block, np.float32), np.zeros(self.block, np.float32)
+            naechster = time.monotonic()
+            while self.laeuft:
+                self._lauf(self.block, None, None, a, b, [])
+                naechster += self.block / self.rate
+                time.sleep(max(0.0, naechster - time.monotonic()))
+        threading.Thread(target=lauf, daemon=True).start()
+
+    # ---- Geräte ----
+    def geraete(self):
+        ein = sorted({a for _, a in self.midi_ports.values()})
+        aus = sorted(set(self.midi_aus_ziele.values()))
+        if self.din_fd is not None:
+            ein.append("MIDI-Buchse")
+            aus.append("MIDI-Buchse")
+        return {"ein": ein, "aus": aus, "ein_aus": sorted(self.ein_aus), "aus_aus": sorted(self.aus_aus), "din": self.din_status}
+
+    def _geraete_schreiben(self, stand):
+        try:
+            with open(GERAETE_DATEI + ".neu", "w", encoding="utf-8") as f:
+                json.dump(stand, f, ensure_ascii=False)
+            os.replace(GERAETE_DATEI + ".neu", GERAETE_DATEI)
+        except OSError:
+            pass
+
+    # ---- Samples ----
+    def sample_laden(self, slot, pfad):
+        try:
+            self.kern.sample_setzen(int(slot), klang.wav_lesen(pfad, self.rate))
+        except Exception as e:
+            log("Sample:", pfad, e)
+            self.melden(f"F Klang „{os.path.basename(pfad)}“ lässt sich nicht laden")
+
+    def werk_laden(self):
+        try:                                                # in einem eigenen Prozess – sonst stockt derweil der Ton
+            p = subprocess.Popen([sys.executable, os.path.join(HIER, "klang.py"), DATEN, str(self.rate)],
+                                 stdout=subprocess.PIPE, text=True)
+            for zeile in p.stdout:
+                self.melden(zeile.strip())
+            p.wait()
+        except OSError as e:
+            log("Klänge bauen:", e)
+            klang.werk_bauen(DATEN, self.rate)
+        for i in range(len(klang.NAMEN)):
+            self.sample_laden(i, klang.pfad(DATEN, i))
+        for name in klang.frei_liste():
+            self.sample_laden(klang.frei_slot(name), klang.frei_pfad(name))
+        self.melden("W 1 fertig")
+
+    # ---- Mitschnitt ----
+    def mitschnitt(self, an):
+        if an and self.rec_q is None:
+            ordner = os.path.join(DATEN, "aufnahmen")
+            os.makedirs(ordner, exist_ok=True)
+            self.rec_datei = os.path.join(ordner, time.strftime("Tekk %Y-%m-%d %H.%M.%S.wav"))
+            q = queue.Queue(maxsize=4000)
+
+            def schreiben(q=q, pfad=self.rec_datei):
+                with wave.open(pfad, "wb") as w:
+                    w.setnchannels(2)
+                    w.setsampwidth(2)
+                    w.setframerate(self.rate)
+                    while True:
+                        b = q.get()
+                        if b is None:
+                            break
+                        w.writeframes((np.clip(b, -1, 1) * 32767).astype("<i2").tobytes())
+                self.melden("A " + pfad)
+            threading.Thread(target=schreiben, daemon=True).start()
+            self.rec_q = q
+        elif not an and self.rec_q is not None:
+            q, self.rec_q = self.rec_q, None
+            q.put(None)
+
+    # ---- Befehle der Oberfläche ----
+    def befehl(self, b):
+        c, k = b.get("c"), self.kern
+        L = k.lib
+        if c == "g":
+            k.befehl(L.tm_set_g, GI[b["k"]] if isinstance(b["k"], str) else int(b["k"]), float(b["v"]))
+        elif c == "p":
+            k.befehl(L.tm_set_p, int(b["t"]), int(b["k"]), float(b["v"]))
+        elif c == "schritte":
+            d = bytes.fromhex(b["d"])
+            if len(d) == 6 * NSTEP:
+                k.befehl(L.tm_set_steps, int(b["m"]), int(b["t"]), d)
+        elif c == "len":
+            k.befehl(L.tm_set_len, int(b["m"]), int(b["v"]))
+        elif c == "tlen":
+            k.befehl(L.tm_set_tlen, int(b["m"]), int(b["t"]), int(b["v"]))
+        elif c == "play":
+            k.befehl(L.tm_play, int(b["an"]))
+        elif c == "muster":
+            k.befehl(L.tm_queue, int(b["m"]))
+        elif c == "trig":
+            k.befehl(L.tm_trigger, int(b["t"]), int(b.get("n", 0)), int(b.get("v", 110)))
+        elif c == "los":
+            k.befehl(L.tm_release, int(b["t"]))
+        elif c == "sample":
+            threading.Thread(target=self.sample_laden, args=(b["slot"], b["pfad"]), daemon=True).start()
+        elif c == "mitschnitt":
+            self.mitschnitt(bool(b["an"]))
+        elif c == "midi":
+            self.ein_aus = set(b.get("ein_aus", []))
+            self.aus_aus = set(b.get("aus_aus", []))
+        elif c == "ende":
+            self.laeuft = False
+
+    def lauf(self):
+        try:
+            os.remove(STEUER)
+        except OSError:
+            pass
+        s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        s.bind(STEUER)
+        s.settimeout(0.02)
+        try:
+            self.jack_starten()
+        except Exception as e:
+            log("JACK geht nicht:", e)
+            try:
+                self.stumm_starten()
+            except Exception as e2:
+                log("Kern geht nicht:", e2)
+                self.melden(f"F {e2}")
+                time.sleep(1.0)
+                return 1
+        gc.disable()
+        threading.Thread(target=self.werk_laden, daemon=True).start()
+        if self.backend != 1:
+            self._geraete_schreiben(self.geraete())
+        while self.laeuft:
+            try:
+                d = s.recv(8192)
+            except socket.timeout:
+                d = None
+            except OSError:
+                break
+            while self.melde_q:
+                self.melden(self.melde_q.popleft())
+            if not d:
+                continue
+            try:
+                self.befehl(json.loads(d.decode("utf-8")))
+            except Exception as e:
+                log("Befehl:", e)
+        self.mitschnitt(False)
+        try:
+            if self.backend == 1:
+                self.kern.befehl(self.kern.lib.tm_play, 0)
+                time.sleep(0.1)
+                self.c.deactivate()
+                self.c.close()
+        except Exception:
+            pass
+        return 0
+
+
+if __name__ == "__main__":
+    if "--bauen" in sys.argv:                              # nur den Kern übersetzen (bei der Installation)
+        try:
+            print("Kern gebaut:", bauen(True))
+            sys.exit(0)
+        except RuntimeError as e:
+            print(e)
+            sys.exit(1)
+    sys.exit(Maschine().lauf())

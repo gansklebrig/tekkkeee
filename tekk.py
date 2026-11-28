@@ -1,0 +1,1075 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Tekk-Maschine – Groovebox für den Zynthian: 8 Spuren, Schritt-Raster, eigene Klänge, Würfel für ganze Tracks,
+Effekte zum Festhalten, MIDI-Clock als Master oder Slave. Läuft allein im Vollbild (wie Bard Hero).
+
+Fünf Ansichten – jede hat eine Taste, nichts ist verschachtelt:
+  PAD Raster · CTRL Klang · MIXER Mischer · ZS3 Muster · ALT Live          MENU = Menü (Projekt, Programme, Einstellungen)
+  PLAY/STOP/REC · F1 Fill · F2 Aufbau · F3 Stotter · F4 Break (festhalten) · TEMPO tippen · Pfeile + SEL im Raster
+Die vier Drehregler stehen rechts im Bild und zeigen immer, was sie gerade tun (drücken = Zweitfunktion).
+"""
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+
+import pygame  # noqa: E402
+
+import aktualisieren as akt  # noqa: E402
+import bild as B  # noqa: E402
+import generator  # noqa: E402
+import klang  # noqa: E402
+import modell as M  # noqa: E402
+from bild import S  # noqa: E402
+
+DATEN = os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine")
+UI_SOCK = os.environ.get("TM_UI_SOCK", "/tmp/tekk-ui.sock")
+TON_SOCK = os.environ.get("TM_TON_SOCK", "/tmp/tekk-ton.sock")
+TASTEN_SOCK = os.environ.get("TM_TASTEN_SOCK", "/tmp/tekk-tasten.sock")
+BEFEHL = "/usr/local/bin/tekk-maschine"
+EINST = os.path.join(DATEN, "einstellungen.json")
+AKTUELL = os.path.join(DATEN, "aktuell.json")
+PROJEKTE = os.path.join(DATEN, "projekte")
+PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
+             ("DJ-Pult", ["/usr/local/bin/zynsimple-dj", "dj"], "/usr/local/bin/zynsimple-dj"),
+             ("Barden Beats", ["/usr/local/bin/imres-modus", "imres"], "/usr/local/bin/imres-modus"),
+             ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
+STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
+            "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0}
+def version():
+    try:
+        with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return "?"
+
+
+def json_laden(pfad, standard):
+    e = json.loads(json.dumps(standard))
+    try:
+        with open(pfad, encoding="utf-8") as f:
+            e.update(json.load(f))
+    except (OSError, ValueError):
+        pass
+    return e
+
+
+def json_speichern(pfad, daten):
+    try:
+        os.makedirs(os.path.dirname(pfad), exist_ok=True)
+        with open(pfad + ".neu", "w", encoding="utf-8") as f:
+            json.dump(daten, f, ensure_ascii=False, indent=1)
+        os.replace(pfad + ".neu", pfad)
+    except OSError as e:
+        print("Speichern ging nicht:", e, file=sys.stderr)
+
+
+def python_mit(*module):
+    for py in ("/usr/bin/python3", "/zynthian/venv/bin/python3", sys.executable):
+        if os.path.exists(py) and subprocess.call([py, "-c", "import " + ",".join(module)],
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) == 0:
+            return py
+    return sys.executable
+
+
+def losgeloest(cmd):
+    """Außerhalb unseres Dienstes starten – das andere Programm beendet uns."""
+    if shutil.which("systemd-run"):
+        cmd = ["systemd-run", "--quiet", "--collect", "--no-block"] + cmd
+    try:
+        subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return True
+    except OSError:
+        return False
+
+
+class Ton:
+    """Verbindung zur Ton-Maschine (maschine.py, eigener Prozess)."""
+
+    def __init__(self):
+        from maschine import ZUSTAND, ZUSTAND_DATEI
+        self.ZUSTAND, self.datei = ZUSTAND, ZUSTAND_DATEI
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.proc = None
+        self.z = None
+        self.zaehler = -1
+        self.bereit = False
+        self.neu = False                  # frisch gestartet → Projekt (nochmal) schicken
+        self.still_seit = time.monotonic()
+        self.starten()
+
+    def starten(self):
+        self.bereit = False
+        self.still_seit = time.monotonic()
+        if os.environ.get("TM_TON_EXTERN"):
+            return
+        try:
+            os.remove(self.datei)
+        except OSError:
+            pass
+        try:
+            self.proc = subprocess.Popen([python_mit("numpy", "jack"), os.path.join(HIER, "maschine.py")])
+        except OSError as e:
+            print("Ton-Maschine startet nicht:", e, file=sys.stderr)
+
+    def cmd(self, **k):
+        try:
+            self.sock.sendto(json.dumps(k).encode("utf-8"), TON_SOCK)
+        except OSError:
+            pass
+
+    def lesen(self):
+        try:
+            with open(self.datei, "rb") as f:
+                d = f.read(self.ZUSTAND.size)
+            if len(d) == self.ZUSTAND.size:
+                z = self.ZUSTAND.unpack(d)
+                jetzt = time.monotonic()
+                if z[64] != self.zaehler:
+                    if not self.bereit and z[64] > 0 and os.path.exists(TON_SOCK):
+                        self.bereit = self.neu = True
+                    self.zaehler = z[64]
+                    self.still_seit = jetzt
+                self.z = z
+        except OSError:
+            pass
+        # abgestürzt oder hängt? neu starten
+        if self.proc is not None and not os.environ.get("TM_TON_EXTERN"):
+            if self.proc.poll() is not None or (self.bereit and time.monotonic() - self.still_seit > 4.0):
+                try:
+                    self.proc.kill()
+                except OSError:
+                    pass
+                self.starten()
+        return self.z
+
+    def ende(self):
+        self.cmd(c="ende")
+        if self.proc is not None:
+            try:
+                self.proc.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+
+
+class App:
+    def __init__(self):
+        os.makedirs(PROJEKTE, exist_ok=True)
+        self.e = json_laden(EINST, STANDARD)
+        pygame.init()
+        pygame.mouse.set_visible(bool(os.environ.get("TM_FENSTER")))
+        self.bild_neu()
+        self.uhr = pygame.time.Clock()
+        self.zonen = B.Zonen()
+        self.liste = None
+        self.hilfe = False
+        self.ansicht = "raster"
+        self.spur = 0
+        self.cur = 0
+        self.seite = 0
+        self.kseite = 0
+        self.vorgabe = M.schritt()
+        self.live = {k: False for k in M.LIVE}
+        self.rec = False
+        self.mitschnitt = False
+        self.toast = ("", 0.0)
+        self.werk = (0.0, "Klänge werden gebaut")
+        self.rueck = []
+        self.eigene = {}
+        self.kette_pos = -1
+        self.tipps = []
+        self.geaendert = 0.0
+        self.led_alt = {}
+        self.led_zeit = 0.0
+        self.geraete = {"ein": [], "aus": [], "din": ""}
+        self.update = {"stand": None, "zeit": 0.0}
+        self.updater = akt.Updater()
+        self.laeuft = True
+        self.gedrueckt = {}
+        try:
+            self.projekt = M.laden(AKTUELL)
+        except (OSError, ValueError, KeyError, TypeError):
+            self.projekt = generator.erzeugen("Tekk")
+        try:
+            os.remove(UI_SOCK)
+        except OSError:
+            pass
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.sock.bind(UI_SOCK)
+        self.sock.setblocking(False)
+        self.led_sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+        self.ton = Ton()
+        self.tasten_proc = self._tasten_starten()
+        self.z = None
+
+    # ------------------------------------------------------------------ Grundlagen
+    def bild_neu(self):
+        info = pygame.display.get_desktop_sizes()[0] if hasattr(pygame.display, "get_desktop_sizes") else (800, 480)
+        dw, dh = info if info and info[0] else (800, 480)
+        if os.environ.get("TM_GROESSE"):
+            dw, dh = (int(x) for x in os.environ["TM_GROESSE"].split("x"))
+        flags = 0 if (os.environ.get("SDL_VIDEODRIVER") == "dummy" or os.environ.get("TM_FENSTER")) else pygame.FULLSCREEN
+        if os.environ.get("TM_FENSTER") and not os.environ.get("TM_GROESSE"):
+            dw, dh = 800, 480
+        self.s = pygame.display.set_mode((dw, dh), flags)
+        pygame.display.set_caption("Tekk-Maschine")
+        self.b, self.h = self.s.get_size()
+        B.massstab(self.b, self.h)
+        # alles wird auf 800×480 entworfen und mittig gesetzt
+        self.x0 = (self.b - S(800)) // 2
+        self.y0 = (self.h - S(480)) // 2
+
+    def _tasten_starten(self):
+        if os.environ.get("TM_KEINE_TASTEN") or not os.path.exists("/zynthian"):
+            return None
+        py = "/zynthian/venv/bin/python3" if os.path.exists("/zynthian/venv/bin/python3") else "/usr/bin/python3"
+        try:
+            return subprocess.Popen([py, os.path.join(HIER, "tasten.py")])
+        except OSError:
+            return None
+
+    def melde(self, text, sek=2.5):
+        self.toast = (text, time.monotonic() + sek)
+
+    def dirty(self):
+        self.geaendert = time.monotonic()
+
+    def merken(self):
+        self.rueck.append(json.dumps(M._packen(self.projekt)))
+        del self.rueck[:-12]
+
+    def zurueck(self):
+        if not self.rueck:
+            return self.melde("Nichts zum Zurücknehmen")
+        self.projekt = M._entpacken(json.loads(self.rueck.pop()))
+        self.alles_senden()
+        self.melde("Zurückgenommen")
+
+    @property
+    def muster(self):
+        return self.projekt["muster"][self.projekt["akt"]]
+
+    def ist_synth(self, t=None):
+        return self.projekt["spuren"][self.spur if t is None else t]["p"]["typ"] >= 0.5
+
+    def laenge(self, t=None):
+        t = self.spur if t is None else t
+        return self.muster["tlen"][t] or self.muster["len"]
+
+    # ------------------------------------------------------------------ zur Ton-Maschine
+    def alles_senden(self):
+        t = self.ton
+        for b in M.befehle(self.projekt):
+            t.cmd(**b)
+        self.einst_senden()
+        t.cmd(c="muster", m=self.projekt["akt"])
+        self.eigene = {}
+        for i in range(M.NT):
+            self.eigen_laden(i)
+        self.dirty()
+
+    def einst_senden(self):
+        e, t = self.e, self.ton
+        t.cmd(c="g", k="clock_src", v=1 if e["clock"] == "extern" else 0)
+        t.cmd(c="g", k="clock_out", v=1 if e["clock_senden"] else 0)
+        t.cmd(c="g", k="notes_out", v=1 if e["noten_senden"] else 0)
+        t.cmd(c="g", k="metro", v=1 if e["metronom"] else 0)
+        t.cmd(c="g", k="in_mon", v=1 if e["ein_monitor"] else 0)
+        t.cmd(c="g", k="midi_ch", v=e["midi_kanal"])
+        t.cmd(c="g", k="midi_track", v=self.spur)
+        t.cmd(c="g", k="rec", v=1 if self.rec else 0)
+        t.cmd(c="midi", ein_aus=e["ein_aus"], aus_aus=e["aus_aus"])
+
+    def eigen_laden(self, t):
+        """Spur mit eigenem („datei.wav“) oder mitgeliefertem freien Klang („frei/kick Tek“): den Sample-Platz bestimmen."""
+        sp = self.projekt["spuren"][t]
+        name = sp.get("eigen")
+        if not name:
+            return
+        if name.startswith("frei/"):
+            slot = klang.frei_slot(name[5:])
+            if slot is None:
+                sp["eigen"], slot = "", 0
+            sp["p"]["sample"] = slot
+        else:
+            pfad = os.path.join(klang.eigene_ordner(DATEN), name)
+            if not os.path.isfile(pfad):
+                sp["eigen"] = ""
+                sp["p"]["sample"] = 0
+            else:
+                if name not in self.eigene:
+                    self.eigene[name] = klang.EIGENE_AB + len(self.eigene) % 64
+                    self.ton.cmd(c="sample", slot=self.eigene[name], pfad=pfad)
+                sp["p"]["sample"] = self.eigene[name]
+        self.ton.cmd(c="p", t=t, k=M.PI["sample"], v=sp["p"]["sample"])
+
+    def muster_senden(self, spuren=None, m=None):
+        m = self.projekt["akt"] if m is None else m
+        for b in M.befehle_muster(self.projekt, m, spuren):
+            self.ton.cmd(**b)
+        self.dirty()
+
+    def spur_aendern(self, t, key, d=0, wert=None):
+        name, mn, mx, st, fmt = M.SPUR_REGLER[key]
+        p = self.projekt["spuren"][t]["p"]
+        v = p[key] + d * st if wert is None else wert
+        v = max(mn, min(mx, round(v / st) * st))
+        p[key] = v
+        self.ton.cmd(c="p", t=t, k=M.PI[key], v=v)
+        self.dirty()
+
+    def glob_aendern(self, key, d=0, wert=None):
+        name, mn, mx, st, fmt = M.GLOBAL_REGLER[key]
+        g = self.projekt["g"]
+        v = g[key] + d * st if wert is None else wert
+        v = max(mn, min(mx, round(v / st) * st))
+        g[key] = v
+        self.ton.cmd(c="g", k=key, v=M.DLY_ZEITEN[int(v)][0] if key == "dly_time" else v)
+        self.dirty()
+
+    def glob_text(self, key):
+        name, mn, mx, st, fmt = M.GLOBAL_REGLER[key]
+        v = self.projekt["g"][key]
+        return M.DLY_ZEITEN[int(v)][1] if key == "dly_time" else fmt(v)
+
+    def spielt(self):
+        return bool(self.z and (self.z[0] > 0.5 or self.z[62] > 0.5))
+
+    def play(self, an=None):
+        an = (not self.spielt()) if an is None else an
+        if an:
+            self.kette_pos = -1
+            if self.e["lied"] and self.projekt["kette"]:
+                self.kette_pos = 0
+                self.muster_wahl(self.projekt["kette"][0], kette=True)
+        self.ton.cmd(c="play", an=1 if an else 0)
+        if an and self.e["clock"] == "extern":
+            self.melde("Wartet auf den Takt von außen")
+
+    def muster_wahl(self, m, kette=False):
+        self.projekt["akt"] = m
+        self.ton.cmd(c="muster", m=m)
+        if not kette:
+            self.kette_pos = -1
+        self.cur = min(self.cur, self.laenge() - 1)
+        self.seite = min(self.seite, (self.muster["len"] - 1) // 16)
+
+    def spur_wahl(self, t, vorhoeren=False):
+        self.spur = t
+        self.kseite = 0
+        self.cur = min(self.cur, self.laenge() - 1)
+        self.ton.cmd(c="g", k="midi_track", v=t)
+        if vorhoeren:
+            self.ton.cmd(c="trig", t=t, n=self.vorgabe[1] if self.ist_synth(t) else 0, v=110)
+            if self.ist_synth(t):
+                self.vorhoer_aus = (time.monotonic() + 0.25, t)
+            if self.rec and self.spielt() and self.z:
+                self.schritt_setzen(t, int(self.z[52 + t]) % self.laenge(t), M.schritt(note=self.vorgabe[1] if self.ist_synth(t) else 0))
+
+    def live_setzen(self, name, an):
+        if self.live[name] == an:
+            return
+        self.live[name] = an
+        if name == "stutter":
+            self.ton.cmd(c="g", k="stutter", v=M.STOTTER[self.e["stotter"] % len(M.STOTTER)][0] if an else 0)
+        elif name in M.MASKEN:
+            maske = 0
+            for k, m in M.MASKEN.items():
+                if self.live[k]:
+                    maske |= m
+            self.ton.cmd(c="g", k="breakmask", v=maske)
+        else:
+            self.ton.cmd(c="g", k=name, v=1 if an else 0)
+
+    def rec_setzen(self, an):
+        self.rec = an
+        self.ton.cmd(c="g", k="rec", v=1 if an else 0)
+        self.melde("Aufnahme: gespielte Noten landen im Muster" if an else "Aufnahme aus")
+
+    def mitschnitt_setzen(self, an):
+        self.mitschnitt = an
+        self.ton.cmd(c="mitschnitt", an=an)
+        if an:
+            self.melde("Mitschnitt läuft (WAV in „aufnahmen“)")
+
+    def tippen(self):
+        jetzt = time.monotonic()
+        self.tipps = [t for t in self.tipps if jetzt - t < 2.5] + [jetzt]
+        if len(self.tipps) >= 3:
+            d = (self.tipps[-1] - self.tipps[0]) / (len(self.tipps) - 1)
+            self.glob_aendern("bpm", wert=60.0 / d)
+            self.melde(f"Tempo {self.projekt['g']['bpm']:.0f}")
+        else:
+            self.melde("Tempo tippen … weiter")
+
+    # ------------------------------------------------------------------ Schritte
+    def schritt(self, t=None, pos=None):
+        return self.muster["spuren"][self.spur if t is None else t][self.cur if pos is None else pos]
+
+    def schritt_setzen(self, t, pos, s):
+        self.muster["spuren"][t][pos] = s
+        self.muster_senden([t])
+
+    def feld_tipp(self, t, pos):
+        s = self.muster["spuren"][t][pos]
+        gewaehlt = (t == self.spur and pos == self.cur)
+        if t != self.spur:
+            self.spur_wahl(t)
+        self.cur = pos
+        if s is None:
+            neu = list(self.vorgabe)
+            if not self.ist_synth(t):
+                neu[1], neu[2], neu[5] = 0, 1, 0
+            self.schritt_setzen(t, pos, neu)
+        elif gewaehlt:
+            self.schritt_setzen(t, pos, None)
+        else:
+            self.vorgabe = list(s)
+
+    def schritt_dreh(self, feld, d):
+        s = self.schritt()
+        ziel = s if s else self.vorgabe
+        if feld == 1:
+            ziel[1] = M.skala_schritt(ziel[1], self.projekt["skala"], d) if self.ist_synth() else max(-24, min(24, ziel[1] + d))
+            ziel[1] = max(-36, min(48, ziel[1]))
+        elif feld == 0:
+            ziel[0] = max(10, min(127, ziel[0] + 4 * d))
+        elif feld == 2:
+            ziel[2] = max(1, min(16, ziel[2] + d))
+        elif feld == 3:
+            ziel[3] = max(10, min(100, ziel[3] + 10 * d))
+        if s:
+            self.vorgabe = list(s)
+            self.muster_senden([self.spur])
+            if feld == 1 and not self.spielt():
+                self.ton.cmd(c="trig", t=self.spur, n=s[1], v=s[0])
+                self.vorhoer_aus = (time.monotonic() + 0.2, self.spur)
+
+    def schritt_druck(self, feld):
+        s = self.schritt()
+        if not s:
+            return self.melde("Erst einen Schritt setzen (Feld antippen oder SEL)")
+        if feld == 1:
+            s[5] = 0 if s[5] else 1
+            self.melde("Slide an – gleitet in diesen Ton" if s[5] else "Slide aus")
+        elif feld == 0:
+            s[0] = 100 if s[0] >= 110 else 120
+        elif feld == 2:
+            s[4] = s[4] % 4 + 1
+            self.melde(f"Wirbel ×{s[4]}" if s[4] > 1 else "Wirbel aus")
+        elif feld == 3:
+            self.muster["spuren"][self.spur][self.cur] = None
+        self.muster_senden([self.spur])
+
+    def noten_name(self, note, t=None):
+        if not self.ist_synth(t):
+            return f"{note:+d}" if note else "0"
+        m = M.grundton_midi(self.projekt) + note
+        return f"{M.NOTEN[m % 12]}{m // 12 - 1 + int(self.projekt['spuren'][self.spur if t is None else t]['p']['okt'])}"
+
+    # ------------------------------------------------------------------ Projekt
+    def wuerfeln(self, stil=None):
+        self.merken()
+        war = self.spielt()
+        self.projekt = generator.erzeugen(stil or self.projekt.get("stil", "Tekk"), projekt=self.projekt)
+        self.alles_senden()
+        self.cur = self.seite = 0
+        self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 4)
+        if war and self.e["lied"]:
+            self.kette_pos = 0
+
+    def spur_wuerfeln(self):
+        self.merken()
+        generator.spur_wuerfeln(self.projekt, self.projekt["akt"], self.spur)
+        self.muster_senden([self.spur])
+        self.melde(f"{self.projekt['spuren'][self.spur]['name']} neu gewürfelt")
+
+    def muster_kopieren(self):
+        frei = next((i for i in list(range(self.projekt["akt"] + 1, M.NPAT)) + list(range(self.projekt["akt"]))
+                     if M.muster_leer(self.projekt["muster"][i])), None)
+        if frei is None:
+            return self.melde("Kein freier Platz – erst ein Muster leeren")
+        self.merken()
+        self.projekt["muster"][frei] = json.loads(json.dumps(self.muster))
+        self.muster_senden(m=frei)
+        self.muster_wahl(frei)
+        self.melde(f"Kopie liegt auf {M.MUSTER_NAMEN[frei]} – wird ab dem nächsten Takt gespielt")
+
+    def muster_leeren(self):
+        self.merken()
+        self.projekt["muster"][self.projekt["akt"]] = M.leeres_muster(self.muster["len"])
+        self.muster_senden()
+        self.melde("Muster geleert (Rückgängig holt es zurück)")
+
+    def muster_laenge(self, d):
+        stufen = [16, 32, 48, 64]
+        alt = self.muster["len"]
+        i = max(0, min(3, (stufen.index(alt) if alt in stufen else 0) + d))
+        neu = stufen[i]
+        if neu == alt:
+            return
+        if neu > alt:                                  # beim Verlängern den Anfang wiederholen
+            for sp in self.muster["spuren"]:
+                for pos in range(alt, neu):
+                    if sp[pos] is None and sp[pos % alt]:
+                        sp[pos] = list(sp[pos % alt])
+        self.muster["len"] = neu
+        self.seite = min(self.seite, (neu - 1) // 16)
+        self.cur = min(self.cur, self.laenge() - 1)
+        self.muster_senden()
+
+    def spur_laenge(self, d):
+        m = self.muster
+        v = m["tlen"][self.spur] or m["len"]
+        v = max(1, min(64, v + d))
+        m["tlen"][self.spur] = 0 if v == m["len"] else v
+        self.cur = min(self.cur, self.laenge() - 1)
+        self.muster_senden([self.spur])
+
+    def tonart(self, grundton=None, skala=None):
+        p = self.projekt
+        if grundton is not None:
+            p["grundton"] = grundton % 12
+            self.ton.cmd(c="g", k="root", v=M.grundton_midi(p))
+        if skala is not None and skala != p["skala"]:
+            p["skala"] = skala
+            for mi, m in enumerate(p["muster"]):
+                for t in range(M.NT):
+                    if self.ist_synth(t):
+                        for s in m["spuren"][t]:
+                            if s:
+                                s[1] = M.in_skala(s[1], skala)
+                if not M.muster_leer(m):
+                    self.muster_senden(m=mi)
+        self.dirty()
+        self.melde(f"Tonart {M.tonart_text(p)}")
+
+    def speichern(self, neu=False):
+        p = self.projekt
+        if neu or not p.get("datei"):
+            p["datei"] = M.freier_name(PROJEKTE, p.get("stil", "Track"))
+        p["name"] = p["datei"]
+        M.speichern(os.path.join(PROJEKTE, p["datei"] + ".json"), p)
+        self.melde(f"Gespeichert als „{p['datei']}“")
+
+    def laden(self, pfad):
+        try:
+            neu = M.laden(pfad)
+        except (OSError, ValueError, KeyError, TypeError) as e:
+            return self.melde(f"Lässt sich nicht laden: {e}")
+        self.merken()
+        self.projekt = neu
+        self.alles_senden()
+        self.liste = None
+        self.cur = self.seite = 0
+        self.melde(f"„{neu.get('name', '')}“ geladen")
+
+    def klang_wahl(self):
+        t = self.spur
+        sp = self.projekt["spuren"][t]
+
+        def nimm(kennung=None, eigen=""):
+            sp["p"]["typ"] = 0
+            self.ton.cmd(c="p", t=t, k=M.PI["typ"], v=0)
+            if kennung:
+                sp["p"]["sample"], sp["eigen"] = klang.platz(kennung)
+            else:
+                sp["eigen"] = eigen
+            if sp["eigen"]:
+                self.eigen_laden(t)
+            else:
+                self.ton.cmd(c="p", t=t, k=M.PI["sample"], v=sp["p"]["sample"])
+            self.ton.cmd(c="trig", t=t, n=0, v=110)
+            self.dirty()
+        zeilen = []
+        eig = klang.eigene_liste(DATEN)
+        if eig:
+            zeilen.append({"kopf": True, "text": "Eigene Klänge"})
+            zeilen += [{"text": n[:-4], "ok": lambda n=n: nimm(eigen=n), "id": n} for n in eig]
+        # die zur Spur passende Gruppe zuerst
+        vorn = {0: "kick", 1: "snare", 2: "hat", 3: "hat", 4: "bass", 5: "bass", 6: "ton", 7: "fx"}[t]
+        for g, titel in sorted(klang.GRUPPEN, key=lambda x: x[0] != vorn):
+            ks = klang.auswahl(g)
+            if not ks:
+                continue
+            zeilen.append({"kopf": True, "text": f"{titel} ({len(ks)})"})
+            for k in ks:
+                zeilen.append({"text": k.split("/")[1] if not k.startswith("frei/") else k[5:].split(" ", 1)[1],
+                               "wert": (lambda: "frei") if k.startswith("frei/") else None, "ok": lambda k=k: nimm(k),
+                               "id": k if k.startswith("frei/") else klang.NAMEN.index(k)})
+        if not eig:
+            zeilen.append({"kopf": True, "text": "Eigene WAVs: nach tekkmaschine/samples/eigene legen"})
+        jetzt = None if self.ist_synth(t) else (sp.get("eigen") or int(sp["p"]["sample"]))
+        wahl = next((i for i, z in enumerate(zeilen) if not z.get("kopf") and z.get("id") == jetzt), None)
+        self.liste = B.Liste(self, f"Klang für {sp['name']} – antippen zum Hören", zeilen, wahl)
+
+    def typ_wechsel(self):
+        t = self.spur
+        p = self.projekt["spuren"][t]["p"]
+        p["typ"] = 0 if p["typ"] >= 0.5 else 1
+        if p["typ"] and p["cut"] > 0.9:
+            p.update(cut=0.5, envmod=0.4, decay=0.4)
+        for b in M.befehle_spur(self.projekt, t):
+            self.ton.cmd(**b)
+        self.kseite = 0
+        self.dirty()
+        self.melde("Diese Spur ist jetzt ein " + ("Synth" if p["typ"] else "Sample"))
+
+    # ------------------------------------------------------------------ Menü und Einstellungen
+    def menue(self):
+        e = self.e
+
+        def schalter(key, senden=True):
+            def tun(d=0):
+                e[key] = not e[key]
+                json_speichern(EINST, e)
+                if senden:
+                    self.einst_senden()
+            return tun
+
+        def wahl(key, werte, senden=True):
+            def tun(d=1):
+                e[key] = werte[(werte.index(e[key]) + d) % len(werte)] if e[key] in werte else werte[0]
+                json_speichern(EINST, e)
+                if senden:
+                    self.einst_senden()
+            return tun
+
+        def janein(key):
+            return lambda: "an" if e[key] else "aus"
+
+        def geraet(liste_key, name):
+            def tun(d=0):
+                if name in e[liste_key]:
+                    e[liste_key].remove(name)
+                else:
+                    e[liste_key].append(name)
+                json_speichern(EINST, e)
+                self.einst_senden()
+            return tun
+        z = [{"kopf": True, "text": "Projekt"},
+             {"text": "Speichern", "wert": lambda: self.projekt.get("datei", "noch ohne Namen"), "ok": self.speichern},
+             {"text": "Als neues Projekt speichern", "ok": lambda: self.speichern(True)},
+             {"text": "Laden …", "ok": self.laden_liste},
+             {"text": "Rückgängig", "wert": lambda: f"{len(self.rueck)} Schritte", "ok": self.zurueck},
+             {"kopf": True, "text": "Andere Programme"}]
+        for name, cmd, datei in PROGRAMME:
+            if datei is None or os.path.exists(datei) or not os.path.exists("/zynthian"):
+                z.append({"text": name, "farbe": B.GOLD2, "ok": lambda cmd=cmd, name=name: self.programm(cmd, name)})
+        z += [{"kopf": True, "text": "Takt und MIDI"},
+              {"text": "Takt kommt von", "wert": lambda: "außen (MIDI-Clock)" if e["clock"] == "extern" else "dieser Maschine", "dreh": wahl("clock", ["intern", "extern"])},
+              {"text": "Takt nach außen senden (Clock, Start, Stop)", "wert": janein("clock_senden"), "dreh": schalter("clock_senden")},
+              {"text": "Noten nach außen senden (Kanal je Spur im Klang)", "wert": janein("noten_senden"), "dreh": schalter("noten_senden")},
+              {"text": "MIDI-Kanal für gespielte Noten", "wert": lambda: "alle" if not e["midi_kanal"] else str(e["midi_kanal"]),
+               "dreh": lambda d: (e.__setitem__("midi_kanal", (e["midi_kanal"] + d) % 17), json_speichern(EINST, e), self.einst_senden())},
+              {"text": "Metronom", "wert": janein("metronom"), "dreh": schalter("metronom")}]
+        for name in self.geraete.get("ein", []):
+            z.append({"text": f"Eingang: {name}", "wert": lambda name=name: "aus" if name in e["ein_aus"] else "an", "dreh": geraet("ein_aus", name)})
+        for name in self.geraete.get("aus", []):
+            z.append({"text": f"Ausgang: {name}", "wert": lambda name=name: "aus" if name in e["aus_aus"] else "an", "dreh": geraet("aus_aus", name)})
+        if not self.geraete.get("ein") and not self.geraete.get("aus"):
+            z.append({"text": "Noch kein MIDI-Gerät gefunden", "farbe": B.TX2})
+        z += [{"kopf": True, "text": "Eingang (Handpan, Mikrofon, Instrument)"}]
+        for key in ("in_gain", "in_rev", "in_dly"):
+            z.append({"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)})
+        z += [{"text": "Eingang direkt hören", "wert": janein("ein_monitor"), "dreh": schalter("ein_monitor")},
+              {"kopf": True, "text": "Anzeige"},
+              {"text": "Raster läuft bei langen Mustern mit", "wert": janein("folgen"), "dreh": schalter("folgen", False)},
+              {"text": "Bild", "wert": lambda: {"auto": "automatisch", "display": "Zynthian-Display", "hdmi": "HDMI", "beide": "beide"}[e["ausgabe"]],
+               "dreh": wahl("ausgabe", ["auto", "display", "hdmi", "beide"], False), "hinweis": "gilt ab dem nächsten Start"},
+              {"kopf": True, "text": f"Update · installiert ist Version {version()}"},
+              {"text": "Nach Updates suchen", "wert": self.update_text, "ok": lambda: self.update_ok() or self.update_suchen()},
+              {"text": "Update-Kanal", "wert": lambda: "Test (immer das Neueste)" if e["update_kanal"] == "test" else "Stabil (geprüft)", "dreh": wahl("update_kanal", ["stabil", "test"], False)},
+              {"text": "Beim Start nach Updates suchen", "wert": janein("update_check"), "dreh": schalter("update_check", False)},
+              {"text": "Alte Update-Dateien aufräumen", "wert": self.aufraeum_text, "ok": self.aufraeumen},
+              {"kopf": True, "text": "Gerät"},
+              {"text": "Kurzanleitung", "ok": lambda: (setattr(self, "liste", None), setattr(self, "hilfe", True))},
+              {"text": "Neu starten", "ok": lambda: self.programm([BEFEHL, "neustart"], "Neustart")},
+              {"text": "Ausschalten", "farbe": B.ROT, "ok": lambda: self.programm([BEFEHL, "aus"], "Ausschalten")}]
+        self.liste = B.Liste(self, "Tekk-Maschine", z)
+
+    def laden_liste(self):
+        z = [{"text": n, "wert": lambda t=t: time.strftime("%d.%m. %H:%M", time.localtime(t)), "ok": lambda p=p: self.laden(p)}
+             for n, p, t in M.projekte(PROJEKTE)]
+        if not z:
+            z = [{"text": "Noch nichts gespeichert", "farbe": B.TX2}]
+        self.liste = B.Liste(self, "Projekt laden", z)
+
+    def stil_liste(self):
+        z = [{"text": n, "wert": lambda n=n: f"{generator.STILE[n]['bpm'][0]}–{generator.STILE[n]['bpm'][1]} BPM",
+              "ok": lambda n=n: (setattr(self, "liste", None), self.wuerfeln(n))} for n in generator.STIL_NAMEN]
+        self.liste = B.Liste(self, "Neuen Track würfeln – welcher Stil?", z,
+                             generator.STIL_NAMEN.index(self.projekt["stil"]) if self.projekt.get("stil") in generator.STIL_NAMEN else 0)
+
+    def programm(self, cmd, name):
+        self.sichern()
+        self.melde(f"{name} …", 6)
+        if not os.path.exists(cmd[0]):
+            return self.melde(f"{name} ist auf diesem Gerät nicht installiert")
+        if cmd[0] != BEFEHL:
+            try:
+                with open("/run/tekkmaschine.ziel", "w") as f:
+                    f.write("anderes")
+            except OSError:
+                pass
+        losgeloest(cmd)
+
+    # ---- Updates ----
+    def update_suchen(self):
+        import threading
+        self.update = {"stand": "sucht", "zeit": time.monotonic()}
+
+        def lauf():
+            st = akt.pruefen()
+            st["bereit"] = akt.bestand(st.get("neueste"))["bereit"]
+            self.update = {"stand": st, "zeit": time.monotonic()}
+        threading.Thread(target=lauf, daemon=True).start()
+
+    def update_text(self):
+        st = self.update["stand"]
+        u = self.updater.stand
+        if u["aktiv"]:
+            return f"{u['text']} {int(u['anteil'] * 100)} %"
+        if u["fehler"]:
+            return u["fehler"][:40]
+        if st is None:
+            return "antippen"
+        if st == "sucht":
+            return "sucht …"
+        if st["fehler"]:
+            return st["fehler"]
+        if st["verfuegbar"]:
+            return f"Version {st['neueste']} – antippen zum Installieren"
+        return f"aktuell ({st['installiert']})"
+
+    def update_ok(self):
+        st = self.update["stand"]
+        if isinstance(st, dict) and st.get("verfuegbar") and not self.updater.stand["aktiv"]:
+            self.sichern()
+            self.updater.starten(st["neueste"], st["bereit"][0] if st.get("bereit") else None)
+            return True
+        return False
+
+    def aufraeum_text(self):
+        weg = akt.bestand()["weg"]
+        return "nichts zu tun" if not weg else f"{len(weg)} Dinge · {akt.groesse_text(sum(g for _, g, _ in weg))}"
+
+    def aufraeumen(self):
+        self.melde(f"{akt.groesse_text(akt.aufraeumen(akt.bestand()['weg']))} freigegeben")
+
+    def sichern(self):
+        try:
+            M.speichern(AKTUELL, self.projekt)
+        except OSError as e:
+            print("Sichern:", e, file=sys.stderr)
+        self.geaendert = 0.0
+
+    # ------------------------------------------------------------------ Drehregler je Ansicht
+    def r_spur(self, key, t=None):
+        t = self.spur if t is None else t
+        name, mn, mx, st, fmt = M.SPUR_REGLER[key]
+        v = self.projekt["spuren"][t]["p"][key]
+        return (name, fmt(v), (v - mn) / (mx - mn), lambda d: self.spur_aendern(t, key, d), None)
+
+    def r_glob(self, key, druck=None, faktor=1):
+        name, mn, mx, st, fmt = M.GLOBAL_REGLER[key]
+        v = self.projekt["g"][key]
+        return (name, self.glob_text(key), (v - mn) / (mx - mn), lambda d: self.glob_aendern(key, d * faktor), druck)
+
+    def klang_seiten(self):
+        return M.SEITEN_SYNTH if self.ist_synth() else M.SEITEN_SAMPLE
+
+    def regler(self):
+        a = self.ansicht
+        if a == "raster":
+            s = self.schritt()
+            z = s or self.vorgabe
+            grau = "" if s else " ·"
+            return [("Ton" + grau, self.noten_name(z[1]) + (" ~" if z[5] else ""), (z[1] + 24) / 60, lambda d: self.schritt_dreh(1, d), lambda: self.schritt_druck(1)),
+                    ("Anschlag" + grau, f"{z[0]}" + (" !" if z[0] >= 110 else ""), z[0] / 127, lambda d: self.schritt_dreh(0, d), lambda: self.schritt_druck(0)),
+                    ("Länge" + grau, f"{z[2]}" + (f" ×{z[4]}" if z[4] > 1 else ""), z[2] / 16, lambda d: self.schritt_dreh(2, d), lambda: self.schritt_druck(2)),
+                    ("Chance" + grau, f"{z[3]} %", z[3] / 100, lambda d: self.schritt_dreh(3, d), lambda: self.schritt_druck(3))]
+        if a == "klang":
+            seiten = self.klang_seiten()
+            return [self.r_spur(k) for k in seiten[self.kseite % len(seiten)][1]]
+        if a == "mischer":
+            return [self.r_spur("vol"), self.r_spur("pan"), self.r_spur("rev"), self.r_glob("vol")]
+        if a == "muster":
+            m = self.muster
+            return [self.r_glob("bpm", self.tippen), self.r_glob("swing"),
+                    ("Musterlänge", f"{m['len']} Schritte", m["len"] / 64, self.muster_laenge, None),
+                    (f"Länge {self.projekt['spuren'][self.spur]['name']}", "wie Muster" if not m["tlen"][self.spur] else str(m["tlen"][self.spur]),
+                     self.laenge() / 64, self.spur_laenge, lambda: (m["tlen"].__setitem__(self.spur, 0), self.muster_senden([self.spur])))]
+        return [self.r_glob("filter", lambda: self.glob_aendern("filter", wert=0.5), 2), self.r_glob("dly_fb", None, 2),
+                self.r_glob("rev_mix", None, 2), self.r_glob("transpose")]
+
+    # ------------------------------------------------------------------ Eingaben
+    def taste(self, name, an):
+        """Zynthian-Taste (oder ihr Ersatz auf der Tastatur)"""
+        self.gedrueckt[name] = an
+        fx = {"F1": "fill", "F2": "build", "F3": "stutter", "F4": "break"}
+        if name in fx:
+            return self.live_setzen(fx[name], an)
+        if not an:
+            return
+        if name == "BACK_LANG":
+            return self.menue()
+        if self.hilfe:
+            self.hilfe = False
+            return
+        nav = {"UP": "hoch", "DOWN": "runter", "LEFT": "links", "RIGHT": "rechts", "SEL": "ok", "BACK": "zurueck"}.get(name)
+        if self.liste is not None:
+            if nav:
+                self.liste.nav(nav)
+            elif name == "MENU":
+                self.liste = None
+            elif name.startswith("DREH"):
+                self.liste.nav("ok")
+            return
+        for a, _, t in M.ANSICHTEN:
+            if name == t:
+                self.ansicht = a
+                return
+        if name == "PLAY":
+            self.play()
+        elif name == "STOP":
+            self.play(False)
+            for t in range(M.NT):
+                self.ton.cmd(c="los", t=t)
+        elif name == "REC":
+            if self.gedrueckt.get("ALT"):
+                self.mitschnitt_setzen(not self.mitschnitt)
+            else:
+                self.rec_setzen(not self.rec)
+        elif name == "TEMPO":
+            self.tippen()
+        elif name == "MENU":
+            self.menue()
+        elif name.startswith("DREH"):
+            r = self.regler()[int(name[4]) - 1]
+            if r[4]:
+                r[4]()
+        elif nav:
+            self.navigieren(nav)
+
+    def navigieren(self, n):
+        a = self.ansicht
+        if n == "zurueck":
+            self.ansicht = "raster"
+        elif a == "raster":
+            if n in ("links", "rechts"):
+                self.cur = (self.cur + (1 if n == "rechts" else -1)) % self.laenge()
+                self.seite = self.cur // 16
+            elif n in ("hoch", "runter"):
+                self.spur_wahl((self.spur + (1 if n == "runter" else -1)) % M.NT)
+            elif n == "ok":
+                s = self.schritt()
+                self.schritt_setzen(self.spur, self.cur, None if s else [v for v in (self.vorgabe if self.ist_synth() else [self.vorgabe[0], 0, 1, self.vorgabe[3], self.vorgabe[4], 0])])
+        elif a == "klang":
+            if n in ("links", "rechts"):
+                self.kseite = (self.kseite + (1 if n == "rechts" else -1)) % len(self.klang_seiten())
+            elif n in ("hoch", "runter"):
+                self.spur_wahl((self.spur + (1 if n == "runter" else -1)) % M.NT, True)
+            elif n == "ok":
+                self.spur_wuerfeln()
+        elif a == "mischer":
+            if n in ("links", "rechts"):
+                self.spur_wahl((self.spur + (1 if n == "rechts" else -1)) % M.NT)
+            elif n == "ok":
+                self.stumm(self.spur)
+        elif a == "muster":
+            d = {"links": -1, "rechts": 1, "hoch": -4, "runter": 4}.get(n)
+            if d:
+                self.muster_wahl((self.projekt["akt"] + d) % M.NPAT)
+            elif n == "ok":
+                self.stil_liste()
+        elif a == "live" and n == "ok":
+            self.glob_aendern("filter", wert=0.5)
+
+    def stumm(self, t):
+        p = self.projekt["spuren"][t]["p"]
+        p["mute"] = 0 if p["mute"] else 1
+        self.ton.cmd(c="p", t=t, k=M.PI["mute"], v=p["mute"])
+        self.dirty()
+
+    def solo(self, t):
+        self.solo_maske = getattr(self, "solo_maske", 0) ^ (1 << t)
+        self.ton.cmd(c="g", k="solomask", v=self.solo_maske)
+
+    def dreh(self, nr, d):
+        if self.liste is not None:
+            return self.liste.nav(("dreh", d))
+        r = self.regler()
+        if 0 <= nr < 4:
+            r[nr][3](d)
+
+    def meldungen(self):
+        while True:
+            try:
+                d = self.sock.recv(4096).decode("utf-8", "replace")
+            except (BlockingIOError, OSError):
+                return
+            t = d.split(" ")
+            try:
+                if t[0] == "T":
+                    self.taste(t[1], t[2] == "1")
+                elif t[0] == "D":
+                    self.dreh(int(t[1]), int(t[2]))
+                elif t[0] == "R":                         # live gespielte Note → ins Muster, das gerade läuft
+                    sp, pos, note, vel = (int(x) for x in t[1:5])
+                    m = int(self.z[2]) if self.z else self.projekt["akt"]
+                    self.projekt["muster"][m]["spuren"][sp][pos] = M.schritt(vel=vel, note=max(-36, min(48, note)))
+                    self.muster_senden([sp], m)
+                elif t[0] == "W":
+                    self.werk = (float(t[1]), " ".join(t[2:]))
+                elif t[0] == "F":
+                    self.melde(d[2:], 6)
+                elif t[0] == "A":
+                    self.melde("Mitschnitt gespeichert: " + os.path.basename(d[2:]), 5)
+            except (ValueError, IndexError, KeyError):
+                pass
+
+    TASTATUR = {pygame.K_SPACE: "PLAY", pygame.K_1: "PAD", pygame.K_2: "CTRL", pygame.K_3: "MIXER", pygame.K_4: "ZS3",
+                pygame.K_5: "ALT", pygame.K_UP: "UP", pygame.K_DOWN: "DOWN", pygame.K_LEFT: "LEFT", pygame.K_RIGHT: "RIGHT",
+                pygame.K_RETURN: "SEL", pygame.K_BACKSPACE: "BACK", pygame.K_m: "MENU", pygame.K_r: "REC", pygame.K_t: "TEMPO",
+                pygame.K_F1: "F1", pygame.K_F2: "F2", pygame.K_F3: "F3", pygame.K_F4: "F4", pygame.K_s: "STOP"}
+
+    def ereignisse(self):
+        for ev in pygame.event.get():
+            if ev.type == pygame.QUIT:
+                self.laeuft = False
+            elif ev.type == pygame.KEYDOWN:
+                if ev.key == pygame.K_ESCAPE:
+                    if self.liste or self.hilfe:
+                        self.liste, self.hilfe = None, False
+                    elif os.environ.get("TM_FENSTER"):
+                        self.laeuft = False
+                elif ev.key in self.TASTATUR:
+                    self.taste(self.TASTATUR[ev.key], True)
+                elif ev.key in (pygame.K_q, pygame.K_w, pygame.K_e, pygame.K_z):
+                    self.dreh((pygame.K_q, pygame.K_w, pygame.K_e, pygame.K_z).index(ev.key), -1 if ev.mod & pygame.KMOD_SHIFT else 1)
+            elif ev.type == pygame.KEYUP and ev.key in self.TASTATUR:
+                self.taste(self.TASTATUR[ev.key], False)
+            elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
+                if self.hilfe:
+                    self.hilfe = False
+                else:
+                    self.zonen.druck(ev.pos)
+            elif ev.type == pygame.MOUSEMOTION and ev.buttons[0]:
+                self.zonen.zieh(ev.pos)
+            elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
+                self.zonen.los(ev.pos)
+            elif ev.type == pygame.MOUSEWHEEL:
+                if self.liste:
+                    self.liste.nav("hoch" if ev.y > 0 else "runter")
+
+    # ------------------------------------------------------------------ Ablauf
+    def schritt_zeit(self):
+        jetzt = time.monotonic()
+        self.z = self.ton.lesen()
+        if self.ton.neu:
+            self.ton.neu = False
+            self.alles_senden()
+            if self.e["update_check"] and self.update["stand"] is None and os.path.exists("/zynthian"):
+                self.update_suchen()
+        aus = getattr(self, "vorhoer_aus", None)
+        if aus and jetzt > aus[0]:
+            self.ton.cmd(c="los", t=aus[1])
+            self.vorhoer_aus = None
+        z = self.z
+        if z and z[0] > 0.5:
+            m = int(z[2])
+            if int(z[3]) < 0 and m != self.projekt["akt"] and self.kette_pos < 0 and jetzt - self.geaendert > 0.5:
+                pass
+            # Lied-Kette: im letzten halben Takt das nächste Muster vormerken
+            if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0:
+                ln = self.projekt["muster"][m]["len"]
+                if z[1] >= ln - 8 and m == self.projekt["kette"][self.kette_pos % len(self.projekt["kette"])]:
+                    self.kette_pos = (self.kette_pos + 1) % len(self.projekt["kette"])
+                    nxt = self.projekt["kette"][self.kette_pos]
+                    if nxt != m:
+                        self.muster_wahl(nxt, kette=True)
+            if self.e["folgen"] and self.ansicht == "raster" and m == self.projekt["akt"] and self.zonen.aktiv is None \
+                    and jetzt - getattr(self, "seite_zeit", 0) > 4:
+                self.seite = min(int(z[1]) // 16, (self.muster["len"] - 1) // 16)
+        if self.geaendert and jetzt - self.geaendert > 3.0:
+            self.sichern()
+        if self.updater.stand["fertig"]:
+            self.updater.stand["fertig"] = False
+            self.melde("Update installiert – startet neu", 10)
+            akt.neu_starten()
+        if jetzt - getattr(self, "geraete_zeit", 0) > 2.0:
+            self.geraete_zeit = jetzt
+            try:
+                from maschine import GERAETE_DATEI
+                with open(GERAETE_DATEI, encoding="utf-8") as f:
+                    self.geraete = json.load(f)
+            except (OSError, ValueError):
+                pass
+        if jetzt - self.led_zeit > 0.08:
+            self.led_zeit = jetzt
+            self.leds()
+
+    def leds(self):
+        h = self.e.get("led_hell", 1.0)
+        dunkel, z = (10, 6, 2), self.z
+        schlag = bool(z and z[0] > 0.5 and int(z[1]) % 4 == 0)
+        soll = {"PLAY": (0, 120 if schlag else 40, 20) if self.spielt() else (0, 14, 4), "STOP": (30, 4, 4),
+                "REC": (150, 0, 0) if self.rec else ((120, 30, 0) if self.mitschnitt else (16, 2, 2)),
+                "MENU": (40, 28, 8), "TEMPO": (90, 60, 0) if schlag else dunkel,
+                "UP": dunkel, "DOWN": dunkel, "LEFT": dunkel, "RIGHT": dunkel, "SEL": (30, 20, 4), "BACK": dunkel}
+        for a, _, t in M.ANSICHTEN:
+            soll[t] = (120, 80, 16) if a == self.ansicht else dunkel
+        for t, k in (("F1", "fill"), ("F2", "build"), ("F3", "stutter"), ("F4", "break")):
+            soll[t] = (150, 60, 0) if self.live[k] else (24, 10, 0)
+        for name, rgb in soll.items():
+            rgb = tuple(int(c * h) for c in rgb)
+            if self.led_alt.get(name) != rgb:
+                self.led_alt[name] = rgb
+                try:
+                    self.led_sock.sendto(f"L {name} {rgb[0]} {rgb[1]} {rgb[2]}".encode(), TASTEN_SOCK)
+                except OSError:
+                    pass
+
+    def lauf(self):
+        import ansichten
+        while self.laeuft:
+            self.meldungen()
+            self.ereignisse()
+            self.schritt_zeit()
+            ansichten.zeichnen(self)
+            pygame.display.flip()
+            self.uhr.tick(30)
+        self.ende()
+
+    def ende(self):
+        self.sichern()
+        json_speichern(EINST, self.e)
+        try:
+            self.led_sock.sendto(b"A 0 0 0", TASTEN_SOCK)
+        except OSError:
+            pass
+        self.ton.ende()
+        if self.tasten_proc is not None:
+            self.tasten_proc.terminate()
+        pygame.quit()
+
+
+def main():
+    import signal
+    app = App()
+    signal.signal(signal.SIGTERM, lambda *a: setattr(app, "laeuft", False))
+    app.lauf()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,17 @@
+[Unit]
+Description=Tekk-Maschine (Groovebox im Vollbild statt der Zynthian-Oberfläche)
+# Schließt sich aus mit Zynthian-Oberfläche, Barden-Beats-Bühne, DJ-Pult und Bard Hero – JACK läuft weiter
+Conflicts=zynthian.service imres-buehne.service imres-hintergrund.service zynsimple-dj.service bard-hero.service
+Wants=jack2.service
+After=zynthian.service imres-buehne.service zynsimple-dj.service bard-hero.service jack2.service
+
+[Service]
+Environment=HOME=/zynthian/zynthian-my-data/tekkmaschine
+Environment=TM_DATEN=/zynthian/zynthian-my-data/tekkmaschine
+WorkingDirectory=/zynthian/zynthian-my-data/tekkmaschine
+ExecStartPre=/bin/mkdir -p /zynthian/zynthian-my-data/tekkmaschine
+ExecStart=/usr/bin/startx /zynthian/zynthian-my-data/tekk-maschine/sitzung.sh -- -nocursor -s 0
+ExecStopPost=-/usr/local/bin/tekk-maschine nach-ende
+TimeoutStopSec=10
+LimitRTPRIO=95
+LimitMEMLOCK=infinity

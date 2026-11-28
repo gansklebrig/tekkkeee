@@ -1,0 +1,128 @@
+#!/bin/bash
+# Tekk-Maschine – Groovebox für den Zynthian (Vollbild statt der Zynthian-Oberfläche, JACK läuft weiter).
+#
+#   tekk-maschine start          starten (beim ersten Mal werden die nötigen Pakete installiert)
+#   tekk-maschine zynthian       zurück zur Zynthian-Oberfläche (Mischpult)
+#   tekk-maschine aus|neustart   ausschalten / neu starten
+#   tekk-maschine installieren   Pakete einmalig installieren (pygame, numpy, JACK-Anbindung, gcc) und den Kern bauen
+#   tekk-maschine bereit         Rückgabe 0, wenn alles da ist
+#   tekk-maschine einrichten     Dienst und Befehl auffrischen (macht install.sh)
+#   tekk-maschine status|pruefen
+#
+# Wird von install.sh nach /usr/local/bin kopiert.
+
+SRC="${TM_DIR:-/zynthian/zynthian-my-data/tekk-maschine}"
+DATEN="${TM_DATEN:-/zynthian/zynthian-my-data/tekkmaschine}"
+ZIEL=/run/tekkmaschine.ziel
+LOG=/tmp/tekk-install.log
+PY=/usr/bin/python3
+export TM_DATEN="$DATEN"
+
+aktiv() { systemctl is-active -q tekk-maschine.service; }
+kern() { [ -f "$DATEN/libtekk.so" ] && [ ! "$SRC/engine.c" -nt "$DATEN/libtekk.so" ]; }
+bereit() { "$PY" -c "import pygame, numpy, jack" >/dev/null 2>&1 && { kern || command -v gcc >/dev/null 2>&1; }; }
+
+case "$1" in
+  start)
+    if ! bereit; then
+      "$0" installieren || { echo "Die Tekk-Maschine braucht einmalig Internet für die Installation."; exit 1; }
+    fi
+    rm -f "$ZIEL"
+    mkdir -p "$DATEN"
+    kern || "$PY" "$SRC/maschine.py" --bauen
+    systemctl stop imres-hintergrund 2>/dev/null
+    systemctl start jack2.service 2>/dev/null
+    systemctl start tekk-maschine.service
+    ;;
+  zynthian)
+    echo zynthian > "$ZIEL"
+    systemctl stop tekk-maschine.service
+    systemctl start jack2.service 2>/dev/null
+    systemctl start zynthian.service
+    ;;
+  aus)
+    echo aus > "$ZIEL"
+    systemctl stop tekk-maschine.service
+    sync
+    systemctl poweroff
+    ;;
+  neustart)
+    echo aus > "$ZIEL"
+    systemctl stop tekk-maschine.service
+    sync
+    systemctl reboot
+    ;;
+  nach-ende)
+    # beendet oder abgestürzt → zurück zum Zynthian (außer es wurde ausgeschaltet oder ein anderes Programm übernimmt)
+    if [ -z "$TM_LOSGELOEST" ] && command -v systemd-run >/dev/null 2>&1; then
+      exec systemd-run --quiet --no-block --collect --unit="tekk-ende-$$" --setenv=TM_LOSGELOEST=1 "$0" nach-ende
+    fi
+    Z=$(cat "$ZIEL" 2>/dev/null); rm -f "$ZIEL"
+    case "$Z" in aus) exit 0 ;; esac
+    # ein anderes Programm wurde gewählt: ihm Zeit zum Starten lassen
+    [ "$Z" = anderes ] && sleep 8 || sleep 2
+    for D in zynthian imres-buehne zynsimple-dj bard-hero tekk-maschine; do
+      case "$(systemctl is-active "$D" 2>/dev/null)" in active|activating|reloading) exit 0 ;; esac
+    done
+    systemctl start --no-block jack2.service 2>/dev/null
+    systemctl start --no-block zynthian.service
+    ;;
+  bereit)
+    bereit
+    ;;
+  installieren)
+    if bereit && kern; then echo "Die Tekk-Maschine ist schon bereit."; exit 0; fi
+    exec 9>/run/tekk-install.lock; flock -n 9 || { echo "Die Installation läuft schon."; exit 1; }
+    {
+      echo "Start: $(date +%H:%M:%S)"
+      export DEBIAN_FRONTEND=noninteractive
+      PAKETE=""
+      "$PY" -c "import pygame" 2>/dev/null || PAKETE="$PAKETE python3-pygame"
+      "$PY" -c "import numpy" 2>/dev/null || PAKETE="$PAKETE python3-numpy"
+      "$PY" -c "import jack" 2>/dev/null || PAKETE="$PAKETE python3-jack-client"
+      command -v gcc >/dev/null || PAKETE="$PAKETE gcc libc6-dev"
+      AO="-o APT::Status-Fd=1 -o Dpkg::Use-Pty=0"
+      if [ -n "$PAKETE" ]; then
+        echo "PHASE paketliste"
+        if ! apt-get install -y -q --no-install-recommends --print-uris $PAKETE >/dev/null 2>&1; then
+          apt-get update $AO
+        fi
+        echo "PHASE laden"
+        LANG=C apt-get install -y --no-install-recommends $AO $PAKETE \
+          || { echo "PHASE paketliste"; apt-get update $AO; echo "PHASE laden"; LANG=C apt-get install -y --no-install-recommends $AO $PAKETE; }
+      fi
+      echo "PHASE einrichten"
+      "$PY" -c "import jack" 2>/dev/null || pip3 install --break-system-packages JACK-Client 2>&1 | tail -2
+      mkdir -p "$DATEN"
+      "$PY" "$SRC/maschine.py" --bauen
+    } > "$LOG" 2>&1
+    bereit && kern && { echo "FERTIG" >> "$LOG"; echo "Die Tekk-Maschine ist bereit."; exit 0; }
+    echo "FEHLER" >> "$LOG"; tail -5 "$LOG"; exit 1
+    ;;
+  einrichten)
+    chmod +x "$SRC/tekk-maschine" "$SRC/sitzung.sh" 2>/dev/null
+    rm -f /usr/local/bin/tekk-maschine; install -m 755 "$SRC/tekk-maschine" /usr/local/bin/tekk-maschine
+    cp "$SRC/tekk-maschine.service" /etc/systemd/system/tekk-maschine.service
+    mkdir -p "$DATEN/samples/eigene" "$DATEN/projekte" "$DATEN/aufnahmen"
+    systemctl daemon-reload
+    # den Kern gleich bauen, wenn der Übersetzer schon da ist (sonst beim ersten Start)
+    if command -v gcc >/dev/null 2>&1 && "$PY" -c "import numpy" 2>/dev/null; then "$PY" "$SRC/maschine.py" --bauen || true; fi
+    echo "Tekk-Maschine eingerichtet$(bereit && echo "" || echo " (Pakete werden beim ersten Start installiert)")."
+    ;;
+  status)
+    echo "bereit=$(bereit && echo 1 || echo 0) kern=$(kern && echo 1 || echo 0) aktiv=$(aktiv && echo 1 || echo 0) version=$(cat "$SRC/VERSION" 2>/dev/null)"
+    ;;
+  pruefen)
+    echo "== Pakete =="; "$PY" -c "import pygame, numpy, jack; print('pygame', pygame.version.ver, '· numpy', numpy.__version__, '· jack', jack.__version__)" 2>&1 | tail -1
+    echo "gcc: $(command -v gcc)  Kern: $(ls -la "$DATEN/libtekk.so" 2>&1)"
+    echo "== Version =="; cat "$SRC/VERSION" 2>/dev/null; echo "Repository: $(cat "$SRC/REPO" 2>/dev/null)"
+    echo "== Dienste =="; for D in tekk-maschine zynthian jack2 zynsimple-dj imres-buehne bard-hero; do echo "$D: $(systemctl is-active $D)"; done
+    echo "== JACK =="; jack_samplerate 2>&1; jack_bufsize 2>&1; jack_lsp -c 2>/dev/null | head -40
+    echo "== MIDI =="; amidi -l 2>&1; jack_lsp -A -t 2>/dev/null | grep -B2 midi | head -40
+    echo "DIN-Buchse: $(ls /dev/ttyAMA* 2>/dev/null | tr '\n' ' ')"; cat /dev/shm/tekk-geraete.json 2>/dev/null; echo
+    echo "== Bildschirme =="; DISPLAY=:0 xrandr 2>/dev/null | grep " connected"
+    echo "== Log =="; journalctl -u tekk-maschine -n 60 --no-pager 2>&1 | tail -60
+    ;;
+  *)
+    echo "Benutzung: tekk-maschine start|zynthian|aus|neustart|installieren|bereit|einrichten|status|pruefen"; exit 1 ;;
+esac

@@ -1,0 +1,309 @@
+# -*- coding: utf-8 -*-
+"""
+Tekk-Maschine – die eingebauten Klänge. Alles wird einmalig berechnet (keine fremden Samples, nichts zu laden)
+und als WAV in <daten>/samples/werk abgelegt. Eigene WAVs kommen nach <daten>/samples/eigene.
+
+Gruppen: kick · snare · hat · perc · fx  –  die Reihenfolge in WERK ist die feste Nummer eines Klangs.
+"""
+import os
+import wave
+
+import numpy as np
+
+RATE = 48000
+HIER = os.path.dirname(os.path.abspath(__file__))
+FREI_ORDNER = os.path.join(HIER, "samples", "frei")     # mitgelieferte freie Klänge (CC0), Dateiname „gruppe Name.wav“
+FREI_AB = 48                                            # Sample-Plätze: 0–47 berechnete, 48–255 freie, ab 256 eigene
+EIGENE_AB = 256
+GRUPPEN = [("kick", "Kicks"), ("snare", "Snares & Claps"), ("hat", "Hats & Becken"), ("perc", "Percussion"),
+           ("bass", "Bass-Töne"), ("ton", "Töne & Flächen"), ("fx", "Effekte")]
+
+
+def _t(sek, rate):
+    return np.arange(int(rate * sek), dtype=np.float64) / rate
+
+
+def _env(t, ab, an=0.001):
+    return np.minimum(1.0, t / an) * np.exp(-t / ab)
+
+
+def _hp(x, a):
+    """einfacher Hochpass (Differenz zum gleitenden Mittel)"""
+    y = np.empty_like(x)
+    m = 0.0
+    for i in range(len(x)):
+        m += (x[i] - m) * a
+        y[i] = x[i] - m
+    return y
+
+
+def _lp(x, a):
+    y = np.empty_like(x)
+    m = 0.0
+    for i in range(len(x)):
+        m += (x[i] - m) * a
+        y[i] = m
+    return y
+
+
+def _bp(x, rate, f, q=2.0):
+    """Bandpass (Zustandsvariablen-Filter)"""
+    g = np.tan(np.pi * min(f, rate * 0.45) / rate)
+    k = 1.0 / q
+    a1 = 1.0 / (1.0 + g * (g + k))
+    a2 = g * a1
+    a3 = g * a2
+    ic1 = ic2 = 0.0
+    y = np.empty_like(x)
+    for i in range(len(x)):
+        v3 = x[i] - ic2
+        v1 = a1 * ic1 + a2 * v3
+        v2 = ic2 + a2 * ic1 + a3 * v3
+        ic1 = 2 * v1 - ic1
+        ic2 = 2 * v2 - ic2
+        y[i] = v1
+    return y
+
+
+def _kick(rate, f0, f1, fall, laenge, ab, drive=1.0, klick=0.3, knurr=0.0, seed=1):
+    t = _t(laenge, rate)
+    f = f1 + (f0 - f1) * np.exp(-t / fall)
+    ph = 2 * np.pi * np.cumsum(f) / rate
+    x = np.sin(ph) * _env(t, ab, 0.0005)
+    if knurr:
+        x += knurr * np.sin(ph * 2.0) * _env(t, ab * 0.6)
+    z = np.random.default_rng(seed).standard_normal(len(t))
+    x += klick * z * np.exp(-t / 0.003)
+    x = np.tanh(x * drive) / np.tanh(min(drive, 3.0))
+    x *= 0.25 + 0.75 * np.exp(-t / (ab * 0.8))               # auch verzerrt muss die Kick abklingen, sonst hüpft nichts
+    x[-200:] *= np.linspace(1, 0, 200)
+    return x
+
+
+def _rausch(rate, laenge, seed):
+    return np.random.default_rng(seed).standard_normal(int(rate * laenge))
+
+
+def _snare(rate, ton, ab_ton, ab_r, farbe, seed):
+    t = _t(0.32, rate)
+    z = _rausch(rate, 0.32, seed)
+    r = _bp(z, rate, farbe, 0.8) * _env(t, ab_r)
+    f = ton * (1 + 0.5 * np.exp(-t / 0.012))
+    k = np.sin(2 * np.pi * np.cumsum(f) / rate) * _env(t, ab_ton)
+    return np.tanh((0.9 * r + 0.7 * k) * 1.6)
+
+
+def _clap(rate, seed, ab=0.09):
+    t = _t(0.35, rate)
+    z = _bp(_rausch(rate, 0.35, seed), rate, 1300, 1.2)
+    e = np.zeros(len(t))
+    for d in (0.0, 0.011, 0.021, 0.032):
+        m = t >= d
+        e[m] = np.maximum(e[m], np.exp(-(t[m] - d) / (0.006 if d < 0.03 else ab)))
+    return np.tanh(z * e * 2.6)
+
+
+def _hat(rate, laenge, ab, hell, seed):
+    t = _t(laenge, rate)
+    x = np.zeros(len(t))
+    for f in (2057.0, 3113.0, 4129.0, 5381.0, 6547.0, 8011.0):
+        x += np.sign(np.sin(2 * np.pi * f * hell * t))
+    x = x / 6 + 0.5 * _rausch(rate, laenge, seed)[:len(t)]
+    x = _hp(_hp(x, 0.55), 0.5)
+    return np.tanh(x * _env(t, ab, 0.0005) * 1.5)
+
+
+def _ton_perc(rate, f, ab, fall=0.0, ober=0.0, laenge=0.3):
+    t = _t(laenge, rate)
+    fr = f * (1 + fall * np.exp(-t / 0.02))
+    ph = 2 * np.pi * np.cumsum(fr) / rate
+    return (np.sin(ph) + ober * np.sin(ph * 1.504)) * _env(t, ab) / (1 + ober)
+
+
+def _alle(rate):
+    s = {}
+    # ---- Kicks ----
+    s["kick/Tekk Hart"] = _kick(rate, 320, 52, 0.035, 0.42, 0.20, drive=4.5, klick=0.5, knurr=0.3)
+    s["kick/Bounce"] = _kick(rate, 260, 46, 0.06, 0.48, 0.24, drive=2.6, klick=0.3)
+    s["kick/Rund"] = _kick(rate, 180, 48, 0.03, 0.40, 0.16, drive=1.4, klick=0.2)
+    s["kick/Punch"] = _kick(rate, 400, 58, 0.018, 0.30, 0.11, drive=2.2, klick=0.6)
+    s["kick/Rumpel"] = _kick(rate, 220, 41, 0.05, 0.75, 0.42, drive=3.4, klick=0.25, knurr=0.4)
+    s["kick/Säge"] = _kick(rate, 500, 55, 0.045, 0.50, 0.26, drive=9.0, klick=0.7, knurr=0.6)
+    s["kick/Weich"] = _kick(rate, 120, 44, 0.04, 0.50, 0.22, drive=1.0, klick=0.05)
+    # ---- Snares und Claps ----
+    s["snare/Clap"] = _clap(rate, 5)
+    s["snare/Clap Lang"] = _clap(rate, 6, ab=0.16)
+    s["snare/Snare"] = _snare(rate, 190, 0.06, 0.10, 2400, 7)
+    s["snare/Snare Hart"] = _snare(rate, 230, 0.04, 0.07, 3600, 8)
+    s["snare/Rim"] = _ton_perc(rate, 1700, 0.012, ober=0.8, laenge=0.08) * 0.9
+    # ---- Hats ----
+    s["hat/Zu"] = _hat(rate, 0.09, 0.022, 1.0, 11)
+    s["hat/Zu Hell"] = _hat(rate, 0.07, 0.014, 1.35, 12)
+    s["hat/Offen"] = _hat(rate, 0.42, 0.16, 1.0, 13)
+    s["hat/Offen Hell"] = _hat(rate, 0.32, 0.10, 1.3, 14)
+    s["hat/Ride"] = _hat(rate, 0.8, 0.35, 0.72, 15) * 0.8
+    s["hat/Shaker"] = _hp(_rausch(rate, 0.11, 16), 0.6) * np.minimum(1, _t(0.11, rate) / 0.02) * np.exp(-_t(0.11, rate) / 0.03) * 0.6
+    # ---- Percussion ----
+    s["perc/Tom Tief"] = _ton_perc(rate, 95, 0.16, fall=0.7, laenge=0.45)
+    s["perc/Tom Hoch"] = _ton_perc(rate, 170, 0.11, fall=0.6, laenge=0.32)
+    s["perc/Conga"] = _ton_perc(rate, 310, 0.07, fall=0.15, ober=0.3, laenge=0.22)
+    s["perc/Kuhglocke"] = np.tanh((np.sign(np.sin(2 * np.pi * 545 * _t(0.3, rate))) + np.sign(np.sin(2 * np.pi * 815 * _t(0.3, rate))))
+                                  * _env(_t(0.3, rate), 0.07) * 0.6)
+    s["perc/Holz"] = _ton_perc(rate, 880, 0.03, ober=0.5, laenge=0.12)
+    s["perc/Blip"] = _ton_perc(rate, 1320, 0.05, fall=1.5, laenge=0.15) * 0.8
+    s["perc/Handpan"] = (lambda t: (np.sin(2 * np.pi * 220 * t) + 0.5 * np.sin(2 * np.pi * 440 * t) * np.exp(-t / 0.3)
+                                    + 0.35 * np.sin(2 * np.pi * 660 * t) * np.exp(-t / 0.2)) * _env(t, 0.5, 0.003) / 1.6)(_t(1.4, rate))
+    # ---- Effekte ----
+    t = _t(1.6, rate)
+    s["fx/Crash"] = _hp(_rausch(rate, 1.6, 21), 0.4) * _env(t, 0.45) * 0.8
+    t = _t(0.35, rate)
+    s["fx/Laser"] = np.sin(2 * np.pi * np.cumsum(3200 * np.exp(-t / 0.05) + 120) / rate) * _env(t, 0.12)
+    t = _t(1.5, rate)
+    s["fx/Rückwärts"] = _hp(_rausch(rate, 1.5, 22), 0.3) * (t / t[-1]) ** 3 * 0.7
+    t = _t(0.5, rate)
+    s["fx/Sirene"] = np.sign(np.sin(2 * np.pi * np.cumsum(700 + 500 * np.sin(2 * np.pi * 7 * t)) / rate)) * _env(t, 0.25, 0.01) * 0.5
+    t = _t(0.9, rate)
+    s["fx/Wumms"] = np.tanh(np.sin(2 * np.pi * np.cumsum(38 + 90 * np.exp(-t / 0.12)) / rate) * 3) * _env(t, 0.4) \
+        + 0.3 * _lp(_rausch(rate, 0.9, 23), 0.05) * _env(t, 0.3)
+    t = _t(0.25, rate)
+    s["fx/Stimme"] = (_bp(np.sign(np.sin(2 * np.pi * 150 * t)), rate, 800, 6) + _bp(np.sign(np.sin(2 * np.pi * 150 * t)), rate, 1200, 6)) \
+        * _env(t, 0.1, 0.01) * 0.7
+    return s
+
+
+NAMEN = ["kick/Tekk Hart", "kick/Bounce", "kick/Rund", "kick/Punch", "kick/Rumpel", "kick/Säge", "kick/Weich",
+         "snare/Clap", "snare/Clap Lang", "snare/Snare", "snare/Snare Hart", "snare/Rim",
+         "hat/Zu", "hat/Zu Hell", "hat/Offen", "hat/Offen Hell", "hat/Ride", "hat/Shaker",
+         "perc/Tom Tief", "perc/Tom Hoch", "perc/Conga", "perc/Kuhglocke", "perc/Holz", "perc/Blip", "perc/Handpan",
+         "fx/Crash", "fx/Laser", "fx/Rückwärts", "fx/Sirene", "fx/Wumms", "fx/Stimme"]
+WERK_VERSION = "2"
+
+
+def nummer(name):
+    return NAMEN.index(name)
+
+
+def wav_schreiben(pfad, x, rate):
+    x = np.asarray(x, dtype=np.float64)
+    spitze = float(np.max(np.abs(x))) or 1.0
+    d = (x / spitze * 0.89 * 32767).astype("<i2")
+    with wave.open(pfad + ".neu", "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(d.tobytes())
+    os.replace(pfad + ".neu", pfad)
+
+
+def wav_lesen(pfad, rate, max_sek=30.0):
+    """WAV (8/16/24/32 Bit, beliebig viele Kanäle) → float32 mono in der Rate der Maschine."""
+    with wave.open(pfad) as w:
+        ch, br, r = w.getnchannels(), w.getsampwidth(), w.getframerate()
+        roh = w.readframes(min(w.getnframes(), int(r * max_sek)))
+    if br == 1:
+        a = (np.frombuffer(roh, dtype=np.uint8).astype(np.float32) - 128) / 128
+    elif br == 2:
+        a = np.frombuffer(roh, dtype="<i2").astype(np.float32) / 32768
+    elif br == 3:
+        b = np.frombuffer(roh, dtype=np.uint8).reshape(-1, 3).astype(np.int32)
+        a = ((b[:, 0] | (b[:, 1] << 8) | (b[:, 2] << 16)) << 8 >> 8).astype(np.float32) / 8388608
+    elif br == 4:
+        a = np.frombuffer(roh, dtype="<i4").astype(np.float32) / 2147483648
+    else:
+        raise ValueError("unbekanntes WAV-Format")
+    a = a[:len(a) // ch * ch].reshape(-1, ch).mean(axis=1)
+    if r != rate and len(a) > 1:
+        n = int(len(a) * rate / r)
+        a = np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a)
+    a = np.concatenate([a, np.zeros(2)]).astype(np.float32)
+    return np.ascontiguousarray(a)
+
+
+def werk_ordner(daten):
+    return os.path.join(daten, "samples", "werk")
+
+
+def eigene_ordner(daten):
+    return os.path.join(daten, "samples", "eigene")
+
+
+def werk_bauen(daten, rate=RATE, melden=None):
+    """Legt die eingebauten Klänge an, falls sie fehlen (oder für eine andere Rate/Version gebaut wurden)."""
+    ziel = werk_ordner(daten)
+    os.makedirs(ziel, exist_ok=True)
+    os.makedirs(eigene_ordner(daten), exist_ok=True)
+    marke = os.path.join(ziel, ".stand")
+    soll = f"{WERK_VERSION} {rate}"
+    try:
+        with open(marke) as f:
+            if f.read().strip() == soll and all(os.path.isfile(pfad(daten, i)) for i in range(len(NAMEN))):
+                return False
+    except OSError:
+        pass
+    klaenge = _alle(rate)
+    for i, name in enumerate(NAMEN):
+        if melden:
+            melden(i / len(NAMEN), name.split("/")[1])
+        wav_schreiben(pfad(daten, i), klaenge[name], rate)
+    with open(marke, "w") as f:
+        f.write(soll)
+    return True
+
+
+def pfad(daten, nr):
+    g, n = NAMEN[nr].split("/")
+    return os.path.join(werk_ordner(daten), f"{nr:02d} {g} {n}.wav")
+
+
+def eigene_liste(daten):
+    o = eigene_ordner(daten)
+    try:
+        return sorted(f for f in os.listdir(o) if f.lower().endswith(".wav"))[:48]
+    except OSError:
+        return []
+
+
+
+_frei = None
+
+
+def frei_liste():
+    """Namen der freien Klänge („kick Tek“), sortiert – ihre Stelle bestimmt den Sample-Platz."""
+    global _frei
+    if _frei is None:
+        try:
+            _frei = sorted(f[:-4] for f in os.listdir(FREI_ORDNER) if f.endswith(".wav"))[:EIGENE_AB - FREI_AB]
+        except OSError:
+            _frei = []
+    return _frei
+
+
+def frei_pfad(name):
+    return os.path.join(FREI_ORDNER, name + ".wav")
+
+
+def frei_slot(name):
+    try:
+        return FREI_AB + frei_liste().index(name)
+    except ValueError:
+        return None
+
+
+def auswahl(gruppe):
+    """Alle Klänge einer Gruppe als Kennung: „kick/Tekk Hart“ (berechnet) oder „frei/kick Tek“ (mitgeliefert)."""
+    return [n for n in NAMEN if n.startswith(gruppe + "/")] + ["frei/" + n for n in frei_liste() if n.startswith(gruppe + " ")]
+
+
+def platz(kennung):
+    """Kennung → (Sample-Platz, Eintrag für spur["eigen"])"""
+    if kennung.startswith("frei/"):
+        s = frei_slot(kennung[5:])
+        if s is not None:
+            return s, kennung
+        return 0, ""
+    return NAMEN.index(kennung), ""
+
+
+if __name__ == "__main__":                              # eigener Prozess, damit der Ton währenddessen nicht stockt
+    import sys
+    werk_bauen(sys.argv[1], int(sys.argv[2]), lambda a, n: print(f"W {a:.2f} {n}", flush=True))

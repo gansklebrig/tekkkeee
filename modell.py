@@ -1,0 +1,257 @@
+# -*- coding: utf-8 -*-
+"""
+Tekk-Maschine – das Projekt (Spuren, Muster, Effekte), Speichern/Laden und die Regler-Tabellen.
+
+Ein Schritt ist None (aus) oder eine Liste [vel, note, laenge, wahrscheinlichkeit, ratchet, slide].
+  note: Halbtöne über dem Grundton (Synth) bzw. Tonhöhe des Samples · vel ≥ 110 = Akzent
+"""
+import json
+import os
+import struct
+import time
+
+NT = 8
+NSTEP = 64
+NPAT = 16
+# Reihenfolge wie in engine.c
+P = ["vol", "pan", "mute", "dly", "rev", "cut", "res", "drive", "decay", "tune", "sc", "typ", "wave", "envmod",
+     "fdecay", "glide", "okt", "midich", "sample", "fat", "sub", "chord", "rel", "accent"]
+G = ["bpm", "swing", "vol", "dly_time", "dly_fb", "dly_mix", "rev_size", "rev_mix", "rev_damp", "filter", "fres",
+     "drive", "sc_time", "in_gain", "in_dly", "in_rev", "clock_src", "clock_out", "stutter", "breakmask", "fill",
+     "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec", "solomask", "notes_out"]
+PI = {n: i for i, n in enumerate(P)}
+GI = {n: i for i, n in enumerate(G)}
+SCHRITT = struct.Struct("<BBbBBB")
+
+NOTEN = ["C", "Cis", "D", "Es", "E", "F", "Fis", "G", "As", "A", "B", "H"]
+SKALEN = {
+    "Moll": [0, 2, 3, 5, 7, 8, 10], "Phrygisch": [0, 1, 3, 5, 7, 8, 10], "Dorisch": [0, 2, 3, 5, 7, 9, 10],
+    "Harmonisch": [0, 2, 3, 5, 7, 8, 11], "Dur": [0, 2, 4, 5, 7, 9, 11], "Pentatonik": [0, 3, 5, 7, 10],
+    "Hijaz": [0, 1, 4, 5, 7, 8, 10], "Chromatisch": list(range(12)),
+}
+WELLEN = ["Säge", "Rechteck", "Sinus"]
+AKKORDE = ["Einzelton", "Moll", "Dur", "Moll 7", "Sus 4", "Quinte", "Oktave", "Moll 9"]
+DLY_ZEITEN = [(1, "1/16"), (1.5, "1/16."), (2, "1/8"), (3, "1/8."), (4, "1/4"), (6, "1/4."), (8, "1/2")]
+MUSTER_NAMEN = [f"{'ABCD'[i // 4]}{i % 4 + 1}" for i in range(NPAT)]
+SPUR_NAMEN = ["Kick", "Snare", "Hat", "Offen", "Bass", "Acid", "Stab", "FX"]
+
+
+ANSICHTEN = [("raster", "Raster", "PAD"), ("klang", "Klang", "CTRL"), ("mischer", "Mischer", "MIXER"),
+             ("muster", "Muster", "ZS3"), ("live", "Live", "ALT")]
+STOTTER = [(2.0, "1/8"), (1.0, "1/16"), (0.5, "1/32"), (4.0, "1/4"), (3.0, "3/16")]
+LIVE = {"fill": ("Fill", "F1"), "build": ("Aufbau", "F2"), "stutter": ("Stotter", "F3"), "break": ("Break", "F4"),
+        "drums": ("Drums weg", ""), "melodie": ("Melodie weg", "")}
+MASKEN = {"break": 0b00010001, "drums": 0b00001111, "melodie": 0b01110000}
+HILFE = [
+    "Raster: Feld antippen = Schritt setzen. Gesetzten Schritt antippen = auswählen, nochmal = löschen.",
+    "Die 4 Drehregler ändern den gewählten Schritt: Ton · Anschlag · Länge · Chance. Drücken: Slide · Akzent · Wirbel · Löschen.",
+    "Spurname antippen = Spur wählen und vorhören. M = stumm.",
+    "Muster: 16 Plätze. Antippen wechselt im Takt. Würfel = kompletter neuer Track im gewählten Stil.",
+    "Klang: Würfel erfindet nur diese Spur neu. Jede Spur kann Sample oder Synth sein.",
+    "Live: Flächen festhalten (oder F1–F4). Filter-Regler in der Mitte = offen.",
+    "Eigene Klänge: WAV-Dateien nach „tekkmaschine/samples/eigene“ legen, dann Klang → Klang wählen.",
+    "Takt von außen (z. B. TR-8S): Menü → Takt kommt von → außen. Dann startet und stoppt die TR-8S die Maschine.",
+    "Tonart passend zu Handpan/Didgeridoo: Muster → Tonart. Alle Melodien ziehen mit.",
+    "MIDI-Noten (Keytar, Handpan) spielen die gewählte Spur; mit REC werden sie ins Muster geschrieben.",
+]
+
+
+def _pz(v):
+    return f"{int(round(v * 100))}"
+
+
+# Regler je Spur: (schlüssel, name, min, max, schritt, anzeige)
+SPUR_REGLER = {
+    "vol": ("Pegel", 0, 1.5, 0.02, _pz), "pan": ("Pan", -1, 1, 0.05, lambda v: "Mitte" if abs(v) < 0.03 else (f"L{int(-v * 100)}" if v < 0 else f"R{int(v * 100)}")),
+    "cut": ("Filter", 0, 1, 0.01, _pz), "res": ("Resonanz", 0, 0.97, 0.01, _pz), "drive": ("Zerre", 0, 1, 0.02, _pz),
+    "decay": ("Ausklang", 0.02, 1, 0.01, lambda v: "voll" if v >= 0.99 else _pz(v)), "tune": ("Stimmung", -24, 24, 1, lambda v: f"{int(v):+d}"),
+    "sc": ("Pumpen", 0, 1, 0.02, _pz), "dly": ("Delay", 0, 1, 0.02, _pz), "rev": ("Hall", 0, 1, 0.02, _pz),
+    "envmod": ("Filter-Hüllk.", 0, 1, 0.01, _pz), "fdecay": ("Hüllk.-Zeit", 0, 1, 0.01, _pz), "glide": ("Gleiten", 0, 1, 0.02, _pz),
+    "okt": ("Oktave", -2, 3, 1, lambda v: f"{int(v):+d}"), "fat": ("Fett", 0, 1, 0.02, _pz), "sub": ("Sub", 0, 1, 0.02, _pz),
+    "rel": ("Nachklang", 0, 1, 0.01, _pz), "accent": ("Akzent", 0, 1, 0.02, _pz),
+    "wave": ("Welle", 0, 2, 1, lambda v: WELLEN[int(v)]), "chord": ("Akkord", 0, 7, 1, lambda v: AKKORDE[int(v)]),
+    "midich": ("MIDI-Kanal raus", 0, 16, 1, lambda v: "aus" if v < 1 else str(int(v))),
+}
+# Seiten der Klang-Ansicht: je 4 Regler (= die 4 Drehregler)
+SEITEN_SAMPLE = [("Klang", ["tune", "decay", "cut", "drive"]), ("Mix", ["vol", "pan", "sc", "res"]),
+                 ("Effekte", ["dly", "rev", "accent", "midich"])]
+SEITEN_SYNTH = [("Filter", ["cut", "res", "envmod", "fdecay"]), ("Klang", ["wave", "fat", "sub", "drive"]),
+                ("Verlauf", ["decay", "rel", "glide", "accent"]), ("Ton", ["okt", "tune", "chord", "midich"]),
+                ("Mix", ["vol", "pan", "sc", "dly"]), ("Raum", ["rev", "dly", "sc", "vol"])]
+GLOBAL_REGLER = {
+    "bpm": ("Tempo", 60, 240, 1, lambda v: f"{v:.0f}"), "swing": ("Swing", 0, 0.34, 0.01, lambda v: f"{50 + v * 50:.0f} %"),
+    "vol": ("Lautstärke", 0, 1.2, 0.02, _pz), "filter": ("Filter", 0, 1, 0.01, lambda v: "offen" if abs(v - 0.5) < 0.025 else (f"TP {int((0.5 - v) * 200)}" if v < 0.5 else f"HP {int((v - 0.5) * 200)}")),
+    "fres": ("Filter-Res.", 0, 0.9, 0.02, _pz), "drive": ("Master-Zerre", 0, 1, 0.02, _pz),
+    "dly_time": ("Delay-Zeit", 0, len(DLY_ZEITEN) - 1, 1, None), "dly_fb": ("Delay-Echos", 0, 0.92, 0.02, _pz), "dly_mix": ("Delay-Pegel", 0, 1.5, 0.02, _pz),
+    "rev_size": ("Hall-Größe", 0, 1, 0.02, _pz), "rev_mix": ("Hall-Pegel", 0, 1.5, 0.02, _pz), "rev_damp": ("Hall-Dämpfung", 0, 1, 0.02, _pz),
+    "sc_time": ("Pump-Zeit", 0, 1, 0.02, _pz), "in_gain": ("Eingang", 0, 4, 0.05, _pz), "in_dly": ("Eingang→Delay", 0, 1, 0.02, _pz),
+    "in_rev": ("Eingang→Hall", 0, 1, 0.02, _pz), "transpose": ("Transponieren", -12, 12, 1, lambda v: f"{int(v):+d}"),
+}
+G_STANDARD = {"bpm": 170, "swing": 0.0, "vol": 0.8, "dly_time": 3, "dly_fb": 0.45, "dly_mix": 1.0, "rev_size": 0.6,
+              "rev_mix": 1.0, "rev_damp": 0.4, "filter": 0.5, "fres": 0.25, "drive": 0.0, "sc_time": 0.3,
+              "in_gain": 0.0, "in_dly": 0.0, "in_rev": 0.2, "transpose": 0}
+P_STANDARD = {"vol": 0.8, "pan": 0, "mute": 0, "dly": 0, "rev": 0, "cut": 1.0, "res": 0.1, "drive": 0, "decay": 1.0,
+              "tune": 0, "sc": 0, "typ": 0, "wave": 0, "envmod": 0.3, "fdecay": 0.3, "glide": 0, "okt": 0, "midich": 0,
+              "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6}
+
+
+def schritt(vel=100, note=0, laenge=1, prob=100, ratch=1, slide=0):
+    return [int(vel), int(note), int(laenge), int(prob), int(ratch), int(slide)]
+
+
+def leeres_muster(laenge=16):
+    return {"len": laenge, "tlen": [0] * NT, "spuren": [[None] * NSTEP for _ in range(NT)]}
+
+
+def neues_projekt():
+    spuren = []
+    vor = [("Kick", 0, 0), ("Snare", 0, 7), ("Hat", 0, 12), ("Offen", 0, 14), ("Bass", 1, 0), ("Acid", 1, 0),
+           ("Stab", 1, 0), ("FX", 0, 25)]
+    for name, typ, smp in vor:
+        p = dict(P_STANDARD)
+        p.update(typ=typ, sample=smp)
+        spuren.append({"name": name, "p": p, "eigen": ""})
+    return {"name": "Neu", "stil": "Tekk", "saat": 0, "grundton": 2, "skala": "Moll", "g": dict(G_STANDARD),
+            "spuren": spuren, "muster": [leeres_muster() for _ in range(NPAT)], "kette": [], "akt": 0}
+
+
+def muster_bytes(muster, spur):
+    teile = []
+    for s in muster["spuren"][spur]:
+        if not s:
+            teile.append(b"\0\0\0\0\0\0")
+        else:
+            vel, note, ln, prob, ratch, slide = (list(s) + [100, 0, 1, 100, 1, 0][len(s):])[:6]
+            teile.append(SCHRITT.pack(1 | (2 if slide else 0), max(1, min(127, vel)), max(-64, min(63, note)),
+                                      max(1, min(64, ln)), max(0, min(100, prob)), max(1, min(4, ratch))))
+    return b"".join(teile)
+
+
+def muster_leer(muster):
+    return not any(s for sp in muster["spuren"] for s in sp)
+
+
+def grundton_midi(projekt):
+    return 36 + int(projekt.get("grundton", 0)) % 12
+
+
+def tonart_text(projekt):
+    return f"{NOTEN[int(projekt.get('grundton', 0)) % 12]} {projekt.get('skala', 'Moll')}"
+
+
+def in_skala(note, skala):
+    """nächstliegender Ton der Skala (Halbtöne über dem Grundton)"""
+    st = SKALEN.get(skala) or SKALEN["Moll"]
+    okt, r = divmod(int(note), 12)
+    return okt * 12 + min(st, key=lambda s: abs(s - r))
+
+
+def skala_schritt(note, skala, d):
+    """d Stufen in der Skala nach oben/unten"""
+    st = SKALEN.get(skala) or SKALEN["Moll"]
+    alle = [o * 12 + s for o in range(-3, 5) for s in st]
+    n = in_skala(note, skala)
+    i = alle.index(n) if n in alle else len(alle) // 2
+    return alle[max(0, min(len(alle) - 1, i + d))]
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Speichern und Laden
+# ---------------------------------------------------------------------------------------------------------
+def _packen(projekt):
+    p = json.loads(json.dumps(projekt))
+    for m in p["muster"]:
+        m["spuren"] = [{str(i): s for i, s in enumerate(sp) if s} for sp in m["spuren"]]
+    return p
+
+
+def _entpacken(p):
+    basis = neues_projekt()
+    for k, v in p.items():
+        if k not in ("muster", "spuren", "g"):
+            basis[k] = v
+    basis["g"].update({k: v for k, v in (p.get("g") or {}).items() if k in G_STANDARD})
+    for i, sp in enumerate((p.get("spuren") or [])[:NT]):
+        basis["spuren"][i]["name"] = str(sp.get("name", basis["spuren"][i]["name"]))[:12]
+        basis["spuren"][i]["eigen"] = str(sp.get("eigen", ""))
+        basis["spuren"][i]["p"].update({k: v for k, v in (sp.get("p") or {}).items() if k in P_STANDARD})
+    for i, m in enumerate((p.get("muster") or [])[:NPAT]):
+        ziel = basis["muster"][i]
+        ziel["len"] = max(1, min(NSTEP, int(m.get("len", 16))))
+        ziel["tlen"] = ([max(0, min(NSTEP, int(x))) for x in m.get("tlen", [])] + [0] * NT)[:NT]
+        for t, sp in enumerate((m.get("spuren") or [])[:NT]):
+            for k, s in (sp.items() if isinstance(sp, dict) else []):
+                if str(k).isdigit() and int(k) < NSTEP and isinstance(s, list) and s:
+                    ziel["spuren"][t][int(k)] = (list(s) + [100, 0, 1, 100, 1, 0][len(s):])[:6]
+    basis["akt"] = max(0, min(NPAT - 1, int(basis.get("akt", 0))))
+    basis["kette"] = [int(x) for x in basis.get("kette", []) if isinstance(x, int) and 0 <= x < NPAT][:32]
+    return basis
+
+
+def speichern(pfad, projekt):
+    os.makedirs(os.path.dirname(pfad), exist_ok=True)
+    with open(pfad + ".neu", "w", encoding="utf-8") as f:
+        json.dump(_packen(projekt), f, ensure_ascii=False, separators=(",", ":"))
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(pfad + ".neu", pfad)
+
+
+def laden(pfad):
+    with open(pfad, encoding="utf-8") as f:
+        return _entpacken(json.load(f))
+
+
+def projekte(ordner):
+    """[(name, pfad, zeit)] – neueste zuerst"""
+    raus = []
+    try:
+        for f in os.listdir(ordner):
+            if f.endswith(".json") and not f.startswith("."):
+                p = os.path.join(ordner, f)
+                raus.append((f[:-5], p, os.path.getmtime(p)))
+    except OSError:
+        pass
+    return sorted(raus, key=lambda x: -x[2])
+
+
+def freier_name(ordner, basis):
+    vorhanden = {n for n, _, _ in projekte(ordner)}
+    for i in range(1, 1000):
+        n = f"{basis} {i}"
+        if n not in vorhanden:
+            return n
+    return f"{basis} {int(time.time())}"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Projekt → Befehle für die Ton-Maschine
+# ---------------------------------------------------------------------------------------------------------
+def befehle_spur(projekt, t):
+    for k, v in projekt["spuren"][t]["p"].items():
+        if k in PI:
+            yield {"c": "p", "t": t, "k": PI[k], "v": float(v)}
+
+
+def befehle_muster(projekt, m, spuren=None):
+    mu = projekt["muster"][m]
+    yield {"c": "len", "m": m, "v": int(mu["len"])}
+    for t in (range(NT) if spuren is None else spuren):
+        yield {"c": "tlen", "m": m, "t": t, "v": int(mu["tlen"][t])}
+        yield {"c": "schritte", "m": m, "t": t, "d": muster_bytes(mu, t).hex()}
+
+
+def befehle_global(projekt):
+    for k, v in projekt["g"].items():
+        if k == "dly_time":
+            v = DLY_ZEITEN[int(max(0, min(len(DLY_ZEITEN) - 1, v)))][0]
+        yield {"c": "g", "k": k, "v": float(v)}
+    yield {"c": "g", "k": "root", "v": float(grundton_midi(projekt))}
+
+
+def befehle(projekt):
+    yield from befehle_global(projekt)
+    for t in range(NT):
+        yield from befehle_spur(projekt, t)
+    for m in range(NPAT):
+        yield from befehle_muster(projekt, m)

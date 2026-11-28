@@ -1,0 +1,205 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Die Oberfläche ohne Bildschirm durchspielen (mit der echten Ton-Maschine, stumm): jede Ansicht, Tippen, Tasten,
+Drehregler, Würfeln, Speichern/Laden, Menü. Legt Bildschirmfotos ab:  python3 tests/ui_test.py /tmp/fotos [800x480]"""
+import os
+import sys
+import tempfile
+import time
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HIER))
+TMP = tempfile.mkdtemp(prefix="tekk-ui-")
+FOTOS = sys.argv[1] if len(sys.argv) > 1 else os.path.join(TMP, "fotos")
+os.makedirs(FOTOS, exist_ok=True)
+os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
+                  TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
+                  TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE=sys.argv[2] if len(sys.argv) > 2 else "800x480")
+
+import pygame  # noqa: E402
+
+import ansichten  # noqa: E402
+import modell as M  # noqa: E402
+import tekk  # noqa: E402
+
+fehler = []
+
+
+def pruef(ok, text):
+    print(("  ✓ " if ok else "  ✗ ") + text)
+    if not ok:
+        fehler.append(text)
+
+
+app = tekk.App()
+
+
+def runde(n=1, pause=0.0):
+    for _ in range(n):
+        app.meldungen()
+        app.ereignisse()
+        app.schritt_zeit()
+        ansichten.zeichnen(app)
+        pygame.display.flip()
+        if pause:
+            time.sleep(pause)
+
+
+def foto(name):
+    runde()
+    pygame.image.save(app.s, os.path.join(FOTOS, name + ".png"))
+
+
+def tipp(x, y):
+    """Tipp in Entwurfs-Koordinaten (800×480)"""
+    pos = (app.x0 + tekk.S(x), app.y0 + tekk.S(y))
+    runde()
+    app.zonen.druck(pos)
+    app.zonen.los(pos)
+    runde()
+
+
+t0 = time.time()
+while not (app.ton.bereit and app.werk[0] >= 1.0) and time.time() - t0 < 60:
+    runde(1, 0.05)
+pruef(app.ton.bereit, "Ton-Maschine läuft")
+pruef(app.werk[0] >= 1.0, "Klänge sind gebaut")
+pruef(app.z is not None and app.z[68] in (1, 2), "Zustand kommt an (" + ("JACK" if app.z[68] == 1 else "stumm, ohne JACK") + ")")
+runde(5, 0.05)
+
+print("Raster")
+app.projekt = M.neues_projekt()
+app.alles_senden()
+tipp(98 + 37 * 0 + 10, 42 + 24 + 20)            # Kick, Schritt 1
+tipp(98 + 37 * 4 + 10, 42 + 24 + 20)            # Kick, Schritt 5
+pruef(app.muster["spuren"][0][0] is not None and app.muster["spuren"][0][4] is not None, "Tippen setzt Schritte")
+tipp(98 + 37 * 0 + 10, 42 + 24 + 20)
+pruef(app.cur == 0 and app.muster["spuren"][0][0] is not None, "erster Tipp auf gesetzten Schritt wählt ihn nur aus")
+tipp(98 + 37 * 0 + 10, 42 + 24 + 20)
+pruef(app.muster["spuren"][0][0] is None, "zweiter Tipp löscht ihn")
+tipp(98 + 37 * 2 + 10, 42 + 24 + 45.5 * 5 + 20)  # Acid, Schritt 3
+pruef(app.spur == 5 and app.muster["spuren"][5][2] is not None, "Tipp in anderer Zeile wählt die Spur")
+app.dreh(0, 2)
+pruef(app.muster["spuren"][5][2][1] == M.skala_schritt(0, "Moll", 2), "Drehregler 1 ändert den Ton in der Skala")
+app.taste("DREH3", True)
+pruef(app.muster["spuren"][5][2][4] == 2, "Drehregler 3 drücken = Wirbel")
+app.taste("RIGHT", True)
+app.taste("SEL", True)
+pruef(app.muster["spuren"][5][3] is not None, "Pfeil + SEL setzt einen Schritt")
+foto("1-raster-leer")
+
+print("Würfeln und Abspielen")
+app.wuerfeln("Tekk")
+pruef(sum(1 for m in app.projekt["muster"] if not M.muster_leer(m)) == 4, "Würfel füllt vier Muster")
+app.taste("PLAY", True)
+runde(30, 0.03)
+pruef(app.spielt() and app.z[1] > 0, f"läuft (Schritt {app.z[1]:.0f}, Muster {M.MUSTER_NAMEN[int(app.z[2])]})")
+foto("2-raster-tekk")
+app.taste("CTRL", True)
+foto("3-klang-kick")
+app.spur_wahl(5)
+app.taste("RIGHT", True)
+foto("4-klang-acid")
+vor = app.projekt["spuren"][5]["p"]["cut"]
+tipp(400, 120 + 28)
+pruef(app.ansicht == "klang", "Klang-Ansicht")
+app.kseite = 0
+tipp(600, 120 + 28)
+pruef(app.projekt["spuren"][5]["p"]["cut"] != vor, "Schieber ziehen ändert den Filter")
+alt = [list(s) if s else None for s in app.muster["spuren"][5]]
+app.spur_wuerfeln()
+pruef(app.muster["spuren"][5] != alt, "Spur würfeln erfindet die Spur neu")
+app.zurueck()
+pruef(app.muster["spuren"][5] == alt, "Rückgängig holt sie zurück")
+app.klang_wahl()
+foto("5-klang-waehlen")
+app.liste = None
+app.taste("MIXER", True)
+foto("6-mischer")
+tipp(38, 400)
+pruef(app.projekt["spuren"][0]["p"]["mute"] == 1, "Stumm im Mischer")
+tipp(38, 400)
+app.taste("ZS3", True)
+foto("7-muster")
+tipp(4 + 2 * 100 + 40, 44 + 30)
+runde(40, 0.03)
+pruef(app.projekt["akt"] == 2, "Muster antippen wählt es")
+t0 = time.time()
+while int(app.z[2]) != 2 and time.time() - t0 < 5:
+    runde(1, 0.03)
+pruef(int(app.z[2]) == 2, "… und die Maschine wechselt im Takt")
+app.muster_kopieren()
+pruef(app.projekt["akt"] == 4 and not M.muster_leer(app.projekt["muster"][4]), "Muster kopieren auf den nächsten freien Platz")
+app.tonart(grundton=9, skala="Phrygisch")
+pruef(all(s is None or (s[1] % 12) in M.SKALEN["Phrygisch"] for s in app.projekt["muster"][2]["spuren"][5]), "Tonart-Wechsel zieht die Melodie mit")
+app.taste("ALT", True)
+app.taste("F1", True)
+app.taste("F3", True)
+foto("8-live")
+pruef(app.live["fill"] and app.live["stutter"], "F1/F3 halten Fill und Stotter")
+app.taste("F1", False)
+app.taste("F3", False)
+pruef(not app.live["fill"], "loslassen beendet sie")
+app.taste("MENU", True)
+foto("9-menue")
+pruef(app.liste is not None, "Menü offen")
+for _ in range(12):
+    app.taste("DOWN", True)
+foto("10-menue-takt")
+app.taste("BACK", True)
+pruef(app.liste is None, "BACK schließt das Menü")
+app.stil_liste()
+foto("11-stil")
+app.liste = None
+app.hilfe = True
+foto("12-hilfe")
+app.hilfe = False
+
+print("Kette, Speichern, Laden")
+app.e["lied"] = True
+app.projekt["kette"] = [0, 1]
+app.taste("STOP", True)
+runde(5, 0.03)
+app.taste("PLAY", True)
+gesehen = set()
+t0 = time.time()
+while time.time() - t0 < 12 and not gesehen >= {0, 1}:
+    runde(1, 0.03)
+    gesehen.add(int(app.z[2]))
+pruef(gesehen >= {0, 1}, f"Kette läuft durch die Muster ({sorted(gesehen)})")
+app.taste("STOP", True)
+app.speichern()
+name = app.projekt["datei"]
+kopie = M._packen(app.projekt)
+app.wuerfeln("Acid")
+app.laden(os.path.join(tekk.PROJEKTE, name + ".json"))
+pruef(M._packen(app.projekt)["muster"] == kopie["muster"], "Speichern und Laden")
+app.sichern()
+pruef(os.path.isfile(tekk.AKTUELL), "Stand wird für den nächsten Start gesichert")
+for a, _, _ in M.ANSICHTEN:                       # jede Fläche jeder Ansicht einmal antippen – nichts darf abstürzen
+    app.ansicht = a
+    runde()
+    for z in list(app.zonen.liste):
+        app.liste = None
+        app.hilfe = False
+        app.ansicht = a
+        app.zonen.druck(z[0].center)
+        app.zonen.zieh((z[0].centerx + 3, z[0].centery - 9))
+        app.zonen.los(z[0].center)
+        runde()
+app.liste = None
+pruef(True, "alle Flächen aller Ansichten angetippt, kein Absturz")
+app.menue()
+for i, z in enumerate(app.liste.zeilen):
+    if z.get("dreh"):
+        z["dreh"](1)
+        z["dreh"](-1)
+    if z.get("wert"):
+        z["wert"]()
+pruef(True, "alle Einstellungen einmal hin und her")
+app.ende()
+print()
+if fehler:
+    print(f"{len(fehler)} Fehler:", *fehler, sep="\n  ")
+    sys.exit(1)
+print("Oberflächen-Test: alles in Ordnung · Fotos in", FOTOS)

@@ -1,0 +1,507 @@
+/* Tekk-Maschine – Klang- und Takt-Kern (reines C, nur libm).
+ *
+ * 8 Spuren (Sample oder Synth), 16 Muster mit je bis zu 64 Schritten, Swing, Ratchets, Wahrscheinlichkeit, Slide,
+ * Sidechain, Delay, Hall, Master-Filter, Stotter, Aufbau, Fill, Limiter, MIDI-Clock (Master und Slave), MIDI-Noten
+ * rein und raus, Audio-Eingang mit Effekten.  Wird von maschine.py per ctypes geladen; alle Aufrufe kommen aus
+ * dem Ton-Rückruf (ein Faden) – darum keine Sperren.
+ *
+ * Bauen:  gcc -O2 -fPIC -shared -o libtekk.so engine.c -lm
+ */
+#include <math.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define NT 8
+#define NSTEP 64
+#define NPAT 16
+#define NSAMP 320
+#define NPEND 160
+#define CH 256
+#define PI 3.14159265358979f
+
+enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUNE, P_SC, P_TYPE, P_WAVE, P_ENVMOD,
+       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, NP };
+enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
+       G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
+       G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT, NG };
+
+typedef struct { uint8_t flags, vel; int8_t note; uint8_t len, prob, ratch; } Step;   /* flags: 1 an, 2 slide */
+typedef struct { uint32_t off; uint8_t len, d[3]; } MEv;
+typedef struct { float ic1, ic2; } Svf;
+typedef struct { double pos; float rate, gain, env, fade; int on; } SVoice;
+typedef struct { uint64_t at; uint8_t type, track, vel, flags; int8_t note; uint32_t serial; } Pend;
+
+typedef struct {
+    float p[NP];
+    SVoice sv[2];
+    /* Synth */
+    int active, gate, stage; uint32_t serial;
+    float freq, ftarget, aenv, fenv, vel, acc; double ph[4], ph2[4], phs;
+    Svf f; float g, k; int fcount;
+    float peak, lastmidi; int midinote;
+} Trk;
+
+static struct {
+    double sr; uint64_t frame;
+    float g[NG]; Trk t[NT];
+    Step pat[NPAT][NT][NSTEP]; int plen[NPAT]; int tlen[NPAT][NT];
+    const float *smp[NSAMP]; int slen[NSAMP];
+    int playing, cur, queued; double pos, inc; int64_t next_step, base, next_tick;
+    Pend pend[NPEND];
+    /* externe Clock */
+    int ext_run, ext_first; int64_t ext_ticks; uint64_t ext_last; double ext_period; float ext_bpm;
+    /* Effekte */
+    float *dl, *dr; int dn, dw; float dlp[2], dhp[2];
+    float *comb[2][4]; int cn[2][4], ci[2][4]; float cst[2][4]; float *ap[2][2]; int an[2][2], ai[2][2];
+    Svf mf[2], bf[2]; float sc, lim, build; uint32_t rnd;
+    float *st[2]; int stn, stw, st_on, st_len, st_pos, st_start;
+    float metro; double metro_ph; float metro_f;
+    float mpeak[2], inpeak; uint32_t trigmask;
+    float rec[8][4]; int nrec;
+    MEv *mo; int nmo, maxmo;
+    float noise_lp; int pm; float limmin;
+} E;
+
+static inline float frand(void) { E.rnd ^= E.rnd << 13; E.rnd ^= E.rnd >> 17; E.rnd ^= E.rnd << 5; return (E.rnd & 0xFFFFFF) / 8388608.0f - 1.0f; }
+static inline float sat(float x) { if (x > 3) return 1; if (x < -3) return -1; return x * (27 + x * x) / (27 + 9 * x * x); }
+static inline float clampf(float x, float a, float b) { return x < a ? a : (x > b ? b : x); }
+static inline void svf_set(float cut, float res, float *g, float *k) {
+    float fc = 30.0f * powf(2.0f, clampf(cut, 0, 1) * 9.5f);
+    if (fc > 0.45f * E.sr) fc = 0.45f * E.sr;
+    *g = tanf(PI * fc / E.sr); *k = 2.0f - 1.96f * clampf(res, 0, 1);
+}
+static inline float svf_lp(Svf *s, float in, float g, float k, float *hp) {
+    float a1 = 1.0f / (1.0f + g * (g + k)), a2 = g * a1, a3 = g * a2;
+    float v3 = in - s->ic2, v1 = a1 * s->ic1 + a2 * v3, v2 = s->ic2 + a2 * s->ic1 + a3 * v3;
+    s->ic1 = 2 * v1 - s->ic1; s->ic2 = 2 * v2 - s->ic2;
+    if (hp) *hp = in - k * v1 - v2;
+    return v2;
+}
+static inline float blep(double t, double dt) {
+    if (t < dt) { t /= dt; return (float)(t + t - t * t - 1.0); }
+    if (t > 1.0 - dt) { t = (t - 1.0) / dt; return (float)(t * t + t + t + 1.0); }
+    return 0;
+}
+static void mout(uint32_t off, int len, int a, int b, int c) {
+    if (!E.mo || E.nmo >= E.maxmo) return;
+    MEv *m = &E.mo[E.nmo++]; m->off = off; m->len = len; m->d[0] = a; m->d[1] = b; m->d[2] = c;
+}
+static void pend_add(uint64_t at, int type, int track, int note, int vel, int flags, uint32_t serial) {
+    for (int i = 0; i < NPEND; i++) if (!E.pend[i].type) {
+        Pend *p = &E.pend[i]; p->at = at; p->type = type; p->track = track; p->note = note; p->vel = vel;
+        p->flags = flags; p->serial = serial; return;
+    }
+}
+
+static const float CHORD[8][4] = { {0, -1, -1, -1}, {0, 3, 7, -1}, {0, 4, 7, -1}, {0, 3, 7, 10}, {0, 5, 7, -1},
+                                   {0, 7, -1, -1}, {0, 12, -1, -1}, {0, 3, 7, 14} };
+
+/* ---- eine Spur anschlagen ---- */
+static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_abs) {
+    Trk *t = &E.t[ti];
+    float v = vel / 127.0f;
+    E.trigmask |= 1u << ti;
+    if (ti == 0) E.sc = 1.0f;
+    if (t->p[P_TYPE] < 0.5f) {                               /* Sample */
+        int slot = (int)t->p[P_SAMPLE];
+        if (slot < 0 || slot >= NSAMP || !E.smp[slot]) return;
+        SVoice *a = &t->sv[0], *b = &t->sv[1];
+        SVoice *n = (!a->on) ? a : (!b->on ? b : (a->pos > b->pos ? a : b));
+        SVoice *o = (n == a) ? b : a;
+        if (o->on && o->fade <= 0) o->fade = 1.0f;           /* alte Stimme kurz ausblenden */
+        n->on = 1; n->pos = 0; n->fade = 0; n->env = 1.0f;
+        n->rate = powf(2.0f, (t->p[P_TUNE] + (midi_abs ? note - 60 : note)) / 12.0f);
+        n->gain = v * v * (vel >= 110 ? 1.0f + 0.35f * t->p[P_ACCENT] : 1.0f);
+    } else {                                                 /* Synth */
+        float m = midi_abs ? note : E.g[G_ROOT] + E.g[G_TRANSPOSE] + note + 12.0f * t->p[P_OCT];
+        m += t->p[P_TUNE];
+        float f = 440.0f * powf(2.0f, (m - 69.0f) / 12.0f);
+        t->ftarget = f; t->lastmidi = m;
+        if (!(slide && t->gate && t->active)) {
+            if (t->p[P_GLIDE] < 0.01f || !t->active) t->freq = f;
+            t->acc = vel >= 110 ? t->p[P_ACCENT] : 0;
+            t->fenv = 1.0f + 0.5f * t->acc; t->stage = 0;
+            if (!t->active) { t->aenv = 0; }
+        }
+        t->gate = 1; t->active = 1; t->vel = 0.35f + 0.65f * v; t->serial++;
+    }
+    int ch = (int)t->p[P_MIDICH];
+    if (ch > 0 && E.g[G_NOTES_OUT] > 0.5f) {
+        int mn = t->p[P_TYPE] < 0.5f ? 36 + ti + (midi_abs ? 0 : note) : (int)(t->lastmidi + 0.5f);
+        mn = mn < 0 ? 0 : (mn > 127 ? 127 : mn);
+        if (t->midinote >= 0) mout(off, 3, 0x80 | (ch - 1), t->midinote, 0);
+        mout(off, 3, 0x90 | (ch - 1), mn, vel < 1 ? 1 : vel); t->midinote = mn;
+    }
+}
+static void release(int ti, uint32_t off) {
+    Trk *t = &E.t[ti]; t->gate = 0;
+    int ch = (int)t->p[P_MIDICH];
+    if (t->midinote >= 0 && ch > 0) { mout(off, 3, 0x80 | (ch - 1), t->midinote, 0); }
+    t->midinote = -1;
+}
+
+/* ---- ein Schritt des Musters ---- */
+static void fire_step(int64_t k, uint32_t off) {
+    double steplen = 1.0 / E.inc;
+    if (E.queued >= 0 && ((k - E.base) % 16) == 0) { E.cur = E.queued; E.queued = -1; E.base = k; }
+    int rel = (int)(k - E.base);
+    int brk = (int)E.g[G_BREAKMASK], solo = (int)E.g[G_SOLOMASK];
+    if (E.g[G_METRO] > 0.5f && (rel % 4) == 0) { E.metro = 1.0f; E.metro_f = (rel % 16) == 0 ? 1760 : 1320; }
+    for (int ti = 0; ti < NT; ti++) {
+        Trk *t = &E.t[ti];
+        int len = E.tlen[E.cur][ti] > 0 ? E.tlen[E.cur][ti] : E.plen[E.cur];
+        if (len < 1) len = 16;
+        int idx = rel % len;
+        Step *s = &E.pat[E.cur][ti][idx];
+        int on = s->flags & 1, vel = s->vel, ratch = s->ratch < 1 ? 1 : s->ratch;
+        int stumm = t->p[P_MUTE] > 0.5f || (brk >> ti & 1) || (solo && !(solo >> ti & 1));
+        int sample = t->p[P_TYPE] < 0.5f;
+        if (on && s->prob < 100 && (frand() * 50 + 50) > s->prob) on = 0;
+        if (E.g[G_FILL] > 0.5f && sample && ti > 0) {          /* Fill: Wirbel auf den Schlagzeug-Spuren */
+            if (on) { if (frand() > 0.2f) ratch = 2 + (frand() > 0.5f); }
+            else if (frand() > 0.45f) { on = 1; vel = 70 + (int)(25 * frand()); }
+        }
+        if (E.g[G_BUILD] > 0.5f && ti == 1) {                  /* Aufbau: Snare-Wirbel wird dichter */
+            float b = E.build; int tei = b < 0.33f ? 4 : (b < 0.66f ? 2 : 1);
+            if ((rel % tei) == 0) { on = 1; vel = 60 + (int)(60 * b); ratch = b > 0.85f ? 2 : 1; }
+        }
+        if (!on || stumm) continue;
+        int slide = (s->flags & 2) != 0;
+        trig(ti, s->note, vel, slide, off, 0);
+        for (int r = 1; r < ratch; r++)
+            pend_add(E.frame + off + (uint64_t)(steplen * r / ratch), 1, ti, s->note, vel * 0.8f, 0, 0);
+        if (!sample || t->p[P_MIDICH] > 0) {
+            int gl = s->len < 1 ? 1 : s->len;
+            Step *nx = &E.pat[E.cur][ti][(idx + gl) % len];
+            double g = ((nx->flags & 3) == 3 && !sample) ? gl + 0.5 : gl - 0.4;
+            pend_add(E.frame + off + (uint64_t)(steplen * g), 2, ti, 0, 0, 0, t->serial);
+        }
+    }
+}
+
+/* ---- Ton für n Rahmen ab Versatz off ---- */
+static void render(int n, int off, const float *inL, const float *inR, float *oL, float *oR) {
+    static float b[CH], sd[CH], sr_[CH];
+    float sr = E.sr;
+    memset(sd, 0, n * sizeof(float)); memset(sr_, 0, n * sizeof(float));
+    for (int i = 0; i < n; i++) { oL[off + i] = 0; oR[off + i] = 0; }
+    float sc_coef = expf(-1.0f / (sr * (0.03f + 0.4f * E.g[G_SC_TIME])));
+    float sc0 = E.sc; E.sc *= powf(sc_coef, n);
+    for (int ti = 0; ti < NT; ti++) {
+        Trk *t = &E.t[ti];
+        int any = 0;
+        if (t->p[P_TYPE] < 0.5f) {
+            for (int v = 0; v < 2; v++) {
+                SVoice *s = &t->sv[v];
+                if (!s->on) continue;
+                int slot = (int)t->p[P_SAMPLE];
+                const float *d = (slot >= 0 && slot < NSAMP) ? E.smp[slot] : 0; int len = d ? E.slen[slot] : 0;
+                if (!d) { s->on = 0; continue; }
+                if (!any) { memset(b, 0, n * sizeof(float)); any = 1; }
+                float dc = t->p[P_DECAY] >= 0.99f ? 1.0f : expf(-1.0f / (sr * (0.012f + 1.2f * t->p[P_DECAY] * t->p[P_DECAY])));
+                for (int i = 0; i < n; i++) {
+                    int ip = (int)s->pos;
+                    if (ip >= len - 1) { s->on = 0; break; }
+                    float fr = s->pos - ip, x = d[ip] + (d[ip + 1] - d[ip]) * fr;
+                    float gn = s->gain * s->env;
+                    if (s->fade > 0) { gn *= s->fade; s->fade -= 1.0f / (0.004f * sr); if (s->fade <= 0) { s->on = 0; b[i] += x * gn * 0; break; } }
+                    b[i] += x * gn; s->env *= dc; s->pos += s->rate;
+                    if (s->env < 1e-4f) { s->on = 0; break; }
+                }
+            }
+        } else if (t->active) {
+            any = 1;
+            const float *cr = CHORD[((int)t->p[P_CHORD]) & 7];
+            double rat[4]; int no = 0;
+            for (int c = 0; c < 4; c++) if (cr[c] >= 0) rat[no++] = pow(2.0, cr[c] / 12.0);
+            int wave = (int)t->p[P_WAVE]; float fat = t->p[P_FAT], sub = t->p[P_SUB];
+            float glc = 1.0f - expf(-1.0f / (sr * (0.012f + 0.25f * t->p[P_GLIDE])));
+            float dec = t->p[P_DECAY] >= 0.99f ? 1.0f : expf(-1.0f / (sr * (0.04f + 3.0f * t->p[P_DECAY] * t->p[P_DECAY])));
+            float rel = expf(-1.0f / (sr * (0.006f + 1.5f * t->p[P_REL] * t->p[P_REL])));
+            float fdc = expf(-1.0f / (sr * (0.025f + 1.2f * t->p[P_FDECAY] * t->p[P_FDECAY])));
+            float nrm = 0.5f / sqrtf((float)no * (1.0f + fat));
+            for (int i = 0; i < n; i++) {
+                if (t->fcount-- <= 0) {
+                    t->fcount = 15;
+                    svf_set(t->p[P_CUT] + t->p[P_ENVMOD] * t->fenv * (0.55f + 0.25f * t->acc), t->p[P_RES] + 0.12f * t->acc, &t->g, &t->k);
+                }
+                t->freq += (t->ftarget - t->freq) * glc;
+                double inc = t->freq / sr; float x = 0;
+                for (int c = 0; c < no; c++) {
+                    double di = inc * rat[c], ph = t->ph[c];
+                    if (wave == 0) x += (float)(2.0 * ph - 1.0) - blep(ph, di);
+                    else if (wave == 1) { double p2 = ph + 0.5; if (p2 >= 1) p2 -= 1; x += (ph < 0.5 ? 1.0f : -1.0f) + blep(ph, di) - blep(p2, di); }
+                    else x += sinf(2 * PI * (float)ph);
+                    ph += di; if (ph >= 1) ph -= 1; t->ph[c] = ph;
+                    if (fat > 0.01f) {
+                        double d2 = di * (1.0 + 0.012 * fat), p = t->ph2[c];
+                        x += fat * ((float)(2.0 * p - 1.0) - blep(p, d2)); p += d2; if (p >= 1) p -= 1; t->ph2[c] = p;
+                    }
+                }
+                x *= nrm;
+                if (sub > 0.01f) { t->phs += inc * 0.5; if (t->phs >= 1) t->phs -= 1; x += sub * 0.5f * sinf(2 * PI * (float)t->phs); }
+                if (t->gate) { if (t->stage == 0) { t->aenv += (1.05f - t->aenv) * 0.02f; if (t->aenv >= 1) { t->aenv = 1; t->stage = 1; } } else t->aenv *= dec; }
+                else t->aenv *= rel;
+                t->fenv *= fdc;
+                b[i] = svf_lp(&t->f, x, t->g, t->k, 0) * t->aenv * t->vel * (1.0f + 0.4f * t->acc);
+            }
+            if (t->aenv < 2e-4f && (!t->gate || t->stage == 1)) { t->active = 0; t->f.ic1 = t->f.ic2 = 0; }
+        }
+        if (!any) continue;
+        if (t->p[P_TYPE] < 0.5f && t->p[P_CUT] < 0.985f) {
+            svf_set(t->p[P_CUT], t->p[P_RES], &t->g, &t->k);
+            for (int i = 0; i < n; i++) b[i] = svf_lp(&t->f, b[i], t->g, t->k, 0);
+        }
+        float dr = t->p[P_DRIVE];
+        if (dr > 0.01f) { float gn = 1.0f + dr * 9.0f, nm = 1.0f / sqrtf(gn); for (int i = 0; i < n; i++) b[i] = sat(b[i] * gn) * nm; }
+        float vol = t->p[P_VOL], pan = clampf(t->p[P_PAN], -1, 1);
+        float gl = vol * sqrtf(0.5f * (1 - pan)) * 1.4142f, gr = vol * sqrtf(0.5f * (1 + pan)) * 1.4142f;
+        float sca = t->p[P_SC], sc = sc0, pk = t->peak, ds = t->p[P_DLY], rs = t->p[P_REV];
+        for (int i = 0; i < n; i++) {
+            float x = b[i] * (1.0f - sca * sc); sc *= sc_coef;
+            float a = fabsf(x * vol); if (a > pk) pk = a;
+            oL[off + i] += x * gl; oR[off + i] += x * gr; sd[i] += x * vol * ds; sr_[i] += x * vol * rs;
+        }
+        t->peak = pk;
+    }
+    /* Eingang (Handpan, Mikrofon, anderes Instrument) */
+    if (inL && E.g[G_IN_GAIN] > 0.001f) {
+        float ig = E.g[G_IN_GAIN], mon = E.g[G_IN_MON], idl = E.g[G_IN_DLY], irv = E.g[G_IN_REV];
+        for (int i = 0; i < n; i++) {
+            float l = inL[off + i] * ig, r = (inR ? inR[off + i] : inL[off + i]) * ig, m = 0.5f * (l + r);
+            float a = fabsf(m); if (a > E.inpeak) E.inpeak = a;
+            oL[off + i] += l * mon; oR[off + i] += r * mon; sd[i] += m * idl; sr_[i] += m * irv;
+        }
+    }
+    /* Delay (Ping-Pong, im Takt) */
+    int dt = (int)(E.g[G_DLY_TIME] / E.inc); if (dt < 64) dt = 64; if (dt > E.dn - 1) dt = E.dn - 1;
+    float fb = clampf(E.g[G_DLY_FB], 0, 0.93f), dmix = E.g[G_DLY_MIX], rmix = E.g[G_REV_MIX];
+    float room = 0.7f + 0.28f * clampf(E.g[G_REV_SIZE], 0, 1), damp = 0.1f + 0.7f * clampf(E.g[G_REV_DAMP], 0, 1);
+    /* Master-Filter: unter 0,5 Tiefpass zu, über 0,5 Hochpass auf; Aufbau schiebt den Hochpass hoch */
+    float fk = E.g[G_FILTER], lpc = fk < 0.48f ? 0.25f + fk / 0.48f * 0.75f : 1.0f;
+    float hpc = fk > 0.52f ? (fk - 0.52f) / 0.48f * 0.8f : 0.0f; hpc += E.build * 0.55f; if (hpc > 0.85f) hpc = 0.85f;
+    float g1, k1, g2, k2; svf_set(lpc, E.g[G_FRES], &g1, &k1); svf_set(hpc, E.g[G_FRES], &g2, &k2);
+    float mdr = E.g[G_DRIVE], mg = 1.0f + mdr * 5.0f, mvol = E.g[G_VOL];
+    float limrel = expf(-1.0f / (sr * 0.12f));
+    for (int i = 0; i < n; i++) {
+        int rp = E.dw - dt; if (rp < 0) rp += E.dn;
+        float dl = E.dl[rp], dR = E.dr[rp];
+        E.dlp[0] += (dl - E.dlp[0]) * 0.45f; E.dlp[1] += (dR - E.dlp[1]) * 0.45f;
+        E.dhp[0] += (E.dlp[0] - E.dhp[0]) * 0.02f; E.dhp[1] += (E.dlp[1] - E.dhp[1]) * 0.02f;
+        E.dl[E.dw] = sd[i] + fb * (E.dlp[1] - E.dhp[1]); E.dr[E.dw] = fb * (E.dlp[0] - E.dhp[0]);
+        if (++E.dw >= E.dn) E.dw = 0;
+        float rin = (sr_[i] + 0.3f * (dl + dR) * dmix) * 0.25f, rv[2];
+        for (int c = 0; c < 2; c++) {
+            float acc = 0;
+            for (int j = 0; j < 4; j++) {
+                float y = E.comb[c][j][E.ci[c][j]];
+                E.cst[c][j] = y * (1 - damp) + E.cst[c][j] * damp;
+                E.comb[c][j][E.ci[c][j]] = rin + E.cst[c][j] * room;
+                if (++E.ci[c][j] >= E.cn[c][j]) E.ci[c][j] = 0;
+                acc += y;
+            }
+            for (int j = 0; j < 2; j++) {
+                float bo = E.ap[c][j][E.ai[c][j]], y = bo - acc;
+                E.ap[c][j][E.ai[c][j]] = acc + bo * 0.5f;
+                if (++E.ai[c][j] >= E.an[c][j]) E.ai[c][j] = 0;
+                acc = y;
+            }
+            rv[c] = acc;
+        }
+        float l = oL[off + i] + dl * dmix + rv[0] * rmix, r = oR[off + i] + dR * dmix + rv[1] * rmix;
+        if (E.g[G_BUILD] > 0.5f) {                               /* Rauschen, das mit dem Aufbau anschwillt */
+            E.noise_lp += (frand() - E.noise_lp) * (0.05f + 0.5f * E.build);
+            float nz = (frand() - E.noise_lp) * E.build * E.build * 0.16f; l += nz; r += nz;
+        }
+        if (lpc < 0.999f) { l = svf_lp(&E.mf[0], l, g1, k1, 0); r = svf_lp(&E.mf[1], r, g1, k1, 0); }
+        if (hpc > 0.001f) { float h; svf_lp(&E.bf[0], l, g2, k2, &h); l = h; svf_lp(&E.bf[1], r, g2, k2, &h); r = h; }
+        if (mdr > 0.01f) { float nm = 1.0f / sqrtf(mg); l = sat(l * mg) * nm; r = sat(r * mg) * nm; }
+        /* Stotter (Beat-Repeat) */
+        E.st[0][E.stw] = l; E.st[1][E.stw] = r;
+        if (E.st_on) {
+            if (E.st_pos >= E.st_len) {
+                int q = E.st_pos % E.st_len, ix = (E.st_start + q) % E.stn;
+                float fd = 1.0f; int e = 96;
+                if (q < e) fd = (float)q / e; else if (q > E.st_len - e) fd = (float)(E.st_len - q) / e;
+                l = E.st[0][ix] * fd; r = E.st[1][ix] * fd;
+            } else { E.st[0][(E.st_start + E.st_pos) % E.stn] = l; E.st[1][(E.st_start + E.st_pos) % E.stn] = r; }
+            E.st_pos++;
+        }
+        if (++E.stw >= E.stn) E.stw = 0;
+        if (E.metro > 0.001f) { E.metro_ph += E.metro_f / sr; float c = sinf(2 * PI * (float)E.metro_ph) * E.metro * 0.3f; l += c; r += c; E.metro *= 0.9985f; }
+        l *= mvol; r *= mvol;
+        float a = fabsf(l) > fabsf(r) ? fabsf(l) : fabsf(r);
+        float want = a > 0.89f ? 0.89f / a : 1.0f;
+        if (want < E.lim) E.lim = want; else E.lim = 1.0f - (1.0f - E.lim) * limrel;
+        l *= E.lim; r *= E.lim; if (E.lim < E.limmin) E.limmin = E.lim;
+        if (fabsf(l) > E.mpeak[0]) E.mpeak[0] = fabsf(l);
+        if (fabsf(r) > E.mpeak[1]) E.mpeak[1] = fabsf(r);
+        oL[off + i] = clampf(l, -1, 1); oR[off + i] = clampf(r, -1, 1);
+    }
+}
+
+static void do_play(int on, uint32_t off) {
+    if (on) {
+        E.pos = 0; E.next_step = 0; E.next_tick = 0; E.base = 0; E.build = 0;
+        if (E.g[G_CLOCK_SRC] > 0.5f) { E.ext_run = 1; E.ext_first = 1; E.playing = 0; }
+        else { E.playing = 1; if (E.g[G_CLOCK_OUT] > 0.5f) { if (E.mo) mout(off, 1, 0xFA, 0, 0); else E.pm = 0xFA; } }
+    } else {
+        if (E.playing && E.g[G_CLOCK_SRC] < 0.5f && E.g[G_CLOCK_OUT] > 0.5f) { if (E.mo) mout(off, 1, 0xFC, 0, 0); else E.pm = 0xFC; }
+        E.playing = 0; E.ext_run = 0;
+        for (int i = 0; i < NT; i++) release(i, off);
+        for (int i = 0; i < NPEND; i++) E.pend[i].type = 0;
+        if (E.queued >= 0) { E.cur = E.queued; E.queued = -1; }
+    }
+}
+
+static void midi_in(const MEv *m) {
+    int st = m->d[0];
+    if (st >= 0xF8) {
+        if (E.g[G_CLOCK_SRC] < 0.5f) return;
+        uint64_t f = E.frame + m->off;
+        if (st == 0xFA) { do_play(1, m->off); }
+        else if (st == 0xFB) { E.ext_run = 1; E.playing = 1; }
+        else if (st == 0xFC) { do_play(0, m->off); }
+        else if (st == 0xF8) {
+            if (E.ext_last) {
+                double d = (double)(f - E.ext_last);
+                if (d > E.sr * 60.0 / (320 * 24) && d < E.sr * 60.0 / (30 * 24))
+                    E.ext_period = E.ext_period > 0 ? E.ext_period * 0.75 + d * 0.25 : d;
+            }
+            E.ext_last = f;
+            if (E.ext_period > 0) E.ext_bpm = (float)(E.sr * 60.0 / (E.ext_period * 24));
+            if (E.ext_run && E.ext_period > 0) {
+                if (E.ext_first) { E.ext_first = 0; E.ext_ticks = 0; E.pos = 0; E.next_step = 0; E.base = 0; E.playing = 1; }
+                else E.ext_ticks++;
+                double target = E.ext_ticks / 6.0, err = target - E.pos;
+                if (fabs(err) > 1.0) { E.pos = target; E.next_step = (int64_t)ceil(target - 1e-9); err = 0; }
+                E.inc = (1.0 / 6.0 + err) / E.ext_period;
+                if (E.inc < 0) E.inc = 0;
+            }
+        }
+        return;
+    }
+    int ch = (st & 0x0F) + 1, typ = st & 0xF0, want = (int)E.g[G_MIDI_CH], ti = (int)E.g[G_MIDI_TRACK];
+    if (want > 0 && ch != want) return;
+    if (ti < 0 || ti >= NT) return;
+    if (typ == 0x90 && m->d[2] > 0) {
+        trig(ti, m->d[1], m->d[2], E.t[ti].gate, m->off, 1);
+        if (E.g[G_REC] > 0.5f && E.playing && E.nrec < 8) {
+            Trk *t = &E.t[ti];
+            int len = E.tlen[E.cur][ti] > 0 ? E.tlen[E.cur][ti] : E.plen[E.cur];
+            int64_t k = (int64_t)floor(E.pos + 0.5) - E.base; if (k < 0) k = 0;
+            float nt = t->p[P_TYPE] < 0.5f ? m->d[1] - 60 : m->d[1] - (E.g[G_ROOT] + E.g[G_TRANSPOSE] + 12 * t->p[P_OCT]);
+            float *r = E.rec[E.nrec++]; r[0] = ti; r[1] = (float)(k % (len < 1 ? 16 : len)); r[2] = nt; r[3] = m->d[2];
+        }
+    } else if (typ == 0x80 || (typ == 0x90 && m->d[2] == 0)) {
+        if (E.t[ti].p[P_TYPE] > 0.5f && fabsf(E.t[ti].lastmidi - E.t[ti].p[P_TUNE] - m->d[1]) < 0.5f) release(ti, m->off);
+    }
+}
+
+/* ===================== Schnittstelle ===================== */
+int tm_init(double sr) {
+    memset(&E, 0, sizeof(E));
+    E.sr = sr; E.rnd = 0x2545F491u; E.queued = -1; E.lim = 1.0f; E.limmin = 1.0f;
+    E.dn = (int)(sr * 2.5); E.dl = calloc(E.dn, sizeof(float)); E.dr = calloc(E.dn, sizeof(float));
+    E.stn = (int)(sr * 2.0); E.st[0] = calloc(E.stn, sizeof(float)); E.st[1] = calloc(E.stn, sizeof(float));
+    static const int CB[4] = {1116, 1277, 1422, 1557}, AP[2] = {556, 341};
+    for (int c = 0; c < 2; c++) {
+        for (int j = 0; j < 4; j++) { E.cn[c][j] = (int)((CB[j] + c * 23) * sr / 44100.0); E.comb[c][j] = calloc(E.cn[c][j], sizeof(float)); }
+        for (int j = 0; j < 2; j++) { E.an[c][j] = (int)((AP[j] + c * 23) * sr / 44100.0); E.ap[c][j] = calloc(E.an[c][j], sizeof(float)); }
+    }
+    if (!E.dl || !E.dr || !E.st[0] || !E.st[1]) return 0;
+    for (int p = 0; p < NPAT; p++) E.plen[p] = 16;
+    for (int i = 0; i < NT; i++) {
+        Trk *t = &E.t[i]; t->p[P_VOL] = 0.8f; t->p[P_CUT] = 1.0f; t->p[P_DECAY] = 1.0f; t->p[P_SAMPLE] = -1; t->midinote = -1;
+        t->p[P_REL] = 0.1f; t->p[P_FDECAY] = 0.3f;
+    }
+    E.g[G_BPM] = 170; E.g[G_VOL] = 0.8f; E.g[G_DLY_TIME] = 3; E.g[G_DLY_FB] = 0.45f; E.g[G_DLY_MIX] = 1.0f;
+    E.g[G_REV_SIZE] = 0.6f; E.g[G_REV_MIX] = 1.0f; E.g[G_REV_DAMP] = 0.4f; E.g[G_FILTER] = 0.5f; E.g[G_FRES] = 0.25f;
+    E.g[G_SC_TIME] = 0.3f; E.g[G_ROOT] = 36; E.g[G_MIDI_TRACK] = 5; E.g[G_IN_MON] = 1; E.g[G_NOTES_OUT] = 1;
+    E.inc = 170.0 / 60.0 * 4.0 / sr;
+    return NT;
+}
+void tm_set_g(int id, float v) {
+    if (id < 0 || id >= NG) return;
+    if (id == G_STUTTER) {
+        if (v > 0.01f && !E.st_on) { E.st_len = (int)(v / E.inc); if (E.st_len < 256) E.st_len = 256; if (E.st_len > E.stn - 1) E.st_len = E.stn - 1; E.st_pos = 0; E.st_start = E.stw; E.st_on = 1; }
+        else if (v <= 0.01f) E.st_on = 0;
+    }
+    if (id == G_BUILD && v < 0.5f) E.build = 0;
+    E.g[id] = v;
+}
+float tm_get_g(int id) { return (id >= 0 && id < NG) ? E.g[id] : 0; }
+void tm_set_p(int t, int id, float v) { if (t >= 0 && t < NT && id >= 0 && id < NP) E.t[t].p[id] = v; }
+void tm_set_steps(int p, int t, const Step *s) { if (p >= 0 && p < NPAT && t >= 0 && t < NT) memcpy(E.pat[p][t], s, sizeof(Step) * NSTEP); }
+void tm_set_len(int p, int len) { if (p >= 0 && p < NPAT && len > 0 && len <= NSTEP) E.plen[p] = len; }
+void tm_set_tlen(int p, int t, int len) { if (p >= 0 && p < NPAT && t >= 0 && t < NT && len >= 0 && len <= NSTEP) E.tlen[p][t] = len; }
+void tm_set_sample(int slot, const float *d, int n) {
+    if (slot < 0 || slot >= NSAMP) return;
+    for (int i = 0; i < NT; i++) if ((int)E.t[i].p[P_SAMPLE] == slot) E.t[i].sv[0].on = E.t[i].sv[1].on = 0;
+    E.smp[slot] = d; E.slen[slot] = n;
+}
+void tm_play(int on) { do_play(on, 0); }
+void tm_queue(int p) { if (p < 0 || p >= NPAT) return; if (E.playing && p != E.cur) E.queued = p; else if (E.playing) E.queued = -1; else { E.cur = p; E.queued = -1; } }
+void tm_trigger(int t, int note, int vel) { if (t >= 0 && t < NT) trig(t, note, vel, 0, 0, 0); }
+void tm_release(int t) { if (t >= 0 && t < NT) release(t, 0); }
+
+void tm_process(int n, const float *inL, const float *inR, float *oL, float *oR, const MEv *mi, int nmi, MEv *mo, int *nmo, int maxmo) {
+    E.mo = mo; E.nmo = *nmo; E.maxmo = maxmo;
+    if (E.pm) { mout(0, 1, E.pm, 0, 0); E.pm = 0; }
+    int done = 0, im = 0;
+    while (done < n) {
+        while (im < nmi && (int)mi[im].off <= done) midi_in(&mi[im++]);
+        if (E.g[G_CLOCK_SRC] < 0.5f) E.inc = clampf(E.g[G_BPM], 30, 300) / 60.0 * 4.0 / E.sr;
+        /* fällige Ereignisse */
+        for (int i = 0; i < NPEND; i++) {
+            Pend *p = &E.pend[i];
+            if (!p->type || p->at > E.frame + done) continue;
+            if (p->type == 1) trig(p->track, p->note, p->vel, 0, done, 0);
+            else if (p->type == 2 && (E.t[p->track].p[P_TYPE] < 0.5f || E.t[p->track].serial == p->serial)) release(p->track, done);
+            p->type = 0;
+        }
+        int c = n - done; if (c > CH) c = CH;
+        if (im < nmi && (int)mi[im].off - done < c) c = mi[im].off - done;
+        for (int i = 0; i < NPEND; i++) if (E.pend[i].type) { int64_t d = (int64_t)(E.pend[i].at - E.frame) - done; if (d > 0 && d < c) c = (int)d; }
+        if (E.playing && E.inc > 0) {
+            double sw = clampf(E.g[G_SWING], 0, 0.4f);
+            for (;;) {
+                double tp = (double)E.next_step + ((E.next_step - E.base) & 1 ? sw : 0.0);
+                double tk = E.next_tick / 6.0;
+                if (E.pos >= tk - 1e-9 && E.g[G_CLOCK_SRC] < 0.5f) { if (E.g[G_CLOCK_OUT] > 0.5f) mout(done, 1, 0xF8, 0, 0); E.next_tick++; continue; }
+                if (E.pos >= tp - 1e-9) { fire_step(E.next_step, done); E.next_step++; continue; }
+                double nx = tp; if (E.g[G_CLOCK_SRC] < 0.5f && tk < nx) nx = tk;
+                int64_t d = (int64_t)ceil((nx - E.pos) / E.inc); if (d < 1) d = 1;
+                if (d < c) c = (int)d;
+                break;
+            }
+            if (E.g[G_BUILD] > 0.5f) { E.build += (float)(c * E.inc / 64.0); if (E.build > 1) E.build = 1; }
+        }
+        if (c < 1) c = 1;
+        render(c, done, inL, inR, oL, oR);
+        if (E.playing) E.pos += E.inc * c;
+        done += c;
+    }
+    while (im < nmi) midi_in(&mi[im++]);
+    E.frame += n; *nmo = E.nmo; E.mo = 0;
+}
+
+/* Zustand für die Oberfläche: 64 Fließkommazahlen (Spitzen werden beim Lesen zurückgesetzt) */
+void tm_state(float *o) {
+    memset(o, 0, 64 * sizeof(float));
+    int len = E.plen[E.cur] > 0 ? E.plen[E.cur] : 16;
+    int64_t k = E.next_step - 1 - E.base; if (k < 0) k = 0;
+    o[0] = E.playing; o[1] = (float)(k % len); o[2] = E.cur; o[3] = E.queued;
+    o[4] = E.g[G_CLOCK_SRC] > 0.5f ? E.ext_bpm : E.g[G_BPM];
+    for (int i = 0; i < NT; i++) {
+        o[5 + i] = E.t[i].peak; E.t[i].peak = 0;
+        int tl = E.tlen[E.cur][i] > 0 ? E.tlen[E.cur][i] : len; o[52 + i] = (float)(k % tl);
+    }
+    o[13] = E.mpeak[0]; o[14] = E.mpeak[1]; o[15] = E.inpeak; E.mpeak[0] = E.mpeak[1] = E.inpeak = 0;
+    o[16] = E.trigmask; E.trigmask = 0;
+    o[17] = (E.ext_last && E.frame - E.ext_last < (uint64_t)E.sr) ? 1 : 0;
+    o[18] = (float)(k / 16); o[19] = E.nrec; o[60] = E.build; o[61] = E.limmin; E.limmin = 1.0f; o[62] = E.ext_run;
+    for (int i = 0; i < E.nrec; i++) memcpy(&o[20 + 4 * i], E.rec[i], 4 * sizeof(float));
+    E.nrec = 0;
+}
