@@ -326,6 +326,116 @@ pruef(True, "Tastenkarte ist für alle 30 Kombinationen aus Ansicht und Ebene vo
 led_sock.close()
 os.remove(os.environ["TM_TASTEN_SOCK"])
 
+print("Lied: Akkorde, Kette mit Wiederholungen, Szenen, Übergang, Fein-Regler, Effekt-Pult, Handy")
+app.werk_laden("Hüpfburg")
+app.ansicht, app.mseite, app.lseite, app.rmodus = "raster", 0, 0, "schritt"
+tt("ZS3")
+tt("ZS3")
+pruef(app.ansicht == "muster" and app.mseite == 1, "ZS3 nochmal = Lied-Seite")
+app.akk_wahl = 2
+app.dreh(0, 1)
+app.dreh(0, 1)
+pruef(app.projekt["akkorde"]["n"] == 3 and app.projekt["akkorde"]["stufen"][2] == 3, "Regler 1 stellt den Akkord in Skalenstufen (D → E → F), die Folge wächst mit")
+app.dreh(2, 1)
+pruef(app.projekt["akkorde"]["schritte"] == 32, "Regler 3 = Dauer je Akkord")
+app.projekt["kette"], app.projekt["kette_n"] = [1, 2], [2, 1]
+app.ket_wahl = 0
+app.dreh(3, 1)
+pruef(app.projekt["kette_n"] == [3, 1], "Regler 4 = Wiederholungen des gewählten Ketten-Eintrags")
+app.projekt["kette_n"] = [2, 1]
+app.stumm(0)
+app.stumm(4)
+app.sz_speichern = True
+app.szene(0)
+app.stumm(0)
+app.stumm(4)
+app.sz_speichern = True
+app.szene(1)
+pruef(app.projekt["szenen"][:2] == [0b00010001, 0], "Szenen speichern")
+foto("22-lied")
+app.e["lied"] = True
+app.play(True)
+verlauf, t0 = [], time.time()
+while time.time() - t0 < 14 and verlauf.count(2) < 1:
+    runde(1, 0.02)
+    if app.z and app.z[0] > 0.5 and (not verlauf or verlauf[-1] != (int(app.z[2]), int(app.z[18]))):
+        verlauf.append((int(app.z[2]), int(app.z[18])))
+    if any(v[0] == 2 for v in verlauf):
+        break
+takte_a2 = len([v for v in verlauf if v[0] == 1])
+pruef(takte_a2 == 4 and verlauf[-1][0] == 2, f"Kette spielt A2 zweimal (4 Takte), dann A3: {takte_a2} Takte")
+app.e["lied"] = False
+halten("TEMPO")
+leds_ok = ST.karte(app)[1]["BACK"][0].startswith("Szene 1")
+app.taste("BACK", True)
+app.taste("BACK", False)
+app.taste("TEMPO", False)
+pruef(leds_ok and app.projekt["spuren"][0]["p"]["mute"] == 1 and app.projekt["spuren"][4]["p"]["mute"] == 1, "TEMPO halten + Nummern-Taste 1 ruft Szene 1 ab")
+t0 = time.time()
+while time.time() - t0 < 4 and int(app.z[37]) != 0b00010001:
+    runde(1, 0.03)
+pruef(int(app.z[37]) == 0b00010001, "… die Maschine schaltet auf dem Takt um")
+bpm0 = app.projekt["g"]["bpm"]
+tt("TEMPO")
+pruef(app.projekt["g"]["bpm"] == bpm0, "TEMPO einmal antippen tippt nur (Tempo bleibt)")
+app.szene(1)
+app.muster_wahl(1)
+runde(20, 0.03)
+app.glob_aendern("bpm", wert=240)
+runde(10, 0.03)
+app.uebergang()
+pruef(app.ueb is not None and app.live["build"], "Übergang startet den Aufbau")
+app.muster_wahl(3)
+pruef(app.ueb["ziel"] == 3 and app.projekt["akt"] == 1, "Muster antippen während des Übergangs setzt nur das Ziel")
+t0, brach = time.time(), False
+while app.ueb and time.time() - t0 < 12:
+    runde(1, 0.02)
+    brach = brach or app.live["break"]
+t0 = time.time()
+while int(app.z[2]) != 3 and time.time() - t0 < 3:
+    runde(1, 0.02)
+pruef(app.ueb is None and brach and not app.live["build"] and not app.live["break"] and int(app.z[2]) == 3, "… Break im letzten Takt, dann läuft das Zielmuster, alles wieder frei")
+app.glob_aendern("bpm", wert=bpm0)
+tt("STOP")
+tt("PAD")
+tt("PAD")
+tt("PAD")
+pruef(app.rmodus == "fein", "PAD mehrmals: Schritt → Bauen → Fein")
+app.muster_wahl(1)
+app.spur_wahl(0)
+app.cur = 4
+app.dreh(0, 5)
+app.dreh(1, 1)
+pruef(M.voll(app.muster["spuren"][0][4])[6] == 10 and app.muster["spuren"][0][4][4] == 2, "Fein-Regler: Versatz +10 %, Wirbel ×2")
+foto("23-raster-fein")
+app.rmodus = "schritt"
+tt("ALT")
+tt("ALT")
+pruef(app.ansicht == "live" and app.lseite == 1, "ALT nochmal = Effekt-Pult")
+app.dreh(1, 3)
+app.taste("SEL", True)
+app.taste("SEL", False)
+pruef(app.projekt["g"]["fx2_art"] == 1 and abs(app.projekt["g"]["fx2_tiefe"] - 0.72) < 0.01, "Effekt-Pult: Regler 2 = Tiefe, SEL wechselt die Art")
+foto("24-effekt-pult")
+app.lseite = 0
+import json as _js  # noqa: E402
+import urllib.request as _ur  # noqa: E402
+os.environ["TM_FERN_PORT"] = "8097"
+import fern  # noqa: E402
+fern.PORT = 8097
+fern.starten(app)
+runde(12, 0.03)
+st_ = _js.loads(_ur.urlopen("http://127.0.0.1:8097/api/stand", timeout=3).read())
+seite = _ur.urlopen("http://127.0.0.1:8097/", timeout=3).read().decode()
+pruef(len(st_["muster"]) == 16 and len(st_["spuren"]) == 8 and "Tekk-Maschine" in seite and "blue" not in seite.lower(), "Handy-Seite und Stand kommen an")
+for b_ in ({"c": "muster", "v": 2}, {"c": "stumm", "v": 3}, {"c": "play"}, {"c": "quatsch", "v": [1]}, {"c": "muster", "v": 999}, {"c": "filter", "v": 0.3}):
+    _ur.urlopen(_ur.Request("http://127.0.0.1:8097/api/tun", data=_js.dumps(b_).encode(), method="POST"), timeout=3).read()
+runde(15, 0.03)
+pruef(app.projekt["akt"] == 2 and app.projekt["spuren"][3]["p"]["mute"] == 1 and app.spielt() and app.projekt["g"]["filter"] == 0.3, "Befehle vom Handy: Muster, stumm, Start, Filter (Unsinn wird übergangen)")
+tt("STOP")
+app.glob_aendern("filter", wert=0.5)
+app.stumm(3)
+
 print("Regler-Bewegungen aufzeichnen, USB-Stick")
 app.werk_laden("Hüpfburg")
 app.ansicht = "live"

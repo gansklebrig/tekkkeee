@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(HIER))
 TMP = tempfile.mkdtemp(prefix="tekk-fuzz-")
 os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
                   TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
-                  TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE="800x480")
+                  TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE="800x480", TM_KEINE_FERN="1")
 ANZAHL = int(sys.argv[1]) if len(sys.argv) > 1 else 6000
 SAAT = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 
@@ -114,6 +114,7 @@ def tun(i):
             app.spur_laenge(r.choice([-20, -3, 5, 40]))
         elif was == "kaputt":                           # verbogene Zustände, wie sie nach einem Absturz in einer Datei stehen könnten
             app.cur, app.seite, app.kseite = r.randint(0, 80), r.randint(0, 9), r.randint(0, 9)
+            app.akk_wahl, app.ket_wahl, app.mseite, app.lseite = r.randint(0, 20), r.randint(0, 40), r.randint(0, 1), r.randint(0, 1)
 
 
 import time  # noqa: E402

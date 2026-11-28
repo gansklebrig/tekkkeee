@@ -137,8 +137,9 @@ def _zeile(text, synth_noten):
 
 def klang_setzen(spur, kennung, extra=None):
     """Einen Werk-Klang (Sample-Kennung oder Synth-Klang) in eine Spur schreiben; MIDI-Kanal bleibt."""
-    kanal = spur["p"].get("midich", 0)
+    kanal, folgt, ref = spur["p"].get("midich", 0), spur["p"].get("folgt", 0), spur["p"].get("keyref", 0)
     spur["p"] = dict(P_STANDARD)
+    spur["p"].update(folgt=folgt, keyref=ref)
     spur["eigen"] = ""
     if kennung in SYNTH_KLAENGE:
         spur["p"].update(typ=1)
@@ -186,6 +187,10 @@ def werk(name):
     p["titel"] = ["Intro", "Haupt", "Voll", "Break", "Haupt 2", "Haupt 3", "Voll 2", "Voll 3"]
     p["muster"][0]["auto"] = {"g:filter": {str(i): round(0.22 + 0.28 * i / 31, 3) for i in range(32)}}
     p["kette"] = [0, 1, 4, 2, 6, 3, 2, 7, 5]
+    p["kette_n"] = [2, 2, 2, 2, 2, 1, 2, 2, 2]
+    for i in range(NT):                                # Synth-Spuren folgen einer Akkordfolge, sobald man eine einstellt
+        if p["spuren"][i]["p"]["typ"] >= 0.5:
+            p["spuren"][i]["p"]["folgt"] = 1
     p["akt"] = 1
     return p
 
@@ -248,14 +253,14 @@ def loeschen(daten, pfad):
 
 
 def klang_von(spur):
-    return {"spurname": spur["name"], "eigen": spur.get("eigen", ""), "p": {k: v for k, v in spur["p"].items() if k not in ("mute", "midich")}}
+    return {"spurname": spur["name"], "eigen": spur.get("eigen", ""), "p": {k: v for k, v in spur["p"].items() if k not in ("mute", "midich", "folgt", "keyref")}}
 
 
 def klang_auf(spur, inhalt):
-    kanal, stumm = spur["p"].get("midich", 0), spur["p"].get("mute", 0)
+    kanal, stumm, folgt, ref = spur["p"].get("midich", 0), spur["p"].get("mute", 0), spur["p"].get("folgt", 0), spur["p"].get("keyref", 0)
     spur["p"] = dict(P_STANDARD)
     spur["p"].update({k: v for k, v in (inhalt.get("p") or {}).items() if k in P_STANDARD})
-    spur["p"].update(midich=kanal, mute=stumm)
+    spur["p"].update(midich=kanal, mute=stumm, folgt=folgt, keyref=ref)
     spur["eigen"] = str(inhalt.get("eigen", ""))
 
 

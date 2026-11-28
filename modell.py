@@ -15,13 +15,17 @@ NSTEP = 64
 NPAT = 16
 # Reihenfolge wie in engine.c
 P = ["vol", "pan", "mute", "dly", "rev", "cut", "res", "drive", "decay", "tune", "sc", "typ", "wave", "envmod",
-     "fdecay", "glide", "okt", "midich", "sample", "fat", "sub", "chord", "rel", "accent", "var"]
+     "fdecay", "glide", "okt", "midich", "sample", "fat", "sub", "chord", "rel", "accent", "var", "fx2", "folgt", "keyref"]
 G = ["bpm", "swing", "vol", "dly_time", "dly_fb", "dly_mix", "rev_size", "rev_mix", "rev_damp", "filter", "fres",
      "drive", "sc_time", "in_gain", "in_dly", "in_rev", "clock_src", "clock_out", "stutter", "breakmask", "fill",
-     "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec", "solomask", "notes_out"]
+     "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec", "solomask", "notes_out",
+     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7"]
 PI = {n: i for i, n in enumerate(P)}
 GI = {n: i for i, n in enumerate(G)}
-SCHRITT = struct.Struct("<BBbBBB")
+SCHRITT = struct.Struct("<BBbBBBb")
+SCHRITT_STD = [100, 0, 1, 100, 1, 0, 0]          # vel, note, länge, chance, wirbel, slide, versatz (% eines Schritts, − früher / + später)
+FX2_ARTEN = ["Phaser", "Flanger", "Bit-Brecher"]
+FOLGE_SCHRITTE = [(8, "½ Takt"), (16, "1 Takt"), (32, "2 Takte"), (64, "4 Takte")]
 
 NOTEN = ["C", "Cis", "D", "Es", "E", "F", "Fis", "G", "As", "A", "B", "H"]
 SKALEN = {
@@ -54,6 +58,8 @@ HILFE = [
     "Tonart passend zu Handpan/Didgeridoo: Muster → Tonart. Alle Melodien ziehen mit.",
     "MIDI-Noten (Keytar, Handpan) spielen die gewählte Spur; mit REC werden sie ins Muster geschrieben.",
     "Tasten: antippen = was draufsteht, HALTEN = Ebene. MIXER halten: Spuren stumm · CTRL: Spur wählen · ZS3: Muster · PAD: Figuren · ALT: Schnellgriffe. Unten erscheint die Tastenkarte.",
+    "Zweite Seiten: ZS3 nochmal = Lied (Akkordfolge, Kette, Stumm-Szenen) · ALT nochmal = Effekt-Pult · PAD nochmal = Bauen, dann Fein (Versatz).",
+    "TEMPO halten + Nummern-Taste = Stumm-Szene. ZS3 halten + TEMPO = Übergang zum nächsten Muster. Handy: http://<Zynthian>:8085",
     "Beats bauen ohne Tippen: im Raster PAD nochmal drücken → die Regler heißen Figur · Dichte · Drehen · Lebendig.",
     "Muster → „Variation davon“ legt eine veränderte Kopie an; „Auto-Fill“ spielt alle 4 oder 8 Takte einen Wirbel.",
     "Regler-Bewegungen aufzeichnen: REC an, Start, dann drehen oder ziehen – die Bewegung läuft mit dem Muster mit. Löschen: Muster → Bewegungen.",
@@ -76,15 +82,16 @@ SPUR_REGLER = {
     "okt": ("Oktave", -2, 3, 1, lambda v: f"{int(v):+d}"), "fat": ("Fett", 0, 1, 0.02, _pz), "sub": ("Sub", 0, 1, 0.02, _pz),
     "rel": ("Nachklang", 0, 1, 0.01, _pz), "accent": ("Akzent", 0, 1, 0.02, _pz),
     "wave": ("Welle", 0, 2, 1, lambda v: WELLEN[int(v)]), "chord": ("Akkord", 0, 7, 1, lambda v: AKKORDE[int(v)]),
-    "var": ("Lebendig", 0, 1, 0.05, _pz),
+    "var": ("Lebendig", 0, 1, 0.05, _pz), "fx2": ("Psy-Effekt", 0, 1, 0.02, _pz),
+    "folgt": ("Folgt Akkorden", 0, 1, 1, lambda v: "ja" if v >= 0.5 else "nein"),
     "midich": ("MIDI-Kanal raus", 0, 16, 1, lambda v: "aus" if v < 1 else str(int(v))),
 }
 # Seiten der Klang-Ansicht: je 4 Regler (= die 4 Drehregler)
 SEITEN_SAMPLE = [("Klang", ["tune", "decay", "cut", "drive"]), ("Mix", ["vol", "pan", "sc", "res"]),
-                 ("Effekte", ["dly", "rev", "accent", "midich"])]
+                 ("Effekte", ["dly", "rev", "fx2", "accent"]), ("Ton", ["folgt", "var", "tune", "midich"])]
 SEITEN_SYNTH = [("Filter", ["cut", "res", "envmod", "fdecay"]), ("Klang", ["wave", "fat", "sub", "drive"]),
-                ("Verlauf", ["decay", "rel", "glide", "accent"]), ("Ton", ["okt", "tune", "chord", "midich"]),
-                ("Mix", ["vol", "pan", "sc", "dly"]), ("Raum", ["rev", "dly", "sc", "vol"])]
+                ("Verlauf", ["decay", "rel", "glide", "accent"]), ("Ton", ["okt", "tune", "chord", "folgt"]),
+                ("Mix", ["vol", "pan", "sc", "midich"]), ("Effekte", ["dly", "rev", "fx2", "var"])]
 GLOBAL_REGLER = {
     "bpm": ("Tempo", 60, 240, 1, lambda v: f"{v:.0f}"), "swing": ("Swing", 0, 0.34, 0.01, lambda v: f"{50 + v * 50:.0f} %"),
     "vol": ("Lautstärke", 0, 1.2, 0.02, _pz), "filter": ("Filter", 0, 1, 0.01, lambda v: "offen" if abs(v - 0.5) < 0.025 else (f"TP {int((0.5 - v) * 200)}" if v < 0.5 else f"HP {int((v - 0.5) * 200)}")),
@@ -93,17 +100,24 @@ GLOBAL_REGLER = {
     "rev_size": ("Hall-Größe", 0, 1, 0.02, _pz), "rev_mix": ("Hall-Pegel", 0, 1.5, 0.02, _pz), "rev_damp": ("Hall-Dämpfung", 0, 1, 0.02, _pz),
     "sc_time": ("Pump-Zeit", 0, 1, 0.02, _pz), "in_gain": ("Eingang", 0, 4, 0.05, _pz), "in_dly": ("Eingang→Delay", 0, 1, 0.02, _pz),
     "in_rev": ("Eingang→Hall", 0, 1, 0.02, _pz), "transpose": ("Transponieren", -12, 12, 1, lambda v: f"{int(v):+d}"),
+    "fx2_art": ("Psy-Effekt", 0, 2, 1, lambda v: FX2_ARTEN[int(v)]), "fx2_rate": ("Effekt-Tempo", 0, 1, 0.02, _pz),
+    "fx2_tiefe": ("Effekt-Tiefe", 0, 1, 0.02, _pz), "fx2_mix": ("Effekt-Pegel", 0, 1.5, 0.02, _pz),
 }
 G_STANDARD = {"bpm": 170, "swing": 0.0, "vol": 0.8, "dly_time": 3, "dly_fb": 0.45, "dly_mix": 1.0, "rev_size": 0.6,
               "rev_mix": 1.0, "rev_damp": 0.4, "filter": 0.5, "fres": 0.25, "drive": 0.0, "sc_time": 0.3,
-              "in_gain": 0.0, "in_dly": 0.0, "in_rev": 0.2, "transpose": 0}
+              "in_gain": 0.0, "in_dly": 0.0, "in_rev": 0.2, "transpose": 0, "fx2_art": 0, "fx2_rate": 0.35, "fx2_tiefe": 0.6, "fx2_mix": 1.0}
 P_STANDARD = {"vol": 0.8, "pan": 0, "mute": 0, "dly": 0, "rev": 0, "cut": 1.0, "res": 0.1, "drive": 0, "decay": 1.0,
               "tune": 0, "sc": 0, "typ": 0, "wave": 0, "envmod": 0.3, "fdecay": 0.3, "glide": 0, "okt": 0, "midich": 0,
-              "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6, "var": 0}
+              "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6, "var": 0, "fx2": 0, "folgt": 0, "keyref": 0}
 
 
-def schritt(vel=100, note=0, laenge=1, prob=100, ratch=1, slide=0):
-    return [int(vel), int(note), int(laenge), int(prob), int(ratch), int(slide)]
+def schritt(vel=100, note=0, laenge=1, prob=100, ratch=1, slide=0, versatz=0):
+    return [int(vel), int(note), int(laenge), int(prob), int(ratch), int(slide), int(versatz)]
+
+
+def voll(s):
+    """Schritt auf volle Länge bringen (ältere Projekte kennen den Versatz noch nicht)"""
+    return (list(s) + SCHRITT_STD[len(s):])[:7]
 
 
 def leeres_muster(laenge=16):
@@ -119,7 +133,8 @@ def neues_projekt():
         p.update(typ=typ, sample=smp)
         spuren.append({"name": name, "p": p, "eigen": ""})
     return {"name": "Neu", "stil": "Tekk", "saat": 0, "grundton": 2, "skala": "Moll", "g": dict(G_STANDARD),
-            "spuren": spuren, "muster": [leeres_muster() for _ in range(NPAT)], "kette": [], "akt": 0}
+            "spuren": spuren, "muster": [leeres_muster() for _ in range(NPAT)], "kette": [], "kette_n": [], "akt": 0,
+            "akkorde": {"stufen": [0] * 8, "n": 1, "schritte": 16}, "szenen": [None] * 8}
 
 
 # Wichtigkeit der 16 Plätze eines Takts: die Eins zuerst, dann die Viertel, die Achtel, zuletzt die Sechzehntel dazwischen
@@ -141,11 +156,11 @@ def muster_bytes(muster, spur):
     an = dichte_maske(muster, spur)
     for i, s in enumerate(muster["spuren"][spur]):
         if not s or i not in an:
-            teile.append(b"\0\0\0\0\0\0")
+            teile.append(b"\0\0\0\0\0\0\0")
         else:
-            vel, note, ln, prob, ratch, slide = (list(s) + [100, 0, 1, 100, 1, 0][len(s):])[:6]
+            vel, note, ln, prob, ratch, slide, versatz = voll(s)
             teile.append(SCHRITT.pack(1 | (2 if slide else 0), max(1, min(127, vel)), max(-64, min(63, note)),
-                                      max(1, min(64, ln)), max(0, min(100, prob)), max(1, min(4, ratch))))
+                                      max(1, min(64, ln)), max(0, min(100, prob)), max(1, min(4, ratch)), max(-50, min(50, versatz))))
     return b"".join(teile)
 
 
@@ -208,9 +223,19 @@ def _entpacken(p):
         for t, sp in enumerate((m.get("spuren") or [])[:NT]):
             for k, s in (sp.items() if isinstance(sp, dict) else []):
                 if str(k).isdigit() and int(k) < NSTEP and isinstance(s, list) and s:
-                    ziel["spuren"][t][int(k)] = (list(s) + [100, 0, 1, 100, 1, 0][len(s):])[:6]
+                    ziel["spuren"][t][int(k)] = voll(s)
     basis["akt"] = max(0, min(NPAT - 1, int(basis.get("akt", 0))))
     basis["kette"] = [int(x) for x in basis.get("kette", []) if isinstance(x, int) and 0 <= x < NPAT][:32]
+    kn = basis.get("kette_n") if isinstance(basis.get("kette_n"), list) else []
+    basis["kette_n"] = ([max(1, min(16, int(x))) if isinstance(x, int) else 1 for x in kn] + [1] * 32)[:len(basis["kette"])]
+    ak = basis.get("akkorde") if isinstance(basis.get("akkorde"), dict) else {}
+    try:
+        basis["akkorde"] = {"stufen": ([max(-24, min(24, int(x))) for x in ak.get("stufen", [])] + [0] * 8)[:8],
+                            "n": max(1, min(8, int(ak.get("n", 1)))), "schritte": int(ak.get("schritte", 16)) if int(ak.get("schritte", 16)) in (8, 16, 32, 64) else 16}
+    except (TypeError, ValueError):
+        basis["akkorde"] = {"stufen": [0] * 8, "n": 1, "schritte": 16}
+    sz = basis.get("szenen") if isinstance(basis.get("szenen"), list) else []
+    basis["szenen"] = ([int(x) & 255 if isinstance(x, int) else None for x in sz] + [None] * 8)[:8]
     return basis
 
 
@@ -260,7 +285,7 @@ def befehle_spur(projekt, t):
 
 
 # Aufgezeichnete Regler-Bewegungen: muster["auto"] = {"p:5:cut": {"3": 0.42, …}, "g:filter": {…}}  (Schritt → Wert)
-AUTO_NICHT = {"bpm", "midich", "typ", "sample", "mute"}
+AUTO_NICHT = {"bpm", "midich", "typ", "sample", "mute", "folgt", "keyref", "fx2_art"}
 
 
 def auto_ziel(key):
@@ -302,7 +327,26 @@ def befehle_muster(projekt, m, spuren=None):
         yield {"c": "schritte", "m": m, "t": t, "d": muster_bytes(mu, t).hex()}
 
 
+def skala_maske(projekt):
+    return sum(1 << (s % 12) for s in (SKALEN.get(projekt.get("skala")) or SKALEN["Moll"]))
+
+
+def befehle_akkorde(projekt):
+    ak = projekt.get("akkorde") or {"stufen": [0] * 8, "n": 1, "schritte": 16}
+    yield {"c": "g", "k": "scale", "v": float(skala_maske(projekt))}
+    yield {"c": "g", "k": "folge_n", "v": float(ak["n"])}
+    yield {"c": "g", "k": "folge_steps", "v": float(ak["schritte"])}
+    for i in range(8):
+        yield {"c": "g", "k": f"f{i}", "v": float(ak["stufen"][i])}
+
+
+def akkord_name(projekt, i):
+    ak = projekt["akkorde"]
+    return NOTEN[(int(projekt.get("grundton", 0)) + ak["stufen"][i]) % 12]
+
+
 def befehle_global(projekt):
+    yield from befehle_akkorde(projekt)
     for k, v in projekt["g"].items():
         if k == "dly_time":
             v = DLY_ZEITEN[int(max(0, min(len(DLY_ZEITEN) - 1, v)))][0]

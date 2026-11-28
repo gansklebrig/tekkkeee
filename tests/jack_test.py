@@ -88,8 +88,9 @@ pruef(z[68] == 1, f"läuft über JACK ({z[65]} Hz, Block {z[70]})")
 t0 = time.time()
 fertig = False
 while time.time() - t0 < 60 and not fertig:
+    fertig = zustand()[63] >= 1.0                     # der Fortschritt steht im Zustand (Meldungen dürfen verloren gehen)
     try:
-        fertig = ui.recv(4096).decode().startswith("W 1")
+        ui.recv(4096)
     except BlockingIOError:
         time.sleep(0.05)
 pruef(fertig, "Klänge gebaut und geladen")

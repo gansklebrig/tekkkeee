@@ -25,10 +25,10 @@ in der Hilfe leuchten nur die Tasten, die dort etwas tun. (MENU → „Tastenkar
 
 | Antippen | |
 |---|---|
-| PAD · CTRL · MIXER · ZS3 · ALT | Raster · Klang · Mischer · Muster · Live (nochmal PAD = Bauen-Regler, nochmal CTRL = nächste Seite) |
+| PAD · CTRL · MIXER · ZS3 · ALT | Raster · Klang · Mischer · Muster · Live. **Nochmal antippen = zweite Seite:** PAD Schritt → Bauen → Fein · CTRL nächste Regler-Seite · ZS3 Lied · ALT Effekt-Pult |
 | PLAY · STOP · REC | Start/Stop · Stop · Aufnahme (Noten und Regler-Bewegungen) |
 | F1 · F2 · F3 · F4 | Fill · Aufbau · Stotter · Break – solange gehalten |
-| TEMPO · MENU | Tempo tippen · Menü |
+| TEMPO · MENU | Tempo tippen (halten: Szenen) · Menü |
 | Pfeile · SEL · BACK | je nach Ansicht (steht in der Tastenkarte) · zurück zum Raster |
 
 Die **acht Nummern-Tasten** sind die beiden unteren Viererreihen: BACK ↑ SEL F3 = 1–4, ← ↓ → F4 = 5–8.
@@ -37,8 +37,9 @@ Die **acht Nummern-Tasten** sind die beiden unteren Viererreihen: BACK ↑ SEL F
 |---|---|---|
 | **MIXER** (Stumm-Ebene) | Spur stumm/laut – leuchten in Spurfarbe, stumm = matt | F1 alle laut · F2 Solo |
 | **CTRL** (Spur-Ebene) | Spur wählen und anspielen | F1 Klang-Regal · F2 Spur würfeln |
-| **ZS3** (Muster-Ebene) | Muster wechseln (im Takt) – grün läuft, gold gewählt, matt leer | F1 Bank A/B ↔ C/D · F2 Variation · PLAY Kette |
-| **PAD** (Bau-Ebene) | nächste Figur für diese Spur | F1 Bauen-Regler · F2 Takt 1 → alle |
+| **ZS3** (Muster-Ebene) | Muster wechseln (im Takt) – grün läuft, gold gewählt, matt leer | F1 Bank A/B ↔ C/D · F2 Variation · PLAY Kette · TEMPO Übergang |
+| **PAD** (Bau-Ebene) | nächste Figur für diese Spur | F1 Regler-Art · F2 Takt 1 → alle |
+| **TEMPO** (Szenen-Ebene) | Stumm-Szene abrufen (wechselt auf dem Takt) | F1 Speichern, dann Szene · F2 alle laut |
 
 | **ALT** halten (Schnellgriffe, überall) | |
 |---|---|
@@ -82,6 +83,39 @@ Regler: Tempo · Swing · Musterlänge · Länge der gewählten Spur (für verse
 
 **Live** – sechs Flächen zum Festhalten, Filter (Mitte = offen), Delay-Echos, Master-Zerre, Mitschnitt.
 Regler: Filter (drücken: Mitte) · Delay-Echos · Hall-Pegel · Transponieren.
+
+## Lied: Akkorde, Kette, Szenen (Muster-Ansicht, zweite Seite)
+
+**Akkordfolge** – bis zu acht Akkorde, je ½ bis 4 Takte. Die Muster stehen auf dem Grundton; die Folge schiebt alle Spuren,
+die „Folgt Akkorden“ eingeschaltet haben (Klang → Seite „Ton“; bei gewürfelten Tracks Bass, Acid und Stabs), und zieht
+die Töne dabei in die Skala. Zelle antippen = wählen, nochmal = eine Stufe höher; Regler 1 Akkord · 2 Anzahl ·
+3 Dauer. „Folge aus“ = alles bleibt auf dem Grundton. Auch Sample-Spuren können folgen: dann ziehen sie zusätzlich bei
+einem Tonart-Wechsel mit (Bass-Töne, Töne und Flächen aus dem Regal tun das von selbst).
+
+**Kette** – die Muster der Reihe nach, jedes mit Wiederholungen (Regler 4 oder „öfter/seltener“). Mit „Kette: an“
+läuft sie ab dem nächsten Start durch.
+
+**Stumm-Szenen** – acht gespeicherte Kombinationen aus stummen Spuren. Spuren stumm schalten, „Speichern“, Szene
+antippen. Abrufen wechselt genau auf dem nächsten Takt – am schnellsten mit TEMPO halten + Nummern-Taste.
+
+**Übergang** (Muster-Ansicht oder ZS3 halten + TEMPO) – in rund vier Takten zum nächsten Muster: der Aufbau schwillt
+an, im letzten Takt setzen Kick und Bass aus, dann kommt das neue Muster mit einem Schlag der FX-Spur. Ein anderes
+Muster antippen, während er läuft, ändert nur das Ziel; nochmal „Übergang“ bricht ab.
+
+## Fein-Regler und Effekt-Pult
+
+**Fein** (Raster, PAD dreimal bzw. der Knopf neben „T 1/2“): 1 **Versatz** – der Schritt kommt bis zu einen halben
+Schritt früher oder später (das Feld rutscht sichtbar) · 2 Wirbel · 3 Slide · 4 Spurlänge.
+
+**Effekt-Pult** (Live, ALT nochmal): der **Psy-Effekt** – Phaser, Flanger oder Bit-Brecher – mit Tempo, Tiefe und
+Pegel; welche Spur hineinschickt, stellt „Psy-Effekt“ unter Klang → Effekte ein (oder das Feld im Pult). Darunter
+Delay, Hall und Pump-Zeit als Schieber.
+
+## Vom Handy bedienen
+
+Im selben WLAN `http://<Adresse des Zynthian>:8085` öffnen (die Zynthian-Zentrale verlinkt dorthin, solange die
+Tekk-Maschine läuft): Start/Stop, Übergang, Tempo, Muster, Spuren stumm, Szenen, Live-Effekte zum Festhalten, Filter,
+Lautstärke, Würfeln. Die Seite kann nichts am System ändern.
 
 ## Regler-Bewegungen aufzeichnen
 

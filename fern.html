@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Tekk-Maschine</title>
+<style>
+  :root { --bg:#0b0908; --karte:#18130f; --karte2:#221b15; --linie:#3a2e24; --gold:#e8b04a; --gold2:#ffd98a; --tx:#f3e9d8; --tx2:#a69a8a; --gruen:#3dd68c; --rot:#e5484d; --orange:#ff9000; --violett:#b04ad0; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:16px system-ui,sans-serif; padding:10px 10px 30px; max-width:640px; margin:auto; }
+  h2 { font-size:13px; color:var(--tx2); font-weight:600; margin:18px 2px 6px; text-transform:uppercase; letter-spacing:.06em; }
+  .kopf { display:flex; gap:8px; align-items:stretch; }
+  button { font:inherit; color:var(--tx); background:var(--karte2); border:1px solid var(--linie); border-radius:10px; padding:12px 6px; touch-action:manipulation; }
+  button:active { filter:brightness(1.4); }
+  .gross { flex:1; font-size:20px; font-weight:700; padding:16px 6px; }
+  .an { background:#5a4320; border-color:var(--gold); }
+  .gruen { background:#17482f; border-color:var(--gruen); }
+  .rot { background:#4d1a1c; border-color:var(--rot); }
+  .matt { color:#5c5046; }
+  .raster { display:grid; gap:6px; }
+  .r4 { grid-template-columns:repeat(4,1fr); } .r3 { grid-template-columns:repeat(3,1fr); } .r2 { grid-template-columns:repeat(2,1fr); }
+  .klein { font-size:11px; color:var(--tx2); display:block; margin-top:2px; }
+  .zeile { display:flex; align-items:center; gap:10px; margin:8px 0; } .zeile span { width:84px; color:var(--tx2); font-size:14px; }
+  input[type=range] { flex:1; accent-color:var(--gold); height:34px; }
+  select { font:inherit; color:var(--tx); background:var(--karte2); border:1px solid var(--linie); border-radius:10px; padding:12px 8px; flex:1; }
+  #info { color:var(--gold2); font-weight:700; } #weg { color:var(--rot); font-size:13px; min-height:18px; }
+  .pegel { height:3px; background:var(--gold); border-radius:2px; margin-top:5px; width:0; }
+</style></head><body>
+<div class="zeile" style="justify-content:space-between"><div><span id="info" style="width:auto">Tekk-Maschine</span></div><div id="weg"></div></div>
+<div class="kopf"><button class="gross" id="play">Start</button><button class="gross" id="ueb">Übergang</button></div>
+<div class="zeile"><span>Tempo</span><button data-bpm="-5">−5</button><button data-bpm="-1">−1</button><b id="bpm" style="flex:1;text-align:center;font-size:22px;color:var(--gold2)">–</b><button data-bpm="1">+1</button><button data-bpm="5">+5</button></div>
+<h2>Muster</h2><div class="raster r4" id="muster"></div>
+<h2>Spuren (antippen = stumm)</h2><div class="raster r4" id="spuren"></div>
+<h2>Stumm-Szenen</h2><div class="raster r4" id="szenen"></div>
+<div class="raster r2" style="margin-top:6px"><button id="laut">Alle laut</button><button id="kette">Kette</button></div>
+<h2>Live (festhalten)</h2><div class="raster r3" id="live"></div>
+<div class="zeile"><span>Filter</span><input type="range" id="filter" min="0" max="1" step="0.01"></div>
+<div class="zeile"><span>Lautstärke</span><input type="range" id="vol" min="0" max="1.2" step="0.01"></div>
+<h2>Neuer Track</h2><div class="zeile"><select id="stil"></select><button id="wuerfeln" class="an" style="flex:1">Würfeln</button></div>
+<script>
+const $ = id => document.getElementById(id);
+const LIVE = { fill:'Fill', build:'Aufbau', stutter:'Stotter', break:'Break', drums:'Drums weg', melodie:'Melodie weg' };
+let st = null, fass = {}, stile = '';
+function tun(c, v, mehr) { fetch('/api/tun', { method:'POST', body: JSON.stringify(Object.assign({ c, v }, mehr || {})) }).catch(() => {}); setTimeout(holen, 120); }
+function knopf(eltern, i, text, klasse, klick, unter) {
+  let b = eltern.children[i];
+  if (!b) { b = document.createElement('button'); eltern.appendChild(b); b.onclick = () => klick(i); }
+  const html = text + (unter !== undefined ? '<span class="klein">' + unter + '</span>' : '');
+  if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
+  if (b.className !== klasse) b.className = klasse;
+  return b;
+}
+function zeigen(d) {
+  st = d;
+  $('info').textContent = d.name + ' · ' + d.tonart;
+  $('bpm').textContent = d.bpm;
+  $('play').textContent = d.spielt ? 'Stop' : 'Start'; $('play').className = 'gross ' + (d.spielt ? 'gruen' : '');
+  $('ueb').className = 'gross ' + (d.ueb ? 'an' : '');
+  d.muster.forEach((m, i) => knopf($('muster'), i, m.n, m.leer ? 'matt' : (i === d.laeuft ? 'gruen' : (i === d.vor || i === d.akt ? 'an' : '')), j => tun('muster', j), m.t || '&nbsp;'));
+  d.spuren.forEach((s, i) => { const b = knopf($('spuren'), i, s.n, s.stumm ? 'rot' : '', j => tun('stumm', j)); b.style.boxShadow = 'inset 0 -' + Math.round(s.pegel * 6) + 'px 0 #e8b04a66'; });
+  d.szenen.forEach((s, i) => knopf($('szenen'), i, 'Szene ' + (i + 1), s ? '' : 'matt', j => tun('szene', j)));
+  $('kette').textContent = 'Kette: ' + (d.kette ? 'an' : 'aus'); $('kette').className = d.kette ? 'gruen' : '';
+  Object.keys(LIVE).forEach((k, i) => { const b = knopf($('live'), i, LIVE[k], d.live[k] ? 'an' : '', () => {});
+    if (!b.dataset.k) { b.dataset.k = k; const an = e => { e.preventDefault(); tun('live', k, { an: true }); }, aus = e => { e.preventDefault(); tun('live', k, { an: false }); };
+      b.addEventListener('pointerdown', an); b.addEventListener('pointerup', aus); b.addEventListener('pointerleave', aus); b.addEventListener('pointercancel', aus); } });
+  for (const k of ['filter', 'vol']) if (!fass[k]) $(k).value = d[k];
+  if (stile !== d.stile.join()) { stile = d.stile.join(); $('stil').innerHTML = d.stile.map(s => '<option>' + s + '</option>').join(''); }
+  if (document.activeElement !== $('stil')) $('stil').value = d.stil;
+}
+async function holen() {
+  try { const r = await fetch('/api/stand'); zeigen(await r.json()); $('weg').textContent = ''; }
+  catch (e) { $('weg').textContent = 'keine Verbindung zur Tekk-Maschine'; }
+}
+$('play').onclick = () => tun(st && st.spielt ? 'stop' : 'play');
+$('ueb').onclick = () => tun('ueb'); $('laut').onclick = () => tun('laut'); $('kette').onclick = () => tun('kette');
+$('wuerfeln').onclick = () => tun('wuerfeln'); $('stil').onchange = e => tun('stil', e.target.value);
+document.querySelectorAll('[data-bpm]').forEach(b => b.onclick = () => tun('bpm', +b.dataset.bpm));
+for (const k of ['filter', 'vol']) { const e = $(k); e.oninput = () => { fass[k] = true; tun(k, +e.value); }; e.onchange = () => { fass[k] = false; }; }
+setInterval(holen, 400); holen();
+</script></body></html>

@@ -29,6 +29,7 @@ import pygame  # noqa: E402
 
 import aktualisieren as akt  # noqa: E402
 import bild as B  # noqa: E402
+import fern  # noqa: E402
 import generator  # noqa: E402
 import klang  # noqa: E402
 import modell as M  # noqa: E402
@@ -287,6 +288,17 @@ class App:
         self.halt_benutzt = False
         self.alt_fx = set()
         self.bank = 0
+        self.mseite = 0                    # Muster-Ansicht: 0 Muster · 1 Lied (Akkorde, Kette, Szenen)
+        self.lseite = 0                    # Live-Ansicht: 0 Spielen · 1 Effekt-Pult
+        self.akk_wahl = 0
+        self.ket_wahl = 0
+        self.sz_speichern = False
+        self.ueb = None                    # laufender Übergang
+        self.kette_rest = 0
+        self.kette_scharf = True
+        self.fern_q = collections.deque(maxlen=200)
+        self.fern_stand = {}
+        self.fern_zeit = 0.0
         self.solo_maske = 0
         self.eingabe_zeit = time.monotonic()
         self.bild_zeit = time.monotonic()
@@ -466,6 +478,9 @@ class App:
         p = self.projekt["spuren"][t]["p"]
         v = p[key] + d * st if wert is None else wert
         v = max(mn, min(mx, round(v / st) * st))
+        if key == "folgt" and v >= 0.5 and p[key] < 0.5:      # ab jetzt zieht die Spur bei Tonart-Wechseln mit – Bezug ist die jetzige Tonart
+            p["keyref"] = int(self.projekt["grundton"]) % 12
+            self.ton.cmd(c="p", t=t, k=M.PI["keyref"], v=p["keyref"])
         p[key] = v
         self.ton.cmd(c="p", t=t, k=M.PI[key], v=v)
         self.auto_schreiben(f"p:{t}:{key}", v)
@@ -589,12 +604,17 @@ class App:
             self.kette_pos = -1
             if self.e["lied"] and self.projekt["kette"]:
                 self.kette_pos = 0
+                self.kette_rest = ((self.projekt.get("kette_n") or []) + [1] * 32)[0]
+                self.kette_scharf = True
                 self.muster_wahl(self.projekt["kette"][0], kette=True)
         self.ton.cmd(c="play", an=1 if an else 0)
         if an and self.e["clock"] == "extern":
             self.melde("Wartet auf den Takt von außen")
 
-    def muster_wahl(self, m, kette=False):
+    def muster_wahl(self, m, kette=False, sofort=False):
+        if self.ueb and not sofort and not kette and self.ueb["stufe"] == 0:
+            self.ueb["ziel"] = m
+            return self.melde(f"Ziel des Übergangs: {M.MUSTER_NAMEN[m]}", 2)
         self.projekt["akt"] = m
         self.ton.cmd(c="muster", m=m)
         if not kette:
@@ -743,9 +763,139 @@ class App:
         self.melde("Takt 1 auf alle Takte kopiert")
 
     def rmodus_wechsel(self):
-        self.rmodus = "spur" if self.rmodus == "schritt" else "schritt"
-        self.melde("Regler: Figur · Dichte · Drehen · Lebendig – der Beat baut sich beim Drehen" if self.rmodus == "spur"
-                   else "Regler: Ton · Anschlag · Länge · Chance für den gewählten Schritt", 3.5)
+        self.rmodus = {"schritt": "spur", "spur": "fein", "fein": "schritt"}[self.rmodus]
+        self.melde({"spur": "Bauen: Figur · Dichte · Drehen · Lebendig – der Beat baut sich beim Drehen",
+                    "fein": "Fein: Versatz (früher/später) · Wirbel · Slide · Spurlänge für den gewählten Schritt",
+                    "schritt": "Schritt: Ton · Anschlag · Länge · Chance"}[self.rmodus], 3.5)
+
+    def fein_dreh(self, feld, d):
+        s = self.schritt()
+        if not s:
+            return self.melde("Erst einen Schritt setzen (Feld antippen oder SEL)")
+        s[:] = M.voll(s)
+        if feld == 6:
+            s[6] = max(-50, min(50, (s[6] + 2 * d) if d else 0))
+        elif feld == 4:
+            s[4] = max(1, min(4, (s[4] + d) if d else 1))
+        elif feld == 5:
+            s[5] = 0 if s[5] else 1
+        self.vorgabe = list(s)
+        self.muster_senden([self.spur])
+
+    # ------------------------------------------------------------------ Lied: Akkordfolge, Kette mit Wiederholungen, Stumm-Szenen, Übergang
+    def akkorde_senden(self):
+        for b in M.befehle_akkorde(self.projekt):
+            self.ton.cmd(**b)
+        self.dirty()
+
+    def akkord_dreh(self, d):
+        ak = self.projekt["akkorde"]
+        i = max(0, min(7, self.akk_wahl))
+        ak["stufen"][i] = max(-12, min(12, M.skala_schritt(ak["stufen"][i], self.projekt["skala"], 1 if d > 0 else -1))) if d else 0
+        if i >= ak["n"]:
+            ak["n"] = i + 1
+        self.akkorde_senden()
+
+    def akkord_anzahl(self, d=0, wert=None):
+        ak = self.projekt["akkorde"]
+        ak["n"] = max(1, min(8, ak["n"] + d if wert is None else wert))
+        self.akk_wahl = min(self.akk_wahl, ak["n"] - 1)
+        self.akkorde_senden()
+        if ak["n"] == 1:
+            self.melde("Akkordfolge aus – alles bleibt auf dem Grundton", 2)
+
+    def akkord_dauer(self, d=1):
+        ak = self.projekt["akkorde"]
+        st = [x for x, _ in M.FOLGE_SCHRITTE]
+        ak["schritte"] = st[max(0, min(len(st) - 1, st.index(ak["schritte"]) + (1 if d > 0 else -1)))]
+        self.akkorde_senden()
+
+    def kette_anhaengen(self):
+        p = self.projekt
+        if len(p["kette"]) >= 16:
+            return self.melde("Die Kette ist voll (16 Einträge)")
+        p["kette"].append(p["akt"])
+        p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"]) - 1] + [2]
+        self.ket_wahl = len(p["kette"]) - 1
+        self.dirty()
+
+    def kette_entfernen(self):
+        p = self.projekt
+        if not p["kette"]:
+            return
+        i = max(0, min(len(p["kette"]) - 1, self.ket_wahl))
+        self.merken()
+        del p["kette"][i]
+        p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"]) + 1]
+        del p["kette_n"][i]
+        self.ket_wahl = max(0, min(len(p["kette"]) - 1, i))
+        self.kette_pos = -1
+        self.dirty()
+
+    def kette_wdh(self, d):
+        p = self.projekt
+        if not p["kette"]:
+            return
+        p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"])]
+        i = max(0, min(len(p["kette"]) - 1, self.ket_wahl))
+        p["kette_n"][i] = max(1, min(16, p["kette_n"][i] + d))
+        self.dirty()
+
+    def stumm_maske(self):
+        return sum(1 << i for i in range(M.NT) if self.projekt["spuren"][i]["p"]["mute"])
+
+    def szene(self, i):
+        """Stumm-Szene i: abrufen (wechselt genau auf dem nächsten Takt) – oder speichern, wenn „Speichern“ scharf ist."""
+        p = self.projekt
+        if self.sz_speichern:
+            p["szenen"][i] = self.stumm_maske()
+            self.sz_speichern = False
+            self.dirty()
+            return self.melde(f"Szene {i + 1} gespeichert: " + (", ".join(p["spuren"][t]["name"] for t in range(M.NT) if p["szenen"][i] >> t & 1) or "alle Spuren laut") + " stumm"[:6 if p["szenen"][i] else 0], 3)
+        maske = p["szenen"][i]
+        if maske is None:
+            return self.melde(f"Szene {i + 1} ist leer – erst Spuren stumm schalten, dann „Speichern“ und die Szene antippen", 4)
+        for t in range(M.NT):
+            p["spuren"][t]["p"]["mute"] = 1 if maske >> t & 1 else 0
+        self.ton.cmd(c="szene", v=maske)
+        self.dirty()
+        self.melde(f"Szene {i + 1}" + (" – ab dem nächsten Takt" if self.spielt() else ""), 1.5)
+
+    def naechstes_muster(self):
+        p = self.projekt
+        if self.e["lied"] and p["kette"] and self.kette_pos >= 0:
+            return p["kette"][(self.kette_pos + 1) % len(p["kette"])]
+        m = p["akt"]
+        for _ in range(M.NPAT):
+            m = (m + 1) % M.NPAT
+            if not M.muster_leer(p["muster"][m]):
+                return m
+        return p["akt"]
+
+    def uebergang(self, ziel=None):
+        """In rund vier Takten zum nächsten Muster: Aufbau schwillt an, im letzten Takt setzen Kick und Bass aus, dann Einschlag."""
+        z = self.z
+        if not (z and z[0] > 0.5):
+            return self.melde("Der Übergang braucht laufende Musik")
+        if self.ueb:
+            self.ueb_ende(abbruch=True)
+            return self.melde("Übergang abgebrochen", 1.5)
+        bpm = z[4] if z[4] > 20 else self.projekt["g"]["bpm"]
+        sps = 60.0 / (bpm * 4)
+        rest = 16 - int(z[1]) % 16
+        jetzt = time.monotonic()
+        self.ueb = {"ziel": self.naechstes_muster() if ziel is None else ziel, "vor": jetzt + (rest + 32) * sps, "ende": jetzt + (rest + 48) * sps, "stufe": 0}
+        self.live_setzen("build", True)
+        self.melde(f"Übergang → {M.MUSTER_NAMEN[self.ueb['ziel']]} (anderes Muster antippen ändert das Ziel)", 4)
+
+    def ueb_ende(self, abbruch=False):
+        self.ueb = None
+        if not self.gedrueckt.get("F2"):
+            self.live_setzen("build", False)
+        if not self.gedrueckt.get("F4"):
+            self.live_setzen("break", False)
+        if not abbruch:
+            self.ton.cmd(c="trig", t=7, n=0, v=120)
 
     def variation(self):
         frei = next((i for i in list(range(self.projekt["akt"] + 1, M.NPAT)) + list(range(self.projekt["akt"]))
@@ -904,7 +1054,7 @@ class App:
                                 s[1] = M.in_skala(s[1], skala)
                 if not M.muster_leer(m):
                     self.muster_senden(m=mi)
-        self.dirty()
+        self.akkorde_senden()
         self.melde(f"Tonart {M.tonart_text(p)}")
 
     def speichern(self, neu=False):
@@ -938,6 +1088,10 @@ class App:
             self.ton.cmd(c="p", t=t, k=M.PI["typ"], v=0)
             if kennung:
                 sp["p"]["sample"], sp["eigen"] = klang.platz(kennung)
+                tonal = kennung.startswith(("frei/bass ", "frei/ton ", "frei/atmo "))
+                sp["p"].update(folgt=1 if tonal else 0, keyref=int(self.projekt["grundton"]) % 12)
+                for k_ in ("folgt", "keyref"):
+                    self.ton.cmd(c="p", t=t, k=M.PI[k_], v=sp["p"][k_])
             else:
                 sp["eigen"] = eigen
             if not sp["eigen"]:
@@ -1166,6 +1320,16 @@ class App:
                     ("Dichte", f"{d} %", d / 100, self.dichte_dreh, lambda: self.dichte_dreh(wert=100)),
                     ("Drehen", f"{gesetzt} Schritte", 0.5, self.drehen, self.takt_kopieren),
                     self.r_spur("var")[:4] + (lambda: self.spur_aendern(self.spur, "var", wert=0),)]
+        if a == "raster" and self.rmodus == "fein":
+            s = M.voll(self.schritt() or self.vorgabe)
+            grau = "" if self.schritt() else " ·"
+            vt = "genau" if not s[6] else (f"{-s[6]} % früher" if s[6] < 0 else f"{s[6]} % später")
+            m = self.muster
+            return [("Versatz" + grau, vt, (s[6] + 50) / 100, lambda d: self.fein_dreh(6, d), lambda: self.fein_dreh(6, 0)),
+                    ("Wirbel" + grau, f"×{s[4]}" if s[4] > 1 else "aus", s[4] / 4, lambda d: self.fein_dreh(4, d), lambda: self.fein_dreh(4, 0)),
+                    ("Slide" + grau, "an" if s[5] else "aus", 1.0 if s[5] else 0.0, lambda d: self.fein_dreh(5, d), lambda: self.fein_dreh(5, 0)),
+                    (f"Länge {self.projekt['spuren'][self.spur]['name']}", "wie Muster" if not m["tlen"][self.spur] else str(m["tlen"][self.spur]),
+                     self.laenge() / 64, self.spur_laenge, lambda: (m["tlen"].__setitem__(self.spur, 0), self.muster_senden([self.spur])))]
         if a == "raster":
             s = self.schritt()
             z = s or self.vorgabe
@@ -1179,6 +1343,17 @@ class App:
             return [self.r_spur(k) for k in seiten[self.kseite % len(seiten)][1]]
         if a == "mischer":
             return [self.r_spur("vol"), self.r_spur("pan"), self.r_spur("rev"), self.r_glob("vol")]
+        if a == "muster" and self.mseite == 1:
+            p, ak = self.projekt, self.projekt["akkorde"]
+            i = max(0, min(7, self.akk_wahl))
+            kn = (p.get("kette_n") or []) + [1] * 32
+            kw = max(0, min(len(p["kette"]) - 1, self.ket_wahl)) if p["kette"] else -1
+            return [(f"Akkord {i + 1}", M.akkord_name(p, i) + (f" {ak['stufen'][i]:+d}" if ak["stufen"][i] else ""), (ak["stufen"][i] + 12) / 24, self.akkord_dreh, lambda: self.akkord_dreh(0)),
+                    ("Akkorde", "aus" if ak["n"] == 1 else str(ak["n"]), ak["n"] / 8, self.akkord_anzahl, lambda: self.akkord_anzahl(wert=1)),
+                    ("je Akkord", dict(M.FOLGE_SCHRITTE)[ak["schritte"]], [8, 16, 32, 64].index(ak["schritte"]) / 3, self.akkord_dauer, None),
+                    ("Wiederholen", "–" if kw < 0 else f"{M.MUSTER_NAMEN[p['kette'][kw]]} ×{kn[kw]}", 0 if kw < 0 else kn[kw] / 16, self.kette_wdh, None)]
+        if a == "live" and self.lseite == 1:
+            return [self.r_glob("fx2_rate", None, 2), self.r_glob("fx2_tiefe", None, 2), self.r_glob("fx2_mix", None, 2), self.r_glob("rev_size", None, 2)]
         if a == "muster":
             m = self.muster
             return [self.r_glob("bpm", self.tippen), self.r_glob("swing"),
@@ -1238,12 +1413,22 @@ class App:
                 self.spur_wahl((self.spur + (1 if n == "rechts" else -1)) % M.NT)
             elif n == "ok":
                 self.stumm(self.spur)
+        elif a == "muster" and self.mseite == 1:
+            if n in ("links", "rechts"):
+                self.akk_wahl = (self.akk_wahl + (1 if n == "rechts" else -1)) % 8
+            elif n in ("hoch", "runter"):
+                self.akkord_dreh(1 if n == "hoch" else -1)
+            elif n == "ok":
+                self.kette_anhaengen()
+        elif a == "live" and self.lseite == 1 and n == "ok":
+            self.glob_aendern("fx2_art", wert=(self.projekt["g"]["fx2_art"] + 1) % 3)
         elif a == "muster":
             d = {"links": -1, "rechts": 1, "hoch": -4, "runter": 4}.get(n)
             if d:
                 self.muster_wahl((self.projekt["akt"] + d) % M.NPAT)
             elif n == "ok":
                 self.wuerfeln(self.stil())
+
         elif a == "live" and n == "ok":
             self.glob_aendern("filter", wert=0.5)
 
@@ -1369,13 +1554,27 @@ class App:
             if int(z[3]) < 0 and m != self.projekt["akt"] and self.kette_pos < 0 and jetzt - self.geaendert > 0.5:
                 pass
             # Lied-Kette: im letzten halben Takt das nächste Muster vormerken
-            if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0:
+            if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0 and not self.ueb:
                 ln = self.projekt["muster"][m]["len"]
-                if z[1] >= ln - 8 and m == self.projekt["kette"][self.kette_pos % len(self.projekt["kette"])]:
-                    self.kette_pos = (self.kette_pos + 1) % len(self.projekt["kette"])
-                    nxt = self.projekt["kette"][self.kette_pos]
-                    if nxt != m:
-                        self.muster_wahl(nxt, kette=True)
+                kette = self.projekt["kette"]
+                if z[1] < ln - 8:
+                    self.kette_scharf = True                   # je Durchlauf nur einmal zählen
+                elif self.kette_scharf and m == kette[self.kette_pos % len(kette)]:
+                    self.kette_scharf = False
+                    self.kette_rest -= 1
+                    if self.kette_rest <= 0:
+                        self.kette_pos = (self.kette_pos + 1) % len(kette)
+                        self.kette_rest = ((self.projekt.get("kette_n") or []) + [1] * 32)[self.kette_pos]
+                        nxt = kette[self.kette_pos]
+                        if nxt != m:
+                            self.muster_wahl(nxt, kette=True)
+            if self.ueb:
+                if self.ueb["stufe"] == 0 and jetzt >= self.ueb["vor"]:
+                    self.ueb["stufe"] = 1
+                    self.live_setzen("break", True)
+                    self.muster_wahl(self.ueb["ziel"], sofort=True)
+                elif jetzt >= self.ueb["ende"]:
+                    self.ueb_ende()
             if self.e["folgen"] and self.ansicht == "raster" and m == self.projekt["akt"] and self.zonen.aktiv is None \
                     and jetzt - getattr(self, "seite_zeit", 0) > 4:
                 self.seite = min(int(z[1]) // 16, (self.muster["len"] - 1) // 16)
@@ -1385,6 +1584,14 @@ class App:
             self.auto_fill = soll
             if not self.gedrueckt.get("F1"):
                 self.live_setzen("fill", soll)
+        while self.fern_q:
+            try:
+                fern.ausfuehren(self, self.fern_q.popleft())
+            except Exception as e:
+                print("Fernbedienung:", repr(e), file=sys.stderr)
+        if jetzt - self.fern_zeit > 0.25:
+            self.fern_zeit = jetzt
+            self.fern_stand = fern.stand(self)
         if self.geaendert and jetzt - self.geaendert > 3.0:
             self.sichern()
         if self.updater.stand["fertig"]:
@@ -1457,6 +1664,7 @@ class App:
         import ansichten
         if not os.environ.get("TM_KEIN_WAECHTER"):
             threading.Thread(target=self.waechter, daemon=True).start()
+        fern.starten(self)
         while self.laeuft:
             self.bild(ansichten)
             # volle Bildrate nur, wenn etwas passiert: es läuft Musik, jemand bedient, eine Meldung steht da

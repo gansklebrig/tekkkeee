@@ -233,6 +233,70 @@ x = klang.wav_lesen(os.path.join(klang.eigene_ordner(maschine.DATEN), "bumm.wav"
 pruef(sorted(ok) == ["bumm.wav", "klack.wav"] and len(nein) == 1 and abs(len(x) / RATE - 30) < 0.1, f"Übernehmen: 2 geholt, kaputte Datei übersprungen, lange auf {len(x) / RATE:.0f} s gekürzt")
 pruef(stick.uebernehmen([os.path.join(quelle, "klack.wav")], klang.eigene_ordner(maschine.DATEN))[1][0][1] == "gibt es schon", "Vorhandenes wird nicht überschrieben")
 
+print("Akkordfolge, Tonart-Folgen, Mikro-Timing, Szenen, Psy-Effekt")
+p = modell.neues_projekt()
+p["grundton"], p["skala"] = 2, "Moll"
+p["g"]["bpm"] = 120
+p["spuren"][4]["p"].update(typ=1, folgt=1, midich=1)
+p["spuren"][7]["p"].update(typ=0, sample=0, folgt=1, keyref=0, midich=2)          # gewählt in C, gespielt in D → 2 Halbtöne höher
+p["spuren"][0]["p"].update(midich=3)
+m0 = p["muster"][0]
+for i in (0, 4, 8, 12):
+    m0["spuren"][4][i] = modell.schritt(note=0 if i < 8 else 2)
+    m0["spuren"][0][i] = modell.schritt(versatz={0: 0, 4: 50, 8: -50, 12: 0}[i])
+m0["spuren"][7][0] = modell.schritt()
+p["akkorde"] = {"stufen": [0, 2, 0, 0, 0, 0, 0, 0], "n": 2, "schritte": 16}
+m = neue_maschine()
+for b in modell.befehle(p):
+    m.befehl(b)
+m.befehl({"c": "play", "an": 1})
+aus, midi = rechnen(m, 4.0)                        # zwei Takte bei 120 BPM
+an = [(f, d[0] & 15, d[1]) for f, d in midi if d[0] & 0xF0 == 0x90]
+schritt_f = RATE * 60 / 120 / 4
+bass = [n for f, c, n in an if c == 0]
+pruef(bass[:8] == [38, 38, 40, 40, 40, 40, 41, 41], f"Akkordfolge schiebt den Bass im zweiten Takt und bleibt in der Skala (D D E E · E E F F): {bass[:8]}")
+smp = [n for f, c, n in an if c == 1]
+pruef(smp[:2] == [36 + 7 + 2, 36 + 7 + 4], f"Sample-Spur zieht mit Tonart und Akkord mit: {smp[:2]}")
+kick = [f / schritt_f for f, c, n in an if c == 2][:4]
+pruef(all(abs(a - b) < 0.03 for a, b in zip(kick, [0, 4.5, 7.5, 12])), f"Mikro-Timing: Schläge bei Schritt {[round(x, 2) for x in kick]} (soll 0 · 4,5 · 7,5 · 12)")
+rechnen(m, 0.4)                                     # mitten in den Takt hinein
+m.befehl({"c": "szene", "v": 0b00010001})
+rechnen(m, 0.05)
+vorher = int(m.kern.zustand()[37])
+rechnen(m, 2.1)
+pruef(vorher == 0 and int(m.kern.zustand()[37]) == 0b00010001, "Stumm-Szene schaltet erst auf dem nächsten Takt um")
+m.befehl({"c": "play", "an": 0})
+m.befehl({"c": "szene", "v": 0})
+rechnen(m, 0.1)
+pruef(int(m.kern.zustand()[37]) == 0, "… im Stand sofort")
+p = presets.werk("Zappelwald")
+klaenge_ = []
+for art in (None, 0, 1, 2):
+    m = neue_maschine()
+    for b in modell.befehle(p):
+        m.befehl(b)
+    if art is not None:
+        m.befehl({"c": "g", "k": "fx2_art", "v": art})
+        for t_ in (2, 5):
+            m.befehl({"c": "p", "t": t_, "k": modell.PI["fx2"], "v": 1.0})
+    m.befehl({"c": "muster", "m": 2})
+    m.befehl({"c": "play", "an": 1})
+    aus, _ = rechnen(m, 3.0)
+    klaenge_.append(aus)
+pruef(all(np.isfinite(x).all() and np.abs(x).max() <= 1.0 for x in klaenge_) and all(float(np.abs(klaenge_[i] - klaenge_[0]).mean()) > 0.002 for i in (1, 2, 3))
+      and float(np.abs(klaenge_[1] - klaenge_[3]).mean()) > 0.002, "Phaser, Flanger und Bit-Brecher: sauber, hörbar und voneinander verschieden")
+p = generator.erzeugen("Tekk", saat=3)
+pruef(p["akkorde"]["n"] == 4 and all(p["spuren"][i]["p"]["folgt"] == 1 for i in (4, 5, 6)) and len(p["kette_n"]) == len(p["kette"])
+      and all(s is None or s[1] in (0, 12) for mu in p["muster"] for s in mu["spuren"][4]), "Würfel: vier Akkorde, Bass steht auf dem Grundton und folgt")
+alt_p = modell._packen(p)
+for mu in alt_p["muster"]:
+    for sp in mu["spuren"]:
+        for kk in sp:
+            sp[kk] = sp[kk][:6]                    # so sahen Schritte vor dem Mikro-Timing aus
+del alt_p["akkorde"], alt_p["kette_n"], alt_p["szenen"]
+neu_p = modell._entpacken(alt_p)
+pruef(neu_p["muster"] == p["muster"] and neu_p["akkorde"]["n"] == 1 and neu_p["szenen"] == [None] * 8 and neu_p["kette_n"] == [1] * len(p["kette"]), "ältere Projekte laden weiterhin")
+
 print("Unsinn an die Ton-Maschine")
 m = neue_maschine()
 for b in modell.befehle(presets.werk("Finsterwald")):

@@ -278,7 +278,9 @@ def _klaenge(r, projekt, stil):
         setz(6, "Stab", typ=1, wave=0, okt=2, chord=r.choice([1, 1, 3, 4]), fat=0.75, cut=r.uniform(0.5, 0.62), res=0.3, envmod=0.35,
              fdecay=0.25, decay=0.28, rel=0.2, vol=0.5, rev=0.45, dly=0.4, sc=0.4, pan=0.1)
     if psy:
-        setz(7, "Psy", _nimm(r, [], "psy", 1.0), vol=0.45, rev=0.4, dly=0.45, pan=r.uniform(-0.4, 0.4), var=0.2)
+        setz(7, "Psy", _nimm(r, [], "psy", 1.0), vol=0.45, rev=0.4, dly=0.45, pan=r.uniform(-0.4, 0.4), var=0.2, fx2=0.5)
+        sp[5]["p"]["fx2"] = 0.3
+        projekt["g"].update(fx2_art=r.choice([0, 0, 1, 2]), fx2_rate=r.uniform(0.2, 0.6), fx2_tiefe=r.uniform(0.4, 0.8))
     else:
         setz(7, "FX", _nimm(r, ["fx/Crash", "fx/Laser", "fx/Wumms", "fx/Sirene", "perc/Blip", "perc/Handpan"], "fx" if r.random() < 0.6 else "ton", 0.6),
              vol=0.5, rev=0.5, dly=0.35)
@@ -318,8 +320,18 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None):
         for i in range(NT):
             p["spuren"][i]["p"]["midich"] = alt["spuren"][i]["p"].get("midich", 0)
     sk = p["skala"]
-    folge = _folge(r, sk)
+    # Akkordfolge: die Muster stehen auf dem Grundton, die Folge schiebt Bass, Acid und Stabs Takt für Takt weiter
+    st_ = SKALEN[sk]
+    vorlagen = [[0, 0, 5, 6], [0, 0, 3, 2], [0, 3, 0, 4], [0, 5, 3, 4], [0, 0, 0, 6], [0, 2, 0, 5], [0, 0, 5, 3], [0, 6, 5, 6]]
+    grade = r.choice(vorlagen)
+    p["akkorde"] = {"stufen": [(_grad(sk, d_ % len(st_)) - (12 if d_ % len(st_) >= 4 else 0)) for d_ in grade] + [0] * 4, "n": 4,
+                    "schritte": 32 if d.get("psy") or stil == "Ambient-Techno" else 16}
+    _folge(r, sk)
+    folge = [0] * 8
     p["folge"] = list(folge)
+    for i_ in (4, 5, 6):
+        p["spuren"][i_]["p"]["folgt"] = 1
+        p["spuren"][i_]["p"]["keyref"] = p["grundton"]
     teile = {0: kick(r, stil), 1: snare(r, d["snare"]), 2: hat(r, d["hat"]), 3: offen(r, d["hat"]),
              4: bass(r, d["bass"], sk, folge), 5: acid(r, sk, 0.4 + 0.4 * d["acid"]), 6: stab(r, sk, folge, stil), 7: fx(r)}
     if d.get("psy"):
@@ -372,6 +384,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None):
     cut0 = p["spuren"][5]["p"]["cut"]
     p["muster"][7]["auto"] = {"p:5:cut": {str(i): round(cut0 + 0.25 * i / (L - 1), 3) for i in range(L)}}
     p["kette"] = [0, 1, 4, 2, 6, 3, 9, 8, 7, 5, 10, 11]
+    p["kette_n"] = [2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1, 2]
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"
     return p

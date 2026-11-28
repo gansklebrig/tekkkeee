@@ -22,7 +22,7 @@ import generator
 import modell as M
 
 NUMMERN = ["BACK", "UP", "SEL", "F3", "LEFT", "DOWN", "RIGHT", "F4"]
-EBENEN = {"ALT": "Schnellgriffe", "MIXER": "Stumm-Ebene", "CTRL": "Spur-Ebene", "ZS3": "Muster-Ebene", "PAD": "Bau-Ebene"}
+EBENEN = {"ALT": "Schnellgriffe", "MIXER": "Stumm-Ebene", "CTRL": "Spur-Ebene", "ZS3": "Muster-Ebene", "PAD": "Bau-Ebene", "TEMPO": "Szenen-Ebene"}
 # so liegen die 20 Tasten in der Tastenkarte (Reihenfolge der Tasten-Nummern des Zynthian V5)
 RASTER = [["MENU", "MIXER", "CTRL", "ZS3"], ["ALT", "TEMPO", "PAD", "F1"], ["REC", "STOP", "PLAY", "F2"],
           ["BACK", "UP", "SEL", "F3"], ["LEFT", "DOWN", "RIGHT", "F4"]]
@@ -80,6 +80,8 @@ def karte(app):
         return "ALT gehalten · Schnellgriffe", k, ["Tempo", "Swing", "Filter", "Lautstärke"]
     if e:
         k[e] = (EBENEN[e], WEISS)
+        if e != "TEMPO":
+            k["TEMPO"] = ("", AUS)
         for i, t in enumerate(NUMMERN):
             sp = p["spuren"][i]
             if e == "MIXER":
@@ -88,6 +90,9 @@ def karte(app):
                 k[t] = (sp["name"], SPUR_LED[i] if i == app.spur else dunkler(SPUR_LED[i], 0.3))
             elif e == "PAD":
                 k[t] = (sp["name"] + ": Figur", SPUR_LED[i] if any(app.muster["spuren"][i]) else dunkler(SPUR_LED[i], 0.25))
+            elif e == "TEMPO":
+                sz = p["szenen"][i]
+                k[t] = (f"Szene {i + 1}" + (" leer" if sz is None else ""), ROT if app.sz_speichern else (GRUEN if sz == app.stumm_maske() and sz is not None else (dunkler(GOLD, 0.06) if sz is None else GOLD)))
             else:
                 m = app.bank * 8 + i
                 leer = M.muster_leer(p["muster"][m])
@@ -98,10 +103,13 @@ def karte(app):
         elif e == "CTRL":
             k.update(F1=("Klang-Regal", GOLD), F2=("Spur würfeln", ORANGE))
         elif e == "PAD":
-            k.update(F1=("Bauen-Regler", GRUEN if app.rmodus == "spur" else dunkler(GRUEN, 0.3)), F2=("Takt 1 → alle", ORANGE))
+            k.update(F1=("Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], GRUEN if app.rmodus != "schritt" else dunkler(GRUEN, 0.3)), F2=("Takt 1 → alle", ORANGE))
+        elif e == "TEMPO":
+            k.update(F1=("Speichern: dann Szene drücken", ROT if app.sz_speichern else dunkler(ROT, 0.3)), F2=("alle laut", GOLD))
         else:
             k.update(F1=("Bank " + ("C/D" if app.bank == 0 else "A/B"), GOLD), F2=("Variation davon", ORANGE),
-                     PLAY=("Kette " + ("aus" if app.e["lied"] else "an"), GRUEN if app.e["lied"] else dunkler(GRUEN, 0.3)))
+                     PLAY=("Kette " + ("aus" if app.e["lied"] else "an"), GRUEN if app.e["lied"] else dunkler(GRUEN, 0.3)),
+                     TEMPO=("Übergang (4 Takte)", ORANGE if app.ueb else dunkler(ORANGE, 0.4)))
         return f"{e} gehalten · {EBENEN[e]}", k, regler
     # ---- Grundbelegung der Ansicht ----
     a = app.ansicht
@@ -111,7 +119,13 @@ def karte(app):
     k["ALT"] = ("Live · halten: Schnellgriffe", GOLD if a == "live" else dunkler(VIOLETT, 0.25))
     if a == "raster" and app.rmodus == "spur":
         k["PAD"] = ("Raster · Bauen an", GRUEN)
-    k.update(MENU=("Menü", dunkler(GOLD, 0.3)), TEMPO=("Tempo tippen", GELB if schlag else MATT),
+    if a == "raster" and app.rmodus == "fein":
+        k["PAD"] = ("Raster · Fein an", VIOLETT)
+    if a == "muster" and app.mseite == 1:
+        k["ZS3"] = ("Lied · nochmal: Muster", GOLD)
+    if a == "live" and app.lseite == 1:
+        k["ALT"] = ("Effekt-Pult · nochmal: Live", GOLD)
+    k.update(MENU=("Menü", dunkler(GOLD, 0.3)), TEMPO=("Tempo tippen · halten: Szenen", GELB if schlag else MATT),
              PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)),
              REC=("Aufnahme", ROT if app.rec else ((120, 30, 0) if app.mitschnitt else dunkler(ROT, 0.12))))
     for t, key, name in (("F1", "fill", "Fill"), ("F2", "build", "Aufbau"), ("F3", "stutter", "Stotter"), ("F4", "break", "Break")):
@@ -127,11 +141,22 @@ def karte(app):
     elif a == "mischer":
         k.update(LEFT=("Spur ←", dunkler(SPUR_LED[app.spur], 0.35)), RIGHT=("Spur →", dunkler(SPUR_LED[app.spur], 0.35)),
                  SEL=("stumm", ROT if p["spuren"][app.spur]["p"]["mute"] else dunkler(ROT, 0.3)), BACK=("zum Raster", MATT))
+    elif a == "muster" and app.mseite == 1:
+        k.update(LEFT=("Akkord ←", pfeil), RIGHT=("Akkord →", pfeil), UP=("Akkord höher", GOLD), DOWN=("Akkord tiefer", GOLD), SEL=("Muster in die Kette", GRUEN), BACK=("zum Raster", MATT))
+    elif a == "live" and app.lseite == 1:
+        k.update(SEL=("Effekt-Art wechseln", VIOLETT), BACK=("zum Raster", MATT))
     elif a == "muster":
         k.update(LEFT=("Muster ←", pfeil), RIGHT=("Muster →", pfeil), UP=("Reihe ↑", pfeil), DOWN=("Reihe ↓", pfeil), SEL=("Track würfeln", ORANGE), BACK=("zum Raster", MATT))
     else:
         k.update(SEL=("Filter Mitte", ORANGE), BACK=("zum Raster", MATT))
-    return dict((x[0], x[1]) for x in M.ANSICHTEN)[a], k, regler
+    titel = dict((x[0], x[1]) for x in M.ANSICHTEN)[a]
+    if a == "muster" and app.mseite == 1:
+        titel = "Lied"
+    elif a == "live" and app.lseite == 1:
+        titel = "Effekt-Pult"
+    elif a == "raster":
+        titel = "Raster · Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus]
+    return titel, k, regler
 
 
 def leds(app):
@@ -194,11 +219,13 @@ def _in_ebene(app, e, name, an):
                "DREH4": lambda: app.glob_aendern("vol", wert=0.8)}.get(name)
     elif nr >= 0:
         tun = {"MIXER": lambda: app.stumm(nr), "CTRL": lambda: app.spur_wahl(nr, True), "ZS3": lambda: app.muster_wahl(app.bank * 8 + nr),
-               "PAD": lambda: (app.spur_wahl(nr), app.figur_dreh(1))}[e]
+               "PAD": lambda: (app.spur_wahl(nr), app.figur_dreh(1)), "TEMPO": lambda: app.szene(nr)}[e]
     else:
         tun = {("MIXER", "F1"): lambda: _alle_laut(app), ("MIXER", "F2"): lambda: app.solo(app.spur), ("CTRL", "F1"): app.klang_wahl,
                ("CTRL", "F2"): app.spur_wuerfeln, ("PAD", "F1"): app.rmodus_wechsel, ("PAD", "F2"): app.takt_kopieren,
-               ("ZS3", "F1"): lambda: setattr(app, "bank", 1 - app.bank), ("ZS3", "F2"): app.variation, ("ZS3", "PLAY"): app.kette_schalten}.get((e, name))
+               ("ZS3", "F1"): lambda: setattr(app, "bank", 1 - app.bank), ("ZS3", "F2"): app.variation, ("ZS3", "PLAY"): app.kette_schalten,
+               ("ZS3", "TEMPO"): app.uebergang, ("TEMPO", "F1"): lambda: setattr(app, "sz_speichern", not app.sz_speichern),
+               ("TEMPO", "F2"): lambda: _alle_laut(app)}.get((e, name))
     if tun is None:
         return False
     tun()
@@ -207,11 +234,17 @@ def _in_ebene(app, e, name, an):
 
 def _antippen(app, name):
     """Ebenen-Taste kurz gedrückt: ihre normale Aufgabe"""
+    if name == "TEMPO":
+        return app.tippen()
     a = ANSICHT_TASTE[name]
     if app.ansicht == a == "raster":
         app.rmodus_wechsel()
     elif app.ansicht == a == "klang":
         app.kseite = (app.kseite + 1) % len(app.klang_seiten())
+    elif app.ansicht == a == "muster":
+        app.mseite = 1 - app.mseite
+    elif app.ansicht == a == "live":
+        app.lseite = 1 - app.lseite
     app.ansicht = a
 
 
@@ -272,8 +305,6 @@ def taste(app, name, an):
         app.panik()
     elif name == "REC":
         app.rec_setzen(not app.rec)
-    elif name == "TEMPO":
-        app.tippen()
     elif name == "MENU":
         app.menue()
     elif name.startswith("DREH") and name[4:].isdigit() and 1 <= int(name[4:]) <= 4:

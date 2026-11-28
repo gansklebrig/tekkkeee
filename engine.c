@@ -21,12 +21,13 @@
 #define PI 3.14159265358979f
 
 enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUNE, P_SC, P_TYPE, P_WAVE, P_ENVMOD,
-       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, P_VAR, NP };
+       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, P_VAR, P_FX2, P_FOLGT, P_KEYREF, NP };
 enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
        G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
-       G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT, NG };
+       G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT,
+       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, NG };
 
-typedef struct { uint8_t flags, vel; int8_t note; uint8_t len, prob, ratch; } Step;   /* flags: 1 an, 2 slide */
+typedef struct { uint8_t flags, vel; int8_t note; uint8_t len, prob, ratch; int8_t mt; } Step;   /* flags: 1 an, 2 slide · mt: Versatz in % eines Schritts */
 typedef struct { uint32_t off; uint8_t len, d[3]; } MEv;
 typedef struct { float ic1, ic2; } Svf;
 typedef struct { double pos; float rate, gain, env, fade; int on; } SVoice;
@@ -58,9 +59,11 @@ static struct {
     float *st[2]; int stn, stw, st_on, st_len, st_pos, st_start;
     float metro; double metro_ph; float metro_f;
     float mpeak[2], inpeak; uint32_t trigmask;
-    float rec[8][4]; int nrec;
+    float rec[4][4]; int nrec;
     MEv *mo; int nmo, maxmo;
     float noise_lp; int pm; float limmin; float fk_s, vol_s, drive_s; int glatt;
+    int mute_q, seg; float shift;
+    float fl[2048]; int flw; float ap_x[4], ap_y[4], fx_fb, fx_halt; int fx_n; double fx_ph; float fx_a, fx_d;
 } E;
 
 static inline float frand(void) { E.rnd ^= E.rnd << 13; E.rnd ^= E.rnd >> 17; E.rnd ^= E.rnd << 5; return (E.rnd & 0xFFFFFF) / 8388608.0f - 1.0f; }
@@ -96,6 +99,25 @@ static void pend_add(uint64_t at, int type, int track, int note, int vel, int fl
 
 static const float CHORD[8][4] = { {0, -1, -1, -1}, {0, 3, 7, -1}, {0, 4, 7, -1}, {0, 3, 7, 10}, {0, 5, 7, -1},
                                    {0, 7, -1, -1}, {0, 12, -1, -1}, {0, 3, 7, 14} };
+
+/* Ton (Halbtöne über dem Grundton) auf die Skala ziehen – abwärts zum nächsten Skalenton */
+static int skala_ton(int n) {
+    int maske = (int)E.g[G_SCALE];
+    if (maske <= 0) return n;
+    for (int d = 0; d < 12; d++) { int m = ((n - d) % 12 + 12) % 12; if (maske >> m & 1) return n - d; }
+    return n;
+}
+/* Was die Akkordfolge (und bei Samples die Tonart) gerade zum Ton einer Spur dazugibt */
+static int folge_ton(int ti, int note) {
+    Trk *t = &E.t[ti];
+    if (t->p[P_FOLGT] < 0.5f) return note;
+    int sh = (int)lrintf(E.shift);
+    if (t->p[P_TYPE] < 0.5f) {                                 /* Sample: Akkord + Abstand der Tonart zu der, in der es gewählt wurde */
+        int d = (((int)E.g[G_ROOT] - 36 - (int)t->p[P_KEYREF]) % 12 + 18) % 12 - 6;
+        return note + sh + d;
+    }
+    return sh ? skala_ton(note + sh) : note;
+}
 
 /* ---- eine Spur anschlagen ---- */
 static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_abs) {
@@ -148,6 +170,15 @@ static void fire_step(int64_t k, uint32_t off) {
     double steplen = 1.0 / E.inc;
     if (E.queued >= 0 && ((k - E.base) % 16) == 0) { E.cur = E.queued; E.queued = -1; E.base = k; }
     int rel = (int)(k - E.base);
+    if (E.mute_q >= 0 && (rel % 16) == 0) {                    /* Stumm-Szene: genau auf dem Taktanfang umschalten */
+        for (int i = 0; i < NT; i++) E.t[i].p[P_MUTE] = (E.mute_q >> i & 1) ? 1.0f : 0.0f;
+        E.mute_q = -1;
+    }
+    {                                                          /* Akkordfolge: welcher Abschnitt läuft, welcher Versatz gilt */
+        int n = (int)E.g[G_FOLGE_N], st = (int)E.g[G_FOLGE_STEPS];
+        if (n < 1 || st < 1) { E.seg = 0; E.shift = 0; }
+        else { if (n > 8) n = 8; E.seg = (int)((k % ((int64_t)n * st)) / st); E.shift = E.g[G_F0 + E.seg]; }
+    }
     int brk = (int)E.g[G_BREAKMASK], solo = (int)E.g[G_SOLOMASK];
     if (E.g[G_METRO] > 0.5f && (rel % 4) == 0) { E.metro = 1.0f; E.metro_f = (rel % 16) == 0 ? 1760 : 1320; }
     for (int ti = 0; ti < NT; ti++) {
@@ -156,7 +187,13 @@ static void fire_step(int64_t k, uint32_t off) {
         if (len < 1) len = 16;
         int idx = rel % len;
         Step *s = &E.pat[E.cur][ti][idx];
-        int on = s->flags & 1, vel = s->vel, ratch = s->ratch < 1 ? 1 : s->ratch;
+        {                                                      /* der nächste Schritt will früher kommen (Versatz < 0)? dann von hier aus einplanen */
+            Step *f = &E.pat[E.cur][ti][(idx + 1) % len];
+            int stumm_f = t->p[P_MUTE] > 0.5f || (brk >> ti & 1) || (solo && !(solo >> ti & 1));
+            if ((f->flags & 1) && f->mt < 0 && !stumm_f && (f->prob >= 100 || (frand() * 50 + 50) <= f->prob))
+                pend_add(E.frame + off + (uint64_t)(steplen * (100 + (f->mt < -90 ? -90 : f->mt)) / 100.0), 1, ti, folge_ton(ti, f->note), f->vel, f->flags & 2, 0);
+        }
+        int on = (s->flags & 1) && s->mt >= 0, vel = s->vel, ratch = s->ratch < 1 ? 1 : s->ratch;
         int stumm = t->p[P_MUTE] > 0.5f || (brk >> ti & 1) || (solo && !(solo >> ti & 1));
         int sample = t->p[P_TYPE] < 0.5f;
         if (on && s->prob < 100 && (frand() * 50 + 50) > s->prob) on = 0;
@@ -168,7 +205,7 @@ static void fire_step(int64_t k, uint32_t off) {
             float b = E.build; int tei = b < 0.33f ? 4 : (b < 0.66f ? 2 : 1);
             if ((rel % tei) == 0) { on = 1; vel = 60 + (int)(60 * b); ratch = b > 0.85f ? 2 : 1; }
         }
-        int note = s->note;
+        int note = folge_ton(ti, s->note);
         float var = t->p[P_VAR];
         if (var > 0.01f && !stumm) {                           /* „Lebendig“: kleine Zufälle, damit nichts starr klingt */
             float a = frand() * 0.5f + 0.5f, b = frand() * 0.5f + 0.5f;
@@ -183,7 +220,8 @@ static void fire_step(int64_t k, uint32_t off) {
         }
         if (!on || stumm) continue;
         int slide = (s->flags & 2) != 0;
-        trig(ti, note, vel, slide, off, 0);
+        if (s->mt > 0) pend_add(E.frame + off + (uint64_t)(steplen * (s->mt > 90 ? 90 : s->mt) / 100.0), 1, ti, note, vel, slide ? 2 : 0, 0);
+        else trig(ti, note, vel, slide, off, 0);
         for (int r = 1; r < ratch; r++)
             pend_add(E.frame + off + (uint64_t)(steplen * r / ratch), 1, ti, note, vel * 0.8f, 0, 0);
         if (!sample || t->p[P_MIDICH] > 0) {
@@ -197,9 +235,9 @@ static void fire_step(int64_t k, uint32_t off) {
 
 /* ---- Ton für n Rahmen ab Versatz off ---- */
 static void render(int n, int off, const float *inL, const float *inR, float *oL, float *oR) {
-    static float b[CH], sd[CH], sr_[CH];
+    static float b[CH], sd[CH], sr_[CH], sx[CH];
     float sr = E.sr;
-    memset(sd, 0, n * sizeof(float)); memset(sr_, 0, n * sizeof(float));
+    memset(sd, 0, n * sizeof(float)); memset(sr_, 0, n * sizeof(float)); memset(sx, 0, n * sizeof(float));
     for (int i = 0; i < n; i++) { oL[off + i] = 0; oR[off + i] = 0; }
     float sc_coef = expf(-1.0f / (sr * (0.03f + 0.4f * E.g[G_SC_TIME])));
     float sc0 = E.sc; E.sc *= powf(sc_coef, n);
@@ -275,12 +313,12 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         if (dr > 0.01f) { float gn = 1.0f + dr * 9.0f, nm = 1.0f / sqrtf(gn); for (int i = 0; i < n; i++) b[i] = sat(b[i] * gn) * nm; }
         float vziel = t->p[P_VOL], pan = clampf(t->p[P_PAN], -1, 1);
         float pl = sqrtf(0.5f * (1 - pan)) * 1.4142f, pr = sqrtf(0.5f * (1 + pan)) * 1.4142f;
-        float sca = t->p[P_SC], sc = sc0, pk = t->peak, ds = t->p[P_DLY], rs = t->p[P_REV], vol = t->vol_s;
+        float sca = t->p[P_SC], sc = sc0, pk = t->peak, ds = t->p[P_DLY], rs = t->p[P_REV], vol = t->vol_s, xs = t->p[P_FX2];
         for (int i = 0; i < n; i++) {
             vol += (vziel - vol) * 0.002f;                      /* Pegel gleitet (rund 10 ms) */
             float x = b[i] * (1.0f - sca * sc) * vol; sc *= sc_coef;
             float a = fabsf(x); if (a > pk) pk = a;
-            oL[off + i] += x * pl; oR[off + i] += x * pr; sd[i] += x * ds; sr_[i] += x * rs;
+            oL[off + i] += x * pl; oR[off + i] += x * pr; sd[i] += x * ds; sr_[i] += x * rs; sx[i] += x * xs;
         }
         t->vol_s = vol;
         t->peak = pk;
@@ -292,6 +330,35 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             float l = inL[off + i] * ig, r = (inR ? inR[off + i] : inL[off + i]) * ig, m = 0.5f * (l + r);
             float a = fabsf(m); if (a > E.inpeak) E.inpeak = a;
             oL[off + i] += l * mon; oR[off + i] += r * mon; sd[i] += m * idl; sr_[i] += m * irv;
+        }
+    }
+    /* Zweiter Effekt-Weg: Phaser, Flanger oder Bit-Brecher – was die Spuren hineinschicken, kommt verfremdet zurück */
+    {
+        int art = (int)E.g[G_FX2_ART]; float tiefe = clampf(E.g[G_FX2_TIEFE], 0, 1), xmix = E.g[G_FX2_MIX];
+        double lfo_inc = 0.05 * pow(160.0, clampf(E.g[G_FX2_RATE], 0, 1)) / sr;
+        for (int i = 0; i < n; i++) {
+            float in = sx[i], y;
+            if ((i & 15) == 0) {
+                E.fx_ph += lfo_inc * 16; if (E.fx_ph >= 1) E.fx_ph -= 1;
+                float lfo = 0.5f + 0.5f * sinf(2 * PI * (float)E.fx_ph);
+                float w = tanf(PI * (250.0f + 3200.0f * lfo * (0.2f + 0.8f * tiefe)) / sr); E.fx_a = (w - 1) / (w + 1);
+                E.fx_d = sr * (0.0008f + 0.006f * lfo * (0.15f + 0.85f * tiefe));
+            }
+            if (art == 0) {                                     /* Phaser: vier Allpässe im Kreis */
+                float x = in + E.fx_fb * 0.6f;
+                for (int s = 0; s < 4; s++) { float o = E.fx_a * x + E.ap_x[s] - E.fx_a * E.ap_y[s]; E.ap_x[s] = x; E.ap_y[s] = o; x = o; }
+                E.fx_fb = x; y = 0.5f * (in + x);
+            } else if (art == 1) {                              /* Flanger: kurze, schwankende Verzögerung mit Rückkopplung */
+                float rp = E.flw - E.fx_d; if (rp < 0) rp += 2048;
+                int i0 = (int)rp; float fr = rp - i0, d = E.fl[i0 & 2047] * (1 - fr) + E.fl[(i0 + 1) & 2047] * fr;
+                E.fl[E.flw] = in + d * 0.65f; E.flw = (E.flw + 1) & 2047; y = 0.6f * (in + d);
+            } else {                                            /* Bit-Brecher: weniger Abtastwerte, weniger Stufen */
+                int halt = 1 + (int)(tiefe * 28); float stufen = powf(2.0f, 11.0f - 8.5f * tiefe);
+                if (E.fx_n++ >= halt) { E.fx_n = 0; E.fx_halt = floorf(in * stufen + 0.5f) / stufen; }
+                y = E.fx_halt;
+            }
+            if (!(y > -8.0f && y < 8.0f)) { y = 0; E.fx_fb = 0; memset(E.ap_x, 0, sizeof(E.ap_x)); memset(E.ap_y, 0, sizeof(E.ap_y)); }
+            oL[off + i] += y * xmix; oR[off + i] += y * xmix;
         }
     }
     /* Delay (Ping-Pong, im Takt) */
@@ -415,7 +482,7 @@ static void midi_in(const MEv *m) {
     if (ti < 0 || ti >= NT) return;
     if (typ == 0x90 && m->d[2] > 0) {
         trig(ti, m->d[1], m->d[2], E.t[ti].gate, m->off, 1);
-        if (E.g[G_REC] > 0.5f && E.playing && E.nrec < 8) {
+        if (E.g[G_REC] > 0.5f && E.playing && E.nrec < 4) {
             Trk *t = &E.t[ti];
             int len = E.tlen[E.cur][ti] > 0 ? E.tlen[E.cur][ti] : E.plen[E.cur];
             int64_t k = (int64_t)floor(E.pos + 0.5) - E.base; if (k < 0) k = 0;
@@ -430,7 +497,7 @@ static void midi_in(const MEv *m) {
 /* ===================== Schnittstelle ===================== */
 int tm_init(double sr) {
     memset(&E, 0, sizeof(E));
-    E.fk_s = 0.5f; E.vol_s = 0.8f;
+    E.fk_s = 0.5f; E.vol_s = 0.8f; E.mute_q = -1;
     E.sr = sr; E.rnd = 0x2545F491u; E.queued = -1; E.lim = 1.0f; E.limmin = 1.0f;
     E.dn = (int)(sr * 2.5); E.dl = calloc(E.dn, sizeof(float)); E.dr = calloc(E.dn, sizeof(float));
     E.stn = (int)(sr * 2.0); E.st[0] = calloc(E.stn, sizeof(float)); E.st[1] = calloc(E.stn, sizeof(float));
@@ -447,6 +514,7 @@ int tm_init(double sr) {
     }
     E.g[G_BPM] = 170; E.g[G_VOL] = 0.8f; E.g[G_DLY_TIME] = 3; E.g[G_DLY_FB] = 0.45f; E.g[G_DLY_MIX] = 1.0f;
     E.g[G_REV_SIZE] = 0.6f; E.g[G_REV_MIX] = 1.0f; E.g[G_REV_DAMP] = 0.4f; E.g[G_FILTER] = 0.5f; E.g[G_FRES] = 0.25f;
+    E.g[G_FX2_RATE] = 0.35f; E.g[G_FX2_TIEFE] = 0.6f; E.g[G_FX2_MIX] = 1.0f; E.g[G_FOLGE_STEPS] = 16;
     E.g[G_SC_TIME] = 0.3f; E.g[G_ROOT] = 36; E.g[G_MIDI_TRACK] = 5; E.g[G_IN_MON] = 1; E.g[G_NOTES_OUT] = 1;
     E.inc = 170.0 / 60.0 * 4.0 / sr;
     return NT;
@@ -471,6 +539,12 @@ void tm_set_sample(int slot, const float *d, int n) {
     E.smp[slot] = d; E.slen[slot] = n;
 }
 void tm_play(int on) { do_play(on, 0); }
+/* Stumm-Szene: Bit i = Spur i stumm. Läuft die Maschine, gilt sie ab dem nächsten Takt – sonst sofort. */
+void tm_szene(int maske) {
+    if (E.playing) { E.mute_q = maske & 255; return; }
+    for (int i = 0; i < NT; i++) E.t[i].p[P_MUTE] = (maske >> i & 1) ? 1.0f : 0.0f;
+    E.mute_q = -1;
+}
 void tm_queue(int p) { if (p < 0 || p >= NPAT) return; if (E.playing && p != E.cur) E.queued = p; else if (E.playing) E.queued = -1; else { E.cur = p; E.queued = -1; } }
 void tm_trigger(int t, int note, int vel) { if (t >= 0 && t < NT) trig(t, note, vel, 0, 0, 0); }
 void tm_release(int t) { if (t >= 0 && t < NT) release(t, 0); }
@@ -486,7 +560,7 @@ void tm_process(int n, const float *inL, const float *inR, float *oL, float *oR,
         for (int i = 0; i < NPEND; i++) {
             Pend *p = &E.pend[i];
             if (!p->type || p->at > E.frame + done) continue;
-            if (p->type == 1) trig(p->track, p->note, p->vel, 0, done, 0);
+            if (p->type == 1) trig(p->track, p->note, p->vel, (p->flags & 2) != 0, done, 0);
             else if (p->type == 2 && (E.t[p->track].p[P_TYPE] < 0.5f || E.t[p->track].serial == p->serial)) release(p->track, done);
             p->type = 0;
         }
@@ -532,5 +606,7 @@ void tm_state(float *o) {
     o[17] = (E.ext_last && E.frame - E.ext_last < (uint64_t)E.sr) ? 1 : 0;
     o[18] = (float)(k / 16); o[19] = E.nrec; o[60] = E.build; o[61] = E.limmin; E.limmin = 1.0f; o[62] = E.ext_run;
     for (int i = 0; i < E.nrec; i++) memcpy(&o[20 + 4 * i], E.rec[i], 4 * sizeof(float));
+    o[36] = E.seg; o[38] = E.shift; o[39] = E.mute_q;
+    { int mm = 0; for (int i = 0; i < NT; i++) if (E.t[i].p[P_MUTE] > 0.5f) mm |= 1 << i; o[37] = mm; }
     E.nrec = 0;
 }

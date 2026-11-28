@@ -93,6 +93,7 @@ class Kern:
         L.tm_set_tlen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
         L.tm_set_sample.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
         L.tm_trigger.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
+        L.tm_szene.argtypes = [ctypes.c_int]
         L.tm_process.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
                                  ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
         L.tm_state.argtypes = [ctypes.c_void_p]
@@ -585,7 +586,7 @@ class Maschine:
             k.befehl(self._auto_setzen, int(b["m"]), None, None)
         elif c == "schritte":
             d = bytes.fromhex(b["d"])
-            if len(d) == 6 * NSTEP:
+            if len(d) == 7 * NSTEP:
                 k.befehl(L.tm_set_steps, int(b["m"]), int(b["t"]), d)
         elif c == "len":
             k.befehl(L.tm_set_len, int(b["m"]), int(b["v"]))
@@ -601,6 +602,8 @@ class Maschine:
             k.befehl(L.tm_release, int(b["t"]))
         elif c == "sample":
             threading.Thread(target=self.sample_laden, args=(b["slot"], b["pfad"], b.get("trig")), daemon=True).start()
+        elif c == "szene":
+            k.befehl(L.tm_szene, int(b["v"]) & 255)
         elif c == "mitschnitt":
             self.mitschnitt(bool(b["an"]))
         elif c == "midi":

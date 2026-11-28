@@ -1,0 +1,113 @@
+# -*- coding: utf-8 -*-
+"""
+Tekk-Maschine – Bedienung vom Handy: eine kleine Seite im WLAN (http://<zynthian>:8085), auch aus der Zynthian-Zentrale
+verlinkt. Start/Stop, Muster wechseln, Spuren stumm, Szenen, Übergang, Würfeln, Tempo, Filter, Live-Effekte.
+
+Der Server läuft in einem eigenen Faden und fasst die Maschine nie selbst an: Befehle landen in einer Schlange, die
+die Oberfläche bei jedem Bild abarbeitet; der Stand wird viermal je Sekunde von der Oberfläche bereitgelegt.
+Es gibt keine Befehle, die Dateien oder das System berühren.
+"""
+import json
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import generator
+import modell as M
+
+PORT = int(os.environ.get("TM_FERN_PORT", "8085"))
+_server = None
+
+
+def stand(app):
+    p, z = app.projekt, app.z
+    return {"name": p.get("name", ""), "spielt": app.spielt(), "bpm": round((z[4] if (z and app.e["clock"] == "extern" and z[4] > 0) else p["g"]["bpm"]), 1),
+            "tonart": M.tonart_text(p), "akt": p["akt"], "laeuft": int(z[2]) if (z and z[0] > 0.5) else -1, "vor": int(z[3]) if z else -1,
+            "muster": [{"n": M.MUSTER_NAMEN[i], "t": ((p.get("titel") or []) + [""] * 16)[i], "leer": M.muster_leer(p["muster"][i])} for i in range(M.NPAT)],
+            "spuren": [{"n": sp["name"], "stumm": bool(sp["p"]["mute"]), "pegel": round(min(1.0, z[5 + i] * 1.5), 2) if z else 0} for i, sp in enumerate(p["spuren"])],
+            "szenen": [s is not None for s in p["szenen"]], "filter": p["g"]["filter"], "vol": p["g"]["vol"], "stil": app.stil(), "stile": generator.STIL_NAMEN,
+            "live": dict(app.live), "kette": app.e["lied"], "ueb": bool(app.ueb), "rec": app.rec}
+
+
+def ausfuehren(app, b):
+    """Ein Befehl vom Handy – läuft im Faden der Oberfläche."""
+    c, v = b.get("c"), b.get("v")
+    if c == "play":
+        app.play()
+    elif c == "stop":
+        app.panik()
+    elif c == "muster" and isinstance(v, int) and 0 <= v < M.NPAT:
+        app.muster_wahl(v)
+    elif c == "stumm" and isinstance(v, int) and 0 <= v < M.NT:
+        app.stumm(v)
+    elif c == "szene" and isinstance(v, int) and 0 <= v < 8:
+        app.sz_speichern = False
+        app.szene(v)
+    elif c == "ueb":
+        app.uebergang()
+    elif c == "wuerfeln":
+        app.wuerfeln(app.stil())
+    elif c == "stil" and v in generator.STILE:
+        app.e["stil"] = v
+    elif c == "bpm" and isinstance(v, (int, float)):
+        app.glob_aendern("bpm", d=max(-10, min(10, int(v))))
+    elif c in ("filter", "vol") and isinstance(v, (int, float)):
+        app.glob_aendern(c, wert=float(v))
+    elif c == "live" and v in app.live:
+        app.live_setzen(v, bool(b.get("an")))
+    elif c == "kette":
+        app.kette_schalten()
+    elif c == "laut":
+        app.sz_speichern = False
+        for t in range(M.NT):
+            if app.projekt["spuren"][t]["p"]["mute"]:
+                app.stumm(t)
+
+
+def starten(app):
+    global _server
+    if _server is not None or os.environ.get("TM_KEINE_FERN"):
+        return
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def _raus(self, code, typ, daten):
+            self.send_response(code)
+            self.send_header("Content-Type", typ)
+            self.send_header("Content-Length", str(len(daten)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(daten)
+
+        def do_GET(self):
+            weg = self.path.split("?", 1)[0]
+            if weg in ("/", "/index.html"):
+                try:
+                    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fern.html"), "rb") as f:
+                        return self._raus(200, "text/html; charset=utf-8", f.read())
+                except OSError:
+                    return self._raus(500, "text/plain", b"fern.html fehlt")
+            if weg == "/api/stand":
+                return self._raus(200, "application/json", json.dumps(app.fern_stand, ensure_ascii=False).encode("utf-8"))
+            self._raus(404, "text/plain", b"nicht gefunden")
+
+        def do_POST(self):
+            try:
+                n = int(self.headers.get("Content-Length", 0))
+                if self.path.split("?", 1)[0] != "/api/tun" or not 0 < n < 2048:
+                    raise ValueError
+                b = json.loads(self.rfile.read(n).decode("utf-8"))
+                if not isinstance(b, dict):
+                    raise ValueError
+                app.fern_q.append(b)
+                self._raus(200, "application/json", b'{"ok":true}')
+            except (ValueError, OSError):
+                self._raus(400, "application/json", b'{"ok":false}')
+    try:
+        _server = ThreadingHTTPServer(("0.0.0.0", PORT), H)
+        _server.daemon_threads = True
+        threading.Thread(target=_server.serve_forever, daemon=True).start()
+    except OSError as e:
+        print("Fernbedienung startet nicht:", e)
