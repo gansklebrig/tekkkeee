@@ -19,9 +19,7 @@ async function seite(browser, name, breite, hoehe) {
   const p = await c.newPage();
   p.on("console", (m) => { if (m.type() === "error") { fehler.push(`[${name}] Konsole: ${m.text().slice(0, 300)}`); console.log("  ✗ Konsole:", m.text().slice(0, 300)); } });
   p.on("pageerror", (e) => { fehler.push(`[${name}] Fehler: ${e.message}`); console.log("  ✗ Fehler:", e.message, (e.stack || "").split("\n").slice(1, 3).join(" | ")); });
-  await p.goto(adresse);
-  await p.evaluate(() => localStorage.clear());
-  await p.reload();
+  await p.goto(adresse);                                         // frischer Kontext = leerer Speicher
   await p.waitForFunction("window.tekkBereit || window.tekkFehler", null, { timeout: 180000 });
   const f = await p.evaluate("window.tekkFehler");
   if (f) throw new Error("Start: " + f);
