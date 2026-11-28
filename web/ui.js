@@ -16,6 +16,14 @@ const musterLeer = (m) => !m.spuren.some((sp) => sp.some((s) => s));
 const leeresMuster = (len) => ({ len: len || 16, tlen: new Array(NT).fill(0), dichte: new Array(NT).fill(100), auto: {}, spuren: Array.from({ length: NT }, () => new Array(NSTEP).fill(null)) });
 const kopie = (x) => JSON.parse(JSON.stringify(x));
 
+/* Zuklappbarer Bereich: zu sieht man nur die Überschrift (und den aktuellen Wert) – so bleibt jede Ansicht beim Spielen übersichtlich.
+   Nach jedem Start ist wieder alles zu. */
+function klapp(id, titel, inhalt, wert) {
+  const auf = T.alleAuf || (T.auf || {})[id];
+  return `<div class="klapp${auf ? " auf" : ""}"><button class="klapp-kopf" data-a="klapp" data-v="${id}"><span>${esc(titel)}</span><small>${esc(wert || "")}</small><i>${auf ? "▾" : "▸"}</i></button>` +
+    (auf ? `<div class="klapp-inhalt">${inhalt()}</div>` : "") + `</div>`;
+}
+
 let hinweisZeit = null;
 function melde(text, sek) {
   const h = $("#hinweis");
@@ -185,22 +193,23 @@ function zelleKlassen(m, t, pos, maske) {
   return k;
 }
 function bauenHTML() {
-  const key = T.p.akt + ":" + T.spur;
+  const key = T.p.akt + ":" + T.spur, m = M();
   return `<div class="reihe eng">
       <button class="klein" data-a="spurWuerfeln" style="color:var(--orange)">Spur würfeln</button>
       <button class="klein" data-a="figur" data-v="-1">◀</button><div class="figur">${esc(T.figurName[key] || "Figur")}</div><button class="klein" data-a="figur" data-v="1">▶</button>
-      <button class="klein" data-a="drehen" data-v="-1">⇤</button><button class="klein" data-a="drehen" data-v="1">⇥</button>
-    </div>
-    <div class="zweispaltig">${rg("x:dichte")}${rg("p:var")}</div>
-    <div class="reihe eng"><button class="klein platz" data-a="taktKopieren">Takt 1 → alle</button><button class="klein platz" data-a="spurLeeren">Spur leeren</button>
-      <button class="klein platz" data-a="schrittBlatt">Schritt fein</button></div>`;
+    </div>` + klapp("bauen", "Mehr für diese Spur und dieses Muster", () => `<div class="zweispaltig">${rg("x:dichte")}${rg("p:var")}</div>
+    <div class="reihe eng"><button class="klein platz" data-a="drehen" data-v="-1">⇤ schieben</button><button class="klein platz" data-a="drehen" data-v="1">schieben ⇥</button>
+      <button class="klein platz" data-a="schrittBlatt">Schritt fein</button></div>
+    <div class="reihe eng" style="margin-top:6px"><button class="klein platz" data-a="taktKopieren">Takt 1 → alle</button><button class="klein platz" data-a="spurLeeren">Spur leeren</button></div>
+    ${rg("x:tlen")}
+    <div class="reihe" style="margin-top:6px"><span class="leise">Muster-Länge in Takten</span>` +
+    [1, 2, 3, 4].map((i) => `<button class="chip klein${m.len === i * 16 ? " an" : ""}" data-a="musterLaenge" data-v="${i * 16}">${i}</button>`).join("") + `</div>`);
 }
 function rasterHTML() {
   const p = T.p, m = M(), seiten = Math.ceil(m.len / 16), b = breit();
   let h = `<div class="reihe raster-kopf"><span class="leise">Takt</span>`;
   for (let i = 0; i < seiten; i++) h += `<button class="chip klein${i === T.seite ? " an" : ""}" data-a="seite" data-v="${i}">${i + 1}</button>`;
-  h += `<span class="platz"></span><span class="leise">Länge</span>`;
-  for (let i = 1; i <= 4; i++) h += `<button class="chip klein${m.len === i * 16 ? " an" : ""}" data-a="musterLaenge" data-v="${i * 16}">${i}</button>`;
+  h += `<span class="platz"></span>`;
   if (b) h += `<button class="chip klein" data-a="bauenBlatt">Bauen</button>`;
   h += `</div><div class="raster-zeilen">`;
   for (let t = 0; t < NT; t++) {
@@ -366,14 +375,18 @@ function klangHTML() {
   h += `<div class="karte" style="margin-top:8px"><div class="reihe"><div class="platz"><div class="leise">${syn ? "Synth" : "Sample"}</div><div class="klangname">${esc(klangName(t))}</div></div>
     <button class="gross" data-a="hoeren" style="width:64px;color:var(--gruen)">▶</button></div>
     <div class="reihe" style="margin-top:8px"><button class="platz" data-a="regal" style="border-color:var(--gold);color:var(--hell)">Klang wählen</button>
-    <button data-a="typWechsel">${syn ? "→ Sample" : "→ Synth"}</button>
     ${syn ? "" : `<button class="chip gruen${urteil === "gut" ? " an" : ""}" data-a="daumen" data-v="1">gut</button><button class="chip rot" data-a="daumen" data-v="0">raus</button>`}</div></div>`;
+  // immer da: die vier Regler, die man am häufigsten anfasst – alles Weitere zugeklappt darunter
+  const vorn = syn ? ["cut", "res", "envmod", "vol"] : ["vol", "tune", "decay", "cut"];
+  h += `<div class="zweispaltig" style="margin-top:8px">` + vorn.map((key) => rg("p:" + key)).join("") + `</div>`;
   for (const [titel, keys] of (syn ? I().seiten_synth : I().seiten_sample)) {
-    h += `<h3>${esc(titel)}</h3><div class="zweispaltig">` + keys.map((key) => rg("p:" + key)).join("") + `</div>`;
+    const rest = keys.filter((key) => !vorn.includes(key));
+    if (rest.length) h += klapp("klang:" + titel, titel, () => `<div class="zweispaltig">` + rest.map((key) => rg("p:" + key)).join("") + `</div>`, rest.map((key) => I().spur_regler[key].name).join(" · "));
   }
   const fest = (T.p.fest || []).includes(t);
-  h += `<h3>Würfel</h3><div class="reihe"><button class="chip${fest ? " an" : ""}" data-a="fest" data-v="${t}">${fest ? "bleibt beim Würfeln" : "wird mitgewürfelt"}</button>
-    <button class="chip" data-a="spurWuerfeln" style="color:var(--orange)">Linie neu würfeln</button></div>`;
+  h += klapp("klang:mehr", "Spur", () => `<div class="reihe"><button class="chip" data-a="typWechsel">${syn ? "zu Sample machen" : "zu Synth machen"}</button>
+    <button class="chip${fest ? " an" : ""}" data-a="fest" data-v="${t}">${fest ? "bleibt beim Würfeln" : "wird mitgewürfelt"}</button>
+    <button class="chip" data-a="spurWuerfeln" style="color:var(--orange)">Linie neu würfeln</button></div>`, syn ? "Synth" : "Sample");
   return h;
 }
 

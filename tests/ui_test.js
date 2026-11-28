@@ -50,6 +50,21 @@ async function ablauf(p, name) {
   pruefe(await T(p, "T.klaenge.frei.length") > 1000, "es fehlen Klänge");
   await p.screenshot({ path: `${fotos}/${name}-01-raster.png` });
 
+  // ---- aufgeräumt: im Normalfall ist nur das Nötige zu sehen, der Rest liegt in zugeklappten Bereichen ----
+  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, muster: 26, live: 12 };
+  for (const a of Object.keys(grenzen)) {
+    await ansicht(p, a);
+    const n = await p.locator("#mitte [data-a]:visible, #mitte .rg:visible").count();
+    pruefe(n <= grenzen[a], `Ansicht ${a}: ${n} Bedienelemente auf einmal – das ist zu viel (höchstens ${grenzen[a]})`);
+    await p.screenshot({ path: `${fotos}/${name}-00-${a}.png` });
+  }
+  await tipp(p, '#mitte [data-a="klapp"] >> nth=0');
+  pruefe(await p.locator("#mitte .klapp.auf").count() === 1, "Ein zugeklappter Bereich geht nicht auf");
+  await tipp(p, '#mitte .klapp.auf [data-a="klapp"]');
+  pruefe(await p.locator("#mitte .klapp.auf").count() === 0, "Ein Bereich klappt nicht wieder zu");
+  await p.evaluate(() => { T.alleAuf = true; });                 // ab hier alles offen: jede Funktion wird geprüft
+  await ansicht(p, "raster");
+
   // ---- der Klang startet ohne Verzögerung (Opus wird richtig beschnitten) ----
   const start = await p.evaluate(async () => {
     const b = await ctx.decodeAudioData(await (await fetch("k/0.opus")).arrayBuffer());
@@ -133,10 +148,15 @@ async function ablauf(p, name) {
   await tipp(p, '[data-a="drehen"][data-v="1"] >> nth=0');
   await tipp(p, '[data-a="taktKopieren"] >> nth=0');
   if (!hoch) await tipp(p, '#blatt [data-a="blattZu"]');
-  await tipp(p, '[data-a="musterLaenge"][data-v="64"]');
+  const laengeTipp = async (n) => {                             // quer liegt die Länge im Blatt „Bauen“
+    if (!hoch) await tipp(p, '[data-a="bauenBlatt"]');
+    await tipp(p, `[data-a="musterLaenge"][data-v="${n}"]`);
+    if (!hoch) await tipp(p, '#blatt [data-a="blattZu"]');
+  };
+  await laengeTipp(64);
   pruefe(await T(p, "T.p.muster[T.p.akt].len") === 64, "Länge ändern wirkt nicht");
   await tipp(p, '[data-a="seite"][data-v="3"]');
-  await tipp(p, '[data-a="musterLaenge"][data-v="32"]');
+  await laengeTipp(32);
   pruefe(await T(p, "T.seite") <= 1, "Seite bleibt hinter dem Musterende stehen");
   await tipp(p, "#rueck");
   await warte(p, 200);
@@ -322,6 +342,7 @@ async function ablauf(p, name) {
 
 async function zufallstest(p, name, n) {
   console.log(`— ${name}: Zufallstest (${n} Eingaben)`);
+  await p.evaluate(() => { T.alleAuf = false; T.auf = {}; });    // wie im Alltag: zugeklappt, der Zufall klappt selbst auf
   const groesse = p.viewportSize();
   await tipp(p, "#spiel");
   for (let i = 0; i < n; i++) {

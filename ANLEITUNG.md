@@ -1,5 +1,10 @@
 # Tekk-Maschine für Android – Anleitung
 
+## Aufgeräumt (ab 1.1)
+
+Jede Ansicht zeigt nur, was man beim Spielen braucht. Alles Seltenere liegt in Zeilen mit **▸** – antippen klappt sie
+auf, nochmal antippen wieder zu; rechts in der Zeile steht der aktuelle Wert. Nach jedem Start ist wieder alles zu.
+
 ## Oben: immer da
 
 | | |

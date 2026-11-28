@@ -4,8 +4,10 @@
 // ------------------------------------------------------------------------------------------------ Mischer
 const BAENKE = [["vol", "Pegel"], ["pan", "Pan"], ["cut", "Filter"], ["dly", "Delay"], ["rev", "Hall"], ["sc", "Pumpen"], ["fx2", "Psy-Effekt"], ["drive", "Zerre"]];
 function mischerHTML() {
-  const p = T.p, key = T.e.bank;
-  let h = `<div class="reihe" style="flex:none">` + BAENKE.map(([k, n]) => `<button class="chip klein${k === key ? " an" : ""}" data-a="bank" data-v="${k}">${n}</button>`).join("") + `</div><div class="pult">`;
+  const p = T.p, key = T.e.bank, mehr = T.alleAuf || (T.auf || {}).baenke || BAENKE.findIndex((x) => x[0] === key) >= 4;
+  let h = `<div class="reihe" style="flex:none">` + BAENKE.slice(0, mehr ? 8 : 4).map(([k, n]) => `<button class="chip klein${k === key ? " an" : ""}" data-a="bank" data-v="${k}">${n}</button>`).join("") +
+    `<button class="chip klein" data-a="klapp" data-v="baenke">${mehr ? "weniger" : "mehr …"}</button><span class="platz"></span>
+     <button class="chip klein${T.alleAuf || (T.auf || {}).szenen ? " an" : ""}" data-a="klapp" data-v="szenen">Szenen</button></div><div class="pult">`;
   for (let t = 0; t < NT; t++) {
     const sp = p.spuren[t], r = reglerInfo(`p:${t}:${key}`), w = ((r.wert - r.min) / (r.max - r.min)) * 100;
     h += `<div class="zug" style="--f:${FARBEN[t]}"><div class="nm">${esc(sp.name)}</div>
@@ -15,9 +17,12 @@ function mischerHTML() {
   const r = reglerInfo("g:vol"), w = ((r.wert - r.min) / (r.max - r.min)) * 100;
   h += `<div class="zug"><div class="nm" style="color:var(--hell)">Summe</div><div class="fd" data-r="g:vol" style="--w:${w.toFixed(1)}%"><i class="pg"></i><i class="pg" style="right:10px"></i></div>
     <div class="wt">${esc(r.text(r.wert))}</div><button data-a="alleLaut" style="grid-row:span 2;flex:1;max-height:72px">alle<br>laut</button></div></div>`;
-  h += `<div class="reihe eng" style="flex:none"><button class="chip klein${T.szSpeichern ? " an" : ""}" data-a="szSpeichern">Szene speichern</button>`;
-  for (let i = 0; i < 8; i++) h += `<button class="klein platz${p.szenen[i] == null ? "" : " chip an"}" style="padding:0;min-width:0" data-a="szene" data-v="${i}">${i + 1}</button>`;
-  return h + `</div>`;
+  if (T.alleAuf || (T.auf || {}).szenen) {
+    h += `<div class="reihe eng" style="flex:none"><button class="chip klein${T.szSpeichern ? " an" : ""}" data-a="szSpeichern">speichern</button>`;
+    for (let i = 0; i < 8; i++) h += `<button class="klein platz${p.szenen[i] == null ? "" : " chip an"}" style="padding:0;min-width:0" data-a="szene" data-v="${i}">${i + 1}</button>`;
+    h += `</div>`;
+  }
+  return h;
 }
 let pegelRef = [];
 function mischerTakt(z) {
@@ -39,30 +44,36 @@ function musterHTML() {
     h += `<button class="${leer ? "leer" : ""}${i === p.akt ? " gew" : ""}${T.spielt && i === T.lauf ? " lauf" : ""}${i === wartet ? " wartet" : ""}" data-a="muster" data-v="${i}">
       <b>${I().muster_namen[i]}</b><small>${esc((p.titel || [])[i] || (leer ? "frei" : "eigenes"))}</small></button>`;
   }
-  h += `</div><div class="reihe" style="margin-top:8px"><button class="chip" data-a="musterKopie">Kopie</button><button class="chip" data-a="variation">Variation davon</button>
-    <button class="chip" data-a="musterLeeren">Leeren</button><button class="chip" data-a="uebergang" style="color:var(--orange)">Übergang → nächstes</button>
-    ${Object.keys(m.auto || {}).length ? `<button class="chip" data-a="autoLoeschen">Bewegungen löschen (${Object.keys(m.auto).length})</button>` : ""}</div>`;
+  h += `</div><div class="reihe" style="margin-top:8px"><button class="chip platz gross" data-a="uebergang" style="color:var(--orange)">Übergang → nächstes</button>
+    <button class="chip platz gross" data-a="variation">Variation</button></div>`;
+  h += klapp("m:bearbeiten", "Muster bearbeiten", () => `<div class="reihe"><button class="chip" data-a="musterKopie">Kopie</button><button class="chip" data-a="musterLeeren">Leeren</button>
+    ${Object.keys(m.auto || {}).length ? `<button class="chip" data-a="autoLoeschen">Bewegungen löschen (${Object.keys(m.auto).length})</button>` : ""}</div>`, I().muster_namen[p.akt]);
 
-  h += `<h3>Lied-Kette</h3><div class="reihe"><button class="chip gruen${T.e.lied ? " an" : ""}" data-a="lied">${T.e.lied ? "Lied läuft durch" : "Muster bleibt stehen"}</button>`;
-  (p.kette || []).forEach((x, i) => {
-    h += `<button class="chip klein${T.e.lied && T.z && (T.z[41] | 0) === i ? " an" : ""}" data-a="ketteTipp" data-v="${i}">${I().muster_namen[x]}<span class="leise"> ×${(p.kette_n || [])[i] || 1}</span></button>`;
-  });
-  h += `<button class="chip klein" data-a="ketteDazu">＋ ${I().muster_namen[p.akt]}</button>${(p.kette || []).length ? `<button class="chip klein" data-a="ketteWeg">⌫</button>` : ""}</div>
-    <div class="leise" style="margin-top:4px">Eintrag antippen = Wiederholungen (1 · 2 · 4 · 8)</div>`;
+  h += klapp("m:kette", "Lied-Kette", () => {
+    let k = `<div class="reihe"><button class="chip gruen${T.e.lied ? " an" : ""}" data-a="lied">${T.e.lied ? "Lied läuft durch" : "Muster bleibt stehen"}</button>`;
+    (p.kette || []).forEach((x, i) => {
+      k += `<button class="chip klein${T.e.lied && T.z && (T.z[41] | 0) === i ? " an" : ""}" data-a="ketteTipp" data-v="${i}">${I().muster_namen[x]}<span class="leise"> ×${(p.kette_n || [])[i] || 1}</span></button>`;
+    });
+    return k + `<button class="chip klein" data-a="ketteDazu">＋ ${I().muster_namen[p.akt]}</button>${(p.kette || []).length ? `<button class="chip klein" data-a="ketteWeg">⌫</button>` : ""}</div>
+      <div class="leise" style="margin-top:4px">Eintrag antippen = Wiederholungen (1 · 2 · 4 · 8)</div>`;
+  }, T.e.lied ? "an" : "aus");
 
-  h += `<h3>Tonart</h3><div class="reihe">` + I().noten.map((n, i) => `<button class="chip klein${i === (p.grundton | 0) % 12 ? " an" : ""}" style="min-width:44px" data-a="grundton" data-v="${i}">${n}</button>`).join("") + `</div>
-    <div class="reihe" style="margin-top:6px">` + Object.keys(I().skalen).map((n) => `<button class="chip klein${n === p.skala ? " an" : ""}" data-a="skala" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`;
+  h += klapp("m:tonart", "Tonart", () => `<div class="reihe">` + I().noten.map((n, i) => `<button class="chip klein${i === (p.grundton | 0) % 12 ? " an" : ""}" style="min-width:44px" data-a="grundton" data-v="${i}">${n}</button>`).join("") + `</div>
+    <div class="reihe" style="margin-top:6px">` + Object.keys(I().skalen).map((n) => `<button class="chip klein${n === p.skala ? " an" : ""}" data-a="skala" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`, tonartText());
 
-  h += `<h3>Akkordfolge</h3><div class="reihe"><span class="leise">Akkorde</span>`;
-  for (let i = 1; i <= 8; i++) h += `<button class="chip klein${ak.n === i ? " an" : ""}" style="min-width:38px;padding:0" data-a="akkN" data-v="${i}">${i}</button>`;
-  h += `</div><div class="reihe" style="margin-top:6px">`;
-  for (let i = 0; i < ak.n; i++) {
-    h += `<div class="akk"><button data-a="akk" data-v="${i}" data-d="1">▲</button><b${T.spielt && T.z && (T.z[36] | 0) === i ? ' style="color:var(--gruen)"' : ""}>${I().noten[(((p.grundton | 0) + ak.stufen[i]) % 12 + 12) % 12]}</b><button data-a="akk" data-v="${i}" data-d="-1">▼</button></div>`;
-  }
-  h += `</div><div class="reihe" style="margin-top:6px"><span class="leise">jeder dauert</span>` +
-    I().folge_schritte.map(([n, name]) => `<button class="chip klein${ak.schritte === n ? " an" : ""}" data-a="akkDauer" data-v="${n}">${esc(name)}</button>`).join("") + `</div>`;
+  h += klapp("m:akkorde", "Akkordfolge", () => {
+    let k = `<div class="reihe"><span class="leise">Akkorde</span>`;
+    for (let i = 1; i <= 8; i++) k += `<button class="chip klein${ak.n === i ? " an" : ""}" style="min-width:38px;padding:0" data-a="akkN" data-v="${i}">${i}</button>`;
+    k += `</div><div class="reihe" style="margin-top:6px">`;
+    for (let i = 0; i < ak.n; i++) {
+      k += `<div class="akk"><button data-a="akk" data-v="${i}" data-d="1">▲</button><b${T.spielt && T.z && (T.z[36] | 0) === i ? ' style="color:var(--gruen)"' : ""}>${I().noten[(((p.grundton | 0) + ak.stufen[i]) % 12 + 12) % 12]}</b><button data-a="akk" data-v="${i}" data-d="-1">▼</button></div>`;
+    }
+    return k + `</div><div class="reihe" style="margin-top:6px"><span class="leise">jeder dauert</span>` +
+      I().folge_schritte.map(([n, name]) => `<button class="chip klein${ak.schritte === n ? " an" : ""}" data-a="akkDauer" data-v="${n}">${esc(name)}</button>`).join("") + `</div>`;
+  }, ak.stufen.slice(0, ak.n).map((x) => I().noten[(((p.grundton | 0) + x) % 12 + 12) % 12]).join(" "));
 
-  h += `<h3>Auto-Fill</h3><div class="reihe">` + [[0, "aus"], [4, "alle 4 Takte"], [8, "alle 8 Takte"]].map(([n, name]) => `<button class="chip klein${(T.e.autofill | 0) === n ? " an" : ""}" data-a="autofill" data-v="${n}">${name}</button>`).join("") + `</div>`;
+  h += klapp("m:fill", "Auto-Fill", () => `<div class="reihe">` + [[0, "aus"], [4, "alle 4 Takte"], [8, "alle 8 Takte"]].map(([n, name]) => `<button class="chip klein${(T.e.autofill | 0) === n ? " an" : ""}" data-a="autofill" data-v="${n}">${name}</button>`).join("") + `</div>`,
+    (T.e.autofill | 0) ? "alle " + T.e.autofill + " Takte" : "aus");
   return h;
 }
 
@@ -82,15 +93,20 @@ const FLAECHEN = [["fill", "Fill", "#ff9000"], ["build", "Aufbau", "#f5d90a"], [
 const XY_ZIELE = [["fres", "Resonanz"], ["dly_fb", "Echos"], ["drive", "Zerre"], ["rev_mix", "Hall"]];
 function liveHTML() {
   let h = `<div class="live"><div><div class="xy" id="xy"><span style="left:8px;bottom:6px">◀ Tiefpass</span><span style="right:8px;bottom:6px">Hochpass ▶</span>
-    <span style="left:50%;top:6px;transform:translateX(-50%)">▲ ${XY_ZIELE.find((x) => x[0] === T.e.xy)[1]}</span><i></i></div>
-    <div class="reihe" style="margin-top:6px"><span class="leise">nach oben:</span>` + XY_ZIELE.map(([k, n]) => `<button class="chip klein${T.e.xy === k ? " an" : ""}" data-a="xyZiel" data-v="${k}">${n}</button>`).join("") + `</div></div>
+    <span style="left:50%;top:6px;transform:translateX(-50%)">▲ ${XY_ZIELE.find((x) => x[0] === T.e.xy)[1]}</span><i></i></div></div>
     <div><div class="flaechen">` + FLAECHEN.map(([k, n, f]) => `<button class="${T.live[k] ? "an" : ""}" style="--k:${f}" data-h="${k}">${n}</button>`).join("") + `</div>
-    <div class="reihe" style="margin-top:6px"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "rastet ein" : "nur solange gedrückt"}</button><span class="leise">Stotter</span>` +
-    I().stotter.map(([, n], i) => `<button class="chip klein${(T.e.stotter | 0) === i ? " an" : ""}" data-a="stotter" data-v="${i}">${n}</button>`).join("") + `</div></div></div>`;
-  h += `<h3>Summe</h3><div class="zweispaltig">${rg("g:filter")}${rg("g:fres")}${rg("g:vol")}${rg("g:drive")}${rg("g:swing")}${rg("g:sc_time")}</div>`;
-  h += `<h3>Delay und Hall</h3><div class="zweispaltig">${rg("g:dly_time")}${rg("g:dly_fb")}${rg("g:dly_mix")}${rg("g:rev_size")}${rg("g:rev_mix")}${rg("g:rev_damp")}</div>`;
-  h += `<h3>Psy-Effekt</h3><div class="zweispaltig">${rg("g:fx2_art")}${rg("g:fx2_rate")}${rg("g:fx2_tiefe")}${rg("g:fx2_mix")}</div>`;
-  h += `<h3>Tonhöhe</h3>${rg("g:transpose")}`;
+    <div class="reihe" style="margin-top:6px"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div></div></div>`;
+  // immer da: die vier Regler für die Summe – der Rest ist zugeklappt
+  h += `<div class="zweispaltig" style="margin-top:8px">${rg("g:vol")}${rg("g:dly_fb")}${rg("g:rev_mix")}${rg("g:drive")}</div>`;
+  h += klapp("l:feld", "Filterfeld und Stotter", () => `<div class="reihe"><span class="leise">Feld nach oben:</span>` +
+    XY_ZIELE.map(([k, n]) => `<button class="chip klein${T.e.xy === k ? " an" : ""}" data-a="xyZiel" data-v="${k}">${n}</button>`).join("") + `</div>
+    <div class="reihe" style="margin-top:6px"><span class="leise">Stotter:</span>` +
+    I().stotter.map(([, n], i) => `<button class="chip klein${(T.e.stotter | 0) === i ? " an" : ""}" data-a="stotter" data-v="${i}">${n}</button>`).join("") + `</div>`,
+    XY_ZIELE.find((x) => x[0] === T.e.xy)[1] + " · " + I().stotter[(T.e.stotter | 0) % I().stotter.length][1]);
+  h += klapp("l:summe", "Filter, Swing, Pumpen", () => `<div class="zweispaltig">${rg("g:filter")}${rg("g:fres")}${rg("g:swing")}${rg("g:sc_time")}</div>`);
+  h += klapp("l:raum", "Delay und Hall", () => `<div class="zweispaltig">${rg("g:dly_time")}${rg("g:dly_mix")}${rg("g:rev_size")}${rg("g:rev_damp")}</div>`);
+  h += klapp("l:psy", "Psy-Effekt", () => `<div class="zweispaltig">${rg("g:fx2_art")}${rg("g:fx2_rate")}${rg("g:fx2_tiefe")}${rg("g:fx2_mix")}</div>`, globText("fx2_art", T.p.g.fx2_art));
+  h += klapp("l:ton", "Tonhöhe", () => rg("g:transpose"), globText("transpose", T.p.g.transpose));
   return h;
 }
 function liveSetzen(name, an) {
@@ -151,15 +167,17 @@ function blattZu() {
   return true;
 }
 function wurfBlatt() {
-  const p = T.p;
-  let h = `<div class="blatt-kopf"><b>Würfel</b><button data-a="blattZu">Fertig</button></div><h3>Stil</h3><div class="reihe">` +
-    I().stile.map((s) => `<button class="chip${s === T.e.stil ? " an" : ""}" data-a="stil" data-v="${esc(s)}">${esc(s)}</button>`).join("") + `</div><h3>Art</h3><div class="reihe">` +
-    I().arten.map((s) => `<button class="chip${s === T.e.art ? " an" : ""}" data-a="art" data-v="${esc(s)}">${esc(s)}</button>`).join("") + `</div>
-    <div class="leise" style="margin-top:6px">${esc(I().arten_text[T.e.art] || "")}</div>
-    <h3>Festhalten – diese Spuren bleiben beim Würfeln</h3><div class="reihe">` +
+  const p = T.p, fest = (p.fest || []).map((t) => p.spuren[t].name).join(", ");
+  let h = `<div class="blatt-kopf"><b>Würfel</b><button data-a="blattZu">Fertig</button></div><div class="reihe">` +
+    I().stile.map((s) => `<button class="chip${s === T.e.stil ? " an" : ""}" data-a="stil" data-v="${esc(s)}">${esc(s)}</button>`).join("") + `</div>
+    <button class="gross" style="width:100%;margin:12px 0 6px;color:var(--orange);border-color:#7a4a10;background:#2c1c08" data-a="wuerfeln">Würfeln · ${esc(T.e.stil)}</button>`;
+  h += klapp("w:art", "Art", () => `<div class="reihe">` + I().arten.map((s) => `<button class="chip${s === T.e.art ? " an" : ""}" data-a="art" data-v="${esc(s)}">${esc(s)}</button>`).join("") + `</div>
+    <div class="leise" style="margin-top:6px">${esc(I().arten_text[T.e.art] || "")}</div>`, T.e.art);
+  h += klapp("w:fest", "Spuren festhalten", () => `<div class="reihe">` +
     p.spuren.map((sp, t) => `<button class="chip klein${(p.fest || []).includes(t) ? " an" : ""}" style="border-bottom:3px solid ${FARBEN[t]}" data-a="fest" data-v="${t}">${esc(sp.name)}</button>`).join("") + `</div>
-    <div class="reihe" style="margin-top:10px"><button class="chip gruen${T.e.im_takt ? " an" : ""}" data-a="imTakt">${T.e.im_takt ? "läuft Musik: Wechsel auf die nächste Eins" : "läuft Musik: sofort umschalten"}</button></div>
-    <button class="gross" style="width:100%;margin-top:12px;color:var(--orange);border-color:#7a4a10;background:#2c1c08" data-a="wuerfeln">Würfeln · ${esc(T.e.stil)}</button>`;
+    <div class="leise" style="margin-top:4px">Diese Spuren bleiben beim Würfeln, wie sie sind.</div>`, fest || "keine");
+  h += klapp("w:takt", "Wechsel bei laufender Musik", () => `<div class="reihe"><button class="chip gruen${T.e.im_takt ? " an" : ""}" data-a="imTakt">${T.e.im_takt ? "auf die nächste Eins" : "sofort umschalten"}</button></div>`,
+    T.e.im_takt ? "auf die nächste Eins" : "sofort");
   blatt(h, "wurf");
 }
 function tempoBlatt() {
@@ -173,24 +191,25 @@ function tempoBlatt() {
 function menue() {
   const p = T.p, liste = projektListe(), korb = lager("tekk.papierkorb", []);
   let h = `<div class="blatt-kopf"><b>${esc(p.datei || p.name || "Track")}</b><button data-a="blattZu">Fertig</button></div>
-    <h3>Projekt</h3><div class="reihe"><button class="chip" data-a="speichern">Speichern</button><button class="chip" data-a="speichernNeu">Als neues speichern</button>
-    <button class="chip" data-a="neu">Neu (leer)</button><button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button></div>`;
-  if (liste.length || korb.length) {
-    h += `<h3>Gespeichert</h3><div class="liste">` + liste.map((x) => `<div class="zeile2"><button data-a="laden" data-v="${esc(x.name)}">${esc(x.name)}</button><button data-a="loeschen" data-v="${esc(x.name)}" aria-label="Löschen">✕</button></div>`).join("") +
-      (korb.length ? `<button data-a="zurueckholen" class="leise">Gelöschtes zurückholen (${korb.length})</button>` : "") + `</div>`;
+    <div class="reihe"><button class="chip platz gross" data-a="speichern">Speichern</button><button class="chip platz gross" data-a="speichernNeu">Als neues speichern</button></div>`;
+  if (liste.length) {
+    h += `<h3>Gespeichert</h3><div class="liste">` + liste.map((x) => `<div class="zeile2"><button data-a="laden" data-v="${esc(x.name)}">${esc(x.name)}</button><button data-a="loeschen" data-v="${esc(x.name)}" aria-label="Löschen">✕</button></div>`).join("") + `</div>`;
   }
-  h += `<h3>Fertige Tracks</h3><div class="reihe">` + I().werk.map((n) => `<button class="chip" data-a="werk" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>
-    <h3>Anzeige</h3><div class="reihe"><button class="chip gruen${T.e.folgen ? " an" : ""}" data-a="folgen">Raster folgt dem Takt</button></div>
-    <h3>Kurz erklärt</h3><div class="leise" style="line-height:1.5">
+  if (korb.length) h += `<div class="liste"><button data-a="zurueckholen" class="leise">Gelöschtes zurückholen (${korb.length})</button></div>`;
+  h += klapp("menue:werk", "Fertige Tracks", () => `<div class="reihe">` + I().werk.map((n) => `<button class="chip" data-a="werk" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`, I().werk.length + " Stück");
+  h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
+    <button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button>
+    <button class="chip gruen${T.e.folgen ? " an" : ""}" data-a="folgen">Raster folgt dem Takt</button></div>`);
+  h += klapp("menue:hilfe", "Kurz erklärt", () => `<div class="leise" style="line-height:1.5">
     <b>Würfel</b> oben = kompletter neuer Track im gewählten Stil (daneben wählen). <b>Raster:</b> tippen setzt oder löscht einen Schritt, wischen setzt mehrere, lange drücken stellt ihn fein ein.
     <b>Klang:</b> jede Spur ist Sample oder Synth – „Klang wählen“ öffnet das Regal, antippen = hören und nehmen. <b>Muster:</b> 16 Plätze, antippen wechselt im Takt.
     <b>Live:</b> Flächen festhalten, das große Feld ist der Filter. <b>↶</b> nimmt den letzten Eingriff zurück. Regler: wischen, antippen oder doppelt tippen (= Grundwert).
-    „Als Datei sichern“ schreibt dasselbe Format wie die Tekk-Maschine auf dem Zynthian.</div>
-    <div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>`;
+    Zeilen mit ▸ klappen auf, was man seltener braucht. „Als Datei sichern“ schreibt dasselbe Format wie die Tekk-Maschine auf dem Zynthian.</div>`);
+  h += `<div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>`;
   blatt(h, "menue");
 }
 function bauenBlatt() {
-  blatt(`<div class="blatt-kopf"><b style="color:${FARBEN[T.spur]}">Bauen · ${esc(T.p.spuren[T.spur].name)}</b><button data-a="blattZu">Fertig</button></div>${bauenHTML()}${rg("x:tlen")}`, "bauen");
+  blatt(`<div class="blatt-kopf"><b style="color:${FARBEN[T.spur]}">Bauen · ${esc(T.p.spuren[T.spur].name)}</b><button data-a="blattZu">Fertig</button></div>${bauenHTML()}`, "bauen");
 }
 function blattNeu() {                              // offenes Blatt mit frischen Werten neu aufbauen
   const f = { wurf: wurfBlatt, tempo: tempoBlatt, menue, schritt: schrittBlatt, bauen: bauenBlatt, regal: () => regalBlatt(T.regalFach) }[T.blatt];
@@ -298,6 +317,7 @@ function tippen() {
 }
 
 const A = {
+  klapp(el) { T.auf = T.auf || {}; T.auf[el.dataset.v] = !T.auf[el.dataset.v]; if (T.blatt) blattNeu(); else zeichnen(); },
   spiel() { ton({ c: "play", an: T.spielt ? 0 : 1 }); if (T.spielt) liveAus(); },
   ansicht(el) { T.ansicht = el.dataset.v; $("#mitte").scrollTop = 0; zeichnen(); $("#mitte").scrollTop = 0; },
   wuerfeln,
@@ -328,6 +348,7 @@ const A = {
     m.len = neu;
     musterSenden();
     zeichnen();
+    blattNeu();
   },
   spurWuerfeln() { merken(); M().spuren[T.spur] = py("spur_wuerfeln", T.p, T.p.akt, T.spur); musterSenden([T.spur]); melde(T.p.spuren[T.spur].name + " neu gewürfelt", 1.5); neuZeigen(); },
   figur(el) {

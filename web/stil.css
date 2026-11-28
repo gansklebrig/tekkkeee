@@ -193,3 +193,13 @@ body { display: grid; grid-template: "kopf" var(--kopf) "mitte" 1fr "leiste" var
 #hinweis { position: fixed; left: 50%; top: calc(var(--kopf) + 8px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 40; max-width: 92vw;
   background: #2c2218; border: 1px solid var(--gold); color: var(--text); padding: 9px 14px; border-radius: 12px; font-size: 14px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
 #hinweis.an { opacity: 1; }
+
+/* ---- zuklappbare Bereiche: zu sieht man nur eine ruhige Zeile ---- */
+.klapp { margin-top: 6px; border: 1px solid var(--linie); border-radius: 10px; background: var(--karte); }
+.klapp-kopf { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 40px; background: none; border: 0; text-align: left; color: var(--leise); }
+.klapp-kopf span { flex: none; }
+.klapp-kopf small { flex: 1; text-align: right; color: var(--leise); opacity: .8; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.klapp-kopf i { font-style: normal; width: 14px; text-align: center; }
+.klapp.auf { border-color: #5a4630; }
+.klapp.auf .klapp-kopf { color: var(--hell); }
+.klapp-inhalt { padding: 2px 10px 10px; }
