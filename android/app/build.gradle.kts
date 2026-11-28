@@ -20,7 +20,7 @@ android {
     }
 
     // Fester Schlüssel: liegt verschlüsselt im Repo (keystore/tekk.jks.enc) und wird auf GitHub mit dem Secret
-    // KEYSTORE_PASSPHRASE entschlüsselt. Fehlt er (z. B. lokal), wird mit dem Debug-Schlüssel signiert – so gebaute
+    // „secretekk“ entschlüsselt. Fehlt er (z. B. lokal), wird mit dem Debug-Schlüssel signiert – so gebaute
     // APKs lassen sich nicht über die GitHub-Version installieren.
     val schluessel = rootProject.file("keystore/tekk.jks")
     signingConfigs {

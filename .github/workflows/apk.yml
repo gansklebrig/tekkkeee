@@ -87,10 +87,10 @@ jobs:
       # eine APK mit wechselndem Schlüssel ließe sich später nicht aktualisieren.
       - name: Signaturschlüssel entschlüsseln
         env:
-          KEYSTORE_PASSPHRASE: ${{ secrets.KEYSTORE_PASSPHRASE }}
+          KEYSTORE_PASSPHRASE: ${{ secrets.SECRETEKK }}
         run: |
           if [ -z "$KEYSTORE_PASSPHRASE" ]; then
-            echo "::warning::Secret KEYSTORE_PASSPHRASE fehlt (Settings → Secrets and variables → Actions) – es wird nur zur Probe gebaut, ohne Release."
+            echo "::warning::Secret „secretekk“ fehlt (Settings → Secrets and variables → Actions) – es wird nur zur Probe gebaut, ohne Release."
             echo "TEKK_SIGNIERT=nein" >> "$GITHUB_ENV"
           else
             openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 \

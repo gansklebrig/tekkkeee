@@ -49,4 +49,4 @@ node tests/ui_test.js
 `dist/www` läuft auch einfach im Browser (http://127.0.0.1:8123) – praktisch zum Ausprobieren am Rechner.
 
 Die Versionsnummer steht in `VERSION`; GitHub hängt die Lauf-Nummer an. Der Signaturschlüssel liegt verschlüsselt in
-`android/keystore/tekk.jks.enc`, das Kennwort dazu als Secret `KEYSTORE_PASSPHRASE` im Repository.
+`android/keystore/tekk.jks.enc`, das Kennwort dazu als Secret `secretekk` im Repository.
