@@ -445,6 +445,8 @@ class App:
         self.gruppe_merk = {}
         if self.e.get("regler_stand") != self.REGLER_STAND:    # die Auswahl der Drehregler wurde neu geordnet – alte Wahl verwerfen
             self.e["regler_wahl"], self.e["regler_stand"] = {}, self.REGLER_STAND
+        if self.e.get("ueb_stand") != 2:                       # seit 0.27 gibt es die weichen Übergänge: einmalig auf „von selbst“ stellen
+            self.e["ueb_art"], self.e["ueb_stand"] = "", 2
         self.rec = False
         self.mitschnitt = False
         self.toast = ("", 0.0)

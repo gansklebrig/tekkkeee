@@ -380,10 +380,21 @@ def melodie(r, skala, dichte=0.5):
     return s
 
 
+def flaeche_form(r, bewegt=0.5):
+    """Wie eine Fläche oder ein Akkord-Instrument seine zwei Takte füllt: lang liegend, in Halben, vorgezogen, atmend …
+    bewegt: 0 = nur liegen lassen … 1 = auch rhythmische Formen"""
+    formen = [{0: 14, 16: 14}, {0: 14, 16: 14}, {0: 30}, {0: 7, 8: 7, 16: 7, 24: 7}, {0: 9, 10: 5, 16: 9, 26: 5}, {4: 11, 20: 11}, {0: 14, 16: 6, 24: 6},
+              {0: 5, 6: 9, 16: 5, 22: 9}]
+    if bewegt >= 0.5:
+        formen += [{0: 3, 3: 3, 6: 9, 16: 3, 19: 3, 22: 9}, {2: 5, 10: 5, 18: 5, 26: 5}, {0: 11, 12: 3, 16: 11, 28: 3}]
+    f = r.choice(formen)
+    return {pos: schritt(vel=88 if pos % 16 == 0 else 80, laenge=ln) for pos, ln in f.items()}
+
+
 def stab_ruhig(r, ruhig):
     """Akkord-Spur der ruhigen Stile: Dub = kurze Schläge neben dem Schlag (das Echo macht den Rest), sonst lange Fläche."""
     if ruhig == 1:
-        return {0: schritt(vel=88, laenge=14), **({16: schritt(vel=84, laenge=14)} if r.random() < 0.7 else {})}
+        return flaeche_form(r, 0.7)
     if ruhig == 2:                                     # Skank: auf Zwei und Vier, manchmal doppelt
         s = {i: schritt(vel=r.choice([88, 100]), laenge=1) for i in (4, 12, 20, 28)}
         if r.random() < 0.5:
@@ -522,7 +533,7 @@ def stab(r, skala, folge, stil):
     vorlagen = [[3, 11], [0, 3, 6], [2, 5, 10, 13], [6, 14], [0, 3, 6, 8, 11, 14], [4, 7, 12], [2, 10], [0, 6, 10], [3, 6, 11, 14], [1, 4, 9, 12],
                 [0, 7], [2, 6, 10, 14], [5, 8, 13], [0, 3, 10, 13]]
     if stil == "Ambient-Techno":
-        return {0: schritt(vel=84, note=folge[0], laenge=14), 16: schritt(vel=80, note=folge[6], laenge=14)}
+        return {pos: s_[:1] + [folge[pos // 4]] + s_[2:] for pos, s_ in flaeche_form(r, 0.2).items()}
     v = r.choice(vorlagen)
     v2 = v if r.random() < 0.55 else r.choice(vorlagen)   # zweiter Takt: gleich – oder eine Antwort
     s = {}
@@ -1128,7 +1139,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     welle = d.get("welle", 0)
     if welle:
         teile[5] = arpeggio(r, sk, r.choice([0.9, 0.9, 0.5])) if welle == 1 else klage(r, sk)
-        teile[6] = {0: schritt(vel=88, laenge=15), 16: schritt(vel=84, laenge=15)}
+        teile[6] = flaeche_form(r, 0.4)
         absteigend = [7, 4, 0, -5]                                   # Tom-Lauf ins nächste Muster, nicht jedes Mal
         teile[3] = {28 + i_: schritt(vel=104 - 4 * i_, note=absteigend[i_], prob=55) for i_ in range(4)}
         if r.random() < 0.5:
@@ -1144,13 +1155,20 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         teile[5] = melodie(r, sk, {"Verträumt": 0.3, "Wild": 0.9}.get(art, 0.6))
     flaeche = p.pop("_flaeche", False)
     if flaeche and not ruhig:
-        teile[6] = {0: schritt(vel=88, laenge=14), **({16: schritt(vel=84, laenge=14)} if r.random() < 0.7 else {})}
+        teile[6] = flaeche_form(r, 0.3 if art in ("Verträumt", "Dunkel") else 0.7)
     if d.get("psy"):
         teile[3] = {i: schritt(vel=r.choice([70, 84, 100]), prob=r.choice([100, 100, 75])) for i in range(L) if euklid(r.choice([5, 7]), 16, r.randint(0, 5))[i % 16] and i % 4}
         teile[7] = {pos: schritt(vel=r.choice([80, 96, 110]), note=r.choice([0, 0, 0, _grad(sk, 2), _grad(sk, 4), _grad(sk, 4) - 12, 12]), prob=r.choice([100, 80, 60]))
                     for pos in r.sample([3, 6, 10, 13, 14, 19, 22, 27, 30], 3 + d["psy"])}
         if d["psy"] >= 2:
             teile[6] = {0: schritt(vel=96)}
+        if d["psy"] == 2:
+            # Dark Psy, wie es gebaut wird: die Effekt-Schläge sitzen am Ende der Phrase (letzte Viertel jedes Takts), nicht irgendwo;
+            # die Fläche rückt im zweiten Takt manchmal einen Halbton – diese Reibung ist der dunkle Ton des Stils
+            teile[7] = {pos: schritt(vel=r.choice([84, 96, 110]), note=r.choice([0, 0, 0, 1, -2, 12]), prob=r.choice([100, 85, 65]))
+                        for pos in sorted(r.sample([12, 14, 28, 30, 31], 3) + r.sample([6, 22, 27], 1))}
+            if r.random() < 0.5:
+                teile[6][16] = schritt(vel=88, note=r.choice([1, 1, -2, 0]))
         if d["psy"] == 3:                              # Hi-Tech: Kick mit Vorschlag, Lead stottert und springt, Effekte wirbeln
             teile[0] = {i: schritt(vel=120 if i % 4 == 0 else 96) for i in range(L) if i % 4 == 0 or (i % 16 in (14,) and r.random() < 0.7)}
             if not instr5:
