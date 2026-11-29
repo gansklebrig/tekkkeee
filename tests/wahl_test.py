@@ -58,7 +58,11 @@ hart = sum(je_ziel[s][a] for s in ("Hardtekk", "Hi-Tech", "Psycore") for a in ("
 sanft = sum(je_ziel[s][a] for s in ("Hardtekk", "Hi-Tech", "Psycore") for a in ("abbau", "kaskade"))
 ruhig_s = sum(je_ziel[s][a] for s in ("Downtempo", "Dub", "Ambient-Techno") for a in ("abbau", "kaskade", "vorbote", "uebergabe"))
 ruhig_h = sum(je_ziel[s][a] for s in ("Downtempo", "Dub", "Ambient-Techno") for a in ("wirbel", "bassdrop"))
-pruef(hart > 2 * sanft, f"zupackende Ziele: Aufbau, Bass-Tausch und Wirbel ({hart}) weit öfter als Abbau und Kaskade ({sanft})")
+schnitt_ = sum(n_ for z_ in je_ziel.values() for a_, n_ in z_.items() if a_ in wechsel.SCHNITT)
+gesamt_ = sum(n_ for z_ in je_ziel.values() for n_ in z_.values())
+pruef(schnitt_ <= 0.33 * gesamt_, f"Arten mit hörbarem Schnitt (Aufbau, Bass-Tausch, Abbau, Wirbel, Tunnel, Echo-Brücke, Nebel) sind die Ausnahme: {schnitt_} von {gesamt_}")
+pruef(hart >= 3 and hart > sum(je_ziel[s][a] for s in ("Downtempo", "Dub", "Ambient-Techno") for a in ("aufbau", "bassdrop", "wirbel")),
+      f"… und kommen, wenn, dann bei den zupackenden Zielen ({hart}; Abbau und Kaskade dort {sanft})")
 pruef(ruhig_s > 5 * max(1, ruhig_h), f"ruhige Ziele: Abbau, Kaskade und die Melodie-Übergänge ({ruhig_s}) statt Wirbel und Bass-Tausch ({ruhig_h})")
 pruef(all(a in wechsel.NAMEN for a in wechsel.WEICH + wechsel.HART), "jede Art hat einen Namen für die Liste")
 print()

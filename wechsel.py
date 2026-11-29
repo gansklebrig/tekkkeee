@@ -109,6 +109,11 @@ def _gemuet(projekt):
 ZULETZT = []                                                # die letzten Übergänge – derselbe soll nicht gleich wiederkommen
 
 
+SCHNITT = {"aufbau": 0.22, "nebel": 0.2, "dub": 0.3, "bassdrop": 0.35, "abbau": 0.5, "tunnel": 0.6, "wirbel": 0.5}
+# Effekt-Grundwerte, die beim Wechsel nicht springen, sondern über zwei Takte gleiten (ein Sprung in Zerre, Hall oder Echo ist ein Schnitt)
+GLEITEN = ("drive", "dly_mix", "rev_size", "rev_mix", "rev_damp", "fx2_rate", "fx2_tiefe", "fx2_mix", "vol", "sc_time")
+
+
 def waehlen(alt, neu):
     """Der passende weiche Übergang für dieses Paar – ausgesucht nach dem Track, der kommt:
     zupackende Stile (Tekk, Hardtekk, Psy, Hi-Tech) bekommen Aufbau, Bass-Tausch und Morphen; ruhige (Ambient, Downtempo, Dub,
@@ -120,9 +125,9 @@ def waehlen(alt, neu):
     if weit > 0.30:                                             # Tempo zu weit zum Gleiten: es springt – dort, wo man es nicht hört
         # im Nebel oder Echo (kein Rhythmus) · im Abbau, wenn nur noch Bass und Fläche im Hall stehen · beim Einschlag nach Aufbau
         # oder Wirbel (das letzte Viertel davor schweigt, dann kommt der neue Track in seinem Tempo)
-        wahl = ({"abbau": 5, "nebel": 3, "dub": 2, "aufbau": 1} if gn["ruhig"] else {"aufbau": 5, "abbau": 3, "nebel": 2, "dub": 1})
+        wahl = ({"abbau": 7, "nebel": 1.5, "dub": 1, "aufbau": 1} if gn["ruhig"] else {"abbau": 5, "aufbau": 4, "nebel": 1, "dub": 0.5})
         if not gn["ruhig"] and (gn["psy"] >= 3 or stil in ("Hardtekk", "Tekk", "Psy-Bounce")):
-            wahl["wirbel"] = 3
+            wahl["wirbel"] = 2
     elif weit > 0.15:                                           # das Tempo braucht viele Takte
         wahl = ({"abbau": 4, "kaskade": 3, "morph": 3, "staffel": 2, "nebel": 1, "fluss": 1} if gn["ruhig"] else
                 {"aufbau": 4, "morph": 4, "abbau": 2, "staffel": 2, "tunnel": 1, "nebel": 1})
@@ -164,12 +169,23 @@ def waehlen(alt, neu):
     if weit > 0.09:                                             # diese Arten sind zu kurz, um das Tempo mitzunehmen
         for kurz in ("bassdrop", "wurzel"):
             wahl.pop(kurz, None)
+    # Gemessen (Klangsprung von einer Sekunde zur nächsten, über dem, was die Tracks von sich aus tun): Vorbote, Übergabe, Frage und
+    # Antwort, Ton um Ton, Morphen, Staffel, Kaskade und Fluss bleiben unter 2 dB – Aufbau, Bass-Tausch, Abbau, Echo-Brücke und Nebel
+    # haben einen hörbaren Schnitt (7 bis 25 dB). Die mit Schnitt sind das Besondere, nicht die Regel: sie kommen selten –
+    # außer das Tempo liegt so weit weg, dass es nur dort wechseln kann.
+    if weit <= 0.30:
+        for hart_, mal_ in SCHNITT.items():
+            if hart_ in wahl:
+                wahl[hart_] = wahl[hart_] * mal_
+        for sanft_ in ("morph", "staffel", "fluss", "kaskade"):
+            if sanft_ in wahl:
+                wahl[sanft_] = wahl[sanft_] * 1.5
     for i, alt_ in enumerate(reversed(ZULETZT[-2:])):           # was gerade dran war, kommt seltener (das letzte gar nicht)
         if alt_ in wahl and len(wahl) > 1:
             if i == 0:
                 del wahl[alt_]
             else:
-                wahl[alt_] = max(1, wahl[alt_] // 3)
+                wahl[alt_] = wahl[alt_] / 3.0
     art = _r.choices(list(wahl), weights=list(wahl.values()))[0]
     ZULETZT.append(art)
     del ZULETZT[:-4]
@@ -214,8 +230,11 @@ def _weich(app, w, alt, neu, art, s0):
         spuren = [t for t in spuren if t not in bleibt]
         plan.append((ab + grenze, lambda: _spuren_senden(app, spuren, w["m"], leise)))
 
+    gleit = tuple(k_ for k_ in GLEITEN if abs(float(alt["g"].get(k_, 0)) - float(neu["g"].get(k_, 0))) > 0.004)
+
     def glob(grenze, mit_tempo=False):
-        plan.append((ab + grenze, lambda: _global_senden(app, ohne=() if mit_tempo else ("bpm",))))
+        w.setdefault("glob_bei", grenze)
+        plan.append((ab + grenze, lambda: _global_senden(app, ohne=(() if mit_tempo else ("bpm",)) + gleit)))
 
     def stumm(spuren, grenze, an):
         for t in [t for t in spuren if t not in bleibt]:
@@ -246,7 +265,8 @@ def _weich(app, w, alt, neu, art, s0):
         aus(spuren, min(von, grenze - 0.25), grenze - 0.0625)
 
     def glob_ohne_filter(grenze):
-        plan.append((ab + grenze, lambda: _global_senden(app, ohne=("bpm", "filter", "fres"))))
+        w.setdefault("glob_bei", grenze)
+        plan.append((ab + grenze, lambda: _global_senden(app, ohne=("bpm", "filter", "fres") + gleit)))
 
     def fahrt(key, a, b, von, bis):
         """ein Regler der Summe fährt (Filter, Resonanz)"""
@@ -575,10 +595,10 @@ def _weich(app, w, alt, neu, art, s0):
         tausch(TOPS + TONAL, L - 1)                             # alles Leise wechselt schon einen Takt vorher
         glob_ohne_filter(L - 1)
         if not extern:
-            fahrt("filter", fa, 0.86, L - _r.choice([2, 2, 3]), L - 0.07)
+            fahrt("filter", fa, 0.74, L - _r.choice([2, 2, 3]), L - 0.07)
             fahrt("fres", ra, max(ra, 0.5), L - 2, L - 0.07)
         plan.append((ab + L - _r.choice([1, 2]), g("build", 1)))
-        if springt or (not ruhig and _r.random() < 0.35):       # Atempause: das letzte Viertel vor der Eins schweigt alles – dann der Einschlag
+        if springt or (not ruhig and _r.random() < 0.12):       # Atempause: das letzte Viertel vor der Eins schweigt alles – dann der Einschlag
             aus([1], L - 0.45, L - 0.27)                        # (weich weggenommen, nicht abgeschnitten: sonst knackt es)
             aus([0], L - 0.6, L - 0.27)
             w["zeit"].append((ab + L - 0.27, g("build", 0)))
@@ -598,12 +618,12 @@ def _weich(app, w, alt, neu, art, s0):
             plan.append((ab + L, g("filter", fn)))
             plan.append((ab + L, g("fres", rn)))
         else:                                                   # der Filter springt nicht zurück, er schnappt in einem Achtel auf (ein Sprung knackt)
-            fahrt("filter", 0.86, fn, L, L + 0.12)
-            fahrt("fres", max(ra, 0.5), rn, L, L + 0.12)
+            fahrt("filter", 0.74, fn, L, L + 0.25)
+            fahrt("fres", max(ra, 0.5), rn, L, L + 0.25)
         ein([1], L, L + 0.1)
         ein([4], L, L + 0.08)
-        ein(TOPS, L, L + _r.choice([0.1, 0.1, 1.0]))            # die Becken manchmal erst einen Takt später ganz da
-        ein([5, 6], L, L + _r.choice([0.15, 1.0, 2.0]))
+        ein(TOPS, L, L + _r.choice([0.5, 1.0, 1.0]))            # Kick und Bass schlagen ein – Becken und Melodie wachsen nach
+        ein([5, 6], L, L + _r.choice([1.0, 2.0, 2.0]))
         ende = L + 2
         w["bpm_bis"] = ab + L
     elif art == "wirbel":
@@ -617,7 +637,7 @@ def _weich(app, w, alt, neu, art, s0):
         for vor_, laenge in stufen:
             w["zeit"].append((ab + L - vor_, g("stutter", laenge)))
         if not extern:
-            fahrt("filter", fa, 0.84, L - 1, L - 0.07)
+            fahrt("filter", fa, 0.74, L - 1, L - 0.07)
         weg_(TOPS + [1, 4], L - 0.3, L)
         tausch(TOPS + [1, 4], L)
         glob_ohne_filter(L)
@@ -635,10 +655,11 @@ def _weich(app, w, alt, neu, art, s0):
             plan.append((ab + L, g("filter", fn)))
             plan.append((ab + L, g("fres", rn)))
         else:                                                   # der Filter springt nicht zurück, er schnappt in einem Achtel auf (ein Sprung knackt)
-            fahrt("filter", 0.84, fn, L, L + 0.12)
+            fahrt("filter", 0.74, fn, L, L + 0.25)
             plan.append((ab + L, g("fres", rn)))
-        ein(TOPS + [1, 4], L, L + 0.08)
-        ein([5, 6], L, L + _r.choice([0.15, 1.0, 2.0]))
+        ein([1, 4], L, L + 0.08)
+        ein(TOPS, L, L + _r.choice([0.3, 0.75, 1.0]))
+        ein([5, 6], L, L + _r.choice([1.0, 2.0]))
         ende = L + 2
         w["bpm_bis"] = ab + L
     elif art == "bassdrop":
@@ -851,6 +872,13 @@ def _weich(app, w, alt, neu, art, s0):
         w["gleiten"] = False
         w["bpm_bis"] = ab + n
     w["ende"] = ab + int(math.ceil(max([ende] + [r_[4] - ab for r_ in rampen])))
+    gb_ = w.get("glob_bei")
+    for k_ in gleit:                                            # Zerre, Hall, Echo … des neuen Tracks kommen nicht auf einen Schlag
+        a_, b_ = float(alt["g"].get(k_, 0)), float(neu["g"].get(k_, 0))
+        if gb_ is None:
+            rampen.append((k_, a_, b_, jetzt, w["ende"]))
+        else:
+            rampen.append((k_, a_, b_, max(jetzt, ab + gb_ - 1), min(w["ende"], ab + gb_ + 1)))
     if w["gleiten"] and not extern and abs(w["bpm"][0] - ziel_bpm) > 0.5:
         rampen.append(("bpm", w["bpm"][0], ziel_bpm, jetzt, max(w["bpm_bis"], ab + 1)))
     if doppelt and not extern and w["gleiten"]:                 # am Ende vom halben/doppelten auf das wirkliche Tempo: derselbe Schlag, anders gezählt

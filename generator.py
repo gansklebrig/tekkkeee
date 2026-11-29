@@ -1019,13 +1019,11 @@ def naechste_tonart(grund, skala, erlaubt, r=random):
             if g_ not in alt or grund not in neu:              # der neue Grundton muss im alten Klang liegen (und umgekehrt)
                 continue
             if g_ == grund and s_ == skala:
-                w = 1.2                                        # manchmal bleibt sie einfach
+                w = 5.0                                        # oft bleibt sie einfach – dann passt beim Übergang jeder Ton
             elif gemeinsam >= 0.999:
-                w = 2.0 if (g_ - grund) % 12 in (5, 7, 3, 9, 4, 8) else 1.0     # dieselben Töne, anderer Mittelpunkt
+                w = 2.0 if (g_ - grund) % 12 in (5, 7, 3, 9, 4, 8) else 1.0     # dieselben Töne, anderer Mittelpunkt: kein Ton reibt
             elif gemeinsam >= 0.84:
-                w = 1.6 if (g_ - grund) % 12 in (0, 5, 7) else 0.5              # ein Ton anders: Quinte, Quarte, andere Färbung
-            elif gemeinsam >= 0.7 and g_ == grund:
-                w = 0.4                                        # zwei Töne anders, aber derselbe Grundton
+                w = 0.45 if (g_ - grund) % 12 in (0, 5, 7) else 0.08             # ein Ton anders: Quinte, Quarte, andere Färbung – seltener
             else:
                 continue
             wahl.append((g_, s_))

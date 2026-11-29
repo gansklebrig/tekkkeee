@@ -744,3 +744,19 @@ dem Würfeln in der Meldung. Die Kette lässt sich wie immer im Lied-Fenster umb
 
 **Klang-Fenster (ab 0.47):** die Spur-Reiter oben blitzen auf, wenn auf der Spur gerade ein Ton spielt – so findet man die
 Spur, die man korrigieren will, mit dem Auge. Die Namen sind etwas größer.
+
+## Übergänge ohne harte Schnitte (ab 0.48)
+
+Alle sechzehn weichen Übergänge wurden am Klang nachgemessen: wie stark ändert sich der Klang von einer Sekunde zur nächsten –
+über das hinaus, was die Tracks von sich aus tun? Vorbote, Übergabe, Frage und Antwort, Ton um Ton, Morphen, Staffel, Kaskade
+und Fluss bleiben unter 2 dB. Aufbau, Bass-Tausch, Abbau, Echo-Brücke und Nebel haben einen hörbaren Schnitt (7 bis 25 dB).
+
+- **Die Arten mit Schnitt sind jetzt die Ausnahme** (bei nahem Tempo etwa jeder sechste Wechsel; vorher standen sie bei den zupackenden Stilen ganz oben) – außer das Tempo liegt
+  so weit weg, dass es nur dort wechseln kann. Unter „Übergang beim Würfeln“ lässt sich weiterhin jede Art fest einstellen.
+- **Aufbau und Wirbel** sind weicher: die Summe wird weniger dünn, die Atempause vor dem Einschlag kommt fast nur noch, wenn das
+  Tempo springt, und nach dem Einschlag wachsen Becken und Melodie nach, statt mit allem auf einmal dazustehen.
+- **Zerre, Hall, Echo-Pegel, Psy-Effekt und Lautstärke** des neuen Tracks springen nicht mehr auf einen Schlag um: sie gleiten
+  über zwei Takte um den Wechsel herum.
+- **Tonart beim Würfeln:** sie bleibt jetzt öfter (etwa 4 von 10 Würfen). Wechselt sie, dann meist in eine Tonart mit genau
+  denselben Tönen (z. B. D Moll → F Dur → A Phrygisch) – dort reibt beim Übergang kein einziger Ton. Tonarten, in denen ein Ton
+  anders ist (Quinte, Quarte), kommen seltener. Wer gar keinen Wechsel will: Menü → „Tonart beim Würfeln: bleibt, wie sie ist“.
