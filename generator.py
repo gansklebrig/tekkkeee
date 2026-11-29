@@ -860,6 +860,12 @@ def _klaenge_grund(r, projekt, stil):
                           vol=0.5, glide=0.28, fat=0.45, accent=0.4)
         sp[4]["p"].update(cut=r.uniform(0.22, 0.27), drive=min(1.0, 0.45 + d["zerre"]), decay=0.13)
         projekt["g"].update(rev_size=0.85, dly_fb=0.6)
+    if psy in (2, 4):
+        # mit eigenem Klang-Pack: manchmal singt nicht der Synth, sondern eine der Lead-Gesten aus dem Pack (nur solche mit klarem
+        # Ton – sie werden in die Tonart gestimmt und spielen die Melodie als kurze Rufe)
+        zen_lead = [k for k in _da(("psy Zen Lead", "psy Zen Seq")) if klang.stimmung(k, grundton) is not None and 0.2 <= (klang.merkmal(k) or {}).get("lang", 0) <= 0.9]
+        if zen_lead and r.random() < (0.35 if psy == 2 else 0.2):
+            setz(5, "Ruf", _nimm(r, zen_lead), "ton", mal=0.85, dly=0.4, rev=0.3, sc=0.2, pan=r.uniform(-0.2, 0.2), var=0.1)
     if psy >= 2:
         fl = [k for k in klang.auswahl("atmo") if klang.stimmung(k, grundton) is not None]
         if psy == 4:                                   # nur die finsteren Flächen

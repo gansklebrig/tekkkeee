@@ -16,6 +16,10 @@ sys.path.insert(0, os.path.dirname(HIER))
 TMP = tempfile.mkdtemp(prefix="tekk-ton-")
 os.environ.update(TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock", TM_TON_SOCK=TMP + "/ton.sock", TM_TON_SHM=TMP + "/zustand", TM_GERAETE=TMP + "/g.json")
 
+if os.environ.get("TM_TEST_PACK"):                              # zu Hause: mit dem eigenen Klang-Pack prüfen (Ordner mit den fertigen Klängen)
+    os.makedirs(os.path.join(TMP, "samples"), exist_ok=True)
+    os.symlink(os.environ["TM_TEST_PACK"], os.path.join(TMP, "samples", "pack"))
+
 import generator  # noqa: E402
 import klang  # noqa: E402
 import maschine  # noqa: E402
