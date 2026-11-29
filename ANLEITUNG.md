@@ -34,7 +34,7 @@ auf, nochmal antippen wieder zu; rechts in der Zeile steht der aktuelle Wert. Na
 | ▶ / ■ | Start und Stop |
 | Tempo | antippen: Tempo einstellen, tippen, Swing, Metronom |
 | Muster und Tonart | antippen: zur Muster-Ansicht |
-| Würfel | ein kompletter neuer Track im gewählten Stil. Läuft Musik, kommt er auf die nächste Eins |
+| Würfel | ein kompletter neuer Track im gewählten Stil. Läuft Musik, kommt er auf die nächste Eins. Jeder Wurf zieht dazu eine Bauart (Hypnose, Riff, Frage und Antwort, Dreierfigur, Halbzeit …, manchmal zwei gemischt) – derselbe Stil, anders gebaut; sie steht in der Meldung |
 | Stil / Art | daneben: Stil und Art wählen, Spuren festhalten |
 | ↶ | nimmt den letzten Eingriff zurück (16 Schritte weit) – darum fragt die App nie nach |
 | ☰ | Speichern, Laden, fertige Tracks, Datei sichern/laden |

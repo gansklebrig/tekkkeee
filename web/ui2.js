@@ -401,7 +401,7 @@ async function wuerfeln() {
     liveAus();
     await allesSenden(T.e.im_takt && war);
     const p = T.p;
-    melde(`Neuer Track: ${p.name} · ${p.art || ""} · ${Math.round(p.g.bpm)} BPM · ${tonartText()}` + (war && T.e.im_takt ? (T.e.weich !== false ? " – weicher Übergang" : " – ab der nächsten Eins") : ""), 4);
+    melde(`Neuer Track: ${p.name} · ${p.art || ""}${p.bau && p.bau !== "Grundform" ? " · Bauart " + p.bau : ""} · ${Math.round(p.g.bpm)} BPM · ${tonartText()}` + (war && T.e.im_takt ? (T.e.weich !== false ? " – weicher Übergang" : " – ab der nächsten Eins") : ""), 4);
     blattNeu();
   } finally { wurfLaeuft = false; }
 }
