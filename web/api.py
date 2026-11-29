@@ -202,6 +202,22 @@ def daumen_runter(p, t, stil):
     return {"text": f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {neu_k.split('/')[-1]}", "spur": p["spuren"][t], "geschmack": geschmack.laden()}
 
 
+def wurf_bewerten(p, gut, vorher):
+    """Den ganzen Wurf bewerten (wie am Zynthian): alle Klänge darin und die Verbindung Stil + Art bekommen einen Plus- oder
+    Minuspunkt. vorher = die frühere Bewertung desselben Wurfs (True/False) oder None – sie wird dann zurückgenommen."""
+    klaenge = [k for k in (spur_kennung(p, t) for t in range(M.NT)) if k]
+    stil, art = p.get("stil", ""), p.get("art", "Klassisch")
+    if vorher is not None and bool(vorher) != bool(gut):
+        geschmack.wurf(klaenge, stil, art, not gut)
+    geschmack.wurf(klaenge, stil, art, bool(gut))
+    try:
+        geschmack.notieren("wurf gut" if gut else "wurf schlecht", p)
+    except Exception:
+        pass
+    return {"text": (f"Guter Wurf – gemerkt: {stil} · {art} und seine {len(klaenge)} Klänge kommen öfter" if gut else "Wurf passt nicht – gemerkt. Es wird neu gewürfelt …"),
+            "geschmack": geschmack.laden()}
+
+
 def geschmack_stand():
     return geschmack.laden()
 
@@ -235,7 +251,7 @@ def muster_leer_liste(p):
 
 
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
-                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, geschmack_stand,
+                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 
 

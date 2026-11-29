@@ -177,14 +177,20 @@ function wurfBlatt() {
   const p = T.p, fest = (p.fest || []).map((t) => p.spuren[t].name).join(", ");
   let h = `<div class="blatt-kopf"><b>Würfel</b><button data-a="blattZu">Fertig</button></div><div class="reihe">` +
     I().stile.map((s) => `<button class="chip${s === T.e.stil ? " an" : ""}" data-a="stil" data-v="${esc(s)}">${esc(s)}</button>`).join("") + `</div>
-    <button class="gross" style="width:100%;margin:12px 0 6px;color:var(--orange);border-color:#7a4a10;background:#2c1c08" data-a="wuerfeln">Würfeln · ${esc(T.e.stil)}</button>`;
+    <button class="gross" style="width:100%;margin:12px 0 6px;color:var(--orange);border-color:#7a4a10;background:#2c1c08" data-a="wuerfeln">Würfeln · ${esc(T.e.stil)}</button>
+    <div class="reihe" style="margin-bottom:6px"><span class="leise">Dieser Wurf:</span>
+    <button class="chip gruen${wurfUrteil() === true ? " an" : ""}" data-a="wurfUrteil" data-v="1">+ passt</button>
+    <button class="chip rot${wurfUrteil() === false ? " an" : ""}" data-a="wurfUrteil" data-v="0">– nein, neu würfeln</button></div>`;
   h += klapp("w:art", "Art", () => `<div class="reihe">` + I().arten.map((s) => `<button class="chip${s === T.e.art ? " an" : ""}" data-a="art" data-v="${esc(s)}">${esc(s)}</button>`).join("") + `</div>
     <div class="leise" style="margin-top:6px">${esc(I().arten_text[T.e.art] || "")}</div>`, T.e.art);
   h += klapp("w:fest", "Spuren festhalten", () => `<div class="reihe">` +
     p.spuren.map((sp, t) => `<button class="chip klein${(p.fest || []).includes(t) ? " an" : ""}" style="border-bottom:3px solid ${FARBEN[t]}" data-a="fest" data-v="${t}">${esc(sp.name)}</button>`).join("") + `</div>
     <div class="leise" style="margin-top:4px">Diese Spuren bleiben beim Würfeln, wie sie sind.</div>`, fest || "keine");
-  h += klapp("w:takt", "Wechsel bei laufender Musik", () => `<div class="reihe"><button class="chip gruen${T.e.im_takt ? " an" : ""}" data-a="imTakt">${T.e.im_takt ? "auf die nächste Eins" : "sofort umschalten"}</button></div>`,
-    T.e.im_takt ? "auf die nächste Eins" : "sofort");
+  const weich = T.e.weich !== false;
+  h += klapp("w:takt", "Wechsel bei laufender Musik", () => `<div class="reihe"><button class="chip gruen${T.e.im_takt ? " an" : ""}" data-a="imTakt">${T.e.im_takt ? "auf die nächste Eins" : "sofort umschalten"}</button>
+    <button class="chip gruen${weich && T.e.im_takt ? " an" : ""}" data-a="weich">${weich ? "weicher Übergang" : "harter Schnitt"}</button></div>
+    <div class="leise" style="margin-top:4px">Weich: Tops und Melodien blenden aus, auf der Eins kommen Kick und Bass neu, der Rest blendet ein, das Tempo gleitet.</div>`,
+    !T.e.im_takt ? "sofort" : (weich ? "weich, auf die nächste Eins" : "hart, auf die nächste Eins"));
   blatt(h, "wurf");
 }
 function tempoBlatt() {
@@ -348,6 +354,7 @@ function musterWahl(m) {
   geaendert();
   zeichnen();
 }
+function wurfUrteil() { const u = T.wurfUrteil; return u && u.marke === T.p.name + "|" + T.p.saat ? u.gut : null; }
 let wurfLaeuft = false;
 async function wuerfeln() {
   if (wurfLaeuft) return;
@@ -361,7 +368,7 @@ async function wuerfeln() {
     liveAus();
     await allesSenden(T.e.im_takt && war);
     const p = T.p;
-    melde(`Neuer Track: ${p.name} · ${p.art || ""} · ${Math.round(p.g.bpm)} BPM · ${tonartText()}` + (war && T.e.im_takt ? " – ab der nächsten Eins" : ""), 4);
+    melde(`Neuer Track: ${p.name} · ${p.art || ""} · ${Math.round(p.g.bpm)} BPM · ${tonartText()}` + (war && T.e.im_takt ? (T.e.weich !== false ? " – weicher Übergang" : " – ab der nächsten Eins") : ""), 4);
     blattNeu();
   } finally { wurfLaeuft = false; }
 }
@@ -385,6 +392,16 @@ const A = {
   stil(el) { T.e.stil = el.dataset.v; geaendert(); kopfZeichnen(); blattNeu(); },
   art(el) { T.e.art = el.dataset.v; geaendert(); kopfZeichnen(); blattNeu(); },
   imTakt() { T.e.im_takt = !T.e.im_takt; geaendert(); blattNeu(); },
+  weich() { T.e.weich = T.e.weich === false; geaendert(); blattNeu(); },
+  wurfUrteil(el) {
+    const gut = el.dataset.v === "1", vorher = wurfUrteil();
+    if (vorher === gut) return melde("Dieser Wurf ist schon bewertet", 1.5);
+    const r = py("wurf_bewerten", T.p, gut, vorher);
+    if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
+    T.wurfUrteil = { marke: T.p.name + "|" + T.p.saat, gut };
+    melde(r.text, 3);
+    if (gut) blattNeu(); else wuerfeln();
+  },
   fest(el) {
     const t = +el.dataset.v, fest = new Set(T.p.fest || []);
     if (fest.has(t)) fest.delete(t); else fest.add(t);

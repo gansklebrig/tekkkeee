@@ -108,6 +108,30 @@ async function ablauf(p, name) {
   pruefe(await T(p, "T.p.name") !== altName, "Würfel im Takt: kein neuer Track");
   await p.waitForFunction("T.z[43] < 0.5", null, { timeout: 8000 }).catch(() => pruefe(false, "Würfel im Takt wurde nie angewendet"));
   pruefe((await pegel(p, 600)) > 0.02, "nach dem Würfeln im Takt kein Ton");
+  // weicher Wechsel: es wird nie still, nichts übersteuert, und am Ende sind alle Schichten wieder da
+  for (const ziel of ["Hardtekk", "Dub", "Psycore"]) {
+    await p.evaluate((s) => { T.e.im_takt = true; T.e.weich = true; T.e.stil = s; T.e.art = "Klassisch"; }, ziel);
+    await tipp(p, "#wurf");
+    await p.waitForFunction("!wurfLaeuft");
+    let gesehen = 0, leise = 1, laut = 0;
+    for (let i = 0; i < 40; i++) {
+      const sp = await pegel(p, 300);
+      const st = await T(p, "T.z[45]");
+      gesehen = Math.max(gesehen, st);
+      leise = Math.min(leise, sp); laut = Math.max(laut, sp);
+      if (gesehen > 0 && st === 0 && (await T(p, "T.z[43]")) < 0.5) break;
+    }
+    pruefe(gesehen >= 1, `weicher Wechsel nach ${ziel}: lief gar nicht`);
+    pruefe((await T(p, "T.z[45]")) === 0, `weicher Wechsel nach ${ziel}: wird nicht fertig`);
+    pruefe(leise > 0.01, `weicher Wechsel nach ${ziel}: zwischendurch still (${leise.toFixed(4)})`);
+    pruefe(laut <= 1.0001, `weicher Wechsel nach ${ziel}: übersteuert`);
+    pruefe((await pegel(p, 900)) > 0.02 && (await T(p, "T.p.stil")) === ziel, `weicher Wechsel nach ${ziel}: danach kein Ton`);
+  }
+  await tipp(p, "#stil");
+  await tipp(p, '#blatt [data-a="wurfUrteil"][data-v="1"]');
+  pruefe(await T(p, "T.wurfUrteil && T.wurfUrteil.gut === true && wurfUrteil() === true"), "„passt“ merkt sich den Wurf nicht");
+  pruefe(await T(p, "Object.keys(lager('tekk.geschmack', {})).length > 0"), "die Bewertung des Wurfs wird nicht aufgehoben");
+  await tipp(p, '#blatt [data-a="blattZu"]');
   await tipp(p, "#spiel");
   await warte(p, 200);
   pruefe(!(await T(p, "T.spielt")), "Stop hält nicht an");

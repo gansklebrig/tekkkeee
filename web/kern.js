@@ -10,7 +10,7 @@ const T = {                                    // alles, was gerade gilt
   z: null, spielt: false, pos: 0, lauf: 0,
   vorgabe: [100, 0, 1, 100, 1, 0, 0],
   rueck: [], solo: 0, live: {}, figurNr: {}, figurName: {},
-  e: { stil: "Tekk", art: "Gemischt", lied: false, folgen: true, autofill: 0, metronom: false, stotter: 0, im_takt: true, xy: "fres", halten: false, bank: "vol" },
+  e: { stil: "Tekk", art: "Gemischt", lied: false, folgen: true, autofill: 0, metronom: false, stotter: 0, im_takt: true, weich: true, xy: "fres", halten: false, bank: "vol" },
 };
 let pyRuf = null, ctx = null, knoten = null, tonBereit = false;
 const geladen = new Map();                     // Sample-Platz → { versprechen, zeit }
@@ -183,7 +183,7 @@ async function allesSenden(imTakt) {
     if (leer[m]) m = leer[p.akt] ? Math.max(0, leer.indexOf(false)) : p.akt;
     p.akt = m;
     liste.push({ c: "muster", m, kette: true });
-    ton({ c: "takt", befehle: liste });
+    ton({ c: "takt", befehle: liste, weich: T.e.weich !== false, vol: T.PI.vol });
     T.taktOffen = true;
   } else {
     liste.forEach(ton);

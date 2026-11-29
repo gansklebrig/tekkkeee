@@ -26,6 +26,9 @@ class TekkTon extends AudioWorkletProcessor {
     this.kette = { an: false, liste: [], n: [], pos: -1, rest: 1, scharf: true };
     this.autofill = 0; this.autofillAn = false;
     this.takt = null;                                    // Befehle, die erst zur nächsten Eins gelten sollen
+    // weicher Wechsel beim Würfeln: nichts wird bei voller Lautstärke getauscht – Tops und Melodien blenden aus, auf der Eins
+    // kommen Kick und Bass neu, die übrigen Schichten blenden nacheinander ein, das Tempo gleitet
+    this.weich = null; this.blende = new Float32Array(8).fill(1); this.tempoMal = 1; this.volK = -1;
     this.ueb = null; this.sprung = null;
     this.letzter = -1; this.schritte = 0;
     this.spitze = new Float32Array(11); this.trig = 0; this.block = 0; this.limmin = 1;
@@ -45,7 +48,23 @@ class TekkTon extends AudioWorkletProcessor {
   // ---- Regler: Grundwert merken (dorthin kehrt eine aufgezeichnete Bewegung zurück) ----
   setz(ziel, v) {
     const t = ziel.split(":");
-    if (t[0] === "p") this.x.tm_set_p(+t[1], +t[2], v); else this.x.tm_set_g(+t[1], v);
+    if (t[0] === "p") this.x.tm_set_p(+t[1], +t[2], (+t[2] === this.volK && this.blende[+t[1]] < 1) ? v * this.blende[+t[1]] : v);
+    else this.x.tm_set_g(+t[1], (+t[1] === this.GI.bpm && this.tempoMal !== 1) ? Math.max(40, Math.min(300, v * this.tempoMal)) : v);
+  }
+  blenden() {                                            // Lautstärken und Tempo neu an den Kern geben (mit Blende und Tempo-Gleiten)
+    if (this.volK < 0) return;
+    for (let t = 0; t < 8; t++) {
+      const ziel = "p:" + t + ":" + this.volK;
+      const v = this.autoIst.has(ziel) ? this.autoIst.get(ziel) : this.basis.get(ziel);
+      if (v !== undefined) this.setz(ziel, v);
+    }
+    const b = this.basis.get("g:" + this.GI.bpm);
+    if (b !== undefined) this.setz("g:" + this.GI.bpm, b);
+  }
+  weichAus() {
+    if (!this.weich && this.tempoMal === 1 && this.blende.every((v) => v === 1)) return;
+    this.weich = null; this.blende.fill(1); this.tempoMal = 1;
+    this.blenden();
   }
   grund(ziel, v) {
     if (!(v === v && Math.abs(v) < 1e6)) return;
@@ -56,7 +75,7 @@ class TekkTon extends AudioWorkletProcessor {
   live() {                                               // gehaltene Flächen + Auto-Fill + Übergang ergeben zusammen, was der Kern bekommt
     const u = this.ueb;
     this.x.tm_set_g(this.GI.fill, (this.ui.fill || this.autofillAn) ? 1 : 0);
-    this.x.tm_set_g(this.GI.build, (this.ui.build || (u && u.stufe < 2)) ? 1 : 0);
+    this.x.tm_set_g(this.GI.build, (this.ui.build || (u && u.stufe < 2) || (this.weich && this.weich.stufe === 0 && this.weich.rest <= 16)) ? 1 : 0);
     this.x.tm_set_g(this.GI.breakmask, this.ui.breakmask | ((u && u.stufe === 1) ? MASKE_BREAK : 0));
   }
 
@@ -93,7 +112,7 @@ class TekkTon extends AudioWorkletProcessor {
           x.tm_queue(this.kette.liste[0]);
         }
         this.letzter = -1; this.schritte = 0;
-      } else { this.takt_anwenden(); this.ueb = null; this.sprung = null; this.autofillAn = false; this.live(); }
+      } else { this.takt_anwenden(); this.weichAus(); this.ueb = null; this.sprung = null; this.autofillAn = false; this.live(); }
       x.tm_play(b.an ? 1 : 0);
     } else if (c === "muster") { x.tm_queue(b.m); if (!b.kette) this.kette.pos = -1; }
     else if (c === "trig") x.tm_trigger(b.t, b.n || 0, b.v == null ? 110 : b.v);
@@ -116,7 +135,14 @@ class TekkTon extends AudioWorkletProcessor {
       if (alt) { x.tm_set_sample(b.slot, 0, 0); x.tw_sample_frei(alt); this.samples.delete(b.slot); }
     } else if (c === "takt") {                           // ein ganzer neuer Track: erst zur nächsten Eins umschalten
       this.takt = (this.takt || []).concat(b.befehle);
-      if (!this.spielt) this.takt_anwenden();
+      if (!this.spielt) { this.takt_anwenden(); this.weichAus(); }
+      else if (b.weich && b.vol != null) {               // erst ausblenden (mindestens einen halben Takt), dann auf der Eins tauschen
+        this.volK = b.vol;
+        let rest = 16 - this.pos % 16;
+        if (rest < 8) rest += 16;
+        this.weich = { stufe: 0, rest, von: rest, start: Array.from(this.blende) };
+        this.live();
+      } else if (b.weich === false && this.weich && this.weich.stufe === 0) this.weichAus();
     } else if (c === "kette") {
       const k = this.kette;
       k.an = !!b.an; k.liste = b.liste || []; k.n = b.n || [];
@@ -146,7 +172,36 @@ class TekkTon extends AudioWorkletProcessor {
   // ---- einmal je Schritt des Musters ----
   schritt(pos) {
     this.schritte++;
-    if (this.takt && pos % 16 === 15) this.takt_anwenden();
+    const w = this.weich;
+    if (w && w.stufe === 0) {                            // ausblenden: Tops und Melodien werden leiser, Kick und Bass tragen weiter
+      w.rest--;
+      const a = Math.max(0, w.rest / w.von);
+      for (const t of [2, 3, 4, 5, 6, 7]) this.blende[t] = w.start[t] * a * a;
+      this.blenden();
+      if (w.rest === 16) this.live();                    // im letzten Takt schwillt der Aufbau an
+    } else if (w) {                                      // einblenden: erst die Tops (ein Takt), dann die Melodien (zweiter Takt); das Tempo gleitet
+      w.i++;
+      const tops = Math.min(1, w.i / 16), tonal = Math.max(0, Math.min(1, (w.i - 12) / 20));
+      for (const t of [2, 3, 7]) this.blende[t] = tops * tops;
+      for (const t of [4, 5, 6]) this.blende[t] = tonal * tonal;
+      this.tempoMal = w.i >= w.gleiten ? 1 : Math.exp(w.ln * (1 - w.i / w.gleiten));
+      if (w.i >= Math.max(32, w.gleiten)) { this.weich = null; this.blende.fill(1); this.tempoMal = 1; }
+      this.blenden();
+    }
+    if (this.takt && pos % 16 === 15 && !(w && w.stufe === 0 && w.rest > 1)) {
+      const alt = this.basis.get("g:" + this.GI.bpm) * this.tempoMal;
+      this.takt_anwenden();
+      if (w && w.stufe === 0) {                          // getauscht wird bei Lautstärke null; Kick und Bass kommen auf der Eins neu
+        const neu = this.basis.get("g:" + this.GI.bpm);
+        let ln = (alt > 0 && neu > 0) ? Math.log(alt / neu) : 0;
+        if (Math.abs(ln) > 0.24) ln = 0;                 // zu weit auseinander: das Tempo springt auf der Eins (nur Kick und Bass sind dann zu hören)
+        this.weich = { stufe: 1, i: 0, ln, gleiten: Math.max(1, Math.ceil(Math.abs(ln) / 0.045) * 16) };
+        for (const t of [2, 3, 4, 5, 6, 7]) this.blende[t] = 0;
+        this.tempoMal = Math.exp(ln);
+        this.blenden();
+        this.live();
+      }
+    }
     const u = this.ueb;
     if (u) {                                             // Übergang: Aufbau schwillt an · letzter Takt ohne Kick und Bass · Einschlag
       u.vor--; u.ende--;
@@ -236,7 +291,7 @@ class TekkTon extends AudioWorkletProcessor {
       for (let i = 0; i < 11; i++) { raus[5 + i] = this.spitze[i]; this.spitze[i] = 0; }
       raus[16] = this.trig; this.trig = 0;
       raus[61] = this.limmin; this.limmin = 1;
-      raus[41] = this.kette.pos; raus[42] = this.ueb ? 1 + this.ueb.stufe : 0; raus[43] = this.takt ? 1 : 0; raus[44] = this.samples.size;
+      raus[41] = this.kette.pos; raus[42] = this.ueb ? 1 + this.ueb.stufe : 0; raus[43] = this.takt ? 1 : 0; raus[44] = this.samples.size; raus[45] = this.weich ? 1 + this.weich.stufe : 0;
       this.port.postMessage(raus);
     }
     return true;

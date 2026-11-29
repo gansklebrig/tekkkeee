@@ -9,7 +9,7 @@ unverändert aus der Tekk-Maschine des Zynthian (Zweig `main` von gansklebrig/te
 WebAssembly-Kerns mit dem des C-Kerns – sie müssen gleich klingen. Was am Zynthian besser wird, steckt beim nächsten
 Bau auch in der App.
 
-- alle 12 Würfel-Stile und 8 Arten, Würfeln bei laufender Musik (Wechsel auf die nächste Eins), Spuren festhalten
+- alle 15 Würfel-Stile und 8 Arten, Würfeln bei laufender Musik mit weichem Übergang (Tops und Melodien blenden aus, auf der Eins kommen Kick und Bass neu, der Rest blendet ein, das Tempo gleitet), ganze Würfe bewerten („passt“ / „nein“), Spuren festhalten
 - alle 1086 Klänge (CC0) im Regal, 16 Synth-Klänge, 7 fertige Tracks; „gut“/„raus“ lenkt den Würfel („gut“ merkt den Klang mit seinen aktuellen Einstellungen)
 - Raster: tippen · wischen (mehrere Schritte in einem Zug) · lange drücken (Ton, Anschlag, Länge, Chance, Wirbel, Slide, Versatz)
 - Bauen ohne Tippen: Figuren, Dichte, Drehen, Lebendig, Spur würfeln
