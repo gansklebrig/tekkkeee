@@ -128,6 +128,29 @@ for stil in generator.STIL_NAMEN:
             _mfehl.append((stil, saat, pm["bau"]))
 pruef(not _mfehl and len(_misch) >= 40, f"gemischte Bauarten: {len(_misch)} verschiedene Paare in {_n} Würfen, nie aus derselben Gruppe, immer dreizehn verschiedene Muster, wiederholbar {_mfehl[:3] if _mfehl else ''}")
 pruef(all(generator.bau_gruppe(b_) >= 0 for b_ in generator.BAUARTEN if b_ != "Grundform"), "jede Bauart gehört zu einer Gruppe")
+print("Liedformen: die Kette ist nicht jedes Mal gleich gebaut")
+_ffehl, _fges, _fart = [], _c.defaultdict(set), _c.Counter()
+for stil in generator.STIL_NAMEN:
+    fam = generator.bau_familie(stil)
+    for form_, _ in generator.FORM_VORRAT[fam]:
+        for saat in range(1, 9):
+            pf = generator.erzeugen(stil, saat=9500 + saat, form=form_)
+            k_, n_ = pf["kette"], pf["kette_n"]
+            if not (pf["form"] == form_ and all(a_ != b_ for a_, b_ in zip(k_, k_[1:])) and (8 <= len(k_) <= 16 or form_ == "Bogen") and k_[-1] == 11 and len(k_) == len(n_)
+                    and any(m_ in (9, 12) for m_ in k_) and all(x_ == 1 for m_, x_ in zip(k_, n_) if m_ in (9, 12))
+                    and all(not modell.muster_leer(pf["muster"][m_]) for m_ in k_)
+                    and pf["muster"] == generator.erzeugen(stil, saat=9500 + saat, form="Bogen")["muster"]):
+                _ffehl.append((stil, form_, saat, k_))
+    for saat in range(60):
+        _fges[fam].add(generator.erzeugen(stil, saat=9600 + saat)["form"])
+        for art_ in ("Minimal", "Wild"):
+            f_ = generator.erzeugen(stil, saat=9600 + saat, art=art_)["form"]
+            _fart[(art_, "ruhig" if f_ in generator.FORM_RUHIG else "drang" if f_ in generator.FORM_DRANG else "")] += 1
+pruef(not _ffehl, f"jede Liedform in jedem Stil: 8–16 Abschnitte, nichts doppelt hintereinander, Aufbau einmal, endet im Outro, Muster unberührt {_ffehl[:2] if _ffehl else ''}")
+pruef(all(3 <= len(v) for v in _fges.values()) and all(4 <= len(v) <= 6 for v in generator.FORM_VORRAT.values()),
+      "je Stil-Familie vier bis sechs Liedformen: " + ", ".join(f"{f_} {len(v)}" for f_, v in _fges.items()))
+pruef(_fart[("Minimal", "ruhig")] > 2 * _fart[("Minimal", "drang")] and _fart[("Wild", "drang")] > 2 * _fart[("Wild", "ruhig")],
+      f"die Würfel-Art lenkt die Form: Minimal ruhig {_fart[('Minimal', 'ruhig')]} / drängend {_fart[('Minimal', 'drang')]}, Wild {_fart[('Wild', 'ruhig')]} / {_fart[('Wild', 'drang')]}")
 
 for stil in generator.STIL_NAMEN:
     print(f"Stil {stil}")

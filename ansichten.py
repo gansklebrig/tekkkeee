@@ -306,9 +306,22 @@ def schieber(app, rect, name, wert, anteil, setzen, farbe=B.GOLD):
 def spur_reiter(app, y, vorhoeren=True):
     p = app.projekt
     w = INHALT_B / 8
+    z = app.z
+    glut = app.__dict__.setdefault("reiter_glut", [0.0] * M.NT)
     for t in range(M.NT):
-        r = _r(app, t * w + 2, y, w - 4, 34)
-        knopf(app, r, p["spuren"][t]["name"], tipp=lambda q, t=t: app.spur_wahl(t, vorhoeren), aktiv=t == app.spur, farbe=B.SPUR_FARBEN[t], groesse=13)
+        r = _r(app, t * w + 1, y, w - 2, 36)
+        farbe = B.SPUR_FARBEN[t]
+        knopf(app, r, "", tipp=lambda q, t=t: app.spur_wahl(t, vorhoeren), aktiv=t == app.spur, farbe=farbe)
+        # der Reiter blitzt auf, wenn auf der Spur gerade ein Ton spielt (Pegel der Spur) – so findet man die richtige Spur mit dem Auge
+        pegel = min(1.0, z[5 + t] * 1.8) if z else 0.0
+        glut[t] = pegel if pegel > glut[t] else glut[t] * 0.82
+        g_ = glut[t] if glut[t] > 0.04 else 0.0
+        if g_:
+            if t != app.spur:
+                B.kasten(app.s, B.misch(B.KARTE2, farbe, 0.15 + 0.6 * g_), r, 7)
+            B.kasten(app.s, B.misch(farbe, (255, 250, 240), 0.55 * g_), r, 7, 2)
+            pygame.draw.rect(app.s, B.misch(farbe, (255, 250, 240), 0.5), (r.x + S(5), r.y + S(3), int((r.w - S(10)) * g_), S(3)), border_radius=1)
+        B.text(app.s, p["spuren"][t]["name"], 15, r.center, (255, 250, 240) if t == app.spur or g_ > 0.5 else B.CHAMP, fett=t == app.spur, max_b=r.w - S(6))
         if t in p.get("fest", []):                             # bleibt beim Würfeln: kleiner goldener Riegel
             pygame.draw.rect(app.s, B.GOLD2, (r.x + S(6), r.bottom - S(5), r.w - S(12), S(3)), border_radius=1)
 

@@ -706,3 +706,41 @@ Die Tekk-Maschine hält sich jetzt an dieselben zwei Schalter wie die anderen Pr
 Tasten und dreht an den Reglern (braucht ZynSimple ab 6.62). Währenddessen sind gesperrt: das Menü, Speichern, Programm
 wechseln, Ausschalten, Updates, Mitschnitt und das Bewerten von Würfen und Klängen. Track und Einstellungen sichert der
 Dauertest vorher und spielt sie danach zurück. **BACK lange halten beendet ihn.**
+
+## Liedformen: die Kette ist jedes Mal anders gebaut (ab 0.47)
+
+Jeder Wurf zieht jetzt auch eine **Liedform** – sie bestimmt, in welcher Reihenfolge die Variationen in der Kette stehen.
+Bisher war es immer derselbe Bogen (Intro, Haupt, Voll, Break, Aufbau, Gipfel, Outro) mit kleinen Abweichungen.
+
+| Liedform | Wie sie geht |
+|---|---|
+| Bogen | ruhig anfangen, voller werden, einmal durchatmen, Aufbau, Gipfel, auslaufen |
+| Kaltstart | kein Intro – es geht mit dem vollen Teil los |
+| Langer Anlauf | es dauert, bis es voll wird – der Gipfel kommt spät |
+| Zwei Gipfel | zwei Wellen: Aufbau und Gipfel kommen zweimal |
+| Wellen | auf und ab: voll, nackt, voll, Break – erst dann der Aufbau |
+| Reise | lang und stetig: beide Aufbauten hintereinander, danach bleibt es oben |
+| Dauerdruck | kaum Pausen: fast nur volle Teile und zwei Gipfel |
+| Tür ins Haus | fängt mit dem Gipfel an, holt dann erst Luft |
+| Sitzung | ruhig und lang: der nackte Teil und der Break kommen früh |
+| Schleife | kreist um den nackten Teil – wenig Auf und Ab |
+| Strophe und Refrain | Strophe, Refrain, Strophe, Refrain, Brücke, Refrain |
+| Brücke | die lange Brücke in der Mitte teilt das Lied |
+| Ebbe und Flut | füllt sich, läuft leer, füllt sich wieder |
+
+Welche Formen ein Stil ziehen kann:
+
+- **Tekk · Hardtekk · Psy-Bounce:** Bogen, Zwei Gipfel, Kaltstart, Wellen, Langer Anlauf, Tür ins Haus
+- **Techno · Acid:** Bogen, Langer Anlauf, Schleife, Wellen, Kaltstart, Zwei Gipfel
+- **Psytrance · Dark Psy · Hi-Tech:** Reise, Bogen, Langer Anlauf, Zwei Gipfel, Wellen, Kaltstart
+- **Psycore:** Dauerdruck, Bogen, Tür ins Haus, Zwei Gipfel, Kaltstart
+- **Ambient-Techno · Downtempo · Dub · Dub-Techno:** Bogen, Sitzung, Ebbe und Flut, Langer Anlauf, Schleife
+- **Synthwave · Darkwave:** Strophe und Refrain, Brücke, Bogen, Zwei Gipfel, Ebbe und Flut, Kaltstart
+
+Die Würfel-Art lenkt mit: **Minimal** und **Verträumt** ziehen meist die ruhigen Formen (Langer Anlauf, Sitzung, Schleife,
+Ebbe und Flut, Wellen), **Wild** die drängenden (Dauerdruck, Tür ins Haus, Zwei Gipfel, Kaltstart). Innerhalb einer Form wechseln
+Wiederholungen, die Wahl der Haupt- und Voll-Variationen und einzelne Abschnitte. Ist „Lied“ eingeschaltet, steht die Form nach
+dem Würfeln in der Meldung. Die Kette lässt sich wie immer im Lied-Fenster umbauen.
+
+**Klang-Fenster (ab 0.47):** die Spur-Reiter oben blitzen auf, wenn auf der Spur gerade ein Ton spielt – so findet man die
+Spur, die man korrigieren will, mit dem Auge. Die Namen sind etwas größer.

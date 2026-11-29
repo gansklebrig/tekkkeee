@@ -1350,6 +1350,70 @@ def _kette(r, aufbau, sanft=False):
     return [m for m, _ in k], [n for _, n in k]
 
 
+# ---------------------------------------------------------------------------------------------
+# Liedformen: wie die Kette gebaut ist. Jeder Wurf zieht eine Form aus dem Vorrat seiner Stil-Familie – die Würfel-Art schiebt
+# die Gewichte (Minimal und Verträumt mögen die ruhigen Formen, Wild die drängenden). „Bogen“ ist die bisherige Form.
+# Zeichen: I Intro · H Hauptteil · V voller Teil · B Break · N nackt · A/Z die beiden Aufbauten · G Gipfel · O Outro;
+# die Ziffern sind die möglichen Wiederholungen, „?“ = kommt nur manchmal.
+# ---------------------------------------------------------------------------------------------
+LIEDFORMEN = {
+    "Bogen": ("", "ruhig anfangen, voller werden, einmal durchatmen, Aufbau, Gipfel, auslaufen"),
+    "Kaltstart": ("V2 H12 B1 A1 G12 V2 N1 H1? O12", "kein Intro – es geht mit dem vollen Teil los"),
+    "Langer Anlauf": ("I2 N12 H2 H12 A1 V12 B1 Z1 G2 V1? O12", "es dauert, bis es voll wird – der Gipfel kommt spät"),
+    "Zwei Gipfel": ("I1 H12 V2 A1 G12 B1 H1 Z1 G2 V12? O1", "zwei Wellen: Aufbau und Gipfel kommen zweimal"),
+    "Wellen": ("H2 V12 N1 H12 V2 B1 A1 G12 N1 O12", "auf und ab: voll, nackt, voll, Break – erst dann der Aufbau"),
+    "Reise": ("I2 N2 H2 H12 V2 B12 A1 Z1 G2 V2 V1? O12", "lang und stetig: beide Aufbauten hintereinander, danach bleibt es oben"),
+    "Dauerdruck": ("N1 V2 V12 H1? A1 G2 V12 B1 Z1 G12 V1? O1", "kaum Pausen: fast nur volle Teile und zwei Gipfel"),
+    "Tür ins Haus": ("G1 V2 B1 H2 H1? A1 G2 V12 O1", "fängt mit dem Gipfel an, holt dann erst Luft"),
+    "Sitzung": ("I2 N12 H2 B1 H12 V12 N1 A1 G1 H1? O2", "ruhig und lang: der nackte Teil und der Break kommen früh"),
+    "Schleife": ("N2 H12 N1 H12 V2 B1? A1 N1 H12 O12", "kreist um den nackten Teil – wenig Auf und Ab"),
+    "Strophe und Refrain": ("I1 H2 V2 H12 V2 B1 A1 V2 G1 O12", "Strophe, Refrain, Strophe, Refrain, Brücke, Refrain"),
+    "Brücke": ("I1 H2 H1 V2 B2 A1 G12 H1 V2 O12", "die lange Brücke in der Mitte teilt das Lied"),
+    "Ebbe und Flut": ("I12 H2 V12 B1 N12 A1 V2 H1 N1? O2", "füllt sich, läuft leer, füllt sich wieder"),
+}
+FORM_VORRAT = {
+    "tekk": [("Bogen", 26), ("Kaltstart", 16), ("Zwei Gipfel", 18), ("Wellen", 16), ("Langer Anlauf", 12), ("Tür ins Haus", 12)],
+    "techno": [("Bogen", 24), ("Langer Anlauf", 20), ("Schleife", 18), ("Wellen", 16), ("Kaltstart", 12), ("Zwei Gipfel", 10)],
+    "psy": [("Bogen", 22), ("Reise", 26), ("Langer Anlauf", 18), ("Zwei Gipfel", 18), ("Wellen", 10), ("Kaltstart", 6)],
+    "core": [("Bogen", 20), ("Dauerdruck", 26), ("Tür ins Haus", 20), ("Zwei Gipfel", 20), ("Kaltstart", 14)],
+    "ruhig": [("Bogen", 24), ("Sitzung", 24), ("Ebbe und Flut", 22), ("Langer Anlauf", 16), ("Schleife", 14)],
+    "welle": [("Bogen", 20), ("Strophe und Refrain", 28), ("Brücke", 22), ("Zwei Gipfel", 14), ("Ebbe und Flut", 10), ("Kaltstart", 6)],
+}
+FORM_RUHIG = ("Langer Anlauf", "Sitzung", "Schleife", "Ebbe und Flut", "Wellen")
+FORM_DRANG = ("Dauerdruck", "Tür ins Haus", "Zwei Gipfel", "Kaltstart")
+
+
+def form_waehlen(r, stil, art="Klassisch"):
+    """Die Liedform für diesen Wurf: aus dem Vorrat der Stil-Familie, nach der Würfel-Art gewichtet."""
+    mal = {"Minimal": (2.5, 0.3), "Verträumt": (2.5, 0.3), "Wild": (0.3, 2.5), "Dunkel": (1.5, 0.8)}.get(art, (1.0, 1.0))
+    v = [(n, w * (mal[0] if n in FORM_RUHIG else mal[1] if n in FORM_DRANG else 1.0)) for n, w in FORM_VORRAT[bau_familie(stil)]]
+    return r.choices([n for n, _ in v], [w for _, w in v])[0]
+
+
+def _kette_form(r, form, sanft=False):
+    """Eine Liedform ausschreiben: welche Variation steht wo, wie oft. Kein Muster zweimal hintereinander, Aufbauten immer einmal."""
+    haupt, voll = r.sample([1, 4, 5], 3), r.sample([2, 6, 7], 3)
+    auf = r.sample([9, 12], 2)
+    k = []
+    for wort in LIEDFORMEN[form][0].split():
+        manchmal = wort.endswith("?")
+        rolle, zahlen = wort[0], [int(c) for c in wort[1:].rstrip("?")]
+        if manchmal and r.random() < 0.45:
+            continue
+        if rolle == "H":
+            m = haupt[0]
+            haupt = haupt[1:] + haupt[:1]
+        elif rolle == "V":
+            m = voll[0]
+            voll = voll[1:] + voll[:1]
+        else:
+            m = {"I": 0, "B": 3, "N": 10, "A": auf[0], "Z": auf[1], "G": 8, "O": 11}[rolle]
+        n = 1 if rolle in "AZ" or (sanft and rolle == "G") else r.choice(zahlen)
+        if not k or k[-1][0] != m:
+            k.append((m, n))
+    return [m for m, _ in k], [n for _, n in k]
+
+
 def festhalten(neu, alt, spuren):
     """Würfel festhalten: diese Spuren behalten Klang und Schritte des alten Tracks – der Rest ist neu."""
     for t in spuren:
@@ -1367,7 +1431,7 @@ def festhalten(neu, alt, spuren):
     return neu
 
 
-def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None):
+def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None):
     if stil not in STILE:
         stil = "Tekk"
     if art not in ARTEN or art == "Gemischt":
@@ -1604,6 +1668,10 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     wahl_ = r.random()
     aufbau = [9, 12] if wahl_ < 0.6 else ([9] if wahl_ < 0.8 else [12])
     p["kette"], p["kette_n"] = _kette(r, aufbau, sanft=bool(ruhig or stil == "Ambient-Techno"))
+    rk = random.Random(f"{stil}/{saat}/liedform" + ("" if art == "Klassisch" else "/" + art))    # eigener Würfel – der Rest des Wurfs bleibt, wie er ist
+    p["form"] = form if form in LIEDFORMEN and any(form == n_ for n_, _ in FORM_VORRAT[bau_familie(stil)]) else form_waehlen(rk, stil, art)
+    if p["form"] != "Bogen":
+        p["kette"], p["kette_n"] = _kette_form(rk, p["form"], sanft=bool(ruhig or stil == "Ambient-Techno"))
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"
     p.pop("_flaeche", None)

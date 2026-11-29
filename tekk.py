@@ -1432,6 +1432,7 @@ class App:
         self.alles_senden()
         bau_ = self.projekt.get("bau", "")
         self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt.get('art', '')}" + (f" · Bauart {bau_}" if bau_ and bau_ != "Grundform" else "") +
+                   (f" · Lied: {self.projekt['form']}" if self.e.get("lied") and self.projekt.get("form") else "") +
                    f" · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 5)
         if war and self.e["lied"]:
             self.kette_pos = 0
