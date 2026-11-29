@@ -694,6 +694,6 @@ Die Tekk-Maschine hält sich jetzt an dieselben zwei Schalter wie die anderen Pr
 - steht **ganz oben im Menü** (MENU oder BACK 3 s) der rote Eintrag **„Auftritts-Modus ist an – ausschalten“**.
 
 **Dauertest** (gestartet im Mischpult: Einstellungen → System → Dauertest). Er drückt jetzt auch in der Tekk-Maschine wahllos
-Tasten und dreht an den Reglern (braucht ZynSimple ab 6.59). Währenddessen sind gesperrt: das Menü, Speichern, Programm
+Tasten und dreht an den Reglern (braucht ZynSimple ab 6.62). Währenddessen sind gesperrt: das Menü, Speichern, Programm
 wechseln, Ausschalten, Updates, Mitschnitt und das Bewerten von Würfen und Klängen. Track und Einstellungen sichert der
 Dauertest vorher und spielt sie danach zurück. **BACK lange halten beendet ihn.**
