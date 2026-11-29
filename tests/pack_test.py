@@ -66,7 +66,10 @@ sys.argv = ["pack_rezept.py", QUELLE, "abc123"]
 pack_rezept.main()
 rez = json.load(open(os.environ["TM_PACK_REZEPT"]))
 namen = [k["name"] for k in rez["klaenge"]]
+import shutil as _sh  # noqa: E402
+_sh.copy(os.environ["TM_PACK_REZEPT"], os.path.join(TMP, "rezept_mit_crc.json"))
 print("Rezept")
+pruef(all("crc" in k for k in rez["klaenge"]), "jedes Stück hat eine Prüfzahl")
 pruef(sum(n.startswith("psy Zen Lead") for n in namen) == 3 and "psy Zen FX 1" in namen and "atmo Zen 1" in namen, f"Stücke gefunden und benannt ({', '.join(namen)})")
 pruef(not any("Bass" in k["quelle"] for k in rez["klaenge"]), "Basslinien bleiben draußen")
 pruef("RIFF" not in open(os.environ["TM_PACK_REZEPT"]).read() and os.path.getsize(os.environ["TM_PACK_REZEPT"]) < 5000, "im Rezept steht kein Ton, nur Stellen und Messwerte")
@@ -145,6 +148,69 @@ anfragen.update(n=0, teil=0, modus="nur-api")
 pruef(pack.pruefen()[0], "die Zugangs-Prüfung kommt auch dann durch (fragt die Schnittstelle)")
 ok, text = pack.holen(faeden=1)
 pruef(ok and anfragen["teil"] == 0, f"geht auch über ganze Dateien: {text}")
+
+print("Ohne GitHub: Stücke vom eigenen Rechner (über die Zentrale)")
+import hashlib  # noqa: E402
+vorher = {n: hashlib.md5(open(os.path.join(pack.ordner(), n), "rb").read()).hexdigest() for n in os.listdir(pack.ordner()) if n.endswith(".wav")}
+for f in os.listdir(pack.ordner()):
+    os.remove(os.path.join(pack.ordner(), f))
+os.remove(os.environ["TM_PACK_KONF"])                      # kein Schlüssel, kein Repository
+pl = pack.plan()
+pruef(len(pl["klaenge"]) == len(namen) == pl["gesamt"] and all(set(k) == {"name", "quelle", "ab", "bytes"} for k in pl["klaenge"]), "der Plan nennt je Klang Datei und Bytes")
+pruef(pack.stueck_datei("gibt es nicht") is None and pack.stueck_datei("../../etc/passwd") is None, "nur Namen aus dem Rezept werden angenommen")
+os.makedirs(pack.eingang(), exist_ok=True)
+for i, k in enumerate(pl["klaenge"]):
+    roh = open(os.path.join(QUELLE, k["quelle"]), "rb").read()[k["ab"]:k["ab"] + k["bytes"]]
+    if i == 0:
+        roh = bytes(len(roh))                              # eine andere Fassung der Datei: gleiche Länge, anderer Inhalt
+    open(pack.stueck_datei(k["name"]), "wb").write(roh)
+ok, text = pack.einlesen()
+pruef(not ok and pack.stand()["fertig"] == len(namen) - 1 and "passten nicht" in text, f"ein falsches Stück wird abgewiesen, der Rest genommen: {text}")
+k0 = pl["klaenge"][0]
+os.makedirs(pack.eingang(), exist_ok=True)
+open(pack.stueck_datei(k0["name"]), "wb").write(open(os.path.join(QUELLE, k0["quelle"]), "rb").read()[k0["ab"]:k0["ab"] + k0["bytes"]])
+ok, text = pack.einlesen()
+jetzt = {n: hashlib.md5(open(os.path.join(pack.ordner(), n), "rb").read()).hexdigest() for n in os.listdir(pack.ordner()) if n.endswith(".wav")}
+pruef(ok and jetzt == vorher, f"danach liegen genau dieselben Klänge da wie über GitHub: {text}")
+pruef(not os.path.exists(pack.eingang()) and pack.plan()["klaenge"] == [], "der Eingang ist wieder leer, nichts fehlt mehr")
+
+print("Vermessen: ganze Dateien kommen nacheinander, das Gerät schreibt sein eigenes Rezept")
+for f in os.listdir(pack.ordner()):
+    os.remove(os.path.join(pack.ordner(), f))
+open(os.environ["TM_PACK_REZEPT"], "w").write('{"stand": 2, "sha": "", "klaenge": [], "merkmale": {}}')    # ein neues Pack: noch kein Rezept dafür
+os.environ["TM_PACK_DIAGNOSE"] = pack.DIAGNOSE = os.path.join(TMP, "diagnose")
+os.makedirs(pack.DIAGNOSE)
+dateien = []
+for wurzel, _, ns in os.walk(QUELLE):
+    dateien += [{"pfad": os.path.relpath(os.path.join(wurzel, n), QUELLE), "bytes": os.path.getsize(os.path.join(wurzel, n))} for n in ns]
+li = pack.liste(dateien + [{"pfad": "Pack A/liesmich.txt", "bytes": 12}])
+pruef(0 < len(li["brauche"]) < len(dateien) and li["andere"] >= 1, f"nur Dateien mit einer Regel müssen zum Gerät ({len(li['brauche'])} von {len(dateien)})")
+ergebnis = {}
+faden = threading.Thread(target=lambda: ergebnis.update(r=pack.vermessen(warten=20)))
+faden.start()
+import shutil  # noqa: E402
+import time  # noqa: E402
+for i, rel in enumerate(li["brauche"]):
+    time.sleep(0.2)
+    shutil.copy(os.path.join(QUELLE, rel), os.path.join(pack.eingang(), f"{i}.wav.teil"))
+    os.replace(os.path.join(pack.eingang(), f"{i}.wav.teil"), os.path.join(pack.eingang(), f"{i}.wav"))
+faden.join(60)
+ok, text = ergebnis.get("r", (False, "läuft noch"))
+jetzt = {n: hashlib.md5(open(os.path.join(pack.ordner(), n), "rb").read()).hexdigest() for n in os.listdir(pack.ordner()) if n.endswith(".wav")}
+pruef(ok and jetzt == vorher, f"das Gerät kommt selbst auf dieselben Klänge: {text}")
+eigen = json.load(open(pack.eigen_datei()))
+pruef([{k: v for k, v in e.items()} for e in eigen["klaenge"]] == rez_neu["klaenge"] if (rez_neu := json.load(open(os.path.join(TMP, "rezept_mit_crc.json")))) else False,
+      "sein Rezept gleicht dem des Werkzeugs am Rechner")
+pruef(not os.path.exists(pack.eingang()) and not any(n.endswith(".wav") and "Zen" not in n for n in os.listdir(pack.ordner())), "keine ganze Datei bleibt auf dem Gerät liegen")
+dt = sorted(os.listdir(pack.DIAGNOSE))
+dtext = "".join(open(os.path.join(pack.DIAGNOSE, n), encoding="utf-8").read() for n in dt)
+pruef(len(dt) >= 1 and json.loads(dtext)["klaenge"] == eigen["klaenge"] and "RIFF" not in dtext and "ausgelassen" in dtext, "eine Kopie des Rezepts (kein Ton) liegt im Diagnose-Ordner")
+klang.neu_lesen()
+pruef(klang.pack_da() == len(namen) and klang.merkmal("frei/psy Zen Lead 1") is not None, "die selbst vermessenen Klänge stehen mit Messwerten im Regal")
+ergebnis.clear()
+pack.liste(dateien)
+ok, text = pack.vermessen(warten=1)
+pruef(not ok and not os.path.exists(pack.eingang()) and "bgebrochen" in (pack.stand()["fehler"] + text), "kommt nichts mehr an, bricht das Vermessen sauber ab")
 
 srv.shutdown()
 print()

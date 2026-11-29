@@ -43,12 +43,31 @@ def konf():
         return None
 
 
+def eigen_datei():
+    return os.path.join(os.environ.get("TM_DATEN", DATEN), "samples", "pack_rezept_eigen.json")
+
+
+def eingang():
+    """Hier legt die Zentrale ab, was der Browser vom Rechner des Besitzers schickt (Stücke oder ganze Dateien) – nur kurz."""
+    return os.path.join(ordner(), "eingang")
+
+
 def rezept():
+    """Das mitgelieferte Rezept – ergänzt um das, was auf diesem Gerät selbst vermessen wurde (Namen, die es dort noch nicht gibt)."""
     try:
         with open(REZEPT, encoding="utf-8") as f:
-            return json.load(f)
+            r = json.load(f)
     except (OSError, ValueError):
-        return {"klaenge": [], "merkmale": {}, "sha": ""}
+        r = {"klaenge": [], "merkmale": {}, "sha": ""}
+    try:
+        with open(eigen_datei(), encoding="utf-8") as f:
+            e = json.load(f)
+        da = {k["name"] for k in r["klaenge"]}
+        r["klaenge"] = r["klaenge"] + [k for k in e.get("klaenge", []) if k["name"] not in da]
+        r["merkmale"] = dict(e.get("merkmale", {}), **r["merkmale"])
+    except (OSError, ValueError, KeyError):
+        pass
+    return r
 
 
 def fehlend(r=None):
@@ -69,8 +88,12 @@ def stand():
             lauf = {}
     except (OSError, ValueError):
         pass
+    try:
+        wartet = len([x for x in os.listdir(eingang()) if x.endswith((".roh", ".wav"))])
+    except OSError:
+        wartet = 0
     return {"gesamt": n, "fertig": n - f, "eingerichtet": konf() is not None, "laeuft": bool(lauf), "text": lauf.get("text", ""),
-            "fehler": lauf.get("fehler", "")}
+            "fehler": lauf.get("fehler", ""), "wartet": wartet, "eigen": os.path.exists(eigen_datei())}
 
 
 def _holen(url, token, bereich=None, zeit=40):
@@ -272,8 +295,191 @@ def holen(melden=None, halt=None, faeden=4):
     return True, f"Klang-Pack vollständig: {gesamt} Klänge"
 
 
+# ---------------------------------------------------------------------------------------------
+# Ohne GitHub: der Browser am Rechner des Besitzers liest den Pack-Ordner und schickt über die Zentrale (im eigenen WLAN)
+#   a) nur die Stücke, die das Rezept braucht  → plan() · einlesen()
+#   b) zum Vermessen ganze Dateien, eine nach der anderen → liste() · vermessen()
+# ---------------------------------------------------------------------------------------------
+def _lauf(text, fehler=""):
+    try:
+        os.makedirs(ordner(), exist_ok=True)
+        with open(os.path.join(ordner(), "lauf.json"), "w", encoding="utf-8") as h:
+            json.dump({"zeit": time.time(), "text": text, "fehler": fehler}, h)
+    except OSError:
+        pass
+
+
+def _lauf_ende():
+    try:
+        os.remove(os.path.join(ordner(), "lauf.json"))
+    except OSError:
+        pass
+
+
+def stueck_datei(name):
+    """Wohin ein hochgeladenes Stück gehört – nur für Namen, die im Rezept stehen (sonst None)"""
+    if not any(k["name"] == name for k in rezept()["klaenge"]):
+        return None
+    return os.path.join(eingang(), name + ".roh")
+
+
+def plan():
+    """Was fehlt noch? → für den Browser: aus welcher Datei welche Bytes"""
+    r = rezept()
+    return {"gesamt": len(r["klaenge"]), "klaenge": [{"name": k["name"], "quelle": k["quelle"], "ab": k["ab"], "bytes": k["bytes"]} for k in fehlend(r)]}
+
+
+def einlesen():
+    """Die hochgeladenen Stücke prüfen (Länge, Prüfzahl), zuschneiden, ablegen – und den Eingang leeren. → (ok, Text)"""
+    import zlib
+    r = rezept()
+    gut = falsch = 0
+    offen = fehlend(r)
+    for i, k in enumerate(offen):
+        pf = os.path.join(eingang(), k["name"] + ".roh")
+        if not os.path.exists(pf):
+            continue
+        try:
+            with open(pf, "rb") as f:
+                roh = f.read()
+            if len(roh) != k["bytes"] or ("crc" in k and zlib.crc32(roh) & 0xFFFFFFFF != k["crc"]):
+                falsch += 1                                    # andere Fassung der Datei: lieber kein Klang als ein falscher
+            else:
+                _schreiben(k, zuschneiden(roh, k))
+                gut += 1
+        except (OSError, ValueError):
+            falsch += 1
+        try:
+            os.remove(pf)
+        except OSError:
+            pass
+        if i % 10 == 0:
+            _lauf(f"Klang-Pack: schneide zu … {i + 1} von {len(offen)}")
+    _aufraeumen()
+    _merkmale_schreiben(r)
+    _lauf_ende()
+    rest = len(fehlend(r))
+    text = f"{gut} Klänge neu" + (f", {falsch} passten nicht zum Rezept (andere Fassung der Datei?)" if falsch else "") + \
+        (f" · {rest} fehlen noch" if rest else f" · Klang-Pack vollständig: {len(r['klaenge'])} Klänge")
+    return falsch == 0, text
+
+
+def _aufraeumen():
+    try:
+        for n in os.listdir(eingang()):
+            os.remove(os.path.join(eingang(), n))
+        os.rmdir(eingang())
+    except OSError:
+        pass
+
+
+def _werkzeug():
+    sys.path.insert(0, os.path.join(HIER, "werkzeug"))
+    import pack_rezept
+    return pack_rezept
+
+
+def liste(dateien):
+    """dateien = [{"pfad": "Pack/…/x.wav", "bytes": n}, …] wie der Browser sie im gewählten Ordner sieht.
+    → welche davon zum Vermessen gebraucht werden, in der Reihenfolge, in der sie kommen sollen. Merkt sich die Liste im Eingang."""
+    pr = _werkzeug()
+    gebraucht = sorted([d for d in dateien if pr.gebraucht(str(d.get("pfad", "")))], key=lambda d: pr.ordnung(d["pfad"]))
+    andere = sorted(os.path.basename(str(d.get("pfad", ""))) for d in dateien if not pr.gebraucht(str(d.get("pfad", ""))))
+    os.makedirs(eingang(), exist_ok=True)
+    for n in os.listdir(eingang()):
+        os.remove(os.path.join(eingang(), n))
+    with open(os.path.join(eingang(), "liste.json"), "w", encoding="utf-8") as f:
+        json.dump({"dateien": [{"pfad": d["pfad"], "bytes": int(d.get("bytes", 0))} for d in gebraucht], "andere": andere}, f, ensure_ascii=False)
+    return {"brauche": [d["pfad"] for d in gebraucht], "bytes": sum(int(d.get("bytes", 0)) for d in gebraucht), "andere": len(andere)}
+
+
+def vermessen(warten=180):
+    """Läuft, während der Browser die Dateien der Liste schickt (eingang/<nr>.wav): jede vermessen, ihre Klänge schneiden, Datei löschen.
+    Am Ende steht das eigene Rezept (ohne einen Ton) im Daten-Ordner – und, wenn es den Diagnose-Ordner gibt, eine Kopie dort."""
+    import zlib
+    pr = _werkzeug()
+    try:
+        with open(os.path.join(eingang(), "liste.json"), encoding="utf-8") as f:
+            li = json.load(f)
+    except (OSError, ValueError):
+        return False, "Keine Liste – erst den Ordner wählen"
+    r = pr.Rezept("eigen")
+    n = len(li["dateien"])
+    for i, d in enumerate(li["dateien"]):
+        pf = os.path.join(eingang(), f"{i}.wav")
+        t0 = time.time()
+        while not os.path.exists(pf):
+            _lauf(f"Vermessen: warte auf Datei {i + 1} von {n}")
+            if time.time() - t0 > warten:
+                _aufraeumen()
+                _lauf("", "Abgebrochen: es kam keine Datei mehr an – bitte den Ordner noch einmal wählen")
+                return False, "abgebrochen"
+            time.sleep(0.3)
+        _lauf(f"Vermessen: {i + 1} von {n} · {os.path.basename(d['pfad'])[:40]}")
+        try:
+            for k in r.nimm(d["pfad"], pf):
+                with open(pf, "rb") as f:
+                    f.seek(k["ab"])
+                    roh = f.read(k["bytes"])
+                if zlib.crc32(roh) & 0xFFFFFFFF == k["crc"]:
+                    _schreiben(k, zuschneiden(roh, k))
+        except Exception as e:                                 # eine kaputte Datei hält die anderen nicht auf
+            r.ausgelassen.append(f"{os.path.basename(d['pfad'])} ({type(e).__name__}: {str(e)[:60]})")
+        try:
+            os.remove(pf)
+        except OSError:
+            pass
+    fertig = r.fertig()
+    fertig["ausgelassen"] = r.ausgelassen + li.get("andere", [])
+    fertig["zeit"] = time.strftime("%Y-%m-%d %H:%M")
+    with open(eigen_datei() + ".teil", "w", encoding="utf-8") as f:
+        json.dump(fertig, f, ensure_ascii=False)
+    os.replace(eigen_datei() + ".teil", eigen_datei())
+    _aufraeumen()
+    _merkmale_schreiben(rezept())
+    _diagnose(fertig)
+    _lauf_ende()
+    return True, f"Vermessen fertig: {len(fertig['klaenge'])} Klänge aus {n} Dateien · {len(fertig['ausgelassen'])} Dateien ohne Regel"
+
+
+DIAGNOSE = os.environ.get("TM_PACK_DIAGNOSE", "/zynthian/zynthian-my-data/dj/MUSIK gekauft/_Diagnose")
+
+
+def _diagnose(fertig):
+    """Das Ergebnis des Vermessens (Dateinamen, Schnittstellen, Messwerte – kein Ton) in den Diagnose-Ordner: von dort geht es,
+    wenn der Besitzer das Hochladen eingerichtet hat, in sein privates Diagnose-Repository. So lassen sich die Regeln verbessern."""
+    if not os.path.isdir(DIAGNOSE):
+        return
+    text = json.dumps(fertig, ensure_ascii=False, separators=(",", ":"))
+    marke = time.strftime("%Y%m%d-%H%M%S")
+    teile = [text[i:i + 600000] for i in range(0, len(text), 600000)]
+    for i, teil in enumerate(teile):
+        try:
+            with open(os.path.join(DIAGNOSE, f"klangpack-vermessung-{marke}-{i + 1}von{len(teile)}.txt"), "w", encoding="utf-8") as f:
+                f.write(teil)
+        except OSError:
+            return
+
+
 if __name__ == "__main__":
     was = sys.argv[1] if len(sys.argv) > 1 else "--stand"
+    if was == "--plan":
+        print(json.dumps(plan(), ensure_ascii=False))
+        sys.exit(0)
+    if was == "--stueck":
+        print(stueck_datei(sys.argv[2]) or "")
+        sys.exit(0)
+    if was == "--einlesen":
+        ok, text = einlesen()
+        print(text)
+        sys.exit(0 if ok else 1)
+    if was == "--liste":
+        print(json.dumps(liste(json.load(sys.stdin)), ensure_ascii=False))
+        sys.exit(0)
+    if was == "--vermessen":
+        ok, text = vermessen()
+        print(text)
+        sys.exit(0 if ok else 1)
     if was == "--stand":
         print(json.dumps(stand(), ensure_ascii=False))
     elif was == "--pruefen":

@@ -471,14 +471,26 @@ hängen). **STOP** lässt alles los, was gehalten wird. Im Mischer hebt **Alle l
 ## Klang-Pack: eigene gekaufte Klänge
 
 Gekaufte Soundpacks dürfen nicht weitergegeben werden – sie stehen deshalb nie im öffentlichen Repo der Tekk-Maschine.
-Dort liegt nur ein **Rezept**: aus welcher Datei welche Stelle gebraucht wird, und die Messwerte. Die Packs selbst liegen in
-deinem privaten GitHub-Repository. In der Zentrale (System & Updates → **Klang-Pack der Tekk-Maschine**) trägst du
-Repository und Schlüssel ein (Recht „Contents: Read-only“); die Tekk-Maschine holt dann nur die benötigten Stücke
-(rund 115 MB statt 1,9 GB), schneidet sie zu und legt 611 Klänge nach `samples/pack` im Daten-Ordner:
-Lead-Gesten, Sequenz-Stücke, Effekte, Stimmen, Percussion, Hats, Flächen, Aufbauten.
-Dark Psy und Psycore nehmen ihre Effekt-Spur, Percussion und Flächen dann überwiegend von dort.
-Stand und Nachholen: Einstellungen → Gerät → „Klang-Pack“. Abgebrochenes Holen wird fortgesetzt; nach einem Update wird
-Fehlendes von selbst nachgeholt.
+Dort liegt nur ein **Rezept**: aus welcher Datei welche Stelle gebraucht wird, eine Prüfzahl und die Messwerte – kein Ton.
+
+**Die Packs bleiben auf deinem Rechner (ab 0.38, ZynSimple ab 6.57).** Am Rechner die Zentrale öffnen
+(`http://<Adresse des Zynthian>:8091`) → System & Updates → **Klang-Pack der Tekk-Maschine**:
+
+- **Pack-Ordner wählen und Klänge holen** – den Ordner wählen, in dem die Packs liegen. Die Seite liest daraus nur die
+  Stellen, die das Rezept nennt (rund 115 MB statt 1,4 GB), und schickt sie im eigenen WLAN an den Zynthian. Der prüft
+  jedes Stück (stimmt die Prüfzahl nicht, ist es eine andere Fassung der Datei – dann lieber kein Klang als ein falscher),
+  schneidet zu und legt 611 Klänge nach `samples/pack` im Daten-Ordner. Die laufende Tekk-Maschine merkt das von selbst.
+  Kommt mit einem Update Neues ins Rezept: Ordner einfach nochmal wählen, geschickt wird nur das Fehlende.
+- **Pack neu vermessen** – für ein neues Pack oder nach neuen Regeln: Die Seite schickt die Dateien, für die es Regeln gibt,
+  nacheinander ganz zum Zynthian. Der sucht die Einsätze, schneidet die Klänge, misst sie und löscht jede Datei sofort
+  wieder. Sein Ergebnis (Dateinamen, Schnittstellen, Messwerte, die Namen der Dateien ohne Regel – kein Ton) steht danach in
+  `samples/pack_rezept_eigen.json` und als Kopie im Diagnose-Ordner; ist das Hochladen der Diagnose eingerichtet, kommt
+  es so bei Claude an, der daran die Regeln verbessern kann, ohne die Packs je zu haben.
+
+Der alte Weg über ein privates GitHub-Repository (Repository und Schlüssel) steht in der Zentrale weiter unten und geht noch,
+wird aber nicht mehr gebraucht: Repository und Schlüssel können gelöscht werden, die Klänge auf dem Gerät bleiben.
+Dark Psy und Psycore nehmen ihre Effekt-Spur, Percussion und Flächen überwiegend aus dem Pack.
+Stand: Einstellungen → Gerät → „Klang-Pack“.
 
 
 ## Bewertungen mitsenden

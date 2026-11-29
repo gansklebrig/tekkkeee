@@ -183,31 +183,48 @@ REGELN = [
 ]
 
 
-def main():
-    ordner, sha = sys.argv[1], sys.argv[2]
-    klaenge, merkmale, zaehler, ausgelassen = [], {}, {}, []
-    dateien = []
-    for wurzel, _, namen in os.walk(ordner):
-        if ".git" in wurzel.split(os.sep):
-            continue
-        dateien += [os.path.join(wurzel, n) for n in namen if n.lower().endswith(".wav")]
-    for pfad in sorted(dateien, key=lambda p: [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", os.path.basename(p))]):
-        kurzname = os.path.basename(pfad)[:-4].lower()
-        regel = next((r for r in REGELN if re.search(r[0], kurzname)), None)
+def ordnung(pfad):
+    """Reihenfolge, in der die Dateien drankommen (nach dem Dateinamen, Zahlen als Zahlen) – sie bestimmt die Nummern der Klänge"""
+    return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", os.path.basename(pfad))]
+
+
+def regel_fuer(pfad):
+    kurzname = os.path.basename(pfad)[:-4].lower()
+    return next((r for r in REGELN if re.search(r[0], kurzname)), None)
+
+
+def gebraucht(pfad):
+    """Wird aus dieser Datei überhaupt etwas geschnitten? (für das Vermessen über die Zentrale: nur diese Dateien müssen zum Gerät)"""
+    r = regel_fuer(pfad)
+    return pfad.lower().endswith(".wav") and r is not None and r[1] is not None
+
+
+class Rezept:
+    """Datei für Datei (in der Reihenfolge von ordnung()) zu einem Rezept: nimm() je Datei, am Ende fertig()."""
+
+    def __init__(self, sha=""):
+        self.sha, self.klaenge, self.merkmale, self.zaehler, self.ausgelassen = sha, [], {}, {}, []
+
+    def nimm(self, rel, pfad):
+        """rel = Name im Pack (so steht er im Rezept), pfad = wo die Datei gerade liegt. → die neuen Einträge"""
+        import zlib
+        klaenge, merkmale, zaehler, ausgelassen = self.klaenge, self.merkmale, self.zaehler, self.ausgelassen
+        kurzname = os.path.basename(rel)[:-4].lower()
+        regel = regel_fuer(rel)
         if regel is None or regel[1] is None:
-            ausgelassen.append(os.path.basename(pfad))
-            continue
+            ausgelassen.append(os.path.basename(rel))
+            return []
         _, familie, art, anzahl = regel
         try:
             x, (wart, kan, rate, bits, ab) = lesen(pfad)
         except (ValueError, OSError) as e:
-            ausgelassen.append(f"{os.path.basename(pfad)} ({e})")
-            continue
+            ausgelassen.append(f"{os.path.basename(rel)} ({e})")
+            return []
         if len(x) < rate * 0.05 or np.abs(x).max() < 1e-4:
-            continue
+            return []
         if familie == "psy Zen Lead" and kurzname.startswith("666 ") and tief_anteil(x[:rate * 8], rate, 150) > 0.1:
-            ausgelassen.append(os.path.basename(pfad) + " (mit Bass/Kick)")
-            continue
+            ausgelassen.append(os.path.basename(rel) + " (mit Bass/Kick)")
+            return []
         if art == "ganz":
             a, b = stille_weg(x, rate)
             if familie.startswith("fx") and (b - a) / rate > 9.0:      # langer Aufbau: die letzten acht Sekunden bis zum Höhepunkt
@@ -226,30 +243,53 @@ def main():
         else:
             stuecke = schnitte(x, rate, anzahl, 0.15, 0.9)
         rahmen = kan * bits // 8
-        for a, b in stuecke:
-            teil = x[a:b].copy()
-            ein = 0.4 if art == "fenster" else (0.3 if (familie.startswith("fx") and (b - a) / rate > 7.9) else 0.002)
-            aus = 0.9 if art == "fenster" else min(0.03, (b - a) / rate / 4)
-            ne, na = int(ein * rate), int(aus * rate)
-            teil[:ne] *= np.linspace(0, 1, ne)
-            teil[len(teil) - na:] *= np.linspace(1, 0, na)
-            teil = teil / (np.abs(teil).max() + 1e-12) * 0.89          # so laut legt das Gerät ihn ab (pack.SPITZE)
-            # in der Rate der Maschine messen
-            n48 = int(len(teil) * SR / rate)
-            mess = klang_messen.messen(np.interp(np.arange(n48) * (len(teil) - 1) / max(1, n48 - 1), np.arange(len(teil)), teil))
-            fam = familie
-            if familie == "TROMMEL":                           # helle kurze Schläge sind Hats, der Rest Percussion
-                fam = "hat Zen" if (mess["hell"] > 5500 and mess["lang"] < 0.2) else "perc Zen"
-            zaehler[fam] = zaehler.get(fam, 0) + 1
-            name = f"{fam} {zaehler[fam]}"
-            klaenge.append({"name": name, "quelle": os.path.relpath(pfad, ordner).replace(os.sep, "/"), "ab": int(ab + a * rahmen), "bytes": int((b - a) * rahmen),
-                            "art": wart, "kan": kan, "rate": rate, "bits": bits, "ein": ein, "aus": round(aus, 4)})
-            merkmale["frei/" + name] = mess
+        neu = []
+        with open(pfad, "rb") as f:
+            for a, b in stuecke:
+                teil = x[a:b].copy()
+                ein = 0.4 if art == "fenster" else (0.3 if (familie.startswith("fx") and (b - a) / rate > 7.9) else 0.002)
+                aus = 0.9 if art == "fenster" else min(0.03, (b - a) / rate / 4)
+                ne, na = int(ein * rate), int(aus * rate)
+                teil[:ne] *= np.linspace(0, 1, ne)
+                teil[len(teil) - na:] *= np.linspace(1, 0, na)
+                teil = teil / (np.abs(teil).max() + 1e-12) * 0.89          # so laut legt das Gerät ihn ab (pack.SPITZE)
+                # in der Rate der Maschine messen
+                n48 = int(len(teil) * SR / rate)
+                mess = klang_messen.messen(np.interp(np.arange(n48) * (len(teil) - 1) / max(1, n48 - 1), np.arange(len(teil)), teil))
+                fam = familie
+                if familie == "TROMMEL":                           # helle kurze Schläge sind Hats, der Rest Percussion
+                    fam = "hat Zen" if (mess["hell"] > 5500 and mess["lang"] < 0.2) else "perc Zen"
+                zaehler[fam] = zaehler.get(fam, 0) + 1
+                name = f"{fam} {zaehler[fam]}"
+                f.seek(int(ab + a * rahmen))
+                # „crc“: Prüfzahl der rohen Bytes – so merkt das Gerät, wenn jemand eine andere Fassung der Datei erwischt hat
+                eintrag = {"name": name, "quelle": rel.replace(os.sep, "/"), "ab": int(ab + a * rahmen), "bytes": int((b - a) * rahmen),
+                           "art": wart, "kan": kan, "rate": rate, "bits": bits, "ein": ein, "aus": round(aus, 4),
+                           "crc": zlib.crc32(f.read(int((b - a) * rahmen))) & 0xFFFFFFFF}
+                klaenge.append(eintrag)
+                neu.append(eintrag)
+                merkmale["frei/" + name] = mess
+        return neu
+
+    def fertig(self):
+        return {"stand": 2, "sha": self.sha, "klaenge": self.klaenge, "merkmale": self.merkmale}
+
+
+def main():
+    ordner, sha = sys.argv[1], sys.argv[2]
+    dateien = []
+    for wurzel, _, namen in os.walk(ordner):
+        if ".git" in wurzel.split(os.sep):
+            continue
+        dateien += [os.path.join(wurzel, n) for n in namen if n.lower().endswith(".wav")]
+    r = Rezept(sha)
+    for pfad in sorted(dateien, key=ordnung):
+        r.nimm(os.path.relpath(pfad, ordner), pfad)
     with open(ZIEL, "w", encoding="utf-8") as f:
-        json.dump({"stand": 1, "sha": sha, "klaenge": klaenge, "merkmale": merkmale}, f, ensure_ascii=False, indent=0, allow_nan=False)
-    print(len(klaenge), "Klänge im Rezept ·", {k: v for k, v in sorted(zaehler.items())})
-    print("zu holen:", round(sum(k["bytes"] for k in klaenge) / 1e6, 1), "MB · ausgelassen:", len(ausgelassen))
-    return ausgelassen
+        json.dump(r.fertig(), f, ensure_ascii=False, indent=0, allow_nan=False)
+    print(len(r.klaenge), "Klänge im Rezept ·", {k: v for k, v in sorted(r.zaehler.items())})
+    print("zu holen:", round(sum(k["bytes"] for k in r.klaenge) / 1e6, 1), "MB · ausgelassen:", len(r.ausgelassen))
+    return r.ausgelassen
 
 
 if __name__ == "__main__":

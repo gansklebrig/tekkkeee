@@ -432,6 +432,7 @@ class App:
         self.haenger = 0
         self.stick_lauf = None
         self.live = {k: False for k in M.LIVE}
+        self.pack_schau, self.pack_mz = 0.0, None
         self.halte_an, self.roll_stufe = {}, -1            # Halte-Effekte mit Verlauf: Name → seit wann gehalten
         self.duenn = 0                                         # „Ausdünnen“: so viele Spuren sind gerade herausgedreht
         self.wurf_davor = None                                 # der Track vor dem letzten Würfeln
@@ -1893,7 +1894,7 @@ class App:
         if self.pack_lauf and self.pack_lauf.is_alive():
             return self.melde("Das Klang-Pack wird schon geholt", 2)
         if not pack.konf():
-            return None if leise else self.melde("Erst in der Zentrale einrichten: System & Updates → Klang-Pack (Repository und Schlüssel)", 5)
+            return None if leise else self.melde("Klang-Pack: am Rechner die Zentrale öffnen → System & Updates → Klang-Pack → den Pack-Ordner wählen", 6)
         if not pack.fehlend():
             return None if leise else self.melde("Das Klang-Pack ist vollständig", 2)
 
@@ -2517,6 +2518,17 @@ class App:
             self.geschmack_senden()
         if self.halte_an:
             self.halte_lauf()
+        if time.monotonic() > self.pack_schau:                  # kamen (über die Zentrale, vom Rechner) neue Pack-Klänge? Dann ohne Neustart ins Regal
+            self.pack_schau = time.monotonic() + 5.0
+            try:
+                mz = os.path.getmtime(os.path.join(pack.ordner(), "merkmale.json"))
+            except OSError:
+                mz = 0
+            if mz != self.pack_mz:
+                if self.pack_mz is not None and not (self.pack_lauf and self.pack_lauf.is_alive()):
+                    klang.neu_lesen()
+                    self.melde(f"Klang-Pack: {klang.pack_da()} Klänge im Regal – ab dem nächsten Würfeln dabei", 5)
+                self.pack_mz = mz
         if self.live_touch and (not self.zonen.finger or self.ansicht != "muster" or self.mseite != 0 or self.liste is not None):
             for k_ in list(self.live_touch):                    # Finger weg oder Fenster gewechselt: der Knopf darf nicht hängen bleiben
                 self.effekt_halten(k_, False)
