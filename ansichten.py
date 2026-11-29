@@ -415,7 +415,8 @@ def mischer(app):
 
 
 BILD_FARBE = {"fill": B.ORANGE, "build": B.GELB, "stutter": B.ROSA, "break": B.ROT, "drums": B.VIOLETT, "melodie": B.VIOLETT, "wurf": B.ROSA, "hall": B.GOLD,
-              "sprung": B.GELB, "tauch": B.ORANGE}
+              "sprung": B.GELB, "tauch": B.ORANGE, "roll": B.ROSA, "boden": B.ROT, "tops": B.VIOLETT, "bass": B.VIOLETT, "kick": B.ROT, "steig": B.ORANGE,
+              "hoch": B.GELB, "zerre": B.ROT, "strudel": B.GRUEN, "bremse": B.GOLD}
 
 
 def muster(app):
@@ -535,12 +536,18 @@ def spielen(app):
     B.text(s, "Filter · " + app.glob_text("filter"), 14, (f.right - S(10), f.y + S(13)), B.GOLD2, "rechts", fett=True)
     B.text(s, "Resonanz " + app.glob_text("fres"), 10, (f.x + S(8), f.y + S(13)), B.TX2, "links")
     B.text(s, "dumpf", 10, (f.x + S(8), f.bottom - S(9)), B.TX2, "links")
-    B.text(s, "2× tippen = offen", 10, (f.centerx, f.bottom - S(9)), B.TX2)
+    feder = app.e.get("filter_feder", True)
     B.text(s, "dünn", 10, (f.right - S(8), f.bottom - S(9)), B.TX2, "rechts")
 
     def ort(q):
         return (q[0] - f.x) / f.w, (f.bottom - S(20) - q[1]) / max(1, f.h - S(46))
-    app.zonen.neu(f, down=lambda q: app.filter_feld(*ort(q), druck=True), drag=lambda q: app.filter_feld(*ort(q)))
+    app.zonen.neu(f, down=lambda q: app.filter_feld(*ort(q), druck=True), drag=lambda q: app.filter_feld(*ort(q)), up=lambda q: app.filter_los())
+    # klein im Feld: federt der Filter beim Loslassen zurück, oder bleibt er stehen (dann: zweimal tippen = offen)?
+    fa = _r(app, 436 + 62, 44 + 172 - 22, 126, 20)
+    B.kasten(s, B.misch((28, 21, 14), B.GOLD, 0.3 if feder else 0.1), fa, 6)
+    B.kasten(s, B.GOLD if feder else B.LINIE, fa, 6, 1)
+    B.text(s, "federt zurück" if feder else "bleibt · 2× tippen", 10, fa.center, B.GOLD2 if feder else B.TX2, max_b=fa.w - S(6))
+    app.zonen.neu(fa, tipp=lambda q: app.filter_art())
     # ---- klein: was liegt gerade auf den Halte-Tasten? (leuchtet, solange gehalten · geht auch mit dem Finger) ----
     for j, vor_ in enumerate(("Muster:", "ALT+")):
         for i in range(4):

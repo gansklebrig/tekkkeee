@@ -645,7 +645,7 @@ app.taste("ZS3", False)
 pruef(app.art() != art0 and app.liste is None, "ZS3 + MENU schaltet die Würfel-Art weiter (ohne das Menü zu öffnen)")
 app.e["art"] = "Klassisch"
 app.uebergang_liste()
-pruef(app.liste is not None and len([z_ for z_ in app.liste.zeilen if not z_.get("kopf")]) == 17, "Übergangs-Liste: von selbst, vier weiche, elf harte, aus")
+pruef(app.liste is not None and len([z_ for z_ in app.liste.zeilen if not z_.get("kopf")]) == 19, "Übergangs-Liste: von selbst, sechs weiche, elf harte, aus")
 app.liste = None
 app.ansicht = "raster"
 
@@ -837,6 +837,16 @@ app.liste = None
 app.ansicht, app.mseite = "muster", 0
 app.filter_mitte()
 app.filter_tipp = 0.0
+pruef(app.e.get("filter_feder", True), "ab Werk federt das Filter-Feld zurück")
+runde(2)
+fz0 = next(z for z in app.zonen.liste if z[1] and z[2] and z[0].collidepoint(app.x0 + bild.S(560), app.y0 + bild.S(120)))[0]
+app.zonen.druck((fz0.x + int(fz0.w * 0.2), fz0.y + int(fz0.h * 0.3)))
+app.zonen.zieh((fz0.x + int(fz0.w * 0.15), fz0.y + int(fz0.h * 0.3)))
+pruef(app.projekt["g"]["filter"] < 0.2, "federnd: beim Halten wirkt der Filter")
+app.zonen.los((fz0.x + int(fz0.w * 0.15), fz0.y + int(fz0.h * 0.3)))
+pruef(app.projekt["g"]["filter"] == 0.5, "federnd: loslassen = sofort wieder offen")
+tipp(560, 204)
+pruef(app.e["filter_feder"] is False and app.projekt["g"]["filter"] == 0.5, "der kleine Knopf im Feld schaltet auf „bleibt stehen“ (und verstellt dabei nichts)")
 runde(2)
 fz = next(z for z in app.zonen.liste if z[1] and z[2] and z[0].collidepoint(app.x0 + bild.S(560), app.y0 + bild.S(120)))[0]
 app.zonen.druck((fz.x + int(fz.w * 0.8), fz.y + int(fz.h * 0.3)))
@@ -905,13 +915,60 @@ app.taste("MIXER", False)
 pruef(app.projekt["spuren"][0]["p"]["mute"] < 0.5, "nochmal = wieder laut")
 app.taste("F3", True); app.taste("F4", True)                     # noqa: E702
 app.taste("STOP", True); app.taste("STOP", False)                # noqa: E702
-runde(12, 0.03)
+runde(30, 0.03)
 pruef(not any(app.live.values()) and not app.spielt() and app.liste is not None, "STOP ist auch im Regal Panik: alles still, alles losgelassen")
 app.taste("F3", False); app.taste("F4", False)                   # noqa: E702
 app.taste("BACK", True); app.taste("BACK", False)                # noqa: E702
 app.liste = None
 app.ton.cmd(c="play", an=1)
 runde(3)
+
+print("Neue Halte-Effekte")
+app.liste = None
+app.alles_loslassen()
+app.ansicht = "raster"
+app.ton.cmd(c="play", an=1)
+runde(3)
+gesendet = []
+_cmd3 = app.ton.cmd
+app.ton.cmd = lambda **k: (gesendet.append(k), _cmd3(**k))[1]
+for key_ in ("boden", "tops", "bass", "kick"):
+    app.effekt(key_, True)
+    pruef(app.f_aktiv(key_) and app._maske() == M.MASKEN[key_], f"„{app.F_EFFEKTE[key_]}“ nimmt genau seine Spuren heraus")
+    app.effekt(key_, False)
+pruef(app._maske() == 0, "… und loslassen bringt alle zurück")
+g0 = dict(app.projekt["g"])
+for key_, regler_ in (("hoch", "transpose"), ("zerre", "drive"), ("strudel", "fx2_mix"), ("steig", "filter"), ("bremse", "bpm"), ("roll", "stutter")):
+    del gesendet[:]
+    app.effekt(key_, True)
+    runde(4, 0.03)
+    an_ = [b_ for b_ in gesendet if b_.get("c") == "g" and b_.get("k") == regler_]
+    pruef(bool(an_) and app.f_aktiv(key_), f"„{app.F_EFFEKTE[key_]}“ greift beim Halten ({regler_} = {an_[-1]['v'] if an_ else '–'})")
+    del gesendet[:]
+    app.effekt(key_, False)
+    aus_ = [b_ for b_ in gesendet if b_.get("c") == "g" and b_.get("k") == regler_]
+    soll_ = 0 if regler_ == "stutter" else float(g0.get(regler_, 0))
+    pruef(bool(aus_) and abs(aus_[-1]["v"] - soll_) < 1e-6 and not app.f_aktiv(key_), f"   loslassen stellt {regler_} wieder her")
+pruef(app.projekt["g"] == g0, "kein Halte-Effekt verändert den gespeicherten Track")
+app.effekt("roll", True)
+t_roll = time.time()
+stufen_ = set()
+while time.time() - t_roll < 60.0 / app.projekt["g"]["bpm"] * 7:
+    runde(1, 0.03)
+    stufen_.add(app.roll_stufe)
+pruef(len(stufen_) >= 3, f"der Wirbel wird beim Halten schneller (Stufen {sorted(stufen_)})")
+app.effekt("bremse", True); app.effekt("steig", True)           # noqa: E702
+app.taste("STOP", True); app.taste("STOP", False)                # noqa: E702
+pruef(not app.halte_an, "STOP lässt auch die neuen Effekte los")
+app.ton.cmd = _cmd3
+app.e["f_tasten"] = {"F1": "boden", "F2": "roll"}
+app.ton.cmd(c="play", an=1)
+runde(3)
+app.taste("F1", True); app.taste("F2", True)                     # noqa: E702
+pruef(app.live["boden"] and "roll" in app.halte_an, "die neuen Effekte lassen sich auf F-Tasten legen")
+app.taste("F1", False); app.taste("F2", False)                   # noqa: E702
+pruef(not app.live["boden"] and "roll" not in app.halte_an, "… und gehen beim Loslassen aus")
+app.e["f_tasten"] = {}
 
 print("Tasten-Echo und Regler-Glühen")
 app.liste = None

@@ -301,7 +301,8 @@ def uebergang_messen(von, nach, art, muster=2, saat=0, bild=0.016):
 faelle = [("Tekk", "Tekk", "fluss", 2), ("Tekk", "Hardtekk", "fluss", 0), ("Techno", "Acid", "wurzel", 2), ("Dark Psy", "Dark Psy", "fluss", 10),
           ("Dub", "Dub", "dub", 2), ("Downtempo", "Dub", "fluss", 0), ("Dub", "Psycore", "nebel", 2), ("Psycore", "Downtempo", "nebel", 1),
           ("Synthwave", "Hi-Tech", "fluss", 2), ("Darkwave", "Ambient-Techno", "nebel", 3), ("Hardtekk", "Dub-Techno", "dub", 2),
-          ("Psytrance", "Psytrance", "wurzel", 10), ("Acid", "Synthwave", None, 2), ("Hi-Tech", "Psycore", None, 1), ("Dub-Techno", "Tekk", None, 0)]
+          ("Psytrance", "Psytrance", "wurzel", 10), ("Tekk", "Tekk", "morph", 2), ("Dark Psy", "Psycore", "morph", 2), ("Downtempo", "Dub", "morph", 0),
+          ("Techno", "Hardtekk", "staffel", 2), ("Hi-Tech", "Hi-Tech", "morph", 10), ("Synthwave", "Synthwave", "staffel", 1), ("Acid", "Synthwave", None, 2), ("Hi-Tech", "Psycore", None, 1), ("Dub-Techno", "Tekk", None, 0)]
 for i, (von, nach, art, mu) in enumerate(faelle):
     kind, dauer, tief, still_sek, knall, spitze, pegel, sauber = uebergang_messen(von, nach, art, mu, i)
     erlaubt_still = 2.5 if kind in ("nebel", "dub") else 0.8      # in den Brücken darf es kurz nur nachklingen – aber nie lange still sein

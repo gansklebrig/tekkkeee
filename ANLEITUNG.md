@@ -537,3 +537,24 @@ Während das Klang-Regal, das Menü oder eine andere Liste offen ist, gehen jetz
 
 Ohne gehaltene Ebenen-Taste bewegen die Pfeile, SEL und BACK weiter die Liste. Eine Ebenen-Taste nur anzutippen tut in
 einer Liste nichts – das Fenster wechselt also nicht versehentlich. Die Tasten leuchten passend dazu.
+
+## Morphen, mehr Halte-Effekte, federndes Filter-Feld (ab 0.36)
+
+**Übergänge, die ineinander laufen.** Zwei neue weiche Übergänge, die jetzt am häufigsten gewählt werden:
+- **Morphen** – jede Spur wechselt für sich, zu ihrem eigenen Zeitpunkt. Dazwischen spielen alte und neue Spuren miteinander:
+  die neuen Becken über der alten Kick, die neue Melodie über dem alten Bass. Reihenfolge, Abstand (ein bis drei Takte) und die
+  Art, wie eine Spur geht und kommt, werden jedes Mal neu gewürfelt: einfache Blende · der Filter der Spur fährt zu und die neue
+  öffnet sich wieder · die alte Spur verabschiedet sich mit Echo- und Hall-Fahne. Die Kick wechselt auf einer Eins.
+- **Staffel** – dasselbe geordnet: von oben nach unten (Becken → Melodien → Bass → Kick) oder umgekehrt.
+- Wechselt die Tonart, tauschen Bass, Melodie und Fläche im selben Moment – sonst lägen zwei Tonarten übereinander.
+- Die früheren Übergänge (fließend, von unten, Echo-Brücke, Nebel) gibt es weiter; die Brücken kommen vor allem dann, wenn die
+  Tempi sehr weit auseinander liegen. Fest wählen: Würfeln lang drücken oder Lied → Mehr → „Übergang beim Würfeln“.
+
+**Neue Halte-Effekte** (belegen: Lied → Mehr → Halte-Tasten F1–F4):
+Nur Kick und Bass · Becken weg · Bass weg · Kick weg · **Wirbel** (Stotter, der beim Halten immer schneller wird: 1/4 → 1/8 →
+1/16 → 1/32) · **Steigen** (wird über zwei Takte dünn und scharf – loslassen = Einschlag) · Oktave hoch · Zerre ·
+**Strudel** (Psy-Effekt voll auf) · **Bandbremse** (das Tempo läuft aus, loslassen = sofort wieder da; nicht bei Takt von außen).
+Alle stellen beim Loslassen den alten Stand wieder her, STOP lässt alle los.
+
+**Filter-Feld.** Ab Werk **federt** es jetzt: loslassen = Filter und Resonanz sofort wieder offen. Der kleine Knopf unten im
+Feld schaltet um auf „bleibt stehen“ – dann gilt wie bisher: zweimal kurz antippen = zurück auf offen.

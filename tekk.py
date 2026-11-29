@@ -432,6 +432,7 @@ class App:
         self.haenger = 0
         self.stick_lauf = None
         self.live = {k: False for k in M.LIVE}
+        self.halte_an, self.roll_stufe = {}, -1            # Halte-Effekte mit Verlauf: Name → seit wann gehalten
         self.duenn = 0                                         # „Ausdünnen“: so viele Spuren sind gerade herausgedreht
         self.wurf_davor = None                                 # der Track vor dem letzten Würfeln
         self.hallwurf = self.tauch = False
@@ -840,8 +841,66 @@ class App:
         self.ton.cmd(c="g", k="fres", v=0.55 if an else float(g.get("fres", 0.25)))
 
     # ---- Halte-Tasten F1–F4: frei belegbar (Einstellungen → Halte-Tasten). Drei Sätze: Raster-Klang-Mischer · im Spielen-Fenster · mit ALT ----
-    F_EFFEKTE = {"fill": "Fill", "build": "Aufbau", "stutter": "Stotter", "break": "Break", "drums": "Drums weg", "melodie": "Melodie weg",
-                 "wurf": "Echo-Wurf", "hall": "Hall-Wurf", "sprung": "Springen", "tauch": "Tauchen (Filter zu)", "": "nichts"}
+    F_EFFEKTE = {"fill": "Fill", "build": "Aufbau", "stutter": "Stotter", "roll": "Wirbel (wird schneller)", "break": "Break", "drums": "Drums weg",
+                 "melodie": "Melodie weg", "boden": "Nur Kick und Bass", "tops": "Becken weg", "bass": "Bass weg", "kick": "Kick weg",
+                 "wurf": "Echo-Wurf", "hall": "Hall-Wurf", "sprung": "Springen", "tauch": "Tauchen (Filter zu)", "steig": "Steigen (wird dünn)",
+                 "hoch": "Oktave hoch", "zerre": "Zerre", "strudel": "Strudel (Psy-Effekt voll)", "bremse": "Bandbremse", "": "nichts"}
+    ZEIT_EFFEKTE = ("roll", "steig", "hoch", "zerre", "strudel", "bremse")
+
+    def effekt(self, key, an):
+        """Einen Halte-Effekt ein- oder ausschalten – die eine Stelle für Tasten, Finger und „alles loslassen“."""
+        if key in self.ZEIT_EFFEKTE:
+            return self.halte_effekt(key, an)
+        {"wurf": self.echo_wurf, "sprung": self.springen, "hall": self.hall_wurf, "tauch": self.tauchen}.get(key, lambda an_: self.live_setzen(key, an_))(an)
+
+    def halte_effekt(self, key, an):
+        """Effekte, die sich beim Halten entwickeln oder einen Regler verbiegen. Loslassen stellt alles wieder her."""
+        if an == (key in self.halte_an):
+            return
+        g = self.projekt["g"]
+        if an:
+            self.halte_an[key] = time.monotonic()
+        else:
+            self.halte_an.pop(key, None)
+        if key == "roll":                                       # Wirbel: 1/4 → 1/8 → 1/16 → 1/32, jede halbe Zählzeit kürzer (halte_lauf)
+            self.roll_stufe = -1
+            if not an:
+                self.ton.cmd(c="g", k="stutter", v=M.STOTTER[self.e["stotter"] % len(M.STOTTER)][0] if self.live.get("stutter") else 0)
+        elif key == "steig" and not an:
+            if not self.tauch:
+                self.ton.cmd(c="g", k="filter", v=float(g.get("filter", 0.5)))
+                self.ton.cmd(c="g", k="fres", v=float(g.get("fres", 0.25)))
+        elif key == "hoch":
+            self.ton.cmd(c="g", k="transpose", v=float(g.get("transpose", 0)) + (12 if an else 0))
+        elif key == "zerre":
+            self.ton.cmd(c="g", k="drive", v=max(0.8, float(g.get("drive", 0))) if an else float(g.get("drive", 0)))
+        elif key == "strudel":
+            self.ton.cmd(c="g", k="fx2_mix", v=1.0 if an else float(g.get("fx2_mix", 0)))
+            self.ton.cmd(c="g", k="fx2_tiefe", v=max(0.75, float(g.get("fx2_tiefe", 0.5))) if an else float(g.get("fx2_tiefe", 0.5)))
+        elif key == "bremse" and not an:
+            if not self.wue:
+                self.ton.cmd(c="g", k="bpm", v=float(g["bpm"]))
+        if an:
+            self.halte_lauf()
+
+    def halte_lauf(self):
+        """jedes Bild: die Effekte weiterführen, die sich über die Zeit entwickeln"""
+        jetzt = time.monotonic()
+        g = self.projekt["g"]
+        schlag = 60.0 / max(40.0, float(g["bpm"]))
+        if "roll" in self.halte_an:
+            stufe = min(3, int((jetzt - self.halte_an["roll"]) / (schlag * 2)))      # alle zwei Zählzeiten eine Stufe kürzer
+            if stufe != self.roll_stufe:
+                self.roll_stufe = stufe
+                self.ton.cmd(c="g", k="stutter", v=(4.0, 2.0, 1.0, 0.5)[stufe])
+        if "steig" in self.halte_an:                            # über zwei Takte immer dünner und schärfer
+            a = min(1.0, (jetzt - self.halte_an["steig"]) / (schlag * 8))
+            self.ton.cmd(c="g", k="filter", v=0.56 + 0.4 * a)
+            self.ton.cmd(c="g", k="fres", v=0.3 + 0.35 * a)
+        if "bremse" in self.halte_an and self.e["clock"] != "extern" and not self.wue:   # das Band läuft aus: in gut einer Sekunde auf 40 %
+            a = min(1.0, (jetzt - self.halte_an["bremse"]) / 1.2)
+            self.ton.cmd(c="g", k="bpm", v=max(40.0, float(g["bpm"]) * (1.0 - 0.6 * a * a)))
+
     F_STANDARD = {"F1": "fill", "F2": "build", "F3": "stutter", "F4": "break",
                   "Muster:F1": "drums", "Muster:F2": "melodie", "Muster:F3": "stutter", "Muster:F4": "break",
                   "ALT+F1": "wurf", "ALT+F2": "hall", "ALT+F3": "sprung", "ALT+F4": "tauch"}
@@ -854,6 +913,8 @@ class App:
         """Ist dieser Halte-Effekt gerade an? (für Tastenlicht und Tastenkarte)"""
         if key in self.live:
             return bool(self.live[key])
+        if key in self.ZEIT_EFFEKTE:
+            return key in self.halte_an
         return bool({"wurf": self.wurf, "hall": self.hallwurf, "sprung": self.sprung, "tauch": self.tauch}.get(key))
 
     def f_liste(self):
@@ -2231,6 +2292,8 @@ class App:
         self.echo_wurf(False)
         self.hall_wurf(False)
         self.tauchen(False)
+        for k in list(self.halte_an):
+            self.halte_effekt(k, False)
         if self.sprung:
             self.springen(False)
         if self.ueb:
@@ -2298,7 +2361,7 @@ class App:
     def filter_feld(self, x, y, druck=False):
         """Filter-Feld im Spielen-Fenster: quer = Filter (Mitte rastet auf offen), hoch = Resonanz. Zweimal kurz antippen = zurück."""
         jetzt = time.monotonic()
-        if druck:
+        if druck and not self.e.get("filter_feder", True):
             if jetzt - self.filter_tipp < 0.4:
                 self.filter_tipp = 0.0
                 self.filter_gesperrt = jetzt + 0.35             # der zweite Tipp soll nicht gleich wieder verstellen
@@ -2311,6 +2374,15 @@ class App:
         self.glob_aendern("filter", wert=0.5 if abs(x - 0.5) < 0.035 else max(0.0, min(1.0, x)))
         self.glob_aendern("fres", wert=max(0.0, min(0.9, y * 0.9)))
 
+    def filter_los(self):
+        """Finger weg vom Filter-Feld: in der Einstellung „federt“ springt der Filter sofort zurück auf offen."""
+        if self.e.get("filter_feder", True):
+            self.filter_mitte()
+
+    def filter_art(self):
+        self.e["filter_feder"] = not self.e.get("filter_feder", True)
+        self.melde("Filter-Feld: springt beim Loslassen zurück auf offen" if self.e["filter_feder"] else "Filter-Feld: bleibt stehen – zweimal tippen = zurück auf offen", 3)
+
     def effekt_halten(self, key, an):
         """Einen Halte-Effekt mit dem Finger halten (die kleine Tasten-Anzeige im Spielen-Fenster)."""
         if an:
@@ -2319,7 +2391,7 @@ class App:
             self.live_touch.discard(key)
             if key in self.f_haelt.values():
                 return                                          # eine Taste hält ihn noch
-        {"wurf": self.echo_wurf, "sprung": self.springen, "hall": self.hall_wurf, "tauch": self.tauchen}.get(key, lambda an_: self.live_setzen(key, an_))(an)
+        self.effekt(key, an)
 
     def stumm(self, t):
         p = self.projekt["spuren"][t]["p"]
@@ -2443,6 +2515,8 @@ class App:
         if self.geschmack_geaendert and jetzt - self.geschmack_geaendert > 600:
             self.geschmack_geaendert = 0.0
             self.geschmack_senden()
+        if self.halte_an:
+            self.halte_lauf()
         if self.live_touch and (not self.zonen.finger or self.ansicht != "muster" or self.mseite != 0 or self.liste is not None):
             for k_ in list(self.live_touch):                    # Finger weg oder Fenster gewechselt: der Knopf darf nicht hängen bleiben
                 self.effekt_halten(k_, False)

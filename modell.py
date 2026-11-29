@@ -44,15 +44,16 @@ ANSICHTEN = [("raster", "Raster", "PAD"), ("klang", "Klang", "CTRL"), ("mischer"
              ("muster", "Spielen", "ZS3")]
 STOTTER = [(2.0, "1/8"), (1.0, "1/16"), (0.5, "1/32"), (4.0, "1/4"), (3.0, "3/16")]
 LIVE = {"fill": ("Fill", "F1"), "build": ("Aufbau", "F2"), "stutter": ("Stotter", "F3"), "break": ("Break", "F4"),
-        "drums": ("Drums weg", ""), "melodie": ("Melodie weg", "")}
-MASKEN = {"break": 0b00010001, "drums": 0b00001111, "melodie": 0b01110000}
+        "drums": ("Drums weg", ""), "melodie": ("Melodie weg", ""), "boden": ("Nur Kick und Bass", ""), "tops": ("Becken weg", ""),
+        "bass": ("Bass weg", ""), "kick": ("Kick weg", "")}
+MASKEN = {"break": 0b00010001, "drums": 0b00001111, "melodie": 0b01110000, "boden": 0b11101110, "tops": 0b10001100, "bass": 0b00010000, "kick": 0b00000001}
 HILFE = [
     "Raster: Feld antippen = Schritt setzen. Gesetzten Schritt antippen = auswählen, nochmal = löschen.",
     "Die 4 Drehregler ändern den gewählten Schritt: Ton · Anschlag · Länge · Chance. Drücken: Slide · Akzent · Wirbel · Löschen.",
     "Spurname antippen = Spur wählen und vorhören. M = stumm.",
     "Spielen: 16 Variationen, antippen wechselt im Takt. Würfel = kompletter neuer Track im gewählten Stil.",
     "Klang: Würfel erfindet nur diese Spur neu. Jede Spur kann Sample oder Synth sein.",
-    "Spielen: Filter-Feld anfassen – quer Filter, hoch Resonanz, zweimal tippen = offen. Darunter steht, was auf F1–F4 und ALT+F1–F4 liegt.",
+    "Spielen: Filter-Feld anfassen – quer Filter, hoch Resonanz; loslassen = offen (der kleine Knopf im Feld schaltet auf „bleibt stehen“). Darunter steht, was auf F1–F4 und ALT+F1–F4 liegt.",
     "Eigene Klänge: WAV-Dateien nach „tekkmaschine/samples/eigene“ legen, dann Klang → Klang wählen.",
     "Takt von außen (z. B. TR-8S): Menü → Takt kommt von → außen. Dann startet und stoppt die TR-8S die Maschine.",
     "Tonart passend zu Handpan/Didgeridoo: Spielen → Lied (ZS3 nochmal) → Tonart. Alle Melodien ziehen mit.",

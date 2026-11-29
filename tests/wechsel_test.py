@@ -126,7 +126,9 @@ for i, art in enumerate(["schicht", "filter", "break", "duenn", "echo", "schnitt
 print("Weiche Übergänge: nichts wird laut getauscht, das Tempo ruckt nicht")
 PAARE = [("Tekk", "Tekk", None), ("Tekk", "Hardtekk", None), ("Dub", "Psycore", None), ("Psycore", "Downtempo", None), ("Synthwave", "Hi-Tech", None),
          ("Dark Psy", "Dark Psy", "fluss"), ("Techno", "Acid", "wurzel"), ("Dub", "Dub", "dub"), ("Darkwave", "Ambient-Techno", "nebel"),
-         ("Psytrance", "Dub-Techno", None), ("Downtempo", "Downtempo", None), ("Hi-Tech", "Psycore", None)]
+         ("Psytrance", "Dub-Techno", None), ("Downtempo", "Downtempo", None), ("Hi-Tech", "Psycore", None),
+         ("Tekk", "Tekk", "morph"), ("Dark Psy", "Psycore", "morph"), ("Dub", "Downtempo", "morph"), ("Techno", "Acid", "morph"),
+         ("Acid", "Techno", "staffel"), ("Synthwave", "Darkwave", "staffel"), ("Psytrance", "Psytrance", "morph")]
 gewaehlt = set()
 for i, (von, nach, art) in enumerate(PAARE):
     app.projekt = generator.erzeugen(von, saat=300 + i)
@@ -151,7 +153,7 @@ for i, (von, nach, art) in enumerate(PAARE):
     f = stimmt()
     pruef(ok and not f and app.spielt(), f"{von} {alt['g']['bpm']:.0f} → {nach} {app.projekt['g']['bpm']:.0f} BPM: „{kind}“, {ende} Takte, {dauer:.0f} s – der neue Track steht {f[:3] if f else ''}")
     pruef(not laut_getauscht, f"   keine Spur wurde hörbar ausgetauscht {laut_getauscht[:4] if laut_getauscht else ''}")
-    if kind in ("fluss", "wurzel"):
+    if kind in ("fluss", "wurzel", "morph", "staffel"):
         spruenge = [abs(b_ / a_ - 1) for a_, b_ in zip(tempi, tempi[1:]) if a_ > 0 and b_ > 0]
         gross = [s_ for s_ in spruenge if 0.03 < s_ < 0.4]      # (ein Sprung aufs Doppelte/Halbe am Ende zählt nicht: derselbe Schlag)
         pruef(not gross, f"   das Tempo gleitet ohne Ruck{' (über das ' + ('Doppelte' if ziel > app.projekt['g']['bpm'] else 'Halbe') + ')' if doppelt else ''} {gross[:3] if gross else ''}")

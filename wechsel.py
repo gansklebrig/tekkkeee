@@ -12,11 +12,12 @@ import modell as M
 # Die weichen Übergänge (Standard): kein Klang wird bei voller Lautstärke ausgetauscht. Jede Schicht wird erst leiser,
 # wechselt im Leisen und kommt dann wieder – die Kick setzt einen Takt aus und kommt auf die Eins neu. Welcher gewählt
 # wird, hängt davon ab, wie weit alter und neuer Track auseinanderliegen (Tempo, Stil).
-WEICH = ["fluss", "wurzel", "dub", "nebel"]
+WEICH = ["morph", "staffel", "fluss", "wurzel", "dub", "nebel"]
 # Die alten, harten (weiter wählbar unter „Übergang beim Würfeln“): alles wechselt auf einen Schlag.
 HART = ["schicht", "filter", "break", "duenn", "echo", "schnitt", "treppe", "bremse", "trommeln", "melodie", "leiter"]
 ARTEN = WEICH + HART
-NAMEN = {"fluss": "fließend – Schicht für Schicht, leise getauscht", "wurzel": "von unten – erst Kick und Bass, dann der Rest",
+NAMEN = {"morph": "Morphen – Spur für Spur, jedes Mal in anderer Reihenfolge", "staffel": "Staffel – von oben nach unten oder umgekehrt, Spur für Spur",
+         "fluss": "fließend – Schicht für Schicht, leise getauscht", "wurzel": "von unten – erst Kick und Bass, dann der Rest",
          "dub": "Echo-Brücke – alles verhallt, der neue Track taucht auf", "nebel": "durch den Nebel – nur Flächen, dann baut sich der neue auf",
          "schicht": "hart: Schicht für Schicht", "filter": "hart: Filterfahrt", "break": "hart: Break und Einschlag", "duenn": "hart: ausdünnen und neu aufbauen",
          "echo": "hart: Echo-Wolke", "schnitt": "hart: Schnitt auf die Eins", "treppe": "hart: Stotter-Treppe", "bremse": "hart: Bandbremse",
@@ -81,13 +82,13 @@ def waehlen(alt, neu):
     ga, gn = _gemuet(alt), _gemuet(neu)
     if weit > 0.30:                                             # Tempo zu weit auseinander: nur über eine Brücke ohne Rhythmus
         return "nebel" if _r.random() < 0.75 else "dub"
-    if weit > 0.09:                                             # das Tempo braucht ein paar Takte: Schicht für Schicht
-        return "fluss" if _r.random() < 0.8 else "nebel"
+    if weit > 0.09:                                             # das Tempo braucht ein paar Takte: Spur für Spur, während es gleitet
+        return _r.choice(["morph", "morph", "staffel", "fluss", "nebel"])
     if gn["dub"] or ga["dub"]:
-        return _r.choice(["dub", "dub", "fluss"])
-    if ga["ruhig"] != gn["ruhig"]:                              # von ruhig nach hart oder umgekehrt: lieber eine Brücke
-        return _r.choice(["nebel", "fluss", "dub"])
-    return _r.choice(["fluss", "fluss", "fluss", "wurzel", "wurzel", "dub", "nebel"])
+        return _r.choice(["dub", "morph", "morph", "staffel", "fluss"])
+    if ga["ruhig"] != gn["ruhig"]:                              # von ruhig nach hart oder umgekehrt
+        return _r.choice(["morph", "morph", "staffel", "nebel", "fluss", "dub"])
+    return _r.choice(["morph", "morph", "morph", "morph", "staffel", "staffel", "fluss", "fluss", "wurzel", "dub", "nebel"])
 
 
 def _weich(app, w, alt, neu, art, s0):
@@ -149,7 +150,83 @@ def _weich(app, w, alt, neu, art, s0):
 
     if art == "wurzel" and tempo_takte > 2:
         art = w["art"] = "fluss"
-    if art == "fluss":
+    if art in ("morph", "staffel"):
+        # Morphen: jede Spur wechselt für sich, zu ihrem eigenen Zeitpunkt – dazwischen spielen alte und neue Spuren miteinander.
+        # Reihenfolge, Abstand und die Art, wie eine Spur geht und kommt (Blende · Filter fährt zu und wieder auf · Echo-Fahne),
+        # werden jedes Mal neu gewürfelt. Die Kick wechselt auf einer Eins: kurz weg, dann die neue mit Einschlag.
+        tonart_neu = alt.get("grundton") != neu.get("grundton") or alt.get("skala") != neu.get("skala")
+        ca = [float(alt["spuren"][t]["p"].get("cut", 1.0)) for t in range(M.NT)]
+        cn = [float(neu["spuren"][t]["p"].get("cut", 1.0)) for t in range(M.NT)]
+        if tonart_neu:                                          # neue Tonart: Bass, Melodie und Fläche müssen im selben Moment wechseln
+            tonal = [[4, 5, 6]]
+        else:
+            tonal = _r.choice([[[4], [5], [6]], [[4], [5, 6]], [[4, 5], [6]]])
+        tops = _r.choice([[[2], [3], [7]], [[2, 3], [7]], [[2], [3, 7]], [[7], [2, 3]]])
+        gruppen = [[1]] + tops + tonal
+        if art == "staffel":                                    # geordnet: von oben nach unten (Becken → Melodien → Bass) oder umgekehrt
+            gruppen.sort(key=lambda g_: -max(g_))
+            gruppen = [g_ for g_ in gruppen if 4 not in g_ and g_ != [1]] + [g_ for g_ in gruppen if 4 in g_] + [[1]]
+            if _r.random() < 0.5:
+                gruppen.reverse()
+        else:
+            _r.shuffle(gruppen)
+        kick_an = _r.randint(1, len(gruppen)) if art == "morph" else _r.choice([0, len(gruppen)])
+        if art == "morph" and _r.random() < 0.7:
+            kick_an = max(kick_an, len(gruppen) // 2)           # meist bleibt die alte Kick erst einmal als Halt stehen
+        gruppen.insert(min(kick_an, len(gruppen)), [0])
+        schritt_w = 2 if (ruhig and _r.random() < 0.6) else 1   # Takte zwischen zwei Wechseln
+        # das Tempo braucht seine Zeit: reicht die Folge dafür nicht, liegen die Wechsel weiter auseinander
+        while len(gruppen) * schritt_w + 1 < tempo_takte and schritt_w < 3:
+            schritt_w += 1
+
+        def weg(spuren, von, grenze):
+            """leiser werden – und schon ein Sechzehntel vor der Eins ganz still sein: genau dann wird getauscht"""
+            aus(spuren, min(von, grenze - 0.25), grenze - 0.0625)
+
+        k = 1                                                   # Grenze (Eins), auf der die nächste Gruppe wechselt
+        glob_da = False
+        for gr in gruppen:
+            if gr == [0]:
+                if ruhig:
+                    weg([0], k - 1, k)
+                    tausch([0], k)
+                    ein([0], k, k + 1)
+                else:                                           # die letzte Viertel-Zählzeit ohne Kick, dann die neue auf die Eins
+                    weg([0], k - 0.3, k)
+                    if _r.random() < 0.5:
+                        plan.append((ab + k - 1, g("build", 1)))
+                        plan.append((ab + k, g("build", 0)))
+                    tausch([0], k, leise=False)
+                    schlag(k)
+            else:
+                weise = _r.choice(["blende", "blende", "filter", "filter", "fahne"]) if gr != [1] else _r.choice(["blende", "fahne"])
+                lang = _r.choice([0.5, 0.75, 1.0]) * (1.5 if ruhig else 1.0)
+                if weise == "fahne":
+                    hallfahne(gr, max(0, k - 1), echo=_r.choice([0.5, 0.65]), hall=_r.choice([0.35, 0.6]))
+                    weg(gr, k - min(lang, 0.5), k)
+                elif weise == "filter":                         # der Filter der Spur fährt zu, erst ganz am Ende wird sie leise
+                    for t in [t for t in gr if t not in bleibt]:
+                        rampen.append((("p", t, "cut"), ca[t], ca[t] * 0.12, max(jetzt, ab + k - 1.0), ab + k - 0.05))
+                    weg(gr, k - 0.35, k)
+                else:
+                    weg(gr, k - lang, k)
+                tausch(gr, k)
+                if 4 in gr or (tonart_neu and not glob_da and any(t in TONAL for t in gr)):
+                    glob(k)
+                    glob_da = True
+                if weise == "filter":                           # … und die neue Spur kommt dumpf herein und öffnet sich
+                    for t in [t for t in gr if t not in bleibt]:
+                        rampen.append((("p", t, "cut"), cn[t] * 0.15, cn[t], ab + k + 0.02, ab + k + 1.0))
+                    ein(gr, k, k + 0.35)
+                else:
+                    ein([t for t in gr if t == 4], k, k + 0.4)  # der Bass ist schnell wieder da
+                    ein([t for t in gr if t != 4], k, k + lang + _r.choice([0, 0.25, 0.5]))
+            k += schritt_w if _r.random() < 0.8 else max(1, schritt_w - 1 + _r.choice([0, 2]))
+        if not glob_da:
+            glob(k - 1)
+        ende = k
+        w["bpm_bis"] = ab + max(1, min(k - 1, max(tempo_takte, 2)))
+    elif art == "fluss":
         # zwei Schichten nacheinander (oben und tonal, Reihenfolge wechselt), jede: leiser werden · tauschen · wiederkommen.
         # Die Blenden überlappen: während die eine geht, kommt die andere schon. Zum Schluss setzt die Kick einen Takt aus.
         folge = [TOPS, TONAL] if _r.random() < 0.6 else [TONAL, TOPS]
@@ -451,6 +528,10 @@ def schritt(app):
         faellig = True
     if faellig:
         w["takt"] += 1
+        for key, a, b, von, bis in w["rampen"]:                 # erst jede Blende zu Ende bringen, die bis zu dieser Eins fertig sein soll –
+            if bis <= w["takt"] and not w.get("e_" + str(key) + str(von)) and key != "bpm":   # auch wenn ein Bild fehlte: getauscht wird nur im Leisen
+                w["e_" + str(key) + str(von)] = True
+                app.ton.cmd(c="p", t=key[1], k=M.PI[key[2]], v=b) if isinstance(key, tuple) else app.ton.cmd(c="g", k=key, v=b)
         for grenze, f in w["plan"]:
             if grenze == w["takt"]:
                 f()
@@ -495,7 +576,7 @@ def fertig(app, sauber=False):
     for b in M.befehle_global(app.projekt):                    # Effekt-Grundwerte, Tempo, Filter: sicher auf dem Stand des neuen Tracks
         t_.cmd(**b)
     for t in range(M.NT):
-        for k in ("mute", "dly", "rev", "vol"):
+        for k in ("mute", "dly", "rev", "vol", "cut"):
             t_.cmd(c="p", t=t, k=M.PI[k], v=float(app.projekt["spuren"][t]["p"].get(k, 0)))
     live_zurueck(app)
 

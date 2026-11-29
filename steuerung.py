@@ -215,7 +215,8 @@ def _muster_schritt(app, d):
 
 
 F_FARBE = {"fill": ORANGE, "build": GELB, "stutter": ROSA, "break": ROT, "drums": VIOLETT, "melodie": VIOLETT, "wurf": ROSA, "hall": GOLD,
-           "sprung": GELB, "tauch": ORANGE}
+           "sprung": GELB, "tauch": ORANGE, "roll": ROSA, "boden": ROT, "tops": VIOLETT, "bass": VIOLETT, "kick": ROT, "steig": ORANGE,
+           "hoch": GELB, "zerre": ROT, "strudel": GRUEN, "bremse": GOLD}
 
 
 def _f_karte(app, platz):
@@ -232,7 +233,7 @@ def _f_druck(app, name, key):
     """Halte-Effekt einschalten und merken, welche Taste ihn hält."""
     _f_los(app, name)                                          # (falls von dieser Taste noch etwas hängt)
     app.f_haelt[name] = key
-    {"wurf": app.echo_wurf, "sprung": app.springen, "hall": app.hall_wurf, "tauch": app.tauchen}.get(key, lambda an_, key=key: app.live_setzen(key, an_))(True)
+    app.effekt(key, True)
 
 
 def _alle_laut(app):
@@ -309,7 +310,7 @@ def _f_los(app, name):
     key = app.f_haelt.pop(name, None)
     if key is None:
         return False
-    {"wurf": app.echo_wurf, "sprung": app.springen, "hall": app.hall_wurf, "tauch": app.tauchen}.get(key, lambda an_, key=key: app.live_setzen(key, an_))(False)
+    app.effekt(key, False)
     app.alt_fx.discard(key)
     app.muster_fx.pop(name, None)
     return True
