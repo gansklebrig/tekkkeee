@@ -117,8 +117,12 @@ def waehlen(alt, neu):
     _, weit, _ = abstand(alt, neu)
     ga, gn = _gemuet(alt), _gemuet(neu)
     stil = neu.get("stil", "")
-    if weit > 0.30:                                             # Tempo zu weit auseinander: nur über eine Brücke ohne Rhythmus
-        wahl = {"nebel": 3, "dub": 1}
+    if weit > 0.30:                                             # Tempo zu weit zum Gleiten: es springt – dort, wo man es nicht hört
+        # im Nebel oder Echo (kein Rhythmus) · im Abbau, wenn nur noch Bass und Fläche im Hall stehen · beim Einschlag nach Aufbau
+        # oder Wirbel (das letzte Viertel davor schweigt, dann kommt der neue Track in seinem Tempo)
+        wahl = ({"abbau": 5, "nebel": 3, "dub": 2, "aufbau": 1} if gn["ruhig"] else {"aufbau": 5, "abbau": 3, "nebel": 2, "dub": 1})
+        if not gn["ruhig"] and (gn["psy"] >= 3 or stil in ("Hardtekk", "Tekk", "Psy-Bounce")):
+            wahl["wirbel"] = 3
     elif weit > 0.15:                                           # das Tempo braucht viele Takte
         wahl = ({"abbau": 4, "kaskade": 3, "morph": 3, "staffel": 2, "nebel": 1, "fluss": 1} if gn["ruhig"] else
                 {"aufbau": 4, "morph": 4, "abbau": 2, "staffel": 2, "tunnel": 1, "nebel": 1})
@@ -137,6 +141,8 @@ def waehlen(alt, neu):
         except (KeyError, IndexError, TypeError):
             return 0
     ma, mn = melodie(alt), melodie(neu)
+    if weit > 0.30:
+        mn = ma = 0                                             # (die Melodie-Übergänge brauchen ein Tempo, das gleiten kann)
     if weit <= 0.30:                                            # von der Melodie her gedacht – passt zu allem, was Melodie hat
         mel = 5 if gn["ruhig"] else 4
         if mn >= 8:                                             # der neue Track hat eine Melodie: sie darf vorausgehen – je mehr, desto lieber
@@ -226,6 +232,12 @@ def _weich(app, w, alt, neu, art, s0):
             plan.append((ab + grenze, lambda: app.ton.cmd(c="trig", t=7, n=0, v=112)))
 
     tempo_takte = 0 if extern else int(math.ceil(weit / 0.045))  # höchstens rund 4,5 % Tempo je Takt – das hört man nicht als Ruck
+    # zu weit zum Gleiten: in Abbau, Aufbau und Wirbel springt das Tempo an der Stelle, an der kein Rhythmus zu hören ist
+    springt = (not extern) and weit > 0.30 and art in ("abbau", "aufbau", "wirbel")
+    if springt:
+        tempo_takte = 0
+        w["gleiten"] = False
+    bpm_neu = float(neu["g"]["bpm"])
     fa, fn = float(alt["g"].get("filter", 0.5)), float(neu["g"].get("filter", 0.5))
     ra, rn = float(alt["g"].get("fres", 0.25)), float(neu["g"].get("fres", 0.25))
 
@@ -566,15 +578,28 @@ def _weich(app, w, alt, neu, art, s0):
             fahrt("filter", fa, 0.86, L - _r.choice([2, 2, 3]), L - 0.07)
             fahrt("fres", ra, max(ra, 0.5), L - 2, L - 0.07)
         plan.append((ab + L - _r.choice([1, 2]), g("build", 1)))
-        weg_([1], L - 0.3, L)
-        tausch([1], L)
-        kick_neu(L)
-        if not ruhig and _r.random() < 0.35:                    # Atempause: das letzte Viertel vor der Eins schweigt alles – dann der Einschlag
-            w["zeit"].append((ab + L - 0.25, g("breakmask", 255)))
-            plan.append((ab + L, lambda: app.ton.cmd(c="g", k="breakmask", v=app._maske())))
+        if springt or (not ruhig and _r.random() < 0.35):       # Atempause: das letzte Viertel vor der Eins schweigt alles – dann der Einschlag
+            aus([1], L - 0.45, L - 0.27)                        # (weich weggenommen, nicht abgeschnitten: sonst knackt es)
+            aus([0], L - 0.6, L - 0.27)
+            w["zeit"].append((ab + L - 0.27, g("build", 0)))
+            tausch([1], L)
+            tausch([0], L, leise=ruhig)
+            if ruhig:
+                ein([0], L, L + 0.5)
+            schlag(L)
+        else:
+            weg_([1], L - 0.3, L)
+            tausch([1], L)
+            kick_neu(L)
+        if springt:                                             # … und der neue Track kommt in seinem eigenen Tempo
+            plan.append((ab + L, g("bpm", bpm_neu)))
         plan.append((ab + L, g("build", 0)))
-        plan.append((ab + L, g("filter", fn)))
-        plan.append((ab + L, g("fres", rn)))
+        if extern:
+            plan.append((ab + L, g("filter", fn)))
+            plan.append((ab + L, g("fres", rn)))
+        else:                                                   # der Filter springt nicht zurück, er schnappt in einem Achtel auf (ein Sprung knackt)
+            fahrt("filter", 0.86, fn, L, L + 0.12)
+            fahrt("fres", max(ra, 0.5), rn, L, L + 0.12)
         ein([1], L, L + 0.1)
         ein([4], L, L + 0.08)
         ein(TOPS, L, L + _r.choice([0.1, 0.1, 1.0]))            # die Becken manchmal erst einen Takt später ganz da
@@ -596,10 +621,22 @@ def _weich(app, w, alt, neu, art, s0):
         weg_(TOPS + [1, 4], L - 0.3, L)
         tausch(TOPS + [1, 4], L)
         glob_ohne_filter(L)
-        kick_neu(L, anlauf=False)
+        if springt:                                             # ein Achtel Stille, dann der neue Track in seinem Tempo
+            aus([0], L - 0.35, L - 0.14)
+            tausch([0], L, leise=ruhig)
+            if ruhig:
+                ein([0], L, L + 0.5)
+            schlag(L)
+            plan.append((ab + L, g("bpm", bpm_neu)))
+        else:
+            kick_neu(L, anlauf=False)
         plan.append((ab + L, g("stutter", 0)))
-        plan.append((ab + L, g("filter", fn)))
-        plan.append((ab + L, g("fres", rn)))
+        if extern:
+            plan.append((ab + L, g("filter", fn)))
+            plan.append((ab + L, g("fres", rn)))
+        else:                                                   # der Filter springt nicht zurück, er schnappt in einem Achtel auf (ein Sprung knackt)
+            fahrt("filter", 0.84, fn, L, L + 0.12)
+            plan.append((ab + L, g("fres", rn)))
         ein(TOPS + [1, 4], L, L + 0.08)
         ein([5, 6], L, L + _r.choice([0.15, 1.0, 2.0]))
         ende = L + 2
@@ -626,7 +663,10 @@ def _weich(app, w, alt, neu, art, s0):
         glob_ohne_filter(K)
         kick_neu(K, anlauf=False)
         plan.append((ab + K, g("build", 0)))
-        plan.append((ab + K, g("filter", fn)))
+        if extern:
+            plan.append((ab + K, g("filter", fn)))
+        else:
+            fahrt("filter", 0.8, fn, K, K + 0.12)
         plan.append((ab + K, g("fres", rn)))
         ein([4], K, K + 0.08)
         weg_([1], K + 0.6, K + 1)
@@ -685,7 +725,7 @@ def _weich(app, w, alt, neu, art, s0):
         weg_([5, 6], k - 0.75, k)                               # erst ganz zuletzt leiser: ihre Hallfahne trägt über den Tausch
         weg_([4], k - 0.4, k)
         tausch(TONAL, k)
-        glob(k)
+        glob(k, mit_tempo=springt)                              # (bei weitem Weg springt das Tempo hier: es stehen nur Bass und Fläche im Hall)
         rein = _r.choice(["flaeche", "flaeche", "bass"])        # womit der neue Track beginnt – beide sind gleich da, eines davon zuerst voll
         ein([6], k, k + (0.5 if rein == "flaeche" else 1.5))
         ein([4], k, k + (0.75 if rein == "flaeche" else 0.3))

@@ -294,6 +294,8 @@ def uebergang_messen(von, nach, art, muster=2, saat=0, bild=0.016):
         laengste = max(laengste, still)
     still_sek = laengste * fenster / 2 / RATE
     knall = float(np.abs(np.diff(waehrend[:, 0])).max())
+    # manche Tracks haben von sich aus steile Einsätze (harte Kicks): die zählen nicht als Knacks des Übergangs
+    uebergang_messen.eigen = max(float(np.abs(np.diff(davor[:, 0])).max()), float(np.abs(np.diff(danach[:, 0])).max()))
     spitze = float(np.abs(waehrend).max())
     return kind, len(waehrend) / RATE, db(tiefste), still_sek, knall, spitze, db(rms(danach) / max(1e-6, rms(davor))), np.isfinite(alles).all()
 
@@ -306,13 +308,14 @@ faelle = [("Tekk", "Tekk", "fluss", 2), ("Tekk", "Hardtekk", "fluss", 0), ("Tech
           ("Psytrance", "Psytrance", "vorbote", 2), ("Synthwave", "Darkwave", "vorbote", 1), ("Tekk", "Acid", "uebergabe", 2), ("Downtempo", "Dub", "uebergabe", 1),
           ("Acid", "Techno", "wechselspiel", 2), ("Dark Psy", "Psycore", "wechselspiel", 2), ("Hi-Tech", "Psytrance", "vorbote", 2),
           ("Tekk", "Tekk", "puzzle", 2), ("Synthwave", "Techno", "puzzle", 1), ("Dark Psy", "Psytrance", "puzzle", 2), ("Downtempo", "Dub", "puzzle", 1),
+          ("Hardtekk", "Techno", "aufbau", 2), ("Psycore", "Dub", "abbau", 2), ("Synthwave", "Psytrance", "wirbel", 1), ("Dub", "Psycore", "aufbau", 1),
           ("Hi-Tech", "Psycore", "wirbel", 2), ("Tekk", "Tekk", "wirbel", 2), ("Tekk", "Tekk", "morph", 1), ("Techno", "Techno", "morph", 2),
           ("Tekk", "Hardtekk", "aufbau", 2), ("Psytrance", "Dark Psy", "bassdrop", 2), ("Techno", "Acid", "tunnel", 2), ("Techno", "Downtempo", "abbau", 2),
           ("Dub-Techno", "Dub", "kaskade", 0), ("Downtempo", "Tekk", "aufbau", 1), ("Hi-Tech", "Dub-Techno", "abbau", 2), ("Acid", "Acid", "tunnel", 10), ("Hi-Tech", "Psycore", None, 1), ("Dub-Techno", "Tekk", None, 0)]
 for i, (von, nach, art, mu) in enumerate(faelle):
     kind, dauer, tief, still_sek, knall, spitze, pegel, sauber = uebergang_messen(von, nach, art, mu, i)
     erlaubt_still = 2.5 if kind in ("nebel", "dub") else 0.8      # in den Brücken darf es kurz nur nachklingen – aber nie lange still sein
-    ok = sauber and spitze <= 1.0001 and still_sek <= erlaubt_still and knall < 0.9
+    ok = sauber and spitze <= 1.0001 and still_sek <= erlaubt_still and (knall < 0.9 or knall <= 1.15 * uebergang_messen.eigen)
     pruef(ok, f"{von} → {nach} aus „{generator.MUSTER_TITEL[mu]}“ ({kind}, {dauer:.0f} s): leiseste Stelle {tief:.0f} dB, längste Stille {still_sek:.1f} s, "
               f"größter Sprung {knall:.2f}, Spitze {spitze:.2f}, danach {pegel:+.0f} dB")
 

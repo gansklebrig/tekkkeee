@@ -621,3 +621,15 @@ Fehlt für eine Art die nötige Stimme (kein Ton in der Melodie-Spur der laufend
 
 Ab 0.42: Ein laufender Übergang bricht nicht mehr ab, wenn die Oberfläche für einen Augenblick einen falschen Zustand der
 Ton-Maschine liest („steht“ statt „läuft“) – erst wenn sie eine Drittelsekunde lang wirklich steht, gilt das als Stop.
+
+## Weite Tempo-Wege ohne Ausblenden (ab 0.43)
+
+Liegen zwei Tracks im Tempo sehr weit auseinander (z. B. Techno 135 → Hardtekk 190), kann das Tempo nicht gleiten. Bisher
+blieb dann nur „durch den Nebel“ oder die Echo-Brücke – alles blendet aus, der neue Track blendet ein. Jetzt springt das Tempo
+auch in drei anderen Arten, jeweils an einer Stelle, an der man es nicht hört:
+- **Aufbau und Einschlag:** das letzte Viertel vor der Eins schweigt alles – dann schlägt der neue Track in seinem Tempo ein.
+- **Wirbel:** die Kick setzt ein Achtel vor der Eins aus, dann kommt der neue Track.
+- **Abbau und Neuaufbau:** das Tempo wechselt, während nur noch Bass und Fläche im Hall stehen.
+
+Aus- und Einblenden kommt damit auch bei weiten Wegen nur noch etwa bei jedem dritten Wechsel (vorher: immer).
+Ob 135 → 190 „weit“ ist, entscheidet der kürzeste Weg: über das halbe oder doppelte Tempo gleitet die Maschine weiterhin.

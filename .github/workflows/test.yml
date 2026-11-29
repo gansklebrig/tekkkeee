@@ -36,6 +36,8 @@ jobs:
         run: python3 tests/bericht_test.py
       - name: Stehende SD-Karte (Speichern hält die Oberfläche nie auf)
         run: python3 tests/karte_test.py
+      - name: Wahl des Übergangs (welche Art für welchen Ziel-Stil – ohne Ton)
+        run: python3 tests/wahl_test.py
       - name: Würfel-Übergang (jede Art bis zum Ende, Abbruch, Stop)
         run: python3 tests/wechsel_test.py
       - name: Ton-Fehler-Suche am Klang-Kern (jeder Stil, Stop, gehaltene Effekte, Tausch im Leisen)
