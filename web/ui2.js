@@ -228,7 +228,40 @@ function updateStand() {
   return T.upd;
 }
 function mb(bytes) { return (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0).replace(".", ",") + " MB"; }
+// ---- Web-App (iPhone, iPad, Browser): der Helfer sw.js lädt neue Fassungen selbst und räumt die alte weg ----
+const webApp = { reg: null, stand: "", neu: false };
+function webAppStarten() {
+  if (!T.web || !("serviceWorker" in navigator) || location.protocol !== "https:" && location.hostname !== "127.0.0.1" && location.hostname !== "localhost") return;
+  const hatte = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then((reg) => {
+    webApp.reg = reg;
+    reg.addEventListener("updatefound", () => { if (hatte) { webApp.stand = "Neue Fassung wird geladen …"; blattAuffrischen(); } });
+    setInterval(() => reg.update().catch(() => {}), 6 * 3600 * 1000);
+  }).catch((e) => { webApp.stand = "Offline-Speicher nicht verfügbar: " + (e && e.message || e); });
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!hatte) { webApp.stand = "Auf dem Gerät gespeichert – läuft jetzt auch ohne Netz"; return; }
+    webApp.neu = true;
+    webApp.stand = "Neue Fassung ist da";
+    if (!T.spielt) location.reload(); else melde("Update geladen – aktiv beim nächsten Start (oder im Menü: „Jetzt neu starten“)", 5);
+    blattAuffrischen();
+  });
+}
+function blattAuffrischen() { if (T.blatt === "menue") blattNeu(); }
+function webUpdateHTML() {
+  const v = T.klaenge ? T.klaenge.version : "?";
+  const iphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const daheim = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  let h = `<h3>Update</h3><div class="karte"><div style="margin-bottom:8px">Version ${esc(v)} · Web-App – aktualisiert sich selbst` +
+    (webApp.stand ? `<br><span style="color:var(--${webApp.neu ? "gruen" : "leise"})">${esc(webApp.stand)}</span>` : "") + `</div>` +
+    (webApp.neu ? `<button class="gross" style="width:100%;border-color:var(--gruen);color:var(--gruen)" data-a="webNeu">Jetzt neu starten</button>`
+      : `<button class="chip" data-a="webSuchen">Nach Update suchen</button>`) + `</div>`;
+  if (!daheim) h += `<div class="karte"><b>Als App auf den Home-Bildschirm</b><div class="leise" style="margin-top:4px">` +
+    (iphone ? "In Safari unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm“. Danach startet die Tekk-Maschine im Vollbild und auch ohne Netz."
+      : "Im Browser-Menü „App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.") + `</div></div>`;
+  return h;
+}
 function updateHTML() {
+  if (T.web && !window.Android) return webUpdateHTML();
   const u = updateStand();
   if (!u) return "";
   let knopf, text;
@@ -555,6 +588,13 @@ const A = {
   zurueckholen() { const n = projektZurueckholen(); if (n) melde(`„${n}“ ist wieder da`); blattNeu(); },
   werk(el) { merken(); T.p = py("werk", el.dataset.v); T.cur = T.seite = 0; allesSenden(T.e.im_takt && T.spielt); melde(`„${el.dataset.v}“ · ${Math.round(T.p.g.bpm)} BPM · ${tonartText()}`, 3); blattZu(); },
   folgen() { T.e.folgen = !T.e.folgen; geaendert(); blattNeu(); },
+  webSuchen() {
+    if (!webApp.reg) return melde("Der Offline-Speicher ist in diesem Browser nicht verfügbar", 3);
+    webApp.stand = "Suche …"; blattNeu();
+    webApp.reg.update().then(() => { if (!webApp.neu && !webApp.reg.installing) { webApp.stand = "aktuell"; blattAuffrischen(); } })
+      .catch(() => { webApp.stand = "Kein Netz – die App läuft trotzdem"; blattAuffrischen(); });
+  },
+  webNeu() { location.reload(); },
   updateSuchen() { Android.updateSuchen(); },
   updateStarten() { Android.updateStarten(); },
   updateAufraeumen() { Android.updateAufraeumen(); melde("Alte Installationsdateien gelöscht", 2); },
@@ -680,8 +720,8 @@ document.addEventListener("pointerup", fingerWeg);
 document.addEventListener("pointercancel", fingerWeg);
 document.addEventListener("click", (e) => {
   if (!T.p) return;
+  if (Date.now() - fingerTipp < 600) return;       // diesen Tipp hat der Finger oben schon ausgelöst (er darf ein eben geöffnetes Blatt nicht gleich wieder schließen)
   if (e.target.id === "blatt-grund") return void blattZu();
-  if (Date.now() - fingerTipp < 600) return;       // diesen Tipp hat der Finger oben schon ausgelöst
   const el = e.target.closest("[data-a]");
   if (el) aktion(el, e);
 });
@@ -701,6 +741,7 @@ starten((text, anteil) => {
   zeichnen();
   $("#start").remove();
   window.tekkBereit = true;
+  webAppStarten();
   const u = updateStand();
   if (u) window.tekkUpdate(u);
 }).catch((e) => {

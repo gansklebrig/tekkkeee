@@ -35,6 +35,7 @@ async function starten(melden) {
   T.e = Object.assign(T.e, lager("tekk.e", {}));
   melden("Klänge", 0.05);
   T.klaenge = await (await fetch("klaenge.json")).json();
+  T.web = !window.Android && /^https?:$/.test(location.protocol);       // als Web-App im Browser (iPhone, iPad, Rechner) statt in der Android-Hülle
   melden("Klang-Kern", 0.15);
   await tonStarten();
   melden("Würfel", 0.3);
@@ -65,9 +66,24 @@ async function starten(melden) {
   melden("Fertig", 1);
 }
 
+// Klang laden: Opus – und wo der Browser Opus nicht entpacken kann (Safari vor iOS 18.4), derselbe Klang als FLAC (nur in der Web-App dabei)
+let ohneOpus = false;
+async function klangHolen(slot) {
+  const holen = async (endung) => {
+    const r = await fetch("k/" + slot + endung);
+    if (!r.ok) throw new Error("Klang " + slot + endung + ": " + r.status);
+    return ctx.decodeAudioData(await r.arrayBuffer());
+  };
+  if (!ohneOpus) {
+    try { return await holen(".opus"); } catch (e) { if (!(T.klaenge && T.klaenge.flac)) throw e; ohneOpus = true; }
+  }
+  return holen(".flac");
+}
+
 async function tonStarten() {
   const AC = window.AudioContext || window.webkitAudioContext;
   try { ctx = new AC({ sampleRate: 48000, latencyHint: "interactive" }); } catch (e) { ctx = new AC(); }
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* iPhone: Ton auch bei „Stumm“-Schalter – wo es das nicht gibt, egal */ }
   const wasm = await (await fetch("tekk.wasm")).arrayBuffer();
   await ctx.audioWorklet.addModule("ton.js");
   const GI = {};
@@ -110,8 +126,7 @@ function klangLaden(slot, anspielen) {
     return g.versprechen;
   }
   const versprechen = (async () => {
-    const roh = await (await fetch("k/" + slot + ".opus")).arrayBuffer();
-    const puffer = await ctx.decodeAudioData(roh);
+    const puffer = await klangHolen(slot);
     let d = puffer.getChannelData(0);
     const max = Math.floor(puffer.sampleRate * 30);
     if (d.length > max) d = d.subarray(0, max);

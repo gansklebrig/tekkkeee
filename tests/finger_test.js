@@ -59,6 +59,21 @@ function pruefe(ok, text) { geprueft++; if (!ok) { fehler.push(text); console.lo
   const los = await p.evaluate("T.live");
   pruefe(!los.fill && !los.stutter, "nach dem Loslassen hängt eine Fläche: " + JSON.stringify(los));
 
+  console.log("— Blätter öffnen und schließen mit dem Finger");
+  for (const [knopf, name] of [["#mehr", "Menü"], ["#stil", "Würfel-Blatt"], ["#tempo", "Tempo-Blatt"]]) {
+    await p.tap(knopf);
+    await p.waitForTimeout(700);
+    pruefe(await p.evaluate("!!T.blatt && !document.querySelector('#blatt-grund').hidden"), name + ": bleibt nach dem Antippen nicht offen");
+    await p.tap('#blatt [data-a="blattZu"]');
+    await p.waitForTimeout(700);
+    pruefe(await p.evaluate("!T.blatt"), name + ": „Fertig“ schließt nicht");
+  }
+  await p.tap("#mehr");
+  await p.waitForTimeout(700);
+  await p.touchscreen.tap(200, 30);
+  await p.waitForTimeout(300);
+  pruefe(await p.evaluate("!T.blatt"), "neben das Blatt tippen schließt es nicht");
+
   console.log("— zwei Regler zugleich");
   await p.tap('#leiste [data-v="mischer"]'); await p.waitForTimeout(300);
   const n = await p.evaluate("document.querySelectorAll('#mitte .fd').length");

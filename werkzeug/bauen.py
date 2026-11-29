@@ -18,7 +18,7 @@ import sys
 import tempfile
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ZIEL = os.path.join(HIER, "dist", "www")
+ZIEL = os.environ.get("TEKK_ZIEL") or os.path.join(HIER, "dist", "www")     # die Web-App baut in einen eigenen Ordner (TEKK_ZIEL)
 PY_DATEIEN = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py"]
 PYODIDE = ["pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
 
@@ -33,14 +33,28 @@ def opus(quelle, ziel):
     os.replace(ziel + ".neu", ziel)
 
 
+def flac(quelle, ziel):
+    """derselbe Klang verlustfrei – für Browser, die Opus nicht entpacken (Safari vor iOS 18.4); nur in der Web-App dabei"""
+    if os.path.exists(ziel) and os.path.getmtime(ziel) >= os.path.getmtime(quelle):
+        return
+    r = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", quelle, "-t", "30", "-ac", "1", "-ar", "48000", "-sample_fmt", "s16", "-c:a", "flac",
+                        "-compression_level", "8", "-f", "flac", ziel + ".neu"], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError(f"{quelle}: {r.stderr.strip()[-300:]}")
+    os.replace(ziel + ".neu", ziel)
+
+
 def main():
     kern, pyodide = sys.argv[1], sys.argv[2]
     ohne_klaenge = "--ohne-klaenge" in sys.argv
+    web = "--web" in sys.argv                            # Web-App (iPhone, iPad, Browser): zusätzlich FLAC-Klänge und der Offline-Helfer
     os.makedirs(ZIEL, exist_ok=True)
     # 1. die Oberfläche
     for f in os.listdir(os.path.join(HIER, "web")):
         if os.path.isfile(os.path.join(HIER, "web", f)):
             shutil.copy2(os.path.join(HIER, "web", f), os.path.join(ZIEL, f))
+    shutil.rmtree(os.path.join(ZIEL, "bild"), ignore_errors=True)
+    shutil.copytree(os.path.join(HIER, "web", "bild"), os.path.join(ZIEL, "bild"))
     # 2. der Klang-Kern
     subprocess.check_call([os.path.join(HIER, "werkzeug", "kern_bauen.sh"), os.path.join(kern, "engine.c"), os.path.join(ZIEL, "tekk.wasm")])
     # 3. Würfel und Modell
@@ -72,14 +86,23 @@ def main():
             auftraege.append((klang.frei_pfad(name), os.path.join(kz, f"{klang.FREI_AB + i}.opus")))
         with concurrent.futures.ThreadPoolExecutor(max_workers=os.cpu_count() or 4) as pool:
             list(pool.map(lambda a: opus(*a), auftraege))
-        soll = {os.path.basename(z) for _, z in auftraege}
+            if web:
+                list(pool.map(lambda a: flac(a[0], a[1][:-5] + ".flac"), auftraege))
+        soll = {os.path.basename(z) for _, z in auftraege} | ({os.path.basename(z)[:-5] + ".flac" for _, z in auftraege} if web else set())
         for f in os.listdir(kz):                             # Klänge, die es im Werk nicht mehr gibt, fliegen raus
             if f not in soll:
                 os.remove(os.path.join(kz, f))
         shutil.rmtree(werk, ignore_errors=True)
     with open(os.path.join(ZIEL, "klaenge.json"), "w", encoding="utf-8") as f:
         json.dump({"werk": klang.NAMEN, "frei": frei, "frei_ab": klang.FREI_AB, "gruppen": klang.GRUPPEN,
-                   "version": version, "kern_version": kern_version}, f, ensure_ascii=False, separators=(",", ":"))
+                   "version": version, "kern_version": kern_version, "flac": bool(web and not ohne_klaenge)}, f, ensure_ascii=False, separators=(",", ":"))
+    # 5. der Offline-Helfer der Web-App: Fassung und die Liste dessen, was zum Starten ohne Netz nötig ist (alles außer den Klängen)
+    kern_dateien = sorted(os.path.relpath(os.path.join(w, f), ZIEL).replace(os.sep, "/") for w, _, fs in os.walk(ZIEL) for f in fs
+                          if not os.path.relpath(w, ZIEL).startswith("k") and f != "sw.js")
+    with open(os.path.join(HIER, "web", "sw.js"), encoding="utf-8") as f:
+        sw = f.read()
+    with open(os.path.join(ZIEL, "sw.js"), "w", encoding="utf-8") as f:
+        f.write(sw.replace("@VERSION@", f"{version}-{kern_version}-{os.environ.get('GITHUB_RUN_NUMBER', 'lokal')}").replace('"@KERN@"', ", ".join(json.dumps(d) for d in kern_dateien)))
     groesse = sum(os.path.getsize(os.path.join(w, f)) for w, _, fs in os.walk(ZIEL) for f in fs)
     print(f"Fertig: {ZIEL} · {len(auftraege)} Klänge · {groesse / 1e6:.1f} MB · App {version}, Kern {kern_version}")
 

@@ -96,6 +96,14 @@ jobs:
           node tests/ui_test.js http://127.0.0.1:8123/index.html /tmp/tekk-fotos 600 7
           node tests/finger_test.js http://127.0.0.1:8123/index.html
 
+      - name: Web-App bauen und prüfen (iPhone, iPad, Browser – mit FLAC-Klängen für Safari ohne Opus und Offline-Helfer)
+        run: |
+          mkdir -p dist/web && cp -r dist/www/k dist/web/
+          TEKK_ZIEL=$PWD/dist/web python3 werkzeug/bauen.py zynthian .tmp/package --web
+          python3 tests/server.py dist/web 8124 &
+          sleep 1
+          node tests/web_test.js http://127.0.0.1:8124/index.html chromium
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -106,6 +114,20 @@ jobs:
         run: |
           echo "TEKK_LAUF=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
           echo "TEKK_VERSION=$(cat VERSION).${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
+      - name: Web-App veröffentlichen (Zweig gh-pages → https://<name>.github.io/<repository>/)
+        if: github.ref == 'refs/heads/android' && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd dist/web
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "Tekk-Maschine"
+          git config user.email "tekk@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Web-App ${TEKK_VERSION}"
+          git push -q -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
 
       - name: APK bauen
         run: |

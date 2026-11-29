@@ -51,3 +51,15 @@ node tests/ui_test.js
 
 Die Versionsnummer steht in `VERSION`; GitHub hängt die Lauf-Nummer an. Der Signaturschlüssel liegt verschlüsselt in
 `android/keystore/tekk.jks.enc`, das Kennwort dazu als Secret `secretekk` im Repository.
+
+## iPhone und iPad: die Web-App
+
+Dieselbe App läuft ohne App Store im Browser und lässt sich wie eine App auf den Home-Bildschirm legen:
+
+1. Einmalig im Repository: **Settings → Pages → „Deploy from a branch“ → Zweig `gh-pages`, Ordner `/ (root)` → Save.**
+2. Am iPhone in **Safari** `https://gansklebrig.github.io/tekkkeee/` öffnen, auf „Teilen“ tippen, **„Zum Home-Bildschirm“**.
+
+Danach startet die Tekk-Maschine im Vollbild und auch ohne Netz (Programm und benutzte Klänge liegen auf dem Gerät).
+Neue Fassungen lädt sie selbst und räumt die alte weg; im Menü steht der Stand unter „Update“. Jeder Bau des Zweigs
+`android` veröffentlicht die Web-App neu (Zweig `gh-pages`). Safari vor iOS 18.4 kann kein Opus – dort kommen dieselben
+Klänge als FLAC. Geprüft ist die Web-App im Test nur mit Chromium, nicht auf einem echten iPhone.
