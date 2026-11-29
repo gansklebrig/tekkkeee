@@ -6,6 +6,7 @@
   Beim allerersten Start werden einmalig Pakete geladen (Internet nötig), der Klang-Kern gebaut und die Klänge berechnet.
 - Zurück: **MENU** → „Mischpult (ZynSimple)“. Dort stehen auch DJ-Pult, Barden Beats und Bard Hero.
 - BACK 3 Sekunden halten öffnet das Menü ebenfalls.
+- **Notausgang:** BACK 10 Sekunden am Stück halten bringt dich zurück ins Mischpult – auch wenn die Maschine hängt. Beim nächsten Einschalten startet dann das Mischpult (sonst startet der Zynthian immer im zuletzt offenen Programm).
 
 ## Das Bild
 
