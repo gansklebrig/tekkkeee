@@ -41,7 +41,7 @@ SPUR_NAMEN = ["Kick", "Snare", "Hat", "Offen", "Bass", "Acid", "Stab", "FX"]
 
 
 ANSICHTEN = [("raster", "Raster", "PAD"), ("klang", "Klang", "CTRL"), ("mischer", "Mischer", "MIXER"),
-             ("muster", "Muster", "ZS3"), ("live", "Live", "ALT")]
+             ("muster", "Spielen", "ZS3")]
 STOTTER = [(2.0, "1/8"), (1.0, "1/16"), (0.5, "1/32"), (4.0, "1/4"), (3.0, "3/16")]
 LIVE = {"fill": ("Fill", "F1"), "build": ("Aufbau", "F2"), "stutter": ("Stotter", "F3"), "break": ("Break", "F4"),
         "drums": ("Drums weg", ""), "melodie": ("Melodie weg", "")}
@@ -50,19 +50,19 @@ HILFE = [
     "Raster: Feld antippen = Schritt setzen. Gesetzten Schritt antippen = auswählen, nochmal = löschen.",
     "Die 4 Drehregler ändern den gewählten Schritt: Ton · Anschlag · Länge · Chance. Drücken: Slide · Akzent · Wirbel · Löschen.",
     "Spurname antippen = Spur wählen und vorhören. M = stumm.",
-    "Muster: 16 Plätze. Antippen wechselt im Takt. Würfel = kompletter neuer Track im gewählten Stil.",
+    "Spielen: 16 Variationen, antippen wechselt im Takt. Würfel = kompletter neuer Track im gewählten Stil.",
     "Klang: Würfel erfindet nur diese Spur neu. Jede Spur kann Sample oder Synth sein.",
-    "Live: Flächen festhalten (oder F1–F4). Filter-Regler in der Mitte = offen.",
+    "Spielen: Filter-Feld anfassen – quer Filter, hoch Resonanz, zweimal tippen = offen. Darunter steht, was auf F1–F4 und ALT+F1–F4 liegt.",
     "Eigene Klänge: WAV-Dateien nach „tekkmaschine/samples/eigene“ legen, dann Klang → Klang wählen.",
     "Takt von außen (z. B. TR-8S): Menü → Takt kommt von → außen. Dann startet und stoppt die TR-8S die Maschine.",
-    "Tonart passend zu Handpan/Didgeridoo: Muster → Tonart. Alle Melodien ziehen mit.",
+    "Tonart passend zu Handpan/Didgeridoo: Spielen → Lied (ZS3 nochmal) → Tonart. Alle Melodien ziehen mit.",
     "MIDI-Noten (Keytar, Handpan) spielen die gewählte Spur; mit REC werden sie ins Muster geschrieben.",
     "Tasten: antippen = was draufsteht, HALTEN = Ebene. MIXER halten: Spuren stumm · CTRL: Spur wählen · ZS3: Muster · PAD: Figuren · ALT: Schnellgriffe. Unten erscheint die Tastenkarte.",
-    "Zweite Seiten: ZS3 nochmal = Lied (Akkordfolge, Kette, Stumm-Szenen) · ALT nochmal = Effekt-Pult · PAD nochmal = Bauen, dann Fein (Versatz).",
+    "Zweite Seiten: ZS3 nochmal = Lied (Kette, Tonart, Akkorde; dort „Mehr“ für Szenen, Schalter, Effekte) · ALT = Spielen, nochmal = Effekt-Pult · PAD nochmal = Bauen, dann Fein (Versatz).",
     "TEMPO halten + Nummern-Taste = Stumm-Szene. ZS3 halten + TEMPO = Übergang zum nächsten Muster. Handy: http://<Zynthian>:8085",
     "Beats bauen ohne Tippen: im Raster PAD nochmal drücken → die Regler heißen Figur · Dichte · Drehen · Lebendig.",
-    "Muster → „Variation davon“ legt eine veränderte Kopie an; „Auto-Fill“ spielt alle 4 oder 8 Takte einen Wirbel.",
-    "Regler-Bewegungen aufzeichnen: REC an, Start, dann drehen oder ziehen – die Bewegung läuft mit dem Muster mit. Löschen: Muster → Bewegungen.",
+    "„Variation davon“ legt eine veränderte Kopie an; „Auto-Fill“ spielt alle 4 oder 8 Takte einen Wirbel.",
+    "Regler-Bewegungen aufzeichnen: REC an, Start, dann drehen oder ziehen – die Bewegung läuft mit dem Muster mit. Löschen: Lied → Mehr → Bewegungen.",
     "Klänge vom USB-Stick: Stick anstecken, Menü → Klänge vom USB-Stick holen.",
     "Menü → Laden: Werk-Presets. Eigene Klänge und Stimmungen (alle 8 Klänge + Effekte) lassen sich speichern.",
 ]

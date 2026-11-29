@@ -19,7 +19,7 @@ im Vollbild, ohne Rechner.
 - Wächter gegen Hänger: nichts blockiert die Oberfläche; steht sie doch, startet sie allein neu, der Ton läuft weiter
 - Akkordfolge (Bass, Acid, Stabs und tonale Samples wandern mit), Lied-Kette mit Wiederholungen, acht Stumm-Szenen im Takt,
   Übergang auf Knopfdruck, Mikro-Timing je Schritt, Psy-Effekt (Phaser, Flanger, Bit-Brecher), Bedienung vom Handy
-- Live: Fill, Aufbau, Stotter, Break zum Festhalten (F1–F4), Filter, Delay, Hall, Zerre, Pumpen (Sidechain)
+- Spielen (ein Fenster für Variationen und Live): Filter-Feld zum Anfassen, Fill, Aufbau, Stotter, Break zum Festhalten (F1–F4), Filter, Delay, Hall, Zerre, Pumpen (Sidechain)
 - MIDI-Clock als Master oder Slave, Noten rein (spielen, aufnehmen) und raus (Kanal je Spur)
 - Audio-Eingang (Handpan, Mikrofon, Instrument) mit Hall und Delay, Mitschnitt als WAV
 - Tonart frei wählbar – alle Melodien ziehen mit

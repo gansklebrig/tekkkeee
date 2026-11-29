@@ -5,7 +5,7 @@ Tekk-Maschine – Groovebox für den Zynthian: 8 Spuren, Schritt-Raster, eigene 
 Effekte zum Festhalten, MIDI-Clock als Master oder Slave. Läuft allein im Vollbild (wie Bard Hero).
 
 Fünf Ansichten – jede hat eine Taste, nichts ist verschachtelt:
-  PAD Raster · CTRL Klang · MIXER Mischer · ZS3 Muster · ALT Live          MENU = Menü (Projekt, Programme, Einstellungen)
+  PAD Raster · CTRL Klang · MIXER Mischer · ZS3 Spielen (nochmal: Lied)        MENU = Menü (Projekt, Programme, Einstellungen)
   PLAY/STOP/REC · F1 Fill · F2 Aufbau · F3 Stotter · F4 Break (festhalten) · TEMPO tippen · Pfeile + SEL im Raster
 Die vier Drehregler stehen rechts im Bild und zeigen immer, was sie gerade tun (drücken = Zweitfunktion).
 """
@@ -411,8 +411,8 @@ class App:
         self.wurf = False                  # Echo-Wurf wird gehalten
         self.sprung = None                 # Springen wird gehalten: {"von": Muster, "scharf": …}
         self.bank = 0
-        self.mseite = 0                    # Muster-Ansicht: 0 Muster · 1 Lied (Akkorde, Kette, Szenen)
-        self.lseite = 0                    # Live-Ansicht: 0 Spielen · 1 Effekt-Pult
+        self.mseite = 0                    # Spielen-Fenster: 0 Spielen · 1 Lied (Kette, Tonart) · 2 Mehr (Akkorde, Szenen, Schalter) · 3 Effekt-Pult
+        self.filter_tipp = 0.0             # wann das Filter-Feld zuletzt angetippt wurde (Doppeltipp = zurück auf offen)
         self.akk_wahl = 0
         self.ket_wahl = 0
         self.sz_speichern = False
@@ -839,7 +839,7 @@ class App:
         self.ton.cmd(c="g", k="filter", v=0.14 if an else float(g.get("filter", 0.5)))
         self.ton.cmd(c="g", k="fres", v=0.55 if an else float(g.get("fres", 0.25)))
 
-    # ---- Halte-Tasten F1–F4: frei belegbar (Einstellungen → Halte-Tasten). Drei Sätze: überall · im Muster-Fenster · mit ALT ----
+    # ---- Halte-Tasten F1–F4: frei belegbar (Einstellungen → Halte-Tasten). Drei Sätze: Raster-Klang-Mischer · im Spielen-Fenster · mit ALT ----
     F_EFFEKTE = {"fill": "Fill", "build": "Aufbau", "stutter": "Stotter", "break": "Break", "drums": "Drums weg", "melodie": "Melodie weg",
                  "wurf": "Echo-Wurf", "hall": "Hall-Wurf", "sprung": "Springen", "tauch": "Tauchen (Filter zu)", "": "nichts"}
     F_STANDARD = {"F1": "fill", "F2": "build", "F3": "stutter", "F4": "break",
@@ -863,7 +863,7 @@ class App:
             self.e.setdefault("f_tasten", {})[platz] = namen[(namen.index(jetzt) + (1 if d >= 0 else -1)) % len(namen)]
             json_speichern(EINST, self.e)
         z = []
-        for titel, vor in (("In allen Fenstern", ""), ("Im Muster-Fenster", "Muster:"), ("Mit ALT gehalten", "ALT+")):
+        for titel, vor in (("In Raster, Klang und Mischer", ""), ("Im Spielen-Fenster", "Muster:"), ("Mit ALT gehalten", "ALT+")):
             z.append({"kopf": True, "text": titel + " – drehen oder antippen wechselt den Effekt"})
             for f in ("F1", "F2", "F3", "F4"):
                 pl = vor + f
@@ -2066,7 +2066,7 @@ class App:
 
     def _regler_ort(self):
         a = self.ansicht
-        return a + {"raster": ":" + self.rmodus, "klang": f":{self.kseite}", "muster": f":{self.mseite}", "live": f":{self.lseite}"}.get(a, "")
+        return a + {"raster": ":" + self.rmodus, "klang": f":{self.kseite}", "muster": f":{self.mseite}"}.get(a, "")
 
     def _regler_aus_fach(self, art, key):
         if art == "g" and key in M.GLOBAL_REGLER:
@@ -2184,10 +2184,10 @@ class App:
                     ("Akkorde", "aus" if ak["n"] == 1 else str(ak["n"]), ak["n"] / 8, self.akkord_anzahl, lambda: self.akkord_anzahl(wert=1)),
                     ("je Akkord", dict(M.FOLGE_SCHRITTE)[ak["schritte"]], [8, 16, 32, 64].index(ak["schritte"]) / 3, self.akkord_dauer, None),
                     ("Wiederholen", "–" if kw < 0 else f"{M.MUSTER_NAMEN[p['kette'][kw]]} ×{kn[kw]}", 0 if kw < 0 else kn[kw] / 16, self.kette_wdh, None)]
-        if a == "live" and self.lseite == 1:
+        if a == "muster" and self.mseite == 3:
             return [self.r_glob("fx2_rate", None, 2), self.r_glob("fx2_tiefe", None, 2), self.r_glob("fx2_mix", None, 2), self.r_glob("rev_size", None, 2)]
         if a == "muster":
-            return [self.r_glob("bpm", self.tippen), self.r_glob("filter", lambda: self.glob_aendern("filter", wert=0.5), 2),
+            return [self.r_glob("bpm", self.tippen), self.r_glob("filter", self.filter_mitte, 2),
                     self._regler_aus_fach("m", "echo"), self._regler_aus_fach("m", "duenn")]
         return [self.r_glob("filter", lambda: self.glob_aendern("filter", wert=0.5), 2), self._regler_aus_fach("m", "echo"),
                 self._regler_aus_fach("m", "hall"), self._regler_aus_fach("m", "duenn")]
@@ -2249,7 +2249,9 @@ class App:
 
     def navigieren(self, n):
         a = self.ansicht
-        if n == "zurueck":
+        if n == "zurueck" and a == "muster" and self.mseite >= 2:
+            self.mseite -= 1                                    # BACK = eine Ebene zurück: Effekt-Pult → Mehr → Lied
+        elif n == "zurueck":
             self.ansicht = "raster"
         elif a == "raster":
             if n in ("links", "rechts"):
@@ -2279,17 +2281,45 @@ class App:
                 self.akkord_dreh(1 if n == "hoch" else -1)
             elif n == "ok":
                 self.kette_dazu(self.projekt["akt"])
-        elif a == "live" and self.lseite == 1 and n == "ok":
+        elif a == "muster" and self.mseite == 3 and n == "ok":
             self.glob_aendern("fx2_art", wert=(self.projekt["g"]["fx2_art"] + 1) % 3)
-        elif a == "muster":
+        elif a == "muster" and self.mseite == 0:
             d = {"links": -1, "rechts": 1, "hoch": -4, "runter": 4}.get(n)
             if d:
                 self.muster_wahl((self.projekt["akt"] + d) % M.NPAT)
             elif n == "ok":
                 self.wuerfeln(self.stil())
 
-        elif a == "live" and n == "ok":
-            self.glob_aendern("filter", wert=0.5)
+    def filter_mitte(self):
+        """Filter und Resonanz zurück auf „offen“ (Doppeltipp ins Filter-Feld, Regler drücken)"""
+        self.glob_aendern("filter", wert=0.5)
+        self.glob_aendern("fres", wert=0.25)
+
+    def filter_feld(self, x, y, druck=False):
+        """Filter-Feld im Spielen-Fenster: quer = Filter (Mitte rastet auf offen), hoch = Resonanz. Zweimal kurz antippen = zurück."""
+        jetzt = time.monotonic()
+        if druck:
+            if jetzt - self.filter_tipp < 0.4:
+                self.filter_tipp = 0.0
+                self.filter_gesperrt = jetzt + 0.35             # der zweite Tipp soll nicht gleich wieder verstellen
+                self.filter_mitte()
+                self.melde("Filter offen", 1.2)
+                return
+            self.filter_tipp = jetzt
+        if jetzt < getattr(self, "filter_gesperrt", 0.0):
+            return
+        self.glob_aendern("filter", wert=0.5 if abs(x - 0.5) < 0.035 else max(0.0, min(1.0, x)))
+        self.glob_aendern("fres", wert=max(0.0, min(0.9, y * 0.9)))
+
+    def effekt_halten(self, key, an):
+        """Einen Halte-Effekt mit dem Finger halten (die kleine Tasten-Anzeige im Spielen-Fenster)."""
+        if an:
+            self.live_touch.add(key)
+        else:
+            self.live_touch.discard(key)
+            if key in self.f_haelt.values():
+                return                                          # eine Taste hält ihn noch
+        {"wurf": self.echo_wurf, "sprung": self.springen, "hall": self.hall_wurf, "tauch": self.tauchen}.get(key, lambda an_: self.live_setzen(key, an_))(an)
 
     def stumm(self, t):
         p = self.projekt["spuren"][t]["p"]
@@ -2413,11 +2443,9 @@ class App:
         if self.geschmack_geaendert and jetzt - self.geschmack_geaendert > 600:
             self.geschmack_geaendert = 0.0
             self.geschmack_senden()
-        if self.live_touch and (not self.zonen.finger or self.ansicht != "live" or self.liste is not None):
+        if self.live_touch and (not self.zonen.finger or self.ansicht != "muster" or self.mseite != 0 or self.liste is not None):
             for k_ in list(self.live_touch):                    # Finger weg oder Fenster gewechselt: der Knopf darf nicht hängen bleiben
-                self.live_touch.discard(k_)
-                if k_ not in self.f_haelt.values():
-                    self.live_setzen(k_, False)
+                self.effekt_halten(k_, False)
         if self.ton.neu:
             self.ton.neu = False
             self.alles_senden()

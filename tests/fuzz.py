@@ -115,7 +115,7 @@ def tun(i):
             app.spur_laenge(r.choice([-20, -3, 5, 40]))
         elif was == "kaputt":                           # verbogene Zustände, wie sie nach einem Absturz in einer Datei stehen könnten
             app.cur, app.seite, app.kseite = r.randint(0, 80), r.randint(0, 9), r.randint(0, 9)
-            app.akk_wahl, app.ket_wahl, app.mseite, app.lseite = r.randint(0, 20), r.randint(0, 40), r.randint(0, 1), r.randint(0, 1)
+            app.akk_wahl, app.ket_wahl, app.mseite = r.randint(0, 20), r.randint(0, 40), r.randint(0, 3)
 
 
 import time  # noqa: E402

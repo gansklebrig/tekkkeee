@@ -25,7 +25,7 @@ in der Hilfe leuchten nur die Tasten, die dort etwas tun. (MENU → „Tastenkar
 
 | Antippen | |
 |---|---|
-| PAD · CTRL · MIXER · ZS3 · ALT | Raster · Klang · Mischer · Muster · Live. **Nochmal antippen = zweite Seite:** PAD Schritt → Bauen → Fein · CTRL nächste Regler-Seite · ZS3 Lied · ALT Effekt-Pult |
+| PAD · CTRL · MIXER · ZS3 | Raster · Klang · Mischer · Spielen. **Nochmal antippen = zweite Seite:** PAD Schritt → Bauen → Fein · CTRL nächste Regler-Seite · ZS3 Lied. **ALT** antippen = von überall zum Spielen, dort nochmal = Effekt-Pult |
 | PLAY · STOP · REC | Start/Stop · Stop · Aufnahme (Noten und Regler-Bewegungen) |
 | F1 · F2 · F3 · F4 | Fill · Aufbau · Stotter · Break – solange gehalten |
 | TEMPO · MENU | Tempo tippen (halten: Szenen) · Menü |
@@ -81,7 +81,7 @@ spielt am Ende jedes 4. oder 8. Takts von selbst einen kurzen Wirbel. Kopieren, 
 Rückgängig (12 Schritte), Kette (Reihenfolge der Muster als Lied), Tonart, Metronom, Takt von hier/von außen.
 Regler: Tempo · Filter · Echo · Ausdünnen (drücken + drehen schaltet weitere durch).
 
-**Live** – sechs Flächen zum Festhalten, Filter (Mitte = offen), Delay-Echos, Master-Zerre, Mitschnitt.
+**Spielen** – seit 0.34 ein Fenster für alles, was früher „Muster“ und „Live“ war (siehe „Spielen: ein Fenster“ weiter unten).
 Regler: Filter (drücken: Mitte) · Delay-Echos · Hall-Pegel · Transponieren.
 
 ## Lied: Akkorde, Kette, Szenen (Muster-Ansicht, zweite Seite)
@@ -497,3 +497,31 @@ Während eines Updates zeigt die Tekk-Maschine ein eigenes Bild: eine herausgepu
 Goldkette, rosa Plateau-Sohlen) tanzt zwischen zwei Lautsprecher-Türmen, darunter der Fortschritt mit Balken, Prozent und
 Klartext. Läuft Musik, tanzt sie im Takt – die Musik spielt beim Laden weiter. Das Bild erscheint auch, wenn das Update von
 der Zentrale aus gestartet wurde. Antippen oder BACK blendet es aus; das Update läuft weiter.
+
+## Spielen: ein Fenster statt Muster und Live (ab 0.34)
+
+Es gibt nur noch vier Fenster: **Raster · Klang · Mischer · Spielen**. „Spielen“ (Taste ZS3) hat zwei Seiten;
+ZS3 nochmal antippen wechselt zwischen ihnen, unten zeigen zwei kleine Striche, wo man ist.
+
+**Seite 1 – Spielen**
+- Links die 16 Variationen (antippen = wechselt im Takt, vorgemerkte blinkt).
+- Rechts das **Filter-Feld** zum Anfassen: quer = Filter (links dumpf, Mitte offen, rechts dünn), hoch = Resonanz.
+  **Zweimal kurz antippen = zurück auf offen.** Regler 2 drücken tut dasselbe.
+- Darunter klein: was gerade auf **F1–F4** und auf **ALT + F1–F4** liegt. Ein Feld leuchtet, solange der Effekt gehalten
+  wird; man kann es auch mit dem Finger halten. Die großen Effekt-Flächen gibt es nicht mehr – dafür sind die Tasten da.
+- Unten: Würfeln (lang drücken = Übergang wählen) · Stil · Würfel-Art · passt / nein, darunter „letzter Wurf“, Übergang,
+  Variation davon, Kette an/aus und „Lied ▸“.
+
+**Seite 2 – Lied**
+- Oben die Kette: Muster antippen = anhängen, darunter das Lied mit Wiederholungen und die Knöpfe zum Schieben und Löschen.
+- Darunter eng beieinander **Grundton · Leiter · Akkorde** und die Akkord-Knöpfe.
+- Unten die Werkzeuge für das gewählte Muster (kopieren, Variation davon, leeren, Rückgängig) und **Mehr ▸**.
+
+**Mehr** – alles Übrige auf einem Blatt: Stumm-Szenen · Übergang beim Würfeln, Auto-Fill, Bewegungen, Takt, Set-Liste,
+Halte-Tasten belegen, Mitschnitt · Delay-Echos, Zerre, Delay- und Hall-Pegel, Stotter-Länge, Delay-Zeit und der Weg zum
+**Effekt-Pult**. BACK geht jeweils eine Stufe zurück (Effekt-Pult → Mehr → Lied).
+
+**ALT antippen** springt von überall zur Seite „Spielen“; dort nochmal = Effekt-Pult und zurück. ALT halten bleibt die
+Ebene der Schnellgriffe. Im Spielen-Fenster gilt für F1–F4 der Satz „Im Spielen-Fenster“ (ab Werk Drums weg · Melodie weg ·
+Stotter · Break), in Raster, Klang und Mischer der andere Satz (Fill · Aufbau · Stotter · Break).
+Wo in älteren Abschnitten „Muster-Fenster“ oder „Live-Fenster“ steht, ist heute das Spielen-Fenster gemeint.

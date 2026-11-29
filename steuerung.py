@@ -122,21 +122,19 @@ def karte(app):
     # ---- Grundbelegung der Ansicht ----
     a = app.ansicht
     for an, name, t in M.ANSICHTEN:
-        if t != "ALT":
-            k[t] = (name + " · halten: " + EBENEN[t].split("-")[0], GOLD if an == a else MATT)
-    k["ALT"] = ("Live · halten: Schnellgriffe", GOLD if a == "live" else dunkler(VIOLETT, 0.25))
+        k[t] = (name + " · halten: " + EBENEN[t].split("-")[0], GOLD if an == a else MATT)
+    k["ALT"] = ("Spielen · halten: Schnellgriffe", dunkler(VIOLETT, 0.25))
     if a == "raster" and app.rmodus == "spur":
         k["PAD"] = ("Raster · Bauen an", GRUEN)
     if a == "raster" and app.rmodus == "fein":
         k["PAD"] = ("Raster · Fein an", VIOLETT)
-    if a == "muster" and app.mseite == 1:
-        k["ZS3"] = ("Lied · nochmal: Muster", GOLD)
-    if a == "live" and app.lseite == 1:
-        k["ALT"] = ("Effekt-Pult · nochmal: Live", GOLD)
+    if a == "muster":
+        k["ZS3"] = (("Spielen · nochmal: Lied", "Lied · nochmal: Spielen", "Mehr · nochmal: Lied", "Effekt-Pult · nochmal: Mehr")[app.mseite], GOLD)
+        k["ALT"] = (("Effekt-Pult · halten: Schnellgriffe" if app.mseite == 0 else "Spielen · halten: Schnellgriffe"), VIOLETT if app.mseite == 3 else dunkler(VIOLETT, 0.25))
     k.update(MENU=("Menü", dunkler(GOLD, 0.3)), TEMPO=("Tempo tippen · halten: Szenen", GELB if schlag else MATT),
              PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)),
              REC=("Aufnahme", ROT if app.rec else ((120, 30, 0) if app.mitschnitt else dunkler(ROT, 0.12))))
-    for f_ in ("F1", "F2", "F3", "F4"):                          # Halte-Effekte (im Muster-Fenster ein eigener Satz; frei belegbar)
+    for f_ in ("F1", "F2", "F3", "F4"):                          # Halte-Effekte (im Spielen-Fenster ein eigener Satz; frei belegbar)
         k[f_] = _f_karte(app, ("Muster:" if a == "muster" else "") + f_)
     pfeil = dunkler(GOLD, 0.25)
     if a == "raster":
@@ -152,17 +150,15 @@ def karte(app):
     elif a == "muster" and app.mseite == 1:
         k.update(LEFT=("Akkord ←", pfeil), RIGHT=("Akkord →", pfeil), UP=("Akkord höher", GOLD), DOWN=("Akkord tiefer", GOLD),
                  SEL=(M.MUSTER_NAMEN[p["akt"]] + " in die Kette", GRUEN), BACK=("zum Raster", MATT), REC=("Kette mitschreiben", ROT if app.mitschreiben else dunkler(ROT, 0.3)))
-    elif a == "live" and app.lseite == 1:
-        k.update(SEL=("Effekt-Art wechseln", VIOLETT), BACK=("zum Raster", MATT))
+    elif a == "muster" and app.mseite == 3:
+        k.update(SEL=("Effekt-Art wechseln", VIOLETT), BACK=("zurück zu Mehr", MATT))
+    elif a == "muster" and app.mseite == 2:
+        k.update(BACK=("zurück zum Lied", MATT))
     elif a == "muster":
         k.update(LEFT=("Muster ←", pfeil), RIGHT=("Muster →", pfeil), UP=("Reihe ↑", pfeil), DOWN=("Reihe ↓", pfeil), SEL=("Track würfeln", ORANGE), BACK=("zum Raster", MATT))
-    else:
-        k.update(SEL=("Filter Mitte", ORANGE), BACK=("zum Raster", MATT))
     titel = dict((x[0], x[1]) for x in M.ANSICHTEN)[a]
-    if a == "muster" and app.mseite == 1:
-        titel = "Lied"
-    elif a == "live" and app.lseite == 1:
-        titel = "Effekt-Pult"
+    if a == "muster":
+        titel = ("Spielen", "Lied", "Mehr", "Effekt-Pult")[app.mseite]
     elif a == "raster":
         titel = "Raster · Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus]
     return titel, k, regler
@@ -273,15 +269,18 @@ def _antippen(app, name):
     """Ebenen-Taste kurz gedrückt: ihre normale Aufgabe"""
     if name == "TEMPO":
         return app.tippen()
+    if name == "ALT":                                          # ALT antippen: von überall zum Spielen · dort nochmal = Effekt-Pult und zurück
+        hier = app.ansicht == "muster"
+        app.mseite = 3 if (hier and app.mseite == 0) else 0
+        app.ansicht = "muster"
+        return
     a = ANSICHT_TASTE[name]
     if app.ansicht == a == "raster":
         app.rmodus_wechsel()
     elif app.ansicht == a == "klang":
         app.kseite = (app.kseite + 1) % len(app.klang_seiten())
     elif app.ansicht == a == "muster":
-        app.mseite = 1 - app.mseite
-    elif app.ansicht == a == "live":
-        app.lseite = 1 - app.lseite
+        app.mseite = (1, 0, 1, 2)[app.mseite]                  # Spielen ⇄ Lied; aus „Mehr“ und dem Effekt-Pult eine Stufe zurück
     app.ansicht = a
 
 
@@ -357,7 +356,7 @@ def taste(app, name, an):
         if an and name not in ("F1", "F2", "F3", "F4"):
             app.halt_benutzt = True                             # Taste ohne Bedeutung in dieser Ebene: nichts tun, aber auch kein Tipp
             return
-    # ---- Grundbelegung: F1–F4 halten = Effekt, solange gedrückt (im Muster-Fenster ein eigener Satz; alles frei belegbar) ----
+    # ---- Grundbelegung: F1–F4 halten = Effekt, solange gedrückt (im Spielen-Fenster ein eigener Satz; alles frei belegbar) ----
     if name in ("F1", "F2", "F3", "F4"):
         if an:
             key = app.f_belegung(("Muster:" if app.ansicht == "muster" else "") + name)

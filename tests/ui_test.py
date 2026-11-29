@@ -148,14 +148,15 @@ app.muster_kopieren()
 pruef(app.projekt["akt"] == 13 and not M.muster_leer(app.projekt["muster"][13]), "Muster kopieren auf den nächsten freien Platz (Reihe D)")
 app.tonart(grundton=9, skala="Phrygisch")
 pruef(all(s is None or (s[1] % 12) in M.SKALEN["Phrygisch"] for s in app.projekt["muster"][2]["spuren"][5]), "Tonart-Wechsel zieht die Melodie mit")
+app.ansicht = "raster"
 tt("ALT")
 app.taste("F1", True)
 app.taste("F3", True)
-foto("8-live")
-pruef(app.live["fill"] and app.live["stutter"], "F1/F3 halten Fill und Stotter")
+foto("8-spielen")
+pruef(app.ansicht == "muster" and app.mseite == 0 and app.live["drums"] and app.live["stutter"], "ALT antippen = Spielen; dort halten F1/F3 Drums weg und Stotter")
 app.taste("F1", False)
 app.taste("F3", False)
-pruef(not app.live["fill"], "loslassen beendet sie")
+pruef(not app.live["drums"] and not app.live["stutter"], "loslassen beendet sie")
 tt("MENU")
 foto("9-menue")
 pruef(app.liste is not None, "Menü offen")
@@ -315,7 +316,14 @@ app.taste("ALT", False)
 app.taste("F1", False)
 pruef(not app.live["drums"] and app.ansicht == "raster", "ALT loslassen gibt alles frei; nach Schnellgriffen kein Sprung zu Live")
 tt("ALT")
-pruef(app.ansicht == "live", "ALT nur antippen = Live")
+pruef(app.ansicht == "muster" and app.mseite == 0, "ALT nur antippen = Spielen")
+tt("ZS3")
+pruef(app.mseite == 1, "ZS3 im Spielen-Fenster = Lied")
+app.mseite = 2
+tt("BACK")
+pruef(app.ansicht == "muster" and app.mseite == 1, "BACK auf „Mehr“ = eine Stufe zurück zum Lied")
+tt("ZS3")
+pruef(app.mseite == 0, "ZS3 nochmal = wieder Spielen")
 tt("MENU")
 leds_lesen()
 pruef(licht["SEL"] == ST.GRUEN and licht["BACK"] == ST.ROT and licht["F1"] == (0, 0, 0) and licht["PAD"] == (0, 0, 0), "im Menü leuchten nur die Tasten, die dort etwas tun")
@@ -338,7 +346,7 @@ os.remove(os.environ["TM_TASTEN_SOCK"])
 
 print("Lied: Akkorde, Kette mit Wiederholungen, Szenen, Übergang, Fein-Regler, Effekt-Pult, Handy")
 app.werk_laden("Hüpfburg")
-app.ansicht, app.mseite, app.lseite, app.rmodus = "raster", 0, 0, "schritt"
+app.ansicht, app.mseite, app.rmodus = "raster", 0, "schritt"
 tt("ZS3")
 tt("ZS3")
 pruef(app.ansicht == "muster" and app.mseite == 1, "ZS3 nochmal = Lied-Seite")
@@ -445,13 +453,14 @@ foto("23-raster-fein")
 app.rmodus = "schritt"
 tt("ALT")
 tt("ALT")
-pruef(app.ansicht == "live" and app.lseite == 1, "ALT nochmal = Effekt-Pult")
+pruef(app.ansicht == "muster" and app.mseite == 3, "ALT nochmal = Effekt-Pult")
 app.dreh(1, 3)
 app.taste("SEL", True)
 app.taste("SEL", False)
 pruef(app.projekt["g"]["fx2_art"] == 1 and abs(app.projekt["g"]["fx2_tiefe"] - 0.72) < 0.01, "Effekt-Pult: Regler 2 = Tiefe, SEL wechselt die Art")
 foto("24-effekt-pult")
-app.lseite = 0
+tt("ALT")
+pruef(app.mseite == 0, "ALT ein drittes Mal = zurück zum Spielen")
 import json as _js  # noqa: E402
 import urllib.request as _ur  # noqa: E402
 os.environ["TM_FERN_PORT"] = "8097"
@@ -472,19 +481,19 @@ app.stumm(3)
 
 print("Regler-Bewegungen aufzeichnen, USB-Stick")
 app.werk_laden("Hüpfburg")
-app.ansicht = "live"
+app.ansicht, app.mseite = "muster", 0
 app.play(True)
 app.rec_setzen(True)
 t0 = time.time()
 while time.time() - t0 < 3.0:
-    app.dreh(0, -1)                                # Filter langsam zudrehen
+    app.dreh(1, -1)                                # Filter langsam zudrehen
     runde(1, 0.04)
 bahn = app.projekt["muster"][int(app.z[2])].get("auto", {}).get("g:filter", {})
 pruef(len(bahn) >= 8 and min(bahn.values()) < 0.2, f"REC + Drehen zeichnet die Bewegung auf ({len(bahn)} Schritte)")
 app.rec_setzen(False)
 app.glob_aendern("filter", wert=0.5)
 pruef(len(app.projekt["muster"][int(app.z[2])]["auto"]["g:filter"]) == len(bahn), "ohne REC bleibt die Aufzeichnung unberührt")
-pruef(app.regler()[0][0].endswith("~"), "der Regler zeigt mit ~, dass er sich von selbst bewegt")
+pruef(app.regler()[1][0].endswith("~"), "der Regler zeigt mit ~, dass er sich von selbst bewegt")
 app.ansicht = "muster"
 foto("17-muster-bewegung")
 app.auto_loeschen()
@@ -513,7 +522,7 @@ app.liste = None
 
 print("Mehrere Finger, Muster-Fenster: F1/F2")
 app.liste = None
-app.ansicht, app.lseite = "live", 0
+app.ansicht, app.mseite = "muster", 0
 runde(2)
 bw, bh = app.s.get_size()
 
@@ -523,13 +532,19 @@ def finger(art, nr, pos):
     runde(2)
 
 
-z_fill = next(z for z in app.zonen.liste if z[1] and z[0].collidepoint(app.x0 + bild.S(100), app.y0 + bild.S(80)))[0].center
-z_stot = next(z for z in app.zonen.liste if z[1] and z[0].collidepoint(app.x0 + bild.S(560), app.y0 + bild.S(80)))[0].center
+z_fill = next(z for z in app.zonen.liste if z[1] and z[0].collidepoint(app.x0 + bild.S(496), app.y0 + bild.S(234)))[0].center
+z_stot = next(z for z in app.zonen.liste if z[1] and z[0].collidepoint(app.x0 + bild.S(496), app.y0 + bild.S(286)))[0].center
+z_wurf = next(z for z in app.zonen.liste if z[1] and z[0].collidepoint(app.x0 + bild.S(622), app.y0 + bild.S(234)))[0].center
 finger(pygame.FINGERDOWN, 1, z_fill)
 finger(pygame.FINGERDOWN, 2, z_stot)
-pruef(app.live["fill"] and app.live["stutter"], "zwei Finger halten zwei Tasten zugleich (Fill + Stotter)")
+pruef(app.live["drums"] and app.live["stutter"], "Tasten-Anzeige: zwei Finger halten zwei Effekte zugleich (Drums weg + Stotter)")
+foto("33-spielen-gehalten")
 finger(pygame.FINGERUP, 1, z_fill)
-pruef(not app.live["fill"] and app.live["stutter"], "ein Finger los: nur seine Taste geht aus")
+pruef(not app.live["drums"] and app.live["stutter"], "ein Finger los: nur sein Effekt geht aus")
+finger(pygame.FINGERDOWN, 3, z_wurf)
+pruef(bool(app.wurf), "die ALT-Spalte geht auch mit dem Finger (Echo-Wurf)")
+finger(pygame.FINGERUP, 3, z_wurf)
+pruef(not app.wurf, "… und lässt wieder los")
 finger(pygame.FINGERUP, 2, z_stot)
 pruef(not app.live["stutter"] and app.zonen.aktiv is None, "beide los: alles aus")
 app.ansicht, app.mseite = "muster", 0
@@ -566,8 +581,11 @@ pruef(int(app.z[2]) == start, "… und es geht zurück zur vorigen Variation")
 app.taste("F1", False)
 app.taste("F3", False)
 foto("25-muster-arten")
-app.ansicht = "live"
-foto("26-live-farben")
+app.mseite = 1
+foto("26-lied")
+app.mseite = 2
+foto("27-mehr")
+app.mseite = 0
 app.ansicht = "raster"
 
 print("Festhalten, Daumen, Set-Liste, Würfel-Tasten")
@@ -769,9 +787,9 @@ pruef(not any(sp_["p"]["mute"] for sp_ in app.projekt["spuren"]) and app.solo_ma
 print("Halte-Tasten: nichts bleibt hängen, frei belegbar")
 app.liste = None
 app.alles_loslassen()
-app.ansicht = "live"
+app.ansicht = "raster"
 app.taste("F2", True)
-pruef(app.live["build"], "F2 im Live-Fenster hält den Aufbau")
+pruef(app.live["build"], "F2 im Raster hält den Aufbau")
 app.ansicht = "muster"                                           # Fenster wechseln, während F2 noch gedrückt ist
 app.taste("F2", False)
 pruef(not app.live["build"] and not app.live["melodie"], "Fenster gewechselt und losgelassen: der Aufbau ist aus (blieb früher hängen)")
@@ -792,7 +810,7 @@ pruef(app.tauch, "ALT + F4 = Tauchen (Filter zu)")
 app.taste("F4", False); app.taste("ALT", False)                  # noqa: E702
 pruef(not app.tauch, "losgelassen: wieder klar")
 app.e["f_tasten"] = {"F1": "hall", "Muster:F2": "wurf"}
-app.ansicht = "live"
+app.ansicht = "raster"
 app.taste("F1", True)
 pruef(app.hallwurf and not app.live["fill"], "umbelegt: F1 = Hall-Wurf")
 app.taste("F1", False)
@@ -806,7 +824,7 @@ app.f_liste()
 runde(1)
 foto("32-halte-tasten")
 app.liste = None
-app.ansicht = "live"
+app.ansicht = "raster"
 app.taste("F3", True); app.taste("F4", True)                     # noqa: E702
 app.taste("STOP", True); app.taste("STOP", False)                # noqa: E702
 pruef(not any(app.live.values()) and not app.f_haelt, "STOP lässt alles los, was gehalten wird")
@@ -814,9 +832,45 @@ app.taste("F3", False); app.taste("F4", False)                   # noqa: E702
 app.ton.cmd(c="play", an=1)
 runde(3)
 
+print("Spielen-Fenster: Filter-Feld")
+app.liste = None
+app.ansicht, app.mseite = "muster", 0
+app.filter_mitte()
+app.filter_tipp = 0.0
+runde(2)
+fz = next(z for z in app.zonen.liste if z[1] and z[2] and z[0].collidepoint(app.x0 + bild.S(560), app.y0 + bild.S(120)))[0]
+app.zonen.druck((fz.x + int(fz.w * 0.8), fz.y + int(fz.h * 0.3)))
+app.zonen.zieh((fz.x + int(fz.w * 0.2), fz.y + int(fz.h * 0.3)))
+app.zonen.los((fz.x + int(fz.w * 0.2), fz.y + int(fz.h * 0.3)))
+pruef(abs(app.projekt["g"]["filter"] - 0.2) < 0.02 and app.projekt["g"]["fres"] > 0.4, "Filter-Feld: quer = Filter, hoch = Resonanz")
+foto("34-filter-feld")
+time.sleep(0.5)
+for _ in range(2):
+    app.zonen.druck(fz.center)
+    app.zonen.los(fz.center)
+pruef(app.projekt["g"]["filter"] == 0.5 and abs(app.projekt["g"]["fres"] - 0.25) < 0.021, "zweimal kurz antippen = Filter wieder offen")
+app.zonen.druck((fz.x + int(fz.w * 0.5), fz.centery))
+app.zonen.los((fz.x + int(fz.w * 0.5), fz.centery))
+time.sleep(0.5)
+app.zonen.druck((fz.x + int(fz.w * 0.9), fz.centery))
+app.zonen.los((fz.x + int(fz.w * 0.9), fz.centery))
+pruef(app.projekt["g"]["filter"] > 0.85, "ein einzelner Tipp (mit Pause) setzt den Filter dorthin")
+app.filter_mitte()
+runde(1)
+tipp(620, 398)
+pruef(app.mseite == 1, "„Lied ▸“ öffnet die zweite Seite")
+tipp(620, 384)
+pruef(app.mseite == 2, "„Mehr ▸“ öffnet das Blatt mit allem Übrigen")
+tipp(600, 384)
+pruef(app.mseite == 3, "von dort geht es ins Effekt-Pult")
+tipp(640, 52)
+tipp(640, 52)
+pruef(app.mseite == 1, "die Zurück-Knöpfe führen Stufe für Stufe zum Lied")
+app.mseite = 0
+
 print("Tasten-Echo und Regler-Glühen")
 app.liste = None
-app.ansicht = "live"
+app.ansicht = "raster"
 app.toast = ("", 0)
 app.taste("F1", True)
 pruef(app.echo[0] != "" and time.monotonic() - app.echo[2] < 0.5, f"Tastendruck zeigt kurz, was er tut: „{app.echo[0]}“")

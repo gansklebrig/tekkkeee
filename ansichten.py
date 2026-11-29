@@ -13,6 +13,7 @@ import pygame
 import bild as B
 import geschmack
 import steuerung as ST
+import wechsel
 import modell as M
 from bild import S
 
@@ -61,7 +62,7 @@ def zeichnen(app):
         app.zonen.neu(pygame.Rect(0, 0, app.b, app.h), tipp=lambda q: setattr(app, "update_bild_aus", True))
         return
     kopf(app)
-    {"raster": raster, "klang": klang_ansicht, "mischer": mischer, "muster": muster, "live": live}[app.ansicht](app)
+    {"raster": raster, "klang": klang_ansicht, "mischer": mischer, "muster": muster}[app.ansicht](app)
     regler(app)
     fuss(app)
     if app.werk[0] < 1.0 and app.ton.bereit:
@@ -151,7 +152,7 @@ def kopf(app):
 
 def fuss(app):
     s = app.s
-    w = INHALT_B / 5
+    w = INHALT_B / len(M.ANSICHTEN)
     for i, (a, name, taste) in enumerate(M.ANSICHTEN):
         r = _r(app, i * w + 2, 432, w - 4, 46)
         knopf(app, r, "", tipp=lambda q, a=a: setattr(app, "ansicht", a), aktiv=app.ansicht == a)
@@ -413,57 +414,37 @@ def mischer(app):
         app.zonen.neu(r, tipp=lambda q: app.menue())
 
 
-def muster(app):
-    if app.mseite == 1:
-        return lied(app)
-    s, p, z = app.s, app.projekt, app.z
-    spielt = int(z[2]) if (z and z[0] > 0.5) else -1
-    vor = int(z[3]) if z else -1
-    blink = int(time.monotonic() * 4) % 2
-    wucht = intensitaet(p)
-    for i in range(M.NPAT):
-        r = _r(app, 4 + (i % 4) * 107, 44 + (i // 4) * 70, 103, 66)       # (etwas breiter – dafür ist die rechte Spalte schmaler)
-        leer = M.muster_leer(p["muster"][i])
-        akt = i == p["akt"]
-        farbe = B.GRUEN if i == spielt else (B.GOLD if akt else B.LINIE)
-        B.kasten(s, B.misch(B.KARTE2, farbe, 0.45 if (akt or i == spielt) else 0.0) if not leer else (18, 15, 12), r, 8)
-        B.kasten(s, B.GOLD2 if (i == vor and blink) else farbe, r, 8, 3 if (akt or i == spielt or i == vor) else 1)
-        B.text(s, M.MUSTER_NAMEN[i], 20, (r.x + S(26), r.y + S(20)), B.CHAMP if not leer else B.LINIE, fett=True)
-        if not leer:
-            titel = p.get("titel") or []
-            if i < len(titel):
-                B.text(s, str(titel[i]), 11, (r.right - S(6), r.y + S(18)), B.TX2, "rechts", max_b=S(54))
-            # kleine Vorschau: welche Spuren spielen
-            for t in range(M.NT):
-                if any(p["muster"][i]["spuren"][t]):
-                    pygame.draw.rect(s, B.SPUR_FARBEN[t], (r.x + S(8 + t * 10), r.bottom - S(16), S(8), S(8)), border_radius=2)
-        if not leer:
-            w = wucht[i]
-            fb = B.misch(B.GRUEN, B.GELB, min(1.0, w * 2.5)) if w < 0.4 else (B.misch(B.GELB, B.ORANGE, (w - 0.4) / 0.3) if w < 0.7 else B.misch(B.ORANGE, B.ROT, min(1.0, (w - 0.7) / 0.3)))
-            pygame.draw.rect(s, fb, (r.right - S(7), r.bottom - S(8) - int((r.h - S(34)) * w), S(4), S(4) + int((r.h - S(34)) * w)), border_radius=2)
-        app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
-    # Tonart
-    y = 330
-    B.text(s, "Tonart", 11, (app.x0 + S(8), app.y0 + S(y + 8)), B.TX2, "links")
+BILD_FARBE = {"fill": B.ORANGE, "build": B.GELB, "stutter": B.ROSA, "break": B.ROT, "drums": B.VIOLETT, "melodie": B.VIOLETT, "wurf": B.ROSA, "hall": B.GOLD,
+              "sprung": B.GELB, "tauch": B.ORANGE}
 
-    def pfeile(x, breite, label, minus, plus):
-        r = _r(app, x, y + 18, breite, 40)
-        B.kasten(s, B.KARTE2, r, 7)
-        B.symbol(s, "pfeil_l", (r.x + S(16), r.centery), S(8), B.GOLD)
-        B.symbol(s, "pfeil_r", (r.right - S(16), r.centery), S(8), B.GOLD)
-        B.text(s, label, 16, r.center, B.GOLD2, fett=True)
-        app.zonen.neu(r, tipp=lambda q: minus() if q[0] < r.centerx else plus())
-    skalen = list(M.SKALEN)
-    si = skalen.index(p["skala"]) if p["skala"] in skalen else 0
-    pfeile(4, 138, M.NOTEN[p["grundton"] % 12], lambda: app.tonart(grundton=p["grundton"] - 1), lambda: app.tonart(grundton=p["grundton"] + 1))
-    pfeile(148, 284, p["skala"], lambda: app.tonart(skala=skalen[(si - 1) % len(skalen)]), lambda: app.tonart(skala=skalen[(si + 1) % len(skalen)]))
-    kn_ = (p.get("kette_n") or []) + [1] * 32
-    kette = " ".join(M.MUSTER_NAMEN[k] + (f"×{kn_[i]}" if kn_[i] > 1 else "") for i, k in enumerate(p["kette"])) or "leer"
-    B.text(s, f"Kette: {kette}", 12, (app.x0 + S(8), app.y0 + S(410)), B.GOLD2 if app.e["lied"] else B.TX2, "links", max_b=S(424))
-    # rechte Spalte: Aktionen
-    x, bw = 436, 250
-    # Würfel (sofort, im gewählten Stil) und daneben der Stil: Pfeile blättern, Mitte öffnet die Liste
-    r = _r(app, x, 44, 114, 34)
+
+def muster(app):
+    """Das Spielen-Fenster (früher „Muster“ und „Live“): 0 Spielen · 1 Lied · 2 Mehr · 3 Effekt-Pult"""
+    return (spielen, lied, mehr, effekt_pult)[max(0, min(3, app.mseite))](app)
+
+
+def _seiten_punkte(app, seite, text):
+    """ganz unten: zwei kleine Striche (welche der beiden Seiten) und was ZS3 jetzt tut"""
+    s = app.s
+    for i in range(2):
+        pygame.draw.rect(s, B.GOLD if i == seite else B.LINIE, (app.x0 + S(236 + i * 24), app.y0 + S(424), S(18), S(4)), border_radius=2)
+    B.text(s, text, 9, (app.x0 + S(290), app.y0 + S(426)), B.TX2, "links")
+
+
+def _pfeile(app, x, y, breite, hoehe, label, minus, plus, groesse=16):
+    s = app.s
+    r = _r(app, x, y, breite, hoehe)
+    B.kasten(s, B.KARTE2, r, 7)
+    B.symbol(s, "pfeil_l", (r.x + S(14), r.centery), S(8), B.GOLD)
+    B.symbol(s, "pfeil_r", (r.right - S(14), r.centery), S(8), B.GOLD)
+    B.text(s, label, groesse, r.center, B.GOLD2, fett=True, max_b=r.w - S(54))
+    app.zonen.neu(r, tipp=lambda q: minus() if q[0] < r.centerx else plus())
+
+
+def _wuerfel_zeile(app, y, h):
+    """Würfeln · Stil · Würfel-Art · passt / nein – eine Zeile über die ganze Breite"""
+    s, p = app.s, app.projekt
+    r = _r(app, 4, y, 132, h)
 
     def wuerfel_los(q):
         if time.monotonic() - app.wuerfel_druck > 0.6:          # lang gedrückt: welcher Übergang?
@@ -471,124 +452,148 @@ def muster(app):
         else:
             app.wuerfeln(app.stil())
     knopf(app, r, "", down=lambda q: setattr(app, "wuerfel_druck", time.monotonic()), tipp=wuerfel_los, farbe=B.GOLD, aktiv=True)
-    B.symbol(s, "wuerfel", (r.x + S(22), r.centery), S(11), (255, 250, 240))
-    B.text(s, "Würfeln", 14, (r.x + S(72), r.centery), (255, 250, 240), fett=True)
-    # darunter: den ganzen Wurf bewerten – „passt“ (kommt öfter) oder „passt nicht“ (wird seltener, würfelt gleich neu)
-    urteil = getattr(app, "wurf_bewertet", (None, None))
-    hier = urteil[0] == (p.get("name"), p.get("saat"))
-    for j, (zeichen, wort, farbe, gut_) in enumerate((("+", "passt", B.GRUEN, True), ("–", "nein", B.ROT, False))):
-        rb = _r(app, x + j * 58, 81, 56, 25)
-        an = hier and urteil[1] == gut_
-        B.kasten(s, B.misch(B.KARTE2, farbe, 0.6 if an else 0.14), rb, 6)
-        B.kasten(s, farbe, rb, 6, 2 if an else 1)
-        B.text(s, zeichen, 15, (rb.x + S(10), rb.centery - S(1)), (255, 250, 240) if an else farbe, fett=True)
-        B.text(s, wort, 10, (rb.centerx + S(7), rb.centery), B.CHAMP, max_b=rb.w - S(22))
-        app.zonen.neu(rb, tipp=lambda q, gut_=gut_: app.wurf_bewerten(gut_))
-    # oben der Stil (Pfeile blättern, Mitte öffnet die Liste), darunter die Würfel-Art (antippen = nächste)
-    rs = _r(app, x + 118, 44, bw - 118, 34)
+    B.symbol(s, "wuerfel", (r.x + S(24), r.centery), S(11), (255, 250, 240))
+    B.text(s, "Würfeln", 15, (r.x + S(82), r.centery), (255, 250, 240), fett=True)
+    rs = _r(app, 140, y, 226, h)
     B.kasten(s, B.KARTE2, rs, 7)
     B.kasten(s, B.GOLD, rs, 7, 1)
-    B.symbol(s, "pfeil_l", (rs.x + S(13), rs.centery), S(7), B.GOLD)
-    B.symbol(s, "pfeil_r", (rs.right - S(13), rs.centery), S(7), B.GOLD)
-    B.text(s, app.stil(), 14, rs.center, B.GOLD2, fett=True, max_b=rs.w - S(50))
+    B.symbol(s, "pfeil_l", (rs.x + S(14), rs.centery), S(8), B.GOLD)
+    B.symbol(s, "pfeil_r", (rs.right - S(14), rs.centery), S(8), B.GOLD)
+    B.text(s, app.stil(), 15, rs.center, B.GOLD2, fett=True, max_b=rs.w - S(60))
 
     def stil_tipp(q):
-        if q[0] < rs.x + S(34):
+        if q[0] < rs.x + S(40):
             app.stil_weiter(-1)
-        elif q[0] > rs.right - S(34):
+        elif q[0] > rs.right - S(40):
             app.stil_weiter(1)
         else:
             app.stil_liste()
     app.zonen.neu(rs, tipp=stil_tipp)
-    ra = _r(app, x + 118, 81, bw - 118, 25)
+    ra = _r(app, 370, y, 130, h)
     art_farbe = {"Gemischt": B.GOLD, "Klassisch": B.ORANGE, "Instrumente": B.GRUEN, "Orchester": B.GELB, "Verträumt": B.ROSA, "Dunkel": B.VIOLETT, "Minimal": B.TX2, "Wild": B.ROT}[app.art()]
-    B.kasten(s, B.misch(B.KARTE2, art_farbe, 0.22), ra, 6)
-    B.kasten(s, art_farbe, ra, 6, 1)
-    pygame.draw.circle(s, art_farbe, (ra.x + S(12), ra.centery), S(4))
-    B.text(s, app.art(), 12, (ra.centerx + S(6), ra.centery), B.CHAMP, fett=True, max_b=ra.w - S(30))
+    B.kasten(s, B.misch(B.KARTE2, art_farbe, 0.22), ra, 7)
+    B.kasten(s, art_farbe, ra, 7, 1)
+    pygame.draw.circle(s, art_farbe, (ra.x + S(13), ra.centery), S(4))
+    B.text(s, app.art(), 13, (ra.centerx + S(6), ra.centery), B.CHAMP, fett=True, max_b=ra.w - S(32))
     app.zonen.neu(ra, tipp=lambda q: app.art_weiter(1))
-    hb = bw / 2
-    knopf(app, _r(app, x, 112, hb - 3, 46), "Muster kopieren", tipp=lambda q: app.muster_kopieren(), groesse=13)
-    knopf(app, _r(app, x + hb + 3, 112, hb - 3, 46), "Muster leeren", tipp=lambda q: app.muster_leeren(), groesse=13)
-    knopf(app, _r(app, x, 164, hb - 3, 46), "Variation davon", tipp=lambda q: app.variation(), groesse=13, text_farbe=B.GOLD2)
-    knopf(app, _r(app, x + hb + 3, 164, hb - 3, 46), "Übergang läuft …" if app.ueb else "Übergang ▸", tipp=lambda q: app.uebergang(), aktiv=bool(app.ueb), farbe=B.ORANGE, groesse=13)
-    af = app.e.get("autofill", 0)
+    urteil = getattr(app, "wurf_bewertet", (None, None))
+    hier = urteil[0] == (p.get("name"), p.get("saat"))
+    for j, (zeichen, wort, farbe, gut_) in enumerate((("+", "passt", B.GRUEN, True), ("–", "nein", B.ROT, False))):
+        rb = _r(app, 504 + j * 92, y, 88, h)
+        an = hier and urteil[1] == gut_
+        B.kasten(s, B.misch(B.KARTE2, farbe, 0.6 if an else 0.14), rb, 7)
+        B.kasten(s, farbe, rb, 7, 2 if an else 1)
+        B.text(s, zeichen, 17, (rb.x + S(15), rb.centery - S(1)), (255, 250, 240) if an else farbe, fett=True)
+        B.text(s, wort, 13, (rb.centerx + S(9), rb.centery), B.CHAMP, max_b=rb.w - S(30))
+        app.zonen.neu(rb, tipp=lambda q, gut_=gut_: app.wurf_bewerten(gut_))
 
-    def autofill(q):
-        app.e["autofill"] = {0: 4, 4: 8, 8: 0}.get(af, 0)
-        app.melde("Auto-Fill aus" if not app.e["autofill"] else f"Auto-Fill: am Ende jedes {app.e['autofill']}. Takts ein kurzer Wirbel")
-    knopf(app, _r(app, x, 216, hb - 3, 46), "Auto-Fill: " + (f"alle {af} T." if af else "aus"), tipp=autofill, aktiv=bool(af), farbe=B.ORANGE, groesse=13)
-    na = app.auto_anzahl()
-    knopf(app, _r(app, x + hb + 3, 216, hb - 3, 46), f"Bewegungen: {na} ×" if na else "Bewegungen: 0", tipp=lambda q: app.auto_loeschen(), aktiv=bool(na), farbe=B.VIOLETT, groesse=13)
-    knopf(app, _r(app, x, 268, hb - 3, 46), "Rückgängig", tipp=lambda q: app.zurueck(), groesse=13)
-    knopf(app, _r(app, x + hb + 3, 268, hb - 3, 46), "Kette: " + ("an" if app.e["lied"] else "aus"), tipp=lambda q: app.kette_schalten(), aktiv=app.e["lied"], farbe=B.GRUEN, groesse=13)
-    ak = p["akkorde"]
-    r = _r(app, x, 320, bw, 46)
-    knopf(app, r, "", tipp=lambda q: setattr(app, "mseite", 1), farbe=B.GOLD)
-    B.text(s, "Lied ▸  Akkorde · Kette · Szenen", 14, (r.centerx, r.centery - S(7)), B.GOLD2, fett=True)
-    B.text(s, ("Akkorde: " + " ".join(M.akkord_name(p, i) for i in range(ak["n"]))) if ak["n"] > 1 else "Akkordfolge aus", 10, (r.centerx, r.centery + S(12)), B.TX2, max_b=r.w - S(10))
-    ext = app.e["clock"] == "extern"
 
-    def takt(q):
-        app.e["clock"] = "intern" if ext else "extern"
-        app.einst_senden()
-        app.melde("Takt kommt jetzt von außen (MIDI-Clock)" if not ext else "Takt kommt jetzt von dieser Maschine")
-    knopf(app, _r(app, x, 372, bw, 52), "Takt: von außen (Slave)" if ext else "Takt: von hier (Master)", tipp=takt, aktiv=ext, farbe=B.VIOLETT, groesse=14)
+def spielen(app):
+    """Seite 1: links die 16 Variationen, rechts das Filter-Feld zum Anfassen, darunter klein, was auf F1–F4 und ALT+F1–F4 liegt, unten das Würfeln."""
+    s, p, z = app.s, app.projekt, app.z
+    spielt = int(z[2]) if (z and z[0] > 0.5) else -1
+    vor = int(z[3]) if z else -1
+    blink = int(time.monotonic() * 4) % 2
+    wucht = intensitaet(p)
+    titel = p.get("titel") or []
+    for i in range(M.NPAT):
+        r = _r(app, 4 + (i % 4) * 107, 44 + (i // 4) * 70, 103, 66)
+        leer = M.muster_leer(p["muster"][i])
+        akt = i == p["akt"]
+        farbe = B.GRUEN if i == spielt else (B.GOLD if akt else B.LINIE)
+        if i == vor and blink and i != spielt and not leer:   # vorgemerkt: das ganze Feld blinkt, bis der Takt wechselt
+            B.kasten(s, B.misch(B.KARTE2, B.GOLD2, 0.5), r, 8)
+        else:
+            B.kasten(s, B.misch(B.KARTE2, farbe, 0.45 if (akt or i == spielt) else 0.0) if not leer else (18, 15, 12), r, 8)
+        B.kasten(s, B.GOLD2 if (i == vor and blink) else farbe, r, 8, 3 if (akt or i == spielt or i == vor) else 1)
+        B.text(s, M.MUSTER_NAMEN[i], 20, (r.x + S(26), r.y + S(20)), B.CHAMP if not leer else B.LINIE, fett=True)
+        if not leer:
+            if i < len(titel):
+                B.text(s, str(titel[i]), 11, (r.right - S(12), r.y + S(18)), B.TX2, "rechts", max_b=S(50))
+            for t in range(M.NT):                              # kleine Vorschau: welche Spuren spielen
+                if any(p["muster"][i]["spuren"][t]):
+                    pygame.draw.rect(s, B.SPUR_FARBEN[t], (r.x + S(8 + t * 10), r.bottom - S(16), S(8), S(8)), border_radius=2)
+            w = wucht[i]                                       # Streifen rechts: wie viel in dieser Variation los ist
+            fb = B.misch(B.GRUEN, B.GELB, min(1.0, w * 2.5)) if w < 0.4 else (B.misch(B.GELB, B.ORANGE, (w - 0.4) / 0.3) if w < 0.7 else B.misch(B.ORANGE, B.ROT, min(1.0, (w - 0.7) / 0.3)))
+            pygame.draw.rect(s, fb, (r.right - S(7), r.bottom - S(8) - int((r.h - S(34)) * w), S(4), S(4) + int((r.h - S(34)) * w)), border_radius=2)
+        app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
+    # ---- Filter-Feld: quer = Filter (Mitte = offen), hoch = Resonanz · zweimal antippen = zurück ----
+    g = p["g"]
+    f = _r(app, 436, 44, 250, 172)
+    fx, fy = max(0.0, min(1.0, g["filter"])), max(0.0, min(1.0, g.get("fres", 0.25) / 0.9))
+    offen = abs(fx - 0.5) < 0.025
+    B.kasten(s, (28, 21, 14), f, 10)
+    seite = pygame.Rect(min(f.centerx, f.x + int(f.w * fx)), f.y, abs(f.x + int(f.w * fx) - f.centerx), f.h)
+    if seite.w > 0:
+        B.kasten(s, B.misch((28, 21, 14), B.ORANGE, 0.28), seite, 4)
+    pygame.draw.line(s, B.misch(B.LINIE, B.GOLD, 0.5), (f.centerx, f.y + S(22)), (f.centerx, f.bottom - S(18)), 1)
+    B.kasten(s, B.GOLD if offen else B.ORANGE, f, 10, 1 if offen else 2)
+    px, py = f.x + int(f.w * fx), f.bottom - S(20) - int((f.h - S(46)) * fy)
+    pygame.draw.line(s, B.misch(B.LINIE, B.GOLD, 0.3), (f.x + S(4), py), (f.right - S(4), py), 1)
+    pygame.draw.circle(s, B.GOLD2, (max(f.x + S(14), min(f.right - S(14), px)), py), S(14))
+    pygame.draw.circle(s, B.GOLD if offen else B.ORANGE, (max(f.x + S(14), min(f.right - S(14), px)), py), S(10))
+    B.text(s, "Filter · " + app.glob_text("filter"), 14, (f.right - S(10), f.y + S(13)), B.GOLD2, "rechts", fett=True)
+    B.text(s, "Resonanz " + app.glob_text("fres"), 10, (f.x + S(8), f.y + S(13)), B.TX2, "links")
+    B.text(s, "dumpf", 10, (f.x + S(8), f.bottom - S(9)), B.TX2, "links")
+    B.text(s, "2× tippen = offen", 10, (f.centerx, f.bottom - S(9)), B.TX2)
+    B.text(s, "dünn", 10, (f.right - S(8), f.bottom - S(9)), B.TX2, "rechts")
+
+    def ort(q):
+        return (q[0] - f.x) / f.w, (f.bottom - S(20) - q[1]) / max(1, f.h - S(46))
+    app.zonen.neu(f, down=lambda q: app.filter_feld(*ort(q), druck=True), drag=lambda q: app.filter_feld(*ort(q)))
+    # ---- klein: was liegt gerade auf den Halte-Tasten? (leuchtet, solange gehalten · geht auch mit dem Finger) ----
+    for j, vor_ in enumerate(("Muster:", "ALT+")):
+        for i in range(4):
+            key = app.f_belegung(f"{vor_}F{i + 1}")
+            r = _r(app, 436 + j * 126, 222 + i * 26, 124, 24)
+            farbe = BILD_FARBE.get(key, B.LINIE)
+            an = bool(key) and app.f_aktiv(key)
+            B.kasten(s, B.misch(B.KARTE, farbe, 0.6 if an else 0.08), r, 5)
+            B.kasten(s, farbe if an else B.LINIE, r, 5, 1)
+            pygame.draw.circle(s, farbe, (r.x + S(9), r.centery), S(3))
+            B.text(s, ("ALT " if j else "") + f"F{i + 1}", 9, (r.x + S(17), r.centery), B.TX2, "links")
+            name = app.F_EFFEKTE.get(key, "").split(" (")[0] if key else "–"
+            if key == "stutter":
+                name += " " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1]
+            B.text(s, name, 11, (r.x + S(50 if j else 34), r.centery), (255, 250, 240) if an else B.CHAMP, "links", max_b=r.w - S(54 if j else 38))
+            if key:
+                app.zonen.neu(r, down=lambda q, key=key: app.effekt_halten(key, True), up=lambda q, key=key: app.effekt_halten(key, False))
+    # ---- unten: Würfeln und das Nötigste drumherum ----
+    _wuerfel_zeile(app, 330, 44)
+    vb = (INHALT_B - 4) / 5
+    knopf(app, _r(app, 4, 378, vb - 4, 40), "◂ letzter Wurf", tipp=lambda q: app.wurf_zurueck(), groesse=12, text_farbe=B.CHAMP if app.wurf_davor else B.LINIE)
+    knopf(app, _r(app, 4 + vb, 378, vb - 4, 40), "Übergang läuft …" if app.ueb else "Übergang ▸", tipp=lambda q: app.uebergang(), aktiv=bool(app.ueb), farbe=B.ORANGE, groesse=12)
+    knopf(app, _r(app, 4 + 2 * vb, 378, vb - 4, 40), "Variation davon", tipp=lambda q: app.variation(), groesse=12, text_farbe=B.GOLD2)
+    knopf(app, _r(app, 4 + 3 * vb, 378, vb - 4, 40), "Kette: " + ("an" if app.e["lied"] else "aus"), tipp=lambda q: app.kette_schalten(), aktiv=app.e["lied"], farbe=B.GRUEN, groesse=12)
+    knopf(app, _r(app, 4 + 4 * vb, 378, vb - 4, 40), "Lied ▸", tipp=lambda q: setattr(app, "mseite", 1), groesse=13, text_farbe=B.GOLD2)
+    _seiten_punkte(app, 0, "Spielen · ZS3 nochmal = Lied")
 
 
 def lied(app):
-    """Zweite Seite der Muster-Ansicht: oben die Akkordfolge, in der Mitte die Kette (das Lied), unten die Stumm-Szenen."""
+    """Seite 2: oben die Kette (das Lied) als Zeitleiste, darunter eng beieinander Grundton · Leiter · Akkorde, unten die Muster-Werkzeuge und „Mehr“."""
     s, p, z = app.s, app.projekt, app.z
     ak = p["akkorde"]
     zb = INHALT_B / 8
     spielt = bool(z and z[0] > 0.5)
     seg = int(z[36]) if spielt else -1
-    B.text(s, "Akkordfolge – Bass, Acid und Stabs wandern mit", 12, (app.x0 + S(6), app.y0 + S(51)), B.TX2, "links")
-    knopf(app, _r(app, 596, 42, 92, 22), "◂ Muster", tipp=lambda q: setattr(app, "mseite", 0), groesse=11)
-    for i in range(8):
-        r = _r(app, i * zb + 2, 66, zb - 4, 54)
-        an = i < ak["n"] and ak["n"] > 1
-        B.kasten(s, B.misch(B.KARTE2, B.GOLD, 0.4) if an else (18, 15, 12), r, 8)
-        if i == seg and an:
-            B.kasten(s, B.GRUEN, r, 8, 3)
-        elif i == app.akk_wahl:
-            B.kasten(s, B.GOLD2, r, 8, 2)
-        B.text(s, M.akkord_name(p, i) if an or i == 0 else "–", 20, (r.centerx, r.centery - S(4)), B.CHAMP if an else B.LINIE, fett=True)
-        B.text(s, f"{ak['stufen'][i]:+d}" if (an and ak["stufen"][i]) else str(i + 1), 9, (r.centerx, r.bottom - S(9)), B.TX2 if an else B.LINIE)
-
-        def tipp(q, i=i):
-            if app.akk_wahl == i and i < ak["n"]:
-                app.akkord_dreh(1)                     # gewählten Akkord nochmal antippen = eine Stufe höher
-            app.akk_wahl = i
-            if i >= ak["n"]:
-                app.akkord_anzahl(wert=i + 1)
-        app.zonen.neu(r, tipp=tipp)
-    vb = INHALT_B / 5
-    knopf(app, _r(app, 2, 124, vb - 4, 36), "Akkord tiefer", tipp=lambda q: app.akkord_dreh(-1), groesse=12)
-    knopf(app, _r(app, 2 + vb, 124, vb - 4, 36), "Akkord höher", tipp=lambda q: app.akkord_dreh(1), groesse=12)
-    knopf(app, _r(app, 2 + 2 * vb, 124, vb - 4, 36), "je Akkord: " + dict(M.FOLGE_SCHRITTE)[ak["schritte"]],
-          tipp=lambda q: (ak.__setitem__("schritte", {8: 16, 16: 32, 32: 64, 64: 8}[ak["schritte"]]), app.akkorde_senden()), groesse=12)
-    knopf(app, _r(app, 2 + 3 * vb, 124, vb - 4, 36), "bis hier", tipp=lambda q: app.akkord_anzahl(wert=app.akk_wahl + 1), groesse=12)
-    knopf(app, _r(app, 2 + 4 * vb, 124, vb - 4, 36), "Folge aus" if ak["n"] > 1 else "Folge ist aus", tipp=lambda q: app.akkord_anzahl(wert=1), aktiv=ak["n"] == 1, farbe=B.ROT, groesse=12)
-    # ---- Kette: oben die Muster zum Antippen, darunter das Lied ----
     kette, kn = p["kette"], (p.get("kette_n") or []) + [1] * 32
     lied_an = app.e["lied"]
     titel = (p.get("titel") or []) + [""] * 16
     B.text(s, "Lied bauen: Muster antippen = anhängen (nochmal = einmal öfter)" if not app.mitschreiben else "Mitschreiben läuft: einfach spielen und Muster wechseln",
-           12, (app.x0 + S(6), app.y0 + S(172)), B.ROT if app.mitschreiben else B.TX2, "links")
+           12, (app.x0 + S(6), app.y0 + S(51)), B.ROT if app.mitschreiben else B.TX2, "links")
     pb = INHALT_B / 16
     for i in range(M.NPAT):
-        r = _r(app, i * pb + 1, 182, pb - 2, 40)
+        r = _r(app, i * pb + 1, 62, pb - 2, 38)
         leer = M.muster_leer(p["muster"][i])
         laeuft_m = spielt and int(z[2]) == i
         B.kasten(s, (16, 13, 11) if leer else B.misch(B.KARTE2, B.GRUEN if laeuft_m else B.GOLD, 0.5 if laeuft_m else 0.18), r, 5)
-        B.text(s, M.MUSTER_NAMEN[i], 12, (r.centerx, r.y + S(13)), B.LINIE if leer else B.CHAMP, fett=not leer)
+        B.text(s, M.MUSTER_NAMEN[i], 12, (r.centerx, r.y + S(12)), B.LINIE if leer else B.CHAMP, fett=not leer)
         B.text(s, titel[i][:6] if not leer else "", 8, (r.centerx, r.bottom - S(9)), B.TX2, max_b=r.w - S(2))
         if not leer:
             app.zonen.neu(r, tipp=lambda q, i=i: app.kette_dazu(i))
     app.ket_wahl = max(0, min(max(0, len(kette) - 1), app.ket_wahl))
     for i in range(16):
-        r = _r(app, (i % 8) * zb + 2, 226 + (i // 8) * 42, zb - 4, 38)
+        r = _r(app, (i % 8) * zb + 2, 104 + (i // 8) * 42, zb - 4, 38)
         if i >= len(kette):
             pygame.draw.rect(s, (16, 13, 11), r, border_radius=S(6))
             if i == len(kette):
@@ -611,34 +616,127 @@ def lied(app):
             ("löschen", lambda q: app.kette_entfernen(), False, B.GOLD), ("alles leeren", lambda q: app.kette_leeren(), False, B.GOLD),
             ("mitschreiben", lambda q: app.mitschreiben_schalten(), app.mitschreiben, B.ROT),
             ("Kette: " + ("an" if lied_an else "aus"), lambda q: app.kette_schalten(), lied_an, B.GRUEN)]):
-        knopf(app, _r(app, i * kb + 2, 312, kb - 4, 34), name, tipp=tun, aktiv=aktiv, farbe=farbe, groesse=11)
-    # ---- Stumm-Szenen ----
-    B.text(s, "Stumm-Szenen – wechseln auf dem Takt (TEMPO halten + Nummern-Taste)", 11, (app.x0 + S(6), app.y0 + S(358)), B.TX2, "links")
+        knopf(app, _r(app, i * kb + 2, 190, kb - 4, 32), name, tipp=tun, aktiv=aktiv, farbe=farbe, groesse=11)
+    # ---- Tonart: Grundton · Leiter · Akkorde in einer Zeile, die Akkord-Knöpfe direkt darunter ----
+    B.text(s, "Tonart und Akkorde – Bass, Acid und Stabs wandern mit", 11, (app.x0 + S(6), app.y0 + S(234)), B.TX2, "links")
+    skalen = list(M.SKALEN)
+    si = skalen.index(p["skala"]) if p["skala"] in skalen else 0
+    _pfeile(app, 2, 244, 96, 46, M.NOTEN[p["grundton"] % 12], lambda: app.tonart(grundton=p["grundton"] - 1), lambda: app.tonart(grundton=p["grundton"] + 1), 18)
+    _pfeile(app, 102, 244, 184, 46, p["skala"], lambda: app.tonart(skala=skalen[(si - 1) % len(skalen)]), lambda: app.tonart(skala=skalen[(si + 1) % len(skalen)]), 14)
+    ab = (INHALT_B - 292) / 8
+    for i in range(8):
+        r = _r(app, 290 + i * ab, 244, ab - 3, 46)
+        an = i < ak["n"] and ak["n"] > 1
+        B.kasten(s, B.misch(B.KARTE2, B.GOLD, 0.4) if an else (18, 15, 12), r, 7)
+        if i == seg and an:
+            B.kasten(s, B.GRUEN, r, 7, 3)
+        elif i == app.akk_wahl:
+            B.kasten(s, B.GOLD2, r, 7, 2)
+        B.text(s, M.akkord_name(p, i) if an or i == 0 else "–", 15, (r.centerx, r.centery - S(5)), B.CHAMP if an else B.LINIE, fett=True, max_b=r.w - S(4))
+        B.text(s, f"{ak['stufen'][i]:+d}" if (an and ak["stufen"][i]) else str(i + 1), 9, (r.centerx, r.bottom - S(9)), B.TX2 if an else B.LINIE)
+
+        def tipp(q, i=i):
+            if app.akk_wahl == i and i < ak["n"]:
+                app.akkord_dreh(1)                     # gewählten Akkord nochmal antippen = eine Stufe höher
+            app.akk_wahl = i
+            if i >= ak["n"]:
+                app.akkord_anzahl(wert=i + 1)
+        app.zonen.neu(r, tipp=tipp)
+    vb = INHALT_B / 5
+    knopf(app, _r(app, 2, 294, vb - 4, 32), "Akkord tiefer", tipp=lambda q: app.akkord_dreh(-1), groesse=12)
+    knopf(app, _r(app, 2 + vb, 294, vb - 4, 32), "Akkord höher", tipp=lambda q: app.akkord_dreh(1), groesse=12)
+    knopf(app, _r(app, 2 + 2 * vb, 294, vb - 4, 32), "je Akkord: " + dict(M.FOLGE_SCHRITTE)[ak["schritte"]],
+          tipp=lambda q: (ak.__setitem__("schritte", {8: 16, 16: 32, 32: 64, 64: 8}[ak["schritte"]]), app.akkorde_senden()), groesse=12)
+    knopf(app, _r(app, 2 + 3 * vb, 294, vb - 4, 32), "bis hier", tipp=lambda q: app.akkord_anzahl(wert=app.akk_wahl + 1), groesse=12)
+    knopf(app, _r(app, 2 + 4 * vb, 294, vb - 4, 32), "Folge aus" if ak["n"] > 1 else "Folge ist aus", tipp=lambda q: app.akkord_anzahl(wert=1), aktiv=ak["n"] == 1, farbe=B.ROT, groesse=12)
+    # ---- Muster-Werkzeuge und der Weg zu allem Übrigen ----
+    B.text(s, f"Muster {M.MUSTER_NAMEN[p['akt']]}", 11, (app.x0 + S(6), app.y0 + S(340)), B.TX2, "links")
+    knopf(app, _r(app, 2, 350, vb - 4, 68), "kopieren", tipp=lambda q: app.muster_kopieren(), groesse=14)
+    knopf(app, _r(app, 2 + vb, 350, vb - 4, 68), "Variation davon", tipp=lambda q: app.variation(), groesse=14, text_farbe=B.GOLD2)
+    knopf(app, _r(app, 2 + 2 * vb, 350, vb - 4, 68), "leeren", tipp=lambda q: app.muster_leeren(), groesse=14)
+    knopf(app, _r(app, 2 + 3 * vb, 350, vb - 4, 68), "Rückgängig", tipp=lambda q: app.zurueck(), groesse=14)
+    r = _r(app, 2 + 4 * vb, 350, vb - 4, 68)
+    knopf(app, r, "", tipp=lambda q: setattr(app, "mseite", 2), farbe=B.GOLD, aktiv=True)
+    B.text(s, "Mehr ▸", 17, (r.centerx, r.centery - S(8)), (255, 250, 240), fett=True)
+    B.text(s, "Szenen · Schalter · Effekte", 9, (r.centerx, r.centery + S(14)), B.CHAMP, max_b=r.w - S(8))
+    _seiten_punkte(app, 1, "Lied · ZS3 nochmal = Spielen")
+
+
+def mehr(app):
+    """Alles Übrige auf einem Blatt: Stumm-Szenen · Würfeln und Lied · Effekte (dort geht es weiter zum Effekt-Pult)."""
+    s, p = app.s, app.projekt
+    g = p["g"]
+    knopf(app, _r(app, 596, 42, 92, 22), "◂ Lied", tipp=lambda q: setattr(app, "mseite", 1), groesse=11)
+    B.text(s, "Stumm-Szenen – wechseln auf dem Takt (TEMPO halten + Nummern-Taste)", 11, (app.x0 + S(6), app.y0 + S(53)), B.TX2, "links")
     sb = (INHALT_B - 96) / 8
     jetzt_maske = app.stumm_maske()
     for i in range(8):
-        r = _r(app, i * sb + 2, 368, sb - 4, 58)
+        r = _r(app, i * sb + 2, 66, sb - 4, 56)
         sz = p["szenen"][i]
         farbe = B.ROT if app.sz_speichern else (B.GRUEN if (sz is not None and sz == jetzt_maske) else B.GOLD)
         B.kasten(s, B.misch(B.KARTE2, farbe, 0.3) if sz is not None or app.sz_speichern else (18, 15, 12), r, 8)
         B.kasten(s, farbe if (sz is not None or app.sz_speichern) else B.LINIE, r, 8, 2 if sz == jetzt_maske and sz is not None else 1)
-        B.text(s, str(i + 1), 17, (r.centerx, r.y + S(16)), B.CHAMP if sz is not None else B.LINIE, fett=True)
+        B.text(s, str(i + 1), 17, (r.centerx, r.y + S(15)), B.CHAMP if sz is not None else B.LINIE, fett=True)
         if sz is not None:
             for t in range(M.NT):                      # acht Punkte: welche Spuren in dieser Szene klingen
                 laut = not (sz >> t & 1)
-                pygame.draw.rect(s, B.SPUR_FARBEN[t] if laut else (40, 32, 26), (r.x + S(7 + t * 8), r.y + S(36), S(6), S(12)), border_radius=2)
+                pygame.draw.rect(s, B.SPUR_FARBEN[t] if laut else (40, 32, 26), (r.x + S(7 + t * 8), r.y + S(34), S(6), S(12)), border_radius=2)
         else:
-            B.text(s, "leer", 10, (r.centerx, r.y + S(42)), B.LINIE)
+            B.text(s, "leer", 10, (r.centerx, r.y + S(40)), B.LINIE)
         app.zonen.neu(r, tipp=lambda q, i=i: app.szene(i))
-    knopf(app, _r(app, INHALT_B - 92, 368, 90, 58), "Speichern" if not app.sz_speichern else "Szene wählen", tipp=lambda q: setattr(app, "sz_speichern", not app.sz_speichern),
+    knopf(app, _r(app, INHALT_B - 92, 66, 90, 56), "Speichern" if not app.sz_speichern else "Szene wählen", tipp=lambda q: setattr(app, "sz_speichern", not app.sz_speichern),
           aktiv=app.sz_speichern, farbe=B.ROT, groesse=12)
+    # ---- Würfeln und Lied ----
+    B.text(s, "Würfeln und Lied", 11, (app.x0 + S(6), app.y0 + S(136)), B.TX2, "links")
+    vb = (INHALT_B - 4) / 4
+
+    def wert_knopf(i, y, oben, unten, tun, aktiv=False, farbe=B.GOLD):
+        r = _r(app, 4 + i * vb, y, vb - 4, 46)
+        knopf(app, r, "", tipp=lambda q: tun(), aktiv=aktiv, farbe=farbe)
+        B.text(s, oben, 10, (r.centerx, r.y + S(12)), B.CHAMP if aktiv else B.TX2, max_b=r.w - S(8))
+        B.text(s, unten, 14, (r.centerx, r.y + S(30)), (255, 250, 240) if aktiv else B.GOLD2, fett=True, max_b=r.w - S(8))
+    ueb = "sofort" if not app.e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(app.e.get("ueb_art", "")) or "von selbst")
+    af = app.e.get("autofill", 0)
+
+    def autofill():
+        app.e["autofill"] = {0: 4, 4: 8, 8: 0}.get(af, 0)
+        app.melde("Auto-Fill aus" if not app.e["autofill"] else f"Auto-Fill: am Ende jedes {app.e['autofill']}. Takts ein kurzer Wirbel")
+    na = app.auto_anzahl()
+    ext = app.e["clock"] == "extern"
+
+    def takt():
+        app.e["clock"] = "intern" if ext else "extern"
+        app.einst_senden()
+        app.melde("Takt kommt jetzt von außen (MIDI-Clock)" if not ext else "Takt kommt jetzt von dieser Maschine")
+    wert_knopf(0, 146, "Übergang beim Würfeln", ueb, app.uebergang_liste)
+    wert_knopf(1, 146, "Auto-Fill", f"alle {af} Takte" if af else "aus", autofill, bool(af), B.ORANGE)
+    wert_knopf(2, 146, "Bewegungen · tippen löscht", f"{na} ×" if na else "keine", app.auto_loeschen, bool(na), B.VIOLETT)
+    wert_knopf(3, 146, "Takt", "von außen (Slave)" if ext else "von hier (Master)", takt, ext, B.VIOLETT)
+    wert_knopf(0, 196, "Set-Liste", "öffnen", app.set_liste)
+    wert_knopf(1, 196, "diesen Track", "in die Set-Liste", app.set_merken)
+    wert_knopf(2, 196, "Halte-Tasten F1–F4", "belegen", app.f_liste)
+    wert_knopf(3, 196, "Mitschnitt", "läuft" if app.mitschnitt else "aus", lambda: app.mitschnitt_setzen(not app.mitschnitt), app.mitschnitt, B.ROT)
+    # ---- Effekte ----
+    B.text(s, "Effekte", 11, (app.x0 + S(6), app.y0 + S(254)), B.TX2, "links")
+    hb = (INHALT_B - 8) / 2
+    schieber(app, _r(app, 4, 264, hb - 3, 44), "Delay-Echos", app.glob_text("dly_fb"), g["dly_fb"] / 0.92, lambda a: app.glob_aendern("dly_fb", wert=a * 0.92))
+    schieber(app, _r(app, 4 + hb + 3, 264, hb - 3, 44), "Master-Zerre", app.glob_text("drive"), g["drive"], lambda a: app.glob_aendern("drive", wert=a), B.ROT)
+    schieber(app, _r(app, 4, 312, hb - 3, 44), "Delay-Pegel", app.glob_text("dly_mix"), g["dly_mix"] / 1.5, lambda a: app.glob_aendern("dly_mix", wert=a * 1.5))
+    schieber(app, _r(app, 4 + hb + 3, 312, hb - 3, 44), "Hall-Pegel", app.glob_text("rev_mix"), g["rev_mix"] / 1.5, lambda a: app.glob_aendern("rev_mix", wert=a * 1.5))
+
+    def stotter():
+        app.e["stotter"] = (app.e["stotter"] + 1) % len(M.STOTTER)
+    wert_knopf(0, 362, "Stotter", M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1], stotter)
+    wert_knopf(1, 362, "Delay-Zeit", app.glob_text("dly_time"), lambda: app.glob_aendern("dly_time", wert=(g["dly_time"] + 1) % len(M.DLY_ZEITEN)))
+    wert_knopf(2, 362, "Filter", "zurück auf offen", app.filter_mitte)
+    wert_knopf(3, 362, "Psy-Effekt · Delay · Hall", "Effekt-Pult ▸", lambda: setattr(app, "mseite", 3), True, B.GOLD)
 
 
 def effekt_pult(app):
-    """Zweite Seite der Live-Ansicht: alle Effekte der Summe auf einen Blick."""
+    """Effekt-Pult (Spielen → Lied → Mehr, oder ALT zweimal antippen): alle Effekte der Summe auf einen Blick."""
     s, p = app.s, app.projekt
     g = p["g"]
-    knopf(app, _r(app, 596, 42, 92, 22), "◂ Live", tipp=lambda q: setattr(app, "lseite", 0), groesse=11)
+    knopf(app, _r(app, 596, 42, 92, 22), "◂ Mehr", tipp=lambda q: setattr(app, "mseite", 2), groesse=11)
     B.text(s, "Psy-Effekt – was die Spuren hineinschicken (Klang → Effekte → Psy-Effekt)", 12, (app.x0 + S(6), app.y0 + S(53)), B.TX2, "links")
     drittel = INHALT_B / 3
     for i, name in enumerate(M.FX2_ARTEN):
@@ -683,70 +781,6 @@ def intensitaet(p):
     oben = max(roh) or 1.0
     unten = min((x for x in roh if x > 0), default=0.0) * 0.85
     return [max(0.0, min(1.0, (x - unten) / max(1e-6, oben - unten))) if x > 0 else 0.0 for x in roh]
-
-
-def live(app):
-    if app.lseite == 1:
-        return effekt_pult(app)
-    s, p = app.s, app.projekt
-    namen = list(M.LIVE)
-    farben = [B.ORANGE, B.GELB, B.ROSA, B.ROT, B.VIOLETT, B.GRUEN]
-    for i, k in enumerate(namen):
-        r = _r(app, 4 + (i % 3) * 229, 44 + (i // 3) * 86, 223, 82)
-        an = app.live[k]
-        B.kasten(s, B.misch(B.KARTE2, farben[i], 0.75 if an else 0.14), r, 12)
-        B.kasten(s, farben[i], r, 12, 3 if an else 1)
-        B.text(s, M.LIVE[k][0], 21, (r.centerx, r.centery - S(8)), (255, 250, 240) if an else B.CHAMP, fett=True)
-        taste_ = next((f_ for f_ in ("F1", "F2", "F3", "F4") if app.f_belegung(f_) == k), "")     # welche Taste hält ihn gerade? (frei belegbar)
-        unter = taste_ + ("  " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1] if k == "stutter" else "")
-        if k == "build" and app.z and an:
-            pygame.draw.rect(s, (255, 250, 240), (r.x + S(12), r.bottom - S(14), int((r.w - S(24)) * app.z[60]), S(5)), border_radius=2)
-        B.text(s, unter + "  festhalten", 11, (r.centerx, r.bottom - S(20)), B.TX2 if not an else (40, 26, 8))
-        app.zonen.neu(r, down=lambda q, k=k: (app.live_touch.add(k), app.live_setzen(k, True)), up=lambda q, k=k: (app.live_touch.discard(k), app.live_setzen(k, False)))
-    # Variationen: alle 16 Muster zum Durchschalten – grün spielt, Rand blinkt = kommt ab dem nächsten Takt, dunkel = leer
-    z = app.z
-    spielt = int(z[2]) if (z and z[0] > 0.5) else -1
-    vor = int(z[3]) if z else -1
-    blink = int(time.monotonic() * 4) % 2
-    titel = p.get("titel") or []
-    mb = (INHALT_B - 8) / 16.0
-    wucht = intensitaet(p)
-    for i in range(M.NPAT):
-        r = _r(app, 4 + i * mb, 218, mb - 3, 46)
-        leer = M.muster_leer(p["muster"][i])
-        akt = i == p["akt"]
-        farbe = B.GRUEN if i == spielt else (B.GOLD if akt else B.LINIE)
-        if i == vor and blink and i != spielt:                 # vorgemerkt: das ganze Feld blinkt, bis der Takt wechselt
-            B.kasten(s, B.misch(B.KARTE2, B.GOLD2, 0.55), r, 7)
-        else:
-            B.kasten(s, (18, 15, 12) if leer else B.misch(B.KARTE2, farbe, 0.5 if (akt or i == spielt) else 0.0), r, 7)
-        B.kasten(s, B.GOLD2 if (i == vor and blink) else farbe, r, 7, 3 if (i == spielt or i == vor) else (2 if akt else 1))
-        B.text(s, M.MUSTER_NAMEN[i], 15, (r.centerx, r.y + S(15)), B.LINIE if leer else B.CHAMP, fett=True)
-        if not leer and i < len(titel):
-            B.text(s, str(titel[i]), 9, (r.centerx, r.bottom - S(14)), B.TX2, max_b=r.w - S(4))
-        if not leer:
-            # Farbstreifen = wie viel in dieser Variation los ist: grün ruhig · gelb mittel · orange voll · rot Gipfel
-            w = wucht[i]
-            fb = B.misch(B.GRUEN, B.GELB, min(1.0, w * 2.5)) if w < 0.4 else (B.misch(B.GELB, B.ORANGE, (w - 0.4) / 0.3) if w < 0.7 else B.misch(B.ORANGE, B.ROT, min(1.0, (w - 0.7) / 0.3)))
-            pygame.draw.rect(s, fb, (r.x + S(4), r.bottom - S(5), max(S(4), int((r.w - S(8)) * (0.25 + 0.75 * w))), S(3)), border_radius=1)
-            app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
-    g = p["g"]
-    schieber(app, _r(app, 4, 268, INHALT_B - 8, 54), "Filter   ← dumpf · offen · dünn →", app.glob_text("filter"), g["filter"],
-             lambda a: app.glob_aendern("filter", wert=0.5 if abs(a - 0.5) < 0.04 else a), B.ORANGE)
-    hb = (INHALT_B - 8) / 2
-    schieber(app, _r(app, 4, 326, hb - 3, 46), "Delay-Echos", app.glob_text("dly_fb"), g["dly_fb"] / 0.92, lambda a: app.glob_aendern("dly_fb", wert=a * 0.92))
-    schieber(app, _r(app, 4 + hb + 3, 326, hb - 3, 46), "Master-Zerre", app.glob_text("drive"), g["drive"], lambda a: app.glob_aendern("drive", wert=a), B.ROT)
-    vb = (INHALT_B - 8) / 4
-
-    def stotter(q):
-        app.e["stotter"] = (app.e["stotter"] + 1) % len(M.STOTTER)
-    knopf(app, _r(app, 4, 378, vb - 4, 46), "Stotter " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1], tipp=stotter, groesse=13)
-
-    def zeit(q):
-        app.glob_aendern("dly_time", wert=(g["dly_time"] + 1) % len(M.DLY_ZEITEN))
-    knopf(app, _r(app, 4 + vb, 378, vb - 4, 46), "Delay " + app.glob_text("dly_time"), tipp=zeit, groesse=13)
-    knopf(app, _r(app, 4 + 2 * vb, 378, vb - 4, 46), "Effekt-Pult ▸", tipp=lambda q: setattr(app, "lseite", 1), groesse=13, text_farbe=B.GOLD2)
-    knopf(app, _r(app, 4 + 3 * vb, 378, vb - 4, 46), "Mitschnitt", tipp=lambda q: app.mitschnitt_setzen(not app.mitschnitt), aktiv=app.mitschnitt, farbe=B.ROT, groesse=13)
 
 
 def hilfe(app):
