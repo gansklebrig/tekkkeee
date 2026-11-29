@@ -607,3 +607,14 @@ Dazu: Beim **Morphen** wechseln manche Spuren jetzt mitten im Takt (auf der „D
 Melodie und Fläche einzeln gehen – die Tonart rückt dann mit dem ersten von ihnen. Beim **Aufbau** schweigt manchmal das
 letzte Viertel vor der Eins ganz (Atempause), bevor der neue Track einschlägt.
 Fehlt für eine Art die nötige Stimme (kein Ton in der Melodie-Spur der laufenden Variation), wird stattdessen gemorpht.
+
+## Mehr Leben in Bass und Stabs, Übergänge Ton um Ton (ab 0.41)
+
+- **Bass:** Bisher spielte der Bass in fast allen Variationen dieselbe Linie (im Schnitt 2 verschiedene je Track). Jetzt gibt es
+  je Track rund fünf: im Intro mit Luft (nur die tragenden Töne), in „Haupt 2“ mit Oktav-Sprüngen im zweiten Takt, in „Voll 2“
+  und im Gipfel mit einer Wendung am Taktende. Er bleibt dabei auf Grundton und Oktave – die Akkordfolge führt ihn weiter.
+- **Stabs:** in „Voll 2“ als Antwort (der zweite Takt setzt eine Achtel später ein), in Intro und Outro gelichtet. Liegende
+  Flächen bleiben, wie sie sind.
+- **Übergänge:** Beim Morphen kann eine Spur jetzt auch Ton um Ton wechseln (das alte Muster lichtet sich, das neue füllt
+  sich); beim Vorboten zeigt die neue Melodie oft erst nur ihre wichtigsten Töne.
+- Schon gewürfelte und gespeicherte Tracks ändern sich nicht; neu Gewürfeltes klingt bei gleicher Saat in diesen Variationen anders.

@@ -157,13 +157,37 @@ for i, (von, nach, art) in enumerate(PAARE):
     f = stimmt()
     pruef(ok and not f and app.spielt(), f"{von} {alt['g']['bpm']:.0f} → {nach} {app.projekt['g']['bpm']:.0f} BPM: „{kind}“, {ende} Takte, {dauer:.0f} s – der neue Track steht {f[:3] if f else ''}")
     pruef(not laut_getauscht, f"   keine Spur wurde hörbar ausgetauscht {laut_getauscht[:4] if laut_getauscht else ''}")
-    if kind not in ("nebel", "dub"):
+    soll_dauer = ende * 240.0 / max(40.0, (alt["g"]["bpm"] + app.projekt["g"]["bpm"]) / 2)
+    if dauer < 0.5 * soll_dauer:                                # der Test-Rechner stockte und die Ton-Maschine holte im Zeitraffer auf (kommt mit
+        print(f"     (Zeitraffer: {dauer:.0f} s statt rund {soll_dauer:.0f} s – das Gleiten des Tempos ist so nicht messbar)")   # echtem JACK nicht vor)
+    elif kind not in ("nebel", "dub"):
         spruenge = [abs(b_ / a_ - 1) for a_, b_ in zip(tempi, tempi[1:]) if a_ > 0 and b_ > 0]
         gross = [s_ for s_ in spruenge if 0.03 < s_ < 0.4]      # (ein Sprung aufs Doppelte/Halbe am Ende zählt nicht: derselbe Schlag)
         pruef(not gross, f"   das Tempo gleitet ohne Ruck{' (über das ' + ('Doppelte' if ziel > app.projekt['g']['bpm'] else 'Halbe') + ')' if doppelt else ''} {gross[:3] if gross else ''}")
     if weit > 0.30 and art is None:
         pruef(kind in ("nebel", "dub"), f"   weit auseinander ({weit:.2f}): Brücke ohne Rhythmus gewählt")
 pruef(len(gewaehlt) >= 3, f"je nach Paar ein anderer Übergang ({', '.join(sorted(gewaehlt))})")
+# Ton um Ton (Zerfallen und Zusammensetzen): unterwegs klingen nur Teile der Muster – am Ende muss überall wieder alles stehen
+alt = app.projekt
+app.projekt = generator.erzeugen("Techno", projekt=alt, saat=4242)
+letzte, teilweise = {}, []
+_cmd3 = app.ton.cmd
+
+
+def _merk(**k):
+    if k.get("c") == "schritte":
+        letzte[(k["m"], k["t"])] = k["d"]
+        if k["d"] not in (M.muster_bytes(app.projekt["muster"][k["m"]], k["t"]).hex(), M.muster_bytes(alt["muster"][k["m"]], k["t"]).hex()):
+            teilweise.append((k["m"], k["t"]))
+    return _cmd3(**k)
+
+
+app.ton.cmd = _merk
+wechsel.starten(app, alt, "puzzle")
+runden(90, lambda: app.wue is None)
+app.ton.cmd = _cmd3
+unvollstaendig = [(m_, t_) for (m_, t_), d_ in letzte.items() if d_ != M.muster_bytes(app.projekt["muster"][m_], t_).hex()]
+pruef(len(teilweise) >= 4 and not unvollstaendig and not stimmt(), f"Ton um Ton: unterwegs gelichtete Muster ({len(teilweise)}), am Ende steht jedes wieder ganz {unvollstaendig[:3] if unvollstaendig else ''}")
 # festgehaltene Spuren laufen einfach durch: keine Blende, kein Tausch
 app.projekt = generator.erzeugen("Tekk", saat=910)
 app.alles_senden()

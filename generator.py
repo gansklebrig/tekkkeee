@@ -1035,6 +1035,59 @@ def naechste_tonart(grund, skala, erlaubt, r=random):
     return r.choices(wahl, gewicht)[0]
 
 
+# ---- Abwandlungen einer Linie: derselbe Bass, dieselben Stabs – aber nicht in jeder Variation Ton für Ton gleich ----
+def bass_wende(r, b, art=0):
+    """Der Bass mit einer Wendung am Ende des zweiten Takts – nur Grundton und Oktave: der Bass bleibt auf dem Grundton der Akkordfolge."""
+    if not b:
+        return b
+    s = {k: list(v) for k, v in b.items() if k < L - 4}
+    letzte = [v for k, v in sorted(b.items())][-1]
+    n0, vel = letzte[1], letzte[0]
+    n0 = 0 if n0 % 12 == 0 else n0                              # (Linien mit anderen Tönen behalten ihren letzten Ton als Ausgang)
+    formen = [[(0, 0), (1, 12), (2, 0), (3, 12)], [(0, 0), (2, 12), (3, 12)], [(0, 12), (1, 12), (3, 0)], [(1, 0), (2, 0), (3, 12)], [(0, 0), (1, 0), (2, 12)],
+              [(0, 12), (2, 0)], [(1, 12), (3, 12)]]
+    for pos, dazu in formen[(art + r.randrange(len(formen))) % len(formen)]:
+        s[L - 4 + pos] = schritt(vel=min(120, vel + (8 if dazu else 0)), note=n0 + dazu)
+    return s
+
+
+def bass_luft(b):
+    """Der Bass mit Luft: nur die tragenden Töne (auf den Zählzeiten und die betonten) – für Intro und ruhige Stellen."""
+    s = {k: v for k, v in b.items() if k % 4 == 0 or v[0] >= 110}
+    if len(s) < max(2, len(b) // 3):                     # der Bass lebt von den Zwischentönen (Offbeat-Bass): dann jeden zweiten
+        s = {k: v for i, (k, v) in enumerate(sorted(b.items())) if i % 2 == 0}
+    return s or b
+
+
+def bass_sprung(r, b):
+    """Der Bass mit Oktav-Sprüngen im zweiten Takt: einzelne unbetonte Töne springen hinauf."""
+    s = {k: list(v) for k, v in b.items()}
+    kandidaten = [k for k in sorted(s) if k >= 16 and k % 4 != 0]
+    for k in kandidaten[::r.choice([2, 2, 3])][:4]:
+        s[k][1] = s[k][1] + 12 if s[k][1] < 12 else s[k][1] - 12   # hinauf – oder, wenn er schon oben ist, hinunter
+    return s if kandidaten else bass_wende(r, b, 1)
+
+
+def stab_luft(st):
+    """Die Stabs gelichtet: jeder zweite Schlag – nur wenn es genug sind (eine liegende Fläche bleibt, wie sie ist)."""
+    if len(st) < 4:
+        return st
+    return {k: v for i, (k, v) in enumerate(sorted(st.items())) if i % 2 == 0}
+
+
+def stab_antwort(r, st):
+    """Die Stabs als Antwort: der zweite Takt beginnt eine Achtel später und endet früher – dieselben Töne, anderer Atem."""
+    if len(st) < 4:
+        return st
+    s = {}
+    for k, v in sorted(st.items()):
+        if k < 16:
+            s[k] = v
+        elif k + 2 < L - 2:
+            s[k + 2] = v
+    return s
+
+
 def _kette(r, aufbau, sanft=False):
     """Die Lied-Kette jedes Mal anders bauen – nach denselben Regeln: es fängt ruhig an, wird voller, atmet einmal durch,
     baut auf, erreicht den Gipfel und läuft aus. Kein Muster steht zweimal hintereinander, kein Aufbau wird wiederholt."""
@@ -1230,19 +1283,23 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if gipfel_mel is not None:
         hoch = gipfel_mel
     mit_stab = teile[6] if d["stab"] >= 0.4 or d.get("psy", 0) >= 2 else {}
+    # Abwandlungen von Bass und Stabs für einzelne Variationen (eigener Würfel: die übrigen Muster bleiben, wie sie waren)
+    r2 = random.Random(f"{stil}/{saat}/abwandlung")
+    bass_i, bass_h2, bass_v2, bass_g = bass_luft(teile[4]), bass_sprung(r2, teile[4]), bass_wende(r2, teile[4], 0), bass_wende(r2, teile[4], 2)
+    stab_l, stab_a = stab_luft(teile[6]), stab_antwort(r2, teile[6])
     plan = [
-        ("Intro", {2: teile[2], 3: teile[3], 4: teile[4], 6: teile[6] if d["stab"] > 0.5 else {}}),
+        ("Intro", {2: teile[2], 3: teile[3], 4: bass_i, 6: stab_l if d["stab"] > 0.5 else {}}),
         ("Haupt", {0: kick2, 1: teile[1], 2: teile[2], 3: teile[3], 4: teile[4], 6: mit_stab, 7: teile[7]}),
         ("Voll", {0: teile[0], 1: teile[1], 2: teile[2], 3: teile[3], 4: teile[4], 5: teile[5], 6: teile[6], 7: teile[7]}),
         ("Break", {1: halb, 3: teile[3], 5: break_mel if break_mel is not None else (teile[5] if d["acid"] >= 0.5 else {}), 6: teile[6], 7: {0: schritt(vel=100)}}),
-        ("Haupt 2", {0: kick_b, 1: teile[1], 2: hat_b, 3: offen_b, 4: teile[4], 6: stab_b, 7: teile[7]}),
+        ("Haupt 2", {0: kick_b, 1: teile[1], 2: hat_b, 3: offen_b, 4: bass_h2, 6: stab_b, 7: teile[7]}),
         ("Haupt 3", {0: kick2, 1: snare_b, 2: teile[2], 3: teile[3], 4: bass_b, 5: {k: v for k, v in teile[5].items() if k < 16}, 7: teile[7]}),
-        ("Voll 2", {0: teile[0], 1: teile[1], 2: hat_b, 3: teile[3], 4: teile[4], 5: acid_b, 6: teile[6], 7: teile[7]}),
+        ("Voll 2", {0: teile[0], 1: teile[1], 2: hat_b, 3: teile[3], 4: bass_v2, 5: acid_b, 6: stab_a, 7: teile[7]}),
         ("Voll 3", {0: kick_b, 1: snare_b, 2: teile[2], 3: offen_b, 4: bass_b, 5: acid_c, 6: stab_b, 7: teile[7]}),
-        ("Gipfel", {0: gipfel_kick, 1: teile[1], 2: hat_b, 3: offen_b, 4: teile[4], 5: hoch, 6: stab_b, 7: {0: schritt(vel=110), 16: schritt(vel=90)}}),
+        ("Gipfel", {0: gipfel_kick, 1: teile[1], 2: hat_b, 3: offen_b, 4: bass_g, 5: hoch, 6: stab_b, 7: {0: schritt(vel=110), 16: schritt(vel=90)}}),
         ("Aufbau", {1: wirbel, 2: teile[2], 5: acid_b, 6: teile[6], 7: {0: schritt(vel=90)}}),
         ("Nackt", {0: kick2, 2: teile[2], 4: teile[4]}),
-        ("Outro", {0: kick2, 2: teile[2], 3: teile[3], 6: teile[6]}),
+        ("Outro", {0: kick2, 2: teile[2], 3: teile[3], 6: stab_l}),
         # zweiter Aufbau (auf D1): setzt den ersten fort statt ihn zu wiederholen – Wirbel durchgehend und immer dichter,
         # Hats in Sechzehnteln, die Linie eine Lage höher, und ganz am Ende ein Atemzug Stille vor dem Einschlag
         ("Aufbau 2", {1: wirbel2, 2: {k: v for k, v in hat_b.items() if k < L - 2}, 3: {k: v for k, v in offen_b.items() if k >= 16 and k < L - 2},
@@ -1264,7 +1321,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     elif psy_:
         # Psy: das Intro ist Raum und Geräusch (der Bass kommt erst mit der Kick), „Nackt“ ist das rollende Herz aus Kick, Bass und
         # Hat, im Break steht die Melodie allein über der Fläche
-        pl["Intro"] = {2: teile[2], 3: teile[3], 6: teile[6] if psy_ >= 2 else {}, 7: teile[7], **({4: teile[4]} if psy_ < 2 else {})}
+        pl["Intro"] = {2: teile[2], 3: teile[3], 6: teile[6] if psy_ >= 2 else {}, 7: teile[7], **({4: bass_i} if psy_ < 2 else {})}
         pl["Break"] = {5: break_mel if break_mel is not None else teile[5], 6: teile[6] if psy_ >= 2 else {}, 3: {k_: v_ for k_, v_ in teile[3].items() if k_ >= 16},
                        7: {0: schritt(vel=100)}}
         umbenannt = {"Nackt": "Kick & Bass"}
@@ -1272,8 +1329,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         # die Ruhigen kennen keinen Trommelwirbel und keinen Gipfel-Rausch: statt „Aufbau“ eine Schwebe ohne Kick, die sich füllt;
         # „Nackt“ ist die Riddim-Fassung (Kick, Snare, Bass), der Break ein Dub-Moment (Bass und Akkorde im Echo)
         pl["Aufbau"] = {2: teile[2], 3: teile[3], 5: acid_b, 6: teile[6]}
-        pl["Aufbau 2"] = {1: halb, 2: hat_b, 3: offen_b, 4: teile[4], 5: acid_c, 6: stab_b}
-        pl["Gipfel"] = {0: teile[0], 1: teile[1], 2: hat_b, 3: offen_b, 4: teile[4], 5: acid_c, 6: stab_b, 7: teile[7]}
+        pl["Aufbau 2"] = {1: halb, 2: hat_b, 3: offen_b, 4: bass_i, 5: acid_c, 6: stab_b}
+        pl["Gipfel"] = {0: teile[0], 1: teile[1], 2: hat_b, 3: offen_b, 4: bass_g, 5: acid_c, 6: stab_b, 7: teile[7]}
         pl["Nackt"] = {0: kick2, 1: teile[1], 4: teile[4]}
         pl["Break"] = {4: teile[4], 6: teile[6], 7: {0: schritt(vel=96)}, 3: {k_: v_ for k_, v_ in teile[3].items() if k_ >= 16}}
         umbenannt = {"Aufbau": "Schwebe", "Aufbau 2": "Schwebe 2", "Nackt": "Riddim", "Gipfel": "Alle"}

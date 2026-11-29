@@ -64,6 +64,8 @@ def _dichte_senden(app, projekt, spuren, prozent):
     z = app.z
     m = int(z[2]) % M.NPAT if z else int(projekt.get("akt", 0))
     mu = projekt["muster"][m]
+    if app.wue is not None:
+        app.wue["gelichtet"] = True                             # am Ende sicherheitshalber alle Muster noch einmal ganz schicken
     for t in spuren:
         d = list(mu.get("dichte") or [100] * M.NT)
         d[t] = max(1, int(d[t] * prozent / 100))
@@ -342,6 +344,10 @@ def _weich(app, w, alt, neu, art, s0):
         geist = _r.choice([2, 2, 3])                            # so viele Takte bleibt sie ein Echo
         weg_([stern], 0.4, 1)
         tausch([stern], 1)
+        if _r.random() < 0.6:                                   # … und zeigt erst nur ihre wichtigsten Töne
+            wuchs([stern], 1, 45)
+            wuchs([stern], 2, 75)
+            wuchs([stern], 3, 100)
         plan.append((ab + 1, cmd_p(stern, "dly", max(dn, 0.85))))
         plan.append((ab + 1, cmd_p(stern, "rev", max(rn_, 0.6))))
         K = max(1 + geist + _r.choice([0, 1]), tempo_takte, 3)  # die Eins, auf der alles umschlägt
@@ -469,7 +475,7 @@ def _weich(app, w, alt, neu, art, s0):
                     tausch([0], k, leise=False)
                     schlag(k)
             else:
-                weise = _r.choice(["blende", "blende", "filter", "filter", "fahne"]) if gr != [1] else _r.choice(["blende", "fahne"])
+                weise = _r.choice(["blende", "blende", "filter", "filter", "fahne", "noten", "noten"]) if gr != [1] else _r.choice(["blende", "fahne", "noten"])
                 lang = _r.choice([0.5, 0.75, 1.0]) * (1.5 if ruhig else 1.0)
                 mit_tonart = not glob_da and (any(t in TONAL for t in gr) if tonart_neu else 4 in gr)
                 if not mit_tonart and k >= 2 and _r.random() < 0.3:      # diese Gruppe wechselt mitten im Takt, auf der „Drei“
@@ -479,7 +485,12 @@ def _weich(app, w, alt, neu, art, s0):
                     ein(gr, kh, kh + _r.choice([0.3, 0.5, 1.0]))
                     k += schritt_w if _r.random() < 0.8 else max(1, schritt_w - 1 + _r.choice([0, 2]))
                     continue
-                if weise == "fahne":
+                if weise == "noten":                            # Ton um Ton: das alte Muster lichtet sich, das neue füllt sich
+                    if k >= 3:
+                        zerfall(gr, k - 2, 65)
+                    zerfall(gr, k - 1, 35)
+                    weg(gr, k - 0.3, k)
+                elif weise == "fahne":
                     hallfahne(gr, max(0, k - 1), echo=_r.choice([0.5, 0.65]), hall=_r.choice([0.35, 0.6]))
                     weg(gr, k - min(lang, 0.5), k)
                 elif weise == "filter":                         # der Filter der Spur fährt zu, erst ganz am Ende wird sie leise
@@ -492,7 +503,12 @@ def _weich(app, w, alt, neu, art, s0):
                 if not glob_da and (any(t in TONAL for t in gr) if tonart_neu else 4 in gr):
                     glob(k)
                     glob_da = True
-                if weise == "filter":                           # … und die neue Spur kommt dumpf herein und öffnet sich
+                if weise == "noten":
+                    wuchs(gr, k, 40)
+                    wuchs(gr, k + 1, 70)
+                    wuchs(gr, k + 2, 100)
+                    ein(gr, k, k + 0.3)
+                elif weise == "filter":                         # … und die neue Spur kommt dumpf herein und öffnet sich
                     for t in [t for t in gr if t not in bleibt]:
                         rampen.append((("p", t, "cut"), cn[t] * 0.15, cn[t], ab + k + 0.02, ab + k + 1.0))
                     ein(gr, k, k + 0.35)
@@ -1030,6 +1046,8 @@ def fertig(app, sauber=False):
     z = app.z
     if z and M.muster_leer(app.projekt["muster"][int(z[2]) % M.NPAT]) and int(z[3]) < 0:
         t_.cmd(c="muster", m=app.projekt["akt"])               # Sicherheitsnetz: nie auf einem leeren Muster stehen bleiben
+    if w.get("gelichtet"):                                      # ein Übergang hat Muster Ton um Ton aufgebaut: jetzt steht überall alles
+        _dichte_senden(app, app.projekt, list(range(M.NT)), 100)
     for b in M.befehle_global(app.projekt):                    # Effekt-Grundwerte, Tempo, Filter: sicher auf dem Stand des neuen Tracks
         t_.cmd(**b)
     for t in range(M.NT):
