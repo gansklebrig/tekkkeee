@@ -209,3 +209,19 @@ body { display: grid; grid-template: "kopf" var(--kopf) "mitte" 1fr "leiste" var
 .balken i { display: block; height: 100%; background: var(--gruen); transition: width .2s; }
 #mehr { position: relative; }
 #mehr.neu::after { content: ""; position: absolute; top: 5px; right: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--gruen); }
+
+/* ---- Live: Muster, Filterfeld und Flächen auf einer Seite – ohne Blättern ---- */
+.live { grid-template-columns: 1fr; gap: 6px; }
+.live .plaetze { gap: 4px; }
+.live .plaetze button { min-height: 42px; padding: 2px; border-radius: 9px; }
+.live .plaetze button b { font-size: 14px; line-height: 1.1; }
+.live .plaetze button small { font-size: 10px; }
+.live .xy { height: clamp(110px, 19vh, 220px); }
+.live .flaechen button { min-height: 50px; font-size: 13px; }
+@media (orientation: landscape) {
+  .live { grid-template-columns: 1fr 1fr; align-items: start; }
+  .live .plaetze { grid-template-columns: repeat(4, 1fr); }
+  .live .plaetze button { min-height: 40px; }
+  .live .xy { height: clamp(96px, 30vh, 240px); }
+  .live .flaechen button { min-height: 46px; }
+}

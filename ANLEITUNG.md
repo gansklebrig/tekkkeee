@@ -1,5 +1,12 @@
 # Tekk-Maschine für Android – Anleitung
 
+## Eine Seite zum Spielen (ab 1.4)
+
+Die Muster-Seite gibt es nicht mehr – sie steckt in **Live**. Dort liegt alles gleichzeitig unter den Fingern, ohne zu
+blättern: die 16 Muster-Plätze, „Übergang“ und „Variation“, das Filterfeld, die acht Flächen und die vier Regler der
+Summe; der Würfel sitzt wie immer oben. Im Querformat stehen die Muster links, Filterfeld und Flächen rechts.
+Lied-Kette, Tonart, Akkordfolge, Auto-Fill und „Muster bearbeiten“ liegen zugeklappt darunter.
+
 ## Update aus der App (ab 1.2)
 
 **☰ → Update.** Die App sucht beim Öffnen und danach alle 6 Stunden selbst nach einer neuen Version; gibt es eine,

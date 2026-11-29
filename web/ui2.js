@@ -36,16 +36,21 @@ function mischerTakt(z) {
 }
 
 // ------------------------------------------------------------------------------------------------ Muster
-function musterHTML() {
-  const p = T.p, m = M(), ak = p.akkorde, wartet = T.z ? T.z[3] | 0 : -1;
+/* Die 16 Muster-Plätze mit „Übergang“ und „Variation“ – stehen in der Live-Ansicht direkt neben Filterfeld und Flächen. */
+function plaetzeHTML() {
+  const p = T.p, wartet = T.z ? T.z[3] | 0 : -1;
   let h = `<div class="plaetze">`;
   for (let i = 0; i < NPAT; i++) {
     const leer = musterLeer(p.muster[i]);
     h += `<button class="${leer ? "leer" : ""}${i === p.akt ? " gew" : ""}${T.spielt && i === T.lauf ? " lauf" : ""}${i === wartet ? " wartet" : ""}" data-a="muster" data-v="${i}">
       <b>${I().muster_namen[i]}</b><small>${esc((p.titel || [])[i] || (leer ? "frei" : "eigenes"))}</small></button>`;
   }
-  h += `</div><div class="reihe" style="margin-top:8px"><button class="chip platz gross" data-a="uebergang" style="color:var(--orange)">Übergang → nächstes</button>
-    <button class="chip platz gross" data-a="variation">Variation</button></div>`;
+  return h + `</div><div class="reihe eng" style="margin-top:6px"><button class="chip platz" data-a="uebergang" style="color:var(--orange)">Übergang → nächstes</button>
+    <button class="chip platz" data-a="variation">Variation</button></div>`;
+}
+function musterKlappHTML() {                       // was man an Mustern seltener braucht: zugeklappt unter der Live-Ansicht
+  const p = T.p, m = M(), ak = p.akkorde;
+  let h = "";
   h += klapp("m:bearbeiten", "Muster bearbeiten", () => `<div class="reihe"><button class="chip" data-a="musterKopie">Kopie</button><button class="chip" data-a="musterLeeren">Leeren</button>
     ${Object.keys(m.auto || {}).length ? `<button class="chip" data-a="autoLoeschen">Bewegungen löschen (${Object.keys(m.auto).length})</button>` : ""}</div>`, I().muster_namen[p.akt]);
 
@@ -92,22 +97,24 @@ const FLAECHEN = [["fill", "Fill", "#ff9000"], ["build", "Aufbau", "#f5d90a"], [
   ["drums", "Drums weg", "#e8b04a"], ["melodie", "Melodie weg", "#e8b04a"], ["echo", "Echo-Wurf", "#b04ad0"], ["sprung", "Springen", "#3dd68c"]];
 const XY_ZIELE = [["fres", "Resonanz"], ["dly_fb", "Echos"], ["drive", "Zerre"], ["rev_mix", "Hall"]];
 function liveHTML() {
-  let h = `<div class="live"><div><div class="xy" id="xy"><span style="left:8px;bottom:6px">◀ Tiefpass</span><span style="right:8px;bottom:6px">Hochpass ▶</span>
-    <span style="left:50%;top:6px;transform:translateX(-50%)">▲ ${XY_ZIELE.find((x) => x[0] === T.e.xy)[1]}</span><i></i></div></div>
-    <div><div class="flaechen">` + FLAECHEN.map(([k, n, f]) => `<button class="${T.live[k] ? "an" : ""}" style="--k:${f}" data-h="${k}">${n}</button>`).join("") + `</div>
-    <div class="reihe" style="margin-top:6px"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div></div></div>`;
-  // immer da: die vier Regler für die Summe – der Rest ist zugeklappt
-  h += `<div class="zweispaltig" style="margin-top:8px">${rg("g:vol")}${rg("g:dly_fb")}${rg("g:rev_mix")}${rg("g:drive")}</div>`;
-  h += klapp("l:feld", "Filterfeld und Stotter", () => `<div class="reihe"><span class="leise">Feld nach oben:</span>` +
+  /* Eine Seite zum Spielen: Muster wechseln, Filterfeld, Flächen und die vier Summen-Regler zugleich im Griff –
+     ohne zu blättern. Darunter, zugeklappt, alles Seltenere von beiden früheren Seiten. */
+  let h = `<div class="live"><div class="live-muster">${plaetzeHTML()}</div>
+    <div class="live-spiel"><div class="xy" id="xy"><span style="left:8px;bottom:6px">◀ Tiefpass</span><span style="right:8px;bottom:6px">Hochpass ▶</span>
+    <span style="left:50%;top:6px;transform:translateX(-50%)">▲ ${XY_ZIELE.find((x) => x[0] === T.e.xy)[1]}</span><i></i></div>
+    <div class="flaechen" style="margin-top:6px">` + FLAECHEN.map(([k, n, f]) => `<button class="${T.live[k] ? "an" : ""}" style="--k:${f}" data-h="${k}">${n}</button>`).join("") + `</div></div></div>`;
+  h += `<div class="zweispaltig" style="margin-top:6px">${rg("g:vol")}${rg("g:dly_fb")}${rg("g:rev_mix")}${rg("g:drive")}</div>`;
+  h += klapp("l:feld", "Flächen, Filterfeld, Stotter", () => `<div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
+    <div class="reihe" style="margin-top:6px"><span class="leise">Feld nach oben:</span>` +
     XY_ZIELE.map(([k, n]) => `<button class="chip klein${T.e.xy === k ? " an" : ""}" data-a="xyZiel" data-v="${k}">${n}</button>`).join("") + `</div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Stotter:</span>` +
     I().stotter.map(([, n], i) => `<button class="chip klein${(T.e.stotter | 0) === i ? " an" : ""}" data-a="stotter" data-v="${i}">${n}</button>`).join("") + `</div>`,
-    XY_ZIELE.find((x) => x[0] === T.e.xy)[1] + " · " + I().stotter[(T.e.stotter | 0) % I().stotter.length][1]);
+    (T.e.halten ? "rastet ein · " : "") + XY_ZIELE.find((x) => x[0] === T.e.xy)[1] + " · " + I().stotter[(T.e.stotter | 0) % I().stotter.length][1]);
   h += klapp("l:summe", "Filter, Swing, Pumpen", () => `<div class="zweispaltig">${rg("g:filter")}${rg("g:fres")}${rg("g:swing")}${rg("g:sc_time")}</div>`);
   h += klapp("l:raum", "Delay und Hall", () => `<div class="zweispaltig">${rg("g:dly_time")}${rg("g:dly_mix")}${rg("g:rev_size")}${rg("g:rev_damp")}</div>`);
   h += klapp("l:psy", "Psy-Effekt", () => `<div class="zweispaltig">${rg("g:fx2_art")}${rg("g:fx2_rate")}${rg("g:fx2_tiefe")}${rg("g:fx2_mix")}</div>`, globText("fx2_art", T.p.g.fx2_art));
   h += klapp("l:ton", "Tonhöhe", () => rg("g:transpose"), globText("transpose", T.p.g.transpose));
-  return h;
+  return h + musterKlappHTML();
 }
 function liveSetzen(name, an) {
   if (!!T.live[name] === an) return;
@@ -203,8 +210,7 @@ function menue() {
     <button class="chip gruen${T.e.folgen ? " an" : ""}" data-a="folgen">Raster folgt dem Takt</button></div>`);
   h += klapp("menue:hilfe", "Kurz erklärt", () => `<div class="leise" style="line-height:1.5">
     <b>Würfel</b> oben = kompletter neuer Track im gewählten Stil (daneben wählen). <b>Raster:</b> tippen setzt oder löscht einen Schritt, wischen setzt mehrere, lange drücken stellt ihn fein ein.
-    <b>Klang:</b> jede Spur ist Sample oder Synth – „Klang wählen“ öffnet das Regal, antippen = hören und nehmen. <b>Muster:</b> 16 Plätze, antippen wechselt im Takt.
-    <b>Live:</b> Flächen festhalten, das große Feld ist der Filter. <b>↶</b> nimmt den letzten Eingriff zurück. Regler: wischen, antippen oder doppelt tippen (= Grundwert).
+    <b>Klang:</b> jede Spur ist Sample oder Synth – „Klang wählen“ öffnet das Regal, antippen = hören und nehmen. <b>Live:</b> alles zum Spielen auf einer Seite – 16 Muster-Plätze (antippen wechselt im Takt), das große Feld ist der Filter, Flächen festhalten. <b>↶</b> nimmt den letzten Eingriff zurück. Regler: wischen, antippen oder doppelt tippen (= Grundwert).
     Zeilen mit ▸ klappen auf, was man seltener braucht. „Als Datei sichern“ schreibt dasselbe Format wie die Tekk-Maschine auf dem Zynthian.</div>`);
   h += `<div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>`;
   blatt(h, "menue");
@@ -282,12 +288,13 @@ function kopfZeichnen() {
 }
 function zeichnen() {
   if (!T.p || !T.info) return;
+  if (T.ansicht === "muster") T.ansicht = "live";     // die Muster wohnen jetzt auf der Live-Seite
   const mitte = $("#mitte"), a = T.ansicht, s = mitte.scrollTop;
   T.spur = grenze(T.spur, 0, NT - 1);
   T.seite = grenze(T.seite, 0, ((M().len - 1) / 16) | 0);
   T.cur = grenze(T.cur, 0, laenge() - 1);
   mitte.className = (a === "raster" || a === "mischer" ? "fest " : "") + (breit() ? "breit" : "schmal");
-  mitte.innerHTML = { raster: rasterHTML, klang: klangHTML, mischer: mischerHTML, muster: musterHTML, live: liveHTML }[a]();
+  mitte.innerHTML = { raster: rasterHTML, klang: klangHTML, mischer: mischerHTML, live: liveHTML }[a]();
   mitte.scrollTop = s;
   pegelRef = [];
   if (a === "raster") rasterBinden();
@@ -317,7 +324,7 @@ window.takt = function (z) {                       // rund 37-mal je Sekunde: nu
     }
     rasterTakt(z);
   } else if (T.ansicht === "mischer") mischerTakt(z);
-  else if (T.ansicht === "muster") musterTakt(z);
+  else if (T.ansicht === "live") musterTakt(z);
   g.spielt = T.spielt;
 };
 

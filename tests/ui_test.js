@@ -51,13 +51,21 @@ async function ablauf(p, name) {
   await p.screenshot({ path: `${fotos}/${name}-01-raster.png` });
 
   // ---- aufgeräumt: im Normalfall ist nur das Nötige zu sehen, der Rest liegt in zugeklappten Bereichen ----
-  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, muster: 26, live: 12 };
+  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 34 };
   for (const a of Object.keys(grenzen)) {
     await ansicht(p, a);
     const n = await p.locator("#mitte [data-a]:visible, #mitte .rg:visible").count();
     pruefe(n <= grenzen[a], `Ansicht ${a}: ${n} Bedienelemente auf einmal – das ist zu viel (höchstens ${grenzen[a]})`);
     await p.screenshot({ path: `${fotos}/${name}-00-${a}.png` });
   }
+  // Live: Muster, Filterfeld, Flächen und die vier Regler passen zusammen auf den Bildschirm – ohne zu blättern
+  const passt = await p.evaluate(() => {
+    const m = document.querySelector("#mitte").getBoundingClientRect();
+    const teile = [...document.querySelectorAll("#mitte .plaetze button, #mitte #xy, #mitte [data-h], #mitte [data-a='uebergang'], #mitte > .zweispaltig .rg")];
+    return { n: teile.length, unten: Math.max(...teile.map((e) => e.getBoundingClientRect().bottom)) - m.bottom };
+  });
+  pruefe(passt.n === 16 + 1 + 8 + 1 + 4 && passt.unten <= 0, `Live: nicht alles auf einen Blick (${passt.n} Teile, ${Math.round(passt.unten)} px zu tief)`);
+  pruefe(await p.locator("#leiste button").count() === 4, "Es gibt noch eine eigene Muster-Seite");
   await tipp(p, '#mitte [data-a="klapp"] >> nth=0');
   pruefe(await p.locator("#mitte .klapp.auf").count() === 1, "Ein zugeklappter Bereich geht nicht auf");
   await tipp(p, '#mitte .klapp.auf [data-a="klapp"]');
@@ -221,7 +229,7 @@ async function ablauf(p, name) {
 
   // ---- Muster, Lied-Kette, Übergang ----
   console.log(`— ${name}: Muster`);
-  await ansicht(p, "muster");
+  await ansicht(p, "live");
   await tipp(p, "#spiel");
   await warte(p, 300);
   await tipp(p, '#mitte [data-a="muster"][data-v="2"]');
@@ -376,7 +384,7 @@ async function zufallstest(p, name, n) {
   for (let i = 0; i < n; i++) {
     const w = zufall();
     try {
-      if (w < 0.08) await ansicht(p, ["raster", "klang", "mischer", "muster", "live"][Math.floor(zufall() * 5)]);
+      if (w < 0.08) await ansicht(p, ["raster", "klang", "mischer", "live"][Math.floor(zufall() * 4)]);
       else if (w < 0.6) {                                        // irgendeinen sichtbaren Knopf, Regler oder ein Kästchen antippen
         const ziele = await p.$$("[data-a]:visible, .z:visible, .pad:visible, .rg:visible, [data-h]:visible");
         if (ziele.length) {
