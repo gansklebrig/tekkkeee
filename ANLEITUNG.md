@@ -224,11 +224,29 @@ Ton-Maschine und des Ton-Servers gerade tat, und die Meldungen der JACK-Biblioth
 
 ## Würfeln mit Übergang
 
-Läuft Musik und du würfelst, schaltet die Maschine nicht hart um, sondern wandert in ein paar Takten zum neuen Track –
-jedes Mal anders: Schicht für Schicht (erst Hats, dann Bass, dann Kick … in zufälliger Reihenfolge), Filterfahrt,
-Break und Einschlag, ausdünnen und neu aufbauen, Echo-Wolke, Stotter-Treppe (immer kürzer bis zum Einschlag), Bandbremse (läuft aus wie ein Tonband), Trommel-Brücke und Melodie-Brücke (ein Teil geht raus, darunter wechselt der Track), Tonleiter hinauf oder ein Schnitt genau auf die Eins. Das Tempo gleitet mit,
-Tonart und alles Tonale wechseln gemeinsam. Nochmal würfeln mitten im Übergang startet einfach den nächsten.
-Abschalten: Einstellungen → „Würfeln bei laufender Musik“.
+Läuft Musik und du würfelst, wandert die Maschine weich zum neuen Track. Der Grundsatz seit 0.27: **kein Klang wird bei
+voller Lautstärke ausgetauscht.** Jede Schicht wird erst leiser, wechselt im Leisen und kommt dann wieder; die Kick setzt
+einen Takt aus und kommt auf die Eins neu. Das gilt auch aus den leeren Variationen (Intro, Kick & Bass …) heraus.
+
+Welcher Übergang kommt, hängt davon ab, wie weit die beiden Tracks auseinanderliegen:
+
+| Übergang | Ablauf | wann |
+|---|---|---|
+| **fließend** | Becken und Tonales nacheinander: leiser · tauschen · wiederkommen (die Blenden überlappen), zuletzt die Kick | nah beieinander; auch bei mittlerem Tempo-Abstand |
+| **von unten** | Melodie und Fläche gehen, neue Kick und neuer Bass kommen zusammen auf die Eins, dann Becken, zuletzt die Melodie | gleicher Stil, fast gleiches Tempo |
+| **Echo-Brücke** | alles bekommt lange Echos und verklingt, in die Fahne hinein taucht der neue Track auf | Dub und Verwandte, kleine Abstände |
+| **durch den Nebel** | alles verhallt; erst die neue Fläche, dann Becken und Bass, die Melodie, nach einem Takt Aufbau die Kick | Tempo weit auseinander, von ruhig nach hart und zurück |
+
+- **Tempo:** gleitet mit höchstens rund 4,5 % je Takt – das hört man nicht als Ruck. Liegt das neue Tempo nahe am Doppelten
+  oder Halben (80 → 170), gleitet das alte dorthin (80 → 85) und wird am Ende nur doppelt gezählt: derselbe Schlag.
+  Ist es weiter weg, wechselt das Tempo, während kein Rhythmus zu hören ist (Brücke).
+- **Tonart:** Bass, Melodie und Fläche wechseln gemeinsam, während sie leise sind.
+- **Ruhige Stile** (Downtempo, Dub, Dub-Techno, Ambient-Techno, Synthwave, Darkwave) bekommen doppelt so lange Blenden,
+  keinen Einschlag und keinen Trommelwirbel; die Kick blendet dort aus und ein.
+- **Zupackende Stile:** ein Takt ohne Kick mit Aufbau, dann die neue Kick mit Einschlag auf die Eins.
+
+Würfel-Knopf lang drücken (oder Einstellungen → „Übergang beim Würfeln“): von selbst, immer ein bestimmter weicher – oder
+einer der elf alten, harten (alles wechselt auf einen Schlag). Nochmal würfeln mitten im Übergang startet den nächsten.
 
 Im **Live**-Fenster liegt unter den sechs großen Tasten eine Reihe mit allen 16 Mustern/Variationen: antippen schaltet
 ab dem nächsten Takt um (grün = spielt, blinkender Rand = kommt gleich).
@@ -418,3 +436,46 @@ Abschalten: Einstellungen → „Tasten-Echo“.
 **ZS3 + ALT** holt den Track zurück, der vor dem letzten Würfeln lief – bei laufender Musik mit Übergang. Nochmal drücken
 wechselt wieder zum neuen Wurf: so lassen sich zwei Würfe gegeneinander hören.
 Eine vorgemerkte Variation blinkt im Live-Fenster jetzt als ganzes Feld, bis der Takt wechselt.
+
+## Variationen: jede Stil-Familie nutzt die dreizehn Plätze anders
+
+| Familie | Besonderheiten |
+|---|---|
+| Tekk, Hardtekk, Techno, Acid, Psy-Bounce | Haupt (ohne Melodie) · Voll · Break · zwei Aufbauten mit Trommelwirbel · Gipfel · Nackt (Kick, Hat, Bass) |
+| Psytrance, Dark Psy, Hi-Tech, Psycore | Intro = Raum und Geräusch, der Bass kommt erst mit der Kick · „Kick & Bass“ = das rollende Herz · im Break steht die Melodie allein über der Fläche |
+| Downtempo, Dub, Dub-Techno, Ambient-Techno | kein Trommelwirbel: statt „Aufbau“ eine **Schwebe** ohne Kick, die sich füllt · **Riddim** = Kick, Snare, Bass · Break = Bass und Akkorde im Echo · „Alle“ statt Gipfel |
+| Synthwave, Darkwave | **Strophe** (Bass, Trommeln, Fläche – ohne Melodie) und **Refrain** (mit Arpeggio bzw. Klage) · Intro = Fläche und Arpeggio · Break = Fläche, Melodie, Toms |
+
+Die Namen stehen unter den Variations-Knöpfen. Die Kette folgt derselben Dramaturgie.
+
+**Mehr Abwechslung:** Kick, Snare, Hats, Percussion, Bass, Melodie, Akkord-Rhythmus und Akkordfolge haben jetzt je Stil
+mehrere Formen (z. B. Roll-Bass als KBBB, Galopp, Treiber, mit Luft oder mit Wendung am Taktende; Hats als Off-Beat, Kette,
+Trab, Achtel). Jeder Track nimmt für seine Melodie einen anderen Ausschnitt der Tonleiter. Der Stil bleibt erkennbar, weil
+die tragenden Dinge stehen bleiben: Kick-Raster, Tempo-Bereich, Tonleitern, Klang-Auswahl.
+
+**Psycore** ist seit 0.27 ruhiger: unten rast der Beat (200–228 BPM), darüber trägt eine weite Melodie aus langen, gebundenen
+Tönen (Frage, Antwort, eine bewegtere Fassung). Hats nur auf dem Off-Beat, wenig Percussion, zwei Effekt-Schläge statt
+sieben. Nur der Gipfel ist dicht (ein rasender Lauf).
+
+## Halte-Tasten F1–F4 frei belegen
+
+Einstellungen → **Halte-Tasten F1–F4 belegen**: drei Sätze – in allen Fenstern, im Muster-Fenster, mit ALT gehalten.
+Zur Wahl: Fill, Aufbau, Stotter, Break, Drums weg, Melodie weg, Echo-Wurf, **Hall-Wurf** (alles außer Kick und Bass taucht
+in einen großen Hall), Springen, **Tauchen** (Filter zu, solange gehalten) – oder nichts.
+Ab Werk: F1–F4 = Fill · Aufbau · Stotter · Break; im Muster-Fenster Drums weg · Melodie weg · Stotter · Break;
+mit ALT: Echo-Wurf · Hall-Wurf · Springen · Tauchen.
+Loslassen wirkt immer – auch wenn du inzwischen das Fenster gewechselt oder das Menü geöffnet hast (der Aufbau blieb früher
+hängen). **STOP** lässt alles los, was gehalten wird. Im Mischer hebt **Alle laut** jedes Stumm und Solo auf.
+
+## Klang-Pack: eigene gekaufte Klänge
+
+Gekaufte Soundpacks dürfen nicht weitergegeben werden – sie stehen deshalb nie im öffentlichen Repo der Tekk-Maschine.
+Dort liegt nur ein **Rezept**: aus welcher Datei welche Stelle gebraucht wird, und die Messwerte. Die Packs selbst liegen in
+deinem privaten GitHub-Repository. In der Zentrale (System & Updates → **Klang-Pack der Tekk-Maschine**) trägst du
+Repository und Schlüssel ein (Recht „Contents: Read-only“); die Tekk-Maschine holt dann nur die benötigten Stücke
+(rund 115 MB statt 1,9 GB), schneidet sie zu und legt 611 Klänge nach `samples/pack` im Daten-Ordner:
+Lead-Gesten, Sequenz-Stücke, Effekte, Stimmen, Percussion, Hats, Flächen, Aufbauten.
+Dark Psy und Psycore nehmen ihre Effekt-Spur, Percussion und Flächen dann überwiegend von dort.
+Stand und Nachholen: Einstellungen → Gerät → „Klang-Pack“. Abgebrochenes Holen wird fortgesetzt; nach einem Update wird
+Fehlendes von selbst nachgeholt.
+

@@ -379,8 +379,10 @@ def mischer(app):
         knopf(app, _r(app, x + 4, 386, w - 8, 40), "Stumm", tipp=lambda q, t=t: app.stumm(t), aktiv=sp["p"]["mute"] > 0.5, farbe=B.ROT, groesse=13)
     spitze = max(z[13], z[14]) if z else 0
     strip(610, 78, "Summe", B.GOLD, p["g"]["vol"], 1.2, spitze, lambda v: app.glob_aendern("vol", wert=v), False)
+    etwas_stumm = bool(solo) or any(sp_["p"]["mute"] > 0.5 for sp_ in p["spuren"])
+    knopf(app, _r(app, 614, 344, 70, 38), "Alle laut", tipp=lambda q: ST._alle_laut(app), aktiv=etwas_stumm, farbe=B.GOLD, groesse=12)
     if z:
-        B.text(s, "Begrenzer" if z[61] < 0.97 else "", 10, (app.x0 + S(649), app.y0 + S(352)), B.ROT)
+        B.text(s, "Begrenzer" if z[61] < 0.97 else "", 10, (app.x0 + S(649), app.y0 + S(326)), B.ROT)
         ein = min(1.0, z[15])
         r = _r(app, 614, 386, 70, 40)
         B.kasten(s, B.KARTE, r, 6)
@@ -673,11 +675,12 @@ def live(app):
         B.kasten(s, B.misch(B.KARTE2, farben[i], 0.75 if an else 0.14), r, 12)
         B.kasten(s, farben[i], r, 12, 3 if an else 1)
         B.text(s, M.LIVE[k][0], 21, (r.centerx, r.centery - S(8)), (255, 250, 240) if an else B.CHAMP, fett=True)
-        unter = M.LIVE[k][1] + ("  " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1] if k == "stutter" else "")
+        taste_ = next((f_ for f_ in ("F1", "F2", "F3", "F4") if app.f_belegung(f_) == k), "")     # welche Taste hält ihn gerade? (frei belegbar)
+        unter = taste_ + ("  " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1] if k == "stutter" else "")
         if k == "build" and app.z and an:
             pygame.draw.rect(s, (255, 250, 240), (r.x + S(12), r.bottom - S(14), int((r.w - S(24)) * app.z[60]), S(5)), border_radius=2)
         B.text(s, unter + "  festhalten", 11, (r.centerx, r.bottom - S(20)), B.TX2 if not an else (40, 26, 8))
-        app.zonen.neu(r, down=lambda q, k=k: app.live_setzen(k, True), up=lambda q, k=k: app.live_setzen(k, False))
+        app.zonen.neu(r, down=lambda q, k=k: (app.live_touch.add(k), app.live_setzen(k, True)), up=lambda q, k=k: (app.live_touch.discard(k), app.live_setzen(k, False)))
     # Variationen: alle 16 Muster zum Durchschalten – grün spielt, Rand blinkt = kommt ab dem nächsten Takt, dunkel = leer
     z = app.z
     spielt = int(z[2]) if (z and z[0] > 0.5) else -1

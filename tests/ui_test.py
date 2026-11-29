@@ -306,7 +306,7 @@ foto("20-ebene-alt")
 pruef(licht["ALT"] == ST.VIOLETT and licht["MENU"] == ST.GOLD and licht["BACK"] == ST.ORANGE, "ALT halten: Schnellgriff-Tasten leuchten")
 app.dreh(0, 3)
 app.taste("F1", True)
-pruef(app.projekt["g"]["bpm"] == bpm + 3 and app.live["drums"], "ALT + Regler 1 = Tempo, ALT + F1 hält die Drums weg")
+pruef(app.projekt["g"]["bpm"] == bpm + 3 and app.wurf, "ALT + Regler 1 = Tempo, ALT + F1 hält den Echo-Wurf")
 app.taste("LEFT", True)
 app.taste("LEFT", False)
 pruef(app.projekt["akt"] == 1, "ALT + ← = voriges Muster")
@@ -545,9 +545,9 @@ app.ton.cmd(c="play", an=1)
 runde(20, 0.03)
 app.taste("ALT", True)
 app.taste("F1", True)
-app.taste("F2", True)
+app.taste("F3", True)
 runde(3)
-pruef(app.wurf and app.sprung is not None, "ALT + F1 = Echo-Wurf, ALT + F2 = Springen")
+pruef(app.wurf and app.sprung is not None, "ALT + F1 = Echo-Wurf, ALT + F3 = Springen")
 start = app.sprung["von"]
 gesehen = set()
 t0 = time.time()
@@ -563,7 +563,7 @@ while time.time() - t0 < 6 and int(app.z[2]) != start:
     runde(1, 0.03)
 pruef(int(app.z[2]) == start, "… und es geht zurück zur vorigen Variation")
 app.taste("F1", False)
-app.taste("F2", False)
+app.taste("F3", False)
 foto("25-muster-arten")
 app.ansicht = "live"
 foto("26-live-farben")
@@ -626,7 +626,7 @@ app.taste("ZS3", False)
 pruef(app.art() != art0 and app.liste is None, "ZS3 + MENU schaltet die Würfel-Art weiter (ohne das Menü zu öffnen)")
 app.e["art"] = "Klassisch"
 app.uebergang_liste()
-pruef(app.liste is not None and len(app.liste.zeilen) == 13, "Übergangs-Liste: Zufall, elf Arten, aus")
+pruef(app.liste is not None and len([z_ for z_ in app.liste.zeilen if not z_.get("kopf")]) == 17, "Übergangs-Liste: von selbst, vier weiche, elf harte, aus")
 app.liste = None
 app.ansicht = "raster"
 
@@ -729,6 +729,63 @@ pruef(app.projekt["name"] == name_a and app.projekt["stil"] == "Tekk", f"ZS3 + A
 app.wurf_zurueck()
 pruef(app.projekt["name"] == name_b, "nochmal = wieder der neue Wurf")
 runde(2)
+
+print("Mischer: alle laut")
+app.liste = None
+app.ansicht = "mischer"
+app.stumm(2); app.stumm(5); app.solo(1)                          # noqa: E702
+runde(1)
+foto("33-mischer-alle-laut")
+tipp(649, 363)
+pruef(not any(sp_["p"]["mute"] for sp_ in app.projekt["spuren"]) and app.solo_maske == 0, "ein Tipp auf „Alle laut“ hebt jedes Stumm und Solo auf")
+
+print("Halte-Tasten: nichts bleibt hängen, frei belegbar")
+app.liste = None
+app.alles_loslassen()
+app.ansicht = "live"
+app.taste("F2", True)
+pruef(app.live["build"], "F2 im Live-Fenster hält den Aufbau")
+app.ansicht = "muster"                                           # Fenster wechseln, während F2 noch gedrückt ist
+app.taste("F2", False)
+pruef(not app.live["build"] and not app.live["melodie"], "Fenster gewechselt und losgelassen: der Aufbau ist aus (blieb früher hängen)")
+app.taste("F1", True)
+pruef(app.live["drums"], "im Muster-Fenster hält F1 „Drums weg“")
+app.menue()                                                      # Menü geht auf, während F1 gedrückt ist
+app.taste("F1", False)
+pruef(not app.live["drums"], "auch wenn inzwischen das Menü offen ist: Loslassen kommt an")
+app.liste = None
+app.taste("ALT", True); app.taste("F2", True)                    # noqa: E702
+pruef(app.hallwurf, "ALT + F2 hält den Hall-Wurf")
+app.taste("ALT", False)                                          # erst ALT loslassen, dann F2
+pruef(not app.hallwurf, "ALT losgelassen: der Hall-Wurf endet")
+app.taste("F2", False)
+pruef(not any(app.live.values()) and not app.hallwurf, "danach F2 loslassen schaltet nichts Falsches")
+app.taste("ALT", True); app.taste("F4", True)                    # noqa: E702
+pruef(app.tauch, "ALT + F4 = Tauchen (Filter zu)")
+app.taste("F4", False); app.taste("ALT", False)                  # noqa: E702
+pruef(not app.tauch, "losgelassen: wieder klar")
+app.e["f_tasten"] = {"F1": "hall", "Muster:F2": "wurf"}
+app.ansicht = "live"
+app.taste("F1", True)
+pruef(app.hallwurf and not app.live["fill"], "umbelegt: F1 = Hall-Wurf")
+app.taste("F1", False)
+app.ansicht = "muster"
+app.taste("F2", True)
+pruef(app.wurf, "umbelegt: im Muster-Fenster F2 = Echo-Wurf")
+app.taste("F2", False)
+pruef(not app.wurf and not app.hallwurf, "und beides lässt wieder los")
+app.e.pop("f_tasten")
+app.f_liste()
+runde(1)
+foto("32-halte-tasten")
+app.liste = None
+app.ansicht = "live"
+app.taste("F3", True); app.taste("F4", True)                     # noqa: E702
+app.taste("STOP", True); app.taste("STOP", False)                # noqa: E702
+pruef(not any(app.live.values()) and not app.f_haelt, "STOP lässt alles los, was gehalten wird")
+app.taste("F3", False); app.taste("F4", False)                   # noqa: E702
+app.ton.cmd(c="play", an=1)
+runde(3)
 
 print("Tasten-Echo und Regler-Glühen")
 app.liste = None

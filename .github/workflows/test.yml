@@ -38,6 +38,10 @@ jobs:
         run: python3 tests/karte_test.py
       - name: Würfel-Übergang (jede Art bis zum Ende, Abbruch, Stop)
         run: python3 tests/wechsel_test.py
+      - name: Ton-Fehler-Suche am Klang-Kern (jeder Stil, Stop, gehaltene Effekte, Tausch im Leisen)
+        run: python3 tests/ton_test.py
+      - name: Klang-Pack (Rezept, Holen aus nachgestelltem privatem Repository, Abbruch und Fortsetzen)
+        run: python3 tests/pack_test.py
       - name: Installation testen
         run: |
           TM_KEIN_DIENST=1 TM_DIR=/tmp/tm-install bash install.sh

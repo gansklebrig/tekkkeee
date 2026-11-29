@@ -275,21 +275,48 @@ def eigene_liste(daten):
 
 
 _frei = None
+_werk_frei = set()
+
+
+def pack_ordner():
+    """Klänge aus gekauften Packs: liegen nur auf diesem Gerät (pack.py baut sie aus dem privaten Repo des Besitzers) –
+    sie verhalten sich wie die freien Klänge, stehen aber nie im öffentlichen Repo."""
+    return os.path.join(os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine"), "samples", "pack")
 
 
 def frei_liste():
-    """Namen der freien Klänge („kick Tek“), sortiert – ihre Stelle bestimmt den Sample-Platz."""
-    global _frei
+    """Namen der freien Klänge („kick Tek“), sortiert – ihre Stelle bestimmt den Sample-Platz.
+    Erst die mitgelieferten, dahinter die aus dem Pack: so behalten die mitgelieferten immer ihren Platz."""
+    global _frei, _werk_frei
     if _frei is None:
         try:
-            _frei = sorted(f[:-4] for f in os.listdir(FREI_ORDNER) if f.endswith(".wav"))[:EIGENE_AB - FREI_AB]
+            werk = sorted(f[:-4] for f in os.listdir(FREI_ORDNER) if f.endswith(".wav"))[:EIGENE_AB - FREI_AB]
         except OSError:
-            _frei = []
+            werk = []
+        try:
+            da = set(werk)
+            pack = sorted(f[:-4] for f in os.listdir(pack_ordner()) if f.endswith(".wav") and f[:-4] not in da)
+        except OSError:
+            pack = []
+        _werk_frei = set(werk)
+        _frei = (werk + pack)[:EIGENE_AB - FREI_AB]
     return _frei
 
 
+def neu_lesen():
+    """Nach dem Holen eines Packs: Listen und Messwerte frisch einlesen."""
+    global _frei, _merkmale
+    _frei = _merkmale = None
+
+
+def pack_da():
+    frei_liste()
+    return len(_frei) - len(_werk_frei)
+
+
 def frei_pfad(name):
-    return os.path.join(FREI_ORDNER, name + ".wav")
+    frei_liste()
+    return os.path.join(FREI_ORDNER if name in _werk_frei else pack_ordner(), name + ".wav")
 
 
 def frei_slot(name):
@@ -332,6 +359,13 @@ def merkmal(kennung):
                 _merkmale = json.load(f)
         except (OSError, ValueError):
             _merkmale = {}
+        try:                                                # Messwerte der Pack-Klänge (kommen mit dem Rezept)
+            import json
+            with open(os.path.join(pack_ordner(), "merkmale.json"), encoding="utf-8") as f:
+                for k_, v_ in json.load(f).items():
+                    _merkmale.setdefault(k_, v_)
+        except (OSError, ValueError):
+            pass
     return _merkmale.get(kennung)
 
 

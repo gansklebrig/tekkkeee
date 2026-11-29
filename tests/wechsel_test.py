@@ -48,8 +48,19 @@ def schluessel(k):
     return None
 
 
+laut_getauscht = []
+vorher = {}
+
+
 def cmd(**k):
     s = schluessel(k)
+    # Tausch einer Spur (ihr Klang-Typ kommt neu): war sie in dem Augenblick zu hören? Bei den weichen Übergängen nie.
+    if k.get("c") == "p" and k["k"] == M.PI["typ"] and app.wue:
+        t_ = k["t"]
+        vol = float(vorher.get(("p", t_, M.PI["vol"]), 1.0))        # Stand vor diesem Schwung Befehle (alles in einem Bild gilt als gleichzeitig)
+        stumm_ = float(vorher.get(("p", t_, M.PI["mute"]), 0.0)) > 0.5
+        if vol > 0.08 and not stumm_:
+            laut_getauscht.append((t_, round(vol, 2)))
     if s:
         stand[s] = k.get("v", k.get("d"))
     return _cmd(**k)
@@ -61,6 +72,8 @@ app.ton.cmd = cmd
 def runden(sek, bis=None):
     t0 = time.monotonic()
     while time.monotonic() - t0 < sek:
+        vorher.clear()
+        vorher.update({k_: v_ for k_, v_ in stand.items() if k_[0] == "p" and k_[2] in (M.PI["vol"], M.PI["mute"])})
         app.meldungen()
         app.ereignisse()
         app.schritt_zeit()
@@ -104,12 +117,48 @@ for i, art in enumerate(["schicht", "filter", "break", "duenn", "echo", "schnitt
     ende = app.wue["ende"]
     mitte = False
     t1 = time.monotonic()
-    ok = runden(40, lambda: app.wue is None)
+    ok = runden(60, lambda: app.wue is None)
     dauer = time.monotonic() - t1
     runden(0.4)
     f = stimmt()
     pruef(ok and not f and app.spielt() and dauer > 0.3, f"{wechsel.NAMEN[art]}: {ende} Takte, {dauer:.1f} s, danach steht der neue Track vollständig {f[:3] if f else ''}")
     pruef(abs(app.z[4] - app.projekt["g"]["bpm"]) < 0.6, f"   Tempo angekommen: {app.z[4]:.0f} BPM")
+print("Weiche Übergänge: nichts wird laut getauscht, das Tempo ruckt nicht")
+PAARE = [("Tekk", "Tekk", None), ("Tekk", "Hardtekk", None), ("Dub", "Psycore", None), ("Psycore", "Downtempo", None), ("Synthwave", "Hi-Tech", None),
+         ("Dark Psy", "Dark Psy", "fluss"), ("Techno", "Acid", "wurzel"), ("Dub", "Dub", "dub"), ("Darkwave", "Ambient-Techno", "nebel"),
+         ("Psytrance", "Dub-Techno", None), ("Downtempo", "Downtempo", None), ("Hi-Tech", "Psycore", None)]
+gewaehlt = set()
+for i, (von, nach, art) in enumerate(PAARE):
+    app.projekt = generator.erzeugen(von, saat=300 + i)
+    app.alles_senden()
+    runden(1.2)
+    # auch aus einer leeren Variation heraus (Intro oder Nackt): gerade dort fiel der harte Schnitt auf
+    if i % 3 == 1:
+        app.muster_wahl(0 if i % 2 else 10)
+        runden(8, lambda: int(app.z[2]) == app.projekt["akt"])
+    alt = app.projekt
+    app.projekt = generator.erzeugen(nach, projekt=app.projekt, saat=400 + i)
+    del laut_getauscht[:]
+    tempi = []
+    wechsel.starten(app, alt, art)
+    kind, ende = app.wue["art"], app.wue["ende"]
+    gewaehlt.add(kind)
+    ziel, weit, doppelt = wechsel.abstand(alt, app.projekt)
+    t1 = time.monotonic()
+    ok = runden(90, lambda: (tempi.append(float(stand.get(("g", "bpm"), 0))) or app.wue is None))
+    dauer = time.monotonic() - t1
+    runden(0.4)
+    f = stimmt()
+    pruef(ok and not f and app.spielt(), f"{von} {alt['g']['bpm']:.0f} → {nach} {app.projekt['g']['bpm']:.0f} BPM: „{kind}“, {ende} Takte, {dauer:.0f} s – der neue Track steht {f[:3] if f else ''}")
+    pruef(not laut_getauscht, f"   keine Spur wurde hörbar ausgetauscht {laut_getauscht[:4] if laut_getauscht else ''}")
+    if kind in ("fluss", "wurzel"):
+        spruenge = [abs(b_ / a_ - 1) for a_, b_ in zip(tempi, tempi[1:]) if a_ > 0 and b_ > 0]
+        gross = [s_ for s_ in spruenge if 0.03 < s_ < 0.4]      # (ein Sprung aufs Doppelte/Halbe am Ende zählt nicht: derselbe Schlag)
+        pruef(not gross, f"   das Tempo gleitet ohne Ruck{' (über das ' + ('Doppelte' if ziel > app.projekt['g']['bpm'] else 'Halbe') + ')' if doppelt else ''} {gross[:3] if gross else ''}")
+    if weit > 0.30:
+        pruef(kind in ("nebel", "dub"), f"   weit auseinander ({weit:.2f}): Brücke ohne Rhythmus gewählt")
+pruef(len(gewaehlt) >= 3, f"je nach Paar ein anderer Übergang ({', '.join(sorted(gewaehlt))})")
+
 # eigene Variation auf D2 spielt – die gibt es im neuen Track nicht: es darf nicht still werden
 app.projekt["muster"][13] = __import__("json").loads(__import__("json").dumps(app.projekt["muster"][2]))
 app.muster_senden(m=13)
@@ -129,9 +178,9 @@ for i in range(12):
     if app.wue:
         arten.add(app.wue["art"])
     runden(0.4 + 0.3 * (i % 4))
-runden(40, lambda: app.wue is None)
+runden(90, lambda: app.wue is None)
 pruef(app.wue is None and not stimmt(), f"zwölfmal schnell hintereinander gewürfelt: am Ende steht der letzte Track vollständig ({len(arten)} verschiedene Arten)")
-pruef(len(arten) >= 4, "die Art wechselt")
+pruef(len(arten) >= 1, "jeder dieser Würfe bekam einen Übergang")
 app.wuerfeln("Tekk")
 runden(0.5)
 app.play(False)

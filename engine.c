@@ -59,6 +59,7 @@ static struct {
     float *dl, *dr; int dn, dw; float dlp[2], dhp[2];
     float *comb[2][4]; int cn[2][4], ci[2][4]; float cst[2][4]; float *ap[2][2]; int an[2][2], ai[2][2];
     Svf mf[2], bf[2]; float sc, lim, build; uint32_t rnd;
+    float gx[2], gy[2];                                       /* Gleichanteil-Sperre am Ausgang (letzter Ein- und Ausgangswert je Seite) */
     float *st[2]; int stn, stw, st_on, st_len, st_pos, st_start;
     float metro; double metro_ph; float metro_f;
     float mpeak[2], inpeak; uint32_t trigmask;
@@ -382,6 +383,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     float lpc = 1.0f, hpc = 0.0f, g1 = 0, k1 = 1, g2 = 0, k2 = 1;
     float mdr = E.drive_s, mg = 1.0f + mdr * 5.0f, mvol = E.vol_s;
     float limrel = expf(-1.0f / (sr * 0.12f));
+    float gsp = 1.0f - 2.0f * PI * 8.0f / sr;                 /* Gleichanteil-Sperre: Hochpass bei 8 Hz */
     for (int i = 0; i < n; i++) {
         if ((E.glatt++ & 15) == 0 || i == 0) {                  /* Master-Regler gleiten in 16-Sample-Schritten nach */
             E.fk_s += (E.g[G_FILTER] - E.fk_s) * 0.06f; E.drive_s += (E.g[G_DRIVE] - E.drive_s) * 0.06f;
@@ -438,6 +440,9 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         if (++E.stw >= E.stn) E.stw = 0;
         if (E.metro > 0.001f) { E.metro_ph += E.metro_f / sr; float c = sinf(2 * PI * (float)E.metro_ph) * E.metro * 0.3f; l += c; r += c; E.metro *= 0.9985f; }
         l *= mvol; r *= mvol;
+        /* Gleichanteil sperren (Hochpass bei rund 8 Hz): unsymmetrische Wellen und Zerre schieben das Signal sonst aus der Mitte –
+           das kostet Aussteuerung und knackt bei Start und Stop */
+        { float yl = l - E.gx[0] + gsp * E.gy[0], yr = r - E.gx[1] + gsp * E.gy[1]; E.gx[0] = l; E.gx[1] = r; E.gy[0] = yl; E.gy[1] = yr; l = yl; r = yr; }
         float a = fabsf(l) > fabsf(r) ? fabsf(l) : fabsf(r);
         float want = a > 0.89f ? 0.89f / a : 1.0f;
         if (want < E.lim) E.lim = want; else E.lim = 1.0f - (1.0f - E.lim) * limrel;
@@ -608,6 +613,7 @@ static void heilen(void) {
         E.mf[c].ic1 = E.mf[c].ic2 = E.bf[c].ic1 = E.bf[c].ic2 = 0; E.dlp[c] = E.dhp[c] = 0;
     }
     memset(E.fl, 0, sizeof(E.fl)); memset(E.ap_x, 0, sizeof(E.ap_x)); memset(E.ap_y, 0, sizeof(E.ap_y));
+    E.gx[0] = E.gx[1] = E.gy[0] = E.gy[1] = 0;
     E.fx_fb = E.fx_halt = 0; E.lim = 1; E.sc = 0; E.metro = 0; E.noise_lp = 0; E.fk_s = 0.5f; E.vol_s = E.g[G_VOL]; E.drive_s = 0; E.build = 0;
     for (int i = 0; i < NT; i++) {
         Trk *t = &E.t[i]; t->f.ic1 = t->f.ic2 = 0; t->active = 0; t->gate = 0; t->aenv = t->fenv = 0; t->sv[0].on = t->sv[1].on = 0;

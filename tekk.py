@@ -34,6 +34,7 @@ import fern  # noqa: E402
 import generator  # noqa: E402
 import geschmack  # noqa: E402
 import klang  # noqa: E402
+import pack  # noqa: E402
 import modell as M  # noqa: E402
 import presets as PR  # noqa: E402
 import steuerung as ST  # noqa: E402
@@ -433,6 +434,10 @@ class App:
         self.live = {k: False for k in M.LIVE}
         self.duenn = 0                                         # „Ausdünnen“: so viele Spuren sind gerade herausgedreht
         self.wurf_davor = None                                 # der Track vor dem letzten Würfeln
+        self.hallwurf = self.tauch = False
+        self.f_haelt = {}                                      # F-Taste → Effekt, den sie gerade hält
+        self.live_touch = set()                                # Live-Knöpfe, die gerade ein Finger hält
+        self.pack_lauf, self.pack_stand = None, ""
         self.echo = ("", (0, 0, 0), 0.0)                       # Rückmeldung zum letzten Tastendruck (Text, Farbe, Zeit)
         self.regler_puls = [0.0] * 4
         self.gruppe_merk = {}
@@ -808,6 +813,61 @@ class App:
             eigen = float(p["spuren"][t]["p"].get("dly", 0))
             self.ton.cmd(c="p", t=t, k=M.PI["dly"], v=min(1.0, eigen + 0.65) if an else eigen)
         self.ton.cmd(c="g", k="dly_fb", v=0.86 if an else float(p["g"].get("dly_fb", 0.45)))
+
+    def hall_wurf(self, an):
+        """Halten: alles außer Kick und Bass taucht in einen großen Hall. Loslassen: zurück, der Raum klingt aus."""
+        if an == self.hallwurf:
+            return
+        self.hallwurf = an
+        p = self.projekt
+        for t in (1, 2, 3, 5, 6, 7):
+            eigen = float(p["spuren"][t]["p"].get("rev", 0))
+            self.ton.cmd(c="p", t=t, k=M.PI["rev"], v=min(1.0, eigen + 0.7) if an else eigen)
+        self.ton.cmd(c="g", k="rev_size", v=0.96 if an else float(p["g"].get("rev_size", 0.6)))
+        self.ton.cmd(c="g", k="rev_mix", v=max(1.3, float(p["g"].get("rev_mix", 1.0))) if an else float(p["g"].get("rev_mix", 1.0)))
+
+    def tauchen(self, an):
+        """Halten: der ganze Klang taucht unter Wasser (Tiefpass zu, etwas Resonanz). Loslassen: sofort wieder klar."""
+        if an == self.tauch:
+            return
+        self.tauch = an
+        g = self.projekt["g"]
+        self.ton.cmd(c="g", k="filter", v=0.14 if an else float(g.get("filter", 0.5)))
+        self.ton.cmd(c="g", k="fres", v=0.55 if an else float(g.get("fres", 0.25)))
+
+    # ---- Halte-Tasten F1–F4: frei belegbar (Einstellungen → Halte-Tasten). Drei Sätze: überall · im Muster-Fenster · mit ALT ----
+    F_EFFEKTE = {"fill": "Fill", "build": "Aufbau", "stutter": "Stotter", "break": "Break", "drums": "Drums weg", "melodie": "Melodie weg",
+                 "wurf": "Echo-Wurf", "hall": "Hall-Wurf", "sprung": "Springen", "tauch": "Tauchen (Filter zu)", "": "nichts"}
+    F_STANDARD = {"F1": "fill", "F2": "build", "F3": "stutter", "F4": "break",
+                  "Muster:F1": "drums", "Muster:F2": "melodie", "Muster:F3": "stutter", "Muster:F4": "break",
+                  "ALT+F1": "wurf", "ALT+F2": "hall", "ALT+F3": "sprung", "ALT+F4": "tauch"}
+
+    def f_belegung(self, platz):
+        key = (self.e.get("f_tasten") or {}).get(platz, self.F_STANDARD.get(platz, ""))
+        return key if key in self.F_EFFEKTE else self.F_STANDARD.get(platz, "")
+
+    def f_aktiv(self, key):
+        """Ist dieser Halte-Effekt gerade an? (für Tastenlicht und Tastenkarte)"""
+        if key in self.live:
+            return bool(self.live[key])
+        return bool({"wurf": self.wurf, "hall": self.hallwurf, "sprung": self.sprung, "tauch": self.tauch}.get(key))
+
+    def f_liste(self):
+        def weiter(platz, d):
+            namen = list(self.F_EFFEKTE)
+            jetzt = self.f_belegung(platz)
+            self.e.setdefault("f_tasten", {})[platz] = namen[(namen.index(jetzt) + (1 if d >= 0 else -1)) % len(namen)]
+            json_speichern(EINST, self.e)
+        z = []
+        for titel, vor in (("In allen Fenstern", ""), ("Im Muster-Fenster", "Muster:"), ("Mit ALT gehalten", "ALT+")):
+            z.append({"kopf": True, "text": titel + " – drehen oder antippen wechselt den Effekt"})
+            for f in ("F1", "F2", "F3", "F4"):
+                pl = vor + f
+                z.append({"text": ("ALT + " if vor == "ALT+" else "") + f, "wert": lambda pl=pl: self.F_EFFEKTE[self.f_belegung(pl)],
+                          "dreh": lambda d, pl=pl: weiter(pl, d), "ok": lambda pl=pl: weiter(pl, 1)})
+        z += [{"kopf": True, "text": "Zurücksetzen"},
+              {"text": "Alles wie ab Werk", "ok": lambda: (self.e.pop("f_tasten", None), json_speichern(EINST, self.e), self.melde("Halte-Tasten wie ab Werk", 2))}]
+        self.liste = B.Liste(self, "Halte-Tasten F1–F4: wirken, solange gedrückt", z)
 
     def springen(self, an):
         """Halten: jeden Takt eine andere Variation (zufällig aus den gefüllten). Loslassen: zurück zur vorigen."""
@@ -1467,10 +1527,12 @@ class App:
             self.liste = None
             self.melde("Würfeln: " + ("sofort umschalten" if art == "aus" else "Übergang " + (wechsel.NAMEN.get(art) or "jedes Mal anders")), 2.5)
         jetzt = "aus" if not self.e.get("wuerfel_ueb", True) else (self.e.get("ueb_art") or "zufall")
-        arten = ["zufall"] + sorted(set(wechsel.ARTEN), key=lambda a: wechsel.NAMEN[a]) + ["aus"]
-        z = [{"text": {"zufall": "Jedes Mal anders", "aus": "Kein Übergang – sofort umschalten"}.get(a) or wechsel.NAMEN[a],
-              **({"farbe": B.GOLD2} if a == jetzt else {}), "ok": lambda a=a: nimm(a)} for a in arten]
-        self.liste = B.Liste(self, "Übergang beim Würfeln", z, wahl=arten.index(jetzt) if jetzt in arten else 0)
+        def zeile(a):
+            return {"text": {"zufall": "Von selbst: der weiche Übergang, der zu beiden Tracks passt", "aus": "Kein Übergang – sofort umschalten"}.get(a) or wechsel.NAMEN[a],
+                    **({"farbe": B.GOLD2} if a == jetzt else {}), "ok": lambda a=a: nimm(a)}
+        z = ([zeile("zufall"), {"kopf": True, "text": "Weich – immer dieser"}] + [zeile(a) for a in wechsel.WEICH]
+             + [{"kopf": True, "text": "Hart – alles wechselt auf einen Schlag (wie früher)"}] + [zeile(a) for a in wechsel.HART] + [zeile("aus")])
+        self.liste = B.Liste(self, "Übergang beim Würfeln", z, wahl=next((i for i, x in enumerate(z) if x.get("farbe") == B.GOLD2), 0))
 
     def spur_wuerfeln(self):
         self.merken()
@@ -1687,6 +1749,7 @@ class App:
                "ok": self.uebergang_liste},
               {"text": "Daumen-Tasten im Klang-Fenster (Klänge bewerten)", "wert": janein("daumen"), "dreh": schalter("daumen", False)},
               {"kopf": True, "text": "Anzeige"},
+              {"text": "Halte-Tasten F1–F4 belegen ▸", "wert": lambda: " · ".join(self.F_EFFEKTE[self.f_belegung(f)].split(" ")[0] for f in ("F1", "F2", "F3", "F4")), "ok": self.f_liste},
               {"text": "Tastenkarte immer zeigen (was jede Taste gerade tut)", "wert": janein("karte_immer"), "dreh": schalter("karte_immer", False)},
               {"text": "Tasten-Echo (kurz zeigen, was ein Druck gerade auslöst)", "wert": janein("druck_echo"), "dreh": schalter("druck_echo", False)},
               {"text": "Raster läuft bei langen Mustern mit", "wert": janein("folgen"), "dreh": schalter("folgen", False)},
@@ -1700,6 +1763,7 @@ class App:
               {"kopf": True, "text": "Gerät"},
               {"text": "Protokoll (was dem Ton zuletzt passiert ist)", "ok": self.protokoll_liste},
               {"text": "Fehlerberichte an GitHub (antippen = Test senden)", "wert": self.bericht_text, "ok": self.bericht_test},
+              {"text": "Klang-Pack: eigene gekaufte Klänge für Dark Psy und Psycore (antippen = holen)", "wert": self.pack_text, "ok": self.pack_holen},
               {"text": "Kurzanleitung", "ok": lambda: (setattr(self, "liste", None), setattr(self, "hilfe", True))},
               {"text": "Neu starten", "ok": lambda: self.programm([BEFEHL, "neustart"], "Neustart")},
               {"text": "Ausschalten", "farbe": B.ROT, "ok": lambda: self.programm([BEFEHL, "aus"], "Ausschalten")}]
@@ -1718,6 +1782,39 @@ class App:
                 f"spielt {bool(z and z[0] > 0.5)} · Übergang {self.wue['art'] if self.wue else '–'} · Ton-Starts {self.ton.starts} · "
                 f"Last {z[67] * 100 if z else -1:.0f} % · Aussetzer {z[66] if z else -1} · Befehle wartend {len(self.ton.wartend)} · verworfen {self.ton.verworfen}\n"
                 f"Klänge: " + " · ".join((sp.get('eigen') or ('Synth' if sp['p'].get('typ', 0) >= 0.5 else f"Werk {int(sp['p'].get('sample', 0))}")) for sp in p['spuren']))
+
+    def pack_text(self):
+        s = pack.stand()
+        if self.pack_lauf and self.pack_lauf.is_alive():
+            return self.pack_stand or "läuft …"
+        if not s["gesamt"]:
+            return "kein Rezept"
+        if s["fertig"] == s["gesamt"]:
+            return f"{s['gesamt']} Klänge da"
+        if not s["eingerichtet"]:
+            return "in der Zentrale einrichten (System & Updates)"
+        return f"{s['fertig']} von {s['gesamt']} – antippen holt den Rest"
+
+    def pack_holen(self, leise=False):
+        """Im Hintergrund holen, was fehlt (nur die benötigten Stücke aus dem privaten Repo). Stört weder Bild noch Ton."""
+        if self.pack_lauf and self.pack_lauf.is_alive():
+            return self.melde("Das Klang-Pack wird schon geholt", 2)
+        if not pack.konf():
+            return None if leise else self.melde("Erst in der Zentrale einrichten: System & Updates → Klang-Pack (Repository und Schlüssel)", 5)
+        if not pack.fehlend():
+            return None if leise else self.melde("Das Klang-Pack ist vollständig", 2)
+
+        def lauf():
+            ok, text = pack.holen(melden=lambda f, g, tx: setattr(self, "pack_stand", f"{f} von {g}"), halt=lambda: not self.laeuft, faeden=2)
+            klang.neu_lesen()
+            self.pack_stand = ""
+            if ok or not leise:
+                self.melde(text + (" – ab dem nächsten Würfeln dabei" if ok else ""), 5)
+        self.pack_stand = "beginnt …"
+        self.pack_lauf = threading.Thread(target=lauf, daemon=True)
+        self.pack_lauf.start()
+        if not leise:
+            self.melde("Klang-Pack wird geholt – du kannst weiterspielen", 3)
 
     def bericht_text(self):
         n = len(bericht.offen(DATEN))
@@ -2071,6 +2168,26 @@ class App:
         self.play(False)
         for t in range(M.NT):
             self.ton.cmd(c="los", t=t)
+        self.alles_loslassen()
+
+    def alles_loslassen(self):
+        """Jeden gehaltenen Effekt beenden (Aufbau, Break, Stotter, Echo-/Hall-Wurf, Tauchen, Springen, Ausdünnen) – nichts bleibt hängen."""
+        self.f_haelt.clear()
+        self.alt_fx.clear()
+        self.muster_fx.clear()
+        self.live_touch.clear()
+        for k in list(self.live):
+            self.live[k] = False
+        self.duenn = 0
+        self.echo_wurf(False)
+        self.hall_wurf(False)
+        self.tauchen(False)
+        if self.sprung:
+            self.springen(False)
+        if self.ueb:
+            self.ueb = None
+        wechsel.live_zurueck(self)
+        self.ton.cmd(c="g", k="fill", v=0)
 
     def stotter_weiter(self):
         self.e["stotter"] = (self.e["stotter"] + 1) % len(M.STOTTER)
@@ -2244,6 +2361,11 @@ class App:
         self.cur = max(0, min(self.laenge() - 1, self.cur))
         self.seite = max(0, min((self.muster["len"] - 1) // 16, self.seite))
         self.z = self.ton.lesen()
+        if self.live_touch and (not self.zonen.finger or self.ansicht != "live" or self.liste is not None):
+            for k_ in list(self.live_touch):                    # Finger weg oder Fenster gewechselt: der Knopf darf nicht hängen bleiben
+                self.live_touch.discard(k_)
+                if k_ not in self.f_haelt.values():
+                    self.live_setzen(k_, False)
         if self.ton.neu:
             self.ton.neu = False
             self.alles_senden()
@@ -2428,6 +2550,7 @@ class App:
         fern.starten(self)
         if not os.environ.get("TM_KEINE_BERICHTE"):
             bericht.starten(DATEN)
+            threading.Timer(25.0, lambda: self.pack_holen(leise=True)).start()     # fehlt nach einem Update etwas vom Klang-Pack: still nachholen
         while self.laeuft:
             try:
                 self.bild(ansichten)

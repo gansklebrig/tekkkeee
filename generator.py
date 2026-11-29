@@ -36,9 +36,10 @@ STILE = {
     # Hi-Tech: hell, zappelig, verspielt – Laser, Zwitschern, Stotter-Leads über kurzen, klickenden Kicks
     "Hi-Tech": dict(bpm=(178, 198), swing=0.0, kick=[], kickdrive=0.15, bass="roll", acid=1.0, stab=0.2, snare="off", hat="16",
                     hall=0.45, zerre=0.2, psy=3, skalen=["Phrygisch", "Hijaz", "Harmonisch", "Phrygisch"]),
-    # Psycore: finster, schnell und melodisch – rasende Läufe über Grollen, Schreien und reibenden Flächen
-    "Psycore": dict(bpm=(205, 235), swing=0.0, kick=[], kickdrive=0.3, bass="roll", acid=0.9, stab=0.2, snare="off", hat="16",
-                    hall=0.7, zerre=0.35, psy=4, skalen=["Harmonisch", "Phrygisch", "Hijaz", "Moll", "Harmonisch"]),
+    # Psycore: finster und schnell, aber nicht überladen – unten rast der Beat, darüber trägt eine ruhige, weite Melodie.
+    # Nur der Gipfel ist dicht (rasender Lauf); Becken und Effekte halten sich zurück
+    "Psycore": dict(bpm=(200, 228), swing=0.0, kick=[], kickdrive=0.22, bass="roll", acid=0.9, stab=0.2, snare="back", hat="off",
+                    hall=0.75, zerre=0.22, psy=4, skalen=["Harmonisch", "Phrygisch", "Moll", "Moll", "Hijaz"]),
 }
 # die ruhigen: echte Instrumente statt Acid-Linie, weiche Trommeln, viel Raum
 STILE.update({
@@ -100,7 +101,13 @@ def kick(r, stil, voll=True):
         return {**{i: schritt(vel=112 if i % 16 == 0 else 106) for i in range(0, L, 4)}, **({L - 2: schritt(vel=84)} if r.random() < 0.3 else {})}
     for i in range(0, L, 4):
         s[i] = schritt(vel=120 if i % 16 == 0 else 112)
-    art = r.choice(["glatt", "ende", "doppel", "huepf"] if stil in ("Tekk", "Hardtekk") else ["glatt", "glatt", "ende"])
+    psy_ = STILE.get(stil, {}).get("psy", 0)
+    if psy_:                                           # Psy: die Kick bleibt stur (der Bass füllt die Lücken) – höchstens ein Vorschlag am Ende
+        art = r.choice(["glatt", "glatt", "glatt", "ende"])
+    elif stil in ("Tekk", "Hardtekk"):
+        art = r.choice(["glatt", "ende", "doppel", "huepf", "synkope", "stolper", "luecke"])
+    else:
+        art = r.choice(["glatt", "glatt", "ende", "synkope", "vorschlag", "luecke"])
     if art in ("ende", "huepf"):
         s[L - 2] = schritt(vel=96)
     if art == "doppel":
@@ -109,6 +116,21 @@ def kick(r, stil, voll=True):
     if art == "huepf":
         s[TAKT - 2] = schritt(vel=92)
         s[10] = schritt(vel=88) if r.random() < 0.5 else None
+    if art == "synkope":                               # ein leiser Schlag zwischen den Vierteln, in beiden Takten an derselben Stelle
+        p_ = r.choice([3, 7, 10, 11, 14])
+        s[p_] = schritt(vel=86)
+        s[TAKT + p_] = schritt(vel=86, prob=r.choice([100, 70]))
+    if art == "vorschlag":                             # kurzer Vorschlag vor der Eins des zweiten Takts
+        s[TAKT - 1] = schritt(vel=84)
+        if r.random() < 0.5:
+            s[L - 1] = schritt(vel=88)
+    if art == "stolper":                               # Takt 2 endet mit drei schnellen Schlägen
+        for p_, v_ in ((L - 4, 112), (L - 3, 88), (L - 2, 96), (L - 1, 104)):
+            s[p_] = schritt(vel=v_)
+    if art == "luecke":                                # die letzte Viertel fehlt – Luft vor der nächsten Eins
+        s.pop(L - 4, None)
+        if r.random() < 0.5:
+            s[L - 2] = schritt(vel=92)
     return {k: v for k, v in s.items() if v}
 
 
@@ -127,25 +149,56 @@ def snare(r, art):
             s[i] = schritt(vel=r.choice([56, 68]), prob=r.choice([100, 75, 60]))
         return s
     if art == "gate":                                  # Achtziger: schwer auf Zwei und Vier, sonst Ruhe
+        form = r.choice(["gerade", "gerade", "nachschlag", "vier", "doppel"])
         for i in (4, 12, 20, 28):
             s[i] = schritt(vel=120)
-        if r.random() < 0.3:
+        if form == "nachschlag":                           # leiser Schlag auf der „und“ nach der Vier
+            s[14], s[30] = schritt(vel=76, prob=80), schritt(vel=84)
+        elif form == "vier":                               # nur die Vier – halbes Tempo-Gefühl
+            s.pop(4, None)
+            s.pop(20, None)
+        elif form == "doppel":
+            s[27] = schritt(vel=88)
+        elif r.random() < 0.3:
             s[L - 1] = schritt(vel=80, prob=60)
         return s
     if art == "off":                                   # Hardtekk: Snare hüpft auf den Off-Beats
+        form = r.choice(["alle", "alle", "jede2", "wirbel", "paar"])
         for i in range(2, L, 4):
+            if form == "jede2" and i % 8 == 2:
+                continue                               # nur jeder zweite Off-Beat – luftiger
             s[i] = schritt(vel=100 if i % 8 == 2 else 112)
+        if form == "wirbel":
+            s[L - 3], s[L - 1] = schritt(vel=80), schritt(vel=96)
+        if form == "paar":                             # ein Nachschlag hinter jedem zweiten Off-Beat
+            for i in (7, 23):
+                s[i] = schritt(vel=72, prob=80)
     elif art == "rim":
         for i in (4, 12, 20, 28):
             s[i] = schritt(vel=84)
         s[r.choice([7, 10, 15])] = schritt(vel=60, prob=60)
     else:
+        form = r.choice(["gerade", "gerade", "geist", "spaet", "doppel", "halb"])
         for i in (4, 12, 20, 28):
             s[i] = schritt(vel=112)
-        if r.random() < 0.7:
-            s[L - 1] = schritt(vel=72, prob=70)
-        if r.random() < 0.4:
-            s[15] = schritt(vel=64, prob=50)
+        if form == "gerade":
+            if r.random() < 0.7:
+                s[L - 1] = schritt(vel=72, prob=70)
+            if r.random() < 0.4:
+                s[15] = schritt(vel=64, prob=50)
+        elif form == "geist":                          # leise Geisternoten um die Schläge herum
+            for i in r.sample([3, 7, 9, 15, 19, 23, 25, 31], r.randint(2, 4)):
+                s[i] = schritt(vel=r.choice([44, 52, 60]), prob=r.choice([100, 75]))
+        elif form == "spaet":                          # im zweiten Takt kommt der letzte Schlag ein Sechzehntel später
+            s.pop(28, None)
+            s[29] = schritt(vel=108)
+            s[L - 1] = schritt(vel=76)
+        elif form == "doppel":                         # Doppelschlag auf der Vier
+            for i in (13, 29):
+                s[i] = schritt(vel=84, prob=85)
+        elif form == "halb":                           # nur die Vier trägt – die Zwei ist leise
+            for i in (4, 20):
+                s[i] = schritt(vel=70)
     return s
 
 
@@ -159,23 +212,49 @@ def hat(r, art):
             s[i] = schritt(vel=48, prob=70)
         return s
     if art == "acht":                                  # gerade Achtel, die „und“ betont; manchmal Sechzehntel dazwischen
-        voll = r.random() < 0.4
+        form = r.choice(["achtel", "achtel", "voll", "off", "trab", "luft"])
         for i in range(L):
-            if i % 2 == 0:
-                s[i] = schritt(vel=100 if i % 4 == 2 else 78)
-            elif voll:
+            if form == "off":                              # nur die „und“
+                if i % 4 == 2:
+                    s[i] = schritt(vel=100)
+            elif form == "trab":                           # Achtel plus ein Sechzehntel vor jeder Zwei und Vier
+                if i % 2 == 0 or i % 8 == 3:
+                    s[i] = schritt(vel=100 if i % 4 == 2 else (56 if i % 2 else 78))
+            elif i % 2 == 0:
+                if not (form == "luft" and i % 16 == 0):   # „luft“: die Eins bleibt frei
+                    s[i] = schritt(vel=100 if i % 4 == 2 else 78)
+            elif form == "voll":
                 s[i] = schritt(vel=50)
         return s
     if art == "16":
+        form = r.choice(["voll", "voll", "betont3", "luecke", "galopp", "welle"])
+        betonung = {"voll": [96, 56, 84, 60], "betont3": [70, 56, 104, 60], "luecke": [96, 0, 84, 60], "galopp": [0, 0, 100, 76], "welle": [60, 76, 96, 76]}[form]
         for i in range(L):
-            v = [96, 56, 84, 60][i % 4]
-            s[i] = schritt(vel=v, prob=100 if i % 2 == 0 else 85, ratch=2 if (i % 16 == 15 and r.random() < 0.6) else 1)
+            v = betonung[i % 4]
+            if v:
+                s[i] = schritt(vel=v, prob=100 if i % 2 == 0 else 85, ratch=2 if (i % 16 == 15 and r.random() < 0.6) else 1)
     else:
-        for i in range(2, L, 4):
-            s[i] = schritt(vel=104)
-        for i in r.sample([1, 3, 5, 7, 9, 11, 13, 15], r.randint(1, 3)):
-            s[i] = schritt(vel=52, prob=75)
-            s[i + 16] = schritt(vel=52, prob=75)
+        form = r.choice(["off", "off", "off-paar", "achtel", "kette", "trab"])
+        if form == "achtel":                           # gerade Achtel, die „und“ lauter
+            for i in range(0, L, 2):
+                s[i] = schritt(vel=104 if i % 4 == 2 else 62)
+        elif form == "kette":                          # Off-Beat plus das Sechzehntel danach: „ts-t“
+            for i in range(2, L, 4):
+                s[i] = schritt(vel=104)
+                s[i + 1] = schritt(vel=60, prob=85)
+        elif form == "trab":                           # drei Schläge je Viertel, die Eins bleibt frei
+            for i in range(L):
+                if i % 4:
+                    s[i] = schritt(vel=[0, 62, 104, 74][i % 4])
+        else:
+            for i in range(2, L, 4):
+                s[i] = schritt(vel=104)
+            if form == "off-paar":                     # jeder zweite Off-Beat doppelt
+                for i in range(6, L, 8):
+                    s[i - 1] = schritt(vel=58)
+            for i in r.sample([1, 3, 5, 7, 9, 11, 13, 15], r.randint(1, 3)):
+                s[i] = schritt(vel=52, prob=75)
+                s[i + 16] = schritt(vel=52, prob=75)
         if r.random() < 0.5:
             s[L - 2] = schritt(vel=90, ratch=3)
     return s
@@ -183,44 +262,87 @@ def hat(r, art):
 
 def offen(r, art):
     s = {}
-    if art == "16":
+    if art == "16":                                    # zu durchlaufenden Hats: offene Hat auf dem Off-Beat – in wechselnden Formen
+        form = r.choice(["alle", "alle", "jede2", "ende", "versetzt", "paar"])
         for i in range(2, L, 4):
-            s[i] = schritt(vel=96)
+            if form == "jede2" and i % 8 == 2:
+                continue
+            if form == "ende" and i % 16 != 14:
+                continue
+            s[i + (1 if (form == "versetzt" and i % 16 == 10) else 0)] = schritt(vel=96)
+        if form == "paar":
+            for i in (15, 31):
+                s[i] = schritt(vel=70, prob=80)
     else:
-        m = euklid(r.choice([3, 5]), 16, r.randint(0, 7))
+        # zwei verschiedene Takte: der zweite ist der erste, gedreht oder mit anderer Schlagzahl – das hält die Figur lebendig
+        k1 = r.choice([2, 3, 3, 4, 5, 5, 7])
+        m1 = euklid(k1, 16, r.randint(0, 7))
+        m2 = m1 if r.random() < 0.4 else euklid(r.choice([k1, k1, max(2, k1 - 1), k1 + 1]), 16, r.randint(0, 7))
+        laut = r.choice([[64, 76, 88], [56, 64, 100], [80, 88, 96]])
         for i in range(L):
-            if m[i % 16] and i % 4 != 0:
-                s[i] = schritt(vel=r.choice([64, 76, 88]), prob=r.choice([100, 100, 70]))
+            if (m1 if i < 16 else m2)[i % 16] and i % 4 != 0:
+                s[i] = schritt(vel=r.choice(laut), prob=r.choice([100, 100, 70]))
     return s
 
 
 def bass(r, art, skala, folge):
     """folge: Stufe (Halbtöne) je Vierteltakt-Abschnitt (8 Einträge für 2 Takte)"""
     s = {}
+    quinte = _grad(skala, 4) - 12
+    wendung = r.choice([12, quinte + 12, 12, _grad(skala, 6) - 12])
+    form = r.choice({"huepf": ["huepf", "huepf", "oktav", "doppel", "anlauf", "synkope"], "off": ["glatt", "glatt", "oktav", "lang", "anlauf", "synkope"],
+                     "roll": ["kbbb", "kbbb", "galopp", "treiber", "luft", "phrase"], "tief": ["lang", "lang", "zwei", "puls"]}.get(art, ["glatt"]))
     for i in range(L):
         ton = folge[i // 4]
         if art in ("huepf", "off"):                    # auf den Off-Beats – das hüpft mit der Kick
             if i % 4 == 2:
-                s[i] = schritt(vel=116, note=ton, laenge=1)
-            elif art == "huepf" and i % 4 == 3 and r.random() < 0.35:
+                s[i] = schritt(vel=116, note=ton + (12 if (form == "oktav" and i % 8 == 6) else 0), laenge=2 if form == "lang" else 1)
+            elif form == "doppel" and i % 4 == 3:
+                s[i] = schritt(vel=92, note=ton)
+            elif form == "anlauf" and i % 8 == 1:
+                s[i] = schritt(vel=80, note=ton)
+            elif form == "synkope" and i % 16 in (5, 13):
+                s[i] = schritt(vel=88, note=ton + (quinte if i % 16 == 13 else 0))
+            elif art == "huepf" and form == "huepf" and i % 4 == 3 and r.random() < 0.35:
                 s[i] = schritt(vel=84, note=ton + 12, laenge=1)
         elif art == "roll":                            # rollender 16tel-Bass, Kick-Schlag bleibt frei
             if i % 4 != 0:
-                s[i] = schritt(vel=[0, 96, 112, 90][i % 4], note=ton + (12 if (i % 8 == 7 and r.random() < 0.3) else 0))
+                v_ = {"kbbb": [0, 96, 112, 90], "galopp": [0, 0, 112, 96], "treiber": [0, 104, 84, 112], "luft": [0, 96, 112, 0]}.get(form, [0, 96, 112, 90])[i % 4]
+                if form == "phrase" and i % 16 >= 12:  # letzte Viertel jedes Takts: Quinte oder Oktave als kleine Wendung
+                    s[i] = schritt(vel=[0, 96, 112, 90][i % 4], note=ton + (wendung if i % 4 != 1 else 0))
+                elif v_:
+                    s[i] = schritt(vel=v_, note=ton + (12 if (i % 8 == 7 and r.random() < 0.3) else 0))
         elif art in ("welle", "welle2"):
             continue
         elif art == "dub":
             continue
+        elif form == "zwei":                           # tief: zwei Töne je Takt, der zweite kommt vorgezogen
+            if i % 16 == 0:
+                s[i] = schritt(vel=100, note=ton, laenge=8)
+            elif i % 16 == 10:
+                s[i] = schritt(vel=88, note=ton + (quinte if r.random() < 0.4 else 0), laenge=5)
+        elif form == "puls":                           # tief: weiche Achtel
+            if i % 2 == 0:
+                s[i] = schritt(vel=96 if i % 4 == 0 else 78, note=ton, laenge=2)
         else:                                          # tief und lang
             if i % 8 == 0:
                 s[i] = schritt(vel=100, note=ton, laenge=6)
             elif i % 8 == 6 and r.random() < 0.5:
                 s[i] = schritt(vel=84, note=ton, laenge=2, slide=1)
     if art in ("welle", "welle2"):                     # Achtel-Bass: stur (Darkwave) oder mit Oktav-Hüpfer und Galopp (Synthwave)
-        fig = r.choice(["stur", "oktav", "galopp", "oktav2"] if art == "welle" else ["stur", "stur", "zug", "galopp"])
+        fig = r.choice(["stur", "oktav", "galopp", "oktav2", "332", "atem", "lauf"] if art == "welle" else ["stur", "stur", "zug", "galopp", "332", "atem"])
         q = _grad(skala, 4) - 12
         for i in range(L):
             ton = folge[i // 4]
+            if fig == "332":                               # drei – drei – zwei: der Bass tanzt gegen die gerade Kick
+                if i % 8 in (0, 3, 6):
+                    s[i] = schritt(vel=110 if i % 8 == 0 else 98, note=ton + (12 if (i % 16 == 14 and art == "welle") else 0), laenge=2)
+                continue
+            if fig == "atem" and i % 16 >= 12:             # die letzte Viertel jedes Takts schweigt
+                continue
+            if fig == "lauf" and i % 16 >= 12:             # am Taktende ein kleiner Lauf: Terz, Quinte hinauf zur Oktave
+                s[i] = schritt(vel=96, note=ton + [0, _grad(skala, 2), _grad(skala, 4), 12][i % 4])
+                continue
             if i % 2 == 0:
                 hoch = 12 if (fig == "oktav" and i % 4 == 2) or (fig == "oktav2" and i % 8 in (4, 6)) else 0
                 if fig == "zug" and i % 16 == 14:
@@ -277,8 +399,12 @@ def fx_ruhig(r):
 
 def acid(r, skala, dichte=0.6):
     """Ohrwurm-Regel: ein kurzes Motiv, dreimal wiederholt, beim vierten Mal beantwortet."""
-    stufen = [0, 0, 0, 2, 3, 4, 4, 6, 7] if len(SKALEN[skala]) >= 7 else [0, 0, 1, 2, 3, 4, 5]
-    zelle_rhythmus = [r.random() < (0.85 if i in (0, 3, 6) else dichte * 0.6) for i in range(8)]
+    if len(SKALEN[skala]) >= 7:                        # jeder Track nimmt einen anderen Ausschnitt der Tonleiter – das gibt ihm sein Gesicht
+        stufen = r.choice([[0, 0, 0, 2, 3, 4, 4, 6, 7], [0, 0, 2, 4, 4, 7], [0, 0, 1, 2, 4, 5], [0, 0, 3, 4, 6, 7, 9], [0, 2, 2, 4, 6, 7]])
+    else:
+        stufen = [0, 0, 1, 2, 3, 4, 5]
+    betont = r.choice([(0, 3, 6), (0, 3, 6), (0, 2, 5), (0, 4, 6), (1, 4, 7), (0, 3, 5)])      # 3-3-2 und seine Verwandten
+    zelle_rhythmus = [r.random() < (0.85 if i in betont else dichte * 0.6) for i in range(8)]
     zelle_rhythmus[0] = True
     zelle_ton = [r.choice(stufen) for _ in range(8)]
     zelle_ton[0] = 0
@@ -292,7 +418,7 @@ def acid(r, skala, dichte=0.6):
             if not zelle_rhythmus[i] and not (z == 3 and i >= 5 and r.random() < 0.5):
                 continue
             hoch = 12 if (z == 1 and i == 6) or r.random() < 0.08 else 0
-            s[z * 8 + i] = schritt(vel=118 if (i in (0, 3, 6) and r.random() < 0.6) else 88,
+            s[z * 8 + i] = schritt(vel=118 if (i in betont and r.random() < 0.6) else 88,
                                    note=_grad(skala, tonr[i]) + hoch, slide=1 if (i and r.random() < 0.22) else 0)
     return s
 
@@ -300,11 +426,16 @@ def acid(r, skala, dichte=0.6):
 def arpeggio(r, skala, dichte=0.8):
     """Gebrochener Akkord in Sechzehnteln oder Achteln – Grundton, Terz, Quinte, Oktave, auf und ab."""
     toene = [0, _grad(skala, 2), _grad(skala, 4), 12, _grad(skala, 2) + 12]
-    form = r.choice([[0, 1, 2, 3], [0, 2, 3, 2], [3, 2, 1, 0], [0, 1, 2, 3, 4, 3, 2, 1], [0, 2, 1, 3], [0, 3, 2, 3, 1, 3, 2, 3]])
+    form = r.choice([[0, 1, 2, 3], [0, 2, 3, 2], [3, 2, 1, 0], [0, 1, 2, 3, 4, 3, 2, 1], [0, 2, 1, 3], [0, 3, 2, 3, 1, 3, 2, 3],
+                     [0, 1, 2, 1, 3, 1, 2, 1], [4, 3, 2, 1, 0, 1, 2, 3], [0, 0, 3, 2], [0, 2, 3, 4, 3, 2]])
     schrittweite = 1 if dichte > 0.6 else 2
+    luecken = r.choice([(), (), (3,), (7,), (2, 6), (5,)])        # welche Sechzehntel jeder Viertel-Gruppe schweigen – der Rhythmus des Arpeggios
     s, k = {}, 0
     for i in range(0, L, schrittweite):
         if schrittweite == 1 and i % 16 >= 14 and r.random() < 0.3:      # Atempause am Taktende
+            continue
+        if i % 8 in luecken:
+            k += 1
             continue
         s[i] = schritt(vel=104 if i % 4 == 0 else 84, note=toene[form[k % len(form)]], laenge=1)
         k += 1
@@ -347,6 +478,33 @@ def core_melodie(r, skala, form="lauf"):
     return s
 
 
+def tragend(r, skala, lage=0, ruhe=0.5):
+    """Eine tragende Melodie über schnellem Beat: wenige lange Töne, meist in Schritten, mit einem Bogen (hinauf und zurück)
+    und einem Ruhepunkt am Ende. lage: 0 = mittig, 1 = eine Terz höher beginnen (für die Antwort). ruhe: 0 = bewegter … 1 = ganz ruhig."""
+    n = len(SKALEN[skala])
+    grad = lambda st: _grad(skala, st % n) + 12 * (st // n)       # noqa: E731
+    laengen, rest = [], L                              # Tonlängen würfeln, bis zwei Takte voll sind – jede Melodie atmet anders
+    vorrat = [8, 8, 6, 4, 4, 12, 6] if ruhe >= 0.5 else [4, 4, 4, 3, 6, 2, 8]
+    while rest > 0:
+        ln = min(rest, r.choice(vorrat))
+        if rest - ln == 1:                             # kein einzelnes Sechzehntel übrig lassen
+            ln += 1
+        laengen.append(ln)
+        rest -= ln
+    bogen = r.choice([[0, 1, 2, 1, 0, -1, 0], [0, 2, 4, 2, 1, 0, 0], [4, 3, 2, 3, 4, 2, 0], [0, -1, 0, 2, 4, 2, 0], [2, 4, 5, 4, 2, 1, 0], [0, 4, 2, 4, 5, 4, 2]])
+    start = r.choice([0, 0, 2, 4]) + (2 if lage else 0)
+    s, pos = {}, 0
+    for i, ln in enumerate(laengen):
+        if pos >= L:
+            break
+        st = start + bogen[i % len(bogen)]
+        if i == len(laengen) - 1:                                  # Ruhepunkt: Grundton oder Quinte
+            st = r.choice([0, 4, 0 + (n if lage else 0)])
+        s[pos] = schritt(vel=104 if i == 0 else 94, note=grad(st), laenge=max(1, ln - 1), slide=1 if (i and r.random() < 0.45) else 0)
+        pos += ln
+    return s
+
+
 def klage(r, skala):
     """Darkwave-Melodie: wenige, lange Töne, die fallen – mit viel Platz für das Echo."""
     stufen = [4, 2, 0, 6, 5, 7]
@@ -361,13 +519,15 @@ def klage(r, skala):
 
 
 def stab(r, skala, folge, stil):
-    vorlagen = [[3, 11], [0, 3, 6], [2, 5, 10, 13], [6, 14], [0, 3, 6, 8, 11, 14], [4, 7, 12]]
+    vorlagen = [[3, 11], [0, 3, 6], [2, 5, 10, 13], [6, 14], [0, 3, 6, 8, 11, 14], [4, 7, 12], [2, 10], [0, 6, 10], [3, 6, 11, 14], [1, 4, 9, 12],
+                [0, 7], [2, 6, 10, 14], [5, 8, 13], [0, 3, 10, 13]]
     if stil == "Ambient-Techno":
         return {0: schritt(vel=84, note=folge[0], laenge=14), 16: schritt(vel=80, note=folge[6], laenge=14)}
     v = r.choice(vorlagen)
+    v2 = v if r.random() < 0.55 else r.choice(vorlagen)   # zweiter Takt: gleich – oder eine Antwort
     s = {}
     for takt in range(2):
-        for p in v:
+        for p in (v, v2)[takt]:
             i = takt * 16 + p
             s[i] = schritt(vel=r.choice([84, 96, 112]), note=folge[i // 4], laenge=r.choice([1, 1, 2]))
     return s
@@ -406,9 +566,9 @@ HITECH_SNARES = PSY_SNARES + [f"frei/snare Hitech {i}" for i in range(1, 4)]
 # Effekt-Spur je Psy-Stufe: welche Familien passen (Anfang des Namens). 1 Psytrance · 2 Dark Psy · 3 Hi-Tech · 4 Psycore
 PSY_FAMILIEN = {
     1: ("Zap", "Blubber", "Quetscher", "Tropfen", "Alien", "Glitch", "Gummi", "Laser"),
-    2: ("Alien", "Kreisch", "Quetscher", "Glitch", "Tropfen", "Blubber", "Grollen", "Schrei"),
+    2: ("Zen", "Alien", "Kreisch", "Quetscher", "Glitch", "Tropfen", "Blubber", "Grollen", "Schrei"),      # „Zen …“ = aus dem eigenen Klang-Pack
     3: ("Laser", "Zwitscher", "Morse", "Gummi", "Zap", "Glitch", "Blubber", "Quetscher", "Tropfen"),
-    4: ("Grollen", "Schrei", "Kettensäge", "Kreisch", "Alien", "Glitch"),
+    4: ("Zen", "Grollen", "Schrei", "Kettensäge", "Kreisch", "Alien", "Glitch"),
 }
 CORE_FLAECHEN = ("Abgrund", "Dröhnen", "Höhle", "Metall", "Geisterchor", "Haunted", "Dark", "Drone")
 
@@ -639,7 +799,7 @@ def _klaenge_grund(r, projekt, stil):
     if d.get("welle"):
         _klaenge_welle(r, projekt, stil, setz, d["welle"])
         return setz
-    setz(0, "Kick", _nimm(r, KICKS[stil]), "kick", drive=d["kickdrive"], decay=d.get("kickdecay", 1.0))
+    setz(0, "Kick", _nimm(r, KICKS[stil] + (_da(("kick Zen",)) if psy in (2, 4) else [])), "kick", drive=d["kickdrive"], decay=d.get("kickdecay", 1.0))
     if psy:
         setz(1, "Snare", _nimm(r, passend(HITECH_SNARES if psy == 3 else PSY_SNARES, gute_snares)), "snare", mal=0.85, rev=0.3 * d["hall"], dly=0.15)
     elif d["snare"] == "rim":
@@ -648,9 +808,11 @@ def _klaenge_grund(r, projekt, stil):
         # meist ein bewährter Klang für den Stil, manchmal irgendeiner aus allen, die als Snare taugen
         wahl = sorted(gute_snares) if r.random() < 0.25 else passend(SNARES[d["snare"]], gute_snares)
         setz(1, "Snare" if d["snare"] == "off" else "Clap", _nimm(r, wahl), "snare", rev=0.36 * d["hall"])
-    setz(2, "Hat", _nimm(r, passend(HITECH_HATS if psy == 3 else PSY_HATS, set(zu) | set(HITECH_HATS)) if psy else zu), "hat", pan=-0.15, sc=0.2, cut=0.94, var=0.15 if psy else 0)
+    setz(2, "Hat", _nimm(r, passend((HITECH_HATS if psy == 3 else PSY_HATS) + (_da(("hat Zen",)) if psy in (2, 4) else []), set(zu) | set(HITECH_HATS) | set(_da(("hat Zen",)))) if psy else zu), "hat", pan=-0.15, sc=0.2, cut=0.94, var=0.15 if psy else 0)
     if psy:                                            # Psy: treibende Trommeln statt offener Hat
-        setz(3, "Perc", _nimm(r, [f"frei/perc Tribal {i}" for i in range(1, 5)] + [f"frei/perc FM Tom {i}" for i in range(1, 5)]
+        zen_perc = _da(("perc Zen",)) if psy in (2, 4) else []      # Dark Psy und Psycore: am liebsten aus dem eigenen Pack
+        setz(3, "Perc", _nimm(r, zen_perc if (zen_perc and r.random() < 0.8) else
+                              [f"frei/perc Tribal {i}" for i in range(1, 5)] + [f"frei/perc FM Tom {i}" for i in range(1, 5)]
                               + [f"frei/perc Metall {i}" for i in range(1, 5)] + ["frei/perc Darbuka 2", "frei/perc Rahmentrommel 1"]),
              "perc", pan=0.2, sc=0.2, rev=0.3, dly=0.25, var=0.25)
     elif d["hat"] == "16" or r.random() < 0.5:
@@ -677,15 +839,19 @@ def _klaenge_grund(r, projekt, stil):
     if psy == 3:                                       # Hi-Tech: heller, quietschender, schneller Lead
         sp[5]["p"].update(okt=1, cut=r.uniform(0.4, 0.52), res=r.uniform(0.78, 0.88), envmod=r.uniform(0.6, 0.75), fdecay=r.uniform(0.14, 0.24),
                           decay=0.3, glide=0.4, dly=0.4, rev=0.15)
-    elif psy == 4:                                     # Psycore: ein singender, angezerrter Lead – dunkler als Hi-Tech, aber klar genug für Melodien
-        sp[5]["p"].update(okt=1, wave=r.choice([0, 0, 1]), cut=r.uniform(0.4, 0.5), res=r.uniform(0.45, 0.6), envmod=r.uniform(0.4, 0.55),
-                          fdecay=r.uniform(0.16, 0.26), decay=0.35, rel=0.1, drive=0.5, dly=0.42, rev=0.3, vol=0.5, glide=0.1, fat=0.3)
+    elif psy == 4:                                     # Psycore: ein singender Lead für lange, tragende Töne – weich gebunden, mit Raum
+        sp[5]["p"].update(okt=1, wave=r.choice([0, 0, 1]), cut=r.uniform(0.42, 0.52), res=r.uniform(0.3, 0.45), envmod=r.uniform(0.2, 0.35),
+                          fdecay=r.uniform(0.4, 0.7), decay=r.uniform(0.8, 1.0), rel=r.uniform(0.25, 0.4), drive=0.3, dly=0.38, rev=0.42,
+                          vol=0.5, glide=0.28, fat=0.45, accent=0.4)
         sp[4]["p"].update(cut=r.uniform(0.22, 0.27), drive=min(1.0, 0.45 + d["zerre"]), decay=0.13)
         projekt["g"].update(rev_size=0.85, dly_fb=0.6)
     if psy >= 2:
         fl = [k for k in klang.auswahl("atmo") if klang.stimmung(k, grundton) is not None]
         if psy == 4:                                   # nur die finsteren Flächen
             fl = [k for k in fl if any(w in k for w in CORE_FLAECHEN)] or fl
+        zen_fl = _da(("atmo Zen",))
+        if zen_fl and r.random() < 0.7:                # aus dem eigenen Pack: Geisterchöre, unheimliche Räume
+            fl = zen_fl
         setz(6, "Dunkel", _nimm(r, fl or [], "atmo", 0.0), "ton", mal=0.9, rev=0.5, sc=0.3)
     elif stil == "Ambient-Techno":
         setz(6, "Fläche", typ=1, wave=0, okt=2, chord=r.choice([3, 7, 4]), fat=0.9, cut=0.5, res=0.15, envmod=0.15, fdecay=0.9,
@@ -848,7 +1014,7 @@ def naechste_tonart(grund, skala, erlaubt, r=random):
     return r.choices(wahl, gewicht)[0]
 
 
-def _kette(r, aufbau):
+def _kette(r, aufbau, sanft=False):
     """Die Lied-Kette jedes Mal anders bauen – nach denselben Regeln: es fängt ruhig an, wird voller, atmet einmal durch,
     baut auf, erreicht den Gipfel und läuft aus. Kein Muster steht zweimal hintereinander, kein Aufbau wird wiederholt."""
     haupt, voll = r.sample([1, 4, 5], 3), r.sample([2, 6, 7], 3)
@@ -872,7 +1038,7 @@ def _kette(r, aufbau):
     dazu(r.choice([3, 3, 10]), 1)
     for a in aufbau:
         dazu(a, 1)
-    dazu(8, r.choice([1, 2, 2]))
+    dazu(8, r.choice([1, 2, 2]) if not sanft else 1)      # (bei den Ruhigen ist Platz 8 „Alle“: einmal genügt)
     if voll and r.random() < 0.8:
         dazu(voll.pop(), r.choice([1, 2, 2]))
     if haupt and r.random() < 0.6:
@@ -937,7 +1103,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     sk = p["skala"]
     # Akkordfolge: die Muster stehen auf dem Grundton, die Folge schiebt Bass, Acid und Stabs Takt für Takt weiter
     st_ = SKALEN[sk]
-    vorlagen = [[0, 0, 5, 6], [0, 0, 3, 2], [0, 3, 0, 4], [0, 5, 3, 4], [0, 0, 0, 6], [0, 2, 0, 5], [0, 0, 5, 3], [0, 6, 5, 6]]
+    vorlagen = [[0, 0, 5, 6], [0, 0, 3, 2], [0, 3, 0, 4], [0, 5, 3, 4], [0, 0, 0, 6], [0, 2, 0, 5], [0, 0, 5, 3], [0, 6, 5, 6],
+                [0, 5, 6, 4], [0, 3, 5, 4], [0, 0, 2, 3], [0, 6, 3, 4], [0, 4, 5, 3], [0, 0, 6, 5], [0, 2, 3, 0], [0, 0, 0, 0]]
     grade = r.choice(vorlagen)
     p["akkorde"] = {"stufen": [(_grad(sk, d_ % len(st_)) - (12 if d_ % len(st_) >= 4 else 0)) for d_ in grade] + [0] * 4, "n": 4,
                     "schritte": 32 if d.get("psy") or d.get("ruhig") or stil == "Ambient-Techno" else 16}
@@ -994,14 +1161,10 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
                     s_[4] = r.choice([2, 3, 4])
         if d["psy"] == 4:                              # Psycore: gerade Kick ohne Gnade, darüber rasende Melodien, Reibung und Lärm
             teile[0] = {i: schritt(vel=124) for i in range(L) if i % 4 == 0}
-            if not instr5:
-                teile[5] = core_melodie(r, sk, "lauf")
-            teile[3] = {i: schritt(vel=r.choice([84, 100, 112]), prob=r.choice([100, 100, 80])) for i in range(L) if euklid(r.choice([7, 9]), 16, r.randint(0, 5))[i % 16] and i % 4}
-            teile[6] = {0: schritt(vel=100), 16: schritt(vel=92)}
-            for s_ in teile[7].values():
-                s_[1] = r.choice([0, 0, 1, -1, 6, -6])
-                if r.random() < 0.3:
-                    s_[4] = 2
+            teile[5] = tragend(r, sk)                              # die Melodie trägt – auch wenn ein Instrument sie spielt
+            teile[3] = {i: schritt(vel=r.choice([64, 76, 88]), prob=r.choice([100, 80, 60])) for i in range(L) if euklid(r.choice([3, 5]), 16, r.randint(0, 5))[i % 16] and i % 4}
+            teile[6] = {0: schritt(vel=96)}
+            teile[7] = {pos: schritt(vel=r.choice([80, 92]), note=r.choice([0, 0, -5, 7]), prob=r.choice([100, 70, 50])) for pos in r.sample([6, 14, 22, 27, 30], 2)}
     kick2 = dict(teile[0])
     kick2.pop(L - 2, None)
     # ---- zwölf Muster aus demselben Stoff: vier Grundmuster und acht Variationen; die Reihe D bleibt frei ----
@@ -1016,8 +1179,11 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if flaeche and not ruhig:
         stab_b = {0: schritt(vel=84, laenge=30)}
     break_mel = None
-    if d.get("psy") == 4 and not instr5:               # drei verschiedene Melodien für die vollen Muster, eine weite für den Break
-        acid_b, acid_c, break_mel = core_melodie(r, sk, "bogen"), core_melodie(r, sk, r.choice(["triller", "lauf"])), core_melodie(r, sk, "weit")
+    gipfel_mel = None
+    if d.get("psy") == 4:                              # drei tragende Melodien (Frage, Antwort, bewegter), eine weite für den Break –
+        acid_b, acid_c, break_mel = tragend(r, sk, lage=1), tragend(r, sk, ruhe=0.0), core_melodie(r, sk, "weit")
+        if not instr5:                                 # … und nur der Gipfel rast (ein dichter Lauf)
+            gipfel_mel = core_melodie(r, sk, r.choice(["lauf", "bogen"]))
     if welle:
         acid_b = arpeggio(r, sk, 0.5 if welle == 1 else 0.4) if welle == 1 else klage(r, sk)
         acid_c = arpeggio(r, sk, 0.9) if welle == 1 else melodie(r, sk, 0.6)
@@ -1033,6 +1199,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     gipfel_kick = dict(teile[0])
     gipfel_kick.update({L - 3: schritt(vel=92), L - 1: schritt(vel=104)})
     hoch = {k: v[:1] + [v[1] + 12] + v[2:] for k, v in acid_c.items()} if not (ruhig or instr5 or welle) else acid_c
+    if gipfel_mel is not None:
+        hoch = gipfel_mel
     mit_stab = teile[6] if d["stab"] >= 0.4 or d.get("psy", 0) >= 2 else {}
     plan = [
         ("Intro", {2: teile[2], 3: teile[3], 4: teile[4], 6: teile[6] if d["stab"] > 0.5 else {}}),
@@ -1052,6 +1220,36 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         ("Aufbau 2", {1: wirbel2, 2: {k: v for k, v in hat_b.items() if k < L - 2}, 3: {k: v for k, v in offen_b.items() if k >= 16 and k < L - 2},
                       5: {k: v for k, v in hoch.items() if k < L - 2}, 6: stab_b if not d.get("ruhig") else teile[6], 7: {0: schritt(vel=100)}}),
     ]
+    # ---- Dramaturgie je Stil-Familie: dieselben dreizehn Plätze, aber jede Familie nutzt sie auf ihre Art ----
+    pl = dict(plan)
+    umbenannt = {}
+    psy_ = d.get("psy", 0)
+    if welle:
+        # Strophe und Refrain: das Intro gehört Fläche und Arpeggio, die Strophe trägt der Bass, erst der Refrain bringt die Melodie
+        pl["Intro"] = {5: {k_: v_ for k_, v_ in teile[5].items() if k_ < 16}, 6: teile[6]}
+        pl["Haupt"] = {0: kick2, 1: teile[1], 2: teile[2], 4: teile[4], 6: teile[6]}
+        pl["Haupt 2"] = {0: kick_b, 1: teile[1], 2: hat_b, 4: bass_b, 6: stab_b, 3: offen_b}
+        pl["Break"] = {5: teile[5], 6: teile[6], 3: teile[3]}
+        pl["Nackt"] = {0: kick2, 1: teile[1], 4: teile[4]}
+        umbenannt = {"Haupt": "Strophe", "Haupt 2": "Strophe 2", "Haupt 3": "Strophe 3", "Voll": "Refrain", "Voll 2": "Refrain 2", "Voll 3": "Refrain 3",
+                     "Nackt": "Bass & Drums"}
+    elif psy_:
+        # Psy: das Intro ist Raum und Geräusch (der Bass kommt erst mit der Kick), „Nackt“ ist das rollende Herz aus Kick, Bass und
+        # Hat, im Break steht die Melodie allein über der Fläche
+        pl["Intro"] = {2: teile[2], 3: teile[3], 6: teile[6] if psy_ >= 2 else {}, 7: teile[7], **({4: teile[4]} if psy_ < 2 else {})}
+        pl["Break"] = {5: break_mel if break_mel is not None else teile[5], 6: teile[6] if psy_ >= 2 else {}, 3: {k_: v_ for k_, v_ in teile[3].items() if k_ >= 16},
+                       7: {0: schritt(vel=100)}}
+        umbenannt = {"Nackt": "Kick & Bass"}
+    elif ruhig or stil == "Ambient-Techno":
+        # die Ruhigen kennen keinen Trommelwirbel und keinen Gipfel-Rausch: statt „Aufbau“ eine Schwebe ohne Kick, die sich füllt;
+        # „Nackt“ ist die Riddim-Fassung (Kick, Snare, Bass), der Break ein Dub-Moment (Bass und Akkorde im Echo)
+        pl["Aufbau"] = {2: teile[2], 3: teile[3], 5: acid_b, 6: teile[6]}
+        pl["Aufbau 2"] = {1: halb, 2: hat_b, 3: offen_b, 4: teile[4], 5: acid_c, 6: stab_b}
+        pl["Gipfel"] = {0: teile[0], 1: teile[1], 2: hat_b, 3: offen_b, 4: teile[4], 5: acid_c, 6: stab_b, 7: teile[7]}
+        pl["Nackt"] = {0: kick2, 1: teile[1], 4: teile[4]}
+        pl["Break"] = {4: teile[4], 6: teile[6], 7: {0: schritt(vel=96)}, 3: {k_: v_ for k_, v_ in teile[3].items() if k_ >= 16}}
+        umbenannt = {"Aufbau": "Schwebe", "Aufbau 2": "Schwebe 2", "Nackt": "Riddim", "Gipfel": "Alle"}
+    plan = [(umbenannt.get(n_, n_), pl[n_]) for n_, _ in plan]
     p["titel"] = [t for t, _ in plan]
     for nr, (_, spuren) in enumerate(plan):
         m = leeres_muster(L)
@@ -1060,6 +1258,12 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
                 m["spuren"][t][pos] = list(s)
         p["muster"][nr] = m
     _art_muster(r, p, art)
+    for nr in range(len(plan)):                        # Sicherheitsnetz: keine Variation darf leer sein (z. B. wenn die Art Spuren herausnimmt)
+        if not any(any(sp_) for sp_ in p["muster"][nr]["spuren"]):
+            for pos, s_ in teile[2].items():
+                p["muster"][nr]["spuren"][2][pos] = list(s_)
+            for pos, s_ in teile[4].items():
+                p["muster"][nr]["spuren"][4][pos] = list(s_)
     # eingebaute Bewegungen: das Intro macht den Filter auf, der Aufbau zieht ihn hoch, Voll 3 öffnet die Acid-Linie
     p["muster"][0]["auto"] = {"g:filter": {str(i): round(0.22 + 0.28 * i / (L - 1), 3) for i in range(L)}}
     # die beiden Aufbauten ziehen den Filter nacheinander hoch: der erste bis zur Hälfte, der zweite von dort bis oben
@@ -1071,7 +1275,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     # nie zweimal derselbe Aufbau hintereinander (das klingt wie ein Hänger): meist beide nacheinander, sonst einer von beiden
     wahl_ = r.random()
     aufbau = [9, 12] if wahl_ < 0.6 else ([9] if wahl_ < 0.8 else [12])
-    p["kette"], p["kette_n"] = _kette(r, aufbau)
+    p["kette"], p["kette_n"] = _kette(r, aufbau, sanft=bool(ruhig or stil == "Ambient-Techno"))
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"
     p.pop("_flaeche", None)

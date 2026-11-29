@@ -75,10 +75,9 @@ def karte(app):
                  STOP=("alles still", ROT), BACK=("Rückgängig", ORANGE), UP=("Spur hoch", SPUR_LED[app.spur]), DOWN=("Spur runter", SPUR_LED[app.spur]),
                  LEFT=("Muster zurück", GOLD), RIGHT=("Muster weiter", GOLD),
                  SEL=("Spur stumm", ROT if p["spuren"][app.spur]["p"]["mute"] else dunkler(ROT, 0.35)),
-                 F1=("Drums weg", VIOLETT if app.live["drums"] else dunkler(VIOLETT, 0.4)), F2=("Melodie weg", VIOLETT if app.live["melodie"] else dunkler(VIOLETT, 0.4)),
-                 F3=("Stotter " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1], ROSA), F4=("Filter Mitte", ORANGE))
-        if app.ansicht == "muster":
-            k.update(F1=("Echo-Wurf (halten)", ROSA if app.wurf else dunkler(ROSA, 0.4)), F2=("Springen (halten)", GELB if app.sprung else dunkler(GELB, 0.4)))
+                 )
+        for f_ in ("F1", "F2", "F3", "F4"):                      # der zweite Satz Halte-Effekte (frei belegbar)
+            k[f_] = _f_karte(app, "ALT+" + f_)
         return "ALT gehalten · Schnellgriffe", k, ["Tempo", "Swing", "Filter", "Lautstärke"]
     if e:
         k[e] = (EBENEN[e], WEISS)
@@ -137,11 +136,8 @@ def karte(app):
     k.update(MENU=("Menü", dunkler(GOLD, 0.3)), TEMPO=("Tempo tippen · halten: Szenen", GELB if schlag else MATT),
              PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)),
              REC=("Aufnahme", ROT if app.rec else ((120, 30, 0) if app.mitschnitt else dunkler(ROT, 0.12))))
-    for t, key, name in (("F1", "fill", "Fill"), ("F2", "build", "Aufbau"), ("F3", "stutter", "Stotter"), ("F4", "break", "Break")):
-        k[t] = (name + " (halten)", ORANGE if app.live[key] else dunkler(ORANGE, 0.16))
-    if a == "muster":                                           # im Muster-Fenster: F1/F2 nehmen Drums bzw. Melodie raus (mit ALT: Echo-Wurf, Springen)
-        k["F1"] = ("Drums weg (halten)", VIOLETT if app.live["drums"] else dunkler(VIOLETT, 0.25))
-        k["F2"] = ("Melodie weg (halten)", VIOLETT if app.live["melodie"] else dunkler(VIOLETT, 0.25))
+    for f_ in ("F1", "F2", "F3", "F4"):                          # Halte-Effekte (im Muster-Fenster ein eigener Satz; frei belegbar)
+        k[f_] = _f_karte(app, ("Muster:" if a == "muster" else "") + f_)
     pfeil = dunkler(GOLD, 0.25)
     if a == "raster":
         hat = bool(app.schritt())
@@ -203,6 +199,27 @@ def _muster_schritt(app, d):
     app.melde(f"Muster {M.MUSTER_NAMEN[m]}", 1.5)
 
 
+F_FARBE = {"fill": ORANGE, "build": GELB, "stutter": ROSA, "break": ROT, "drums": VIOLETT, "melodie": VIOLETT, "wurf": ROSA, "hall": GOLD,
+           "sprung": GELB, "tauch": ORANGE}
+
+
+def _f_karte(app, platz):
+    key = app.f_belegung(platz)
+    if not key:
+        return ("", AUS)
+    name = app.F_EFFEKTE[key].split(" (")[0]
+    if key == "stutter":
+        name += " " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1]
+    return (name + " (halten)", F_FARBE[key] if app.f_aktiv(key) else dunkler(F_FARBE[key], 0.3))
+
+
+def _f_druck(app, name, key):
+    """Halte-Effekt einschalten und merken, welche Taste ihn hält."""
+    _f_los(app, name)                                          # (falls von dieser Taste noch etwas hängt)
+    app.f_haelt[name] = key
+    {"wurf": app.echo_wurf, "sprung": app.springen, "hall": app.hall_wurf, "tauch": app.tauchen}.get(key, lambda an_, key=key: app.live_setzen(key, an_))(True)
+
+
 def _alle_laut(app):
     for t in range(M.NT):
         if app.projekt["spuren"][t]["p"]["mute"]:
@@ -214,15 +231,13 @@ def _alle_laut(app):
 
 def _in_ebene(app, e, name, an):
     """Taste, während eine Ebenen-Taste gehalten wird. → True, wenn sie etwas getan hat"""
-    if e == "ALT" and name in ("F1", "F2") and app.ansicht == "muster":
-        key = "wurf" if name == "F1" else "sprung"
-        (app.echo_wurf if name == "F1" else app.springen)(an)
-        (app.alt_fx.add if an else app.alt_fx.discard)(key)
-        return True
-    if e == "ALT" and name in ("F1", "F2"):
-        key = "drums" if name == "F1" else "melodie"
-        app.live_setzen(key, an)
-        (app.alt_fx.add if an else app.alt_fx.discard)(key)
+    if e == "ALT" and name in ("F1", "F2", "F3", "F4"):       # ALT + F-Taste: der zweite Satz Halte-Effekte (frei belegbar)
+        key = app.f_belegung("ALT+" + name)
+        if not key:
+            return False
+        if an:
+            _f_druck(app, name, key)
+            app.alt_fx.add(key)
         return True
     if not an:
         return False
@@ -270,9 +285,23 @@ def _antippen(app, name):
     app.ansicht = a
 
 
+def _f_los(app, name):
+    """Was diese F-Taste beim Drücken eingeschaltet hat, wieder ausschalten – egal, in welchem Fenster oder welcher Ebene
+    man inzwischen ist (sonst bliebe z. B. der Aufbau hängen, wenn man mit gehaltener Taste das Fenster wechselt)."""
+    key = app.f_haelt.pop(name, None)
+    if key is None:
+        return False
+    {"wurf": app.echo_wurf, "sprung": app.springen, "hall": app.hall_wurf, "tauch": app.tauchen}.get(key, lambda an_, key=key: app.live_setzen(key, an_))(False)
+    app.alt_fx.discard(key)
+    app.muster_fx.pop(name, None)
+    return True
+
+
 def taste(app, name, an):
     app.gedrueckt[name] = an
     jetzt = time.monotonic()
+    if not an and _f_los(app, name):                           # Loslassen geht immer vor: auch im Menü, in der Hilfe, in jeder Ebene
+        return
     if name == "BACK_LANG":
         return app.menue() if an else None
     if app.hilfe:
@@ -312,8 +341,8 @@ def taste(app, name, an):
             kurz = jetzt - app.halt_seit < TIPP_SEK
             benutzt = app.halt_benutzt
             app.halt = None
-            for key in list(app.alt_fx):                        # was die Ebene festgehalten hat, loslassen
-                {"wurf": app.echo_wurf, "sprung": app.springen}.get(key, lambda an, key=key: app.live_setzen(key, an))(False)
+            for f_ in [f_ for f_, k_ in list(app.f_haelt.items()) if k_ in app.alt_fx]:   # was die Ebene festgehalten hat, loslassen
+                _f_los(app, f_)
             app.alt_fx.clear()
             if kurz and not benutzt:
                 _antippen(app, name)
@@ -325,19 +354,13 @@ def taste(app, name, an):
         if an and name not in ("F1", "F2", "F3", "F4"):
             app.halt_benutzt = True                             # Taste ohne Bedeutung in dieser Ebene: nichts tun, aber auch kein Tipp
             return
-    # ---- Grundbelegung ----
-    fx = {"F1": "fill", "F2": "build", "F3": "stutter", "F4": "break"}
-    if app.ansicht == "muster" or (not an and name in getattr(app, "muster_fx", {})):
-        # im Muster-Fenster nehmen F1/F2 Drums bzw. Melodie raus; losgelassen wird, was gedrückt wurde – auch nach einem Fensterwechsel
-        if name in ("F1", "F2"):
-            key = app.muster_fx.pop(name, None) if not an else ("drums" if name == "F1" else "melodie")
-            if an:
-                app.muster_fx[name] = key
+    # ---- Grundbelegung: F1–F4 halten = Effekt, solange gedrückt (im Muster-Fenster ein eigener Satz; alles frei belegbar) ----
+    if name in ("F1", "F2", "F3", "F4"):
+        if an:
+            key = app.f_belegung(("Muster:" if app.ansicht == "muster" else "") + name)
             if key:
-                return app.live_setzen(key, an)
-            return
-    if name in fx:
-        return app.live_setzen(fx[name], an)
+                _f_druck(app, name, key)
+        return
     if not an:
         return
     if name == "PLAY":

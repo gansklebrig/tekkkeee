@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Suche nach Ton-Fehlern am echten Klang-Kern (ohne Soundkarte gerechnet): Jeder Stil in jeder wichtigen Variation –
+kommt Ton, übersteuert nichts, sind die Stile ähnlich laut? Bleibt nach Stop etwas hängen? Was passiert nach gehaltenen
+Effekten (Aufbau, Stotter, Break, Echo- und Hall-Wurf, Tauchen), nach wildem Variations-Wechsel, nach einem weichen
+Übergang mit Lautstärke-Rampen?   python3 tests/ton_test.py"""
+import os
+import sys
+import tempfile
+import time
+
+import numpy as np
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HIER))
+TMP = tempfile.mkdtemp(prefix="tekk-ton-")
+os.environ.update(TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock", TM_TON_SOCK=TMP + "/ton.sock", TM_TON_SHM=TMP + "/zustand", TM_GERAETE=TMP + "/g.json")
+
+import generator  # noqa: E402
+import klang  # noqa: E402
+import maschine  # noqa: E402
+import modell as M  # noqa: E402
+
+RATE, BLOCK = 48000, 256
+fehler = []
+VORRAT = {}
+
+
+def pruef(ok, text):
+    print(("  ✓ " if ok else "  ✗ ") + text, flush=True)
+    if not ok:
+        fehler.append(text)
+
+
+def neue_maschine():
+    m = maschine.Maschine()
+    m.rate, m.block = RATE, BLOCK
+    m.kern = maschine.Kern(RATE)
+    if not VORRAT:
+        for i in range(len(klang.NAMEN)):
+            VORRAT[i] = klang.wav_lesen(klang.pfad(maschine.DATEN, i), RATE)
+        for name in klang.frei_liste():
+            VORRAT[klang.frei_slot(name)] = klang.wav_lesen(klang.frei_pfad(name), RATE)
+    for slot, daten in VORRAT.items():
+        m.kern.sample_setzen(slot, daten)
+    return m
+
+
+def rechnen(m, sek):
+    n = int(sek * RATE / BLOCK)
+    aus = np.zeros((n * BLOCK, 2), np.float32)
+    a, b = np.zeros(BLOCK, np.float32), np.zeros(BLOCK, np.float32)
+    for i in range(n):
+        m.kern.block(BLOCK, None, None, a, b, [])
+        aus[i * BLOCK:(i + 1) * BLOCK, 0] = a
+        aus[i * BLOCK:(i + 1) * BLOCK, 1] = b
+    return aus
+
+
+def laden(m, p, muster=2):
+    for b in M.befehle(p):
+        m.befehl(b)
+    for i in range(M.NPAT):
+        mu = p["muster"][i]
+        m.befehl({"c": "len", "m": i, "v": int(mu["len"])})
+        for t in range(M.NT):
+            m.befehl({"c": "tlen", "m": i, "t": t, "v": int(mu["tlen"][t])})
+            m.befehl({"c": "schritte", "m": i, "t": t, "d": M.muster_bytes(mu, t).hex()})
+    m.befehl({"c": "muster", "m": muster})
+    rechnen(m, 0.4)                                             # die Befehle kommen portionsweise an
+
+
+def rms(x):
+    return float(np.sqrt(np.mean(np.asarray(x, dtype=np.float64) ** 2)))
+
+
+def g(m, k, v):
+    m.befehl({"c": "g", "k": k, "v": v})
+
+
+klang.werk_bauen(maschine.DATEN, RATE)
+m = neue_maschine()
+
+print("1. Jeder Stil: es kommt Ton, nichts übersteuert, die Stile sind ähnlich laut")
+laut = {}
+for stil in generator.STIL_NAMEN:
+    werte = []
+    for saat in (1, 2, 3):
+        p = generator.erzeugen(stil, saat=saat)
+        for mu, name in ((2, "Voll"), (1, "Haupt"), (8, "Gipfel"), (3, "Break")):
+            laden(m, p, mu)
+            m.befehl({"c": "play", "an": 1})
+            x = rechnen(m, 5.0)
+            m.befehl({"c": "play", "an": 0})
+            for t in range(M.NT):
+                m.befehl({"c": "los", "t": t})
+            rechnen(m, 0.3)
+            r_, spitze = rms(x[RATE:]), float(np.abs(x).max())
+            if not np.isfinite(x).all():
+                pruef(False, f"{stil} {saat} {name}: kein gültiges Signal (NaN)")
+            if spitze > 1.0001:
+                pruef(False, f"{stil} {saat} {name}: übersteuert (Spitze {spitze:.2f})")
+            if name != "Break" and r_ < 0.02:
+                pruef(False, f"{stil} {saat} {name}: zu leise oder stumm (RMS {r_:.3f})")
+            if abs(float(x.mean())) > 0.02:
+                pruef(False, f"{stil} {saat} {name}: Gleichanteil {float(x.mean()):.3f}")
+            if name == "Voll":
+                werte.append(r_)
+                if rms(x[RATE:, 0]) < 0.3 * rms(x[RATE:, 1]) or rms(x[RATE:, 1]) < 0.3 * rms(x[RATE:, 0]):
+                    pruef(False, f"{stil} {saat}: eine Seite fehlt fast (links {rms(x[:, 0]):.3f}, rechts {rms(x[:, 1]):.3f})")
+    laut[stil] = sum(werte) / len(werte)
+leise, lautest = min(laut, key=laut.get), max(laut, key=laut.get)
+print("   Lautheit „Voll“ je Stil:", " · ".join(f"{k} {20 * np.log10(v):.0f} dB" for k, v in laut.items()))
+pruef(laut[lautest] / laut[leise] < 2.6, f"zwischen dem leisesten ({leise}) und dem lautesten Stil ({lautest}) liegen {20 * np.log10(laut[lautest] / laut[leise]):.1f} dB (höchstens 8)")
+pruef(not fehler, "45 Würfe × 4 Variationen ohne Befund")
+
+print("2. Nach Stop bleibt nichts hängen")
+for stil in ("Psycore", "Dub", "Synthwave", "Ambient-Techno", "Tekk"):
+    p = generator.erzeugen(stil, saat=5)
+    laden(m, p, 2)
+    m.befehl({"c": "play", "an": 1})
+    rechnen(m, 3.0)
+    m.befehl({"c": "play", "an": 0})
+    for t in range(M.NT):
+        m.befehl({"c": "los", "t": t})
+    x = rechnen(m, 14.0)
+    pruef(rms(x[-RATE:]) < 0.002, f"{stil}: 13 s nach Stop ist es still (RMS {rms(x[-RATE:]):.5f})")
+
+print("3. Gehaltene Effekte: währenddessen kein Unfug, danach klingt es wieder wie vorher")
+p = generator.erzeugen("Tekk", saat=7)
+laden(m, p, 2)
+m.befehl({"c": "play", "an": 1})
+rechnen(m, 2.0)
+vorher = rms(rechnen(m, 4.0))
+
+
+def effekt(name, an, aus_, grenze=(0.6, 1.6)):
+    for k, v in an:
+        m.befehl(k) if isinstance(k, dict) else g(m, k, v)
+    x = rechnen(m, 4.0)
+    for k, v in aus_:
+        m.befehl(k) if isinstance(k, dict) else g(m, k, v)
+    rechnen(m, 6.0)                                             # Fahnen ausklingen lassen
+    danach = rms(rechnen(m, 4.0))
+    pruef(np.isfinite(x).all() and float(np.abs(x).max()) <= 1.0001, f"{name}: währenddessen sauber (Spitze {float(np.abs(x).max()):.2f})")
+    pruef(grenze[0] < danach / vorher < grenze[1], f"{name}: danach wieder wie vorher ({danach / vorher * 100:.0f} %)")
+
+
+def sends(key, plus):
+    return [({"c": "p", "t": t, "k": M.PI[key], "v": min(1.0, float(p["spuren"][t]["p"].get(key, 0)) + plus)}, None) for t in (1, 2, 3, 5, 6, 7)]
+
+
+effekt("Aufbau", [("build", 1)], [("build", 0)])
+effekt("Stotter 1/16", [("stutter", 1.0)], [("stutter", 0)])
+effekt("Stotter 1/32", [("stutter", 0.5)], [("stutter", 0)])
+effekt("Break", [("breakmask", M.MASKEN["break"])], [("breakmask", 0)])
+effekt("Drums weg", [("breakmask", M.MASKEN["drums"])], [("breakmask", 0)])
+effekt("Fill", [("fill", 1)], [("fill", 0)])
+effekt("Echo-Wurf", sends("dly", 0.65) + [("dly_fb", 0.86)], sends("dly", 0.0) + [("dly_fb", float(p["g"]["dly_fb"]))])
+effekt("Hall-Wurf", sends("rev", 0.7) + [("rev_size", 0.96), ("rev_mix", 1.3)], sends("rev", 0.0) + [("rev_size", float(p["g"]["rev_size"])), ("rev_mix", float(p["g"]["rev_mix"]))])
+effekt("Tauchen", [("filter", 0.14), ("fres", 0.55)], [("filter", float(p["g"]["filter"])), ("fres", float(p["g"]["fres"]))])
+effekt("Ausdünnen bis zur Kick", [("breakmask", 0b11111110)], [("breakmask", 0)])
+effekt("Transponieren +12/−12", [("transpose", 12)], [("transpose", 0)])
+
+print("4. Echo und Hall am Anschlag laufen nicht davon")
+for t in range(M.NT):
+    m.befehl({"c": "p", "t": t, "k": M.PI["dly"], "v": 1.0})
+    m.befehl({"c": "p", "t": t, "k": M.PI["rev"], "v": 1.0})
+g(m, "dly_fb", 0.92)
+g(m, "dly_mix", 1.5)
+g(m, "rev_mix", 1.5)
+g(m, "rev_size", 1.0)
+x = rechnen(m, 25.0)
+pruef(np.isfinite(x).all() and float(np.abs(x).max()) <= 1.0001, f"25 s alles voll aufgedreht: begrenzt (Spitze {float(np.abs(x).max()):.2f})")
+pruef(rms(x[-2 * RATE:]) < 3.0 * max(1e-6, rms(x[2 * RATE:4 * RATE])), "die Lautstärke schaukelt sich nicht auf")
+laden(m, p, 2)
+rechnen(m, 6.0)
+pruef(0.6 < rms(rechnen(m, 4.0)) / vorher < 1.6, "zurückgestellt: klingt wieder wie vorher")
+
+print("5. Wilder Wechsel der Variationen und des Tempos")
+r = np.random.default_rng(3)
+x = []
+for i in range(120):
+    m.befehl({"c": "muster", "m": int(r.integers(0, 13))})
+    if i % 7 == 0:
+        g(m, "bpm", float(r.integers(60, 240)))
+    x.append(rechnen(m, 0.08))
+x = np.concatenate(x)
+pruef(np.isfinite(x).all() and float(np.abs(x).max()) <= 1.0001 and rms(x) > 0.02, f"120 Wechsel in 10 s: sauber (Spitze {float(np.abs(x).max()):.2f}, RMS {rms(x):.2f})")
+
+print("6. Tausch im Leisen (wie beim weichen Übergang): kein Knacks, wenn eine Spur bei Lautstärke null ausgetauscht wird")
+alt, neu = generator.erzeugen("Techno", saat=11), generator.erzeugen("Dub", saat=12)
+laden(m, alt, 2)
+g(m, "bpm", float(alt["g"]["bpm"]))
+rechnen(m, 3.0)
+schritte = 40
+teile = []
+for t in (4, 5, 6):                                             # tonale Spuren leiser fahren …
+    v0 = float(alt["spuren"][t]["p"]["vol"])
+    for i in range(schritte):
+        m.befehl({"c": "p", "t": t, "k": M.PI["vol"], "v": v0 * (1 - (i + 1) / schritte)})
+        teile.append(rechnen(m, 0.01))
+for t in (4, 5, 6):                                             # … im Leisen tauschen …
+    for b in M.befehle_spur(neu, t):
+        m.befehl(dict(b, v=0.0) if b["k"] == M.PI["vol"] else b)
+vor_tausch = rechnen(m, 0.05)
+nach_tausch = rechnen(m, 0.3)
+sprung = float(np.abs(np.diff(np.concatenate([vor_tausch, nach_tausch])[:, 0])).max())
+normal = float(np.abs(np.diff(np.concatenate(teile)[:, 0])).max())
+pruef(sprung < max(0.25, 2.5 * normal), f"am Tausch-Punkt kein Sprung im Signal (größter Schritt {sprung:.3f}, sonst {normal:.3f})")
+for t in (4, 5, 6):                                             # … und wieder heraufholen
+    v1 = float(neu["spuren"][t]["p"]["vol"])
+    for i in range(schritte):
+        m.befehl({"c": "p", "t": t, "k": M.PI["vol"], "v": v1 * (i + 1) / schritte})
+        rechnen(m, 0.01)
+x = rechnen(m, 3.0)
+pruef(np.isfinite(x).all() and rms(x) > 0.02 and float(np.abs(x).max()) <= 1.0001, "danach spielt es sauber weiter")
+
+print()
+if fehler:
+    print(f"{len(fehler)} Fehler:", *fehler, sep="\n  ")
+    sys.exit(1)
+print(f"Ton-Test: alles in Ordnung ({time.strftime('%H:%M:%S')})")
