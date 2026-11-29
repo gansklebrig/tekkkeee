@@ -469,6 +469,8 @@ class App:
         self.echo = ("", (0, 0, 0), 0.0)                       # Rückmeldung zum letzten Tastendruck (Text, Farbe, Zeit)
         self.regler_puls = [0.0] * 4
         self.gruppe_merk = {}
+        self.gruppe_grund = {}
+        self.regler_fx, self.regler_fx_an = "stutter", False
         if self.e.get("regler_stand") != self.REGLER_STAND:    # die Auswahl der Drehregler wurde neu geordnet – alte Wahl verwerfen
             self.e["regler_wahl"], self.e["regler_stand"] = {}, self.REGLER_STAND
         if self.e.get("ueb_stand") != 2:                       # seit 0.27 gibt es die weichen Übergänge: einmalig auf „von selbst“ stellen
@@ -2147,13 +2149,23 @@ class App:
 
     # Was ein Drehregler außer seiner Grundbelegung noch sein kann: Regler drücken + drehen (oder oben auf sein Feld tippen)
     # schaltet durch. Gemerkt je Fenster und Regler – so spart man sich den Sprung in ein anderes Fenster.
-    # Bewusst wenige, dafür solche, die man beim Spielen wirklich greift – grobe Griffe zuerst, Feinheiten der gewählten Spur zuletzt.
-    REGLER_FACH = [("g", "filter"), ("m", "echo"), ("m", "hall"), ("g", "drive"), ("m", "duenn"), ("m", "variation"),
-                   ("m", "drums"), ("m", "bass"), ("m", "melodie"), ("g", "transpose"), ("g", "bpm"), ("m", "stil"),
-                   ("p", "vol"), ("p", "cut"), ("p", "decay"), ("p", "tune"), ("g", "fx2_mix"), ("g", "vol"),
-                   ("x", "musterlaenge"), ("x", "spurlaenge")]         # zum Bauen, ganz hinten
-    REGLER_STAND = 2                                            # ändert sich die Liste, gilt die gemerkte Wahl nicht mehr
-    GRUPPEN = {"drums": ("Drums", (0, 1, 2, 3)), "bass": ("Bass", (4,)), "melodie": ("Melodie", (5, 6, 7))}
+    # Zugeschnitten aufs Spielen: zuerst die Effekte und Live-Griffe, dann Griffe auf ganze Gruppen (Melodie, Bass, Drums),
+    # dann die gewählte Spur – Pegel und Bauen stehen ganz hinten. Oben auf das Feld tippen öffnet dieselbe Auswahl als Liste.
+    REGLER_SORTIMENT = [
+        ("Effekte", [("g", "filter"), ("g", "fres"), ("m", "echo"), ("g", "dly_time"), ("m", "hall"), ("g", "drive"),
+                     ("g", "fx2_mix"), ("g", "fx2_rate"), ("g", "fx2_tiefe"), ("g", "fx2_art")]),
+        ("Live", [("m", "effekt"), ("m", "stotter"), ("m", "duenn"), ("m", "variation"), ("g", "transpose"), ("m", "stil")]),
+        ("Melodie · Bass · Drums", [("s", "melodie.cut"), ("s", "melodie.dly"), ("s", "melodie.rev"), ("s", "bass.cut"), ("s", "becken.cut"),
+                                    ("s", "drums.dly"), ("s", "drums.rev")]),
+        ("Gewählte Spur", [("p", "cut"), ("p", "dly"), ("p", "rev"), ("p", "decay"), ("p", "tune"), ("p", "drive")]),
+        ("Pegel und Bauen", [("m", "drums"), ("m", "bass"), ("m", "melodie"), ("p", "vol"), ("g", "vol"), ("x", "musterlaenge"), ("x", "spurlaenge")]),
+    ]
+    REGLER_FACH = [e_ for _, liste_ in REGLER_SORTIMENT for e_ in liste_]
+    REGLER_STAND = 3                                            # ändert sich die Liste, gilt die gemerkte Wahl nicht mehr
+    GRUPPEN = {"drums": ("Drums", (0, 1, 2, 3)), "bass": ("Bass", (4,)), "melodie": ("Melodie", (5, 6, 7)), "becken": ("Becken", (2, 3))}
+    GRUPPEN_GRIFF = {"cut": "{}-Filter", "dly": "{} → Echo", "rev": "{} → Hall"}
+    REGLER_EFFEKTE = ("stutter", "roll", "fill", "build", "break", "drums", "melodie", "boden", "tops", "bass", "kick", "wurf", "hall", "tauch", "steig",
+                      "hoch", "zerre", "strudel", "bremse")
     DUENN_FOLGE = (7, 6, 5, 3, 2, 1, 4)                         # in dieser Reihenfolge fallen die Spuren weg – die Kick bleibt bis zuletzt
 
     def _maske(self):
@@ -2182,20 +2194,46 @@ class App:
         self.glob_aendern("rev_mix", wert=m * 1.5)
         self.glob_aendern("rev_size", wert=0.35 + m * 0.6)
 
-    def gruppe_pegel(self, name):
+    def gruppe_pegel(self, name, key="vol"):
         sp = self.projekt["spuren"]
-        return max(sp[t_]["p"]["vol"] for t_ in self.GRUPPEN[name][1])
+        return max(sp[t_]["p"][key] for t_ in self.GRUPPEN[name][1])
 
-    def gruppe_dreh(self, name, d):
-        """Pegel einer ganzen Gruppe – das Verhältnis der Spuren untereinander bleibt."""
-        alt = self.gruppe_pegel(name)
-        neu = max(0.0, min(1.2, alt + d * 0.04))
-        merk = self.gruppe_merk.setdefault(name, {})
+    def _gruppe_ort(self, name, key):
+        return f"{name}.{key}/{self.projekt.get('name')}/{self.projekt.get('saat')}"
+
+    def gruppe_dreh(self, name, d, key="vol"):
+        """Ein Regler einer ganzen Gruppe (Pegel, Filter, Echo- oder Hall-Anteil) – das Verhältnis der Spuren untereinander bleibt."""
+        alt = self.gruppe_pegel(name, key)
+        neu = max(0.0, min(1.2 if key == "vol" else 1.0, alt + d * 0.04))
+        merk = self.gruppe_merk.setdefault(name if key == "vol" else f"{name}.{key}", {})
+        self.gruppe_grund.setdefault(self._gruppe_ort(name, key), {t_: self.projekt["spuren"][t_]["p"][key] for t_ in self.GRUPPEN[name][1]})
         if alt > 0.02:                                          # Verhältnis merken, solange etwas zu hören ist
             for t_ in self.GRUPPEN[name][1]:
-                merk[t_] = self.projekt["spuren"][t_]["p"]["vol"] / alt
+                merk[t_] = self.projekt["spuren"][t_]["p"][key] / alt
         for t_ in self.GRUPPEN[name][1]:
-            self.spur_aendern(t_, "vol", wert=neu * merk.get(t_, 1.0))
+            self.spur_aendern(t_, key, wert=neu * (merk.get(t_, 1.0) if alt > 0.02 or key == "vol" else 1.0))
+
+    def gruppe_zurueck(self, name, key):
+        """Regler drücken: die Gruppe steht wieder so, wie sie vor dem ersten Dreh war."""
+        for t_, v in (self.gruppe_grund.pop(self._gruppe_ort(name, key), None) or {}).items():
+            self.spur_aendern(t_, key, wert=v)
+
+    def regler_effekt_dreh(self, d):
+        """Live-Effekt auf dem Drehregler: drehen wählt (ein laufender wird dabei losgelassen), drücken schaltet ein und aus."""
+        if self.regler_fx_an:
+            self.effekt(self.regler_fx, False)
+            self.regler_fx_an = False
+        n = self.REGLER_EFFEKTE
+        self.regler_fx = n[(n.index(self.regler_fx) + (1 if d > 0 else -1)) % len(n)]
+
+    def regler_effekt_druck(self):
+        self.regler_fx_an = not self.regler_fx_an
+        self.effekt(self.regler_fx, self.regler_fx_an)
+
+    def stotter_dreh(self, d):
+        self.e["stotter"] = (self.e["stotter"] + (1 if d > 0 else -1)) % len(M.STOTTER)
+        if self.live.get("stutter"):
+            self.ton.cmd(c="g", k="stutter", v=M.STOTTER[self.e["stotter"]][0])
 
     def variation_dreh(self, d):
         """Zur nächsten Variation, in der etwas steht (leere Muster werden übersprungen)."""
@@ -2213,12 +2251,29 @@ class App:
 
     def _regler_aus_fach(self, art, key):
         if art == "g" and key in M.GLOBAL_REGLER:
+            if key == "fres":
+                return self.r_glob(key, lambda: self.glob_aendern("fres", wert=0.25), 2)
+            if key == "transpose":
+                return self.r_glob(key, lambda: self.glob_aendern("transpose", wert=0))
             return self.r_glob(key, None, 2 if key in ("filter", "vol", "dly_fb", "rev_mix", "rev_size", "drive", "dly_mix", "fx2_mix", "fx2_rate", "fx2_tiefe", "fres") else 1)
         if art == "p" and key in M.SPUR_REGLER:
             r = self.r_spur(key)
             return (f"{r[0]} · {self.projekt['spuren'][self.spur]['name']}",) + tuple(r[1:])
+        if art == "s":
+            name, was = key.split(".")
+            v = self.gruppe_pegel(name, was)
+            return (self.GRUPPEN_GRIFF[was].format(self.GRUPPEN[name][0]), "offen" if was == "cut" and v >= 0.99 else f"{v * 100:.0f} %", v,
+                    lambda d: self.gruppe_dreh(name, d, was), lambda: self.gruppe_zurueck(name, was))
         if art == "m":
             g = self.projekt["g"]
+            if key == "effekt":
+                return ("Effekt · drücken schaltet", self.F_EFFEKTE[self.regler_fx].split(" (")[0] + (" ●" if self.regler_fx_an else ""),
+                        1.0 if self.regler_fx_an else (self.REGLER_EFFEKTE.index(self.regler_fx) + 1) / len(self.REGLER_EFFEKTE) * 0.6,
+                        self.regler_effekt_dreh, self.regler_effekt_druck)
+            if key == "stotter":
+                an = bool(self.live.get("stutter"))
+                return ("Stotter · drücken schaltet", M.STOTTER[self.e["stotter"] % len(M.STOTTER)][1] + (" ●" if an else ""), 1.0 if an else 0.3,
+                        self.stotter_dreh, lambda: self.live_setzen("stutter", not self.live.get("stutter")))
             if key == "echo":
                 v = g["dly_mix"] / 1.5
                 return ("Echo", f"{v * 100:.0f} %", v, lambda d: self.echo_dreh(d), lambda: self.echo_dreh(wert=0.0 if v > 0.02 else 0.67))
@@ -2283,6 +2338,40 @@ class App:
             wahl.pop(key, None)
         json_speichern(EINST, self.e)
         self.melde(f"Regler {i + 1}: {self.regler()[i][0]}" + ("" if w else " (Grundbelegung)"), 1.5)
+
+    def regler_setzen(self, i, w):
+        """Belegung dieses Drehreglers festlegen (0 = Grundbelegung des Fensters); lag sie schon auf einem anderen Regler, wird der frei."""
+        wahl = self.e.setdefault("regler_wahl", {})
+        ort = self._regler_ort()
+        for j in range(4):
+            if w and j != i and wahl.get(f"{ort}:{j}", 0) == w:
+                wahl.pop(f"{ort}:{j}", None)
+        if w:
+            wahl[f"{ort}:{i}"] = w
+        else:
+            wahl.pop(f"{ort}:{i}", None)
+        json_speichern(EINST, self.e)
+        self.liste = None
+        self.melde(f"Regler {i + 1}: {self.regler()[i][0]}" + ("" if w else " (Grundbelegung)"), 1.5)
+
+    def regler_liste(self, i):
+        """Was dieser Drehregler in diesem Fenster einstellt – eine Liste, eine Ebene."""
+        jetzt = (self.e.get("regler_wahl") or {}).get(f"{self._regler_ort()}:{i}", 0)
+        grund = self._regler_grund()[i]
+        z = [{"text": f"Grundbelegung: {grund[0]}", "ok": lambda: self.regler_setzen(i, 0), **({"farbe": B.GOLD2} if not jetzt else {})}]
+        w, wahl_zeile = 0, 0
+        for titel, eintraege in self.REGLER_SORTIMENT:
+            z.append({"text": titel, "kopf": True})
+            for art, key in eintraege:
+                w += 1
+                r = self._regler_aus_fach(art, key)
+                if not r:
+                    continue
+                if w == jetzt:
+                    wahl_zeile = len(z)
+                z.append({"text": r[0], "wert": lambda art=art, key=key: (self._regler_aus_fach(art, key) or ("", ""))[1], "ok": lambda w=w: self.regler_setzen(i, w),
+                          **({"farbe": B.GOLD2} if w == jetzt else {})})
+        self.liste = B.Liste(self, f"Drehregler {i + 1} in diesem Fenster", z, wahl_zeile)
 
     def _regler_grund(self):
         a = self.ansicht
@@ -2371,6 +2460,7 @@ class App:
         for k in list(self.live):
             self.live[k] = False
         self.duenn = 0
+        self.regler_fx_an = False
         self.echo_wurf(False)
         self.hall_wurf(False)
         self.tauchen(False)

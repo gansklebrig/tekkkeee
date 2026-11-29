@@ -322,31 +322,40 @@ Koto, Nylon-Gitarre, Sitar, Cello, Geige, kurze Streicher, Akkordeon, Celesta, V
 - **Übergang wählen:** Würfel-Knopf lang drücken (oder Einstellungen → „Übergang beim Würfeln“): jedes Mal anders,
   ein bestimmter der elf – oder keiner.
 
-## Drehregler durchschalten
+## Drehregler belegen
 
-Jeder der vier Drehregler kann mehr als seine Grundbelegung: **Regler drücken und dabei drehen** (oder oben auf sein Feld
-tippen) schaltet durch, was er einstellt. Die Auswahl ist auf das Spielen zugeschnitten – grobe Griffe zuerst:
+Jeder der vier Drehregler kann mehr als seine Grundbelegung. Zwei Wege:
+- **Oben auf sein Feld tippen** öffnet die Auswahl als Liste – antippen legt die Belegung auf diesen Regler.
+- **Regler drücken und dabei drehen** schaltet dieselbe Auswahl der Reihe nach durch.
 
-| Regler | drehen | drücken |
-|---|---|---|
-| Filter | zu ⇄ offen ⇄ hoch | Mitte |
-| Echo | Pegel und Länge der Echos zusammen | aus ⇄ zwei Drittel |
-| Hall | Pegel und Raumgröße zusammen | aus ⇄ zwei Drittel |
-| Master-Zerre | Zerre über alles | – |
-| Ausdünnen | nimmt Spur um Spur heraus: FX, Stab, Acid, Becken, Hat, Snare, Bass – die Kick bleibt | alles wieder da |
-| Variation | zur nächsten / vorigen Variation, in der etwas steht (wechselt im Takt) | nächste |
-| Drums · Bass · Melodie | Pegel der ganzen Gruppe, das Verhältnis der Spuren bleibt | – |
-| Transponieren, Tempo | Halbtöne, BPM | – |
-| Stil | Stil für den nächsten Wurf | würfelt |
-| gewählte Spur | Lautstärke, Filter, Ausklang, Stimmung | – |
-| Effekt-Pegel, Lautstärke | zweiter Effekt, Gesamtlautstärke | – |
-| Musterlänge, Spurlänge | zum Bauen, ganz hinten | – |
+Die Auswahl ist aufs Spielen zugeschnitten: zuerst Effekte und Live-Griffe, Pegel stehen ganz hinten (ab 0.46).
 
+| Gruppe | Regler | drehen | drücken |
+|---|---|---|---|
+| Effekte | Filter | zu ⇄ offen ⇄ hoch | – |
+| | Filter-Resonanz | wie stark der Filter pfeift | zurück auf 25 % |
+| | Echo | Pegel und Länge der Echos zusammen | aus ⇄ zwei Drittel |
+| | Delay-Zeit | Abstand der Echos (1/16 … 1/2) | – |
+| | Hall | Pegel und Raumgröße zusammen | aus ⇄ zwei Drittel |
+| | Master-Zerre | Zerre über alles | – |
+| | Psy-Effekt: Pegel · Tempo · Tiefe · Art | der zweite Effekt (Phaser, Flanger, Bit-Brecher) | – |
+| Live | Effekt | wählt einen Live-Effekt: Stotter, Wirbel, Fill, Aufbau, Break, Drums weg, Melodie weg, Nur Kick und Bass, Becken weg, Bass weg, Kick weg, Echo-Wurf, Hall-Wurf, Tauchen, Steigen, Oktave hoch, Zerre, Strudel, Bandbremse | schaltet ihn ein und aus (er bleibt an, ● im Feld) |
+| | Stotter | Länge des Stotterns (1/4 … 1/32) | Stotter ein/aus |
+| | Ausdünnen | nimmt Spur um Spur heraus: FX, Stab, Acid, Becken, Hat, Snare, Bass – die Kick bleibt | alles wieder da |
+| | Variation | zur nächsten / vorigen Variation, in der etwas steht (wechselt im Takt) | nächste |
+| | Transponieren | Halbtöne | zurück auf 0 |
+| | Stil | Stil für den nächsten Wurf | würfelt |
+| Melodie · Bass · Drums | Melodie-Filter · Bass-Filter · Becken-Filter | schließt den Filter der ganzen Gruppe (Acid, Stab, FX · Bass · Hat, Offen) | wie vorher |
+| | Melodie → Echo · Melodie → Hall | schickt die Melodie-Spuren ins Echo / in den Hall | wie vorher |
+| | Drums → Echo · Drums → Hall | dasselbe für Kick, Snare, Hat, Offen | wie vorher |
+| Gewählte Spur | Filter · Delay · Hall · Ausklang · Stimmung · Zerre | nur die Spur, die gerade gewählt ist | – |
+| Pegel und Bauen | Drums · Bass · Melodie leiser/lauter, Pegel der Spur, Lautstärke, Musterlänge, Spurlänge | ganz hinten | – |
+
+Weiterdrehen am Effekt-Regler lässt den laufenden Effekt los; STOP lässt wie immer alles los.
 Die Wahl merkt sich die Maschine je Fenster und Regler; ein goldener Punkt im Feld zeigt, dass ein Regler umbelegt ist.
-Zurückdrehen führt zur Grundbelegung. Nur drücken (ohne Drehen) löst die Zweitfunktion aus.
-Grundbelegung im Live-Fenster: Filter · Echo · Hall · Ausdünnen. Im Muster-Fenster: Tempo · Filter · Echo · Ausdünnen.
-Ein neuer Wurf bringt herausgedrehte Spuren von selbst zurück. (Swing, Resonanz, Delay-Zeit und Panorama stehen nicht mehr zur
-Wahl – sie bleiben im Klang- und Effekt-Fenster. Mit Version 0.23 beginnt die gemerkte Wahl einmal neu.)
+Legt man eine Belegung auf einen zweiten Regler, wird der erste wieder frei. Nur drücken (ohne Drehen) löst die Zweitfunktion aus.
+Grundbelegung im Spielen-Fenster: Tempo · Filter · Echo · Ausdünnen. Ein neuer Wurf bringt herausgedrehte Spuren von selbst zurück.
+Mit Version 0.46 beginnt die gemerkte Wahl einmal neu (Tempo und Swing stehen nicht mehr zur Wahl – ALT + Regler 1/2 stellt sie überall).
 
 **Musterlänge** = wie viele Schritte das Muster hat, bevor es von vorn beginnt (16, 32, 48 oder 64 = ein bis vier Takte).
 **Länge <Spur>** = diese eine Spur beginnt schon früher wieder von vorn (z. B. nach 12 Schritten), während der Rest weiterläuft –

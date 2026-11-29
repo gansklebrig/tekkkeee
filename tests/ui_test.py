@@ -678,12 +678,62 @@ for _ in range(60):
         break
 pruef(not app.regler_gewaehlt(1) and [r[0] for r in app.regler()] == namen0, "zurückdrehen landet wieder bei der Grundbelegung")
 alle = set()
-for _ in range(40):
+for _ in range(80):
     app.regler_weiter(3, 1)
     alle.add(app.regler()[3][0])
 app.e["regler_wahl"] = {}
-pruef(12 <= len(alle) <= 20 and {"Hall", "Variation", "Transponieren"} <= alle and not any("Swing" in x for x in alle),
-      f"zur Wahl stehen {len(alle)} Regler für den Auftritt (Echo, Hall, Ausdünnen, Variation, Gruppen …)")
+pruef(26 <= len(alle) <= 34 and {"Hall", "Variation", "Transponieren", "Effekt · drücken schaltet", "Melodie → Echo", "Bass-Filter", "Filter-Res."} <= alle
+      and not any("Swing" in x for x in alle), f"zur Wahl stehen {len(alle)} Regler – Effekte und Live-Griffe zuerst")
+fach_ = [app._regler_aus_fach(*e_) for e_ in app.REGLER_FACH[:23]]
+pruef(all(fach_) and not any(r_[0].startswith("Pegel") or "Lautstärke" in r_[0] or "leiser" in r_[0] for r_ in fach_), "die ersten 23 der Auswahl sind Effekte und Live-Griffe – kein einziger Pegel")
+print("Drehregler: Auswahl als Liste, Effekt-Regler, Gruppen-Griffe")
+app.ansicht, app.mseite, app.liste = "muster", 0, None
+runde(2)
+app.regler_liste(2)
+runde(2)
+foto("29b-regler-liste")
+zl = app.liste.zeilen
+pruef(app.liste is not None and zl[0]["text"].startswith("Grundbelegung") and [z_["text"] for z_ in zl if z_.get("kopf")] == [n_ for n_, _ in app.REGLER_SORTIMENT],
+      "oben auf das Regler-Feld tippen öffnet die Auswahl: Grundbelegung, dann Effekte · Live · Gruppen · gewählte Spur · Pegel und Bauen")
+next(z_ for z_ in zl if z_["text"] == "Effekt · drücken schaltet")["ok"]()
+pruef(app.liste is None and app.regler()[2][0] == "Effekt · drücken schaltet" and app.regler_gewaehlt(2), "antippen legt den Effekt-Regler auf Regler 3, die Liste schließt")
+app.regler_liste(1)
+next(z_ for z_ in app.liste.zeilen if z_["text"] == "Effekt · drücken schaltet")["ok"]()
+pruef(app.regler()[1][0] == "Effekt · drücken schaltet" and app.regler()[2][0] != "Effekt · drücken schaltet", "dieselbe Belegung auf einen anderen Regler gelegt: der erste wird wieder frei")
+r_ = app.regler()[1]
+pruef("Stotter" in r_[1] and "●" not in r_[1] and not app.live["stutter"], f"Effekt-Regler zeigt den gewählten Effekt ({r_[1]})")
+r_[4]()
+pruef(app.live["stutter"] and "●" in app.regler()[1][1], "drücken schaltet ihn ein – er bleibt an")
+app.regler()[1][3](1)
+pruef(not app.live["stutter"] and "Wirbel" in app.regler()[1][1] and "●" not in app.regler()[1][1], "weiterdrehen lässt ihn los und wählt den nächsten (Wirbel)")
+for _ in range(4):
+    app.regler()[1][3](1)
+pruef("Drums weg" in app.regler()[1][1], f"… bis „Drums weg“ ({app.regler()[1][1]})")
+app.regler()[1][4]()
+pruef(app.live["drums"] and app._maske() & 0b1111 == 0b1111, "drücken: die Drums sind weg")
+app.taste("STOP", True)
+app.taste("STOP", False)
+pruef(not app.live["drums"] and not app.regler_fx_an and "●" not in app.regler()[1][1], "STOP lässt auch den eingerasteten Regler-Effekt los")
+app.e["regler_wahl"] = {}
+cut0 = [app.projekt["spuren"][t_]["p"]["cut"] for t_ in (5, 6, 7)]
+dly0 = [app.projekt["spuren"][t_]["p"]["dly"] for t_ in (5, 6, 7)]
+rm = app._regler_aus_fach("s", "melodie.cut")
+rm[3](-10)
+cut1 = [app.projekt["spuren"][t_]["p"]["cut"] for t_ in (5, 6, 7)]
+pruef(rm[0] == "Melodie-Filter" and all(b_ < a_ for a_, b_ in zip(cut0, cut1) if a_ > 0.05) and abs(max(cut1) - (max(cut0) - 0.4)) < 0.03,
+      f"Melodie-Filter schließt Acid, Stab und FX gemeinsam ({cut0} → {cut1})")
+app._regler_aus_fach("s", "melodie.cut")[4]()
+pruef(all(abs(app.projekt["spuren"][t_]["p"]["cut"] - a_) < 0.011 for t_, a_ in zip((5, 6, 7), cut0)), "drücken stellt die Filter wieder so, wie sie waren")
+re_ = app._regler_aus_fach("s", "melodie.dly")
+re_[3](8)
+dly1 = [app.projekt["spuren"][t_]["p"]["dly"] for t_ in (5, 6, 7)]
+pruef(re_[0] == "Melodie → Echo" and max(dly1) > max(dly0) + 0.2, f"Melodie → Echo schickt die Melodie-Spuren ins Echo ({dly0} → {dly1})")
+app._regler_aus_fach("s", "melodie.dly")[4]()
+pruef(all(abs(app.projekt["spuren"][t_]["p"]["dly"] - a_) < 0.021 for t_, a_ in zip((5, 6, 7), dly0)), "… und drücken nimmt sie wieder heraus")
+st0 = app.e["stotter"]
+app._regler_aus_fach("m", "stotter")[3](1)
+pruef(app.e["stotter"] != st0, "Stotter-Regler: drehen wählt die Länge")
+app.e["stotter"] = st0
 app.duenn_dreh(3)
 pruef(app.duenn == 3 and app._maske() == (1 << 7 | 1 << 6 | 1 << 5), "Ausdünnen: drei Klicks nehmen FX, Stab und Acid heraus")
 app.live_setzen("drums", True)
