@@ -303,6 +303,10 @@ faelle = [("Tekk", "Tekk", "fluss", 2), ("Tekk", "Hardtekk", "fluss", 0), ("Tech
           ("Synthwave", "Hi-Tech", "fluss", 2), ("Darkwave", "Ambient-Techno", "nebel", 3), ("Hardtekk", "Dub-Techno", "dub", 2),
           ("Psytrance", "Psytrance", "wurzel", 10), ("Tekk", "Tekk", "morph", 2), ("Dark Psy", "Psycore", "morph", 2), ("Downtempo", "Dub", "morph", 0),
           ("Techno", "Hardtekk", "staffel", 2), ("Hi-Tech", "Hi-Tech", "morph", 10), ("Synthwave", "Synthwave", "staffel", 1), ("Acid", "Synthwave", None, 2),
+          ("Psytrance", "Psytrance", "vorbote", 2), ("Synthwave", "Darkwave", "vorbote", 1), ("Tekk", "Acid", "uebergabe", 2), ("Downtempo", "Dub", "uebergabe", 1),
+          ("Acid", "Techno", "wechselspiel", 2), ("Dark Psy", "Psycore", "wechselspiel", 2), ("Hi-Tech", "Psytrance", "vorbote", 2),
+          ("Tekk", "Tekk", "puzzle", 2), ("Synthwave", "Techno", "puzzle", 1), ("Dark Psy", "Psytrance", "puzzle", 2), ("Downtempo", "Dub", "puzzle", 1),
+          ("Hi-Tech", "Psycore", "wirbel", 2), ("Tekk", "Tekk", "wirbel", 2), ("Tekk", "Tekk", "morph", 1), ("Techno", "Techno", "morph", 2),
           ("Tekk", "Hardtekk", "aufbau", 2), ("Psytrance", "Dark Psy", "bassdrop", 2), ("Techno", "Acid", "tunnel", 2), ("Techno", "Downtempo", "abbau", 2),
           ("Dub-Techno", "Dub", "kaskade", 0), ("Downtempo", "Tekk", "aufbau", 1), ("Hi-Tech", "Dub-Techno", "abbau", 2), ("Acid", "Acid", "tunnel", 10), ("Hi-Tech", "Psycore", None, 1), ("Dub-Techno", "Tekk", None, 0)]
 for i, (von, nach, art, mu) in enumerate(faelle):

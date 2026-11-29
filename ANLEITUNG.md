@@ -589,3 +589,21 @@ jedes Mal neu. Lieber ein paar Takte länger als ein harter Schnitt – die meis
 | fließend · von unten · Echo-Brücke · Nebel | die früheren Arten; die Brücken ohne Rhythmus nur noch, wenn die Tempi sehr weit auseinander liegen | selten |
 
 Fest wählen (zum Ausprobieren): Würfeln lang drücken oder Lied → Mehr → „Übergang beim Würfeln“.
+
+## Übergänge, die von der Melodie ausgehen (ab 0.40)
+
+Fünf weitere Arten – jetzt sind es sechzehn weiche. Welche kommt, hängt auch davon ab, wie viel Melodie im alten und im neuen
+Track steckt: Hat der neue eine ausgeprägte Melodie, geht sie gern voraus; hatte der alte eine, darf sie nachklingen.
+
+| Art | Was passiert |
+|---|---|
+| **Vorbote** | Die neue Melodie taucht zuerst auf – leise, fast nur als Echo, noch in der Tonart des alten Tracks. Takt für Takt wird sie klarer. Dann kommen auf einer Eins neuer Bass und neue Kick, die Tonart rückt – und die Melodie ist zu Hause. |
+| **Übergabe** | Der neue Track schiebt sich von unten darunter (Becken, Bass, Kick). Die alte Melodie singt noch zwei, drei Takte über dem neuen Fundament, bekommt immer mehr Echo und gibt dann an die neue ab. |
+| **Frage und Antwort** | Die neue zweite Stimme kommt dazu; alte Melodie und neue Stimme wechseln sich taktweise ab. Nach vier bis sechs Takten wird aus dem Gespräch der neue Track. |
+| **Zerfallen und Zusammensetzen** | Nichts wird ausgeblendet: die alten Muster verlieren Takt für Takt Töne, bis nur ihr Gerüst bleibt; an ihrer Stelle setzen sich die neuen Ton um Ton zusammen. Der Rhythmus läuft durch. |
+| **Wirbel** | Kurz und heftig: der letzte Takt zerhackt sich immer schneller (1/4 → 1/8 → 1/16 → 1/32), dann steht der neue Track da. Für Hi-Tech, Psycore, Hardtekk, Tekk. |
+
+Dazu: Beim **Morphen** wechseln manche Spuren jetzt mitten im Takt (auf der „Drei“), und auch bei neuer Tonart dürfen Bass,
+Melodie und Fläche einzeln gehen – die Tonart rückt dann mit dem ersten von ihnen. Beim **Aufbau** schweigt manchmal das
+letzte Viertel vor der Eins ganz (Atempause), bevor der neue Track einschlägt.
+Fehlt für eine Art die nötige Stimme (kein Ton in der Melodie-Spur der laufenden Variation), wird stattdessen gemorpht.

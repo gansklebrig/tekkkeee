@@ -645,7 +645,7 @@ app.taste("ZS3", False)
 pruef(app.art() != art0 and app.liste is None, "ZS3 + MENU schaltet die Würfel-Art weiter (ohne das Menü zu öffnen)")
 app.e["art"] = "Klassisch"
 app.uebergang_liste()
-pruef(app.liste is not None and len([z_ for z_ in app.liste.zeilen if not z_.get("kopf")]) == 24, "Übergangs-Liste: von selbst, elf weiche, elf harte, aus")
+pruef(app.liste is not None and len([z_ for z_ in app.liste.zeilen if not z_.get("kopf")]) == 29, "Übergangs-Liste: von selbst, sechzehn weiche, elf harte, aus")
 app.liste = None
 app.ansicht = "raster"
 
