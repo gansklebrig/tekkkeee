@@ -254,7 +254,7 @@ def db(x):
     return 20 * np.log10(max(1e-6, x))
 
 
-def uebergang_messen(von, nach, art, muster=2, saat=0):
+def uebergang_messen(von, nach, art, muster=2, saat=0, bild=0.016):
     alt = generator.erzeugen(von, saat=20 + saat)
     neu = generator.erzeugen(nach, projekt=alt, saat=40 + saat)
     laden(m, alt, muster)
@@ -267,8 +267,8 @@ def uebergang_messen(von, nach, art, muster=2, saat=0):
     kind = app_.wue["art"]
     stuecke, t0_ = [], 0.0
     while app_.wue is not None and t0_ < 120:
-        stuecke.append(rechnen(m, 0.016))                       # ein Bild der Oberfläche
-        t0_ += 0.016
+        stuecke.append(rechnen(m, bild))                        # ein Bild der Oberfläche
+        t0_ += bild
         app_.z = [float(v_) for v_ in m.kern.zustand()]
         wechsel.schritt(app_)
     waehrend = np.concatenate(stuecke)
@@ -304,6 +304,11 @@ for i, (von, nach, art, mu) in enumerate(faelle):
     ok = sauber and spitze <= 1.0001 and still_sek <= erlaubt_still and knall < 0.9
     pruef(ok, f"{von} → {nach} aus „{generator.MUSTER_TITEL[mu]}“ ({kind}, {dauer:.0f} s): leiseste Stelle {tief:.0f} dB, längste Stille {still_sek:.1f} s, "
               f"größter Sprung {knall:.2f}, Spitze {spitze:.2f}, danach {pegel:+.0f} dB")
+
+print("8. Stockende Oberfläche (ein Bild alle 0,3 s): der Übergang kommt trotzdem sauber an")
+for i, (von, nach, art, mu) in enumerate([("Psycore", "Psycore", "fluss", 2), ("Tekk", "Dub", "nebel", 2), ("Techno", "Techno", "wurzel", 2), ("Hi-Tech", "Dark Psy", None, 1)]):
+    kind, dauer, tief, still_sek, knall, spitze, pegel, sauber = uebergang_messen(von, nach, art, mu, 50 + i, bild=0.3)
+    pruef(sauber and spitze <= 1.0001 and still_sek <= 3.0 and dauer < 60, f"{von} → {nach} ({kind}, {dauer:.0f} s): längste Stille {still_sek:.1f} s, Spitze {spitze:.2f}")
 
 print()
 if fehler:

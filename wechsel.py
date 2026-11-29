@@ -433,10 +433,16 @@ def schritt(app):
     if z[0] < 0.5:                                              # angehalten: den Rest sofort
         return fertig(app)
     s = int(z[1]) % 16
-    if s < 8:
+    faellig = False
+    s_alt, w["s_alt"] = w.get("s_alt", s), s
+    if s < s_alt and s_alt >= 8 and s <= 6:                     # ein neuer Takt hat begonnen (der Zähler ist von hinten nach vorn gesprungen)
+        if w["scharf"]:                                         # … und das letzte Sechzehntel davor haben wir verpasst (ein Bild kam zu spät):
+            faellig = True                                      # lieber jetzt gleich als einen ganzen Takt später
         w["scharf"] = True
     elif s >= 15 and w["scharf"]:                               # letztes Sechzehntel: was jetzt rausgeht, gilt ab der Eins
         w["scharf"] = False
+        faellig = True
+    if faellig:
         w["takt"] += 1
         for grenze, f in w["plan"]:
             if grenze == w["takt"]:
@@ -444,6 +450,7 @@ def schritt(app):
         if w["takt"] >= w["ende"]:
             return fertig(app, sauber=True)
     pos = w["takt"] + (0.0 if s >= 15 and not w["scharf"] else (s + 1) / 16.0)
+    pos = w["pos"] = max(pos, w.get("pos", 0.0))                # die Zeit des Übergangs läuft nie rückwärts (keine Sprünge in den Rampen)
     for key, a, b, von, bis in w["rampen"]:
         if von <= pos <= bis and bis > von:
             v = a + (b - a) * (pos - von) / (bis - von)
