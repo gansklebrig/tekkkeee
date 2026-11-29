@@ -326,7 +326,7 @@ tt("ZS3")
 pruef(app.mseite == 0, "ZS3 nochmal = wieder Spielen")
 tt("MENU")
 leds_lesen()
-pruef(licht["SEL"] == ST.GRUEN and licht["BACK"] == ST.ROT and licht["F1"] == (0, 0, 0) and licht["PAD"] == (0, 0, 0), "im Menü leuchten nur die Tasten, die dort etwas tun")
+pruef(licht["SEL"] == ST.GRUEN and licht["BACK"] == ST.ROT and licht["F1"] != (0, 0, 0) and licht["PAD"] == (0, 0, 0), "im Menü leuchten nur die Tasten, die dort etwas tun (auch F1–F4: die Halte-Effekte gehen überall)")
 tt("BACK")
 app.e["karte_immer"] = True
 foto("21-tastenkarte")
@@ -867,6 +867,51 @@ tipp(640, 52)
 tipp(640, 52)
 pruef(app.mseite == 1, "die Zurück-Knöpfe führen Stufe für Stufe zum Lied")
 app.mseite = 0
+
+print("Halte-Tasten und Ebenen im Klang-Regal und in Listen")
+app.liste = None
+app.alles_loslassen()
+app.e["f_tasten"] = {}
+app.ansicht = "klang"
+app.ton.cmd(c="play", an=1)
+runde(3)
+app.klang_wahl()
+runde(2)
+pruef(app.liste is not None, "Klang-Regal ist offen")
+app.taste("F2", True)
+pruef(app.live["build"] and app.liste is not None, "F2 hält den Aufbau auch im Klang-Regal")
+app.taste("F2", False)
+pruef(not app.live["build"], "… und lässt ihn wieder los")
+app.taste("ALT", True)
+app.taste("F1", True)
+pruef(bool(app.wurf) and app.liste is not None, "ALT + F1 im Regal = Echo-Wurf")
+titel_, k_, _ = ST.karte(app)
+pruef("ALT" in titel_ and k_["F1"][1] != ST.AUS and k_["LEFT"][0] == "Muster zurück", "die Tastenkarte zeigt im Regal die ALT-Ebene")
+app.taste("ALT", False)
+pruef(not app.wurf, "ALT loslassen gibt den Wurf frei")
+app.taste("F1", False)
+pruef(app.liste is not None and app.ansicht == "klang", "ALT antippen wechselt im Regal nicht das Fenster")
+vor_m = app.projekt["akt"]
+app.taste("ZS3", True)
+app.taste("UP", True); app.taste("UP", False)                    # noqa: E702
+app.taste("ZS3", False)
+pruef(app.projekt["akt"] == 1 and app.liste is not None, f"ZS3 halten + Nummern-Taste 2 wechselt das Muster, das Regal bleibt offen (vorher {vor_m})")
+wahl_vor = app.liste.wahl if hasattr(app.liste, "wahl") else None
+app.taste("MIXER", True)
+app.taste("BACK", True); app.taste("BACK", False)                # noqa: E702
+pruef(app.projekt["spuren"][0]["p"]["mute"] > 0.5 and app.liste is not None, "MIXER halten + Nummern-Taste 1 schaltet die Kick stumm – BACK schließt dabei nicht das Regal")
+app.taste("BACK", True); app.taste("BACK", False)                # noqa: E702
+app.taste("MIXER", False)
+pruef(app.projekt["spuren"][0]["p"]["mute"] < 0.5, "nochmal = wieder laut")
+app.taste("F3", True); app.taste("F4", True)                     # noqa: E702
+app.taste("STOP", True); app.taste("STOP", False)                # noqa: E702
+runde(12, 0.03)
+pruef(not any(app.live.values()) and not app.spielt() and app.liste is not None, "STOP ist auch im Regal Panik: alles still, alles losgelassen")
+app.taste("F3", False); app.taste("F4", False)                   # noqa: E702
+app.taste("BACK", True); app.taste("BACK", False)                # noqa: E702
+app.liste = None
+app.ton.cmd(c="play", an=1)
+runde(3)
 
 print("Tasten-Echo und Regler-Glühen")
 app.liste = None

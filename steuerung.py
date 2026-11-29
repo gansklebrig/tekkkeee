@@ -49,6 +49,30 @@ def ebene(app):
 # ---------------------------------------------------------------------------------------------------------
 # Was tut jede Taste gerade – und wie leuchtet sie?
 # ---------------------------------------------------------------------------------------------------------
+def _nummern(app, e, k):
+    """Die acht Nummern-Tasten, solange die Ebenen-Taste e gehalten wird."""
+    p, z = app.projekt, app.z
+    for i, t in enumerate(NUMMERN):
+        sp = p["spuren"][i]
+        if e == "MIXER":
+            k[t] = (sp["name"] + (" stumm" if sp["p"]["mute"] else ""), dunkler(SPUR_LED[i], 0.1) if sp["p"]["mute"] else SPUR_LED[i])
+        elif e == "CTRL":
+            k[t] = (sp["name"], SPUR_LED[i] if i == app.spur else dunkler(SPUR_LED[i], 0.3))
+        elif e == "PAD":
+            k[t] = (sp["name"] + ": Figur", SPUR_LED[i] if any(app.muster["spuren"][i]) else dunkler(SPUR_LED[i], 0.25))
+        elif e == "TEMPO":
+            sz = p["szenen"][i]
+            k[t] = (f"Szene {i + 1}" + (" leer" if sz is None else ""), ROT if app.sz_speichern else (GRUEN if sz == app.stumm_maske() and sz is not None else (dunkler(GOLD, 0.06) if sz is None else GOLD)))
+        else:
+            m = app.bank * 8 + i
+            leer = M.muster_leer(p["muster"][m])
+            laeuft = bool(z and z[0] > 0.5 and int(z[2]) == m)
+            k[t] = (M.MUSTER_NAMEN[m] + (" leer" if leer else ""), GRUEN if laeuft else (GOLD if m == p["akt"] else (dunkler(GOLD, 0.08) if leer else dunkler(GOLD, 0.45))))
+
+
+LISTEN_EBENEN = ("ALT", "MIXER", "ZS3", "TEMPO")       # diese Ebenen gehen auch, während eine Liste oder das Klang-Regal offen ist
+
+
 def karte(app):
     """→ (titel, {taste: (beschriftung, (r, g, b))}, [vier Regler-Beschriftungen])"""
     z = app.z
@@ -65,8 +89,18 @@ def karte(app):
         regal = isinstance(app.liste, B.Regal)
         k.update(UP=("hoch", GOLD), DOWN=("runter", GOLD), LEFT=("links" if regal else "Wert −", GOLD), RIGHT=("rechts" if regal else "Wert +", GOLD),
                  SEL=("anhören + nehmen" if regal else "auswählen", GRUEN), BACK=("zurück", ROT), MENU=("schließen", dunkler(GOLD, 0.4)),
-                 PLAY=("läuft weiter", (0, 120 if schlag else 40, 20) if spielt else AUS))
-        return ("Klang-Regal" if regal else "Liste"), k, (["Fach", "Klang für Klang", "Klang für Klang", "blättern"] if regal else ["Wert / blättern"] * 4)
+                 PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)))
+        # Der Beat bleibt in der Hand: F1–F4 halten ihre Effekte auch hier, und ALT · MIXER · ZS3 · TEMPO bleiben Ebenen
+        h = app.halt if app.halt in LISTEN_EBENEN else None
+        for f_ in ("F1", "F2", "F3", "F4"):
+            k[f_] = _f_karte(app, ("ALT+" if h == "ALT" else ("Muster:" if app.ansicht == "muster" else "")) + f_)
+        k.update(ALT=("halten: zweiter Satz F1–F4", WEISS if h == "ALT" else dunkler(VIOLETT, 0.25)), MIXER=("halten: Spuren stumm", WEISS if h == "MIXER" else MATT),
+                 ZS3=("halten: Muster wechseln", WEISS if h == "ZS3" else MATT), TEMPO=("halten: Szenen", WEISS if h == "TEMPO" else MATT))
+        if h == "ALT":
+            k.update(LEFT=("Muster zurück", GOLD), RIGHT=("Muster weiter", GOLD), UP=("", AUS), DOWN=("", AUS), SEL=("", AUS), BACK=("", AUS))
+        elif h:
+            _nummern(app, h, k)
+        return ("Klang-Regal" if regal else "Liste") + (f" · {h} gehalten" if h else ""), k, (["Fach", "Klang für Klang", "Klang für Klang", "blättern"] if regal else ["Wert / blättern"] * 4)
     e = ebene(app)
     if e == "ALT":
         k.update(ALT=("Schnellgriffe", VIOLETT), MENU=("Speichern", GOLD), TEMPO=("Metronom", GELB if app.e["metronom"] else dunkler(GELB, 0.3)),
@@ -83,22 +117,7 @@ def karte(app):
         k[e] = (EBENEN[e], WEISS)
         if e != "TEMPO":
             k["TEMPO"] = ("", AUS)
-        for i, t in enumerate(NUMMERN):
-            sp = p["spuren"][i]
-            if e == "MIXER":
-                k[t] = (sp["name"] + (" stumm" if sp["p"]["mute"] else ""), dunkler(SPUR_LED[i], 0.1) if sp["p"]["mute"] else SPUR_LED[i])
-            elif e == "CTRL":
-                k[t] = (sp["name"], SPUR_LED[i] if i == app.spur else dunkler(SPUR_LED[i], 0.3))
-            elif e == "PAD":
-                k[t] = (sp["name"] + ": Figur", SPUR_LED[i] if any(app.muster["spuren"][i]) else dunkler(SPUR_LED[i], 0.25))
-            elif e == "TEMPO":
-                sz = p["szenen"][i]
-                k[t] = (f"Szene {i + 1}" + (" leer" if sz is None else ""), ROT if app.sz_speichern else (GRUEN if sz == app.stumm_maske() and sz is not None else (dunkler(GOLD, 0.06) if sz is None else GOLD)))
-            else:
-                m = app.bank * 8 + i
-                leer = M.muster_leer(p["muster"][m])
-                laeuft = bool(z and z[0] > 0.5 and int(z[2]) == m)
-                k[t] = (M.MUSTER_NAMEN[m] + (" leer" if leer else ""), GRUEN if laeuft else (GOLD if m == p["akt"] else (dunkler(GOLD, 0.08) if leer else dunkler(GOLD, 0.45))))
+        _nummern(app, e, k)
         if e == "MIXER":
             k.update(F1=("alle laut", GOLD), F2=("Solo " + p["spuren"][app.spur]["name"], GELB))
         elif e == "CTRL":
@@ -312,7 +331,38 @@ def taste(app, name, an):
         return
     nav = {"UP": "hoch", "DOWN": "runter", "LEFT": "links", "RIGHT": "rechts", "SEL": "ok", "BACK": "zurueck"}.get(name)
     if app.liste is not None:
-        app.halt = None
+        # Auch in Listen und im Klang-Regal bleibt der Beat in der Hand: F1–F4 halten ihre Effekte, STOP und PLAY gehen,
+        # und ALT · MIXER · ZS3 · TEMPO bleiben Ebenen (ALT + F1–F4, MIXER/ZS3/TEMPO + Nummern-Taste). Antippen tut hier nichts.
+        if app.halt not in LISTEN_EBENEN:
+            app.halt = None
+        if name in LISTEN_EBENEN:
+            if an:
+                app.halt, app.halt_seit, app.halt_benutzt = name, jetzt, True
+            elif app.halt == name:
+                app.halt = None
+                for f_ in [f_ for f_, k_ in list(app.f_haelt.items()) if k_ in app.alt_fx]:
+                    _f_los(app, f_)
+                app.alt_fx.clear()
+            return
+        if name in ("F1", "F2", "F3", "F4"):
+            if an:
+                key = app.f_belegung(("ALT+" if app.halt == "ALT" else ("Muster:" if app.ansicht == "muster" else "")) + name)
+                if key:
+                    _f_druck(app, name, key)
+                    if app.halt == "ALT":
+                        app.alt_fx.add(key)
+            return
+        if an and name == "STOP":
+            return app.panik()
+        if an and name == "PLAY":
+            return app.play()
+        if an and app.halt == "ALT" and name in ("LEFT", "RIGHT"):
+            return _muster_schritt(app, -1 if name == "LEFT" else 1)
+        if an and app.halt in ("MIXER", "ZS3", "TEMPO") and name in NUMMERN:
+            _in_ebene(app, app.halt, name, True)
+            return
+        if app.halt:
+            return
         if an:
             if nav:
                 app.liste.nav(nav)

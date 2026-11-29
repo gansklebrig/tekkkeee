@@ -525,3 +525,15 @@ Halte-Tasten belegen, Mitschnitt · Delay-Echos, Zerre, Delay- und Hall-Pegel, S
 Ebene der Schnellgriffe. Im Spielen-Fenster gilt für F1–F4 der Satz „Im Spielen-Fenster“ (ab Werk Drums weg · Melodie weg ·
 Stotter · Break), in Raster, Klang und Mischer der andere Satz (Fill · Aufbau · Stotter · Break).
 Wo in älteren Abschnitten „Muster-Fenster“ oder „Live-Fenster“ steht, ist heute das Spielen-Fenster gemeint.
+
+
+## Der Beat bleibt in der Hand – auch im Klang-Regal und in Listen (ab 0.35)
+
+Während das Klang-Regal, das Menü oder eine andere Liste offen ist, gehen jetzt:
+- **F1–F4** halten ihre Effekte wie im Fenster dahinter (im Klang-Fenster also Fill · Aufbau · Stotter · Break).
+- **ALT halten + F1–F4** = der zweite Satz (Echo-Wurf · Hall-Wurf · Springen · Tauchen), **ALT + ← / →** = voriges / nächstes Muster.
+- **ZS3 halten + Nummern-Taste** = Muster wechseln · **MIXER halten + Nummern-Taste** = Spur stumm · **TEMPO halten + Nummern-Taste** = Stumm-Szene.
+- **STOP** = alles still, **PLAY** = Start/Stop.
+
+Ohne gehaltene Ebenen-Taste bewegen die Pfeile, SEL und BACK weiter die Liste. Eine Ebenen-Taste nur anzutippen tut in
+einer Liste nichts – das Fenster wechselt also nicht versehentlich. Die Tasten leuchten passend dazu.
