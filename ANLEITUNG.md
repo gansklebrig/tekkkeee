@@ -618,3 +618,6 @@ Fehlt für eine Art die nötige Stimme (kein Ton in der Melodie-Spur der laufend
 - **Übergänge:** Beim Morphen kann eine Spur jetzt auch Ton um Ton wechseln (das alte Muster lichtet sich, das neue füllt
   sich); beim Vorboten zeigt die neue Melodie oft erst nur ihre wichtigsten Töne.
 - Schon gewürfelte und gespeicherte Tracks ändern sich nicht; neu Gewürfeltes klingt bei gleicher Saat in diesen Variationen anders.
+
+Ab 0.42: Ein laufender Übergang bricht nicht mehr ab, wenn die Oberfläche für einen Augenblick einen falschen Zustand der
+Ton-Maschine liest („steht“ statt „läuft“) – erst wenn sie eine Drittelsekunde lang wirklich steht, gilt das als Stop.

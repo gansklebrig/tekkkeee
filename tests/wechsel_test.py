@@ -50,14 +50,19 @@ def schluessel(k):
 
 laut_getauscht = []
 vorher = {}
+bild_leise = {}                                                 # Spur → leiseste Lautstärke, die in diesem Bild schon geschickt wurde
 
 
 def cmd(**k):
     s = schluessel(k)
     # Tausch einer Spur (ihr Klang-Typ kommt neu): war sie in dem Augenblick zu hören? Bei den weichen Übergängen nie.
+    if k.get("c") == "p" and k["k"] == M.PI["vol"]:
+        bild_leise[k["t"]] = min(bild_leise.get(k["t"], 9.0), float(k["v"]))
     if k.get("c") == "p" and k["k"] == M.PI["typ"] and app.wue:
         t_ = k["t"]
-        vol = float(vorher.get(("p", t_, M.PI["vol"]), 1.0))        # Stand vor diesem Schwung Befehle (alles in einem Bild gilt als gleichzeitig)
+        # Stand vor diesem Schwung Befehle (alles in einem Bild gilt als gleichzeitig) – oder leiser, wenn in diesem Bild schon das Ende
+        # einer Blende kam (stockt der Rechner, fallen „Blende zu Ende“ und „Tausch“ in dasselbe Bild; die Reihenfolge stimmt trotzdem)
+        vol = min(float(vorher.get(("p", t_, M.PI["vol"]), 1.0)), bild_leise.get(t_, 9.0))
         stumm_ = float(vorher.get(("p", t_, M.PI["mute"]), 0.0)) > 0.5
         if vol > 0.08 and not stumm_:
             laut_getauscht.append((t_, round(vol, 2)))
@@ -72,6 +77,7 @@ app.ton.cmd = cmd
 def runden(sek, bis=None):
     t0 = time.monotonic()
     while time.monotonic() - t0 < sek:
+        bild_leise.clear()
         vorher.clear()
         vorher.update({k_: v_ for k_, v_ in stand.items() if k_[0] == "p" and k_[2] in (M.PI["vol"], M.PI["mute"])})
         app.meldungen()

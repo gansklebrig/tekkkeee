@@ -6,6 +6,7 @@ aufbauen, Echo-Wolke, harter Schnitt auf die Eins). Das Tempo gleitet dabei mit.
 Die Oberfläche kennt ab dem Wurf nur noch den neuen Track; an die Ton-Maschine geht er hier in Etappen, immer kurz
 vor einer Eins. Wer mittendrin noch einmal würfelt oder etwas lädt, bekommt sofort alles (alles_senden bricht ab)."""
 import random
+import time
 
 import modell as M
 
@@ -987,8 +988,13 @@ def schritt(app):
     w, z = app.wue, app.z
     if not w or not z:
         return
-    if z[0] < 0.5:                                              # angehalten: den Rest sofort
+    if z[0] < 0.5:                                              # angehalten: den Rest sofort – aber nicht wegen eines einzelnen
+        if not w.get("halt_seit"):                              # verrutschten Blicks auf den Zustand der Ton-Maschine: erst wenn sie
+            w["halt_seit"] = time.monotonic()                   # eine Drittelsekunde lang „steht“ meldet, ist wirklich Stop
+        if time.monotonic() - w["halt_seit"] < 0.33:
+            return
         return fertig(app)
+    w["halt_seit"] = None
     s = int(z[1]) % 16
     faellig = False
     s_alt, w["s_alt"] = w.get("s_alt", s), s
