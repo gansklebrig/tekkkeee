@@ -591,31 +591,47 @@ window.tekkZurueck = function () {                // Zurück-Taste des Handys: B
 };
 
 // ------------------------------------------------------------------------------------------------ Finger
-let zug = null, letzterTipp = { el: null, zeit: 0 };
+// Jeder Finger wird für sich geführt (Map: Finger → was er gerade tut). So gehen mehrere Dinge zugleich: Filter-Feld halten
+// und dabei Muster wechseln, zwei Regler ziehen, Flächen halten und würfeln. Auch Knöpfe ([data-a]) lösen hier beim Loslassen
+// aus – ein „click“ gibt es vom Browser nur für den ersten Finger; der zweite bliebe sonst ohne Wirkung.
+let letzterTipp = { el: null, zeit: 0 }, fingerTipp = 0;
+const zuege = new Map();                           // Finger → Zug (Filter-Feld, Regler) oder angetippter Knopf
 const gehalten = new Map();                        // Finger → gehaltene Live-Fläche
+function aktion(el, e) {
+  const f = A[el.dataset.a];
+  if (!f) return;
+  try { f(el, e); } catch (fehler) { console.error(fehler); melde("Das ging schief: " + (fehler && fehler.message || fehler), 4); }
+}
 document.addEventListener("pointerdown", (e) => {
   if (!T.p) return;
+  if (zuege.size > 12) zuege.clear();              // verlorene Finger (Loslassen kam nie an) nicht ewig mitschleppen
   const h = e.target.closest("[data-h]");
   if (h) {
     const name = h.dataset.h;
     if (T.e.halten) liveSetzen(name, !T.live[name]);
-    else { gehalten.set(e.pointerId, name); liveSetzen(name, true); try { h.setPointerCapture(e.pointerId); } catch (f) { /* egal */ } }
+    else { gehalten.set(e.pointerId, name); liveSetzen(name, true); }
     return;
   }
-  if (e.target.closest("#xy")) { zug = { xy: true, id: e.pointerId }; try { $("#xy").setPointerCapture(e.pointerId); } catch (f) { /* egal */ } xyZug(e); return; }
+  if (e.target.closest("#xy")) { zuege.set(e.pointerId, { xy: true }); xyZug(e); return; }
   if (malStart(e)) return;
   const el = e.target.closest(".rg, .fd");
-  if (el && !zug) {
+  if (el) {
     const r = reglerInfo(el.dataset.r);
     if (!r) return;
-    zug = { el, r, id: e.pointerId, x: e.clientX, y: e.clientY, senk: el.classList.contains("fd"), aktiv: false, start: r.wert, kasten: el.getBoundingClientRect() };
-    if (zug.senk) { zug.aktiv = true; el.classList.add("zieht"); try { el.setPointerCapture(e.pointerId); } catch (f) { /* egal */ } }
+    const zug = { el, r, x: e.clientX, y: e.clientY, senk: el.classList.contains("fd"), aktiv: false, start: r.wert, kasten: el.getBoundingClientRect() };
+    zuege.set(e.pointerId, zug);
+    if (zug.senk) { zug.aktiv = true; el.classList.add("zieht"); }
+    return;
   }
+  const k = e.pointerType !== "mouse" && e.target.id !== "blatt-grund" && e.target.closest("[data-a]");
+  if (k) zuege.set(e.pointerId, { knopf: k, x: e.clientX, y: e.clientY });
 });
 document.addEventListener("pointermove", (e) => {
-  if (mal) return malZug(e);
-  if (!zug || e.pointerId !== zug.id) return;
+  if (mal && e.pointerId === mal.id) return malZug(e);
+  const zug = zuege.get(e.pointerId);
+  if (!zug) return;
   if (zug.xy) return xyZug(e);
+  if (zug.knopf) { if (Math.abs(e.clientX - zug.x) > 12 || Math.abs(e.clientY - zug.y) > 12) zuege.delete(e.pointerId); return; }   // gewischt (Blatt rollen): kein Tipp
   const r = zug.r, dx = e.clientX - zug.x, dy = e.clientY - zug.y;
   if (zug.senk) {
     const v = r.setz(zug.start + (-dy / Math.max(60, zug.kasten.height)) * (r.max - r.min));
@@ -633,11 +649,19 @@ document.addEventListener("pointermove", (e) => {
 });
 function fingerWeg(e) {
   if (gehalten.has(e.pointerId)) { liveSetzen(gehalten.get(e.pointerId), false); gehalten.delete(e.pointerId); }
-  if (mal) return malEnde(e);
-  if (!zug || e.pointerId !== zug.id) return;
-  const z = zug;
-  zug = null;
-  if (z.xy) return xyZug(e, true);
+  if (mal && e.pointerId === mal.id) return malEnde(e);
+  const z = zuege.get(e.pointerId);
+  if (!z) return;
+  zuege.delete(e.pointerId);
+  if (z.xy) { if (![...zuege.values()].some((x) => x.xy)) xyZug(e, true); return; }
+  if (z.knopf) {
+    if (e.type !== "pointerup" || !T.p) return;
+    const el = z.knopf.isConnected ? z.knopf : null;           // (wurde inzwischen neu gezeichnet: der Knopf an derselben Stelle)
+    const ziel = el || (document.elementFromPoint(e.clientX, e.clientY) || document.body).closest("[data-a]");
+    if (!ziel || (!el && ziel.dataset.a !== z.knopf.dataset.a)) return;
+    fingerTipp = Date.now();
+    return aktion(ziel, e);
+  }
   z.el.classList.remove("zieht");
   const r = z.r;
   if (!z.senk && !z.aktiv && e.type === "pointerup" && Math.abs(e.clientX - z.x) < 8 && Math.abs(e.clientY - z.y) < 8) {
@@ -657,11 +681,9 @@ document.addEventListener("pointercancel", fingerWeg);
 document.addEventListener("click", (e) => {
   if (!T.p) return;
   if (e.target.id === "blatt-grund") return void blattZu();
+  if (Date.now() - fingerTipp < 600) return;       // diesen Tipp hat der Finger oben schon ausgelöst
   const el = e.target.closest("[data-a]");
-  if (!el) return;
-  const f = A[el.dataset.a];
-  if (!f) return;
-  try { f(el, e); } catch (fehler) { console.error(fehler); melde("Das ging schief: " + (fehler && fehler.message || fehler), 4); }
+  if (el) aktion(el, e);
 });
 document.addEventListener("contextmenu", (e) => e.preventDefault());
 window.addEventListener("resize", () => { if (T.p) zeichnen(); });
