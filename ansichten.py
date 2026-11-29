@@ -38,6 +38,28 @@ def zeichnen(app):
     app.y0 = (app.h - S(480)) // 2
     s.fill(B.BG)
     app.zonen.leeren()
+    upd = app.update_bild()
+    if upd is not None:                                         # während eines Updates: die Gans tanzt, darunter der Fortschritt
+        import gans
+        fl = getattr(app, "gans_fl", None)
+        if fl is None:
+            fl = app.gans_fl = pygame.Surface((gans.B, gans.H))
+        z_ = app.z
+        spielt = bool(z_ and z_[0] > 0.5)
+        if spielt:                                              # im Takt der laufenden Musik (fortlaufend in Vierteln)
+            jetzt_ = time.monotonic()
+            st_ = int(z_[1])
+            if st_ != getattr(app, "gans_schritt", -1):
+                app.gans_schritt, app.gans_zeit = st_, jetzt_
+            schlag = (st_ + min(1.0, (jetzt_ - app.gans_zeit) * max(60.0, z_[4]) * 4 / 60.0)) / 4.0
+        else:
+            schlag = None
+        gans.zeichnen(fl, time.monotonic(), upd[0], upd[1], "Tekk-Maschine wird aktualisiert", schlag, spielt)
+        ziel = (S(gans.B), S(gans.H))
+        s.blit(fl if ziel == fl.get_size() else pygame.transform.smoothscale(fl, ziel), ((app.b - ziel[0]) // 2, app.y0))
+        B.text(s, "antippen oder BACK = ausblenden (das Update läuft weiter)", 10, (app.b // 2, app.y0 + S(72)), B.TX2)
+        app.zonen.neu(pygame.Rect(0, 0, app.b, app.h), tipp=lambda q: setattr(app, "update_bild_aus", True))
+        return
     kopf(app)
     {"raster": raster, "klang": klang_ansicht, "mischer": mischer, "muster": muster, "live": live}[app.ansicht](app)
     regler(app)

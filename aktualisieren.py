@@ -217,6 +217,21 @@ def groesse_text(n):
 # ---------------------------------------------------------------------------------------------------------
 # Laden und Installieren (läuft in einem Faden; Fortschritt in self.stand)
 # ---------------------------------------------------------------------------------------------------------
+STAND_DATEI = os.environ.get("TM_UPDATE_STAND", "/dev/shm/tekk-update.json" if os.path.isdir("/dev/shm") else os.path.join(DATEN, "update-stand.json"))
+
+
+def stand_von_aussen():
+    """Läuft gerade ein Update in einem anderen Prozess (von der Zentrale gestartet)? → Stand oder None"""
+    try:
+        with open(STAND_DATEI, encoding="utf-8") as f:
+            s = json.load(f)
+        if s.get("pid") != os.getpid() and time.time() - float(s.get("zeit", 0)) < 8 and (s.get("aktiv") or s.get("fertig")):
+            return s
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 class Updater:
     def __init__(self):
         self.stand = {"aktiv": False, "phase": "", "anteil": 0.0, "text": "", "fehler": None, "fertig": False}
@@ -225,6 +240,15 @@ class Updater:
     def _setzen(self, **k):
         with self.lock:
             self.stand.update(k)
+            jetzt = time.time()
+            if jetzt - getattr(self, "_geschrieben", 0) > 0.3 or "aktiv" in k or "fertig" in k or "fehler" in k:
+                self._geschrieben = jetzt                       # auch für die laufende Oberfläche sichtbar, wenn das Update von außen
+                try:                                            # (Zentrale) angestoßen wurde: sie zeigt dann das Update-Bild
+                    with open(STAND_DATEI + ".neu", "w", encoding="utf-8") as f:
+                        json.dump(dict(self.stand, zeit=jetzt, pid=os.getpid()), f)
+                    os.replace(STAND_DATEI + ".neu", STAND_DATEI)
+                except OSError:
+                    pass
 
     def starten(self, version, bereit=None):
         if self.stand["aktiv"]:

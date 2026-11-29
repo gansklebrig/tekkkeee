@@ -17,6 +17,7 @@ os.environ["TM_KEIN_JACK_SUCHEN"] = "1"
 os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
                   TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
                   TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE=sys.argv[2] if len(sys.argv) > 2 else "800x480")
+os.environ["TM_UPDATE_STAND"] = os.path.join(os.environ["TM_DATEN"], "update-stand.json")
 
 os.environ["TM_KEINE_BERICHTE"] = "1"
 import pygame  # noqa: E402
@@ -729,6 +730,32 @@ pruef(app.projekt["name"] == name_a and app.projekt["stil"] == "Tekk", f"ZS3 + A
 app.wurf_zurueck()
 pruef(app.projekt["name"] == name_b, "nochmal = wieder der neue Wurf")
 runde(2)
+
+print("Update-Bild: die Gans tanzt, der Fortschritt steht darunter")
+app.liste = None
+app.updater.stand.update(aktiv=True, phase="laden", anteil=0.42, text="Lade 17 geänderte Dateien (3,1 von 7,4 MB)")
+runde(2)
+foto("34-update-gans")
+pruef(app.update_bild() is not None and abs(app.update_bild()[0] - 0.42) < 1e-6, "während des Updates steht das Update-Bild mit Fortschritt und Text")
+mitte_ = app.s.get_at((app.b // 2, app.y0 + tekk.S(300)))[:3]
+pruef(sum(mitte_) > 500, f"die Gans ist zu sehen (helles Gefieder in der Bildmitte: {mitte_})")
+app.ton.cmd(c="play", an=1)
+runde(8)
+foto("35-update-gans-takt")
+app.taste("BACK", True); app.taste("BACK", False)                # noqa: E702
+runde(1)
+pruef(app.update_bild() is None and app.updater.stand["aktiv"], "BACK blendet das Bild aus, das Update läuft weiter")
+app.updater.stand.update(aktiv=False, anteil=0.0, text="")
+runde(1)
+json.dump({"aktiv": True, "phase": "installieren", "anteil": 0.8, "text": "SCHRITT 4/5 Richte Befehl und Dienst ein", "zeit": time.time(), "pid": 1},
+          open(os.environ["TM_UPDATE_STAND"], "w"))
+app.upd_aussen_zeit = 0
+runde(1)
+pruef(app.update_bild() is not None and "Dienst" in app.update_bild()[1], "auch ein von der Zentrale gestartetes Update zeigt das Bild")
+os.remove(os.environ["TM_UPDATE_STAND"])
+app.upd_aussen_zeit = 0
+runde(1)
+pruef(app.update_bild() is None, "… und es verschwindet, wenn das Update vorbei ist")
 
 print("Mischer: alle laut")
 app.liste = None

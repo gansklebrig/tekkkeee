@@ -490,3 +490,10 @@ dir gefallen, und der Würfel je Stil danach ausrichten.
 Abschalten oder sofort senden: Einstellungen → Gerät → „Bewertungen mitsenden“.
 `geschmack.json` und das Tagebuch liegen im Daten-Ordner und bleiben bei jedem Update erhalten; neue Klänge kommen
 unbewertet in den Pool.
+
+## Update-Bild
+
+Während eines Updates zeigt die Tekk-Maschine ein eigenes Bild: eine herausgeputzte Gans (Zylinder mit Feder, Sonnenbrille,
+Goldkette, rosa Plateau-Sohlen) tanzt zwischen zwei Lautsprecher-Türmen, darunter der Fortschritt mit Balken, Prozent und
+Klartext. Läuft Musik, tanzt sie im Takt – die Musik spielt beim Laden weiter. Das Bild erscheint auch, wenn das Update von
+der Zentrale aus gestartet wurde. Antippen oder BACK blendet es aus; das Update läuft weiter.

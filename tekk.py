@@ -438,6 +438,7 @@ class App:
         self.f_haelt = {}                                      # F-Taste → Effekt, den sie gerade hält
         self.live_touch = set()                                # Live-Knöpfe, die gerade ein Finger hält
         self.pack_lauf, self.pack_stand = None, ""
+        self.update_bild_aus, self.upd_aussen = False, None    # Update-Bild weggetippt · Stand eines von außen gestarteten Updates
         self.geschmack_geaendert = 0.0                         # wann zuletzt bewertet wurde (danach gehen die Bewertungen ins Diagnose-Repo)
         self.echo = ("", (0, 0, 0), 0.0)                       # Rückmeldung zum letzten Tastendruck (Text, Farbe, Zeit)
         self.regler_puls = [0.0] * 4
@@ -1926,6 +1927,23 @@ class App:
             st["bereit"] = akt.bestand(st.get("neueste"))["bereit"]
             self.update = {"stand": st, "zeit": time.monotonic()}
         threading.Thread(target=lauf, daemon=True).start()
+
+    def update_bild(self):
+        """Läuft ein Update (hier oder von der Zentrale gestartet)? → (Anteil, Text) für das Update-Bild mit der tanzenden Gans, sonst None"""
+        u = self.updater.stand
+        jetzt = time.monotonic()
+        if not (u["aktiv"] or u["fertig"]):
+            if jetzt - getattr(self, "upd_aussen_zeit", 0) > 0.7:
+                self.upd_aussen_zeit = jetzt
+                self.upd_aussen = akt.stand_von_aussen()
+            u = self.upd_aussen
+            if not u:
+                self.update_bild_aus = False
+                return None
+        if self.update_bild_aus:
+            return None
+        text = u.get("text") or {"laden": "Lade die neue Version", "installieren": "Installiere"}.get(u.get("phase", ""), "Update läuft")
+        return (1.0 if u.get("fertig") else float(u.get("anteil", 0.0)), "Fertig – startet gleich neu" if u.get("fertig") else text)
 
     def update_text(self):
         st = self.update["stand"]

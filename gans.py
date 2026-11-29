@@ -1,0 +1,217 @@
+# -*- coding: utf-8 -*-
+"""Das Update-Bild: eine herausgeputzte Gans (Zylinder, Sonnenbrille, Goldkette) tanzt zwischen zwei Lautsprecher-Türmen,
+darunter der Fortschritt in Klartext. Alles gezeichnet – keine Bilddatei. Läuft Musik, tanzt sie im Takt.
+
+  zeichnen(flaeche, zeit, anteil, text, titel, schlag)   → malt auf eine 800×480-Fläche
+"""
+import math
+
+import pygame
+
+BG, KARTE, KARTE2, LINIE = (11, 9, 8), (24, 19, 15), (34, 27, 21), (58, 46, 36)
+GOLD, GOLD2, CHAMP, TX2 = (232, 176, 74), (255, 217, 138), (243, 233, 216), (166, 154, 138)
+GLUT, ROSA, VIOLETT, ORANGE, GRUEN = (242, 163, 58), (255, 96, 150), (176, 74, 208), (255, 144, 0), (61, 214, 140)
+FEDER, FEDER2, FEDER3 = (246, 241, 230), (226, 217, 200), (203, 192, 172)
+SCHNABEL, SCHNABEL2 = (255, 150, 30), (214, 110, 16)
+B, H = 800, 480
+_schrift = {}
+
+
+def _text(s, text, groesse, pos, farbe, fett=False, anker="mitte"):
+    key = (groesse, fett)
+    if key not in _schrift:
+        try:
+            import bild
+            _schrift[key] = bild.schrift(groesse, fett) if not fett else bild.schrift(groesse, True)
+        except Exception:
+            _schrift[key] = pygame.font.Font(None, int(groesse * 1.4))
+    f = _schrift[key]
+    try:
+        bildchen = f.render(text, True, farbe)
+    except Exception:
+        return
+    r = bildchen.get_rect()
+    if anker == "mitte":
+        r.center = pos
+    elif anker == "links":
+        r.midleft = pos
+    else:
+        r.midright = pos
+    s.blit(bildchen, r)
+
+
+def _dreh(punkte, mitte, winkel):
+    c, si = math.cos(winkel), math.sin(winkel)
+    return [(mitte[0] + x * c - y * si, mitte[1] + x * si + y * c) for x, y in punkte]
+
+
+def _ellipse(s, farbe, mitte, a, b, winkel=0.0, n=28):
+    pygame.draw.polygon(s, farbe, _dreh([(a * math.cos(i * 2 * math.pi / n), b * math.sin(i * 2 * math.pi / n)) for i in range(n)], mitte, winkel))
+
+
+def _box(s, x, puls, zeit, seite):
+    """Ein Lautsprecher-Turm: zwei Bässe, ein Hochtöner – die Membranen springen im Takt, Ringe laufen nach außen"""
+    r = pygame.Rect(x, 150, 132, 268)
+    pygame.draw.rect(s, (18, 14, 11), r.move(5, 6), border_radius=10)
+    pygame.draw.rect(s, KARTE2, r, border_radius=10)
+    pygame.draw.rect(s, GOLD, r, 2, border_radius=10)
+    for i, (cy, rad) in enumerate(((r.y + 196, 50), (r.y + 92, 38))):
+        hub = puls * (5 if i == 0 else 3)
+        pygame.draw.circle(s, (14, 11, 9), (r.centerx, cy), rad + 6)
+        pygame.draw.circle(s, LINIE, (r.centerx, cy), rad + 6, 2)
+        pygame.draw.circle(s, (46, 37, 29), (r.centerx, cy), int(rad + hub))
+        pygame.draw.circle(s, (70, 56, 42), (r.centerx, cy), int(rad * 0.62 + hub), 2)
+        pygame.draw.circle(s, GOLD if i == 0 else GLUT, (r.centerx, cy), int(rad * 0.3 + hub * 0.6))
+        pygame.draw.circle(s, GOLD2, (r.centerx - int(rad * 0.1), cy - int(rad * 0.1)), max(2, int(rad * 0.09)))
+    pygame.draw.circle(s, (14, 11, 9), (r.centerx, r.y + 28), 13)
+    pygame.draw.circle(s, ROSA, (r.centerx, r.y + 28), int(6 + puls * 2))
+    for sx in (r.x + 12, r.right - 12):
+        for sy in (r.y + 12, r.bottom - 12):
+            pygame.draw.circle(s, LINIE, (sx, sy), 3)
+    # Schall-Ringe zur Bühnenmitte hin
+    for k in range(3):
+        ph = (zeit * 0.9 + k / 3.0) % 1.0
+        rad = 60 + ph * 120
+        hell = max(0.0, 1.0 - ph) * (0.5 + 0.5 * puls)
+        farbe = tuple(int(BG[j] + (GOLD[j] - BG[j]) * hell * 0.75) for j in range(3))
+        mitte = (r.right + 6 if seite < 0 else r.x - 6, r.y + 196)
+        rect = pygame.Rect(mitte[0] - rad, mitte[1] - rad, 2 * rad, 2 * rad)
+        if seite < 0:
+            pygame.draw.arc(s, farbe, rect, -0.7, 0.7, 3)
+        else:
+            pygame.draw.arc(s, farbe, rect, math.pi - 0.7, math.pi + 0.7, 3)
+
+
+def _gans(s, zeit, puls, phase):
+    """phase: 0…1 über zwei Schläge (für das Hin und Her), puls: 1 auf dem Schlag, klingt ab"""
+    wiegen = math.sin(phase * 2 * math.pi)                       # links – rechts
+    hoch = -9 * puls                                             # springt auf den Schlag
+    cx, cy = 400 + 10 * wiegen, 300 + hoch
+    boden = 414
+    # Schatten
+    _ellipse(s, (20, 16, 13), (400 + 6 * wiegen, boden + 6), 92 - 8 * puls, 11)
+    # Beine: eines stampft, eines hebt sich
+    for i, seite in enumerate((-1, 1)):
+        heben = max(0.0, seite * wiegen) * 22
+        huefte = (cx + seite * 22, cy + 52)
+        knie = (huefte[0] + seite * 8 + 6 * wiegen, huefte[1] + 26 - heben * 0.4)
+        fuss = (400 + seite * 34 + 4 * wiegen, boden - heben)
+        pygame.draw.line(s, SCHNABEL2, huefte, knie, 9)
+        pygame.draw.line(s, SCHNABEL, knie, fuss, 8)
+        pygame.draw.polygon(s, SCHNABEL, [(fuss[0] - 6, fuss[1] - 4), (fuss[0] + 30, fuss[1] + 4), (fuss[0] + 16, fuss[1] + 7), (fuss[0] + 24, fuss[1] + 12),
+                                          (fuss[0] + 6, fuss[1] + 9), (fuss[0] - 8, fuss[1] + 12)])
+        # Plateau-Sohle in Rosa – wer tanzt, trägt Absatz
+        pygame.draw.rect(s, ROSA, (fuss[0] - 10, fuss[1] + 10, 42, 6), border_radius=3)
+    neig = 0.10 * wiegen
+    # Schwanzfedern
+    for k, w in enumerate((-0.5, -0.25, 0.0)):
+        _ellipse(s, FEDER2 if k % 2 else FEDER, (cx - 78, cy + 4 - k * 9), 34, 11, neig + w - 0.35 + 0.2 * puls)
+    # Rumpf
+    _ellipse(s, FEDER3, (cx + 2, cy + 12), 84, 60, neig)
+    _ellipse(s, FEDER, (cx, cy + 4), 84, 58, neig)
+    _ellipse(s, FEDER2, (cx - 6, cy + 28), 62, 30, neig)
+    # hinterer Flügel (winkt oben)
+    wink = -1.1 - 0.5 * math.sin(phase * 4 * math.pi)
+    _ellipse(s, FEDER3, (cx - 30 + 46 * math.cos(wink), cy - 26 + 46 * math.sin(wink)), 50, 16, wink)
+    # Hals: eine Kette aus Kreisen entlang einer Kurve, der Kopf nickt und wiegt gegenläufig
+    kopf = (cx + 66 - 16 * wiegen, cy - 122 + 10 * puls)
+    fuss_hals = (cx + 46, cy - 34)
+    mitte = (cx + 86 + 8 * wiegen, cy - 76)
+    punkte = []
+    for i in range(15):
+        u = i / 14.0
+        x = (1 - u) ** 2 * fuss_hals[0] + 2 * (1 - u) * u * mitte[0] + u ** 2 * kopf[0]
+        y = (1 - u) ** 2 * fuss_hals[1] + 2 * (1 - u) * u * mitte[1] + u ** 2 * kopf[1]
+        punkte.append((x, y, 24 - 9 * u))
+    for x, y, rad in punkte:
+        pygame.draw.circle(s, FEDER3, (int(x + 2), int(y + 2)), int(rad))
+    for x, y, rad in punkte:
+        pygame.draw.circle(s, FEDER, (int(x), int(y)), int(rad))
+    # Goldkette mit Anhänger
+    kette = punkte[2]
+    for k in range(9):
+        w = math.pi * (0.1 + 0.8 * k / 8)
+        pygame.draw.circle(s, GOLD if k % 2 else GOLD2, (int(kette[0] - 26 * math.cos(w) + 2), int(kette[1] + 6 + 20 * math.sin(w) + 3 * puls)), 4)
+    anh = (int(kette[0] + 2 + 4 * wiegen), int(kette[1] + 34 + 5 * puls))
+    pygame.draw.circle(s, GOLD, anh, 11)
+    pygame.draw.circle(s, (120, 84, 20), anh, 11, 2)
+    _text(s, "T", 12, anh, (60, 40, 8), fett=True)
+    # vorderer Flügel (zeigt zur Seite, im Wechsel)
+    arm = 0.5 + 0.7 * math.sin(phase * 4 * math.pi + 1.2)
+    _ellipse(s, FEDER2, (cx + 4 - 44 * math.cos(arm), cy + 14 + 40 * math.sin(arm) * 0.6), 54, 19, math.pi - arm * 0.9)
+    for k in range(3):                                           # Schwungfedern
+        w = math.pi - arm * 0.9 + (k - 1) * 0.22
+        spitze = (cx + 4 - 44 * math.cos(arm) + 60 * math.cos(w), cy + 14 + 40 * math.sin(arm) * 0.6 + 60 * math.sin(w))
+        _ellipse(s, FEDER, spitze, 20, 6, w)
+    # Kopf
+    pygame.draw.circle(s, FEDER3, (int(kopf[0] + 2), int(kopf[1] + 2)), 25)
+    pygame.draw.circle(s, FEDER, (int(kopf[0]), int(kopf[1])), 25)
+    auf = 5 + 9 * puls                                           # der Schnabel schnattert mit
+    pygame.draw.polygon(s, SCHNABEL, [(kopf[0] + 17, kopf[1] - 8), (kopf[0] + 62, kopf[1] - 1 - auf * 0.3), (kopf[0] + 18, kopf[1] + 5)])
+    pygame.draw.polygon(s, SCHNABEL2, [(kopf[0] + 16, kopf[1] + 6), (kopf[0] + 52, kopf[1] + 4 + auf), (kopf[0] + 14, kopf[1] + 14)])
+    pygame.draw.circle(s, (120, 60, 8), (int(kopf[0] + 34), int(kopf[1] - 4)), 2)
+    # Sonnenbrille: dunkle Gläser, Goldrand, ein rosa Glanz
+    glas = pygame.Rect(int(kopf[0] - 12), int(kopf[1] - 14), 34, 17)
+    pygame.draw.rect(s, (22, 17, 14), glas, border_radius=7)
+    pygame.draw.rect(s, GOLD, glas, 2, border_radius=7)
+    pygame.draw.line(s, ROSA, (glas.x + 6, glas.y + 5), (glas.x + 15, glas.y + 4), 2)
+    pygame.draw.line(s, GOLD, (glas.x, glas.y + 6), (glas.x - 12, glas.y + 9), 2)
+    # Zylinder, schief aufgesetzt, wippt nach
+    hut_w = -0.22 - 0.08 * wiegen
+    hm = (kopf[0] - 4, kopf[1] - 24 - 3 * puls)
+    pygame.draw.polygon(s, (92, 36, 112), _dreh([(-27, 0), (27, 0), (27, -5), (-27, -5)], hm, hut_w))
+    pygame.draw.polygon(s, VIOLETT, _dreh([(-17, -5), (17, -5), (19, -37), (-19, -37)], hm, hut_w))
+    pygame.draw.polygon(s, GOLD, _dreh([(-17, -5), (17, -5), (17.5, -12), (-17.5, -12)], hm, hut_w))
+    feder = _dreh([(15, -12), (26, -40), (34, -46), (30, -34), (20, -10)], hm, hut_w + 0.1 * math.sin(zeit * 6))
+    pygame.draw.polygon(s, ROSA, feder)
+
+
+def zeichnen(s, zeit, anteil, text, titel="Update", schlag=None, musik=False):
+    """s: Fläche 800×480 · anteil 0…1 · schlag: Stelle im Takt in Vierteln (fortlaufend) – oder None: eigener Takt mit 124 BPM"""
+    viertel = zeit * 124.0 / 60.0 if schlag is None else schlag
+    puls = math.exp(-5.0 * (viertel % 1.0))
+    phase = (viertel % 2.0) / 2.0
+    s.fill(BG)
+    # Lichtkegel von oben, langsam schwenkend
+    licht = pygame.Surface((B, H), pygame.SRCALPHA)
+    for i, farbe in enumerate((ROSA, GOLD, VIOLETT, ORANGE)):
+        quelle = (130 + i * 180, -20)
+        w = math.sin(zeit * (0.5 + 0.13 * i) + i * 1.7) * 0.45
+        ziel = quelle[0] + math.sin(w) * 520
+        pygame.draw.polygon(licht, farbe + (int(16 + 14 * puls),), [quelle, (ziel - 70, H), (ziel + 70, H)])
+    s.blit(licht, (0, 0))
+    # Boden
+    pygame.draw.rect(s, (17, 14, 11), (0, 418, B, H - 418))
+    pygame.draw.line(s, LINIE, (0, 418), (B, 418), 2)
+    for i in range(9):                                           # Tanzflächen-Kacheln, die im Takt aufleuchten
+        an = (int(viertel) + i) % 3 == 0
+        farbe = tuple(int(c * (0.25 + 0.2 * puls)) for c in (GOLD, ROSA, VIOLETT)[i % 3]) if an else (22, 18, 14)
+        pygame.draw.polygon(s, farbe, [(238 + i * 36, 420), (270 + i * 36, 420), (262 + i * 40 - 16, 436), (226 + i * 40 - 16, 436)])
+    _box(s, 34, puls, zeit, -1)
+    _box(s, B - 34 - 132, puls, zeit, 1)
+    _gans(s, zeit, puls, phase)
+    # Noten und Glitzer steigen auf
+    for i in range(10):
+        ph = (zeit * (0.16 + 0.02 * (i % 4)) + i * 0.37) % 1.0
+        x = 210 + (i * 97) % 380 + 14 * math.sin(zeit * 2 + i)
+        y = 400 - ph * 300
+        hell = 1.0 - ph
+        farbe = tuple(int(BG[j] + ((GOLD2, ROSA, GLUT)[i % 3][j] - BG[j]) * hell) for j in range(3))
+        if i % 2:
+            pygame.draw.polygon(s, farbe, [(x, y - 5), (x + 4, y), (x, y + 5), (x - 4, y)])
+        else:
+            pygame.draw.circle(s, farbe, (int(x), int(y)), 4)
+            pygame.draw.line(s, farbe, (x + 3, y), (x + 3, y - 13), 2)
+            pygame.draw.line(s, farbe, (x + 3, y - 13), (x + 9, y - 10), 2)
+    # Schrift und Fortschritt
+    _text(s, titel, 20, (B // 2, 30), GOLD2, fett=True)
+    _text(s, "Die Gans tanzt, bis alles fertig ist" + (" – die Musik läuft weiter" if musik else ""), 11, (B // 2, 54), TX2)
+    balken = pygame.Rect(170, 446, 460, 14)
+    pygame.draw.rect(s, KARTE2, balken, border_radius=7)
+    breite = int(balken.w * max(0.0, min(1.0, anteil)))
+    if breite > 6:
+        pygame.draw.rect(s, GOLD, (balken.x, balken.y, breite, balken.h), border_radius=7)
+        pygame.draw.rect(s, GOLD2, (balken.x + 3, balken.y + 3, max(0, breite - 6), 3), border_radius=2)
+    pygame.draw.rect(s, LINIE, balken, 1, border_radius=7)
+    _text(s, f"{int(max(0.0, min(1.0, anteil)) * 100)} %", 14, (balken.right + 14, balken.centery), GOLD2, fett=True, anker="links")
+    _text(s, (text or "…")[:70], 13, (B // 2, 470), CHAMP)

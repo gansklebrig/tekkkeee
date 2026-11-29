@@ -302,6 +302,9 @@ def taste(app, name, an):
     jetzt = time.monotonic()
     if not an and _f_los(app, name):                           # Loslassen geht immer vor: auch im Menü, in der Hilfe, in jeder Ebene
         return
+    if an and name == "BACK" and app.update_bild() is not None:  # Update-Bild ausblenden (das Update läuft weiter)
+        app.update_bild_aus = True
+        return
     if name == "BACK_LANG":
         return app.menue() if an else None
     if app.hilfe:
