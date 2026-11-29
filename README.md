@@ -11,6 +11,7 @@ im Vollbild, ohne Rechner.
 - 15 Würfel-Stile von Hardtekk, Hi-Tech und Psycore über Synthwave und Darkwave bis Downtempo, Dub und Dub-Techno, dazu 8 Würfel-Arten (Instrumente, Orchester, Verträumt, Dunkel, Minimal, Wild …); Würfeln bei laufender Musik mit Übergang;
   Nachweis in `samples/frei/LIZENZ.md`. Klang-Regal zum Durchstöbern, eigene WAVs dazu
 - Synth mit Filter-Hüllkurve, Slide, Sub, Akkorden – von Hüpf-Bass über Acid bis Fläche
+- 20 Bauarten je Wurf (Hypnose, Riff, Frage und Antwort, Dreierfigur, Halbzeit, Bruch, Keim …): derselbe Stil, anders gebaut – je Stil-Familie ein eigener Vorrat
 - Würfel: Tekk, Hardtekk, Techno, Acid, Psy-Bounce, Psytrance, Dark Psy, Hi-Tech, Psycore, Ambient-Techno – je Track zwölf Muster (Intro, Haupt, Voll, Break und acht Variationen)
 - Beat bauen mit vier Reglern: Figur (80 fertige Rhythmen und Linien) · Dichte · Drehen · Lebendig; Variation und Auto-Fill
 - 7 Werk-Presets (Tekk, Hardtekk, Acid, Dark Psy, Psytrance, Ambient), 16 Synth-Klänge; eigene Klänge und Stimmungen speichern, laden, löschen

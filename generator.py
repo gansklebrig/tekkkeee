@@ -1088,6 +1088,228 @@ def stab_antwort(r, st):
     return s
 
 
+# ---------------------------------------------------------------------------------------------
+# Bauarten: derselbe Stil, aber anders gebaut. Jeder Wurf zieht eine Bauart aus dem Vorrat seiner Stil-Familie; sie formt die
+# fertigen dreizehn Variationen um (wer die Melodie trägt, wie sie gebaut ist, wo Luft bleibt, wie die Trommeln gehen).
+# „Grundform“ lässt alles, wie es der Stil vorgibt. Eigener Würfel – die Grundform einer Saat bleibt, wie sie immer war.
+# ---------------------------------------------------------------------------------------------
+BAUARTEN = {
+    "Grundform": "so, wie der Stil es vorgibt",
+    "Riff": "die Melodie-Linie trägt von Anfang an – schon im Hauptteil, die Akkorde halten sich zurück",
+    "Hymne": "die Akkorde tragen schon im Hauptteil; die Melodie kommt erst in den vollen Teilen dazu",
+    "Hypnose": "ein Takt, der sich dreht: Bass, Melodie und Akkorde wiederholen ihren ersten Takt",
+    "Frage und Antwort": "erster Takt die Melodie, zweiter Takt die Akkorde – sie reden miteinander",
+    "Luftloch": "am Ende jedes zweiten Takts halten alle den Atem an – nur die Kick läuft",
+    "Trommelfeuer": "die Trommeln erzählen: dichte Percussion, die Melodie kommt nur in den vollen Teilen",
+    "Halbzeit": "die Snare schlägt nur halb so oft, die Becken lassen Platz – schwer und weit",
+    "Erzähler": "eine tragende Melodie aus langen Tönen statt der schnellen Linie",
+    "Lauf": "die Melodie rast in Sechzehntel-Figuren die Tonleiter entlang",
+    "Arpeggio": "gebrochene Akkorde statt einer Melodie",
+    "Weite": "wenige, fallende Töne mit viel Platz für das Echo",
+    "Gesang": "eine singende Melodie: Frage im ersten Takt, Antwort im zweiten",
+    "Anderer Bass": "der Bass geht anders als im Stil üblich: rollend, hüpfend oder zwischen den Kicks",
+    "Bruch": "in manchen Teilen bricht die Kick aus dem Vierer aus – ein gebrochener Beat",
+    "Langer Atem": "der Hauptteil ist nackt (Kick, Bass, Becken); erst die vollen Teile bringen Farbe",
+    "Dreierfigur": "die Melodie läuft in Dreier-Schritten gegen den Vierer der Kick – sie verschiebt sich von Schlag zu Schlag",
+    "Versetzt": "die Akkorde sitzen zwischen den Schlägen – kurz, auf dem Offbeat, wie im Dub",
+    "Keim": "die Melodie wächst: erst ein paar Töne im Hauptteil, dann mehr, erst im vollen Teil ist sie ganz da",
+    "Peitsche": "in den vollen Teilen laufen die Becken in Sechzehnteln durch – mit Betonung zwischen den Schlägen",
+    "Oktavantwort": "der zweite Takt antwortet dem ersten eine Oktave höher (oder, wenn sie schon hoch liegt, von unten)",
+}
+BAU_VORRAT = {
+    "tekk": [("Grundform", 28), ("Riff", 14), ("Frage und Antwort", 12), ("Hymne", 10), ("Luftloch", 10), ("Hypnose", 8), ("Trommelfeuer", 8), ("Erzähler", 6), ("Halbzeit", 4),
+             ("Anderer Bass", 12), ("Langer Atem", 8), ("Bruch", 5), ("Dreierfigur", 8), ("Versetzt", 8), ("Keim", 9), ("Peitsche", 8)],
+    "techno": [("Grundform", 24), ("Hypnose", 16), ("Riff", 14), ("Frage und Antwort", 12), ("Hymne", 10), ("Luftloch", 8), ("Trommelfeuer", 8), ("Erzähler", 5), ("Arpeggio", 3),
+               ("Anderer Bass", 12), ("Langer Atem", 10), ("Bruch", 6), ("Dreierfigur", 11), ("Versetzt", 8), ("Keim", 9), ("Peitsche", 6)],
+    "psy": [("Grundform", 28), ("Erzähler", 14), ("Lauf", 12), ("Frage und Antwort", 10), ("Luftloch", 10), ("Riff", 8), ("Hypnose", 8), ("Trommelfeuer", 8), ("Arpeggio", 2),
+            ("Langer Atem", 8), ("Dreierfigur", 9), ("Peitsche", 8), ("Oktavantwort", 8)],
+    "core": [("Grundform", 38), ("Lauf", 14), ("Frage und Antwort", 14), ("Luftloch", 12), ("Trommelfeuer", 10), ("Hypnose", 8), ("Arpeggio", 4), ("Langer Atem", 8),
+             ("Dreierfigur", 7), ("Peitsche", 10), ("Oktavantwort", 7)],
+    "ruhig": [("Grundform", 28), ("Arpeggio", 14), ("Frage und Antwort", 14), ("Weite", 12), ("Halbzeit", 10), ("Hypnose", 10), ("Luftloch", 6), ("Hymne", 6),
+              ("Bruch", 10), ("Langer Atem", 6), ("Versetzt", 12), ("Keim", 9), ("Oktavantwort", 7)],
+    "welle": [("Grundform", 28), ("Gesang", 14), ("Erzähler", 12), ("Frage und Antwort", 12), ("Halbzeit", 12), ("Hypnose", 10), ("Luftloch", 8), ("Weite", 4),
+              ("Bruch", 6), ("Langer Atem", 6), ("Anderer Bass", 6), ("Versetzt", 7), ("Oktavantwort", 10), ("Dreierfigur", 5)],
+}
+
+
+# Mischen: manche Würfe ziehen zwei Bauarten, die sich nicht in die Quere kommen – je eine aus verschiedenen Gruppen
+# (Reihenfolge der Gruppen = Reihenfolge, in der sie angewendet werden: erst der Stoff, dann die Form).
+BAU_GRUPPEN = [
+    ("Erzähler", "Lauf", "Arpeggio", "Weite", "Gesang"),                      # woraus die Melodie besteht
+    ("Riff", "Hymne", "Keim", "Langer Atem", "Trommelfeuer"),                 # wer trägt
+    ("Hypnose", "Frage und Antwort", "Dreierfigur", "Oktavantwort"),          # wie die Melodie geformt ist
+    ("Anderer Bass",),
+    ("Versetzt",),
+    ("Halbzeit", "Bruch", "Peitsche", "Luftloch"),                            # Trommeln
+]
+BAU_NICHT_ZUSAMMEN = [{"Riff", "Keim"} | set(BAU_GRUPPEN[0]), {"Hymne", "Frage und Antwort"}, {"Langer Atem", "Halbzeit"}, {"Trommelfeuer", "Peitsche"}]
+BAU_MISCH = 0.3
+
+
+def bau_gruppe(bau):
+    return next((i for i, g in enumerate(BAU_GRUPPEN) if bau in g), -1)
+
+
+def bau_zweite(r, stil, erste):
+    """Eine zweite Bauart, die zur ersten passt – oder None."""
+    g1 = bau_gruppe(erste)
+    wahl = [(n, w) for n, w in BAU_VORRAT[bau_familie(stil)]
+            if bau_gruppe(n) not in (-1, g1) and not any(erste in s and n in s for s in BAU_NICHT_ZUSAMMEN)]
+    return r.choices([n for n, _ in wahl], [w for _, w in wahl])[0] if g1 >= 0 and wahl else None
+
+
+def bau_familie(stil):
+    d = STILE.get(stil, {})
+    if d.get("welle"):
+        return "welle"
+    if d.get("ruhig") or stil == "Ambient-Techno":
+        return "ruhig"
+    if d.get("psy") == 4:
+        return "core"
+    if d.get("psy"):
+        return "psy"
+    return "techno" if stil in ("Techno", "Acid") else "tekk"
+
+
+def bau_waehlen(r, stil):
+    v = BAU_VORRAT[bau_familie(stil)]
+    return r.choices([n for n, _ in v], [w for _, w in v])[0]
+
+
+def _bauart(rb, bau, pl, sk, teile, bass_art="huepf"):
+    """Formt die fertigen Variationen (pl: Titel → {Spur: Schritte}) nach der Bauart um."""
+    def nur(s, a, b):
+        return {k: v for k, v in s.items() if a <= k < b}
+
+    def erster_takt_doppelt(s):
+        e = nur(s, 0, 16)
+        return {**e, **{k + 16: list(v) for k, v in e.items()}} if e else s
+
+    melodie_titel = [n for n, sp in pl.items() if sp.get(5)]
+    if bau == "Riff":
+        riff = erster_takt_doppelt(teile[5]) if teile[5] else {}
+        for n in ("Haupt", "Haupt 2"):
+            if riff and n in pl and not pl[n].get(5):
+                pl[n][5] = riff if n == "Haupt 2" else nur(riff, 0, 16)       # im ersten Hauptteil nur jeder zweite Takt – sie stellt sich vor
+        for n in ("Haupt", "Voll", "Haupt 2"):
+            if n in pl and pl[n].get(6):
+                pl[n][6] = stab_luft(pl[n][6])
+    elif bau == "Hymne":
+        for n in ("Haupt", "Haupt 3", "Aufbau", "Intro"):          # (im ersten vollen Teil ist sie da – nur davor schweigt sie)
+            if n in pl and pl[n].get(5) and len(melodie_titel) > 3:
+                pl[n][5] = {}
+        for n in ("Haupt", "Haupt 3", "Nackt"):
+            if n in pl and not pl[n].get(6) and teile[6]:
+                pl[n][6] = teile[6]
+    elif bau == "Hypnose":
+        for sp in pl.values():
+            for t in (4, 5, 6):
+                if sp.get(t) and any(k >= 16 for k in sp[t]) and any(k < 16 for k in sp[t]) and len(sp[t]) > 2:
+                    sp[t] = erster_takt_doppelt(sp[t])
+    elif bau == "Frage und Antwort":
+        for sp in pl.values():
+            if sp.get(5) and sp.get(6) and len(sp[6]) >= 3 and any(k < 16 for k in sp[5]) and any(k >= 16 for k in sp[6]):
+                sp[5], sp[6] = nur(sp[5], 0, 16), nur(sp[6], 16, L)
+    elif bau == "Luftloch":
+        for n, sp in pl.items():
+            if n.startswith(("Aufbau", "Break", "Intro", "Outro")):
+                continue
+            for t in (1, 2, 3, 4, 5, 6):
+                if sp.get(t) and len(nur(sp[t], 0, L - 4)) >= 1:
+                    sp[t] = nur(sp[t], 0, L - 4)
+    elif bau == "Trommelfeuer":
+        dicht = {i: schritt(vel=rb.choice([70, 84, 98]), prob=rb.choice([100, 100, 80])) for i in range(L) if euklid(rb.choice([7, 9, 11]), 16, rb.randint(0, 7))[i % 16] and i % 4}
+        dicht2 = {i: schritt(vel=rb.choice([72, 88, 104]), ratch=2 if rb.random() < 0.15 else 1) for i in range(L) if euklid(rb.choice([5, 7]), 16, rb.randint(0, 7))[i % 16] and i % 4}
+        for n, sp in pl.items():
+            if n.startswith(("Aufbau", "Break", "Intro", "Outro", "Nackt")):
+                continue
+            sp[3] = dicht if n in ("Haupt", "Voll", "Haupt 3", "Voll 2") else dicht2
+        for n in ("Haupt", "Haupt 3"):
+            if n in pl and pl[n].get(5) and len(melodie_titel) > 3:
+                pl[n][5] = {}
+    elif bau == "Halbzeit":
+        for n, sp in pl.items():
+            if n.startswith(("Aufbau", "Break")):
+                continue
+            if sp.get(1):
+                vel = max(v[0] for v in sp[1].values())
+                sp[1] = {8: schritt(vel=vel), 24: schritt(vel=vel)}
+            if sp.get(2) and len(sp[2]) > 8:
+                sp[2] = {k: v for i, (k, v) in enumerate(sorted(sp[2].items())) if i % 2 == 0}
+    elif bau == "Anderer Bass":
+        neu = bass(rb, rb.choice([a for a in ("roll", "off", "huepf") if a != bass_art]), sk, [0] * 8)
+        luft, wende, wende2 = bass_luft(neu), bass_wende(rb, neu, 0), bass_wende(rb, neu, 3)
+        for n, sp in pl.items():
+            if sp.get(4):
+                sp[4] = luft if n in ("Intro", "Aufbau 2", "Break") else (wende if n in ("Voll 2", "Haupt 3") else (wende2 if n in ("Gipfel", "Voll 3") else neu))
+    elif bau == "Bruch":
+        form = rb.choice([[0, 6, 10, 16, 22, 26], [0, 10, 16, 19, 26], [0, 6, 16, 22, 28], [0, 3, 10, 16, 26, 29]])
+        bruch = {i: schritt(vel=118 if i % 16 == 0 else 104) for i in form}
+        bruch2 = dict(bruch)
+        bruch2[30] = schritt(vel=98)
+        for n, ersatz in (("Haupt 2", bruch), ("Haupt 3", bruch), ("Voll 3", bruch2)):
+            if n in pl and pl[n].get(0):
+                pl[n][0] = ersatz
+                if not pl[n].get(1):                             # ein gebrochener Beat braucht seinen Gegenschlag
+                    pl[n][1] = {8: schritt(vel=108), 24: schritt(vel=108)}
+    elif bau == "Langer Atem":
+        for n, behalten in (("Haupt", (0, 2, 4)), ("Haupt 2", (0, 1, 2, 3, 4)), ("Nackt", (0, 4))):
+            if n in pl and pl[n].get(0):
+                pl[n] = {t_: s_ for t_, s_ in pl[n].items() if t_ in behalten}
+    elif bau == "Dreierfigur":
+        for n, sp in pl.items():
+            toene = [v for _, v in sorted((sp.get(5) or {}).items())]
+            if len(toene) < 3:
+                continue
+            ende = 16 if max(sp[5]) < 16 else (L - 2 if n == "Aufbau 2" else L)
+            plaetze = [i for i in range(0, ende, 3)][:max(len(toene), 6)]
+            sp[5] = {k: [*toene[i % len(toene)][:2], min(toene[i % len(toene)][2], 2), *toene[i % len(toene)][3:]] for i, k in enumerate(plaetze)}
+    elif bau == "Versetzt":
+        for sp in pl.values():
+            if sp.get(6) and len(sp[6]) >= 2:
+                neu = {}
+                for k, v in sorted(sp[6].items()):
+                    neu.setdefault(k // 4 * 4 + 2, [v[0], v[1], min(v[2], 2), *v[3:]])
+                sp[6] = neu
+    elif bau == "Keim":
+        ganz = sorted(teile[5].items())
+        if len(ganz) >= 4:
+            for n, jeder in (("Haupt", 3), ("Haupt 2", 2), ("Nackt", 4)):
+                if n in pl and pl[n].get(0) and not pl[n].get(5):
+                    pl[n][5] = {k: v for i, (k, v) in enumerate(ganz) if i % jeder == 0}
+    elif bau == "Peitsche":
+        ab = rb.choice([0, 0, 1])
+        peitsche = {i: schritt(vel=106 if i % 4 == 2 else (58 if i % 2 else 76) + rb.randint(-4, 4), prob=100 if i % 2 == 0 else 92) for i in range(ab, L)}
+        for n in ("Voll", "Voll 2", "Voll 3", "Gipfel"):
+            if n in pl and pl[n].get(0):
+                pl[n][2] = peitsche if n != "Voll 2" else {k: v for k, v in peitsche.items() if k % 8 != 7}
+    elif bau == "Oktavantwort":
+        for sp in pl.values():
+            s = sp.get(5) or {}
+            oben = [v[1] for k, v in s.items() if k >= 16]
+            um = 12 if oben and max(oben) <= 12 else (-12 if oben and min(oben) >= 5 else 0)     # (liegt sie schon hoch, antwortet sie von unten)
+            if len(oben) >= 2 and any(k < 16 for k in s) and um:
+                sp[5] = {k: (v if k < 16 else [v[0], v[1] + um, *v[2:]]) for k, v in s.items()}
+    elif bau in ("Erzähler", "Lauf", "Arpeggio", "Weite", "Gesang"):
+        if bau == "Erzähler":
+            a, b, c = tragend(rb, sk), tragend(rb, sk, lage=1), tragend(rb, sk, ruhe=0.0)
+        elif bau == "Lauf":
+            a, b, c = core_melodie(rb, sk, "lauf"), core_melodie(rb, sk, "bogen"), core_melodie(rb, sk, rb.choice(["triller", "lauf"]))
+        elif bau == "Arpeggio":
+            a, b, c = arpeggio(rb, sk, 0.5), arpeggio(rb, sk, 0.9), arpeggio(rb, sk, 0.5)
+        elif bau == "Weite":
+            a, b, c = klage(rb, sk), klage(rb, sk), melodie(rb, sk, 0.5)
+        else:
+            a, b, c = melodie(rb, sk, 0.5), melodie(rb, sk, 0.7), melodie(rb, sk, 0.85)
+        wer = {"Voll 2": b, "Aufbau": b, "Haupt 2": b, "Voll 3": c, "Gipfel": c, "Aufbau 2": c}
+        for n, sp in pl.items():
+            if not sp.get(5) or (n == "Break" and bau == "Lauf"):
+                continue
+            neu = wer.get(n, a)
+            ende = max(sp[5])
+            sp[5] = nur(neu, 0, 16) if ende < 16 else (nur(neu, 0, L - 2) if n == "Aufbau 2" else neu)
+
+
 def _kette(r, aufbau, sanft=False):
     """Die Lied-Kette jedes Mal anders bauen – nach denselben Regeln: es fängt ruhig an, wird voller, atmet einmal durch,
     baut auf, erreicht den Gipfel und läuft aus. Kein Muster steht zweimal hintereinander, kein Aufbau wird wiederholt."""
@@ -1145,7 +1367,7 @@ def festhalten(neu, alt, spuren):
     return neu
 
 
-def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch"):
+def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None):
     if stil not in STILE:
         stil = "Tekk"
     if art not in ARTEN or art == "Gemischt":
@@ -1334,6 +1556,27 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         pl["Nackt"] = {0: kick2, 1: teile[1], 4: teile[4]}
         pl["Break"] = {4: teile[4], 6: teile[6], 7: {0: schritt(vel=96)}, 3: {k_: v_ for k_, v_ in teile[3].items() if k_ >= 16}}
         umbenannt = {"Aufbau": "Schwebe", "Aufbau 2": "Schwebe 2", "Nackt": "Riddim", "Gipfel": "Alle"}
+    # ---- Bauart: derselbe Stoff, anders gebaut (eigener Würfel; „Grundform“ ändert nichts) ----
+    rb = random.Random(f"{stil}/{saat}/bauart" + ("" if art == "Klassisch" else "/" + art))
+    vorrat_ = [n_ for n_, _ in BAU_VORRAT[bau_familie(stil)]]
+    teile_b = [b_ for b_ in str(bau or "").split(" + ") if b_ in vorrat_][:2]
+    if not teile_b:
+        rw = random.Random(f"{stil}/{saat}/bauwahl" + ("" if art == "Klassisch" else "/" + art))     # (eigener Würfel: eine festgelegte Bauart baut genauso wie die gezogene)
+        teile_b = [bau_waehlen(rw, stil)]
+        zweite = bau_zweite(rw, stil, teile_b[0]) if rw.random() < BAU_MISCH else None
+        if zweite:
+            teile_b.append(zweite)
+    teile_b.sort(key=bau_gruppe)
+    p["bau"] = teile_b[0]
+    if p["bau"] != "Grundform":
+        pl = {n_: dict(sp_) for n_, sp_ in pl.items()}
+        _bauart(rb, teile_b[0], pl, sk, teile, d["bass"])
+        if len(teile_b) > 1:                              # die zweite nur, wenn danach noch alle dreizehn Muster verschieden und gefüllt sind
+            pl2 = {n_: dict(sp_) for n_, sp_ in pl.items()}
+            _bauart(rb, teile_b[1], pl2, sk, teile, d["bass"])
+            bilder = [json.dumps(sorted((t_, sorted(s_.items())) for t_, s_ in pl2[n_].items() if s_)) for n_, _ in plan]
+            if len(set(bilder)) == len(bilder) and all(b_ != "[]" for b_ in bilder):
+                pl, p["bau"] = pl2, " + ".join(teile_b)
     plan = [(umbenannt.get(n_, n_), pl[n_]) for n_, _ in plan]
     p["titel"] = [t for t, _ in plan]
     for nr, (_, spuren) in enumerate(plan):

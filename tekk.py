@@ -1375,7 +1375,9 @@ class App:
             self.dirty()
             return
         self.alles_senden()
-        self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt.get('art', '')} · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 4)
+        bau_ = self.projekt.get("bau", "")
+        self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt.get('art', '')}" + (f" · Bauart {bau_}" if bau_ and bau_ != "Grundform" else "") +
+                   f" · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 5)
         if war and self.e["lied"]:
             self.kette_pos = 0
 

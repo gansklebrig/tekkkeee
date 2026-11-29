@@ -89,6 +89,46 @@ pruef(not [k for k in gemeint if k not in alle], f"alle Klänge, die der Würfel
 vielfalt = {(generator.erzeugen("Tekk", saat=s)["spuren"][i]["eigen"], generator.erzeugen("Tekk", saat=s)["spuren"][i]["p"]["sample"]) for s in range(40) for i in (0, 1, 2, 3, 7)}
 pruef(len(vielfalt) > 40, f"40 Tekk-Würfe benutzen {len(vielfalt)} verschiedene Klänge")
 
+print("Bauarten: derselbe Stil, anders gebaut")
+import collections as _c  # noqa: E402
+import json as _j  # noqa: E402
+_gesehen, _fehl, _anders = _c.defaultdict(set), [], _c.Counter()
+for stil in generator.STIL_NAMEN:
+    fam = generator.bau_familie(stil)
+    for i in range(40):
+        _gesehen[fam].add(generator.erzeugen(stil, saat=9000 + i)["bau"])
+    for bau, _ in generator.BAU_VORRAT[fam]:
+        for saat in (1, 2, 3):
+            g0 = generator.erzeugen(stil, saat=9100 + saat, bau="Grundform")
+            pb = generator.erzeugen(stil, saat=9100 + saat, bau=bau)
+            m_ = [_j.dumps(mu["spuren"]) for mu in pb["muster"][:13]]
+            ok_ = (pb["bau"] == bau and len(set(m_)) == 13 and not any(modell.muster_leer(mu) for mu in pb["muster"][:13])
+                   and pb["g"] == g0["g"] and pb["grundton"] == g0["grundton"] and [s_["p"] for s_ in pb["spuren"]] == [s_["p"] for s_ in g0["spuren"]]
+                   and modell._entpacken(modell._packen(pb)) == pb)
+            if not ok_:
+                _fehl.append((stil, bau, saat))
+            _anders[bau] += sum(a_["spuren"] != b_["spuren"] for a_, b_ in zip(pb["muster"][:13], g0["muster"][:13]))
+pruef(not _fehl, f"jede Bauart in jedem Stil: dreizehn verschiedene, gefüllte Muster; Klänge, Tempo und Tonart wie in der Grundform; speicherbar {_fehl[:3] if _fehl else ''}")
+pruef(_anders["Grundform"] == 0 and all(v >= 2 for b_, v in _anders.items() if b_ != "Grundform"), "die Grundform ändert nichts, jede andere Bauart ändert Muster")
+pruef(all(len(v) >= 5 for v in _gesehen.values()) and all(b_ in generator.BAUARTEN for v in generator.BAU_VORRAT.values() for b_, _ in v),
+      "beim Würfeln kommen je Stil-Familie viele Bauarten vor: " + ", ".join(f"{f_} {len(v)}" for f_, v in _gesehen.items()))
+pruef(generator.erzeugen("Dub", saat=5, bau="Lauf")["bau"] != "Lauf", "eine Bauart, die nicht zur Familie gehört, wird nicht erzwungen")
+_misch, _mfehl, _n = set(), [], 0
+for stil in generator.STIL_NAMEN:
+    for saat in range(120):
+        pm = generator.erzeugen(stil, saat=9300 + saat)
+        _n += 1
+        if " + " not in pm["bau"]:
+            continue
+        _misch.add(pm["bau"])
+        a_, b_ = pm["bau"].split(" + ")
+        m_ = [_j.dumps(mu["spuren"]) for mu in pm["muster"][:13]]
+        if (len(set(m_)) != 13 or any(modell.muster_leer(mu) for mu in pm["muster"][:13]) or generator.bau_gruppe(a_) >= generator.bau_gruppe(b_)
+                or any(a_ in s_ and b_ in s_ for s_ in generator.BAU_NICHT_ZUSAMMEN) or generator.erzeugen(stil, saat=9300 + saat, bau=pm["bau"])["muster"] != pm["muster"]):
+            _mfehl.append((stil, saat, pm["bau"]))
+pruef(not _mfehl and len(_misch) >= 40, f"gemischte Bauarten: {len(_misch)} verschiedene Paare in {_n} Würfen, nie aus derselben Gruppe, immer dreizehn verschiedene Muster, wiederholbar {_mfehl[:3] if _mfehl else ''}")
+pruef(all(generator.bau_gruppe(b_) >= 0 for b_ in generator.BAUARTEN if b_ != "Grundform"), "jede Bauart gehört zu einer Gruppe")
+
 for stil in generator.STIL_NAMEN:
     print(f"Stil {stil}")
     p = generator.erzeugen(stil, saat=7)
@@ -385,7 +425,7 @@ for stil in generator.STIL_NAMEN:
             instr += 1
 pruef(not leer and not schief, f"{len(generator.STIL_NAMEN) * len(generator.ART_NAMEN)} Würfe (Stil × Art): vollständig und gestimmt {leer[:2]} {schief[:2]}")
 pruef(instr >= 2 * len(generator.STIL_NAMEN) - 2, f"Instrumente/Verträumt: in {instr} von {2 * len(generator.STIL_NAMEN)} Würfen spielt ein Instrument die Melodie")
-a_, b_ = generator.erzeugen("Tekk", saat=3, art="Minimal"), generator.erzeugen("Tekk", saat=3, art="Wild")
+a_, b_ = generator.erzeugen("Tekk", saat=3, art="Minimal", bau="Grundform"), generator.erzeugen("Tekk", saat=3, art="Wild", bau="Grundform")
 zahl = lambda p_: sum(1 for mu in p_["muster"][:13] for sp_ in mu["spuren"] for s_ in sp_ if s_)   # noqa: E731
 pruef(zahl(a_) < 0.8 * zahl(b_), f"Minimal hat deutlich weniger Schritte als Wild ({zahl(a_)} gegen {zahl(b_)})")
 pruef(generator.erzeugen("Tekk", saat=5) == generator.erzeugen("Tekk", saat=5, art="Klassisch") and generator.erzeugen("Tekk", saat=5)["art"] == "Klassisch",

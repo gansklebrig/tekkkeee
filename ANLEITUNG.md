@@ -76,6 +76,7 @@ kann Sample oder Synth sein. „Klang wählen“ zeigt alle Klänge zum Durchhö
 **Muster** – 16 Plätze; antippen wechselt im Takt. „Würfeln“ baut sofort einen neuen Track im Stil, der daneben steht
 (Pfeile blättern, Mitte öffnet die Liste). Jeder Wurf füllt zwölf Muster: Reihe A Intro · Haupt · Voll · Break, Reihe B
 Haupt 2 · Haupt 3 · Voll 2 · Voll 3, Reihe C Gipfel · Aufbau · Nackt · Outro; Reihe D bleibt frei für eigene Kopien.
+Dazu zieht jeder Wurf eine Bauart (z. B. Hypnose, Frage und Antwort, Dreierfigur – siehe „Bauarten“ am Ende).
 Intro, Aufbau und Voll 3 bringen eine Filterfahrt mit (löschbar über „Bewegungen“). „Variation davon“ legt
 eine veränderte Kopie auf den nächsten freien Platz (nochmal tippen = stärker: leicht, deutlich, kräftig). „Auto-Fill“
 spielt am Ende jedes 4. oder 8. Takts von selbst einen kurzen Wirbel. Kopieren, Leeren,
@@ -633,3 +634,50 @@ auch in drei anderen Arten, jeweils an einer Stelle, an der man es nicht hört:
 
 Aus- und Einblenden kommt damit auch bei weiten Wegen nur noch etwa bei jedem dritten Wechsel (vorher: immer).
 Ob 135 → 190 „weit“ ist, entscheidet der kürzeste Weg: über das halbe oder doppelte Tempo gleitet die Maschine weiterhin.
+
+## Bauarten: derselbe Stil, anders gebaut (ab 0.44)
+
+Jeder Wurf zieht jetzt zusätzlich eine **Bauart**. Sie entscheidet, wie der Track gebaut ist: wer die Melodie trägt, wo Luft
+bleibt, wie Trommeln und Bass gehen. Klänge, Tempo und Tonart bleiben die des Stils – nur der Bau ist ein anderer. So klingen
+zwei Tracks desselben Stils nicht mehr wie Geschwister. Nach dem Würfeln steht die Bauart in der Meldung
+(„Neuer Track: … · Bauart Hypnose · …“); bei der Grundform steht nichts.
+
+| Bauart | Was sie macht |
+|---|---|
+| Grundform | so, wie der Stil es vorgibt |
+| Riff | die Melodie-Linie trägt von Anfang an – schon im Hauptteil, die Akkorde halten sich zurück |
+| Hymne | die Akkorde tragen schon im Hauptteil; die Melodie kommt erst in den vollen Teilen dazu |
+| Hypnose | ein Takt, der sich dreht: Bass, Melodie und Akkorde wiederholen ihren ersten Takt |
+| Frage und Antwort | erster Takt die Melodie, zweiter Takt die Akkorde – sie reden miteinander |
+| Luftloch | am Ende jedes zweiten Takts halten alle den Atem an – nur die Kick läuft |
+| Trommelfeuer | die Trommeln erzählen: dichte Percussion, die Melodie kommt nur in den vollen Teilen |
+| Halbzeit | die Snare schlägt nur halb so oft, die Becken lassen Platz – schwer und weit |
+| Erzähler | eine tragende Melodie aus langen Tönen statt der schnellen Linie |
+| Lauf | die Melodie rast in Sechzehntel-Figuren die Tonleiter entlang |
+| Arpeggio | gebrochene Akkorde statt einer Melodie |
+| Weite | wenige, fallende Töne mit viel Platz für das Echo |
+| Gesang | eine singende Melodie: Frage im ersten Takt, Antwort im zweiten |
+| Anderer Bass | der Bass geht anders als im Stil üblich: rollend, hüpfend oder zwischen den Kicks |
+| Bruch | in manchen Teilen bricht die Kick aus dem Vierer aus – ein gebrochener Beat |
+| Langer Atem | der Hauptteil ist nackt (Kick, Bass, Becken); erst die vollen Teile bringen Farbe |
+| Dreierfigur | die Melodie läuft in Dreier-Schritten gegen den Vierer der Kick – sie verschiebt sich von Schlag zu Schlag |
+| Versetzt | die Akkorde sitzen zwischen den Schlägen – kurz, auf dem Offbeat, wie im Dub |
+| Keim | die Melodie wächst: erst ein paar Töne im Hauptteil, dann mehr, erst im vollen Teil ist sie ganz da |
+| Peitsche | in den vollen Teilen laufen die Becken in Sechzehnteln durch – mit Betonung zwischen den Schlägen |
+| Oktavantwort | der zweite Takt antwortet dem ersten eine Oktave höher (oder, wenn sie schon hoch liegt, von unten) |
+
+Welche Bauarten ein Stil ziehen kann (die Grundform kommt etwa bei jedem fünften Wurf):
+
+- **Tekk · Hardtekk · Psy-Bounce:** Riff, Frage und Antwort, Anderer Bass, Hymne, Luftloch, Keim, Hypnose, Trommelfeuer, Langer Atem, Dreierfigur, Versetzt, Peitsche, Erzähler, Bruch, Halbzeit
+- **Techno · Acid:** Hypnose, Riff, Frage und Antwort, Anderer Bass, Dreierfigur, Hymne, Langer Atem, Keim, Luftloch, Trommelfeuer, Versetzt, Bruch, Peitsche, Erzähler, Arpeggio
+- **Psytrance · Dark Psy · Hi-Tech:** Erzähler, Lauf, Frage und Antwort, Luftloch, Dreierfigur, Riff, Hypnose, Trommelfeuer, Langer Atem, Peitsche, Oktavantwort, Arpeggio
+- **Psycore:** Lauf, Frage und Antwort, Luftloch, Trommelfeuer, Peitsche, Hypnose, Langer Atem, Dreierfigur, Oktavantwort, Arpeggio
+- **Ambient-Techno · Downtempo · Dub · Dub-Techno:** Arpeggio, Frage und Antwort, Weite, Versetzt, Halbzeit, Hypnose, Bruch, Keim, Oktavantwort, Luftloch, Hymne, Langer Atem
+- **Synthwave · Darkwave:** Gesang, Erzähler, Frage und Antwort, Halbzeit, Hypnose, Oktavantwort, Luftloch, Versetzt, Bruch, Langer Atem, Anderer Bass, Dreierfigur, Weite
+
+**Gemischt:** etwa jeder vierte Wurf zieht zwei Bauarten, die sich nicht in die Quere kommen – je eine aus verschiedenen Gruppen
+(woraus die Melodie besteht · wer trägt · wie die Melodie geformt ist · Bass · Akkorde · Trommeln), z. B. „Erzähler + Halbzeit“
+oder „Hypnose + Peitsche“. Zusammen mit den einzelnen Bauarten sind das je Stil-Familie rund 45 bis 100 verschiedene Bauweisen.
+
+Die Bauart hat ihren eigenen Würfel. Gespeicherte Tracks ändern sich nicht; neu Gewürfeltes fällt bei gleicher Saat anders aus
+als vor 0.44. Die Übergänge kennen die Bauarten nicht eigens – sie richten sich wie bisher nach dem, was im Ziel-Muster spielt.
