@@ -240,13 +240,20 @@ def senden(daten):
     return gesendet
 
 
+AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
+
+
 def starten(daten):
-    """Hintergrund-Faden: jede Minute schauen, ob etwas wartet und Internet da ist."""
+    """Hintergrund-Faden: jede Minute schauen, ob etwas wartet und Internet da ist.
+    Im Auftritts-Modus ruht das Hochladen – die Berichte sammeln sich und gehen danach raus."""
     def lauf():
         time.sleep(20)
         while True:
             try:
-                senden(daten)
+                if os.path.exists(AUFTRITT_DATEI):
+                    status["text"] = f"{len(offen(daten))} warten – Auftritts-Modus ist an"
+                else:
+                    senden(daten)
             except Exception:
                 pass
             time.sleep(60)

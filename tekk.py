@@ -59,6 +59,30 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
             "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True}
+# Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
+AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
+# Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
+DAUERTEST_MARKE = os.environ.get("ZS_DT_MARKE", "/run/zynsimple-dauertest.laeuft")
+DAUERTEST_STOPP = os.environ.get("ZS_DT_STOPP", "/run/zynsimple-dauertest.stopp")
+_dt = [0.0, False]
+
+
+def auftritt_an():
+    return os.path.exists(AUFTRITT_DATEI)
+
+
+def dauertest_laeuft():
+    """Höchstens zweimal je Sekunde nachsehen – gefragt wird bei jedem Tastendruck."""
+    jetzt = time.monotonic()
+    if jetzt - _dt[0] > 0.5:
+        _dt[0] = jetzt
+        try:
+            _dt[1] = time.time() - os.path.getmtime(DAUERTEST_MARKE) < 90
+        except OSError:
+            _dt[1] = False
+    return _dt[1]
+
+
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -520,6 +544,33 @@ class App:
     def melde(self, text, sek=2.5):
         self.toast = (text, time.monotonic() + sek)
 
+    def dauertest_sperrt(self, was=""):
+        """Im Dauertest wird wahllos gedrückt: nichts tun, was das Programm verlässt oder Dauerhaftes ändert."""
+        if not dauertest_laeuft():
+            return False
+        self.melde(f"Dauertest läuft{' – ' + was + ' ist gesperrt' if was else ''} · BACK lange halten beendet ihn", 3)
+        return True
+
+    def dauertest_laeuft(self):
+        return dauertest_laeuft()
+
+    def dauertest_beenden(self):
+        try:
+            open(DAUERTEST_STOPP, "w").close()
+            self.melde("Dauertest wird beendet …", 6)
+        except OSError as e:
+            self.melde(f"Dauertest ließ sich nicht beenden: {e}", 5)
+
+    def auftritt_aus(self):
+        try:
+            os.remove(AUFTRITT_DATEI)
+        except FileNotFoundError:
+            pass
+        except OSError as e:
+            return self.melde(f"Ging nicht: {e}", 5)
+        self.melde("Auftritts-Modus ist aus – Updates und Hintergrund-Arbeit gehen wieder", 5)
+        self.menue()
+
     def dirty(self):
         self.geaendert = time.monotonic()
 
@@ -958,6 +1009,8 @@ class App:
         self.melde("Aufnahme: gespielte Noten und Regler-Bewegungen landen im Muster" if an else "Aufnahme aus", 3)
 
     def mitschnitt_setzen(self, an):
+        if an and self.dauertest_sperrt("Mitschnitt"):
+            return
         self.mitschnitt = an
         self.ton.cmd(c="mitschnitt", an=an)
         if an:
@@ -1450,6 +1503,8 @@ class App:
     def wurf_bewerten(self, gut):
         """Den ganzen Wurf bewerten – die Mischung, nicht einen einzelnen Klang. Gut: alle Klänge darin und die Verbindung
         Stil + Art bekommen einen Pluspunkt. Schlecht: je einen Minuspunkt (kein Bann), und es wird gleich neu gewürfelt."""
+        if self.dauertest_sperrt("Bewerten"):
+            return
         p = self.projekt
         klaenge = [k for k in (self.spur_kennung(t) for t in range(M.NT)) if k]
         marke = (p.get("name"), p.get("saat"))
@@ -1467,6 +1522,8 @@ class App:
         self.wuerfeln(self.stil())
 
     def daumen_hoch(self):
+        if self.dauertest_sperrt("Bewerten"):
+            return
         k = self.spur_kennung()
         if not k:
             return self.melde("Bewerten geht nur bei Sample-Klängen", 2)
@@ -1488,6 +1545,8 @@ class App:
 
     def daumen_runter(self):
         """Klang verbannen – und die Spur bekommt sofort einen anderen, der zur selben Aufgabe passt."""
+        if self.dauertest_sperrt("Bewerten"):
+            return
         k = self.spur_kennung()
         if not k:
             return self.melde("Bewerten geht nur bei Sample-Klängen", 2)
@@ -1677,6 +1736,8 @@ class App:
         self.melde(f"Tonart {M.tonart_text(p)}")
 
     def speichern(self, neu=False):
+        if self.dauertest_sperrt("Speichern"):
+            return
         p = self.projekt
         if neu or not p.get("datei"):
             p["datei"] = M.freier_name(PROJEKTE, p.get("stil", "Track"))
@@ -1752,6 +1813,8 @@ class App:
 
     # ------------------------------------------------------------------ Menü und Einstellungen
     def menue(self):
+        if self.dauertest_sperrt("das Menü"):
+            return
         e = self.e
 
         def schalter(key, senden=True):
@@ -1782,7 +1845,9 @@ class App:
                 json_speichern(EINST, e)
                 self.einst_senden()
             return tun
-        z = [{"kopf": True, "text": "Projekt"},
+        auftritt = auftritt_an()
+        z = [{"text": "Auftritts-Modus ist an – ausschalten", "farbe": B.ROT, "wert": lambda: "keine Updates, nichts im Hintergrund", "ok": self.auftritt_aus}] if auftritt else []
+        z += [{"kopf": True, "text": "Projekt"},
              {"text": "Speichern", "wert": lambda: self.projekt.get("datei", "noch ohne Namen"), "ok": self.speichern},
              {"text": "Als neues Projekt speichern", "ok": lambda: self.speichern(True)},
              {"text": "Laden … (eigene Projekte und Werk-Presets)", "ok": self.laden_liste},
@@ -1866,6 +1931,8 @@ class App:
         Von selbst: zehn Minuten nach der letzten Bewertung – so kommt ein ganzer Abend in einem Stück."""
         if not self.e.get("bewertungen_senden", True) and not sofort:
             return
+        if auftritt_an() and not sofort:                      # im Auftritt geht nichts von selbst ins Netz
+            return
         seit = int(self.e.get("tagebuch_gesendet", 0))
         text, gesamt = geschmack.bericht_text(seit)
         if gesamt <= seit and not sofort:
@@ -1893,6 +1960,8 @@ class App:
 
     def pack_holen(self, leise=False):
         """Im Hintergrund holen, was fehlt (nur die benötigten Stücke aus dem privaten Repo). Stört weder Bild noch Ton."""
+        if leise and auftritt_an():                           # im Auftritt geht nichts von selbst ins Netz
+            return None
         if self.pack_lauf and self.pack_lauf.is_alive():
             return self.melde("Das Klang-Pack wird schon geholt", 2)
         if not pack.konf():
@@ -1970,6 +2039,8 @@ class App:
         self.liste = B.Liste(self, "Stil für den Würfel", z, generator.STIL_NAMEN.index(self.stil()))
 
     def programm(self, cmd, name):
+        if self.dauertest_sperrt("Programmwechsel"):
+            return
         self.sichern()
         self.melde(f"{name} …", 6)
         if not os.path.exists(cmd[0]):
@@ -1986,6 +2057,10 @@ class App:
     # ---- Updates ----
     def update_suchen(self):
         import threading
+        if auftritt_an():
+            return self.melde("Auftritts-Modus ist an – keine Updates. Ausschalten: ganz oben im Menü", 4)
+        if self.dauertest_sperrt("Update"):
+            return
         self.update = {"stand": "sucht", "zeit": time.monotonic()}
 
         def lauf():
@@ -2014,6 +2089,8 @@ class App:
     def update_text(self):
         st = self.update["stand"]
         u = self.updater.stand
+        if auftritt_an() and not u["aktiv"]:
+            return "Auftritts-Modus: keine Updates"
         if u["aktiv"]:
             return f"{u['text']} {int(u['anteil'] * 100)} %"
         if u["fehler"]:
@@ -2029,6 +2106,8 @@ class App:
         return f"aktuell ({st['installiert']})"
 
     def update_ok(self):
+        if auftritt_an() or dauertest_laeuft():
+            return False
         st = self.update["stand"]
         if isinstance(st, dict) and st.get("verfuegbar") and not self.updater.stand["aktiv"]:
             self.sichern()
@@ -2541,7 +2620,7 @@ class App:
                 self.ton.spielte = False
                 self.play(True)
                 self.melde("Der Ton ist neu gestartet und spielt weiter · Einzelheiten: Einstellungen → Protokoll", 6)
-            if self.e["update_check"] and self.update["stand"] is None and os.path.exists("/zynthian"):
+            if self.e["update_check"] and self.update["stand"] is None and os.path.exists("/zynthian") and not auftritt_an() and not dauertest_laeuft():
                 self.update_suchen()
         fertig = getattr(self, "stick_fertig", None)
         if fertig:

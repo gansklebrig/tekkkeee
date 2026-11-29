@@ -681,3 +681,19 @@ oder „Hypnose + Peitsche“. Zusammen mit den einzelnen Bauarten sind das je S
 
 Die Bauart hat ihren eigenen Würfel. Gespeicherte Tracks ändern sich nicht; neu Gewürfeltes fällt bei gleicher Saat anders aus
 als vor 0.44. Die Übergänge kennen die Bauarten nicht eigens – sie richten sich wie bisher nach dem, was im Ziel-Muster spielt.
+
+
+## Auftritts-Modus und Dauertest (ab 0.45)
+
+Die Tekk-Maschine hält sich jetzt an dieselben zwei Schalter wie die anderen Programme des Zynthian.
+
+**Auftritts-Modus** (eingeschaltet im Mischpult: ⇄ Apps → Auftritts-Modus). Solange er an ist:
+- sucht die Tekk-Maschine nicht nach Updates und installiert keine – auch ein schon gefundenes nicht;
+- geht nichts von selbst ins Netz: Fehlerberichte und Bewertungen sammeln sich und gehen danach raus, das Klang-Pack wird
+  nicht still nachgeholt;
+- steht **ganz oben im Menü** (MENU oder BACK 3 s) der rote Eintrag **„Auftritts-Modus ist an – ausschalten“**.
+
+**Dauertest** (gestartet im Mischpult: Einstellungen → System → Dauertest). Er drückt jetzt auch in der Tekk-Maschine wahllos
+Tasten und dreht an den Reglern (braucht ZynSimple ab 6.59). Währenddessen sind gesperrt: das Menü, Speichern, Programm
+wechseln, Ausschalten, Updates, Mitschnitt und das Bewerten von Würfen und Klängen. Track und Einstellungen sichert der
+Dauertest vorher und spielt sie danach zurück. **BACK lange halten beendet ihn.**

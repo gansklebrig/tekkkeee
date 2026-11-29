@@ -325,6 +325,8 @@ def taste(app, name, an):
         app.update_bild_aus = True
         return
     if name == "BACK_LANG":
+        if an and app.dauertest_laeuft():                     # BACK lange halten beendet den Dauertest (wie in den anderen Programmen)
+            return app.dauertest_beenden()
         return app.menue() if an else None
     if app.hilfe:
         if an:
