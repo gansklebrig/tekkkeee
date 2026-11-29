@@ -103,6 +103,12 @@ def _weich(app, w, alt, neu, art, s0):
     va = [float(alt["spuren"][t]["p"].get("vol", 0.8)) for t in range(M.NT)]
     vn = [float(neu["spuren"][t]["p"].get("vol", 0.8)) for t in range(M.NT)]
     extern = app.e["clock"] == "extern"
+    # festgehaltene Spuren, die im neuen Track genau dieselben sind, bleiben einfach stehen: nicht leiser fahren, nicht tauschen
+    bleibt = {t for t in neu.get("fest", []) if 0 <= t < M.NT and alt["spuren"][t]["p"] == neu["spuren"][t]["p"]
+              and alt["spuren"][t].get("eigen") == neu["spuren"][t].get("eigen")
+              and all(alt["muster"][i]["spuren"][t] == neu["muster"][i]["spuren"][t] for i in range(M.NPAT))}
+    if alt.get("grundton") != neu.get("grundton") or alt.get("skala") != neu.get("skala"):
+        bleibt -= {4, 5, 6}                                     # ändert sich die Tonart, müssen tonale Spuren trotzdem im Leisen mitwechseln
 
     def cmd_p(t, key, v):
         return lambda: app.ton.cmd(c="p", t=t, k=M.PI[key], v=float(v))
@@ -111,26 +117,27 @@ def _weich(app, w, alt, neu, art, s0):
         return lambda: app.ton.cmd(c="g", k=k, v=float(v))
 
     def aus(spuren, von, bis):
-        for t in spuren:
+        for t in [t for t in spuren if t not in bleibt]:
             rampen.append((("p", t, "vol"), va[t], 0.0, max(jetzt, ab + von), ab + bis))
 
     def ein(spuren, von, bis):
-        for t in spuren:
+        for t in [t for t in spuren if t not in bleibt]:
             rampen.append((("p", t, "vol"), 0.0, vn[t], ab + von, ab + bis))
 
     def tausch(spuren, grenze, leise=True):
+        spuren = [t for t in spuren if t not in bleibt]
         plan.append((ab + grenze, lambda: _spuren_senden(app, spuren, w["m"], leise)))
 
     def glob(grenze, mit_tempo=False):
         plan.append((ab + grenze, lambda: _global_senden(app, ohne=() if mit_tempo else ("bpm",))))
 
     def stumm(spuren, grenze, an):
-        for t in spuren:
+        for t in [t for t in spuren if t not in bleibt]:
             plan.append((ab + grenze, cmd_p(t, "mute", 1 if an else float(neu["spuren"][t]["p"].get("mute", 0)))))
 
     def hallfahne(spuren, grenze, echo=0.55, hall=0.5):
         """die alten Klänge bekommen Echo und Hall mit – ihre Fahne trägt über den Tausch"""
-        for t in spuren:
+        for t in [t for t in spuren if t not in bleibt]:
             plan.append((ab + grenze, cmd_p(t, "dly", max(echo, float(alt["spuren"][t]["p"].get("dly", 0))))))
             plan.append((ab + grenze, cmd_p(t, "rev", max(hall, float(alt["spuren"][t]["p"].get("rev", 0))))))
 
@@ -208,13 +215,13 @@ def _weich(app, w, alt, neu, art, s0):
         ein([4], n, n + 0.5)
         ein([5, 6], n + 0.5, n + 2)
         if ruhig:
-            plan.append((ab + n, cmd_p(0, "vol", 0)))
-            plan.append((ab + n, cmd_p(1, "vol", 0)))
+            for t in [t for t in BODEN if t not in bleibt]:
+                plan.append((ab + n, cmd_p(t, "vol", 0)))
             stumm(BODEN, n, False)
             ein(BODEN, n, n + 1)
         else:
             stumm(BODEN, n + 1, False)
-            for t in BODEN:
+            for t in [t for t in BODEN if t not in bleibt]:
                 plan.append((ab + n + 1, cmd_p(t, "vol", vn[t])))
             schlag(n + 1)
         ende = n + 2
@@ -238,14 +245,14 @@ def _weich(app, w, alt, neu, art, s0):
         ein([4], n + 1, n + 1.5)
         ein([5], n + 2, n + 3)
         if ruhig:
-            plan.append((ab + n + 2, cmd_p(0, "vol", 0)))
-            plan.append((ab + n + 2, cmd_p(1, "vol", 0)))
+            for t in [t for t in BODEN if t not in bleibt]:
+                plan.append((ab + n + 2, cmd_p(t, "vol", 0)))
             stumm(BODEN, n + 2, False)
             ein(BODEN, n + 2, n + 3)
         else:
             plan.append((ab + n + 2, g("build", 1)))
             stumm(BODEN, n + 3, False)
-            for t in BODEN:
+            for t in [t for t in BODEN if t not in bleibt]:
                 plan.append((ab + n + 3, cmd_p(t, "vol", vn[t])))
             plan.append((ab + n + 3, g("build", 0)))
             schlag(n + 3)

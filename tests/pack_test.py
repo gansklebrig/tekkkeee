@@ -91,6 +91,12 @@ class Server(http.server.BaseHTTPRequestHandler):
         if not api and anfragen["modus"] == "nur-api":
             self.send_response(404)
             return self.end_headers()
+        if api and "/commits/" in p:
+            d = b'{"sha": "abc123"}'
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(d)))
+            self.end_headers()
+            return self.wfile.write(d)
         rel = p.split("/contents/", 1)[1] if api else p.split("/", 4)[4]
         d = open(os.path.join(QUELLE, rel), "rb").read()
         m = re.match(r"bytes=(\d+)-(\d+)", self.headers.get("Range", ""))
@@ -136,6 +142,7 @@ print("Ohne Teilstück-Abruf (Ersatzweg)")
 for f in os.listdir(pack.ordner()):
     os.remove(os.path.join(pack.ordner(), f))
 anfragen.update(n=0, teil=0, modus="nur-api")
+pruef(pack.pruefen()[0], "die Zugangs-Prüfung kommt auch dann durch (fragt die Schnittstelle)")
 ok, text = pack.holen(faeden=1)
 pruef(ok and anfragen["teil"] == 0, f"geht auch über ganze Dateien: {text}")
 

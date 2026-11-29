@@ -100,10 +100,20 @@ def pruefen():
     if not r["klaenge"]:
         return False, "Diese Fassung der Tekk-Maschine bringt kein Rezept mit"
     eins = r["klaenge"][0]
+    gut = f"Zugang geht – {len(fehlend(r))} von {len(r['klaenge'])} Klängen fehlen noch"
     try:
-        status, d = _holen(_roh_url(k["repo"], r["sha"], eins["quelle"]), k["token"], (0, 43))
-        if status in (200, 206) and d[:4] == b"RIFF":
-            return True, f"Zugang geht – {len(fehlend(r))} von {len(r['klaenge'])} Klängen fehlen noch"
+        try:
+            status, d = _holen(_roh_url(k["repo"], r["sha"], eins["quelle"]), k["token"], (0, 43))
+            if status in (200, 206) and d[:4] == b"RIFF":
+                return True, gut
+        except urllib.error.HTTPError as e:
+            if e.code not in (401, 403, 404, 416):
+                raise
+        # der direkte Weg nimmt den Schlüssel nicht an: über die Schnittstelle fragen, ob der Stand des Rezepts dort liegt
+        with urllib.request.urlopen(urllib.request.Request(f"{API}/repos/{k['repo']}/commits/{r['sha']}", headers={
+                "Authorization": "token " + k["token"], "User-Agent": "tekk-maschine", "Accept": "application/vnd.github+json"}), timeout=40) as a:
+            if a.status == 200:
+                return True, gut
         return False, "Die Antwort sieht nicht nach den Pack-Dateien aus"
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):

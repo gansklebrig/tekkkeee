@@ -158,6 +158,22 @@ for i, (von, nach, art) in enumerate(PAARE):
     if weit > 0.30:
         pruef(kind in ("nebel", "dub"), f"   weit auseinander ({weit:.2f}): Brücke ohne Rhythmus gewählt")
 pruef(len(gewaehlt) >= 3, f"je nach Paar ein anderer Übergang ({', '.join(sorted(gewaehlt))})")
+# festgehaltene Spuren laufen einfach durch: keine Blende, kein Tausch
+app.projekt = generator.erzeugen("Tekk", saat=910)
+app.alles_senden()
+runden(1.0)
+app.projekt["fest"] = [0, 2]
+alt = app.projekt
+app.projekt = generator.erzeugen("Tekk", projekt=alt, saat=911, grundton=alt["grundton"], skala=alt["skala"])
+generator.festhalten(app.projekt, alt, [0, 2])
+gefasst = []
+_cmd2 = app.ton.cmd
+app.ton.cmd = lambda **k: (gefasst.append(k), _cmd2(**k))[1]
+wechsel.starten(app, alt, "fluss")
+runden(60, lambda: app.wue is None)
+app.ton.cmd = _cmd2
+leiser = [k for k in gefasst if k.get("c") == "p" and k.get("t") in (0, 2) and k["k"] in (M.PI["vol"], M.PI["mute"]) and float(k["v"]) != float(alt["spuren"][k["t"]]["p"][{M.PI["vol"]: "vol", M.PI["mute"]: "mute"}[k["k"]]])]
+pruef(not leiser and not stimmt(), f"festgehaltene Kick und Hat laufen im Übergang unverändert durch {leiser[:2] if leiser else ''}")
 
 # eigene Variation auf D2 spielt – die gibt es im neuen Track nicht: es darf nicht still werden
 app.projekt["muster"][13] = __import__("json").loads(__import__("json").dumps(app.projekt["muster"][2]))
