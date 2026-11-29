@@ -12,11 +12,16 @@ import modell as M
 # Die weichen Übergänge (Standard): kein Klang wird bei voller Lautstärke ausgetauscht. Jede Schicht wird erst leiser,
 # wechselt im Leisen und kommt dann wieder – die Kick setzt einen Takt aus und kommt auf die Eins neu. Welcher gewählt
 # wird, hängt davon ab, wie weit alter und neuer Track auseinanderliegen (Tempo, Stil).
-WEICH = ["morph", "staffel", "fluss", "wurzel", "dub", "nebel"]
+WEICH = ["morph", "staffel", "aufbau", "bassdrop", "tunnel", "abbau", "kaskade", "fluss", "wurzel", "dub", "nebel"]
 # Die alten, harten (weiter wählbar unter „Übergang beim Würfeln“): alles wechselt auf einen Schlag.
 HART = ["schicht", "filter", "break", "duenn", "echo", "schnitt", "treppe", "bremse", "trommeln", "melodie", "leiter"]
 ARTEN = WEICH + HART
-NAMEN = {"morph": "Morphen – Spur für Spur, jedes Mal in anderer Reihenfolge", "staffel": "Staffel – von oben nach unten oder umgekehrt, Spur für Spur",
+NAMEN = {"aufbau": "Aufbau und Einschlag – alles spitzt sich zu, der neue Track schlägt auf der Eins ein",
+         "bassdrop": "Bass-Tausch – erst die neuen Becken, dann wird es dünn, dann neue Kick und neuer Bass",
+         "tunnel": "Filter-Tunnel – alles taucht ab, im Dumpfen wechselt Spur um Spur, dann öffnet es sich neu",
+         "abbau": "Abbau und Neuaufbau – der alte Track löst sich auf, der neue wächst Spur für Spur",
+         "kaskade": "Echo-Kaskade – eine Spur nach der anderen verabschiedet sich ins Echo",
+         "morph": "Morphen – Spur für Spur, jedes Mal in anderer Reihenfolge", "staffel": "Staffel – von oben nach unten oder umgekehrt, Spur für Spur",
          "fluss": "fließend – Schicht für Schicht, leise getauscht", "wurzel": "von unten – erst Kick und Bass, dann der Rest",
          "dub": "Echo-Brücke – alles verhallt, der neue Track taucht auf", "nebel": "durch den Nebel – nur Flächen, dann baut sich der neue auf",
          "schicht": "hart: Schicht für Schicht", "filter": "hart: Filterfahrt", "break": "hart: Break und Einschlag", "duenn": "hart: ausdünnen und neu aufbauen",
@@ -76,19 +81,45 @@ def _gemuet(projekt):
     return {"ruhig": ruhig, "psy": d.get("psy", 0), "dub": d.get("ruhig") == 2}
 
 
+ZULETZT = []                                                # die letzten Übergänge – derselbe soll nicht gleich wiederkommen
+
+
 def waehlen(alt, neu):
-    """Der passende weiche Übergang für dieses Paar."""
+    """Der passende weiche Übergang für dieses Paar – ausgesucht nach dem Track, der kommt:
+    zupackende Stile (Tekk, Hardtekk, Psy, Hi-Tech) bekommen Aufbau, Bass-Tausch und Morphen; ruhige (Ambient, Downtempo, Dub,
+    die Wellen) Abbau, Echo-Kaskade und lange Blenden; Techno und Acid den Filter-Tunnel. Liegen die Tempi weit auseinander,
+    kommen die langen Arten, in denen das Tempo unbemerkt gleiten kann – oder eine Brücke ohne Rhythmus."""
     _, weit, _ = abstand(alt, neu)
     ga, gn = _gemuet(alt), _gemuet(neu)
+    stil = neu.get("stil", "")
     if weit > 0.30:                                             # Tempo zu weit auseinander: nur über eine Brücke ohne Rhythmus
-        return "nebel" if _r.random() < 0.75 else "dub"
-    if weit > 0.09:                                             # das Tempo braucht ein paar Takte: Spur für Spur, während es gleitet
-        return _r.choice(["morph", "morph", "staffel", "fluss", "nebel"])
-    if gn["dub"] or ga["dub"]:
-        return _r.choice(["dub", "morph", "morph", "staffel", "fluss"])
-    if ga["ruhig"] != gn["ruhig"]:                              # von ruhig nach hart oder umgekehrt
-        return _r.choice(["morph", "morph", "staffel", "nebel", "fluss", "dub"])
-    return _r.choice(["morph", "morph", "morph", "morph", "staffel", "staffel", "fluss", "fluss", "wurzel", "dub", "nebel"])
+        wahl = {"nebel": 3, "dub": 1}
+    elif weit > 0.15:                                           # das Tempo braucht viele Takte
+        wahl = ({"abbau": 4, "kaskade": 3, "morph": 3, "staffel": 2, "nebel": 1, "fluss": 1} if gn["ruhig"] else
+                {"aufbau": 4, "morph": 4, "abbau": 2, "staffel": 2, "tunnel": 1, "nebel": 1})
+    elif gn["dub"]:
+        wahl = {"kaskade": 5, "dub": 3, "abbau": 3, "morph": 3, "staffel": 2, "tunnel": 1, "fluss": 1}
+    elif gn["ruhig"]:
+        wahl = {"abbau": 5, "kaskade": 4, "morph": 4, "staffel": 3, "tunnel": 2, "fluss": 2, "nebel": 1}
+    elif gn["psy"] or stil in ("Tekk", "Hardtekk", "Psy-Bounce"):
+        wahl = {"aufbau": 5, "bassdrop": 5, "morph": 5, "staffel": 2, "tunnel": 2, "wurzel": 1, "fluss": 1}
+    else:                                                       # Techno, Acid und alles Übrige
+        wahl = {"tunnel": 5, "morph": 5, "bassdrop": 3, "staffel": 3, "aufbau": 2, "fluss": 2, "wurzel": 1, "kaskade": 1}
+    if ga["ruhig"] and not gn["ruhig"] and weit <= 0.15:        # aus der Ruhe ins Zupackende: mit Anlauf
+        wahl["aufbau"] = wahl.get("aufbau", 0) + 4
+    if weit > 0.09:                                             # diese Arten sind zu kurz, um das Tempo mitzunehmen
+        for kurz in ("bassdrop", "wurzel"):
+            wahl.pop(kurz, None)
+    for i, alt_ in enumerate(reversed(ZULETZT[-2:])):           # was gerade dran war, kommt seltener (das letzte gar nicht)
+        if alt_ in wahl and len(wahl) > 1:
+            if i == 0:
+                del wahl[alt_]
+            else:
+                wahl[alt_] = max(1, wahl[alt_] // 3)
+    art = _r.choices(list(wahl), weights=list(wahl.values()))[0]
+    ZULETZT.append(art)
+    del ZULETZT[:-4]
+    return art
 
 
 def _weich(app, w, alt, neu, art, s0):
@@ -147,9 +178,35 @@ def _weich(app, w, alt, neu, art, s0):
             plan.append((ab + grenze, lambda: app.ton.cmd(c="trig", t=7, n=0, v=112)))
 
     tempo_takte = 0 if extern else int(math.ceil(weit / 0.045))  # höchstens rund 4,5 % Tempo je Takt – das hört man nicht als Ruck
+    fa, fn = float(alt["g"].get("filter", 0.5)), float(neu["g"].get("filter", 0.5))
+    ra, rn = float(alt["g"].get("fres", 0.25)), float(neu["g"].get("fres", 0.25))
+
+    def weg_(spuren, von, grenze):
+        """leiser werden – und schon ein Sechzehntel vor der Eins ganz still sein: genau dann wird getauscht"""
+        aus(spuren, min(von, grenze - 0.25), grenze - 0.0625)
+
+    def glob_ohne_filter(grenze):
+        plan.append((ab + grenze, lambda: _global_senden(app, ohne=("bpm", "filter", "fres"))))
+
+    def fahrt(key, a, b, von, bis):
+        """ein Regler der Summe fährt (Filter, Resonanz)"""
+        rampen.append((key, float(a), float(b), max(jetzt, ab + von), ab + bis))
+
+    def kick_neu(k, anlauf=True):
+        """die Kick wechselt auf der Eins k: ruhig als Blende, sonst kurz weg und mit Einschlag wieder da"""
+        if ruhig:
+            weg_([0], k - 1, k)
+            tausch([0], k)
+            ein([0], k, k + 1)
+        else:
+            weg_([0], k - (0.5 if anlauf else 0.3), k)
+            tausch([0], k, leise=False)
+            schlag(k)
 
     if art == "wurzel" and tempo_takte > 2:
         art = w["art"] = "fluss"
+    if art == "bassdrop" and tempo_takte > 4:                   # zu weit für den kurzen Tausch: mit Anlauf
+        art = w["art"] = "aufbau"
     if art in ("morph", "staffel"):
         # Morphen: jede Spur wechselt für sich, zu ihrem eigenen Zeitpunkt – dazwischen spielen alte und neue Spuren miteinander.
         # Reihenfolge, Abstand und die Art, wie eine Spur geht und kommt (Blende · Filter fährt zu und wieder auf · Echo-Fahne),
@@ -256,6 +313,159 @@ def _weich(app, w, alt, neu, art, s0):
             plan.append((ab + k, g("build", 0)))
             schlag(k)
             ende = k
+        w["bpm_bis"] = ab + k
+    elif art == "aufbau":
+        # Aufbau und Einschlag: Melodien verhallen, die Summe wird dünn und scharf, ein Wirbel schwillt an, die Kick setzt aus –
+        # und auf der Eins steht der neue Track mit allem auf einmal da. Für alles Zupackende.
+        L = max(_r.choice([4, 4, 6, 8]), tempo_takte + 1)
+        hallfahne([5, 6], 0, echo=_r.choice([0.5, 0.7]), hall=0.6)
+        weg_([5, 6], _r.choice([0, 0.5, 1]), L - 1)
+        weg_([4], L - 2, L - 1)
+        weg_(TOPS, L - 1.75 if _r.random() < 0.5 else L - 1.25, L - 1)
+        tausch(TOPS + TONAL, L - 1)                             # alles Leise wechselt schon einen Takt vorher
+        glob_ohne_filter(L - 1)
+        if not extern:
+            fahrt("filter", fa, 0.86, L - _r.choice([2, 2, 3]), L - 0.07)
+            fahrt("fres", ra, max(ra, 0.5), L - 2, L - 0.07)
+        plan.append((ab + L - _r.choice([1, 2]), g("build", 1)))
+        weg_([1], L - 0.3, L)
+        tausch([1], L)
+        kick_neu(L)
+        plan.append((ab + L, g("build", 0)))
+        plan.append((ab + L, g("filter", fn)))
+        plan.append((ab + L, g("fres", rn)))
+        ein([1], L, L + 0.1)
+        ein([4], L, L + 0.08)
+        ein(TOPS, L, L + _r.choice([0.1, 0.1, 1.0]))            # die Becken manchmal erst einen Takt später ganz da
+        ein([5, 6], L, L + _r.choice([0.15, 1.0, 2.0]))
+        ende = L + 2
+        w["bpm_bis"] = ab + L
+    elif art == "bassdrop":
+        # Bass-Tausch wie am DJ-Pult: zuerst kommen die neuen Becken über den alten Track, dann wird die Summe dünn (der alte
+        # Bass verschwindet), und auf der Eins sitzen neue Kick und neuer Bass. Melodie und Fläche folgen danach.
+        erste, zweite = _r.choice([([2, 3], [7]), ([7], [2, 3]), ([2], [3, 7])])
+        weg_(erste, 0.5, 1)
+        tausch(erste, 1)
+        ein(erste, 1, 1.6)
+        weg_(zweite, 1.5, 2)
+        tausch(zweite, 2)
+        ein(zweite, 2, 2.6)
+        K = _r.choice([4, 4, 5])                                # die Eins des Tauschs
+        hallfahne([5, 6], K - 2, echo=0.6, hall=0.5)
+        weg_([5, 6], K - 2, K)
+        weg_([4], K - 0.5, K)
+        if not extern:
+            fahrt("filter", fa, 0.8, K - 2, K - 0.07)
+        if _r.random() < 0.6:
+            plan.append((ab + K - 1, g("build", 1)))
+        tausch(TONAL, K)
+        glob_ohne_filter(K)
+        kick_neu(K, anlauf=False)
+        plan.append((ab + K, g("build", 0)))
+        plan.append((ab + K, g("filter", fn)))
+        plan.append((ab + K, g("fres", rn)))
+        ein([4], K, K + 0.08)
+        weg_([1], K + 0.6, K + 1)
+        tausch([1], K + 1)
+        ein([1], K + 1, K + 1.3)
+        mel = _r.choice([0.5, 1, 2])
+        ein([6], K + mel, K + mel + 1.5)
+        ein([5], K + mel + _r.choice([0, 1]), K + mel + 2)
+        ende = K + mel + 2
+        w["bpm_bis"] = ab + K
+    elif art == "tunnel":
+        # Filter-Tunnel: die ganze Summe taucht ab ins Dumpfe; dort unten wechselt eine Spur nach der anderen (man hört es kaum),
+        # die Kick bleibt als Puls – dann öffnet sich der Filter über mehrere Takte und der neue Track kommt zum Vorschein.
+        zu = _r.choice([1.5, 2, 2])
+        tief = _r.choice([0.1, 0.14, 0.18])
+        if not extern:
+            fahrt("filter", fa, tief, 0, zu)
+            fahrt("fres", ra, max(ra, 0.42), 0, zu)
+        gruppen = _r.choice([[[2, 3], [7], TONAL, [1]], [[7], TONAL, [2, 3], [1]], [TONAL, [2, 3, 7], [1]], [[2, 3, 7], [1], TONAL]])
+        k = int(math.ceil(zu))
+        for gr in gruppen:
+            weg_(gr, k - 0.5, k)
+            tausch(gr, k)
+            if gr is TONAL:
+                glob_ohne_filter(k)
+                ein([4], k, k + 0.3)
+                ein([5, 6], k, k + 1)
+            else:
+                ein(gr, k, k + 0.5)
+            k += 1
+        k = max(k, tempo_takte)
+        kick_neu(k, anlauf=False)
+        auf = _r.choice([2, 3, 4])
+        if not extern:
+            fahrt("filter", tief, fn, k - _r.choice([0, 1]), k + auf)
+            fahrt("fres", max(ra, 0.42), rn, k, k + auf)
+        else:
+            plan.append((ab + k, g("filter", fn)))
+            plan.append((ab + k, g("fres", rn)))
+        ende = k + auf + 0.5
+        w["bpm_bis"] = ab + k
+    elif art == "abbau":
+        # Abbau und Neuaufbau: der alte Track löst sich Spur für Spur auf, bis nur noch seine Fläche im Hall steht; darunter
+        # gleitet das Tempo. Dann wächst der neue: Fläche, Bass, Kick, Becken, Melodie. Lang – für Ruhiges und für weite Wege.
+        raus = _r.choice([[[2], [3, 7], [1]], [[7], [2, 3], [1]], [[2, 3], [1], [7]], [[3, 7], [2], [1]]])
+        k = 1
+        for gr in raus:                                         # die Trommeln gehen, eine Gruppe je Takt
+            weg_(gr, k - 1, k)
+            tausch(gr, k)
+            k += 1
+        weg_([0], k - 1, k)
+        tausch([0], k)
+        hallfahne([4, 5, 6], k - 1, echo=0.5, hall=0.8)
+        steh = _r.choice([1, 1, 2])                             # so lange stehen Bass, Melodie und Fläche des alten Tracks allein im Hall
+        k = max(k + steh, tempo_takte)
+        weg_([5, 6], k - 0.75, k)                               # erst ganz zuletzt leiser: ihre Hallfahne trägt über den Tausch
+        weg_([4], k - 0.4, k)
+        tausch(TONAL, k)
+        glob(k)
+        rein = _r.choice(["flaeche", "flaeche", "bass"])        # womit der neue Track beginnt – beide sind gleich da, eines davon zuerst voll
+        ein([6], k, k + (0.5 if rein == "flaeche" else 1.5))
+        ein([4], k, k + (0.75 if rein == "flaeche" else 0.3))
+        if ruhig:
+            ein([0], k + 1, k + 2)
+        else:                                                   # zupackend: die Kick kommt mit Einschlag
+            plan.append((ab + k + 1, g("build", 1)))
+            plan.append((ab + k + 2, cmd_p(0, "vol", vn[0])) if 0 not in bleibt else (ab + k + 2, lambda: None))
+            plan.append((ab + k + 2, g("build", 0)))
+            schlag(k + 2)
+        erst, dann = _r.choice([([2, 3], [1, 7]), ([7], [1, 2, 3]), ([1, 2], [3, 7])])
+        ein(erst, k + 2, k + 3)
+        ein(dann, k + 3, k + 4)
+        ein([5], k + _r.choice([3, 4]), k + 5.5)
+        ende = k + 6
+        w["bpm_bis"] = ab + k
+    elif art == "kaskade":
+        # Echo-Kaskade: lange Echos auf der Summe; von oben nach unten wirft sich eine Spur nach der anderen ins Echo und kommt
+        # als neue trocken zurück, während die Fahne der alten noch ausklingt. Für Dub, Dub-Techno und alles Schwebende.
+        plan.append((ab, g("dly_fb", _r.choice([0.78, 0.84]))))
+        gruppen = _r.choice([[[7], [2, 3], [5, 6]], [[2, 3], [7], [5, 6]], [[5, 6], [7], [2, 3]], [[7], [5, 6], [2, 3]]])
+        schritt_k = 2 if (ruhig and _r.random() < 0.5) else 1
+        k = 1
+        for gr in gruppen:
+            hallfahne(gr, max(0, k - 1), echo=_r.choice([0.65, 0.8]), hall=_r.choice([0.3, 0.5]))
+            weg_(gr, k - 0.6, k)
+            if 5 in gr:                                         # mit Melodie und Fläche wechseln auch Bass und Tonart
+                weg_([4], k - 0.5, k)
+                tausch(TONAL, k)
+                glob(k)
+                ein([4], k, k + 0.4)
+            else:
+                tausch(gr, k)
+            ein(gr, k, k + _r.choice([1, 1.5, 2]))
+            k += schritt_k
+        if not any(5 in gr for gr in gruppen):
+            glob(k - 1)
+        hallfahne([1], k - 1, echo=0.8, hall=0.3)
+        weg_([1], k - 0.5, k)
+        tausch([1], k)
+        ein([1], k, k + 1)
+        k = max(k + 1, tempo_takte)
+        kick_neu(k)
+        ende = k + 1.5
         w["bpm_bis"] = ab + k
     elif art == "wurzel":
         # erst das Fundament: Melodie und Fläche gehen, die Kick setzt aus, dann kommen neue Kick und neuer Bass zusammen

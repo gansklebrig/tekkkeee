@@ -571,3 +571,21 @@ Alle stellen beim Loslassen den alten Stand wieder her, STOP lässt alle los.
 
 **Filter-Feld.** Ab Werk **federt** es jetzt: loslassen = Filter und Resonanz sofort wieder offen. Der kleine Knopf unten im
 Feld schaltet um auf „bleibt stehen“ – dann gilt wie bisher: zweimal kurz antippen = zurück auf offen.
+
+## Übergänge nach Maß: elf weiche Arten, ausgesucht nach dem Track, der kommt (ab 0.39)
+
+Beim Würfeln sucht die Maschine den Übergang jetzt nach dem **folgenden Track** aus, und derselbe kommt nie zweimal
+hintereinander. Jede Art würfelt außerdem ihre Einzelheiten (Reihenfolge der Spuren, Längen, wie eine Spur geht und kommt)
+jedes Mal neu. Lieber ein paar Takte länger als ein harter Schnitt – die meisten dauern 6 bis 14 Takte.
+
+| Art | Was passiert | Kommt vor allem bei |
+|---|---|---|
+| **Aufbau und Einschlag** | Melodien verhallen, die Summe wird dünn und scharf, ein Wirbel schwillt an, die Kick setzt aus – auf der Eins steht der neue Track mit allem da | Tekk, Hardtekk, Psytrance, Dark Psy, Hi-Tech, Psycore; aus der Ruhe ins Zupackende |
+| **Bass-Tausch** | erst die neuen Becken über dem alten Track, dann wird es dünn, auf der Eins sitzen neue Kick und neuer Bass; Melodie und Fläche folgen | dieselben, wenn das Tempo nah beieinander liegt |
+| **Filter-Tunnel** | alles taucht ab ins Dumpfe, dort wechselt Spur um Spur, die Kick bleibt als Puls; dann öffnet sich der Filter über 2–4 Takte | Techno, Acid, Synthwave |
+| **Abbau und Neuaufbau** | die Trommeln gehen nacheinander, Bass und Fläche stehen allein im Hall (darunter gleitet das Tempo), dann wächst der neue Track: Fläche, Bass, Kick, Becken, Melodie | Ambient-Techno, Downtempo, Dub, die Wellen; weite Tempo-Wege |
+| **Echo-Kaskade** | lange Echos; von oben nach unten wirft sich eine Spur nach der anderen ins Echo und kommt als neue trocken zurück | Dub, Dub-Techno, alles Schwebende |
+| **Morphen** · **Staffel** | jede Spur wechselt für sich, gewürfelt oder geordnet (seit 0.36) | überall |
+| fließend · von unten · Echo-Brücke · Nebel | die früheren Arten; die Brücken ohne Rhythmus nur noch, wenn die Tempi sehr weit auseinander liegen | selten |
+
+Fest wählen (zum Ausprobieren): Würfeln lang drücken oder Lied → Mehr → „Übergang beim Würfeln“.
