@@ -58,7 +58,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True}
 def version():
     try:
         with open(os.path.join(HIER, "VERSION"), encoding="utf-8") as f:
@@ -438,6 +438,7 @@ class App:
         self.f_haelt = {}                                      # F-Taste → Effekt, den sie gerade hält
         self.live_touch = set()                                # Live-Knöpfe, die gerade ein Finger hält
         self.pack_lauf, self.pack_stand = None, ""
+        self.geschmack_geaendert = 0.0                         # wann zuletzt bewertet wurde (danach gehen die Bewertungen ins Diagnose-Repo)
         self.echo = ("", (0, 0, 0), 0.0)                       # Rückmeldung zum letzten Tastendruck (Text, Farbe, Zeit)
         self.regler_puls = [0.0] * 4
         self.gruppe_merk = {}
@@ -1391,6 +1392,8 @@ class App:
             geschmack.wurf(klaenge, p.get("stil", ""), p.get("art", "Klassisch"), not self.wurf_bewertet[1])
         geschmack.wurf(klaenge, p.get("stil", ""), p.get("art", "Klassisch"), gut)
         self.wurf_bewertet = (marke, gut)
+        geschmack.notieren("wurf gut" if gut else "wurf schlecht", p)
+        self.geschmack_geaendert = time.monotonic()
         if gut:
             return self.melde(f"Guter Wurf – gemerkt: {p.get('stil', '')} · {p.get('art', '')} und seine {len(klaenge)} Klänge kommen öfter", 3)
         self.melde("Wurf passt nicht – gemerkt. Es wird neu gewürfelt …", 2)
@@ -1402,6 +1405,8 @@ class App:
             return self.melde("Bewerten geht nur bei Sample-Klängen", 2)
         if geschmack.urteil(k) == "gut":
             geschmack.neutral(k)
+            geschmack.notieren("klang neutral", self.projekt, self.spur, k)
+            self.geschmack_geaendert = time.monotonic()
             return self.melde("Bewertung zurückgenommen", 1.5)
         # mit den Einstellungen von jetzt (Stimmung, Ausklang, Filter, Hall …) – nicht so, wie er gewürfelt wurde
         sp = self.projekt["spuren"][self.spur]
@@ -1410,6 +1415,8 @@ class App:
         st = PR.einpassen(probe, k, self.projekt["grundton"], rolle)          # was die Automatik für diese Tonart einstellen würde
         geschmack.einstellung_merken(k, self.spur, sp["p"], tune_auto=st or 0.0, vol_auto=probe["p"].get("vol") if rolle else None)
         geschmack.gut(k)
+        geschmack.notieren("klang gut", self.projekt, self.spur, k)
+        self.geschmack_geaendert = time.monotonic()
         self.melde(f"Gemerkt: „{k.split('/')[-1]}“ kommt öfter – mit den Einstellungen von jetzt", 2.5)
 
     def daumen_runter(self):
@@ -1418,6 +1425,8 @@ class App:
         if not k:
             return self.melde("Bewerten geht nur bei Sample-Klängen", 2)
         self.merken()
+        geschmack.notieren("klang raus", self.projekt, self.spur, k)
+        self.geschmack_geaendert = time.monotonic()
         geschmack.raus(k)
         t = self.spur
         alt = self.projekt["spuren"][t]
@@ -1763,6 +1772,8 @@ class App:
               {"kopf": True, "text": "Gerät"},
               {"text": "Protokoll (was dem Ton zuletzt passiert ist)", "ok": self.protokoll_liste},
               {"text": "Fehlerberichte an GitHub (antippen = Test senden)", "wert": self.bericht_text, "ok": self.bericht_test},
+              {"text": "Bewertungen mitsenden – hilft, den Würfel zu verbessern (antippen = jetzt senden)", "wert": janein("bewertungen_senden"), "dreh": schalter("bewertungen_senden", False),
+               "ok": lambda: self.geschmack_senden(sofort=True)},
               {"text": "Klang-Pack: eigene gekaufte Klänge für Dark Psy und Psycore (antippen = holen)", "wert": self.pack_text, "ok": self.pack_holen},
               {"text": "Kurzanleitung", "ok": lambda: (setattr(self, "liste", None), setattr(self, "hilfe", True))},
               {"text": "Neu starten", "ok": lambda: self.programm([BEFEHL, "neustart"], "Neustart")},
@@ -1782,6 +1793,24 @@ class App:
                 f"spielt {bool(z and z[0] > 0.5)} · Übergang {self.wue['art'] if self.wue else '–'} · Ton-Starts {self.ton.starts} · "
                 f"Last {z[67] * 100 if z else -1:.0f} % · Aussetzer {z[66] if z else -1} · Befehle wartend {len(self.ton.wartend)} · verworfen {self.ton.verworfen}\n"
                 f"Klänge: " + " · ".join((sp.get('eigen') or ('Synth' if sp['p'].get('typ', 0) >= 0.5 else f"Werk {int(sp['p'].get('sample', 0))}")) for sp in p['spuren']))
+
+    def geschmack_senden(self, sofort=False):
+        """Die Bewertungen als Bericht ins private Diagnose-Repository legen (wenn eingeschaltet und eingerichtet).
+        Von selbst: zehn Minuten nach der letzten Bewertung – so kommt ein ganzer Abend in einem Stück."""
+        if not self.e.get("bewertungen_senden", True) and not sofort:
+            return
+        seit = int(self.e.get("tagebuch_gesendet", 0))
+        text, gesamt = geschmack.bericht_text(seit)
+        if gesamt <= seit and not sofort:
+            return
+        if bericht.anlegen(DATEN, "bewertungen", text, version(), schlank=True):
+            self.e["tagebuch_gesendet"] = gesamt
+            json_speichern(EINST, self.e)
+            threading.Thread(target=lambda: bericht.senden(DATEN), daemon=True).start()
+            if sofort:
+                self.melde("Bewertungen angelegt – sie werden gesendet, wenn Internet und Upload eingerichtet sind", 4)
+        elif sofort:
+            self.melde("Gerade erst gesendet – in ein paar Minuten wieder", 2.5)
 
     def pack_text(self):
         s = pack.stand()
@@ -2361,6 +2390,9 @@ class App:
         self.cur = max(0, min(self.laenge() - 1, self.cur))
         self.seite = max(0, min((self.muster["len"] - 1) // 16, self.seite))
         self.z = self.ton.lesen()
+        if self.geschmack_geaendert and jetzt - self.geschmack_geaendert > 600:
+            self.geschmack_geaendert = 0.0
+            self.geschmack_senden()
         if self.live_touch and (not self.zonen.finger or self.ansicht != "live" or self.liste is not None):
             for k_ in list(self.live_touch):                    # Finger weg oder Fenster gewechselt: der Knopf darf nicht hängen bleiben
                 self.live_touch.discard(k_)

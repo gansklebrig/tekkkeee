@@ -216,6 +216,95 @@ for t in (4, 5, 6):                                             # … und wieder
 x = rechnen(m, 3.0)
 pruef(np.isfinite(x).all() and rms(x) > 0.02 and float(np.abs(x).max()) <= 1.0001, "danach spielt es sauber weiter")
 
+print("7. Weiche Übergänge am Klang gemessen: kein Loch, kein Knall, keine Stille – auch aus leeren Variationen")
+import wechsel  # noqa: E402
+
+
+class Ton_:
+    def __init__(self, m_):
+        self.m = m_
+
+    def cmd(self, **k):
+        if k.get("c") == "sample":
+            return
+        self.m.befehl(k)
+
+
+class App_:
+    """Gerade so viel von der Oberfläche, wie der Übergang braucht – der Ton kommt vom echten Kern."""
+    def __init__(self, m_, projekt):
+        self.ton, self.projekt, self.e = Ton_(m_), projekt, {"clock": "intern", "stotter": 0}
+        self.live = {k: False for k in M.LIVE}
+        self.geladen, self.wue, self.z, self.text = set(range(4096)), None, None, ""
+
+    def _maske(self):
+        return 0
+
+    def eigen_laden(self, t, anspielen=False):
+        pass
+
+    def melde(self, text, sek=0):
+        self.text = text
+
+    def alles_senden(self):
+        laden(self.ton.m, self.projekt, int(self.z[2]) if self.z else 2)
+
+
+def db(x):
+    return 20 * np.log10(max(1e-6, x))
+
+
+def uebergang_messen(von, nach, art, muster=2, saat=0):
+    alt = generator.erzeugen(von, saat=20 + saat)
+    neu = generator.erzeugen(nach, projekt=alt, saat=40 + saat)
+    laden(m, alt, muster)
+    g(m, "bpm", float(alt["g"]["bpm"]))
+    m.befehl({"c": "play", "an": 1})
+    davor = rechnen(m, 60.0 / alt["g"]["bpm"] * 16)            # vier Takte alter Track
+    app_ = App_(m, neu)
+    app_.z = [float(v_) for v_ in m.kern.zustand()]
+    wechsel.starten(app_, alt, art)
+    kind = app_.wue["art"]
+    stuecke, t0_ = [], 0.0
+    while app_.wue is not None and t0_ < 120:
+        stuecke.append(rechnen(m, 0.016))                       # ein Bild der Oberfläche
+        t0_ += 0.016
+        app_.z = [float(v_) for v_ in m.kern.zustand()]
+        wechsel.schritt(app_)
+    waehrend = np.concatenate(stuecke)
+    danach = rechnen(m, 60.0 / neu["g"]["bpm"] * 16)
+    m.befehl({"c": "play", "an": 0})
+    for t_ in range(M.NT):
+        m.befehl({"c": "los", "t": t_})
+    rechnen(m, 0.5)
+    # Lautheit in Fenstern von einem Viertel-Takt des langsameren Tempos
+    fenster = int(RATE * 60.0 / min(alt["g"]["bpm"], neu["g"]["bpm"]))
+    alles = np.concatenate([davor[-fenster * 2:], waehrend, danach])
+    lauf = [rms(alles[i:i + fenster]) for i in range(0, len(alles) - fenster, fenster // 2)]
+    bezug = min(rms(davor[len(davor) // 2:]), rms(danach[len(danach) // 2:]))
+    tiefste = min(lauf) / max(1e-6, bezug)
+    # längste Strecke, die fast still ist (unter −30 dB vom Bezug)
+    still, laengste = 0, 0
+    for v in lauf:
+        still = still + 1 if v < bezug * 0.03 else 0
+        laengste = max(laengste, still)
+    still_sek = laengste * fenster / 2 / RATE
+    knall = float(np.abs(np.diff(waehrend[:, 0])).max())
+    spitze = float(np.abs(waehrend).max())
+    return kind, len(waehrend) / RATE, db(tiefste), still_sek, knall, spitze, db(rms(danach) / max(1e-6, rms(davor))), np.isfinite(alles).all()
+
+
+faelle = [("Tekk", "Tekk", "fluss", 2), ("Tekk", "Hardtekk", "fluss", 0), ("Techno", "Acid", "wurzel", 2), ("Dark Psy", "Dark Psy", "fluss", 10),
+          ("Dub", "Dub", "dub", 2), ("Downtempo", "Dub", "fluss", 0), ("Dub", "Psycore", "nebel", 2), ("Psycore", "Downtempo", "nebel", 1),
+          ("Synthwave", "Hi-Tech", "fluss", 2), ("Darkwave", "Ambient-Techno", "nebel", 3), ("Hardtekk", "Dub-Techno", "dub", 2),
+          ("Psytrance", "Psytrance", "wurzel", 10), ("Acid", "Synthwave", None, 2), ("Hi-Tech", "Psycore", None, 1), ("Dub-Techno", "Tekk", None, 0)]
+for i, (von, nach, art, mu) in enumerate(faelle):
+    kind, dauer, tief, still_sek, knall, spitze, pegel, sauber = uebergang_messen(von, nach, art, mu, i)
+    erlaubt_still = 2.5 if kind in ("nebel", "dub") else 0.8      # in den Brücken darf es kurz nur nachklingen – aber nie lange still sein
+    ok = sauber and spitze <= 1.0001 and still_sek <= erlaubt_still and knall < 0.9
+    pruef(ok, f"{von} → {nach} aus „{generator.MUSTER_TITEL[mu]}“ ({kind}, {dauer:.0f} s): leiseste Stelle {tief:.0f} dB, längste Stille {still_sek:.1f} s, "
+              f"größter Sprung {knall:.2f}, Spitze {spitze:.2f}, danach {pegel:+.0f} dB")
+
 print()
 if fehler:
     print(f"{len(fehler)} Fehler:", *fehler, sep="\n  ")

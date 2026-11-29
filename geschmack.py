@@ -4,6 +4,7 @@ kommt öfter. Liegt in <daten>/geschmack.json und überlebt jedes Update."""
 import json
 import os
 import threading
+import time
 
 DATEN = os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine")
 _stand = None
@@ -136,3 +137,54 @@ def filtern(liste):
         faktor = (1.0 + 0.5 * p) if p >= 0 else 1.0 / (1.0 - 0.75 * p)          # +4 → ×3 · −4 → ×¼
         aus += [k] * max(1, int(round(4 * faktor * (1 + 2 * min(3, s["gut"].get(k, 0))))))
     return aus
+
+
+# ---- Tagebuch der Bewertungen: was wurde wann wie bewertet – mit allem Drumherum (Stil, Art, Tempo, Tonart, Klänge) ----
+# Es liegt neben geschmack.json und geht (wenn eingeschaltet) als Bericht ins private Diagnose-Repository: daran lässt sich
+# ablesen, welche Mischungen gefallen – und der Würfel je Stil danach ausrichten.
+def tagebuch_datei():
+    return os.path.join(os.environ.get("TM_DATEN", DATEN), "geschmack_tagebuch.jsonl")
+
+
+def notieren(was, projekt, spur=None, kennung=None):
+    """was: „wurf gut“, „wurf schlecht“, „klang gut“, „klang raus“, „klang neutral“"""
+    try:
+        p = projekt
+        e = {"zeit": time.strftime("%Y-%m-%d %H:%M:%S"), "was": was, "stil": p.get("stil", ""), "art": p.get("art", ""), "saat": p.get("saat"),
+             "bpm": round(float(p["g"].get("bpm", 0))), "grundton": int(p.get("grundton", 0)) % 12, "skala": p.get("skala", ""),
+             "muster": p.get("titel", [""] * 16)[int(p.get("akt", 0)) % 16] if p.get("titel") else int(p.get("akt", 0)),
+             "klaenge": [(sp.get("eigen") or ("synth" if sp["p"].get("typ", 0) >= 0.5 else f"werk/{int(sp['p'].get('sample', 0))}")) for sp in p["spuren"]]}
+        if spur is not None:
+            sp = p["spuren"][spur]
+            e.update(spur=spur, kennung=kennung, einstellung={k: round(float(sp["p"].get(k, 0)), 3) for k in ("vol", "tune", "decay", "cut", "res", "dly", "rev", "drive")})
+        zeile = json.dumps(e, ensure_ascii=False) + "\n"
+
+        def tun():
+            try:
+                with open(tagebuch_datei(), "a", encoding="utf-8") as f:
+                    f.write(zeile)
+            except OSError:
+                pass
+        threading.Thread(target=tun, daemon=True).start()
+    except Exception:
+        pass
+
+
+def tagebuch_neu(seit_zeile):
+    """→ (Zeilen ab seit_zeile, Gesamtzahl)"""
+    try:
+        with open(tagebuch_datei(), encoding="utf-8") as f:
+            z = f.read().splitlines()
+        return z[seit_zeile:], len(z)
+    except OSError:
+        return [], 0
+
+
+def bericht_text(seit_zeile=0):
+    """Für das Diagnose-Repository: der ganze Stand in Kurzform und die neuen Tagebuch-Zeilen."""
+    s = laden()
+    neu, gesamt = tagebuch_neu(seit_zeile)
+    teile = ["Bewertungen der Tekk-Maschine (gut/raus je Klang, Punkte aus bewerteten Würfen, Stil+Art)", "",
+             "--- Stand (geschmack.json) ---", json.dumps({k: s.get(k) for k in ("gut", "raus", "punkte", "arten", "wuerfe", "einst")}, ensure_ascii=False, indent=0, sort_keys=True), "",
+             f"--- Tagebuch: {len(neu)} neue Einträge (von {gesamt}) ---"] + neu
+    return "\n".join(teile), gesamt

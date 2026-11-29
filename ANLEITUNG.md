@@ -479,3 +479,14 @@ Dark Psy und Psycore nehmen ihre Effekt-Spur, Percussion und Flächen dann über
 Stand und Nachholen: Einstellungen → Gerät → „Klang-Pack“. Abgebrochenes Holen wird fortgesetzt; nach einem Update wird
 Fehlendes von selbst nachgeholt.
 
+
+## Bewertungen mitsenden
+
+Jede Bewertung (Klang gut / raus, ganzer Wurf passt / passt nicht) steht mit allem Drumherum in einem Tagebuch
+(`geschmack_tagebuch.jsonl` im Daten-Ordner): Stil, Würfel-Art, Tempo, Tonart, die acht Klänge, bei einzelnen Klängen auch
+deren Einstellungen. Zehn Minuten nach der letzten Bewertung geht der Stand samt den neuen Einträgen als schlanker Bericht
+in dein privates Diagnose-Repository (derselbe Weg wie die Fehlerberichte) – daran lässt sich ablesen, welche Mischungen
+dir gefallen, und der Würfel je Stil danach ausrichten.
+Abschalten oder sofort senden: Einstellungen → Gerät → „Bewertungen mitsenden“.
+`geschmack.json` und das Tagebuch liegen im Daten-Ordner und bleiben bei jedem Update erhalten; neue Klänge kommen
+unbewertet in den Pool.

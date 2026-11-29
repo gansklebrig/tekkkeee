@@ -827,6 +827,24 @@ app.taste("ZS3", False)
 runde(2)
 s_ = geschmack.laden()
 pruef(s_["arten"].get("Tekk/Klassisch") == -1.0 and app.projekt["name"] != name_w, "ZS3 + Regler 2 drücken: passt doch nicht – Bewertung gedreht, es wird neu gewürfelt")
+time.sleep(0.3)                                                  # (das Tagebuch schreibt ein eigener Faden)
+zeilen_, gesamt_ = geschmack.tagebuch_neu(0)
+pruef(gesamt_ >= 2 and any('"wurf gut"' in z_ and '"stil": "Tekk"' in z_ and '"klaenge"' in z_ and '"bpm"' in z_ for z_ in zeilen_),
+      f"jede Bewertung steht mit Stil, Art, Tempo, Tonart und Klängen im Tagebuch ({gesamt_} Einträge)")
+import bericht as _ber  # noqa: E402
+_ber._zuletzt.clear()
+vor_ = len(_ber.offen(tekk.DATEN))
+app.geschmack_senden(sofort=True)
+neu_ = [n_ for n_ in _ber.offen(tekk.DATEN) if n_.endswith("_bewertungen.txt")]
+inhalt_ = open(os.path.join(tekk.DATEN, "berichte", "offen", neu_[-1]), encoding="utf-8").read() if neu_ else ""
+pruef(len(_ber.offen(tekk.DATEN)) == vor_ + 1 and "wurf schlecht" in inhalt_ and "--- ton.log ---" not in inhalt_ and len(inhalt_) < 20000,
+      "die Bewertungen gehen als schlanker Bericht in die Warteliste fürs Diagnose-Repository")
+app.e["bewertungen_senden"] = False
+app.e["tagebuch_gesendet"] = 0
+_ber._zuletzt.clear()
+app.geschmack_senden()
+pruef(len(_ber.offen(tekk.DATEN)) == vor_ + 1, "abgeschaltet: es wird nichts mitgesendet")
+app.e["bewertungen_senden"] = True
 geschmack._stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "wuerfe": {"gut": 0, "schlecht": 0}}
 app.ansicht = "raster"
 

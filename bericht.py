@@ -150,8 +150,9 @@ def geraet():
     return "\n".join(teile)
 
 
-def anlegen(daten, art, text, version="?", mehr=""):
-    """Einen Bericht in die Warteliste legen. Gleiche Art höchstens alle fünf Minuten, höchstens 30 am Tag."""
+def anlegen(daten, art, text, version="?", mehr="", schlank=False):
+    """Einen Bericht in die Warteliste legen. Gleiche Art höchstens alle fünf Minuten, höchstens 30 am Tag.
+    schlank: nur der Text (für die Bewertungen) – ohne Protokolle und Geräte-Auskunft."""
     jetzt = time.time()
     tag = time.strftime("%Y-%m-%d")
     with _sperre:
@@ -162,7 +163,7 @@ def anlegen(daten, art, text, version="?", mehr=""):
         _zuletzt[art] = jetzt
         _heute[1] += 1
     try:
-        inhalt = "\n".join([
+        inhalt = "\n".join([f"Tekk-Maschine {version} · {art}", time.strftime("%Y-%m-%d %H:%M:%S"), "", text, "", mehr]) if schlank else "\n".join([
             f"Tekk-Maschine {version} · {art}", time.strftime("%Y-%m-%d %H:%M:%S"), "", text, "",
             "--- ton.log ---", _ende(os.path.join(daten, "ton.log"), 80), "",
             "--- haenger.log ---", _ende(os.path.join(daten, "haenger.log"), 60), "",

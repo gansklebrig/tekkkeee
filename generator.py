@@ -755,6 +755,8 @@ def _klaenge_grund(r, projekt, stil):
     grundton = int(projekt.get("grundton", 0)) % 12
     skala = SKALEN.get(projekt.get("skala")) or SKALEN["Moll"]
 
+    laut_mal = {1: 1.4, 2: 1.45, 3: 1.1}.get(STILE.get(stil, {}).get("ruhig", 0), 1.0)
+
     def setz(i, name, kennung=None, rolle=None, **p):
         """rolle: der Klang bekommt den Pegel, der zu seiner Aufgabe passt, und wird – wenn er einen Ton hat – in die Tonart gestimmt"""
         sp[i]["name"] = name
@@ -775,6 +777,8 @@ def _klaenge_grund(r, projekt, stil):
                     st = klang.stimmung(kennung, grundton, tuple(skala), weit=2.0, sicher=0.7)
                     p.update(tune=st or 0, keyref=grundton, folgt=2 if st is not None else 0)
         p.pop("mal", None)
+        if laut_mal != 1.0 and "vol" in p:             # die Ruhigen waren gut 6 dB leiser als der Rest – beim Wechsel fiel die Lautstärke ab
+            p["vol"] = round(min(1.15, float(p["vol"]) * laut_mal), 3)
         sp[i]["p"].update(p)
         gemerkt = geschmack.einstellung(kennung, i) if kennung else None
         if gemerkt:                                        # „gut“ bewertet: so, wie er damals eingestellt war (in dieser Tonart, bei diesem Pegel)
