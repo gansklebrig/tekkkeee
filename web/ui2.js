@@ -138,6 +138,16 @@ function liveSetzen(name, an) {
   if (el) el.classList.toggle("an", an);
 }
 function liveAus() { for (const k in T.live) if (T.live[k]) liveSetzen(k, false); }
+/* Filter-Feld → Wert für den Master-Filter. Die Ton-Maschine rechnet exponentiell (30 Hz · 2^(9,5·x)): nahe der Mitte liegt der Tiefpass
+   über 9 kHz und der Hochpass unter 200 Hz – auf dem Handy-Lautsprecher hört man in beiden Bereichen nichts, der Filter „greift nicht“.
+   Darum beginnt das Feld gleich neben der Mitte dort, wo es hörbar wird (Tiefpass rund 5 kHz, Hochpass rund 200 Hz),
+   und fährt von dort bis ganz zu (rund 160 Hz) bzw. ganz dünn (rund 5 kHz). */
+function filterKurve(x) {
+  if (Math.abs(x - 0.5) < 0.04) return 0.5;
+  const d = Math.min(1, (Math.abs(x - 0.5) - 0.04) / 0.46);               // 0 gleich neben der Mitte … 1 am Rand
+  if (x < 0.5) { const lpc = 0.82 - Math.pow(d, 0.85) * 0.57; return (lpc - 0.25) / 0.75 * 0.48; }
+  const hpc = 0.28 + Math.pow(d, 0.9) * 0.52; return 0.52 + hpc / 0.8 * 0.48;
+}
 function xyZug(e, ende) {
   const el = $("#xy");
   if (!el) return;
@@ -150,7 +160,7 @@ function xyZug(e, ende) {
   }
   if (ende) return;
   const x = grenze((e.clientX - r.left) / r.width, 0, 1), y = grenze(1 - (e.clientY - r.top) / r.height, 0, 1);
-  const fx = Math.abs(x - 0.5) < 0.04 ? 0.5 : x, vy = ziel.min + y * (ziel.max - ziel.min);
+  const fx = filterKurve(x), vy = ziel.min + y * (ziel.max - ziel.min);
   el.classList.add("an");
   punkt.style.left = (x * 100).toFixed(1) + "%"; punkt.style.top = ((1 - y) * 100).toFixed(1) + "%";
   if (T.e.halten) { T.p.g.filter = fx; T.p.g[T.e.xy] = vy; geaendert(); }
@@ -210,6 +220,7 @@ function menue() {
   }
   if (korb.length) h += `<div class="liste"><button data-a="zurueckholen" class="leise">Gelöschtes zurückholen (${korb.length})</button></div>`;
   h += updateHTML();
+  h += klapp("menue:teilen", "Bewertungen hochladen", teilenHTML, teilenKurz());
   h += klapp("menue:werk", "Fertige Tracks", () => `<div class="reihe">` + I().werk.map((n) => `<button class="chip" data-a="werk" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`, I().werk.length + " Stück");
   h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
     <button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button>
@@ -221,6 +232,78 @@ function menue() {
   h += `<div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>`;
   blatt(h, "menue");
 }
+/* ---- Bewertungen hochladen: jede Bewertung (Wurf passt / passt nicht, Klang gut / raus) steht mit Stil, Art, Bauart, Liedform, Tempo,
+   Tonart und Klängen im Tagebuch auf dem Gerät. Ist ein GitHub-Repository mit Schlüssel eingetragen, lädt die App das Tagebuch dorthin –
+   zehn Minuten nach der letzten Bewertung oder wenn die App in den Hintergrund geht. Der Schlüssel bleibt auf diesem Gerät. ---- */
+const TEILEN_REPO = "gansklebrig/tekkdiagnose";
+function teilen() {
+  const s = lager("tekk.teilen", {});
+  if (!s.id) { s.id = Math.random().toString(36).slice(2, 8); lagern("tekk.teilen", s); }
+  return Object.assign({ repo: TEILEN_REPO, token: "", an: true, gesendet: 0, stand: "" }, s);
+}
+function tagebuch() { return lager("tekk.tagebuch", []); }
+function tagebuchMerken(e) {
+  if (!e) return;
+  const liste = tagebuch(), s = teilen();
+  liste.push(e);
+  if (liste.length > 3000) { const weg = liste.length - 3000; liste.splice(0, weg); s.gesendet = Math.max(0, s.gesendet - weg); lagern("tekk.teilen", s); }
+  lagern("tekk.tagebuch", liste);
+  clearTimeout(tagebuchMerken.uhr);
+  tagebuchMerken.uhr = setTimeout(() => bewertungenSenden(false), 10 * 60 * 1000);
+}
+function teilenKurz() {
+  const s = teilen(), offen = tagebuch().length - s.gesendet;
+  return !s.token ? "nicht eingerichtet" : !s.an ? "aus" : offen > 0 ? offen + " warten" : "alles gesendet";
+}
+function teilenHTML() {
+  const s = teilen(), n = tagebuch().length;
+  return `<div class="leise" style="line-height:1.5;margin-bottom:8px">Jede Bewertung (Wurf passt / passt nicht, Klang gut / raus) wird mit Stil, Art, Bauart, Tempo, Tonart und Klängen notiert –
+    ${n} bisher. Mit Repository und Schlüssel lädt die App sie von selbst nach GitHub, damit der Würfel danach ausgerichtet werden kann. Der Schlüssel bleibt auf diesem Gerät.</div>
+    <label class="leise">Repository<input id="teilen-repo" class="feld" value="${esc(s.repo)}" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label class="leise">Schlüssel (GitHub-Token, „Contents: Read and write“ für dieses Repository)<input id="teilen-token" class="feld" type="password" value="${esc(s.token)}" autocomplete="off" placeholder="github_pat_…"></label>
+    <div class="reihe" style="margin-top:8px"><button class="chip gruen${s.an ? " an" : ""}" data-a="teilenAn">Von selbst hochladen</button>
+    <button class="chip" data-a="teilenJetzt">Jetzt hochladen</button></div>
+    <div class="leise" id="teilen-stand" style="margin-top:6px">${esc(s.stand || (s.token ? "" : "Noch kein Schlüssel eingetragen – es wird nichts hochgeladen."))}</div>`;
+}
+function teilenLesen() {
+  const s = teilen(), r = $("#teilen-repo"), k = $("#teilen-token");
+  if (r) s.repo = r.value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$|\/$/g, "") || TEILEN_REPO;
+  if (k) s.token = k.value.trim();
+  lagern("tekk.teilen", s);
+  return s;
+}
+function b64(text) { const b = new TextEncoder().encode(text); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+async function bewertungenSenden(vonHand) {
+  const s = $("#teilen-repo") ? teilenLesen() : teilen(), liste = tagebuch();
+  const sagen = (text) => { s.stand = text; lagern("tekk.teilen", s); const el = $("#teilen-stand"); if (el) el.textContent = text; if (vonHand) melde(text, 4); };
+  if (!s.token) return vonHand && sagen("Erst Repository und Schlüssel eintragen");
+  if (!s.an && !vonHand) return;
+  if (bewertungenSenden.laeuft) return;
+  if (liste.length <= s.gesendet && !vonHand) return;
+  bewertungenSenden.laeuft = true;
+  try {
+    const neu = liste.slice(s.gesendet), jetzt = new Date(), z = (n) => String(n).padStart(2, "0");
+    const zeit = `${jetzt.getFullYear()}-${z(jetzt.getMonth() + 1)}-${z(jetzt.getDate())}_${z(jetzt.getHours())}-${z(jetzt.getMinutes())}-${z(jetzt.getSeconds())}`;
+    const g = lager("tekk.geschmack", {});
+    const text = [`Tekk-Maschine Handy ${T.klaenge.version} (Kern ${T.klaenge.kern_version}) · bewertungen`, zeit.replace("_", " "),
+      `Gerät ${s.id} · ${T.web ? "Web-App" : "Android-App"}`, "",
+      "Bewertungen der Tekk-Maschine (gut/raus je Klang, Punkte aus bewerteten Würfen, Stil+Art)", "",
+      "--- Stand (geschmack.json) ---", JSON.stringify({ gut: g.gut, raus: g.raus, punkte: g.punkte, arten: g.arten, wuerfe: g.wuerfe }), "",
+      `--- Tagebuch: ${neu.length} neue Einträge (von ${liste.length}) ---`].concat(neu.map((e) => JSON.stringify(e))).join("\n");
+    const name = `${zeit}_bewertungen_${s.id}.txt`;
+    const r = await fetch(`https://api.github.com/repos/${s.repo}/contents/tekk-handy/${name}`, { method: "PUT",
+      headers: { Authorization: "Bearer " + s.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
+      body: JSON.stringify({ message: "Tekk-Maschine Handy: " + name, content: b64(text) }) });
+    if (r.ok || r.status === 422) { s.gesendet = liste.length; sagen(`${neu.length} Bewertungen hochgeladen (${z(jetzt.getHours())}:${z(jetzt.getMinutes())} Uhr)`); }
+    else sagen({ 401: "Schlüssel falsch oder abgelaufen", 403: "Schlüssel darf nicht schreiben (Contents: Read and write?)", 404: "Repository nicht gefunden – oder der Schlüssel gilt nicht dafür" }[r.status] || "GitHub antwortet mit Fehler " + r.status);
+  } catch (e) { sagen("Kein Internet – die Bewertungen bleiben auf dem Gerät und gehen später mit"); }
+  bewertungenSenden.laeuft = false;
+  if (T.blatt === "menue" && !$("#teilen-repo")) blattNeu();
+}
+document.addEventListener("change", (e) => { if (e.target && /^teilen-/.test(e.target.id || "")) teilenLesen(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) bewertungenSenden(false); });
+setTimeout(() => bewertungenSenden(false), 20000);        // was beim letzten Mal liegen blieb
+
 // ---- Update aus der App (nur in der Android-App; den Stand liefert die Hülle) ----
 function updateStand() {
   if (!(window.Android && Android.updateStand)) return null;
@@ -438,11 +521,14 @@ const A = {
   art(el) { T.e.art = el.dataset.v; geaendert(); kopfZeichnen(); blattNeu(); },
   imTakt() { T.e.im_takt = !T.e.im_takt; geaendert(); blattNeu(); },
   weich() { T.e.weich = T.e.weich === false; geaendert(); blattNeu(); },
+  teilenAn() { const s = teilenLesen(); s.an = !s.an; lagern("tekk.teilen", s); blattNeu(); },
+  teilenJetzt() { bewertungenSenden(true); },
   wurfUrteil(el) {
     const gut = el.dataset.v === "1", vorher = wurfUrteil();
     if (vorher === gut) return melde("Dieser Wurf ist schon bewertet", 1.5);
     const r = py("wurf_bewerten", T.p, gut, vorher);
     if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
+    tagebuchMerken(r.eintrag);
     T.wurfUrteil = { marke: T.p.name + "|" + T.p.saat, gut };
     melde(r.text, 3);
     if (gut) blattNeu(); else wuerfeln();
@@ -515,6 +601,7 @@ const A = {
     const hoch = el.dataset.v === "1", t = T.spur;
     if (!hoch) merken();
     const r = hoch ? py("daumen_hoch", T.p, t) : py("daumen_runter", T.p, t, T.e.stil);
+    tagebuchMerken(r.eintrag);
     if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
     if (r.spur) { T.p.spuren[t] = r.spur; spurPlatz(t); spurSenden(t); spurKlangLaden(t, !T.spielt); }
     melde(r.text + (r.spur ? " (↶ holt ihn zurück)" : ""), 3.5);

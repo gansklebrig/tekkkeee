@@ -225,3 +225,9 @@ body { display: grid; grid-template: "kopf" var(--kopf) "mitte" 1fr "leiste" var
   .live .xy { height: clamp(96px, 30vh, 240px); }
   .live .flaechen button { min-height: 46px; }
 }
+
+/* Eingabefelder (Bewertungen hochladen) */
+label.leise { display: block; margin-top: 6px; }
+.feld { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--linie);
+  background: var(--karte2); color: var(--text, #f3e9d8); font: inherit; -webkit-user-select: text; user-select: text; }
+.feld:focus { outline: 2px solid var(--gold, #e8b04a); outline-offset: -1px; }

@@ -86,6 +86,9 @@ public class MainActivity extends Activity {
                 if (HOST.equals(adresse.getHost())) {
                     return ausPaket(adresse.getPath());
                 }
+                if ("api.github.com".equals(adresse.getHost()) && "https".equals(adresse.getScheme())) {
+                    return null;                      // einzige Ausnahme: Bewertungen hochladen (nur wenn im Menü ein Schlüssel eingetragen ist)
+                }
                 return fehlt();                       // alles andere bleibt draußen: die App lädt nichts aus dem Netz
             }
 

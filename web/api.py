@@ -164,13 +164,21 @@ def urteil(kennung):
     return geschmack.urteil(kennung) if kennung else ""
 
 
+def _eintrag(was, p, t=None, k=None):
+    """die Zeile fürs Bewertungs-Tagebuch (wie am Zynthian) – die App hebt sie auf und lädt sie, wenn eingerichtet, hoch"""
+    try:
+        return geschmack.eintrag(was, p, t, k)
+    except Exception:
+        return None
+
+
 def daumen_hoch(p, t):
     k = spur_kennung(p, t)
     if not k:
         return {"text": "Bewerten geht nur bei Sample-Klängen"}
     if geschmack.urteil(k) == "gut":
         geschmack.neutral(k)
-        return {"text": "Bewertung zurückgenommen", "geschmack": geschmack.laden()}
+        return {"text": "Bewertung zurückgenommen", "geschmack": geschmack.laden(), "eintrag": _eintrag("klang neutral", p, t, k)}
     # wie am Zynthian: „gut“ gilt dem Klang so, wie er gerade eingestellt ist (Stimmung, Ausklang, Filter, Lautstärke …)
     sp = p["spuren"][t]
     rolle = {0: "kick", 1: "snare", 2: "hat"}.get(t)
@@ -181,7 +189,8 @@ def daumen_hoch(p, t):
         st = 0.0
     geschmack.einstellung_merken(k, t, sp["p"], tune_auto=st or 0.0, vol_auto=probe["p"].get("vol") if rolle else None)
     geschmack.gut(k)
-    return {"text": f"Gemerkt: „{k.split('/')[-1]}“ kommt öfter – mit den Einstellungen von jetzt", "geschmack": geschmack.laden()}
+    return {"text": f"Gemerkt: „{k.split('/')[-1]}“ kommt öfter – mit den Einstellungen von jetzt", "geschmack": geschmack.laden(),
+            "eintrag": _eintrag("klang gut", p, t, k)}
 
 
 def daumen_runter(p, t, stil):
@@ -190,6 +199,7 @@ def daumen_runter(p, t, stil):
     if not k:
         return {"text": "Bewerten geht nur bei Sample-Klängen"}
     geschmack.raus(k)
+    eintrag_ = _eintrag("klang raus", p, t, k)                # (vor dem Tausch: die Zeile beschreibt den verbannten Klang)
     alt = p["spuren"][t]
     for _ in range(8):
         neu_p = generator.erzeugen(p.get("stil") or stil, projekt=p, art=p.get("art") if p.get("art") in generator.ARTEN else "Klassisch", skala=p.get("skala"))
@@ -200,7 +210,7 @@ def daumen_runter(p, t, stil):
             p["spuren"][t] = sp
             break
     neu_k = spur_kennung(p, t) or "Synth"
-    return {"text": f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {neu_k.split('/')[-1]}", "spur": p["spuren"][t], "geschmack": geschmack.laden()}
+    return {"text": f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {neu_k.split('/')[-1]}", "spur": p["spuren"][t], "geschmack": geschmack.laden(), "eintrag": eintrag_}
 
 
 def wurf_bewerten(p, gut, vorher):
@@ -211,12 +221,8 @@ def wurf_bewerten(p, gut, vorher):
     if vorher is not None and bool(vorher) != bool(gut):
         geschmack.wurf(klaenge, stil, art, not gut)
     geschmack.wurf(klaenge, stil, art, bool(gut))
-    try:
-        geschmack.notieren("wurf gut" if gut else "wurf schlecht", p)
-    except Exception:
-        pass
     return {"text": (f"Guter Wurf – gemerkt: {stil} · {art} und seine {len(klaenge)} Klänge kommen öfter" if gut else "Wurf passt nicht – gemerkt. Es wird neu gewürfelt …"),
-            "geschmack": geschmack.laden()}
+            "geschmack": geschmack.laden(), "eintrag": _eintrag("wurf gut" if gut else "wurf schlecht", p)}
 
 
 def geschmack_stand():

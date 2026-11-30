@@ -10,6 +10,7 @@ require("fs").mkdirSync(fotos, { recursive: true });
 
 let saat = saatArg;
 const zufall = () => { saat = (saat * 1103515245 + 12345) & 0x7fffffff; return saat / 0x7fffffff; };
+let window_probe401 = false;                                   // (der absichtlich abgelehnte Schlüssel im Test der Bewertungen)
 const fehler = [];
 let geprueft = 0;
 function pruefe(ok, text) { geprueft++; if (!ok) { fehler.push(text); console.log("  ✗ " + text); } }
@@ -17,7 +18,7 @@ function pruefe(ok, text) { geprueft++; if (!ok) { fehler.push(text); console.lo
 async function seite(browser, name, breite, hoehe) {
   const c = await browser.newContext({ viewport: { width: breite, height: hoehe }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
   const p = await c.newPage();
-  p.on("console", (m) => { if (m.type() === "error") { fehler.push(`[${name}] Konsole: ${m.text().slice(0, 300)}`); console.log("  ✗ Konsole:", m.text().slice(0, 300)); } });
+  p.on("console", (m) => { if (m.type() === "error" && !(window_probe401 && /status of 401/.test(m.text()))) { fehler.push(`[${name}] Konsole: ${m.text().slice(0, 300)}`); console.log("  ✗ Konsole:", m.text().slice(0, 300)); } });
   p.on("pageerror", (e) => { fehler.push(`[${name}] Fehler: ${e.message}`); console.log("  ✗ Fehler:", e.message, (e.stack || "").split("\n").slice(1, 3).join(" | ")); });
   await p.goto(adresse);                                         // frischer Kontext = leerer Speicher
   await p.waitForFunction("window.tekkBereit || window.tekkFehler", null, { timeout: 180000 });
@@ -370,6 +371,48 @@ async function ablauf(p, name) {
   await tipp(p, '#blatt [data-a="zurueckholen"]');
   pruefe((await T(p, "projektListe().length")) === 1, "Zurückholen wirkt nicht");
   await tipp(p, '#blatt [data-a="blattZu"]');
+  // ---- Bewertungen hochladen: Tagebuch auf dem Gerät, mit Repository + Schlüssel geht es nach GitHub (hier: abgefangen) ----
+  {
+    const hoch = [];
+    let antwort = 201;
+    await p.route("https://api.github.com/**", (r) => { hoch.push({ url: r.request().url(), art: r.request().method(), kopf: r.request().headers(), daten: r.request().postDataJSON() }); r.fulfill({ status: antwort, contentType: "application/json", body: "{}" }); });
+    const vorher = await T(p, "tagebuch().length");
+    await tipp(p, "#stil");
+    await tipp(p, '#blatt [data-a="wurfUrteil"][data-v="1"]');
+    await tipp(p, '#blatt [data-a="blattZu"]');
+    const e = await T(p, "tagebuch().slice(-1)[0]");
+    pruefe((await T(p, "tagebuch().length")) === vorher + 1 && e.was === "wurf gut" && e.stil === "Dub" && "bau" in e && "form" in e && e.klaenge.length === 8,
+      "Bewertung steht nicht mit Stil, Bauart, Liedform und Klängen im Tagebuch: " + JSON.stringify(e).slice(0, 160));
+    await p.evaluate(() => bewertungenSenden(false));
+    await warte(p, 300);
+    pruefe(hoch.length === 0, "Ohne Schlüssel wurde trotzdem etwas hochgeladen");
+    await tipp(p, "#mehr");
+    await tipp(p, '#blatt [data-a="klapp"][data-v="menue:teilen"]');
+    pruefe((await p.locator("#teilen-repo").inputValue()) === "gansklebrig/tekkdiagnose", "Das Repository ist nicht vorbelegt");
+    await p.locator("#teilen-token").fill("github_pat_PROBE");
+    await p.locator("#teilen-token").dispatchEvent("change");
+    await p.screenshot({ path: `${fotos}/${name}-09b-bewertungen.png` });
+    await tipp(p, '#blatt [data-a="teilenJetzt"]');
+    await warte(p, 500);
+    const h = hoch[0] || { url: "", kopf: {}, daten: {} };
+    const text = Buffer.from((h.daten || {}).content || "", "base64").toString("utf8");
+    pruefe(hoch.length === 1 && h.art === "PUT" && /repos\/gansklebrig\/tekkdiagnose\/contents\/tekk-handy\/.*_bewertungen_[a-z0-9]+\.txt$/.test(h.url) && h.kopf.authorization === "Bearer github_pat_PROBE",
+      "Hochladen: falsche Adresse oder falscher Schlüssel: " + h.url);
+    pruefe(text.includes('"was":"wurf gut"') && text.includes("--- Stand (geschmack.json) ---") && text.includes('"bau"') && !text.includes("github_pat"), "Hochladen: im Bericht fehlen die Bewertungen");
+    pruefe((await T(p, "teilen().gesendet")) === vorher + 1 && /hochgeladen/.test(await p.locator("#teilen-stand").innerText()), "Hochladen: der Stand wird nicht gemerkt");
+    await tipp(p, '#blatt [data-a="teilenJetzt"]');
+    await warte(p, 400);
+    antwort = 401;
+    window_probe401 = true;
+    await p.evaluate(() => tagebuchMerken({ zeit: "probe", was: "klang gut" }));
+    await tipp(p, '#blatt [data-a="teilenJetzt"]');
+    await warte(p, 500);
+    pruefe(/Schlüssel falsch/.test(await p.locator("#teilen-stand").innerText()) && (await T(p, "teilen().gesendet")) === vorher + 1, "Hochladen: ein abgelehnter Schlüssel wird nicht gemeldet – oder die Bewertungen gelten trotzdem als gesendet");
+    await p.evaluate(() => { const s = teilen(); s.token = ""; s.stand = ""; lagern("tekk.teilen", s); });
+    await p.unroute("https://api.github.com/**");
+    window_probe401 = false;
+    await tipp(p, '#blatt [data-a="blattZu"]');
+  }
   const text = await T(p, "projektText()");
   pruefe(JSON.parse(text).muster.length === 16, "Datei-Format stimmt nicht");
   await p.evaluate(() => A.neu());

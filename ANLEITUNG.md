@@ -78,6 +78,17 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
+## Bewertungen hochladen (ab 1.13)
+
+Jede Bewertung – Wurf „passt“ / „nein“, Klang 👍 / 👎 – wird mit Stil, Art, Bauart, Liedform, Tempo, Tonart und allen Klängen im
+Tagebuch auf dem Handy notiert (wie am Zynthian). Menü → **Bewertungen hochladen**: Repository (vorbelegt) und einen GitHub-Schlüssel
+eintragen, dann lädt die App das Tagebuch von selbst hoch – zehn Minuten nach der letzten Bewertung oder wenn die App in den
+Hintergrund geht. Ohne Schlüssel geht nichts ins Netz. Der Schlüssel bleibt auf dem Handy; er braucht nur „Contents: Read and write“
+für dieses eine Repository. Die Berichte liegen dort im Ordner `tekk-handy/`, jeder mit einer kurzen Geräte-Kennung im Namen.
+
+**Filter-Feld (ab 1.13):** gleich neben der Mitte setzt der Filter jetzt hörbar ein (Tiefpass ab rund 5 kHz, Hochpass ab rund
+200 Hz). Vorher lag die erste Hälfte des Wegs in Bereichen, die ein Handy-Lautsprecher gar nicht wiedergibt – der Filter wirkte schwach.
+
 ## Übergänge beim Würfeln (ab 1.12)
 
 Läuft Musik und steht „weicher Übergang“ an (Würfel-Blatt → „Wechsel bei laufender Musik“), wandert die App jetzt genauso
