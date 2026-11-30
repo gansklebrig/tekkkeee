@@ -78,6 +78,14 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
+## Lied-Kette läuft beim Würfeln weiter, Darkwave neu (ab 1.16)
+
+- Mitten im Lied gewürfelt: das neue Lied geht mit derselben Art Abschnitt weiter (voll bleibt voll, Break bleibt Break), an
+  ähnlich weit hinten liegender Stelle – und läuft nach dem Übergang weiter. Vorher blieb die Kette stehen.
+- ▶ nach ■ macht dort weiter, wo das Lied stand. Von vorn: Live → Lied-Kette → **⏮ von vorn**.
+- Darkwave mit Motiv, kaltem Arpeggio und Intros wie im Genre; lange Töne werden an jedem Akkordwechsel neu angeschlagen
+  (vorher rieben sie am Bass) – wie am Zynthian (0.55/0.56).
+
 ## Fertiger Klang, richtige Tonhöhen, längere Lieder (ab 1.15)
 
 Wie am Zynthian (0.51–0.54): alle Klänge in der richtigen Tonart (44 lagen daneben, vor allem Glocken und Kalimba), die Lied-Kette

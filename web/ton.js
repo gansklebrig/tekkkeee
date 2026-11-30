@@ -109,8 +109,9 @@ class TekkTon extends AudioWorkletProcessor {
       if (b.an) {
         this.kette.pos = -1;
         if (this.kette.an && this.kette.liste.length) {
-          this.kette.pos = 0; this.kette.rest = this.kette.n[0] || 1; this.kette.scharf = true;
-          x.tm_queue(this.kette.liste[0]);
+          const p0 = b.pos > 0 && b.pos < this.kette.liste.length ? b.pos | 0 : 0;   // (Play nach Stop: dort weiter, wo das Lied stand)
+          this.kette.pos = p0; this.kette.rest = this.kette.n[p0] || 1; this.kette.scharf = true;
+          x.tm_queue(this.kette.liste[p0]);
         }
         this.letzter = -1; this.schritte = 0;
       } else { this.takt_anwenden(); this.weichAus(); this.ueb = null; this.sprung = null; this.autofillAn = false; this.live(); }
@@ -167,6 +168,7 @@ class TekkTon extends AudioWorkletProcessor {
       const k = this.kette;
       k.an = !!b.an; k.liste = b.liste || []; k.n = b.n || [];
       if (!k.an || !k.liste.length) k.pos = -1; else if (k.pos >= k.liste.length) k.pos = 0;
+      if (k.an && b.pos != null && b.pos >= 0 && b.pos < k.liste.length) { k.pos = b.pos | 0; k.rest = Math.max(1, b.rest | 0 || 1); k.scharf = false; }   // (neu gewürfelt: hier geht das Lied weiter)
     } else if (c === "autofill") this.autofill = b.n | 0;
     else if (c === "sprung") {
       if (b.an && !this.sprung) { this.sprung = { von: b.von, wahl: b.wahl || [], scharf: false }; this.springen(); }

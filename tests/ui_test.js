@@ -132,6 +132,30 @@ async function ablauf(p, name) {
     pruefe((await T(p, "T.z[0]")) > 0.5, `weicher Wechsel nach ${ziel}: läuft danach nicht weiter`);
     console.log(`   Übergang nach ${ziel}: ${art} · leiseste Stelle ${leise.toFixed(3)}, lauteste ${laut.toFixed(2)}`);
   }
+  // Lied-Kette: mitten im Lied würfeln → das neue Lied geht an passender Stelle weiter (nicht beim Intro), danach läuft die Kette
+  {
+    await p.evaluate(() => { T.e.lied = true; T.e.im_takt = true; T.e.weich = true; T.e.stil = "Tekk"; ketteSenden(); });
+    await p.evaluate(() => ton({ c: "kette", an: true, liste: T.p.kette, n: T.p.kette.map(() => 1), pos: 2, rest: 1 }));
+    await warte(p, 400);
+    await tipp(p, "#wurf");
+    await p.waitForFunction("!wurfLaeuft");
+    const weiter = await p.evaluate(() => T.ketteWeiter && T.ketteWeiter.pos);
+    pruefe(weiter > 0, "Lied-Kette: nach dem Wurf beginnt das neue Lied beim Intro statt an passender Stelle (" + weiter + ")");
+    await p.waitForFunction("!T.wechsel", null, { timeout: 90000 }).catch(() => pruefe(false, "Lied-Kette: der Übergang wird nicht fertig"));
+    await warte(p, 300);
+    pruefe((await T(p, "T.z[41]")) === weiter, "Lied-Kette: nach dem Übergang steht die Kette nicht an der neuen Stelle (" + (await T(p, "T.z[41]")) + " statt " + weiter + ")");
+    await p.evaluate(() => { T.p.kette_n = T.p.kette.map(() => 1); ton({ c: "kette", an: true, liste: T.p.kette, n: T.p.kette_n, pos: T.z[41] | 0, rest: 1 }); });
+    const vor = await T(p, "T.z[41]");
+    await p.waitForFunction((v) => (T.z[41] | 0) !== v, vor, { timeout: 15000 }).catch(() => {});
+    pruefe((await T(p, "T.z[41]")) === (vor + 1) % (await T(p, "T.p.kette.length")), "Lied-Kette: läuft nach dem Wurf nicht weiter");
+    const stand = await T(p, "T.z[41] | 0");
+    await tipp(p, "#spiel");
+    await warte(p, 300);
+    await tipp(p, "#spiel");
+    await warte(p, 300);
+    pruefe((await T(p, "T.z[41]")) === stand, `Lied-Kette: Play nach Stop fängt nicht dort an, wo das Lied stand (${await T(p, "T.z[41]")} statt ${stand})`);
+    await p.evaluate(() => { T.e.lied = false; ketteSenden(); });
+  }
   // mitten im Übergang Stop: der neue Track steht komplett da, nichts bleibt hängen
   await p.evaluate(() => { T.e.stil = "Tekk"; });
   await tipp(p, "#wurf");

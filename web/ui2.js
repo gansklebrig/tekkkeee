@@ -59,7 +59,7 @@ function musterKlappHTML() {                       // was man an Mustern seltene
     (p.kette || []).forEach((x, i) => {
       k += `<button class="chip klein${T.e.lied && T.z && (T.z[41] | 0) === i ? " an" : ""}" data-a="ketteTipp" data-v="${i}">${I().muster_namen[x]}<span class="leise"> ×${(p.kette_n || [])[i] || 1}</span></button>`;
     });
-    return k + `<button class="chip klein" data-a="ketteDazu">＋ ${I().muster_namen[p.akt]}</button>${(p.kette || []).length ? `<button class="chip klein" data-a="ketteWeg">⌫</button>` : ""}</div>
+    return k + `<button class="chip klein" data-a="vonVorn">⏮ von vorn</button><button class="chip klein" data-a="ketteDazu">＋ ${I().muster_namen[p.akt]}</button>${(p.kette || []).length ? `<button class="chip klein" data-a="ketteWeg">⌫</button>` : ""}</div>
       <div class="leise" style="margin-top:4px">Eintrag antippen = Wiederholungen (1 · 2 · 4 · 8)</div>`;
   }, T.e.lied ? "an" : "aus");
 
@@ -512,7 +512,19 @@ function tippen() {
 
 const A = {
   klapp(el) { T.auf = T.auf || {}; T.auf[el.dataset.v] = !T.auf[el.dataset.v]; if (T.blatt) blattNeu(); else zeichnen(); },
-  spiel() { ton({ c: "play", an: T.spielt ? 0 : 1 }); if (T.spielt) liveAus(); },
+  spiel() {
+    const marke = (T.p.name || "") + "|" + T.p.saat + "|" + JSON.stringify(T.p.kette || []);
+    if (T.spielt) {
+      if (T.e.lied && T.z && T.z[41] > 0) T.ketteHalt = { marke, pos: T.z[41] | 0 };     // wo das Lied stand: Play macht dort weiter
+      T.stopZeit = Date.now();
+      ton({ c: "play", an: 0 }); liveAus();
+      return;
+    }
+    const pos = T.e.lied && T.ketteHalt && T.ketteHalt.marke === marke ? T.ketteHalt.pos : 0;
+    if (pos > 0) melde("Lied geht weiter, wo es stand · „von vorn“ unter Lied-Kette", 2.5);
+    ton({ c: "play", an: 1, pos });
+  },
+  vonVorn() { T.ketteHalt = null; ton({ c: "play", an: 1, pos: 0 }); melde("Lied von vorn", 1.5); },
   ansicht(el) { T.ansicht = el.dataset.v; $("#mitte").scrollTop = 0; zeichnen(); $("#mitte").scrollTop = 0; },
   wuerfeln,
   wurfBlatt, tempoBlatt, menue, bauenBlatt, schrittBlatt, blattZu,

@@ -308,14 +308,19 @@ def _w_antwort():
             "art": wechsel.NAMEN.get(_W.wue_letzte, "").split(" – ")[0]}
 
 
-def wechsel_start(alt, neu_p, z, stotter=0, art=None):
+def kette_anschluss(kette_alt, pos_alt, kette_neu, m_jetzt):
+    """wie am Zynthian: wo das neue Lied weitergeht, wenn mitten im Lied gewürfelt wird → [Stelle, Muster]"""
+    return list(M.kette_anschluss(list(kette_alt or []), int(pos_alt), list(kette_neu or []), int(m_jetzt)))
+
+
+def wechsel_start(alt, neu_p, z, stotter=0, art=None, ziel=None):
     """alt klingt noch, neu_p ist gewürfelt: den Übergang planen. → die ersten Befehle"""
     if _W.wue is not None:                             # noch mitten im vorigen Übergang: dessen geliehene Effekte zurück
         _W.wue = None
         wechsel.live_zurueck(_W)
     _W.projekt, _W.z = neu_p, z
     _W.e["stotter"] = int(stotter or 0)
-    wechsel.starten(_W, alt, art if art in wechsel.NAMEN else None)
+    wechsel.starten(_W, alt, art if art in wechsel.NAMEN else None, ziel=None if ziel is None else int(ziel))
     return _w_antwort()
 
 
@@ -333,7 +338,7 @@ def wechsel_ende():
     return True
 
 
-_ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, wechsel_start, wechsel_schritt, wechsel_ende, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
+_ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 

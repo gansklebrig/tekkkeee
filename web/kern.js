@@ -254,6 +254,8 @@ function wechselFertig(alles) {
   T.wechsel = false;
   if (alles) return allesSenden();               // abgebrochen (Stop): der neue Track steht sofort komplett da
   einstBefehle().forEach(ton);                   // Lied-Kette, Metronom, Solo: wieder so, wie sie eingestellt sind
+  if (T.ketteWeiter && T.e.lied) ton({ c: "kette", an: true, liste: T.p.kette || [], n: T.p.kette_n || [], pos: T.ketteWeiter.pos, rest: T.ketteWeiter.rest });
+  T.ketteWeiter = null;
   geaendert();
 }
 async function wechselStarten(alt) {
@@ -262,10 +264,11 @@ async function wechselStarten(alt) {
   await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)));
   if (p !== T.p) return false;                   // inzwischen wurde schon wieder gewürfelt
   if (!T.spielt || !T.z) { await allesSenden(); return false; }
+  const ziel = ketteWeiter(alt, p);
   ton({ c: "kette", an: false, liste: [], n: [] });    // die Lied-Kette schweigt, solange der Übergang die Muster führt
   T.wechsel = true;
   try {
-    const a = py("wechsel_start", alt, p, Array.from(T.z.subarray(0, 8)), T.e.stotter | 0, null);
+    const a = py("wechsel_start", alt, p, Array.from(T.z.subarray(0, 8)), T.e.stotter | 0, null, ziel);
     p.akt = a.akt;
     wechselAntwort(a);
     T.wechselArt = a.art;
@@ -274,6 +277,17 @@ async function wechselStarten(alt) {
   geaendert();
   if (window.zeichnen) window.zeichnen();
   return true;
+}
+/* Lied-Kette beim Würfeln: das neue Lied geht an der passenden Stelle weiter (wie am Zynthian) → Muster, auf das es hinübergeht */
+function ketteWeiter(alt, p) {
+  T.ketteWeiter = null;
+  if (!T.e.lied || !(p.kette || []).length || !T.z) return null;
+  const [pos, m] = py("kette_anschluss", alt.kette || [], T.z[41] | 0, p.kette, T.z[2] | 0);
+  if (pos < 0) return null;
+  const n = (p.kette_n || [])[pos] || 1;
+  T.ketteWeiter = { pos, rest: n > 2 ? n - 2 : n };
+  T.ketteHalt = null;
+  return m;
 }
 function wechselAbbrechen() { if (T.wechsel) { T.wechsel = false; py("wechsel_ende"); } }
 
