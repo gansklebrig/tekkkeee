@@ -213,7 +213,7 @@ function vorhoeren(t, note) {
 // ------------------------------------------------------------------------------------------------ zur Ton-Maschine
 function einstBefehle() {
   return [{ c: "g", k: "metro", v: T.e.metronom ? 1 : 0 }, { c: "g", k: "solomask", v: T.solo },
-    { c: "kette", an: T.e.lied, liste: T.p.kette || [], n: T.p.kette_n || [] }, { c: "autofill", n: T.e.autofill | 0 }];
+    { c: "kette", an: T.e.lied, liste: T.p.kette || [], n: T.p.kette_n || [] }, { c: "autofill", n: T.e.autofill | 0 }, { c: "akzente", an: T.e.akzente !== false }];
 }
 
 async function allesSenden(imTakt) {

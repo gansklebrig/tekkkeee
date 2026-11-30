@@ -78,6 +78,13 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
+## Lebendigkeit, Groove, Stimmen, kürzere Breaks, Akzente (ab 1.20)
+
+Wie am Zynthian (0.62): Die Spuren atmen langsam über 16–32 Takte (Effekt-Pult → Lebendigkeit), Snare und Becken haben je Stil
+einen eigenen Groove, 73 Stimmen (gesungene Töne, Rufe vor dem Drop, Vocal-Chops) kommen in manchen Würfen als „Chop“ oder
+„Ruf“ vor, Breaks dauern nur noch 2–4 Takte, und an Wendepunkten der Lied-Kette kommt manchmal ein Trommelwirbel, ein
+Atemholen oder ein Echo-Wurf (abschaltbar unter Muster → „Akzente in der Lied-Kette“).
+
 ## Ausreißer (ab 1.19)
 
 Wie am Zynthian (0.61): ganz selten spielt eine Spur einen verspielten Klang, der nicht zum Stil gehört. Die Meldung nach dem

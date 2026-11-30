@@ -79,6 +79,9 @@ function musterKlappHTML() {                       // was man an Mustern seltene
 
   h += klapp("m:fill", "Auto-Fill", () => `<div class="reihe">` + [[0, "aus"], [4, "alle 4 Takte"], [8, "alle 8 Takte"]].map(([n, name]) => `<button class="chip klein${(T.e.autofill | 0) === n ? " an" : ""}" data-a="autofill" data-v="${n}">${name}</button>`).join("") + `</div>`,
     (T.e.autofill | 0) ? "alle " + T.e.autofill + " Takte" : "aus");
+  h += klapp("m:akzente", "Akzente in der Lied-Kette", () => `<small>Wirbel, Atemholen oder Echo-Wurf an Wendepunkten – selten, nie zweimal gleich</small><div class="reihe">` +
+    [[true, "an"], [false, "aus"]].map(([v, name]) => `<button class="chip klein${(T.e.akzente !== false) === v ? " an" : ""}" data-a="akzente" data-v="${v ? 1 : 0}">${name}</button>`).join("") + `</div>`,
+    T.e.akzente !== false ? "an" : "aus");
   return h;
 }
 
@@ -682,6 +685,7 @@ const A = {
   },
   akkDauer(el) { T.p.akkorde.schritte = +el.dataset.v; akkordeSenden(); },
   autofill(el) { T.e.autofill = +el.dataset.v; ton({ c: "autofill", n: T.e.autofill }); geaendert(); zeichnen(); },
+  akzente(el) { T.e.akzente = el.dataset.v === "1"; ton({ c: "akzente", an: T.e.akzente }); geaendert(); zeichnen(); },
   // ---- Live ----
   xyZiel(el) { T.e.xy = el.dataset.v; geaendert(); zeichnen(); },
   halten() { T.e.halten = !T.e.halten; if (!T.e.halten) liveAus(); geaendert(); zeichnen(); },

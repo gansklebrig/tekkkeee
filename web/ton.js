@@ -6,6 +6,22 @@
  */
 const NT = 8, NSTEP = 64, NPAT = 16;
 const MASKE_BREAK = 0b00010001;
+// Übergangs-Akzente in der Lied-Kette (wie modell.akzent_waehlen am Zynthian): Stufe = wie voll ein Abschnitt ist
+const AKZENT_STUFE = { 0: 1, 11: 1, 3: 1, 10: 2, 1: 2, 4: 2, 5: 2, 9: 3, 12: 3, 2: 3, 6: 3, 7: 3, 8: 4 };
+const AKZENT_ABSTAND = 40;
+const P_DLY = 3;
+function akzentWaehlen(von, nach, zufall, zuletzt) {
+  const a = AKZENT_STUFE[von] || 2, b = AKZENT_STUFE[nach] || 2;
+  let chance, arten;
+  if ((von === 9 || von === 12) && b >= 3) { chance = 0.7; arten = ["fill", "luft"]; }
+  else if (b - a >= 1) { chance = 0.4; arten = ["fill", "luft", "echo"]; }
+  else if (a - b >= 2) { chance = 0.35; arten = ["echo"]; }
+  else return null;
+  if (zufall >= chance) return null;
+  const rest = arten.filter((x) => x !== zuletzt);
+  if (rest.length) arten = rest;
+  return arten[Math.floor(zufall / chance * arten.length) % arten.length];
+}
 
 class TekkTon extends AudioWorkletProcessor {
   constructor(o) {
@@ -26,6 +42,7 @@ class TekkTon extends AudioWorkletProcessor {
     this.ui = { fill: 0, build: 0, breakmask: 0 };       // was die Finger gerade halten
     this.kette = { an: false, liste: [], n: [], pos: -1, rest: 1, scharf: true };
     this.autofill = 0; this.autofillAn = false;
+    this.akzente = true; this.akzent = null; this.akzentZeit = -1e9; this.akzentZuletzt = null; this.akzentMaske = false;
     this.takt = null;                                    // Befehle, die erst zur nächsten Eins gelten sollen
     // weicher Wechsel beim Würfeln: nichts wird bei voller Lautstärke getauscht – Tops und Melodien blenden aus, auf der Eins
     // kommen Kick und Bass neu, die übrigen Schichten blenden nacheinander ein, das Tempo gleitet
@@ -75,9 +92,41 @@ class TekkTon extends AudioWorkletProcessor {
   }
   live() {                                               // gehaltene Flächen + Auto-Fill + Übergang ergeben zusammen, was der Kern bekommt
     const u = this.ueb;
-    this.x.tm_set_g(this.GI.fill, (this.ui.fill || this.autofillAn) ? 1 : 0);
+    this.x.tm_set_g(this.GI.fill, (this.ui.fill || this.autofillAn || (this.akzent && this.akzent.art === "fill")) ? 1 : 0);
     this.x.tm_set_g(this.GI.build, (this.ui.build || (u && u.stufe < 2) || (this.weich && this.weich.stufe === 0 && this.weich.rest <= 16)) ? 1 : 0);
-    this.x.tm_set_g(this.GI.breakmask, this.ui.breakmask | ((u && u.stufe === 1) ? MASKE_BREAK : 0));
+    this.x.tm_set_g(this.GI.breakmask, this.ui.breakmask | ((u && u.stufe === 1) || this.akzentMaske ? MASKE_BREAK : 0));
+  }
+
+  // ---- Übergangs-Akzente: Trommelwirbel, Atemholen (die letzte Viertel ohne Kick und Bass) oder Echo-Wurf ----
+  echoWurf(an) {
+    for (const t of [1, 2, 3, 5, 6, 7]) {
+      const eigen = this.basis.get("p:" + t + ":" + P_DLY) || 0;
+      this.setz("p:" + t + ":" + P_DLY, an ? Math.min(1, eigen + 0.65) : eigen);
+    }
+    const fb = this.basis.get("g:" + this.GI.dly_fb);
+    this.setz("g:" + this.GI.dly_fb, an ? 0.86 : (fb === undefined ? 0.45 : fb));
+  }
+  akzentPlanen(von, nach) {
+    if (!this.akzente || this.akzent || currentTime - this.akzentZeit < AKZENT_ABSTAND) return;
+    const art = akzentWaehlen(von, nach, Math.random(), this.akzentZuletzt);
+    if (!art) return;
+    this.akzent = { art, m: von, t: currentTime };
+    this.akzentZeit = currentTime; this.akzentZuletzt = art;
+    if (art === "echo") this.echoWurf(true);
+    this.live();
+  }
+  akzentLauf(pos) {
+    const a = this.akzent;
+    if (!a) return;
+    if (a.art === "luft" && this.cur === a.m) {
+      const soll = pos >= (this.plen[this.cur] || 16) - 4;
+      if (soll !== this.akzentMaske) { this.akzentMaske = soll; this.live(); }
+    }
+    if (this.cur !== a.m || currentTime - a.t > 20) {
+      this.akzent = null; this.akzentMaske = false;
+      if (a.art === "echo") this.echoWurf(false);
+      this.live();
+    }
   }
 
   befehl(b) {
@@ -114,7 +163,11 @@ class TekkTon extends AudioWorkletProcessor {
           x.tm_queue(this.kette.liste[p0]);
         }
         this.letzter = -1; this.schritte = 0;
-      } else { this.takt_anwenden(); this.weichAus(); this.ueb = null; this.sprung = null; this.autofillAn = false; this.live(); }
+      } else {
+        this.takt_anwenden(); this.weichAus(); this.ueb = null; this.sprung = null; this.autofillAn = false;
+        if (this.akzent && this.akzent.art === "echo") this.echoWurf(false);
+        this.akzent = null; this.akzentMaske = false; this.live();
+      }
       x.tm_play(b.an ? 1 : 0);
     } else if (c === "muster") { x.tm_queue(b.m); if (!b.kette) this.kette.pos = -1; }
     else if (c === "trig") x.tm_trigger(b.t, b.n || 0, b.v == null ? 110 : b.v);
@@ -170,6 +223,7 @@ class TekkTon extends AudioWorkletProcessor {
       if (!k.an || !k.liste.length) k.pos = -1; else if (k.pos >= k.liste.length) k.pos = 0;
       if (k.an && b.pos != null && b.pos >= 0 && b.pos < k.liste.length) { k.pos = b.pos | 0; k.rest = Math.max(1, b.rest | 0 || 1); k.scharf = false; }   // (neu gewürfelt: hier geht das Lied weiter)
     } else if (c === "autofill") this.autofill = b.n | 0;
+    else if (c === "akzente") this.akzente = !!b.an;
     else if (c === "sprung") {
       if (b.an && !this.sprung) { this.sprung = { von: b.von, wahl: b.wahl || [], scharf: false }; this.springen(); }
       else if (!b.an && this.sprung) { x.tm_queue(this.sprung.von); this.sprung = null; }
@@ -299,10 +353,11 @@ class TekkTon extends AudioWorkletProcessor {
           if (--k.rest <= 0) {
             k.pos = (k.pos + 1) % k.liste.length;
             k.rest = k.n[k.pos] || 1;
-            if (k.liste[k.pos] !== this.cur) x.tm_queue(k.liste[k.pos]);
+            if (k.liste[k.pos] !== this.cur) { x.tm_queue(k.liste[k.pos]); this.akzentPlanen(this.cur, k.liste[k.pos]); }
           }
         }
       }
+      this.akzentLauf(pos);
       const soll = !!(this.autofill && (z[18] | 0) % this.autofill === this.autofill - 1 && pos % 16 >= 12);
       if (soll !== this.autofillAn) { this.autofillAn = soll; this.live(); }
     }
