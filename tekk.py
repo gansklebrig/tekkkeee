@@ -1459,6 +1459,7 @@ class App:
         bau_ = self.projekt.get("bau", "")
         self.melde(f"Neuer Track: {self.projekt['name']}" + (f" ({self.projekt['hiphop_art']})" if self.projekt.get("hiphop_art") else "") +
                    f" · {self.projekt.get('art', '')}" + (f" · Bauart {bau_}" if bau_ and bau_ != "Grundform" else "") +
+                   (f" · Ausreißer: {', '.join(self.projekt['ausreisser'])}" if self.projekt.get("ausreisser") else "") +
                    (f" · Lied: {self.projekt['form']}" if self.e.get("lied") and self.projekt.get("form") else "") +
                    f" · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 5)
 

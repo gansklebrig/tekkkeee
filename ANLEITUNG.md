@@ -903,3 +903,11 @@ Maestro Rhythm King (gemeinfrei, für Synthwave, Darkwave und Hip-Hop) und 62 se
 Boom-Bap-Kicks und -Snares, Rimshots, Fingerschnipsen, Trap-Claps und -Hats, ein Lo-Fi-E-Piano in fünf Lagen, Lo-Fi-Akkorde
 (Moll 7, Moll 9, Moll 11, Dur 7, Sus), Scratches, eine Melodica, Federhall und weiche Glocken. Herkunft in `samples/frei/LIZENZ.md`.
 
+
+## Ausreißer: selten etwas Verspieltes (ab 0.61)
+
+Ganz selten (in etwa jedem zehnten bis fünfzehnten Wurf) spielt eine Spur einen Klang, der nicht zum Stil gehört: eine
+ungewöhnliche Hat, eine fremde Percussion, ein anderes Instrument für die Melodie oder ein überraschender Effekt. Er wird wie
+alles andere gestimmt und eingepegelt. Die Meldung nach dem Würfeln nennt ihn („Ausreißer: Perc“), und er steht auch in den
+Bewertungen. So lässt sich später sehen, welche Ausreißer gefallen.
+Dazu passen jetzt auch die harten Klänge der alten Maschinen zu Tekk, Techno und Acid: Kuhglocken, Claves, Rims, Metall-Hats.

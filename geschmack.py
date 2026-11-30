@@ -150,7 +150,7 @@ def eintrag(was, projekt, spur=None, kennung=None):
     """Eine Zeile fürs Tagebuch: was bewertet wurde und alles Drumherum (Stil, Art, Bauart, Liedform, Tempo, Tonart, Klänge)."""
     p = projekt
     e = {"zeit": time.strftime("%Y-%m-%d %H:%M:%S"), "was": was, "stil": p.get("stil", ""), "art": p.get("art", ""), "bau": p.get("bau", ""),
-         "form": p.get("form", ""), "saat": p.get("saat"),
+         "form": p.get("form", ""), "saat": p.get("saat"), "spielart": p.get("hiphop_art", ""), "ausreisser": list(p.get("ausreisser") or []),
          "bpm": round(float(p["g"].get("bpm", 0))), "grundton": int(p.get("grundton", 0)) % 12, "skala": p.get("skala", ""),
          "muster": p.get("titel", [""] * 16)[int(p.get("akt", 0)) % 16] if p.get("titel") else int(p.get("akt", 0)),
          "klaenge": [(sp.get("eigen") or ("synth" if sp["p"].get("typ", 0) >= 0.5 else f"werk/{int(sp['p'].get('sample', 0))}")) for sp in p["spuren"]]}

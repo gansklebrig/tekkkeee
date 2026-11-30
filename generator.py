@@ -828,8 +828,11 @@ SNARES = {"off": ["snare/Snare Hart", "snare/Snare", "frei/snare Hi Snare", "fre
 WEICHE_WORTE = ("weich", "Besen", "Akustik", "Rassel", "Shaker", "Cabasa", "Tamburin", "Staub", "Lofi", "Rost", "Konzert", "Pauke", "Jazz",
                 "Cajon", "Triangel", "Schellen", "echt", "Boom Bap", "Franken", "Linn", "CR78", "505", "Rhythm King", "Trap", "Schnipp",
                 "Welle", "Gate", "Bobobo", "Djembe", "Darbuka", "Tabla", "Conga", "Bongo", "Klatsch", "Feder", "Kinder")
+# … aber die harten Klänge der alten Maschinen passen auch zu Techno, Acid und Tekk: Kuhglocken, Claves, Rims, Metall-Hats
+HART_ERLAUBT = ("505 Kuhglocke", "505 Timbal", "505 Rim", "505 zu", "505 offen", "Linn Kuhglocke", "Linn Rim", "CR78 Kuhglocke", "CR78 Metall",
+                "CR78 Rim", "Rhythm King Claves", "Rhythm King Holz", "Trap zu", "Trap offen")
 HART_PERC = ("Blip", "Klick", "Glitch", "Metall", "FM Tom", "Tribal", "Kuhglocke", "Holzblock", "Wood", "Claves", "Perc Tap", "Plip", "Pop",
-             "Twip", "Flip", "Till", "Amboss", "Bong", "Blup", "Fuzz Tom", "Cowbell")
+             "Twip", "Flip", "Till", "Amboss", "Bong", "Blup", "Fuzz Tom", "Cowbell", "Timbal", "Rim")
 HART_FX = ("Crash", "Laser", "Wumms", "Sirene", "Rückwärts", "Swoosh", "Swash", "Sog", "Impact", "Einschlag", "Aufbau", "Abfall", "Stotter",
            "Glitch", "Cineboom")
 AMBIENT_RAUS = ("Trap", "Linn", "CR78", "505", "Rhythm King", "Boom Bap", "Gate", "Psy", "Hitech", "Psycore", "Mess", "Rost", "Konzert",
@@ -859,7 +862,7 @@ def stilecht(stil, rolle, liste):
         elif rolle == "fx":
             raus = [k for k in raus if any(w in _wort(k) for w in AMBIENT_FX)]
         return raus or liste
-    raus = [k for k in liste if not any(w in _wort(k) for w in WEICHE_WORTE)]
+    raus = [k for k in liste if any(w in _wort(k) for w in HART_ERLAUBT) or not any(w in _wort(k) for w in WEICHE_WORTE)]
     if rolle == "perc":
         raus = [k for k in raus if any(w in _wort(k) for w in HART_PERC)]
     elif rolle == "fx":
@@ -1025,6 +1028,49 @@ def _art_muster(r, p, art):
 def _klaenge(r, projekt, stil):
     setz = _klaenge_grund(r, projekt, stil)
     _art_klaenge(r, projekt, stil, setz)
+    _ausreisser(projekt, stil)
+
+
+# ---- Ausreißer: ganz selten spielt eine Spur etwas, das nicht zum Stil gehört – ein verspielter Zufallsmoment ----
+AUSREISSER = 0.025                                     # je Spur (Hat, Perc/Offen, Melodie, FX): rund jeder zehnte Wurf hat einen
+AUSREISSER_TONAL = ("ton", "taste", "saite", "blas", "streich")
+
+
+def _ausreisser(projekt, stil):
+    r = random.Random(f"{stil}/{projekt.get('saat')}/ausreisser")   # eigener Würfel: der Rest des Wurfs bleibt, wie er ist
+    sp = projekt["spuren"]
+    grundton = int(projekt.get("grundton", 0)) % 12
+    projekt["ausreisser"] = []
+    for i, gruppe in ((2, "hat"), (3, None), (5, "tonal"), (7, "fx")):
+        q = sp[i]["p"]
+        if r.random() >= AUSREISSER or q.get("typ", 0) >= 0.5:
+            continue
+        if gruppe is None:
+            gruppe = "hat" if sp[i]["name"] == "Offen" else "perc"
+        if gruppe == "tonal":                          # ein anderes Instrument – aber gestimmt und in der Lage der Melodie
+            vorrat = []
+            for g_ in AUSREISSER_TONAL:
+                for k in klang.auswahl(g_):
+                    m, st = klang.merkmal(k), klang.stimmung(k, grundton)
+                    if m and st is not None and 55 <= m["ton"] + st <= 86 and 0.15 <= m.get("lang", 0) <= 3.0:
+                        vorrat.append((k, st))
+            if not vorrat:
+                continue
+            k, st = r.choice(vorrat)
+            q.update(tune=st, keyref=grundton, folgt=1)
+        else:
+            vorrat = [k for k in (klang.auswahl(gruppe) + (klang.auswahl("perc") if gruppe == "fx" else []))
+                      if (klang.merkmal(k) or {}).get("lang", 9) <= (3.0 if gruppe == "fx" else 0.8)]
+            if not vorrat:
+                continue
+            k = r.choice(vorrat)
+            skala_ = SKALEN.get(projekt.get("skala")) or SKALEN["Moll"]
+            st = (klang.stimmung(k, grundton, (0,)) if gruppe == "fx" else klang.stimmung(k, grundton, tuple(skala_), weit=2.0, sicher=0.7))
+            q.update(tune=st or 0, keyref=grundton, folgt=2 if st is not None else 0)      # wie im Stil: was einen Ton hat, wird gestimmt
+        q["sample"], sp[i]["eigen"] = klang.platz(k)
+        rolle = {"hat": "offen" if sp[i]["name"] == "Offen" else "hat", "perc": "perc", "fx": "fx", "tonal": "ton"}[gruppe]
+        q["vol"] = round(min(1.15, klang.pegel(k, rolle) * (0.9 if rolle in ("ton", "fx") else 1.0)), 3)
+        projekt["ausreisser"].append(sp[i]["name"])
 
 
 def _klaenge_grund(r, projekt, stil):

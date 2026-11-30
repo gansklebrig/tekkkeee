@@ -738,6 +738,8 @@ for stil in ("Tekk", "Hardtekk", "Techno", "Acid", "Psy-Bounce"):
         p_ = generator.erzeugen(stil, saat=700 + s)
         for i in (1, 2, 3, 7):
             k_ = p_["spuren"][i].get("eigen") or ""
+            if p_["spuren"][i]["name"] in p_["ausreisser"] or any(w in k_ for w in generator.HART_ERLAUBT):
+                continue                                           # der seltene Ausreißer darf – und die harten Maschinen-Klänge
             if any(w in k_ for w in generator.WEICHE_WORTE):
                 _weich.append((stil, i, k_))
 pruef(not _weich, f"harte Stile ziehen keine weichen Rasseln, Besen, Lo-Fi- oder Hip-Hop-Trommeln {_weich[:3]}")
@@ -759,6 +761,10 @@ for s in range(30):
     if mel and max(mel) < 16 and not any(p_["muster"][0]["spuren"][4]):
         _sw_intro.append(s)
 pruef(not _sw_intro, f"Synthwave: kein Intro aus einem halben Arpeggio mehr {_sw_intro[:3]}")
+_aus = [generator.erzeugen(st_, saat=s) for st_ in ("Tekk", "Dub", "Hip-Hop", "Psytrance") for s in range(60)]
+_anteil = sum(bool(p_["ausreisser"]) for p_ in _aus) / len(_aus)
+pruef(0.02 <= _anteil <= 0.2 and all(set(p_["ausreisser"]) <= {s_["name"] for s_ in p_["spuren"]} for p_ in _aus),
+      f"Ausreißer: selten ein verspielter Klang, der nicht zum Stil gehört ({100 * _anteil:.0f} % der Würfe)")
 _neu = ["kick Linn 1", "snare Linn", "hat CR78 zu", "kick 808 Boom 1", "bass 808 sauber 1", "taste Lofi Keys 3", "ton Lofi Akkord Moll9", "blas Melodica 1",
         "snare Boom Bap 1", "hat Trap zu 1", "fx Scratch 1"]
 pruef(all(n_ in klang.frei_liste() for n_ in _neu) and all(klang.merkmal("frei/" + n_) for n_ in _neu), "neue Klänge (Trommel-Maschinen, Hip-Hop, Melodica) da und vermessen")
