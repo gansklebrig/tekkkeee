@@ -76,6 +76,15 @@ static struct {
 } E;
 
 static inline float frand(void) { E.rnd ^= E.rnd << 13; E.rnd ^= E.rnd >> 17; E.rnd ^= E.rnd << 5; return (E.rnd & 0xFFFFFF) / 8388608.0f - 1.0f; }
+/* log10 ohne Bibliothek (auch der WebAssembly-Bau der Handy-App kennt kein log10f): Exponent aus den Bits, Mantisse als Polynom –
+   auf rund 0,0001 dB genau, für den Pegel-Fühler des Kompressors mehr als genug */
+static inline float lg10(float x) {
+    union { float f; uint32_t i; } u = { x };
+    float e = (float)((int)((u.i >> 23) & 255) - 127);
+    u.i = (u.i & 0x7FFFFFu) | 0x3F800000u;
+    float m = u.f, y = (m - 1.0f) / (m + 1.0f), y2 = y * y;            /* log2(m) = 2/ln 2 · artanh(y) */
+    return 0.30103f * (e + 2.8853901f * y * (1.0f + y2 * (0.33333333f + y2 * (0.2f + y2 * (0.14285714f + y2 * 0.11111111f)))));
+}
 static inline float sat(float x) { if (x > 3) return 1; if (x < -3) return -1; return x * (27 + x * x) / (27 + 9 * x * x); }
 static inline float clampf(float x, float a, float b) { return x < a ? a : (x > b ? b : x); }
 static inline void svf_set(float cut, float res, float *g, float *k) {
@@ -515,7 +524,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                die obersten Spitzen (über 0,8) ab, bevor der Limiter sie überhaupt sehen muss */
             float lv = l * l > r * r ? l * l : r * r;
             E.kdet += (lv - E.kdet) * kdc;
-            float db = 10.0f * log10f(E.kdet + 1e-12f);
+            float db = 10.0f * lg10(E.kdet + 1e-12f);
             if (db > -60.0f) E.kmit += (db - E.kmit) * kmc;
             float ueber = db - (E.kmit + 3.0f);
             float soll = ueber > 0 ? ueber * (1.0f - 1.0f / 2.5f) : 0.0f; if (soll > 6.0f * kl) soll = 6.0f * kl;
@@ -523,8 +532,8 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             float gn = powf(10.0f, (kmk - E.kgr) / 20.0f);
             l *= gn; r *= gn;
             float al = fabsf(l), ar = fabsf(r);
-            if (al > 0.8f) l = (l > 0 ? 1 : -1) * (0.8f + 0.2f * tanhf((al - 0.8f) / 0.2f));
-            if (ar > 0.8f) r = (r > 0 ? 1 : -1) * (0.8f + 0.2f * tanhf((ar - 0.8f) / 0.2f));
+            if (al > 0.8f) l = (l > 0 ? 1 : -1) * (0.8f + 0.2f * sat((al - 0.8f) / 0.2f));
+            if (ar > 0.8f) r = (r > 0 ? 1 : -1) * (0.8f + 0.2f * sat((ar - 0.8f) / 0.2f));
         }
         float a = fabsf(l) > fabsf(r) ? fabsf(l) : fabsf(r);
         float want = a > 0.89f ? 0.89f / a : 1.0f;
