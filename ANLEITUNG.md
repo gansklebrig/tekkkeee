@@ -78,6 +78,15 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
+## Hip-Hop und nachgeschärfte Stile (ab 1.18)
+
+Wie am Zynthian (0.60):
+- Neuer Stil **Hip-Hop** in drei Spielarten – Boom Bap, Lo-Fi und Trap (die Spielart steht in der Meldung nach dem Würfeln).
+- Jeder Stil nimmt nur noch Klänge, die zu ihm passen (keine weichen Rasseln im Hardtekk, kein Regen im Acid).
+- Hardtekk mit Clap auf Zwei und Vier und gerader Kick, Dub mit festem Skank, Melodica und Echo-Würfen, Ambient-Techno mit
+  einem weichen Instrument statt der Acid-Linie, Synthwave mit Intros wie im Genre.
+- 133 neue freie Klänge: LinnDrum, CR-78, TR-505, Rhythm King, 808, Boom-Bap-Trommeln, Lo-Fi-E-Piano und -Akkorde, Melodica.
+
 ## Übergang sichtbar, Platz für die Melodie (ab 1.17)
 
 - Solange ein Würfel-Übergang läuft, blinkt der Würfel-Knopf und füllt sich mit einer Leiste (mit Prozent).

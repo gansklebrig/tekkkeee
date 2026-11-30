@@ -495,7 +495,7 @@ async function wuerfeln() {
     if (weich) geplant = await wechselStarten(alt);          // wie am Zynthian: in ein paar Takten hinüberwandern
     else await allesSenden(T.e.im_takt && war);
     const p = T.p;
-    melde(`Neuer Track: ${p.name} · ${p.art || ""}${p.bau && p.bau !== "Grundform" ? " · Bauart " + p.bau : ""} · ${Math.round(p.g.bpm)} BPM · ${tonartText()}` +
+    melde(`Neuer Track: ${p.name}${p.hiphop_art ? " (" + p.hiphop_art + ")" : ""} · ${p.art || ""}${p.bau && p.bau !== "Grundform" ? " · Bauart " + p.bau : ""} · ${Math.round(p.g.bpm)} BPM · ${tonartText()}` +
       (geplant ? ` – Übergang: ${T.wechselArt || "weich"}` : (war && T.e.im_takt && !weich ? " – ab der nächsten Eins" : "")), 5);
     blattNeu();
   } finally { wurfLaeuft = false; }
