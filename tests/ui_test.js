@@ -150,7 +150,8 @@ async function ablauf(p, name) {
     await tipp(p, "#wurf");
     await p.waitForFunction("!wurfLaeuft");
     const weiter = await p.evaluate(() => T.ketteWeiter && T.ketteWeiter.pos);
-    pruefe(weiter > 0, "Lied-Kette: nach dem Wurf beginnt das neue Lied beim Intro statt an passender Stelle (" + weiter + ")");
+    const dort = await p.evaluate(() => T.ketteWeiter ? T.p.kette[T.ketteWeiter.pos] : -1);   // (bei „Kaltstart“ steht ein voller Teil vorn – das ist richtig)
+    pruefe(weiter != null && dort > 0, "Lied-Kette: nach dem Wurf beginnt das neue Lied beim Intro statt an passender Stelle (" + weiter + ", Muster " + dort + ")");
     await p.waitForFunction("!T.wechsel", null, { timeout: 90000 }).catch(() => pruefe(false, "Lied-Kette: der Übergang wird nicht fertig"));
     await warte(p, 300);
     pruefe((await T(p, "T.z[41]")) === weiter, "Lied-Kette: nach dem Übergang steht die Kette nicht an der neuen Stelle (" + (await T(p, "T.z[41]")) + " statt " + weiter + ")");
