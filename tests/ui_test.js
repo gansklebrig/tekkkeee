@@ -62,10 +62,18 @@ async function ablauf(p, name) {
   // Live: Muster, Filterfeld, Flächen und die vier Regler passen zusammen auf den Bildschirm – ohne zu blättern
   const passt = await p.evaluate(() => {
     const m = document.querySelector("#mitte").getBoundingClientRect();
+    const teile = [...document.querySelectorAll("#mitte .plaetze button, #mitte #xy, #mitte .pk, #mitte [data-h], #mitte [data-a='uebergang'], #mitte > .zweispaltig .rg")];
+    return { n: teile.length, unten: Math.max(...teile.map((e) => e.getBoundingClientRect().bottom)) - m.bottom };
+  });
+  pruefe(passt.n === 16 + 8 + 4 + 1 + 4 && passt.unten <= 0, `Live (Bühne): nicht alles auf einen Blick (${passt.n} Teile, ${Math.round(passt.unten)} px zu tief)`);
+  await p.evaluate(() => { T.e.live_pads = false; zeichnen(); });
+  const passt2 = await p.evaluate(() => {
+    const m = document.querySelector("#mitte").getBoundingClientRect();
     const teile = [...document.querySelectorAll("#mitte .plaetze button, #mitte #xy, #mitte [data-h], #mitte [data-a='uebergang'], #mitte > .zweispaltig .rg")];
     return { n: teile.length, unten: Math.max(...teile.map((e) => e.getBoundingClientRect().bottom)) - m.bottom };
   });
-  pruefe(passt.n === 16 + 1 + 8 + 1 + 4 && passt.unten <= 0, `Live: nicht alles auf einen Blick (${passt.n} Teile, ${Math.round(passt.unten)} px zu tief)`);
+  pruefe(passt2.n === 16 + 1 + 8 + 1 + 4 && passt2.unten <= 0, `Live (Feld): nicht alles auf einen Blick (${passt2.n} Teile, ${Math.round(passt2.unten)} px zu tief)`);
+  await p.evaluate(() => { T.e.live_pads = true; zeichnen(); });
   pruefe(await p.locator("#leiste button").count() === 4, "Es gibt noch eine eigene Muster-Seite");
   await tipp(p, '#mitte [data-a="klapp"] >> nth=0');
   pruefe(await p.locator("#mitte .klapp.auf").count() === 1, "Ein zugeklappter Bereich geht nicht auf");
@@ -180,6 +188,24 @@ async function ablauf(p, name) {
   pruefe(await T(p, "T.wurfUrteil && T.wurfUrteil.gut === true && wurfUrteil() === true"), "„passt“ merkt sich den Wurf nicht");
   pruefe(await T(p, "Object.keys(lager('tekk.geschmack', {})).length > 0"), "die Bewertung des Wurfs wird nicht aufgehoben");
   await tipp(p, '#blatt [data-a="blattZu"]');
+  // Pads auf der Live-Seite, Wurfkarte mit Übergangs-Bewertung, Zeitleiste
+  await ansicht(p, "live");
+  pruefe((await p.$$("#mitte .padfeld .pk")).length === 8, "Live-Seite: keine acht Pads");
+  await p.evaluate(() => { window.__pads = []; window.__ton = window.ton; window.ton = (b) => { if (b.c === "pad") window.__pads.push(b); return window.__ton(b); }; });
+  await p.dispatchEvent("#mitte .padfeld .pk >> nth=0", "pointerdown", { pointerId: 9, isPrimary: true });
+  await p.waitForFunction("window.__pads.length > 0", null, { timeout: 4000 }).catch(() => {});
+  pruefe(await T(p, "window.__pads.length === 1 && window.__pads[0].slot === padBelegung()[0].slot"), "Pad 1 antippen spielt seinen Klang nicht");
+  await p.evaluate(() => { window.ton = window.__ton; T.uebZuletzt = { art: "filter", name: "Filterfahrt", von: "Tekk", von_name: "x", nach: T.p.stil, nach_name: T.p.name }; });
+  await tipp(p, "#lage");
+  pruefe(!!(await p.$('#blatt [data-a="uebUrteil"]')), "Tipp auf den Namen oben öffnet keine Wurfkarte mit Übergangs-Bewertung");
+  const vorTb = await T(p, "tagebuch().length");
+  await tipp(p, '#blatt [data-a="uebUrteil"][data-v="1"]');
+  pruefe(await T(p, `tagebuch().length === ${vorTb} + 1 && tagebuch()[tagebuch().length - 1].was === "übergang gut" && tagebuch()[tagebuch().length - 1].uebergang === "filter"`),
+    "„Übergang war gut“ steht nicht im Tagebuch");
+  await p.evaluate(() => { T.e.lied = true; ketteSenden(); zeichnen(); });
+  pruefe(!!(await p.$("#zeitleiste")) && (await p.$$("#zeitleiste span")).length === (await T(p, "(T.p.kette || []).length")), "Lied an: keine Zeitleiste mit allen Abschnitten");
+  await p.screenshot({ path: `${fotos}/${name}-live-pads.png` });
+  await p.evaluate(() => { T.e.lied = false; ketteSenden(); zeichnen(); });
   await tipp(p, "#spiel");
   await warte(p, 200);
   pruefe(!(await T(p, "T.spielt")), "Stop hält nicht an");
@@ -338,6 +364,7 @@ async function ablauf(p, name) {
   // ---- Live ----
   console.log(`— ${name}: Live`);
   await ansicht(p, "live");
+  await p.evaluate(() => { T.e.live_pads = false; zeichnen(); });   // (Filterfeld und alle acht Flächen)
   for (const k of ["fill", "build", "stutter", "break", "drums", "melodie", "echo", "sprung"]) {
     const m = await mitte(p, `[data-h="${k}"]`);
     await p.mouse.move(m.x, m.y); await p.mouse.down(); await warte(p, 120);

@@ -43,7 +43,7 @@ async function starten(melden) {
   melden("Würfel", 0.7);
   const FS = pyodide.FS;
   for (const o of ["/app", "/app/samples", "/app/samples/frei", "/daten"]) FS.mkdir(o);
-  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py"];
+  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py"];
   const texte = await Promise.all(dateien.map((f) => fetch("py/" + f).then((r) => r.text())));
   dateien.forEach((f, i) => FS.writeFile("/app/" + f, texte[i]));
   FS.writeFile("/app/api.py", await (await fetch("api.py")).text());
@@ -283,6 +283,7 @@ async function wechselStarten(alt) {
     p.akt = a.akt;
     wechselAntwort(a);
     T.wechselArt = a.art;
+    T.uebZuletzt = { art: a.art_key, name: a.art, von: alt.stil || "", von_name: alt.name || "", nach: p.stil || "", nach_name: p.name || "" };   // für die Wurfkarte
   } catch (e) { T.wechsel = false; await allesSenden(); return false; }
   T.seite = Math.min(T.seite, ((p.muster[p.akt].len - 1) / 16) | 0);
   geaendert();

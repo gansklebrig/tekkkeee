@@ -235,3 +235,23 @@ label.leise { display: block; margin-top: 6px; }
 /* Würfel während eines Übergangs: blinkt und füllt sich */
 #wurf.uebergang { animation: wurfblink 0.66s steps(2, jump-none) infinite; }
 @keyframes wurfblink { 0% { border-color: var(--glut); } 100% { border-color: var(--linie); } }
+
+/* Pads (Live-Seite) */
+.padfeld { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pk { min-height: 64px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
+  border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, #18130f); touch-action: manipulation; }
+.pk b { font-size: 14px; line-height: 1.15; text-align: center; }
+.pk small { position: absolute; left: 6px; top: 3px; font-size: 10px; color: var(--leise); }
+.pk.leer { opacity: .4; }
+.pk.blitz { background: color-mix(in srgb, var(--k) 70%, #18130f); border-color: #fff; }
+@media (orientation: landscape) and (max-height: 520px) { .padfeld { grid-template-columns: repeat(8, 1fr); } .pk { min-height: 52px; } }
+/* Lied als Zeitleiste */
+.zeitleiste { position: relative; display: flex; gap: 2px; height: 22px; margin-bottom: 6px; }
+.zeitleiste span { border-radius: 4px; font-size: 10px; line-height: 22px; padding: 0 4px; overflow: hidden; white-space: nowrap; min-width: 3px; }
+.zeitleiste i { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--gold2, #ffd98a); border-radius: 2px; pointer-events: none; }
+/* Wurfkarte */
+.karte-klaenge { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 10px; font-size: 13px; }
+.karte-klaenge div { display: flex; justify-content: space-between; gap: 6px; border-bottom: 1px solid #2a221b; padding: 3px 0; }
+.karte-klaenge span { color: var(--leise); }
+.karte-klaenge b { font-weight: normal; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.karte-klaenge .ausreisser span, .karte-klaenge .ausreisser b { color: #ff6096; }

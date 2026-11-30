@@ -46,7 +46,8 @@ function plaetzeHTML() {
       <b>${I().muster_namen[i]}</b><small>${esc((p.titel || [])[i] || (leer ? "frei" : "eigenes"))}</small></button>`;
   }
   return h + `</div><div class="reihe eng" style="margin-top:6px"><button class="chip platz" data-a="uebergang" style="color:var(--orange)">Übergang → nächstes</button>
-    <button class="chip platz" data-a="variation">Variation</button></div>`;
+    <button class="chip platz" data-a="variation">Variation</button>
+    <button class="chip platz" data-a="livePads">${T.e.live_pads !== false ? "Feld ⇄" : "Pads ⇄"}</button></div>`;
 }
 function musterKlappHTML() {                       // was man an Mustern seltener braucht: zugeklappt unter der Live-Ansicht
   const p = T.p, m = M(), ak = p.akkorde;
@@ -99,20 +100,82 @@ function musterTakt(z) {                           // nur umfärben, was sich be
 const FLAECHEN = [["fill", "Fill", "#ff9000"], ["build", "Aufbau", "#f5d90a"], ["stutter", "Stotter", "#ff6096"], ["break", "Break", "#e5484d"],
   ["drums", "Drums weg", "#e8b04a"], ["melodie", "Melodie weg", "#e8b04a"], ["echo", "Echo-Wurf", "#b04ad0"], ["sprung", "Springen", "#3dd68c"]];
 const XY_ZIELE = [["fres", "Resonanz"], ["dly_fb", "Echos"], ["drive", "Zerre"], ["rev_mix", "Hall"]];
+// ------------------------------------------------------------------------------------------------ Pads, Zeitleiste, Wurfkarte
+function padBank() { const b = T.e.pad_bank || "Stimmen"; return (T.padBaenke || [b]).includes(b) ? b : "Stimmen"; }
+function padBelegung() {
+  if (!T.padBaenke) T.padBaenke = py("pad_baenke");
+  const schluessel = padBank() + "|" + ((T.p.grundton | 0) % 12);
+  if (!T.pads || T.pads.schluessel !== schluessel) T.pads = { schluessel, bel: py("pad_belegung", padBank(), T.p.grundton | 0) };
+  return T.pads.bel;
+}
+function padSpielen(i) {
+  const pd = padBelegung()[i];
+  if (!pd || !pd.kennung) return;
+  const pegel = T.e.pad_pegel == null ? 0.8 : T.e.pad_pegel;
+  klangLaden(pd.slot).then(() => ton({ c: "pad", slot: pd.slot, rate: pd.rate, gain: pd.gain * pegel / 0.8, q: T.spielt ? 1 : 0 }));
+}
+function padsHTML() {
+  return `<div class="padfeld">` +
+    padBelegung().map((pd, i) => `<button class="pk${pd.kennung ? "" : " leer"}" style="--k:${FARBEN[pd.farbe]}" data-pad="${i}"><small>${i + 1}</small><b>${esc(pd.name)}</b></button>`).join("") + `</div>`;
+}
+const STUFE = { 0: 1, 11: 1, 3: 1, 10: 2, 1: 2, 4: 2, 5: 2, 9: 3, 12: 3, 2: 3, 6: 3, 7: 3, 8: 4 };
+const STUFE_FARBE = { 1: "#463828", 2: "#785a28", 3: "#b07d26", 4: "#e8b04a" };
+function zeitleisteHTML() {                        // das Lied als Zeitleiste: Blöcke so breit, wie sie dauern; der Strich zeigt, wo es steht
+  const p = T.p, k = p.kette || [], n = p.kette_n || [];
+  if (!T.e.lied || !k.length) return "";
+  const dauer = k.map((m, i) => (n[i] || 1) * Math.max(16, p.muster[m].len));
+  const ganz = dauer.reduce((a, b) => a + b, 0);
+  return `<div class="zeitleiste" id="zeitleiste">` + k.map((m, i) => `<span style="flex:${dauer[i]};background:${STUFE_FARBE[STUFE[m] || 2]};color:${(STUFE[m] || 2) >= 3 ? "#0b0908" : "#f3e9d8"}"
+    data-a="ketteSpringen" data-v="${i}">${esc(((p.titel || [])[m] || I().muster_namen[m]).slice(0, 10))}</span>`).join("") + `<i id="zl-strich" data-ganz="${ganz}"></i></div>`;
+}
+function zeitleisteTakt(z) {
+  const st = $("#zl-strich");
+  if (!st) return;
+  const p = T.p, k = p.kette || [], n = p.kette_n || [], pos = z[41] | 0;
+  if (!T.spielt || pos < 0 || pos >= k.length) { st.style.display = "none"; return; }
+  let vorher = 0;
+  for (let i = 0; i < pos; i++) vorher += (n[i] || 1) * Math.max(16, p.muster[k[i]].len);
+  const ln = Math.max(16, p.muster[k[pos]].len), rest = Math.max(1, z[46] | 0);
+  const hier = vorher + ((n[pos] || 1) - rest) * ln + ((T.pos | 0) % ln);
+  st.style.display = "";
+  st.style.left = (100 * Math.min(1, hier / +st.dataset.ganz)) + "%";
+}
+function wurfkarte() {
+  const p = T.p, u = T.uebZuletzt, ausr = p.ausreisser || [];
+  const kurz = (sp) => sp.eigen ? sp.eigen.split("/").pop() : (sp.p.typ >= 0.5 ? "Synth" : (T.klaenge.werk[sp.p.sample | 0] || "Werk"));
+  let h = `<div class="blatt-kopf"><b>${esc(p.name || "")}${p.hiphop_art ? " · " + esc(p.hiphop_art) : ""}</b><button data-a="blattZu">Fertig</button></div>
+    <div class="leise" style="line-height:1.6">${Math.round(p.g.bpm)} BPM · ${esc(tonartText())}<br>Art ${esc(p.art || "")} · Bauart ${esc(p.bau || "Grundform")} · Liedform ${esc(p.form || "–")}</div>
+    <div class="karte-klaenge">` + p.spuren.map((sp) => `<div${ausr.includes(sp.name) ? ' class="ausreisser"' : ""}><span>${ausr.includes(sp.name) ? "✦ " : ""}${esc(sp.name)}</span><b>${esc(kurz(sp))}</b></div>`).join("") + `</div>
+    <div class="reihe" style="margin-top:10px"><span class="leise">Wurf:</span>
+    <button class="chip gruen${wurfUrteil() === true ? " an" : ""}" data-a="wurfUrteil" data-v="1">+ passt</button>
+    <button class="chip rot${wurfUrteil() === false ? " an" : ""}" data-a="wurfUrteil" data-v="0">– nein, neu würfeln</button></div>`;
+  if (u && u.nach_name === p.name) {
+    h += `<div class="reihe" style="margin-top:8px"><span class="leise">Übergang hierher: ${esc(u.name || u.art)}${u.von ? " (aus " + esc(u.von) + ")" : ""}</span>
+      <button class="chip gruen${u.bewertet === true ? " an" : ""}" data-a="uebUrteil" data-v="1">+ war gut</button>
+      <button class="chip rot${u.bewertet === false ? " an" : ""}" data-a="uebUrteil" data-v="0">– nicht gut</button></div>`;
+  }
+  blatt(h, "wurfkarte");
+}
 function liveHTML() {
   /* Eine Seite zum Spielen: Muster wechseln, Filterfeld, Flächen und die vier Summen-Regler zugleich im Griff –
      ohne zu blättern. Darunter, zugeklappt, alles Seltenere von beiden früheren Seiten. */
-  let h = `<div class="live"><div class="live-muster">${plaetzeHTML()}</div>
-    <div class="live-spiel"><div class="xy" id="xy"><span style="left:8px;bottom:6px">◀ Tiefpass</span><span style="right:8px;bottom:6px">Hochpass ▶</span>
-    <span style="left:50%;top:6px;transform:translateX(-50%)">▲ ${XY_ZIELE.find((x) => x[0] === T.e.xy)[1]}</span><i></i></div>
-    <div class="flaechen" style="margin-top:6px">` + FLAECHEN.map(([k, n, f]) => `<button class="${T.live[k] ? "an" : ""}" style="--k:${f}" data-h="${k}">${n}</button>`).join("") + `</div></div></div>`;
+  /* Bühne (wie am Zynthian): neben den Mustern die acht Pads und die vier wichtigsten Flächen – oder, umgeschaltet, das Filterfeld
+     mit allen acht Flächen. */
+  const pads = T.e.live_pads !== false;
+  const flaechen = (pads ? FLAECHEN.slice(0, 4) : FLAECHEN).map(([k, n, f]) => `<button class="${T.live[k] ? "an" : ""}" style="--k:${f}" data-h="${k}">${n}</button>`).join("");
+  let h = zeitleisteHTML() + `<div class="live"><div class="live-muster">${plaetzeHTML()}</div><div class="live-spiel">` + (pads ? padsHTML() :
+    `<div class="xy" id="xy"><span style="left:8px;bottom:6px">◀ Tiefpass</span><span style="right:8px;bottom:6px">Hochpass ▶</span>
+    <span style="left:50%;top:6px;transform:translateX(-50%)">▲ ${XY_ZIELE.find((x) => x[0] === T.e.xy)[1]}</span><i></i></div>`) +
+    `<div class="flaechen" style="margin-top:6px">${flaechen}</div></div></div>`;
   h += `<div class="zweispaltig" style="margin-top:6px">${rg("g:vol")}${rg("g:dly_fb")}${rg("g:rev_mix")}${rg("g:drive")}</div>`;
-  h += klapp("l:feld", "Flächen, Filterfeld, Stotter", () => `<div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
+  h += klapp("l:feld", "Pads, Flächen, Filterfeld, Stotter", () => `<div class="reihe"><span class="leise">Pad-Bank:</span>` + (T.padBaenke || ["Stimmen"]).map((b) => `<button class="chip klein${b === padBank() ? " an" : ""}" data-a="padBankWahl" data-v="${esc(b)}">${esc(b)}</button>`).join("") +
+    `</div><div class="reihe" style="margin-top:6px"><span class="leise">Pad-Pegel:</span>` + [0.4, 0.6, 0.8, 1.0, 1.2].map((v) => `<button class="chip klein${Math.abs((T.e.pad_pegel == null ? 0.8 : T.e.pad_pegel) - v) < 0.05 ? " an" : ""}" data-a="padPegelWahl" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>
+    <div class="leise" style="margin:6px 0">Ein Pad feuert seinen Klang auf die nächste Achtel – Stimmen, Rufe vor dem Drop, Effekte. Gestimmte Pads klingen in der Tonart des Tracks.</div><div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Feld nach oben:</span>` +
     XY_ZIELE.map(([k, n]) => `<button class="chip klein${T.e.xy === k ? " an" : ""}" data-a="xyZiel" data-v="${k}">${n}</button>`).join("") + `</div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Stotter:</span>` +
     I().stotter.map(([, n], i) => `<button class="chip klein${(T.e.stotter | 0) === i ? " an" : ""}" data-a="stotter" data-v="${i}">${n}</button>`).join("") + `</div>`,
-    (T.e.halten ? "rastet ein · " : "") + XY_ZIELE.find((x) => x[0] === T.e.xy)[1] + " · " + I().stotter[(T.e.stotter | 0) % I().stotter.length][1]);
+    padBank() + " · " + (T.e.halten ? "rastet ein · " : "") + XY_ZIELE.find((x) => x[0] === T.e.xy)[1] + " · " + I().stotter[(T.e.stotter | 0) % I().stotter.length][1]);
   h += klapp("l:summe", "Filter, Swing, Pumpen", () => `<div class="zweispaltig">${rg("g:filter")}${rg("g:fres")}${rg("g:swing")}${rg("g:sc_time")}</div>`);
   h += klapp("l:raum", "Delay und Hall", () => `<div class="zweispaltig">${rg("g:dly_time")}${rg("g:dly_mix")}${rg("g:rev_size")}${rg("g:rev_damp")}</div>`);
   h += klapp("l:psy", "Psy-Effekt", () => `<div class="zweispaltig">${rg("g:fx2_art")}${rg("g:fx2_rate")}${rg("g:fx2_tiefe")}${rg("g:fx2_mix")}</div>`, globText("fx2_art", T.p.g.fx2_art));
@@ -457,7 +520,7 @@ window.takt = function (z) {                       // rund 37-mal je Sekunde: nu
     rasterTakt(z);
   } else if (T.ansicht === "mischer") mischerTakt(z);
   else if (T.ansicht === "klang") spurenTakt(z);
-  else if (T.ansicht === "live") musterTakt(z);
+  else if (T.ansicht === "live") { musterTakt(z); zeitleisteTakt(z); }
   g.spielt = T.spielt;
 };
 
@@ -520,13 +583,26 @@ const A = {
     if (T.spielt) {
       if (T.e.lied && T.z && T.z[41] > 0) T.ketteHalt = { marke, pos: T.z[41] | 0 };     // wo das Lied stand: Play macht dort weiter
       T.stopZeit = Date.now();
-      ton({ c: "play", an: 0 }); liveAus();
+      ton({ c: "play", an: 0 }); ton({ c: "pad_stop" }); liveAus();
       return;
     }
     const pos = T.e.lied && T.ketteHalt && T.ketteHalt.marke === marke ? T.ketteHalt.pos : 0;
     if (pos > 0) melde("Lied geht weiter, wo es stand · „von vorn“ unter Lied-Kette", 2.5);
     ton({ c: "play", an: 1, pos });
   },
+  padBankWahl(el) { T.e.pad_bank = el.dataset.v; geaendert(); zeichnen(); },
+  padPegelWahl(el) { T.e.pad_pegel = +el.dataset.v; geaendert(); zeichnen(); },
+  livePads() { T.e.live_pads = T.e.live_pads === false; geaendert(); zeichnen(); },
+  wurfkarte() { wurfkarte(); },
+  uebUrteil(el) {
+    const u = T.uebZuletzt, gut = el.dataset.v === "1";
+    if (!u || u.bewertet === gut) return;
+    u.bewertet = gut;
+    tagebuchMerken(py("uebergang_bewerten", T.p, gut, u));
+    melde(`Übergang „${u.name || u.art}“: ` + (gut ? "gut – gemerkt" : "nicht gut – gemerkt"), 2);
+    blattZu();
+  },
+  ketteSpringen(el) { const i = +el.dataset.v, m = (T.p.kette || [])[i]; if (m != null) { musterWahl(m); ton({ c: "kette", an: T.e.lied, liste: T.p.kette, n: T.p.kette_n || [], pos: i, rest: (T.p.kette_n || [])[i] || 1 }); } },
   vonVorn() { T.ketteHalt = null; ton({ c: "play", an: 1, pos: 0 }); melde("Lied von vorn", 1.5); },
   ansicht(el) { T.ansicht = el.dataset.v; $("#mitte").scrollTop = 0; zeichnen(); $("#mitte").scrollTop = 0; },
   wuerfeln,
@@ -759,6 +835,12 @@ function aktion(el, e) {
 }
 document.addEventListener("pointerdown", (e) => {
   if (!T.p) return;
+  const pd = e.target.closest("[data-pad]");
+  if (pd) {                                        // Pads: schon beim Berühren, nicht erst beim Loslassen
+    padSpielen(+pd.dataset.pad);
+    pd.classList.add("blitz"); setTimeout(() => pd.classList.remove("blitz"), 200);
+    return;
+  }
   if (zuege.size > 12) zuege.clear();              // verlorene Finger (Loslassen kam nie an) nicht ewig mitschleppen
   const h = e.target.closest("[data-h]");
   if (h) {

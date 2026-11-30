@@ -21,6 +21,7 @@ import geschmack                                   # noqa: E402
 import klang                                       # noqa: E402
 import modell as M                                 # noqa: E402
 import presets as PR                               # noqa: E402
+import pads                                        # noqa: E402
 import wechsel                                     # noqa: E402
 
 
@@ -225,6 +226,24 @@ def wurf_bewerten(p, gut, vorher):
             "geschmack": geschmack.laden(), "eintrag": _eintrag("wurf gut" if gut else "wurf schlecht", p)}
 
 
+def pad_belegung(bank, grundton):
+    """die acht Pads der Bank (wie am Zynthian): Name, Farbe, Klang, Platz, Geschwindigkeit (gestimmt), Pegel"""
+    return pads.belegung(bank, int(grundton))
+
+
+def pad_baenke():
+    return pads.BANK_NAMEN
+
+
+def uebergang_bewerten(p, gut, u):
+    """Bewertung des letzten Übergangs (Wurfkarte) → die Zeile fürs Tagebuch"""
+    try:
+        return geschmack.eintrag("übergang gut" if gut else "übergang schlecht", p, mehr={"uebergang": u.get("art", ""), "uebergang_name": u.get("name", ""),
+                                                                                        "von_stil": u.get("von", ""), "von_name": u.get("von_name", "")})
+    except Exception:
+        return None
+
+
 def geschmack_stand():
     return geschmack.laden()
 
@@ -307,7 +326,7 @@ def _w_antwort():
     fs = wechsel.fortschritt(_W)
     return {"befehle": raus, "laeuft": _W.wue is not None, "text": text, "alles": alles, "akt": _W.projekt["akt"] if _W.projekt else 0,
             "fort": round(fs[0], 3) if fs else 1.0,
-            "art": wechsel.NAMEN.get(_W.wue_letzte, "").split(" – ")[0]}
+            "art": wechsel.NAMEN.get(_W.wue_letzte, "").split(" – ")[0], "art_key": _W.wue_letzte or ""}
 
 
 def kette_anschluss(kette_alt, pos_alt, kette_neu, m_jetzt):
@@ -342,6 +361,7 @@ def wechsel_ende():
 
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand,
+                                    pad_belegung, pad_baenke, uebergang_bewerten,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 
 

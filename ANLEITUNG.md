@@ -78,6 +78,18 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
+## Bühne mit Pads, Wurfkarte, Lied als Zeitleiste (ab 1.21)
+
+Wie am Zynthian (0.63):
+- **Spielen** ist jetzt die Bühne: neben den Mustern acht **Pads** (Stimmen, Rufe vor dem Drop, Effekte – auf die nächste Achtel,
+  gestimmte Pads in der Tonart) und darunter Fill, Aufbau, Stotter, Break. **Feld ⇄** schaltet auf Filterfeld und alle acht
+  Flächen um, **Pads ⇄** zurück. Bank und Pegel der Pads: zugeklappt unter „Pads, Flächen, Filterfeld, Stotter“.
+- **Wurfkarte:** Tipp oben auf den Namen (Muster · Tonart · Wurf) zeigt alles über den Wurf – Tempo, Tonart, Art, Bauart, Liedform,
+  alle Klänge (Ausreißer mit ✦) – mit **Wurf passt / nein** und, wenn der Track mit einem Übergang kam, **Übergang war gut /
+  nicht gut**. Das landet im Tagebuch und wird mit den Bewertungen hochgeladen.
+- **Lied als Zeitleiste:** Ist die Lied-Kette an, steht das Lied oben als Zeitleiste – jeder Abschnitt so breit, wie er dauert,
+  ein heller Strich zeigt, wo es steht. Antippen springt zu diesem Abschnitt.
+
 ## Lebendigkeit, Groove, Stimmen, kürzere Breaks, Akzente (ab 1.20)
 
 Wie am Zynthian (0.62): Die Spuren atmen langsam über 16–32 Takte (Effekt-Pult → Lebendigkeit), Snare und Becken haben je Stil
