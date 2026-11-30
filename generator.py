@@ -10,6 +10,7 @@ Tekk-Maschine – der Würfel: baut aus Stil + Saat einen kompletten, tanzbaren 
 Gleiche Saat = gleicher Track. Jede Spur lässt sich einzeln neu würfeln (spur_wuerfeln).
 """
 import collections
+import math
 import random
 
 import geschmack
@@ -691,6 +692,27 @@ def hiphop_akkorde(r, art):
     chops = [{0: 3, 3: 3, 6: 4, 16: 3, 19: 3, 22: 4}, {0: 6, 10: 4, 16: 6, 26: 4}, {0: 2, 3: 2, 8: 6, 16: 2, 19: 2, 24: 6},
              {0: 7, 8: 7, 16: 7, 24: 7}, {0: 4, 6: 2, 10: 4, 16: 4, 22: 2, 26: 4}]
     return {p_: schritt(vel=90 if p_ % 16 == 0 else 80, laenge=ln) for p_, ln in r.choice(chops).items()}
+
+
+def vocal_chop(r, skala):
+    """Vocal-Chop: kurze gesungene Silben, rhythmisch gesetzt – eine Figur aus einem Takt, im zweiten Takt mit anderem Ende.
+    Nur Akkordtöne (Grundton, Terz, Quinte, Oktave): so klingt es wie ein zerschnittener Gesang, nicht wie eine Tonleiter."""
+    n = len(SKALEN[skala])
+    stufen = [0, 2, 4, n] if n >= 7 else [0, 1, 2, n]
+    rhythmus = r.choice([[0, 3, 6, 10, 12], [0, 2, 3, 6, 8, 11], [0, 3, 4, 7, 10, 14], [2, 3, 6, 10, 11, 14], [0, 6, 8, 10, 14], [0, 3, 6, 8, 11, 14]])
+    zelle = [r.choice(stufen) for _ in rhythmus]
+    zelle[0] = r.choice([0, 0, stufen[2]])
+    ende = list(zelle)
+    for i in range(max(1, len(zelle) - 2), len(zelle)):
+        ende[i] = r.choice(stufen)
+    s = {}
+    for takt, tonr in enumerate((zelle, ende)):
+        for k, o in enumerate(rhythmus):
+            st_ = tonr[k]
+            bis = rhythmus[k + 1] if k + 1 < len(rhythmus) else 16
+            s[takt * 16 + o] = schritt(vel=r.choice([100, 112]) if k == 0 else r.choice([84, 96]),
+                                       note=_grad(skala, st_ % n) + 12 * (st_ // n), laenge=max(1, min(2, bis - o)))
+    return s
 
 
 def an_akkorden_teilen(muster_spuren, laenge, akkorde, spuren):
@@ -1828,13 +1850,13 @@ def _entschaerfen(r, kette, n, form, bpm=125):
     # Wie lange jeder Abschnitt läuft – in Phrasen wie bei einem fertigen Track (ein Muster = 2 Takte): Haupt- und Voll-Teile 8–16
     # Takte, Break und Nackt 4–8, Intro und Outro 4–8, der Gipfel 8–16, ein Aufbau 2 (er steigt über sein Muster an – wiederholt
     # finge er von vorn an). Vorher lief die ganze Kette in rund 30 Takten durch – alle 50 Sekunden kam ein Aufbau und ein Break.
-    lang = {0: (2, 4), 1: (4, 8), 4: (4, 8), 5: (4, 8), 2: (4, 8), 6: (4, 8), 7: (4, 8), 3: (2, 4), 10: (2, 4), 8: (4, 8), 11: (2, 4)}
+    lang = {0: (2, 4), 1: (4, 8), 4: (4, 8), 5: (4, 8), 2: (4, 8), 6: (4, 8), 7: (4, 8), 3: (1, 2), 10: (2, 4), 8: (4, 8), 11: (2, 4)}   # Break: 2–4 Takte
     schnell = max(1.0, min(2.0, bpm / 105.0))          # schnelle Stile brauchen mehr Takte für dieselbe Zeit (ein Track: 3–5 Minuten)
     for i, m in enumerate(k):
         if m in lang:
             kurz, weit = lang[m]
             x = (weit if n[i] >= 2 and r.random() < 0.6 else kurz) * (schnell if m not in (3, 10) else 1.0)
-            n[i] = min(16, max(2, 2 * int(round(x / 2))))      # in ganzen Vier-Takt-Phrasen
+            n[i] = min(16, max(2, 2 * int(round(x / 2)))) if m != 3 else int(x)     # in ganzen Vier-Takt-Phrasen; der Break kurz
         else:
             n[i] = 1
     return k, n
@@ -1954,6 +1976,97 @@ def _platz_fuer_melodie(p, stil):
             q["dly"] = round(min(float(q.get("dly", 0)), 0.2), 2)
 
 
+LEBEN = {"ruhig": 0.8, "hiphop": 0.55, "welle": 0.6, "techno": 0.6, "tekk": 0.45, "psy": 0.5, "core": 0.4}
+
+
+def _groove(p, stil, r):
+    """Groove: Snare, Becken und Percussion sitzen nicht starr im Raster. Je Familie ein eigenes Gefühl – fest je Stelle im Schlag
+    (wie ein Schlagzeuger, der immer gleich spielt), nicht zufällig je Schlag; dazu leicht wechselnde Anschlagstärke.
+    Versatz in % eines Sechzehntels (− früher, + später)."""
+    fam = bau_familie(stil)
+    art = p.get("hiphop_art")
+    zurueck = r.uniform(0.7, 1.3)                                  # wie stark dieser Wurf „hinten“ sitzt
+    if fam == "hiphop" and art != "Trap":                          # Boom Bap, Lo-Fi: Snare spät, Achtel-Hats auf dem „und“ später
+        tab = {1: {0: 10, 2: 6, 1: 4, 3: 4}, 2: {0: 0, 2: 7, 1: 3, 3: 3}, 3: {0: 4, 2: 8, 1: 4, 3: 4}}
+        streu = 9
+    elif fam == "ruhig":                                           # Dub, Downtempo, Ambient: entspannt, die Snare liegt hinten
+        tab = {1: {0: 7, 2: 4, 1: 3, 3: 3}, 2: {0: 0, 2: 4, 1: -2, 3: 2}, 3: {0: 3, 2: 5, 1: 2, 3: -3}}
+        streu = 7
+    elif fam in ("tekk", "techno"):                                # Off-Beat-Hats leicht vorne – das schiebt
+        tab = {2: {2: -3, 1: 2, 3: 2}, 3: {2: -2, 1: 3, 3: -2}}
+        streu = 6
+    elif fam == "hiphop":                                          # Trap: Hats minimal lebendig, Clap genau
+        tab = {2: {1: 2, 3: -2}}
+        streu = 6
+    else:                                                          # Psy, Psycore, die Wellen: Maschine – nur die Stärke lebt
+        tab = {}
+        streu = 4 if fam != "welle" else 0
+    for mu in p["muster"][:13]:
+        for t_ in (1, 2, 3):
+            for i, s_ in enumerate(mu["spuren"][t_][:mu["len"]]):
+                if not s_:
+                    continue
+                s_ = mu["spuren"][t_][i] = (list(s_) + [0] * 7)[:7]
+                v = tab.get(t_, {}).get(i % 4, 0)
+                if v and not s_[6]:
+                    s_[6] = int(round(max(-20, min(20, v * zurueck))))
+                if streu and t_ in (2, 3):
+                    s_[0] = max(30, min(127, s_[0] + r.randint(-streu, streu)))
+    p["g"]["leben"] = LEBEN.get(fam, 0.5)
+
+
+# Stimmen: wie oft ein Wurf einen Vocal-Chop als Melodie bekommt und wie oft vor dem Drop gerufen wird (je Familie)
+CHOP_CHANCE = {"tekk": 0.15, "techno": 0.15, "psy": 0.08, "core": 0.05, "hiphop": 0.2, "ruhig": 0.12, "welle": 0.1}
+RUF_CHANCE = {"tekk": 0.3, "techno": 0.15, "psy": 0.25, "core": 0.3, "hiphop": 0.25, "ruhig": 0.0, "welle": 0.05}
+
+
+def _stimmen_klaenge(p, stil, r):
+    """Vor dem Rest des Wurfs: wird es ein Vocal-Chop (Spur 6, die Melodie) und/oder ein Ruf vor dem Drop (Spur 8)?"""
+    fam = bau_familie(stil)
+    sp = p["spuren"]
+    grundton = int(p.get("grundton", 0)) % 12
+    p["_chop"] = p["_ruf"] = False
+    if r.random() < CHOP_CHANCE.get(fam, 0.1):
+        chops = [k for k in klang.auswahl("stimme") if "Chop" in k and klang.stimmung(k, grundton) is not None
+                 and 58 <= klang.merkmal(k)["ton"] + klang.stimmung(k, grundton) <= 74]
+        if chops:
+            k = r.choice(chops)
+            if sp[5]["name"] in (p.get("ausreisser") or []):
+                p["ausreisser"].remove(sp[5]["name"])
+            st = klang.stimmung(k, grundton)
+            sp[5]["name"], sp[5]["p"] = "Chop", dict(P_STANDARD)
+            sp[5]["p"].update(typ=0, tune=st, keyref=grundton, folgt=1, vol=round(min(1.15, klang.pegel(k, "ton")), 3), rev=0.35, dly=0.3,
+                              pan=r.uniform(-0.15, 0.15), sc=0.15, decay=0.6)
+            sp[5]["p"]["sample"], sp[5]["eigen"] = klang.platz(k)
+            p["_chop"] = True
+    if r.random() < RUF_CHANCE.get(fam, 0.0):
+        rufe = [k for k in klang.auswahl("stimme") if (" Ruf " in k or (fam == "hiphop" and " Ausruf " in k)) and "Zwei" not in k and "Drei" not in k]
+        if fam == "core" or STILE.get(stil, {}).get("psy") == 2:
+            rufe += [k for k in klang.auswahl("stimme") if " Growl " in k]
+        if rufe:
+            k = r.choice(rufe)
+            sp[7]["name"], sp[7]["p"] = "Ruf", dict(P_STANDARD)
+            sp[7]["p"].update(typ=0, vol=round(min(1.15, klang.pegel(k, "ton") * 1.1), 3), rev=0.25, dly=0.35, sc=0.0)
+            sp[7]["p"]["sample"], sp[7]["eigen"] = klang.platz(k)
+            p["_ruf"] = True
+            if "FX" in (p.get("ausreisser") or []):
+                p["ausreisser"].remove("FX")
+
+
+def _ruf_setzen(p):
+    """Der Ruf kommt nur am Ende der Aufbauten (und im Stopp beim Hip-Hop): er endet kurz vor der Eins, auf der es losgeht."""
+    if not p.pop("_ruf", False):
+        return
+    k = p["spuren"][7].get("eigen")
+    lang = (klang.merkmal(k) or {}).get("lang", 1.5)
+    schritte = int(math.ceil(lang / (60.0 / float(p["g"]["bpm"]) / 4)))
+    start = max(0, min(L - 4, L - schritte - 1))
+    for nr, mu in enumerate(p["muster"][:13]):
+        mu["spuren"][7] = [None] * len(mu["spuren"][7])
+        if nr in (9, 12):
+            mu["spuren"][7][start] = list(schritt(vel=110))
+
+
 def _dub_wurf(p, stil, r):
     """Dub lebt vom Echo-Wurf: am Ende mancher Teile dreht der Mischer das Echo auf dem Skank (und der Rim) kurz auf – der letzte
     Schlag hallt in den nächsten Teil hinüber. Als eingebaute Bewegung, damit es beim Spielen von selbst passiert."""
@@ -2064,6 +2177,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         for k in ("in_gain", "in_dly", "in_rev", "vol"):
             p["g"][k] = alt["g"].get(k, p["g"][k])
     _klaenge(r, p, stil)
+    _stimmen_klaenge(p, stil, random.Random(f"{stil}/{saat}/stimmen"))
     if alt:
         for i in range(NT):
             p["spuren"][i]["p"]["midich"] = alt["spuren"][i]["p"].get("midich", 0)
@@ -2113,7 +2227,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     fx_m = klang.merkmal(fx_k) or {}
     if fx_m.get("lang", 0) >= 1.0 and not d.get("psy"):
         teile[7] = {0: schritt(vel=84, prob=20 if klang.rauschig(fx_k) else 35)}
-    instr5 = p["spuren"][5]["p"]["typ"] < 0.5 and not ruhig and not hh        # ein Instrument statt der Acid-Linie: singen statt zwitschern
+    instr5 = p["spuren"][5]["p"]["typ"] < 0.5 and not ruhig and not hh and not p.get("_chop")        # ein Instrument statt der Acid-Linie: singen statt zwitschern
     if instr5:
         teile[5] = melodie(r, sk, 0.25 if stil == "Ambient-Techno" else {"Verträumt": 0.3, "Wild": 0.9}.get(art, 0.6))
     flaeche = p.pop("_flaeche", False)
@@ -2183,6 +2297,9 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         acid_b, acid_c, stab_b = melodie(r, sk, 0.5), melodie(r, sk, 0.8), stab_ruhig(r, ruhig)
         snare_b, hat_b = snare(r, d["snare"]), hat(r, "off" if d["hat"] == "locker" else "locker")
         bass_b = bass(r, d["bass"], sk, folge)
+    if p.pop("_chop", False):                          # Vocal-Chop statt Melodie: drei verschiedene Figuren für Haupt, Voll und Gipfel
+        rc = random.Random(f"{stil}/{saat}/chop")
+        teile[5], acid_b, acid_c = vocal_chop(rc, sk), vocal_chop(rc, sk), vocal_chop(rc, sk)
     halb = {k: v for k, v in teile[1].items() if k % 8 == 4}
     wirbel = {i: schritt(vel=58 + i * 2, ratch=2 if i >= 28 else 1) for i in range(L) if i >= 24 or (i >= 16 and i % 2 == 0) or i % 4 == 0}
     wirbel2 = {i: schritt(vel=min(124, 66 + i * 2), ratch=1 if i < 16 else (2 if i < 26 else 3)) for i in range(L - 2) if i >= 8 or i % 2 == 0}
@@ -2352,6 +2469,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         an_akkorden_teilen(mu["spuren"], mu["len"], p.get("akkorde") or {}, folgend)
     _feinschliff(p, stil)
     _dub_wurf(p, stil, random.Random(f"{stil}/{saat}/dubwurf"))
+    _groove(p, stil, random.Random(f"{stil}/{saat}/groove"))
+    _ruf_setzen(p)
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"
     p.pop("_flaeche", None)

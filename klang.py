@@ -418,7 +418,7 @@ def snares():
     return [k for k in auswahl("snare") if (merkmal(k) or {}).get("sicher", 1) <= 0.6 and 0.08 <= merkmal(k)["lang"] <= 0.45 and 1500 <= merkmal(k)["hell"] <= 6500]
 
 
-LAGEN_GRUPPEN = ("taste", "saite", "streich", "blas", "bass", "ton")
+LAGEN_GRUPPEN = ("taste", "saite", "streich", "blas", "bass", "ton", "stimme")
 
 
 def lagen(kennung, hoechstens=7):

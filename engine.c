@@ -25,7 +25,7 @@ enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUN
 enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
        G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
        G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT,
-       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, G_KICKSUB, G_KLEBER, NG };
+       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, G_KICKSUB, G_KLEBER, G_LEBEN, NG };
 
 typedef struct { uint8_t flags, vel; int8_t note; uint8_t len, prob, ratch; int8_t mt; } Step;   /* flags: 1 an, 2 slide · mt: Versatz in % eines Schritts */
 typedef struct { uint32_t off; uint8_t len, d[3]; } MEv;
@@ -273,6 +273,16 @@ static void fire_step(int64_t k, uint32_t off) {
 }
 
 /* ---- Ton für n Rahmen ab Versatz off ---- */
+/* Lebendigkeit: jede Spur atmet langsam über 16–32 Takte – Filter der Synths, Echo- und Hall-Anteil, Stereo-Lage der Becken und
+   der Percussion. Die Phase hängt an der Liedposition (Takte), nicht an der Uhr: dieselbe Stelle klingt beim Wiederholen gleich. */
+static const float LEB_TAKTE[NT] = { 32, 24, 20, 28, 32, 16, 24, 28 };
+static float leben_welle(int ti, int art) {
+    if (!E.playing) return 0.0f;
+    float takte = (float)(E.pos / 16.0);
+    float per = LEB_TAKTE[ti] * (1.0f + 0.37f * (float)art);
+    return sinf(2 * PI * takte / per + 1.7f * (float)ti + 2.3f * (float)art);
+}
+
 static void render(int n, int off, const float *inL, const float *inR, float *oL, float *oR) {
     static float b[CH], sd[CH], sr_[CH], sx[CH];
     float sr = E.sr;
@@ -327,7 +337,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             for (int i = 0; i < n; i++) {
                 if (t->fcount-- <= 0) {
                     t->fcount = 15;
-                    t->cut_s += (t->p[P_CUT] - t->cut_s) * 0.12f;
+                    t->cut_s += (clampf(t->p[P_CUT] + (ti >= 4 ? 0.07f * E.g[G_LEBEN] * leben_welle(ti, 0) : 0.0f), 0.02f, 1.0f) - t->cut_s) * 0.12f;
                     svf_set(t->cut_s + t->p[P_ENVMOD] * t->fenv * (0.55f + 0.25f * t->acc), t->p[P_RES] + 0.12f * t->acc, &t->g, &t->k);
                 }
                 t->freq += (t->ftarget - t->freq) * glc;
@@ -397,9 +407,17 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             float g2, k2 = 1.414f; g2 = tanf(PI * clampf(t->p[P_TIEF], 20.0f, 400.0f) / sr);
             for (int i = 0; i < n; i++) { float h; svf_lp(&t->hf, b[i], g2, k2, &h); b[i] = h; }
         }
-        float vziel = t->p[P_VOL], pan = clampf(t->p[P_PAN], -1, 1);
+        float lb = clampf(E.g[G_LEBEN], 0, 1);
+        float vziel = t->p[P_VOL], pan = t->p[P_PAN];
+        float ds = t->p[P_DLY], rs = t->p[P_REV];
+        if (lb > 0.001f && ti != 0 && ti != 4) {               /* Kick und Bass bleiben stehen – sie tragen */
+            ds *= 1.0f + 0.5f * lb * leben_welle(ti, 1);
+            rs *= 1.0f + 0.4f * lb * leben_welle(ti, 2);
+            if (ti == 2 || ti == 3 || ti == 7) { pan += 0.22f * lb * leben_welle(ti, 3); vziel *= 1.0f + 0.1f * lb * leben_welle(ti, 4); }
+        }
+        pan = clampf(pan, -1, 1);
         float pl = sqrtf(0.5f * (1 - pan)) * 1.4142f, pr = sqrtf(0.5f * (1 + pan)) * 1.4142f;
-        float sca = t->p[P_SC], sc = sc0, pk = t->peak, ds = t->p[P_DLY], rs = t->p[P_REV], vol = t->vol_s, xs = t->p[P_FX2];
+        float sca = t->p[P_SC], sc = sc0, pk = t->peak, vol = t->vol_s, xs = t->p[P_FX2];
         for (int i = 0; i < n; i++) {
             vol += (vziel - vol) * 0.002f;                      /* Pegel gleitet (rund 10 ms) */
             float x = b[i] * (1.0f - sca * sc) * vol; sc *= sc_coef;
@@ -638,7 +656,7 @@ void tm_set_g(int id, float v) {
             case G_DLY_FB: b = 0.93f; break; case G_DLY_MIX: case G_REV_MIX: case G_FX2_MIX: b = 2; break; case G_IN_GAIN: b = 8; break;
             case G_STUTTER: b = 16; break; case G_BREAKMASK: case G_SOLOMASK: b = 255; break; case G_ROOT: b = 96; break; case G_MIDI_TRACK: a = -1; b = NT - 1; break;
             case G_MIDI_CH: b = 16; break; case G_TRANSPOSE: a = -24; b = 24; break; case G_SCALE: b = 4095; break; case G_FOLGE_N: b = 8; break;
-            case G_FOLGE_STEPS: b = 256; break; case G_KICKSUB: case G_KLEBER: a = 0; b = 1; break; case G_FX2_ART: b = 2; break; default: if (id >= G_F0) { a = -24; b = 24; } break;
+            case G_FOLGE_STEPS: b = 256; break; case G_KICKSUB: case G_KLEBER: case G_LEBEN: a = 0; b = 1; break; case G_FX2_ART: b = 2; break; default: if (id >= G_F0) { a = -24; b = 24; } break;
         }
         v = clampf(v, a, b);
     }

@@ -829,7 +829,7 @@ Gespeicherte Tracks bekommen den Kleber ebenfalls (Standard 0,6), aber keinen Ki
 ## Lied-Kette läuft beim Würfeln weiter (ab 0.55)
 
 - **Mitten im Lied gewürfelt:** das neue Lied fängt nicht beim Intro an, sondern geht mit derselben Art Abschnitt weiter, an der
-  Stelle, die im Lied ähnlich weit hinten liegt – ein voller Teil bleibt ein voller Teil, ein Break ein Break, der Gipfel ein
+  Stelle, die im Lied ähnlich weit hinten liegt – ein voller Teil bleibt ein voller Teil (aus einem Break oder Aufbau geht es in einen vollen Teil), der Gipfel ein
   Gipfel. Gibt es die Variation, die gerade spielt, an so einer Stelle auch im neuen Lied, bleibt sie (der Übergang muss dann
   nicht einmal das Muster wechseln). Lief gerade das Outro, beginnt das neue Lied nach seinem Intro. Während des Übergangs
   ruht die Kette, danach läuft sie weiter. Vorher blieb sie nach einem Wurf stehen.
@@ -911,3 +911,32 @@ ungewöhnliche Hat, eine fremde Percussion, ein anderes Instrument für die Melo
 alles andere gestimmt und eingepegelt. Die Meldung nach dem Würfeln nennt ihn („Ausreißer: Perc“), und er steht auch in den
 Bewertungen. So lässt sich später sehen, welche Ausreißer gefallen.
 Dazu passen jetzt auch die harten Klänge der alten Maschinen zu Tekk, Techno und Acid: Kuhglocken, Claves, Rims, Metall-Hats.
+
+## Lebendigkeit, Groove, Stimmen, kürzere Breaks, Akzente (ab 0.62)
+
+**Lebendigkeit:** Jede Spur atmet langsam über 16 bis 32 Takte: der Filter der Synths, wie viel Echo und Hall die Spuren
+bekommen, die Stereo-Lage von Becken, Percussion und Effekten. Kick und Bass bleiben stehen. Die Bewegung hängt an der Stelle
+im Lied, nicht an der Uhr. Stärke im Effekt-Pult unter **Lebendigkeit** (0 = aus); der Würfel stellt sie je Stil ein
+(ruhige Stile mehr, Psy und Tekk weniger). Ältere Projekte bleiben bei 0, also unverändert.
+
+**Groove:** Snare, Becken und Percussion sitzen nicht mehr starr im Raster. Jede Stil-Familie hat ihr Gefühl, fest je Stelle im
+Schlag (wie ein Schlagzeuger, der immer gleich spielt): im Boom Bap und Lo-Fi liegt die Snare hinten und die Achtel-Hats auf
+dem „und“ später, im Dub und Downtempo ist alles entspannt, bei Tekk und Techno schieben die Off-Beat-Hats leicht nach vorn,
+Psy bleibt auf dem Raster. Dazu wechselt die Anschlagstärke der Becken leicht.
+
+**Stimmen:** 73 neue Stimm-Klänge im Fach Stimme: gesungene Töne eines Sängers (D2 bis G#3, als spielbares Instrument in
+Lagen), gesungene Vokale, Rufe vor dem Drop („Are You Ready“, „Drop The Bass“, „Here We Go“, „Lets Go“ …), Ausrufe und Zahlen,
+Growls und 24 selbst berechnete Vocal-Chop-Silben (Da, Ya, Na, Ah, Oh, Eh, Uh, Wa in drei Lagen).
+- **Vocal-Chop:** In manchen Würfen singt statt der Melodie eine gestimmte Silbe kurze, rhythmische Figuren aus Akkordtönen
+  (die Spur heißt dann „Chop“) – am häufigsten bei Hip-Hop, Tekk und Techno.
+- **Ruf vor dem Drop:** In manchen Würfen ruft eine Stimme am Ende der Aufbauten (und im Stopp beim Hip-Hop), genau so, dass der
+  Ruf kurz vor der Eins endet, auf der es losgeht (die Spur heißt dann „Ruf“; sonst schweigt sie).
+
+**Kürzere Breaks:** Ein Break dauert in der Lied-Kette jetzt 2 bis 4 Takte (vorher 4 bis 8). Wird mitten im Break oder Aufbau
+gewürfelt, geht das neue Lied nach dem Übergang in einem vollen Teil weiter statt erst noch einmal im Break.
+
+**Akzente in der Lied-Kette (zum Ausprobieren):** An Wendepunkten – wenn ein Teil deutlich voller wird oder nach einem Aufbau –
+kommt manchmal ein Akzent: ein **Trommelwirbel** im letzten halben Takt, ein **Atemholen** (die letzte Viertel ohne Kick und
+Bass) oder, wenn es in einen ruhigen Teil geht, ein **Echo-Wurf**. Nie zweimal dieselbe Art hintereinander, höchstens einer in
+40 Sekunden, bei gleich vollen Teilen nie. Abschalten: Einstellungen → „Akzente in der Lied-Kette“.
+

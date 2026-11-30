@@ -19,6 +19,7 @@ import struct
 import subprocess
 import sys
 import threading
+import random
 import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -58,7 +59,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -1917,6 +1918,7 @@ class App:
                "dreh": lambda d=0: (e.__setitem__("tonart_wandert", not e.get("tonart_wandert", True)), json_speichern(EINST, e))},
               {"text": "Übergang beim Würfeln", "wert": lambda: "sofort umschalten" if not e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(e.get("ueb_art")) or "jedes Mal anders"),
                "ok": self.uebergang_liste},
+              {"text": "Akzente in der Lied-Kette (Wirbel, Atemholen, Echo-Wurf an Wendepunkten)", "wert": janein("akzente"), "dreh": schalter("akzente", False)},
               {"text": "Daumen-Tasten im Klang-Fenster (Klänge bewerten)", "wert": janein("daumen"), "dreh": schalter("daumen", False)},
               {"kopf": True, "text": "Anzeige"},
               {"text": "Halte-Tasten F1–F4 belegen ▸", "wert": lambda: " · ".join(self.F_EFFEKTE[self.f_belegung(f)].split(" ")[0] for f in ("F1", "F2", "F3", "F4")), "ok": self.f_liste},
@@ -2195,8 +2197,48 @@ class App:
                       "hoch", "zerre", "strudel", "bremse")
     DUENN_FOLGE = (7, 6, 5, 3, 2, 1, 4)                         # in dieser Reihenfolge fallen die Spuren weg – die Kick bleibt bis zuletzt
 
+    # ---- Übergangs-Akzente: an Wendepunkten der Lied-Kette ein Trommelwirbel, ein Atemholen oder ein Echo-Wurf ----
+    def akzent_planen(self, von, nach, jetzt):
+        if not self.e.get("akzente", True) or getattr(self, "akzent", None):
+            return
+        if jetzt - getattr(self, "akzent_zeit", -1e9) < M.AKZENT_ABSTAND:
+            return
+        art = M.akzent_waehlen(von, nach, random.random(), getattr(self, "akzent_zuletzt", None))
+        if not art:
+            return
+        self.akzent = {"art": art, "m": von, "zeit": jetzt}
+        self.akzent_zeit, self.akzent_zuletzt = jetzt, art
+        if art == "fill" and not self.live.get("fill"):
+            self.live_setzen("fill", True)
+        elif art == "echo":
+            self.echo_wurf(True)
+
+    def akzent_lauf(self, z):
+        a = getattr(self, "akzent", None)
+        if not a:
+            return
+        spielt = bool(z and z[0] > 0.5)
+        m = int(z[2]) if z else -1
+        if a["art"] == "luft" and spielt and m == a["m"]:
+            ln = self.projekt["muster"][m]["len"]
+            soll = int(z[1]) >= ln - 4
+            if soll != getattr(self, "akzent_maske", False):
+                self.akzent_maske = soll
+                self.ton.cmd(c="g", k="breakmask", v=self._maske())
+        if not spielt or m != a["m"] or time.monotonic() - a["zeit"] > 20:
+            self.akzent = None
+            if a["art"] == "fill" and not self.gedrueckt.get("F1") and not self.auto_fill:
+                self.live_setzen("fill", False)
+            elif a["art"] == "echo" and not self.gedrueckt.get("ALT"):
+                self.echo_wurf(False)
+            if getattr(self, "akzent_maske", False):
+                self.akzent_maske = False
+                self.ton.cmd(c="g", k="breakmask", v=self._maske())
+
     def _maske(self):
         maske = 0
+        if getattr(self, "akzent_maske", False):
+            maske |= M.MASKEN["break"]
         for k, m in M.MASKEN.items():
             if self.live[k]:
                 maske |= m
@@ -2799,6 +2841,7 @@ class App:
                         nxt = kette[self.kette_pos]
                         if nxt != m:
                             self.muster_wahl(nxt, kette=True)
+                            self.akzent_planen(m, nxt, jetzt)
             if self.mitschreiben:
                 if self.mit is None:
                     self.mit = {"m": m, "n": 1, "p": z[1]}
@@ -2819,6 +2862,7 @@ class App:
             if self.e["folgen"] and self.ansicht == "raster" and m == self.projekt["akt"] and self.zonen.aktiv is None \
                     and jetzt - getattr(self, "seite_zeit", 0) > 4:
                 self.seite = min(int(z[1]) // 16, (self.muster["len"] - 1) // 16)
+        self.akzent_lauf(z)
         n = self.e.get("autofill", 0)
         soll = bool(n and z and z[0] > 0.5 and int(z[18]) % n == n - 1 and int(z[1]) % 16 >= 12)
         if soll != self.auto_fill:

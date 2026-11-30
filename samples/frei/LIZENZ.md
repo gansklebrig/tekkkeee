@@ -993,3 +993,66 @@ https://github.com/oramics/sampled, Ordner `DM/…/samples` – laut der Beschre
 Diese Klänge hat `werkzeug/hiphop_bauen.py` errechnet (Sinus, FM, Rauschen, Filter, Hall, Lo-Fi) – keine fremden Aufnahmen. Sie stehen ebenfalls unter CC0.
 
 kick 808 Boom 1, kick 808 Boom 2, kick 808 Boom 3, kick 808 Boom 4, bass 808 sauber 1, bass 808 Zerre 1, bass 808 kurz 1, bass 808 lang 1, kick Boom Bap 1, kick Boom Bap 2, kick Boom Bap 3, kick Boom Bap 4, kick Boom Bap 5, kick Boom Bap 6, snare Boom Bap 1, snare Boom Bap 2, snare Boom Bap 3, snare Boom Bap 4, snare Boom Bap 5, snare Boom Bap 6, snare Rim Boom Bap 1, snare Rim Boom Bap 2, snare Rim Boom Bap 3, snare Schnipp 1, snare Schnipp 2, snare Schnipp 3, snare Trap Clap 1, snare Trap Clap 2, snare Trap Clap 3, snare Trap 1, snare Trap 2, hat Trap zu 1, hat Trap zu 2, hat Trap zu 3, hat Trap zu 4, hat Trap offen 1, hat Trap offen 2, hat Boom Bap 1, hat Boom Bap 2, hat Boom Bap 3, hat Boom Bap offen 1, taste Lofi Keys 1, taste Lofi Keys 2, taste Lofi Keys 3, taste Lofi Keys 4, taste Lofi Keys 5, ton Lofi Akkord Moll9, ton Lofi Akkord Moll7, ton Lofi Akkord Moll11, ton Lofi Akkord Dur7, ton Lofi Akkord Sus, fx Scratch 1, fx Scratch 2, fx Scratch 3, blas Melodica 1, blas Melodica 2, blas Melodica 3, fx Federhall 1, fx Federhall 2, ton Glocke weich 1, ton Glocke weich 2, ton Glocke weich 3
+## Selbst berechnet und aufgenommen: Stimmen (gesungene Töne, Rufe, Vocal-Chops)
+
+**Gesungene Töne und Vokale** (`stimme Gesang …`, `stimme Vokal …`): vocobox, Human Voice Dataset, https://github.com/vocobox/human-voice-dataset – MIT-Lizenz:
+
+> The MIT License (MIT) · Copyright (c) 2014 vocobox · Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+**Rufe, Ausrufe, Growls** (`stimme Ruf …`, `stimme Ausruf …`, `stimme Growl …`): Karoryfer Samples, 272 Merry Orks, https://github.com/sfzinstruments/karoryfer.272-merry-orks – CC0 1.0.
+
+| Klang | Quelle | Datei |
+|---|---|---|
+| stimme Gesang 1 | vocobox | `D2.wav` |
+| stimme Gesang 2 | vocobox | `E2.wav` |
+| stimme Gesang 3 | vocobox | `F#2.wav` |
+| stimme Gesang 4 | vocobox | `G#2.wav` |
+| stimme Gesang 5 | vocobox | `C3.wav` |
+| stimme Gesang 6 | vocobox | `D3.wav` |
+| stimme Gesang 7 | vocobox | `E3.wav` |
+| stimme Gesang 8 | vocobox | `F#3.wav` |
+| stimme Gesang 9 | vocobox | `G#3.wav` |
+| stimme Vokal A | vocobox | `_-a-c3.wav` |
+| stimme Vokal E | vocobox | `_-e-c3.wav` |
+| stimme Vokal I | vocobox | `_-i-c3.wav` |
+| stimme Vokal O | vocobox | `_-o-c3.wav` |
+| stimme Vokal Ou | vocobox | `_-ou-c3.wav` |
+| stimme Vokal Ü | vocobox | `_-u-c3.wav` |
+| stimme Ruf All Right | 272 Merry Orks | `samples/predrop/all_right.wav` |
+| stimme Ruf Are You Ready | 272 Merry Orks | `samples/predrop/are_you_ready.wav` |
+| stimme Ruf Drop The Bass | 272 Merry Orks | `samples/predrop/drop_the_bass.wav` |
+| stimme Ruf Here We Go | 272 Merry Orks | `samples/predrop/here_we_go.wav` |
+| stimme Ruf Here It Comes | 272 Merry Orks | `samples/predrop/here_it_comes.wav` |
+| stimme Ruf Lets Go | 272 Merry Orks | `samples/predrop/lets_go.wav` |
+| stimme Ruf Move It | 272 Merry Orks | `samples/predrop/move_it.wav` |
+| stimme Ruf Turn It Up | 272 Merry Orks | `samples/predrop/turn_it_up.wav` |
+| stimme Ruf Turn Up The Bass | 272 Merry Orks | `samples/predrop/turn_up_the_bass.wav` |
+| stimme Ruf Go | 272 Merry Orks | `samples/predrop/go.wav` |
+| stimme Ruf Hell Yeah | 272 Merry Orks | `samples/predrop/hell_yeah.wav` |
+| stimme Ruf Yeah | 272 Merry Orks | `samples/predrop/yeah.wav` |
+| stimme Ruf Light It Up | 272 Merry Orks | `samples/predrop/light_it_up.wav` |
+| stimme Ruf To The Beat Now | 272 Merry Orks | `samples/predrop/to_the_beat_now.wav` |
+| stimme Ruf One Two Three Four | 272 Merry Orks | `samples/predrop/one_two_three_four.wav` |
+| stimme Ruf Only The Beginning | 272 Merry Orks | `samples/predrop/its_only_the_beginning.wav` |
+| stimme Ruf Conquer The Floor | 272 Merry Orks | `samples/predrop/conquer_the_floor.wav` |
+| stimme Ruf Humans Are Coming | 272 Merry Orks | `samples/predrop/the_humans_are_coming.wav` |
+| stimme Ruf Kiss My Bass | 272 Merry Orks | `samples/predrop/kiss_my_bass.wav` |
+| stimme Ruf Exterminieren | 272 Merry Orks | `samples/predrop/exterminieren.wav` |
+| stimme Ausruf Hey | 272 Merry Orks | `samples/misc/hey_rr1.wav` |
+| stimme Ausruf Oh | 272 Merry Orks | `samples/misc/oh_rr1.wav` |
+| stimme Ausruf Ay | 272 Merry Orks | `samples/misc/ay_rr1.wav` |
+| stimme Ausruf Ugh | 272 Merry Orks | `samples/misc/ugh_rr1.wav` |
+| stimme Ausruf Go kurz | 272 Merry Orks | `samples/misc/go_rr1.wav` |
+| stimme Ausruf Einatmen | 272 Merry Orks | `samples/misc/inhale_rr1.wav` |
+| stimme Ausruf Eins | 272 Merry Orks | `samples/misc/numbers_one.wav` |
+| stimme Ausruf Zwei | 272 Merry Orks | `samples/misc/numbers_two.wav` |
+| stimme Ausruf Drei | 272 Merry Orks | `samples/misc/numbers_three.wav` |
+| stimme Ausruf Vier | 272 Merry Orks | `samples/misc/numbers_four.wav` |
+| stimme Growl A | 272 Merry Orks | `samples/vowels/a_from_car_rr1.wav` |
+| stimme Growl O | 272 Merry Orks | `samples/dipthongs/o_from_go_rr1.wav` |
+| stimme Growl I | 272 Merry Orks | `samples/dipthongs/ee_from_beer_rr1.wav` |
+| stimme Growl Au | 272 Merry Orks | `samples/dipthongs/ow_from_cow_rr1.wav` |
+
+**Vocal-Chops** (`stimme Chop …`): von `werkzeug/stimmen_bauen.py` aus Formanten berechnet – CC0.
+
+stimme Chop Da 1, stimme Chop Da 2, stimme Chop Da 3, stimme Chop Ya 1, stimme Chop Ya 2, stimme Chop Ya 3, stimme Chop Na 1, stimme Chop Na 2, stimme Chop Na 3, stimme Chop Ah 1, stimme Chop Ah 2, stimme Chop Ah 3, stimme Chop Oh 1, stimme Chop Oh 2, stimme Chop Oh 3, stimme Chop Eh 1, stimme Chop Eh 2, stimme Chop Eh 3, stimme Chop Uh 1, stimme Chop Uh 2, stimme Chop Uh 3, stimme Chop Wa 1, stimme Chop Wa 2, stimme Chop Wa 3

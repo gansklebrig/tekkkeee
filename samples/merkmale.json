@@ -8319,6 +8319,382 @@
 "sicher": 0.94,
 "ton": 42.96
 },
+"frei/stimme Ausruf Ay": {
+"flach": 0.018,
+"hell": 1112,
+"lang": 0.984,
+"laut": -11.2,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ausruf Drei": {
+"flach": 0.007,
+"hell": 663,
+"lang": 0.724,
+"laut": -10.5,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ausruf Einatmen": {
+"flach": 0.044,
+"hell": 2747,
+"lang": 0.46,
+"laut": -7.9,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ausruf Eins": {
+"flach": 0.012,
+"hell": 971,
+"lang": 0.846,
+"laut": -10.5,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ausruf Go kurz": {
+"flach": 0.007,
+"hell": 787,
+"lang": 0.517,
+"laut": -9.5,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ausruf Hey": {
+"flach": 0.022,
+"hell": 1204,
+"lang": 0.822,
+"laut": -11.9,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ausruf Oh": {
+"flach": 0.008,
+"hell": 871,
+"lang": 0.753,
+"laut": -11.1,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ausruf Ugh": {
+"flach": 0.009,
+"hell": 923,
+"lang": 0.351,
+"laut": -10.9,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ausruf Vier": {
+"flach": 0.007,
+"hell": 752,
+"lang": 0.656,
+"laut": -10.7,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ausruf Zwei": {
+"flach": 0.006,
+"hell": 701,
+"lang": 0.701,
+"laut": -9.6,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Chop Ah 1": {
+"flach": 0.0,
+"hell": 840,
+"lang": 0.544,
+"laut": -10.3,
+"sicher": 0.99,
+"ton": 47.99
+},
+"frei/stimme Chop Ah 2": {
+"flach": 0.0,
+"hell": 812,
+"lang": 0.544,
+"laut": -7.3,
+"sicher": 1.0,
+"ton": 59.99
+},
+"frei/stimme Chop Ah 3": {
+"flach": 0.0,
+"hell": 850,
+"lang": 0.544,
+"laut": -6.7,
+"sicher": 1.0,
+"ton": 66.99
+},
+"frei/stimme Chop Da 1": {
+"flach": 0.0,
+"hell": 841,
+"lang": 0.543,
+"laut": -11.7,
+"sicher": 0.99,
+"ton": 47.99
+},
+"frei/stimme Chop Da 2": {
+"flach": 0.0,
+"hell": 812,
+"lang": 0.544,
+"laut": -8.2,
+"sicher": 1.0,
+"ton": 59.99
+},
+"frei/stimme Chop Da 3": {
+"flach": 0.0,
+"hell": 850,
+"lang": 0.544,
+"laut": -7.0,
+"sicher": 1.0,
+"ton": 66.99
+},
+"frei/stimme Chop Eh 1": {
+"flach": 0.0,
+"hell": 453,
+"lang": 0.545,
+"laut": -9.1,
+"sicher": 0.99,
+"ton": 47.99
+},
+"frei/stimme Chop Eh 2": {
+"flach": 0.0,
+"hell": 716,
+"lang": 0.545,
+"laut": -7.4,
+"sicher": 1.0,
+"ton": 59.98
+},
+"frei/stimme Chop Eh 3": {
+"flach": 0.0,
+"hell": 425,
+"lang": 0.545,
+"laut": -5.9,
+"sicher": 1.0,
+"ton": 66.99
+},
+"frei/stimme Chop Na 1": {
+"flach": 0.0,
+"hell": 840,
+"lang": 0.544,
+"laut": -10.3,
+"sicher": 0.99,
+"ton": 47.98
+},
+"frei/stimme Chop Na 2": {
+"flach": 0.0,
+"hell": 812,
+"lang": 0.544,
+"laut": -7.3,
+"sicher": 1.0,
+"ton": 59.99
+},
+"frei/stimme Chop Na 3": {
+"flach": 0.0,
+"hell": 850,
+"lang": 0.544,
+"laut": -6.7,
+"sicher": 1.0,
+"ton": 66.99
+},
+"frei/stimme Chop Oh 1": {
+"flach": 0.0,
+"hell": 525,
+"lang": 0.543,
+"laut": -11.0,
+"sicher": 0.99,
+"ton": 47.99
+},
+"frei/stimme Chop Oh 2": {
+"flach": 0.0,
+"hell": 644,
+"lang": 0.545,
+"laut": -7.7,
+"sicher": 1.0,
+"ton": 59.99
+},
+"frei/stimme Chop Oh 3": {
+"flach": 0.0,
+"hell": 525,
+"lang": 0.544,
+"laut": -7.1,
+"sicher": 1.0,
+"ton": 66.99
+},
+"frei/stimme Chop Uh 1": {
+"flach": 0.0,
+"hell": 392,
+"lang": 0.545,
+"laut": -10.1,
+"sicher": 0.99,
+"ton": 47.98
+},
+"frei/stimme Chop Uh 2": {
+"flach": 0.0,
+"hell": 355,
+"lang": 0.544,
+"laut": -8.0,
+"sicher": 1.0,
+"ton": 59.98
+},
+"frei/stimme Chop Uh 3": {
+"flach": 0.0,
+"hell": 534,
+"lang": 0.546,
+"laut": -8.1,
+"sicher": 1.0,
+"ton": 66.98
+},
+"frei/stimme Chop Wa 1": {
+"flach": 0.0,
+"hell": 831,
+"lang": 0.541,
+"laut": -11.7,
+"sicher": 0.98,
+"ton": 47.91
+},
+"frei/stimme Chop Wa 2": {
+"flach": 0.0,
+"hell": 811,
+"lang": 0.543,
+"laut": -9.3,
+"sicher": 0.99,
+"ton": 59.92
+},
+"frei/stimme Chop Wa 3": {
+"flach": 0.0,
+"hell": 844,
+"lang": 0.544,
+"laut": -9.2,
+"sicher": 1.0,
+"ton": 66.92
+},
+"frei/stimme Chop Ya 1": {
+"flach": 0.0,
+"hell": 837,
+"lang": 0.546,
+"laut": -10.3,
+"sicher": 0.98,
+"ton": 47.9
+},
+"frei/stimme Chop Ya 2": {
+"flach": 0.0,
+"hell": 815,
+"lang": 0.543,
+"laut": -8.3,
+"sicher": 0.99,
+"ton": 59.9
+},
+"frei/stimme Chop Ya 3": {
+"flach": 0.0,
+"hell": 846,
+"lang": 0.544,
+"laut": -8.0,
+"sicher": 1.0,
+"ton": 66.92
+},
+"frei/stimme Gesang 1": {
+"flach": 0.001,
+"hell": 280,
+"lang": 1.093,
+"laut": -13.0,
+"sicher": 0.9,
+"ton": 39.0
+},
+"frei/stimme Gesang 2": {
+"flach": 0.0,
+"hell": 274,
+"lang": 1.069,
+"laut": -14.8,
+"sicher": 0.9,
+"ton": 41.0
+},
+"frei/stimme Gesang 3": {
+"flach": 0.0,
+"hell": 267,
+"lang": 1.113,
+"laut": -14.6,
+"sicher": 0.94,
+"ton": 43.0
+},
+"frei/stimme Gesang 4": {
+"flach": 0.0,
+"hell": 261,
+"lang": 1.109,
+"laut": -11.6,
+"sicher": 0.95,
+"ton": 45.0
+},
+"frei/stimme Gesang 5": {
+"flach": 0.0,
+"hell": 304,
+"lang": 0.999,
+"laut": -11.2,
+"sicher": 0.97,
+"ton": 49.0
+},
+"frei/stimme Gesang 6": {
+"flach": 0.0,
+"hell": 303,
+"lang": 1.199,
+"laut": -10.2,
+"sicher": 0.98,
+"ton": 51.0
+},
+"frei/stimme Gesang 7": {
+"flach": 0.0,
+"hell": 290,
+"lang": 1.021,
+"laut": -10.2,
+"sicher": 0.98,
+"ton": 53.0
+},
+"frei/stimme Gesang 8": {
+"flach": 0.0,
+"hell": 274,
+"lang": 1.096,
+"laut": -9.1,
+"sicher": 0.99,
+"ton": 55.0
+},
+"frei/stimme Gesang 9": {
+"flach": 0.0,
+"hell": 283,
+"lang": 1.105,
+"laut": -9.0,
+"sicher": 0.99,
+"ton": 57.0
+},
+"frei/stimme Growl A": {
+"flach": 0.01,
+"hell": 1064,
+"lang": 1.694,
+"laut": -12.4,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Growl Au": {
+"flach": 0.014,
+"hell": 1215,
+"lang": 1.751,
+"laut": -11.7,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Growl I": {
+"flach": 0.007,
+"hell": 630,
+"lang": 1.777,
+"laut": -10.2,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Growl O": {
+"flach": 0.007,
+"hell": 883,
+"lang": 2.007,
+"laut": -10.7,
+"sicher": 0.0,
+"ton": null
+},
 "frei/stimme Ih dunkel": {
 "flach": 0.001,
 "hell": 639,
@@ -8447,6 +8823,166 @@
 "sicher": 0.48,
 "ton": 56.23
 },
+"frei/stimme Ruf All Right": {
+"flach": 0.006,
+"hell": 1049,
+"lang": 1.25,
+"laut": -8.2,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Are You Ready": {
+"flach": 0.009,
+"hell": 838,
+"lang": 1.816,
+"laut": -10.4,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Conquer The Floor": {
+"flach": 0.021,
+"hell": 965,
+"lang": 1.862,
+"laut": -12.2,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Drop The Bass": {
+"flach": 0.007,
+"hell": 721,
+"lang": 2.044,
+"laut": -9.9,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Exterminieren": {
+"flach": 0.003,
+"hell": 481,
+"lang": 2.24,
+"laut": -10.0,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Go": {
+"flach": 0.015,
+"hell": 983,
+"lang": 1.072,
+"laut": -9.6,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Hell Yeah": {
+"flach": 0.003,
+"hell": 597,
+"lang": 1.348,
+"laut": -10.7,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Here It Comes": {
+"flach": 0.013,
+"hell": 795,
+"lang": 1.951,
+"laut": -10.0,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Here We Go": {
+"flach": 0.008,
+"hell": 853,
+"lang": 1.329,
+"laut": -9.6,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Humans Are Coming": {
+"flach": 0.012,
+"hell": 784,
+"lang": 2.148,
+"laut": -10.6,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Kiss My Bass": {
+"flach": 0.017,
+"hell": 1115,
+"lang": 1.844,
+"laut": -10.6,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Lets Go": {
+"flach": 0.014,
+"hell": 927,
+"lang": 1.451,
+"laut": -11.3,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Light It Up": {
+"flach": 0.01,
+"hell": 1059,
+"lang": 1.601,
+"laut": -10.4,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Move It": {
+"flach": 0.003,
+"hell": 543,
+"lang": 1.337,
+"laut": -9.0,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf One Two Three Four": {
+"flach": 0.007,
+"hell": 593,
+"lang": 2.071,
+"laut": -10.1,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Only The Beginning": {
+"flach": 0.004,
+"hell": 736,
+"lang": 2.177,
+"laut": -10.1,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf To The Beat Now": {
+"flach": 0.026,
+"hell": 1041,
+"lang": 1.922,
+"laut": -12.6,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Turn It Up": {
+"flach": 0.03,
+"hell": 1033,
+"lang": 1.244,
+"laut": -10.0,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Turn Up The Bass": {
+"flach": 0.006,
+"hell": 945,
+"lang": 2.061,
+"laut": -8.8,
+"sicher": 0.0,
+"ton": null
+},
+"frei/stimme Ruf Yeah": {
+"flach": 0.004,
+"hell": 663,
+"lang": 1.396,
+"laut": -10.3,
+"sicher": 0.0,
+"ton": null
+},
 "frei/stimme Uh dunkel": {
 "flach": 0.0,
 "hell": 580,
@@ -8454,6 +8990,54 @@
 "laut": -12.5,
 "sicher": 0.96,
 "ton": 42.96
+},
+"frei/stimme Vokal A": {
+"flach": 0.0,
+"hell": 245,
+"lang": 1.187,
+"laut": -11.6,
+"sicher": 0.95,
+"ton": 48.13
+},
+"frei/stimme Vokal E": {
+"flach": 0.0,
+"hell": 178,
+"lang": 1.113,
+"laut": -11.4,
+"sicher": 0.98,
+"ton": 47.71
+},
+"frei/stimme Vokal I": {
+"flach": 0.0,
+"hell": 145,
+"lang": 1.017,
+"laut": -10.0,
+"sicher": 0.98,
+"ton": 47.28
+},
+"frei/stimme Vokal O": {
+"flach": 0.0,
+"hell": 189,
+"lang": 1.284,
+"laut": -10.9,
+"sicher": 0.98,
+"ton": 47.72
+},
+"frei/stimme Vokal Ou": {
+"flach": 0.0,
+"hell": 171,
+"lang": 1.12,
+"laut": -9.6,
+"sicher": 0.98,
+"ton": 47.61
+},
+"frei/stimme Vokal Ü": {
+"flach": 0.0,
+"hell": 156,
+"lang": 1.23,
+"laut": -9.6,
+"sicher": 0.98,
+"ton": 47.61
 },
 "frei/streich Bratschen 1": {
 "flach": 0.0,

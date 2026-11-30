@@ -19,7 +19,7 @@ P = ["vol", "pan", "mute", "dly", "rev", "cut", "res", "drive", "decay", "tune",
 G = ["bpm", "swing", "vol", "dly_time", "dly_fb", "dly_mix", "rev_size", "rev_mix", "rev_damp", "filter", "fres",
      "drive", "sc_time", "in_gain", "in_dly", "in_rev", "clock_src", "clock_out", "stutter", "breakmask", "fill",
      "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec", "solomask", "notes_out",
-     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "kicksub", "kleber"]
+     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "kicksub", "kleber", "leben"]
 PI = {n: i for i, n in enumerate(P)}
 GI = {n: i for i, n in enumerate(G)}
 SCHRITT = struct.Struct("<BBbBBBb")
@@ -103,12 +103,12 @@ GLOBAL_REGLER = {
     "in_rev": ("Eingang→Hall", 0, 1, 0.02, _pz), "transpose": ("Transponieren", -12, 12, 1, lambda v: f"{int(v):+d}"),
     "fx2_art": ("Psy-Effekt", 0, 2, 1, lambda v: FX2_ARTEN[int(v)]), "fx2_rate": ("Effekt-Tempo", 0, 1, 0.02, _pz),
     "fx2_tiefe": ("Effekt-Tiefe", 0, 1, 0.02, _pz), "fx2_mix": ("Effekt-Pegel", 0, 1.5, 0.02, _pz),
-    "kicksub": ("Kick-Sub", 0, 1, 0.02, _pz), "kleber": ("Kleber", 0, 1, 0.02, _pz),
+    "kicksub": ("Kick-Sub", 0, 1, 0.02, _pz), "kleber": ("Kleber", 0, 1, 0.02, _pz), "leben": ("Lebendigkeit", 0, 1, 0.02, _pz),
 }
 G_STANDARD = {"bpm": 170, "swing": 0.0, "vol": 0.8, "dly_time": 3, "dly_fb": 0.45, "dly_mix": 1.0, "rev_size": 0.6,
               "rev_mix": 1.0, "rev_damp": 0.4, "filter": 0.5, "fres": 0.25, "drive": 0.0, "sc_time": 0.3,
               "in_gain": 0.0, "in_dly": 0.0, "in_rev": 0.2, "transpose": 0, "fx2_art": 0, "fx2_rate": 0.35, "fx2_tiefe": 0.6, "fx2_mix": 1.0,
-              "kicksub": 0.0, "kleber": 0.6}
+              "kicksub": 0.0, "kleber": 0.6, "leben": 0.0}
 P_STANDARD = {"vol": 0.8, "pan": 0, "mute": 0, "dly": 0, "rev": 0, "cut": 1.0, "res": 0.1, "drive": 0, "decay": 1.0,
               "tune": 0, "sc": 0, "typ": 0, "wave": 0, "envmod": 0.3, "fdecay": 0.3, "glide": 0, "okt": 0, "midich": 0,
               "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6, "var": 0, "fx2": 0, "folgt": 0, "keyref": 0, "grund": 0, "tief": 0}
@@ -181,9 +181,35 @@ ROLLE_ERSATZ = {"intro": ("haupt", "nackt"), "haupt": ("voll", "nackt"), "voll":
                 "nackt": ("break", "haupt"), "aufbau": ("voll", "gipfel"), "gipfel": ("voll", "haupt"), "outro": ("haupt", "nackt")}
 
 
+# Übergangs-Akzente in der Lied-Kette: nur an Wendepunkten, die Stärke nach dem Unterschied, nie zweimal dieselbe Art hintereinander,
+# höchstens einer in AKZENT_ABSTAND Sekunden. Stufen: wie voll ein Abschnitt ist (Intro/Break/Outro 1 … Gipfel 4)
+AKZENT_STUFE = {0: 1, 11: 1, 3: 1, 10: 2, 1: 2, 4: 2, 5: 2, 9: 3, 12: 3, 2: 3, 6: 3, 7: 3, 8: 4}
+AKZENT_ABSTAND = 40.0
+AKZENT_NAMEN = {"fill": "Trommelwirbel", "luft": "Atemholen", "echo": "Echo-Wurf"}
+
+
+def akzent_waehlen(von, nach, zufall, zuletzt=None):
+    """Kommt beim Wechsel von Variation „von“ nach „nach“ ein Akzent? → "fill" (Trommelwirbel im letzten halben Takt),
+    "luft" (die letzte Viertel ohne Kick und Bass), "echo" (Echo-Wurf in den ruhigeren Teil) oder None. zufall: eine Zahl 0–1 (Würfel),
+    zuletzt: die Art des letzten Akzents (die kommt nicht gleich wieder)."""
+    a, b = AKZENT_STUFE.get(von, 2), AKZENT_STUFE.get(nach, 2)
+    if von in (9, 12) and b >= 3:
+        chance, arten = 0.7, ["fill", "luft"]
+    elif b - a >= 1:
+        chance, arten = 0.4, ["fill", "luft", "echo"]
+    elif a - b >= 2:
+        chance, arten = 0.35, ["echo"]
+    else:
+        return None
+    if zufall >= chance:
+        return None
+    arten = [x for x in arten if x != zuletzt] or arten
+    return arten[int(zufall / chance * len(arten)) % len(arten)]
+
+
 def kette_anschluss(kette_alt, pos_alt, kette_neu, m_jetzt):
     """Mitten im Lied gewürfelt: an welcher Stelle der neuen Kette geht es weiter? → (Stelle, Muster)
-    Es geht mit derselben Art Abschnitt weiter (ein voller Teil bleibt ein voller Teil, ein Break ein Break), an der Stelle, die
+    Es geht mit derselben Art Abschnitt weiter (ein voller Teil bleibt ein voller Teil; aus Break oder Aufbau geht es in einen vollen Teil), an der Stelle, die
     im Lied ähnlich weit hinten liegt. Spielt im neuen Lied dieselbe Variation an so einer Stelle, wird sie genommen (dann muss
     nicht einmal das Muster wechseln). Ein Intro wird nie neu begonnen; lief gerade das Outro, beginnt das neue Lied nach dem Intro."""
     if not kette_neu:
@@ -191,6 +217,8 @@ def kette_anschluss(kette_alt, pos_alt, kette_neu, m_jetzt):
     n_alt = max(1, len(kette_alt) - 1)
     anteil = (pos_alt / n_alt) if (kette_alt and pos_alt >= 0) else 0.0
     rolle = ROLLE.get(m_jetzt, "haupt")
+    if rolle in ("break", "aufbau"):                   # nach einem Übergang nicht erst in den Break (dort blieb es zu lange): weiter im vollen Teil
+        rolle = "voll"
     if rolle == "outro":
         rolle, anteil = "haupt", 0.0
     elif rolle == "intro":

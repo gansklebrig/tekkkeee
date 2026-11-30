@@ -170,8 +170,11 @@ def ton_entscheiden(x, ton, sicher, tonal=True):
 TROMMELN = ("kick", "snare", "hat", "perc", "clap", "rim", "tom")
 # selbst berechnete Klänge, deren Ton feststeht (die FM-Glocken und die Akkorde täuschen die Messung um eine Oktave)
 BEKANNT = {**{f"ton Glocke weich {i + 1}": 60 + 12 * i for i in range(3)},
-           **{f"ton Lofi Akkord {n}": 60 for n in ("Dur7", "Moll11", "Moll7", "Moll9", "Sus")}}
+           **{f"ton Lofi Akkord {n}": 60 for n in ("Dur7", "Moll11", "Moll7", "Moll9", "Sus")},
+           # der Sänger der vocobox-Aufnahmen singt gut einen Halbton höher als der Dateiname sagt
+           **{f"stimme Gesang {i + 1}": m + 1 for i, m in enumerate((38, 40, 42, 44, 48, 50, 52, 54, 56))}}
 OHNE_TON = {f"fx Scratch {i}" for i in (1, 2, 3)}
+OHNE_TON_ANFANG = ("stimme Ruf ", "stimme Ausruf ", "stimme Growl ")   # gesprochen und geschrien: nicht in die Tonart ziehen
 
 
 def ist_tonal(name):
@@ -249,7 +252,7 @@ if __name__ == "__main__":
     soll.update(BEKANNT)
     for name in klang.frei_liste():
         raus["frei/" + name] = messen(klang.wav_lesen(klang.frei_pfad(name), SR), soll.get(name), ist_tonal("frei/" + name))
-        if name in OHNE_TON:
+        if name in OHNE_TON or name.startswith(OHNE_TON_ANFANG):
             raus["frei/" + name].update(ton=None, sicher=0.0)
     with open(os.path.join(hier, "samples", "merkmale.json"), "w", encoding="utf-8") as f:
         json.dump(raus, f, ensure_ascii=False, indent=0, sort_keys=True, allow_nan=False)

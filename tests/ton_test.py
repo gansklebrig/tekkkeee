@@ -300,6 +300,35 @@ def uebergang_messen(von, nach, art, muster=2, saat=0, bild=0.016):
     return kind, len(waehrend) / RATE, db(tiefste), still_sek, knall, spitze, db(rms(danach) / max(1e-6, rms(davor))), np.isfinite(alles).all()
 
 
+# Lebendigkeit: über 16–32 Takte wandern Echo, Hall und Lage. Messung an einer Hat allein, in geraden Achteln: mit 0 steht ihre
+# Stereo-Lage Takt für Takt still, mit 1,0 wandert sie
+p_l = generator.erzeugen("Tekk", saat=5)
+for mu in p_l["muster"]:
+    mu["spuren"] = [[None] * len(sp_) for sp_ in mu["spuren"]]
+    for i in range(0, 32, 2):
+        mu["spuren"][2][i] = M.schritt(vel=100)
+p_l["spuren"][2]["p"].update(pan=0.0, dly=0.0, rev=0.0, var=0.0)
+laden(m, p_l, 2)
+g(m, "bpm", 140.0)
+ergebnis_l = {}
+takt_ = int(RATE * 60.0 / 140 * 4)
+for lb in (0.0, 1.0):
+    g(m, "leben", lb)
+    m.befehl({"c": "play", "an": 0})
+    rechnen(m, 0.3)
+    m.befehl({"c": "play", "an": 1})
+    x = rechnen(m, 60.0 / 140 * 4 * 12)
+    lage = []
+    for k_ in range(11):
+        st_ = x[k_ * takt_:(k_ + 1) * takt_]
+        lage.append(float(np.sqrt((st_[:, 1] ** 2).mean()) / max(1e-9, np.sqrt((st_[:, 0] ** 2).mean()))))
+    ergebnis_l[lb] = (max(lage) - min(lage), np.isfinite(x).all() and float(np.abs(x).max()) <= 1.0)
+m.befehl({"c": "play", "an": 0})
+g(m, "leben", 0.0)
+pruef(ergebnis_l[0.0][1] and ergebnis_l[1.0][1] and ergebnis_l[0.0][0] < 0.02 and ergebnis_l[1.0][0] > 0.04,
+      f"Lebendigkeit: die Lage der Hat wandert über die Takte nur mit Lebendigkeit ({ergebnis_l[0.0][0]:.3f} → {ergebnis_l[1.0][0]:.3f}), sauber")
+
+
 faelle = [("Tekk", "Tekk", "fluss", 2), ("Tekk", "Hardtekk", "fluss", 0), ("Techno", "Acid", "wurzel", 2), ("Dark Psy", "Dark Psy", "fluss", 10),
           ("Dub", "Dub", "dub", 2), ("Downtempo", "Dub", "fluss", 0), ("Dub", "Psycore", "nebel", 2), ("Psycore", "Downtempo", "nebel", 1),
           ("Synthwave", "Hi-Tech", "fluss", 2), ("Darkwave", "Ambient-Techno", "nebel", 3), ("Hardtekk", "Dub-Techno", "dub", 2),

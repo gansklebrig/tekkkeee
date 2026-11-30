@@ -397,7 +397,8 @@ for mu in alt_p["muster"]:
             sp[kk] = sp[kk][:6]                    # so sahen Schritte vor dem Mikro-Timing aus
 del alt_p["akkorde"], alt_p["kette_n"], alt_p["szenen"]
 neu_p = modell._entpacken(alt_p)
-pruef(neu_p["muster"] == p["muster"] and neu_p["akkorde"]["n"] == 1 and neu_p["szenen"] == [None] * 8 and neu_p["kette_n"] == [1] * len(p["kette"]), "ältere Projekte laden weiterhin")
+_ohne_versatz = [{**mu, "spuren": [[(s_[:6] + [0]) if s_ else s_ for s_ in sp_] for sp_ in mu["spuren"]]} for mu in p["muster"]]   # (der Groove liegt im Versatz)
+pruef(neu_p["muster"] == _ohne_versatz and neu_p["akkorde"]["n"] == 1 and neu_p["szenen"] == [None] * 8 and neu_p["kette_n"] == [1] * len(p["kette"]), "ältere Projekte laden weiterhin")
 
 print("Stimmung und Lautheit")
 sys.path.insert(0, os.path.join(os.path.dirname(HIER), "werkzeug"))
@@ -493,7 +494,7 @@ for stil in generator.STIL_NAMEN:
     for saat in range(1, 9):
         p = generator.erzeugen(stil, saat=saat, art=generator.ART_NAMEN[saat % len(generator.ART_NAMEN)] if saat > 3 else "Klassisch")
         sp = p["spuren"][7]
-        if sp["p"]["typ"] < 0.5:
+        if sp["p"]["typ"] < 0.5 and sp["name"] != "Ruf":         # (der Ruf vor dem Drop soll deutlich zu hören sein)
             kn = sp["eigen"] or klang.NAMEN[int(sp["p"]["sample"])]
             mk = klang.merkmal(kn)
             laut_fx.append((mk["laut"] + 20 * np.log10(max(1e-6, sp["p"]["vol"])), klang.rauschig(kn), kn, sp["p"]["vol"]))
@@ -749,7 +750,7 @@ pruef(all({4, 12, 20} <= {k for k, s_ in enumerate(p_["muster"][2]["spuren"][1][
 _dub = [generator.erzeugen("Dub", saat=s) for s in range(20)]
 _skank = all(all(mu["spuren"][6][i] for i in (4, 12, 20, 28)) for p_ in _dub for mu in p_["muster"][:13] if any(mu["spuren"][6][:32]))
 pruef(_skank, "Dub: wo Akkorde spielen, sitzt der Skank immer auf Zwei und Vier")
-pruef(all(any(w in (p_["spuren"][5].get("eigen") or "") for w in ("Melodica", "Posaune", "Trompete", "sax", "Horn", "Mundharmonika", "Orgel")) for p_ in _dub
+pruef(all(any(w in (p_["spuren"][5].get("eigen") or "") for w in ("Melodica", "Posaune", "Trompete", "sax", "Horn", "Mundharmonika", "Orgel", "Chop")) for p_ in _dub
           if p_["spuren"][5].get("eigen")), "Dub: Melodica, Bläser oder Orgel singen")
 pruef(sum(any("p:6:dly" in (mu.get("auto") or {}) for mu in p_["muster"]) for p_ in _dub) >= 12, "Dub: Echo-Würfe auf dem Skank")
 _amb = [generator.erzeugen("Ambient-Techno", saat=s) for s in range(20)]
@@ -765,6 +766,31 @@ _aus = [generator.erzeugen(st_, saat=s) for st_ in ("Tekk", "Dub", "Hip-Hop", "P
 _anteil = sum(bool(p_["ausreisser"]) for p_ in _aus) / len(_aus)
 pruef(0.02 <= _anteil <= 0.2 and all(set(p_["ausreisser"]) <= {s_["name"] for s_ in p_["spuren"]} for p_ in _aus),
       f"Ausreißer: selten ein verspielter Klang, der nicht zum Stil gehört ({100 * _anteil:.0f} % der Würfe)")
+_gr = generator.erzeugen("Hip-Hop", saat=4, bau="Grundform")
+_gs = [s_[6] for mu in _gr["muster"][:13] for s_ in mu["spuren"][1] if s_ and s_[0] >= 100]
+pruef(_gr["g"]["leben"] > 0 and (_gr["hiphop_art"] == "Trap" or (_gs and min(_gs) > 0)),
+      f"Groove: im Hip-Hop liegt die Snare hinter dem Schlag ({_gr['hiphop_art']}, Versatz {sorted(set(_gs))[:4]}), Lebendigkeit {_gr['g']['leben']}")
+_ps = generator.erzeugen("Psytrance", saat=4)
+pruef(not any(s_ and s_[6] for mu in _ps["muster"][:13] for t_ in (1, 2) for s_ in mu["spuren"][t_]), "Groove: Psy bleibt auf dem Raster (nur die Anschlagstärke lebt)")
+_st = [generator.erzeugen(st_, saat=s) for st_ in ("Tekk", "Hip-Hop", "Psytrance", "Techno") for s in range(40)]
+_chops = [p_ for p_ in _st if p_["spuren"][5]["name"] == "Chop"]
+_rufe = [p_ for p_ in _st if p_["spuren"][7]["name"] == "Ruf"]
+pruef(5 <= len(_chops) <= 40 and all("stimme Chop" in p_["spuren"][5]["eigen"] and p_["spuren"][5]["p"]["folgt"] == 1 for p_ in _chops),
+      f"Vocal-Chops: in {len(_chops)} von {len(_st)} Würfen singt eine gestimmte Silbe die Melodie")
+pruef(len(_rufe) >= 10 and all(all(not any(mu["spuren"][7]) for nr, mu in enumerate(p_["muster"][:13]) if nr not in (9, 12))
+                               and any(p_["muster"][9]["spuren"][7]) for p_ in _rufe),
+      f"Rufe vor dem Drop ({len(_rufe)} Würfe): nur am Ende der Aufbauten, sonst still")
+pruef(len(klang.lagen("frei/stimme Gesang 5")) >= 3 and klang.merkmal("frei/stimme Ruf Are You Ready")["ton"] is None,
+      "Stimmen: gesungene Töne als spielbares Instrument (Lagen), Rufe werden nicht in die Tonart gezogen")
+import modell as _mo  # noqa: E402
+pruef(_mo.akzent_waehlen(9, 2, 0.1) == "fill" and _mo.akzent_waehlen(9, 2, 0.1, "fill") == "luft" and _mo.akzent_waehlen(1, 4, 0.1) is None
+      and _mo.akzent_waehlen(2, 3, 0.1) == "echo" and _mo.akzent_waehlen(9, 2, 0.9) is None and _mo.akzent_waehlen(3, 1, 0.5) is None,
+      "Übergangs-Akzente: nur an Wendepunkten, nie zweimal dieselbe Art, gleich volle Teile ohne Akzent")
+_kn = [2, 3, 1, 6, 9, 8, 11]
+pruef(_mo.ROLLE[_mo.kette_anschluss([1, 3, 2], 1, _kn, 3)[1]] != "break" and _mo.ROLLE[_mo.kette_anschluss([1, 9, 2], 1, _kn, 9)[1]] != "aufbau",
+      "mitten im Break oder Aufbau gewürfelt: weiter in einem vollen Teil, nicht erst noch einmal Break")
+_brk = [n_ for st_ in ("Tekk", "Dub", "Psytrance", "Hip-Hop") for s in range(10) for m_, n_ in zip(generator.erzeugen(st_, saat=s)["kette"], generator.erzeugen(st_, saat=s)["kette_n"]) if m_ == 3]
+pruef(_brk and max(_brk) <= 2, f"Breaks in der Lied-Kette sind kurz (2–4 Takte): {sorted(set(_brk))} Durchläufe")
 _neu = ["kick Linn 1", "snare Linn", "hat CR78 zu", "kick 808 Boom 1", "bass 808 sauber 1", "taste Lofi Keys 3", "ton Lofi Akkord Moll9", "blas Melodica 1",
         "snare Boom Bap 1", "hat Trap zu 1", "fx Scratch 1"]
 pruef(all(n_ in klang.frei_liste() for n_ in _neu) and all(klang.merkmal("frei/" + n_) for n_ in _neu), "neue Klänge (Trommel-Maschinen, Hip-Hop, Melodica) da und vermessen")
