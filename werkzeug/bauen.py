@@ -6,7 +6,7 @@ Tekk-Maschine für Android – baut den Ordner dist/www (das, was in der App ste
   bauen.py <ordner der Tekk-Maschine (Zynthian)> <ordner mit Pyodide> [--ohne-klaenge]
 
   • Klang-Kern engine.c → tekk.wasm (unverändert, nur anders übersetzt)
-  • Würfel und Projekt-Modell (generator.py, modell.py, presets.py, klang.py, geschmack.py) → py/  (laufen in der App mit Pyodide)
+  • Würfel und Projekt-Modell (generator.py, modell.py, presets.py, klang.py, geschmack.py, wechsel.py) → py/  (laufen in der App mit Pyodide)
   • alle Klänge → k/<platz>.opus (Opus, mono, 48 kHz – aus 138 MB WAV werden rund 15 MB) und klaenge.json
 """
 import concurrent.futures
@@ -19,7 +19,7 @@ import tempfile
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIEL = os.environ.get("TEKK_ZIEL") or os.path.join(HIER, "dist", "www")     # die Web-App baut in einen eigenen Ordner (TEKK_ZIEL)
-PY_DATEIEN = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py"]
+PY_DATEIEN = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py"]
 PYODIDE = ["pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
 
 

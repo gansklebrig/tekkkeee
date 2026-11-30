@@ -43,7 +43,7 @@ async function starten(melden) {
   melden("Würfel", 0.7);
   const FS = pyodide.FS;
   for (const o of ["/app", "/app/samples", "/app/samples/frei", "/daten"]) FS.mkdir(o);
-  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py"];
+  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py"];
   const texte = await Promise.all(dateien.map((f) => fetch("py/" + f).then((r) => r.text())));
   dateien.forEach((f, i) => FS.writeFile("/app/" + f, texte[i]));
   FS.writeFile("/app/api.py", await (await fetch("api.py")).text());
@@ -114,6 +114,7 @@ function zustand(z) {
   T.spielt = z[0] > 0.5;
   T.pos = z[1] | 0;
   T.lauf = z[2] | 0;
+  if (T.wechsel) wechselSchritt(z);
   if (window.takt) window.takt(z);
 }
 
@@ -189,6 +190,7 @@ function einstBefehle() {
 
 async function allesSenden(imTakt) {
   const p = T.p;
+  wechselAbbrechen();                            // was jetzt kommt, ersetzt alles – ein laufender Übergang ist damit erledigt
   await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)));
   if (p !== T.p) return;                         // inzwischen wurde schon wieder gewürfelt
   const liste = py("befehle", p).map(wandeln).concat(einstBefehle());
@@ -208,6 +210,44 @@ async function allesSenden(imTakt) {
   geaendert();
   if (window.zeichnen) window.zeichnen();
 }
+
+/* Weicher Übergang beim Würfeln – derselbe Plan wie auf dem Zynthian (wechsel.py läuft im Würfel-Kern mit). Die Ton-Maschine meldet
+   rund 37-mal je Sekunde ihren Stand; mit jedem Stand fährt der Übergang seine Blenden weiter und schickt vor jeder Eins, was fällig ist. */
+function wechselAntwort(a) {
+  a.befehle.map(wandeln).forEach(ton);
+  if (a.text && window.melde) window.melde(a.text, 5);
+  if (T.wechsel && !a.laeuft) wechselFertig(a.alles);
+}
+function wechselSchritt(z) {
+  try { wechselAntwort(py("wechsel_schritt", Array.from(z.subarray(0, 8)))); }
+  catch (e) { wechselFertig(true); if (window.melde) window.melde("Übergang abgebrochen: " + e, 4); }
+}
+function wechselFertig(alles) {
+  T.wechsel = false;
+  if (alles) return allesSenden();               // abgebrochen (Stop): der neue Track steht sofort komplett da
+  einstBefehle().forEach(ton);                   // Lied-Kette, Metronom, Solo: wieder so, wie sie eingestellt sind
+  geaendert();
+}
+async function wechselStarten(alt) {
+  /* alt = der Track, der noch klingt; T.p = der neue. Erst alle neuen Klänge laden (die alten bleiben), dann planen. */
+  const p = T.p;
+  await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)));
+  if (p !== T.p) return false;                   // inzwischen wurde schon wieder gewürfelt
+  if (!T.spielt || !T.z) { await allesSenden(); return false; }
+  ton({ c: "kette", an: false, liste: [], n: [] });    // die Lied-Kette schweigt, solange der Übergang die Muster führt
+  T.wechsel = true;
+  try {
+    const a = py("wechsel_start", alt, p, Array.from(T.z.subarray(0, 8)), T.e.stotter | 0, null);
+    p.akt = a.akt;
+    wechselAntwort(a);
+    T.wechselArt = a.art;
+  } catch (e) { T.wechsel = false; await allesSenden(); return false; }
+  T.seite = Math.min(T.seite, ((p.muster[p.akt].len - 1) / 16) | 0);
+  geaendert();
+  if (window.zeichnen) window.zeichnen();
+  return true;
+}
+function wechselAbbrechen() { if (T.wechsel) { T.wechsel = false; py("wechsel_ende"); } }
 
 function musterSenden(spuren, m) {
   m = m == null ? T.p.akt : m;

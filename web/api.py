@@ -21,6 +21,7 @@ import geschmack                                   # noqa: E402
 import klang                                       # noqa: E402
 import modell as M                                 # noqa: E402
 import presets as PR                               # noqa: E402
+import wechsel                                     # noqa: E402
 
 
 def _geschmack_sichern():
@@ -250,7 +251,83 @@ def muster_leer_liste(p):
     return [M.muster_leer(m) for m in p["muster"]]
 
 
-_ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
+# ---------------------------------------------------------------------------------------------
+# Weiche Übergänge beim Würfeln: dieselbe Datei wie auf dem Zynthian (wechsel.py) plant und fährt den Übergang. Sie bekommt hier
+# gerade so viel „Oberfläche“, wie sie braucht: ihre Befehle an die Ton-Maschine werden gesammelt und der App zurückgegeben.
+# ---------------------------------------------------------------------------------------------
+class _Ton:
+    def __init__(self):
+        self.raus = []
+
+    def cmd(self, **k):
+        self.raus.append(k)
+
+
+class _Alles:
+    """die Klänge des neuen Tracks hat die App schon geladen, bevor der Übergang beginnt"""
+    def __contains__(self, x):
+        return True
+
+    def add(self, x):
+        pass
+
+
+class _Wechsler:
+    def __init__(self):
+        self.ton, self.projekt, self.e = _Ton(), None, {"clock": "intern", "stotter": 0}
+        self.live = {k: False for k in M.LIVE}
+        self.geladen, self.wue, self.z, self.text, self.alles, self.wue_letzte = _Alles(), None, None, "", False, ""
+
+    def _maske(self):
+        return 0
+
+    def eigen_laden(self, t, anspielen=False):
+        pass
+
+    def melde(self, text, sek=0):
+        self.text = text
+
+    def alles_senden(self):
+        self.alles = True
+
+
+_W = _Wechsler()
+
+
+def _w_antwort():
+    raus, _W.ton.raus = _W.ton.raus, []
+    text, _W.text = _W.text, ""
+    alles, _W.alles = _W.alles, False
+    return {"befehle": raus, "laeuft": _W.wue is not None, "text": text, "alles": alles, "akt": _W.projekt["akt"] if _W.projekt else 0,
+            "art": wechsel.NAMEN.get(_W.wue_letzte, "").split(" – ")[0]}
+
+
+def wechsel_start(alt, neu_p, z, stotter=0, art=None):
+    """alt klingt noch, neu_p ist gewürfelt: den Übergang planen. → die ersten Befehle"""
+    if _W.wue is not None:                             # noch mitten im vorigen Übergang: dessen geliehene Effekte zurück
+        _W.wue = None
+        wechsel.live_zurueck(_W)
+    _W.projekt, _W.z = neu_p, z
+    _W.e["stotter"] = int(stotter or 0)
+    wechsel.starten(_W, alt, art if art in wechsel.NAMEN else None)
+    return _w_antwort()
+
+
+def wechsel_schritt(z):
+    """rund 37-mal je Sekunde mit dem Zustand der Ton-Maschine: Blenden fahren, vor jeder Eins die fälligen Etappen schicken"""
+    _W.z = z
+    wechsel.schritt(_W)
+    return _w_antwort()
+
+
+def wechsel_ende():
+    """abbrechen (z. B. ein Track wurde geladen): nichts weiter schicken"""
+    _W.wue = None
+    _W.ton.raus = []
+    return True
+
+
+_ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, wechsel_start, wechsel_schritt, wechsel_ende, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 

@@ -369,6 +369,18 @@ function schrittBlatt() {
 function spurenHTML() {
   return `<div class="spuren">` + T.p.spuren.map((sp, t) => `<button class="${t === T.spur ? "an" : ""}" style="--f:${FARBEN[t]}" data-a="spur" data-v="${t}" data-hoeren="1">${esc(sp.name)}</button>`).join("") + `</div>`;
 }
+/* Die Spur-Knöpfe im Klang-Fenster blitzen auf, wenn auf der Spur gerade ein Ton spielt – so findet man die richtige Spur mit dem Auge. */
+const spurGlut = new Float32Array(8);
+function spurenTakt(z) {
+  const k = document.querySelectorAll(".spuren button");
+  for (let t = 0; t < k.length && t < 8; t++) {
+    const pegel = Math.min(1, z[5 + t] * 1.8);
+    spurGlut[t] = pegel > spurGlut[t] ? pegel : spurGlut[t] * 0.82;
+    const g = spurGlut[t] > 0.04 ? spurGlut[t] : 0;
+    k[t].style.boxShadow = g ? `inset 0 0 0 2px color-mix(in srgb, var(--f) ${Math.round(45 + 55 * g)}%, #fff ${Math.round(40 * g)}%)` : "";
+    k[t].style.background = g && !k[t].classList.contains("an") ? `color-mix(in srgb, var(--f) ${Math.round(12 + 50 * g)}%, #1a1410)` : "";
+  }
+}
 function klangHTML() {
   const t = T.spur, sp = T.p.spuren[t], syn = istSynth(t), k = klangKennung(t), urteil = k ? py("urteil", k) : "";
   let h = spurenHTML();

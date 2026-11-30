@@ -114,19 +114,40 @@ async function ablauf(p, name) {
     await tipp(p, "#wurf");
     await p.waitForFunction("!wurfLaeuft");
     let gesehen = 0, leise = 1, laut = 0;
-    for (let i = 0; i < 40; i++) {
+    const art = await T(p, "T.wechselArt");
+    for (let i = 0; i < 260; i++) {                               // der Übergang des Zynthian: je nach Art 4 bis 20 Takte
       const sp = await pegel(p, 300);
-      const st = await T(p, "T.z[45]");
+      const st = (await T(p, "T.wechsel")) ? 1 : 0;
       gesehen = Math.max(gesehen, st);
       leise = Math.min(leise, sp); laut = Math.max(laut, sp);
-      if (gesehen > 0 && st === 0 && (await T(p, "T.z[43]")) < 0.5) break;
+      if (st === 0) break;
     }
-    pruefe(gesehen >= 1, `weicher Wechsel nach ${ziel}: lief gar nicht`);
-    pruefe((await T(p, "T.z[45]")) === 0, `weicher Wechsel nach ${ziel}: wird nicht fertig`);
-    pruefe(leise > 0.01, `weicher Wechsel nach ${ziel}: zwischendurch still (${leise.toFixed(4)})`);
-    pruefe(laut <= 1.0001, `weicher Wechsel nach ${ziel}: übersteuert`);
-    pruefe((await pegel(p, 900)) > 0.02 && (await T(p, "T.p.stil")) === ziel, `weicher Wechsel nach ${ziel}: danach kein Ton`);
+    const bruecke = /Nebel|Echo/.test(art || "");
+    pruefe(gesehen >= 1 && !!art, `weicher Wechsel nach ${ziel}: lief gar nicht (${art})`);
+    pruefe(!(await T(p, "T.wechsel")), `weicher Wechsel nach ${ziel} (${art}): wird nicht fertig`);
+    pruefe(leise > (bruecke ? 0.0005 : 0.01), `weicher Wechsel nach ${ziel} (${art}): zwischendurch still (${leise.toFixed(4)})`);
+    pruefe(laut <= 1.0001, `weicher Wechsel nach ${ziel} (${art}): übersteuert`);
+    pruefe((await pegel(p, 900)) > 0.02 && (await T(p, "T.p.stil")) === ziel, `weicher Wechsel nach ${ziel} (${art}): danach kein Ton`);
+    pruefe((await T(p, "T.z[0]")) > 0.5, `weicher Wechsel nach ${ziel}: läuft danach nicht weiter`);
+    console.log(`   Übergang nach ${ziel}: ${art} · leiseste Stelle ${leise.toFixed(3)}, lauteste ${laut.toFixed(2)}`);
   }
+  // mitten im Übergang Stop: der neue Track steht komplett da, nichts bleibt hängen
+  await p.evaluate(() => { T.e.stil = "Tekk"; });
+  await tipp(p, "#wurf");
+  await p.waitForFunction("!wurfLaeuft");
+  await warte(p, 1500);
+  const mitten = await T(p, "T.wechsel");
+  await tipp(p, "#spiel");
+  await p.waitForFunction("!T.wechsel", null, { timeout: 5000 }).catch(() => pruefe(false, "Stop mitten im Übergang: der Übergang endet nicht"));
+  await warte(p, 400);
+  await tipp(p, "#spiel");
+  pruefe(mitten && (await pegel(p, 1200)) > 0.02, "Stop mitten im Übergang: danach spielt der neue Track nicht");
+  // die Spur-Knöpfe im Klang-Fenster blitzen mit dem Ton
+  await ansicht(p, "klang");
+  let blitz = 0;
+  for (let i = 0; i < 12 && !blitz; i++) { await warte(p, 120); blitz = await p.evaluate(() => [...document.querySelectorAll(".spuren button")].filter((b) => b.style.boxShadow).length); }
+  pruefe(blitz >= 1, "Klang-Fenster: die Spur-Knöpfe blitzen nicht auf, obwohl Musik läuft");
+  await ansicht(p, "raster");
   await tipp(p, "#stil");
   await tipp(p, '#blatt [data-a="wurfUrteil"][data-v="1"]');
   pruefe(await T(p, "T.wurfUrteil && T.wurfUrteil.gut === true && wurfUrteil() === true"), "„passt“ merkt sich den Wurf nicht");

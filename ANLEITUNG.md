@@ -78,6 +78,17 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
+## Übergänge beim Würfeln (ab 1.11)
+
+Läuft Musik und steht „weicher Übergang“ an (Würfel-Blatt → „Wechsel bei laufender Musik“), wandert die App jetzt genauso
+hinüber wie die Tekk-Maschine am Zynthian – es ist dieselbe Programmdatei. Sie sucht je nach Stil, Tempo-Abstand und Melodie
+einen von sechzehn Übergängen aus (Morphen, Staffel, Vorbote, Übergabe, Frage und Antwort, Ton um Ton, Kaskade, Fluss …);
+die Arten mit hörbarem Schnitt (Aufbau, Bass-Tausch, Nebel …) kommen selten. Nichts wird bei voller Lautstärke getauscht,
+das Tempo gleitet, Zerre, Hall und Echo des neuen Tracks gleiten mit. Welcher Übergang läuft, steht in der Meldung.
+Stop bricht ihn ab – der neue Track steht dann sofort komplett da. Während des Übergangs ruht die Lied-Kette.
+
+Im Klang-Fenster blitzen die Spur-Knöpfe auf, wenn auf der Spur gerade ein Ton spielt.
+
 ## Projekte
 
 Der Stand wird laufend gesichert; nach dem Schließen geht es dort weiter. „Speichern“ legt einen benannten Track an

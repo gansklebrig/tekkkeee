@@ -189,7 +189,7 @@ function wurfBlatt() {
   const weich = T.e.weich !== false;
   h += klapp("w:takt", "Wechsel bei laufender Musik", () => `<div class="reihe"><button class="chip gruen${T.e.im_takt ? " an" : ""}" data-a="imTakt">${T.e.im_takt ? "auf die nächste Eins" : "sofort umschalten"}</button>
     <button class="chip gruen${weich && T.e.im_takt ? " an" : ""}" data-a="weich">${weich ? "weicher Übergang" : "harter Schnitt"}</button></div>
-    <div class="leise" style="margin-top:4px">Weich: Tops und Melodien blenden aus, auf der Eins kommen Kick und Bass neu, der Rest blendet ein, das Tempo gleitet.</div>`,
+    <div class="leise" style="margin-top:4px">Weich: wie am Zynthian – die App sucht einen passenden Übergang aus (Morphen, Staffel, Vorbote, Übergabe, Ton um Ton …) und wandert in ein paar Takten hinüber; nichts wird bei voller Lautstärke getauscht, das Tempo gleitet.</div>`,
     !T.e.im_takt ? "sofort" : (weich ? "weich, auf die nächste Eins" : "hart, auf die nächste Eins"));
   blatt(h, "wurf");
 }
@@ -363,6 +363,7 @@ window.takt = function (z) {                       // rund 37-mal je Sekunde: nu
     }
     rasterTakt(z);
   } else if (T.ansicht === "mischer") mischerTakt(z);
+  else if (T.ansicht === "klang") spurenTakt(z);
   else if (T.ansicht === "live") musterTakt(z);
   g.spielt = T.spielt;
 };
@@ -394,14 +395,18 @@ async function wuerfeln() {
   wurfLaeuft = true;
   try {
     merken();
-    const war = T.spielt;
+    const war = T.spielt, alt = T.p;
     $("#wurf").classList.remove("dreht"); void $("#wurf").offsetWidth; $("#wurf").classList.add("dreht");
     T.p = py("wuerfeln", T.p, T.e.stil, T.e.art);
     T.cur = 0; T.seite = 0; T.figurNr = {}; T.figurName = {};
     liveAus();
-    await allesSenden(T.e.im_takt && war);
+    const weich = war && T.e.im_takt && T.e.weich !== false;
+    let geplant = false;
+    if (weich) geplant = await wechselStarten(alt);          // wie am Zynthian: in ein paar Takten hinüberwandern
+    else await allesSenden(T.e.im_takt && war);
     const p = T.p;
-    melde(`Neuer Track: ${p.name} · ${p.art || ""}${p.bau && p.bau !== "Grundform" ? " · Bauart " + p.bau : ""} · ${Math.round(p.g.bpm)} BPM · ${tonartText()}` + (war && T.e.im_takt ? (T.e.weich !== false ? " – weicher Übergang" : " – ab der nächsten Eins") : ""), 4);
+    melde(`Neuer Track: ${p.name} · ${p.art || ""}${p.bau && p.bau !== "Grundform" ? " · Bauart " + p.bau : ""} · ${Math.round(p.g.bpm)} BPM · ${tonartText()}` +
+      (geplant ? ` – Übergang: ${T.wechselArt || "weich"}` : (war && T.e.im_takt && !weich ? " – ab der nächsten Eins" : "")), 5);
     blattNeu();
   } finally { wurfLaeuft = false; }
 }
