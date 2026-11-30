@@ -78,6 +78,12 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
+## Fertiger Klang, richtige Tonhöhen, längere Lieder (ab 1.15)
+
+Wie am Zynthian (0.51–0.54): alle Klänge in der richtigen Tonart (44 lagen daneben, vor allem Glocken und Kalimba), die Lied-Kette
+läuft in echten Phrasen (rund 3 Minuten, höchstens ein Aufbau und ein Break), und jeder Wurf bekommt Kick-Sub, kräftigeren Bass,
+Platz in den Tiefen und einen Bus-Kompressor auf der Summe.
+
 ## Kein Kratzen bei hoch gespielten Klängen (ab 1.14)
 
 Wie am Zynthian (0.50): spielt eine Spur einen Klang ab rund +6 Halbtönen über seiner Aufnahme, liest die Ton-Maschine aus einer
