@@ -711,6 +711,58 @@ pruef(not _sg(_P("system:midi_playback_2", ["out-hw-4-0-0-TR-8S"])) and not _sg(
 # 2^18 Blöcke: so lange dauert es, bis die Weck-Leitung des Ton-Servers (16 Seiten zu 16 KiB) voll ist
 pruef(abs(262144 * 128 / 48000 - 699.05) < 0.01, "Rechnung zum Fehler: 262144 Blöcke × 128 / 48000 = 699 s – genau der beobachtete Abstand")
 
+print("Stile nachgeschärft (0.60): Hip-Hop, Dub, Ambient-Techno, Synthwave, Hardtekk, Klang-Charakter")
+_hh = [generator.erzeugen("Hip-Hop", saat=s, bau="Grundform") for s in range(36)]
+_arten = {p_["hiphop_art"] for p_ in _hh}
+pruef(_arten == {"Boom Bap", "Lo-Fi", "Trap"}, f"Hip-Hop würfelt drei Spielarten: {sorted(_arten)}")
+_ok = True
+for p_ in _hh:
+    bpm, sw, hart = p_["g"]["bpm"], p_["g"]["swing"], p_["hiphop_art"]
+    vers = p_["muster"][1]["spuren"]
+    sn = [i for i, s_ in enumerate(vers[1][:32]) if s_ and s_[0] >= 100]
+    if hart == "Trap":
+        _ok &= 134 <= bpm <= 150 and sw <= 0.03 and sn == [8, 24]
+    else:
+        _ok &= bpm <= 96 and sw >= 0.13 and (set(sn) <= {4, 12, 20, 28, 29}) and len(sn) >= 2
+    _ok &= p_["titel"][1] == "Strophe" and p_["titel"][2] == "Hook" and not any(vers[5][:32])      # die Strophe lässt Platz für die Stimme
+_trap = next(p_ for p_ in _hh if p_["hiphop_art"] == "Trap")
+pruef(_ok, "Hip-Hop: Boom Bap/Lo-Fi mit Swing und Snare auf Zwei und Vier, Trap im halben Tempo mit Clap auf der Drei; Strophe ohne Melodie")
+pruef(any(s_ and s_[4] >= 2 for mu in _trap["muster"][:13] for s_ in mu["spuren"][2]) and "808" in (_trap["spuren"][4].get("eigen") or "808"),
+      "Trap: Hat-Wirbel und 808-Bass")
+_akk = [p_["spuren"][6] for p_ in _hh]
+pruef(all(a_["p"]["typ"] >= 0.5 or "Lofi Akkord" in a_.get("eigen", "") or a_["name"] == "Fläche" for a_ in _akk),
+      "Hip-Hop-Akkorde sind echte Akkorde (Lo-Fi-Akkord-Aufnahme oder Synth mit Akkord), nie ein einzelner Instrumententon")
+_weich = []
+for stil in ("Tekk", "Hardtekk", "Techno", "Acid", "Psy-Bounce"):
+    for s in range(25):
+        p_ = generator.erzeugen(stil, saat=700 + s)
+        for i in (1, 2, 3, 7):
+            k_ = p_["spuren"][i].get("eigen") or ""
+            if any(w in k_ for w in generator.WEICHE_WORTE):
+                _weich.append((stil, i, k_))
+pruef(not _weich, f"harte Stile ziehen keine weichen Rasseln, Besen, Lo-Fi- oder Hip-Hop-Trommeln {_weich[:3]}")
+_hk = [generator.erzeugen("Hardtekk", saat=s, bau="Grundform") for s in range(20)]
+pruef(all({4, 12, 20} <= {k for k, s_ in enumerate(p_["muster"][2]["spuren"][1][:32]) if s_} and not {2, 6, 10, 14, 18, 22, 26} & {k for k, s_ in enumerate(p_["muster"][2]["spuren"][1][:32]) if s_} for p_ in _hk),
+      "Hardtekk: Clap auf Zwei und Vier statt Snare auf jedem Off-Beat")
+_dub = [generator.erzeugen("Dub", saat=s) for s in range(20)]
+_skank = all(all(mu["spuren"][6][i] for i in (4, 12, 20, 28)) for p_ in _dub for mu in p_["muster"][:13] if any(mu["spuren"][6][:32]))
+pruef(_skank, "Dub: wo Akkorde spielen, sitzt der Skank immer auf Zwei und Vier")
+pruef(all(any(w in (p_["spuren"][5].get("eigen") or "") for w in ("Melodica", "Posaune", "Trompete", "sax", "Horn", "Mundharmonika", "Orgel")) for p_ in _dub
+          if p_["spuren"][5].get("eigen")), "Dub: Melodica, Bläser oder Orgel singen")
+pruef(sum(any("p:6:dly" in (mu.get("auto") or {}) for mu in p_["muster"]) for p_ in _dub) >= 12, "Dub: Echo-Würfe auf dem Skank")
+_amb = [generator.erzeugen("Ambient-Techno", saat=s) for s in range(20)]
+pruef(sum(p_["spuren"][5]["p"]["typ"] < 0.5 for p_ in _amb) >= 16, "Ambient-Techno: ein weiches Instrument statt der Acid-Linie")
+_sw_intro = []
+for s in range(30):
+    p_ = generator.erzeugen("Synthwave", saat=s)
+    mel = [i for i, s_ in enumerate(p_["muster"][0]["spuren"][5][:32]) if s_]
+    if mel and max(mel) < 16 and not any(p_["muster"][0]["spuren"][4]):
+        _sw_intro.append(s)
+pruef(not _sw_intro, f"Synthwave: kein Intro aus einem halben Arpeggio mehr {_sw_intro[:3]}")
+_neu = ["kick Linn 1", "snare Linn", "hat CR78 zu", "kick 808 Boom 1", "bass 808 sauber 1", "taste Lofi Keys 3", "ton Lofi Akkord Moll9", "blas Melodica 1",
+        "snare Boom Bap 1", "hat Trap zu 1", "fx Scratch 1"]
+pruef(all(n_ in klang.frei_liste() for n_ in _neu) and all(klang.merkmal("frei/" + n_) for n_ in _neu), "neue Klänge (Trommel-Maschinen, Hip-Hop, Melodica) da und vermessen")
+
 if fehler:
     print(f"{len(fehler)} Fehler:", *fehler, sep="\n  ")
     sys.exit(1)

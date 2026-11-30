@@ -168,6 +168,10 @@ def ton_entscheiden(x, ton, sicher, tonal=True):
 
 
 TROMMELN = ("kick", "snare", "hat", "perc", "clap", "rim", "tom")
+# selbst berechnete Klänge, deren Ton feststeht (die FM-Glocken und die Akkorde täuschen die Messung um eine Oktave)
+BEKANNT = {**{f"ton Glocke weich {i + 1}": 60 + 12 * i for i in range(3)},
+           **{f"ton Lofi Akkord {n}": 60 for n in ("Dur7", "Moll11", "Moll7", "Moll9", "Sus")}}
+OHNE_TON = {f"fx Scratch {i}" for i in (1, 2, 3)}
 
 
 def ist_tonal(name):
@@ -242,8 +246,11 @@ if __name__ == "__main__":
     for i, name in enumerate(klang.NAMEN):
         raus[name] = messen(klang.wav_lesen(klang.pfad(tmp, i), SR), tonal=ist_tonal(name))
     soll = vcsl_noten(os.path.join(hier, "werkzeug", "vcsl_plan.json"))
+    soll.update(BEKANNT)
     for name in klang.frei_liste():
         raus["frei/" + name] = messen(klang.wav_lesen(klang.frei_pfad(name), SR), soll.get(name), ist_tonal("frei/" + name))
+        if name in OHNE_TON:
+            raus["frei/" + name].update(ton=None, sicher=0.0)
     with open(os.path.join(hier, "samples", "merkmale.json"), "w", encoding="utf-8") as f:
         json.dump(raus, f, ensure_ascii=False, indent=0, sort_keys=True, allow_nan=False)
     print(len(raus), "Klänge vermessen")

@@ -102,7 +102,7 @@ def _gemuet(projekt):
         d = generator.STILE.get(projekt.get("stil"), {})
     except Exception:
         d = {}
-    ruhig = bool(d.get("ruhig") or d.get("welle") or projekt.get("stil") == "Ambient-Techno")
+    ruhig = bool(d.get("ruhig") or d.get("welle") or d.get("hiphop") or projekt.get("stil") == "Ambient-Techno")
     return {"ruhig": ruhig, "psy": d.get("psy", 0), "dub": d.get("ruhig") == 2}
 
 

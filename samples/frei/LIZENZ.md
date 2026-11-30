@@ -911,3 +911,85 @@ kick Dub 1, kick Dub 2, kick Dub 3, kick Dub 4, kick Samt 1, kick Samt 2, kick S
 Diese Klänge hat `werkzeug/hitech_bauen.py` errechnet (FM, Säge, Rauschen, Filter, Hall) – keine fremden Aufnahmen. Sie stehen ebenfalls unter CC0.
 
 kick Welle 1, kick Welle 2, kick Welle 3, kick Welle 4, kick Welle 5, kick Welle 6, snare Gate 1, snare Gate 2, snare Gate 3, snare Gate 4, snare Gate 5, snare Gate 6, snare Gate 7, snare Gate 8, hat Welle 1, hat Welle 2, hat Welle 3, hat Welle 4, perc Tom Welle 1, perc Tom Welle 2, perc Tom Welle 3, perc Tom Welle 4, perc Tom Welle 5, perc Tom Welle 6, kick Hitech 1, kick Hitech 2, kick Hitech 3, kick Hitech 4, kick Hitech 5, kick Hitech 6, kick Hitech 7, kick Hitech 8, hat Hitech 1, hat Hitech 2, hat Hitech 3, hat Hitech 4, snare Hitech 1, snare Hitech 2, snare Hitech 3, psy Laser 1, psy Laser 2, psy Laser 3, psy Laser 4, psy Laser 5, psy Laser 6, psy Laser 7, psy Laser 8, psy Zwitscher 1, psy Zwitscher 2, psy Zwitscher 3, psy Zwitscher 4, psy Zwitscher 5, psy Zwitscher 6, psy Zwitscher 7, psy Zwitscher 8, psy Morse 1, psy Morse 2, psy Morse 3, psy Morse 4, psy Morse 5, psy Morse 6, psy Gummi 1, psy Gummi 2, psy Gummi 3, psy Gummi 4, psy Gummi 5, psy Gummi 6, kick Psycore 7, kick Psycore 8, kick Psycore 9, kick Psycore 10, psy Grollen 1, psy Grollen 2, psy Grollen 3, psy Grollen 4, psy Grollen 5, psy Grollen 6, psy Schrei 1, psy Schrei 2, psy Schrei 3, psy Schrei 4, psy Schrei 5, psy Schrei 6, psy Kettensäge 1, psy Kettensäge 2, psy Kettensäge 3, psy Kettensäge 4, atmo Abgrund 1, atmo Abgrund 2, atmo Abgrund 3, atmo Abgrund 4
+## Alte Trommel-Maschinen (gemeinfrei)
+
+https://github.com/oramics/sampled, Ordner `DM/…/samples` – laut der Beschreibung jeder Maschine „license: Public Domain“ (Quellen: boxedear.com, machines.hyperreal.org, progsounds.com, submodern.com).
+
+| Klang | Maschine | Datei |
+|---|---|---|
+| kick Linn 1 | LinnDrum LM-2 | `kick.wav` |
+| kick Linn 2 | LinnDrum LM-2 | `kick-alt.wav` |
+| snare Linn hoch | LinnDrum LM-2 | `snare-h.wav` |
+| snare Linn | LinnDrum LM-2 | `snare-m.wav` |
+| snare Linn tief | LinnDrum LM-2 | `snare-l.wav` |
+| snare Linn Clap | LinnDrum LM-2 | `clap.wav` |
+| snare Linn Rim hoch | LinnDrum LM-2 | `stick-h.wav` |
+| snare Linn Rim | LinnDrum LM-2 | `stick-m.wav` |
+| snare Linn Rim tief | LinnDrum LM-2 | `stick-l.wav` |
+| hat Linn zu | LinnDrum LM-2 | `hihat-closed.wav` |
+| hat Linn zu kurz | LinnDrum LM-2 | `hihat-closed-short.wav` |
+| hat Linn zu lang | LinnDrum LM-2 | `hihat-closed-long.wav` |
+| hat Linn offen | LinnDrum LM-2 | `hihat-open.wav` |
+| hat Linn Ride | LinnDrum LM-2 | `ride.wav` |
+| fx Linn Crash | LinnDrum LM-2 | `crash.wav` |
+| hat Linn Cabasa | LinnDrum LM-2 | `cabasa.wav` |
+| hat Linn Tamburin | LinnDrum LM-2 | `tamb.wav` |
+| perc Linn Conga sehr hoch | LinnDrum LM-2 | `conga-hh.wav` |
+| perc Linn Conga hoch | LinnDrum LM-2 | `conga-h.wav` |
+| perc Linn Conga | LinnDrum LM-2 | `conga-m.wav` |
+| perc Linn Conga tief | LinnDrum LM-2 | `conga-l.wav` |
+| perc Linn Conga sehr tief | LinnDrum LM-2 | `conga-ll.wav` |
+| perc Linn Kuhglocke | LinnDrum LM-2 | `cowb.wav` |
+| perc Linn Tom sehr hoch | LinnDrum LM-2 | `tom-hh.wav` |
+| perc Linn Tom hoch | LinnDrum LM-2 | `tom-h.wav` |
+| perc Linn Tom | LinnDrum LM-2 | `tom-m.wav` |
+| perc Linn Tom tief | LinnDrum LM-2 | `tom-l.wav` |
+| perc Linn Tom sehr tief | LinnDrum LM-2 | `tom-ll.wav` |
+| kick CR78 1 | Roland CompuRhythm CR-78 | `kick.wav` |
+| kick CR78 2 | Roland CompuRhythm CR-78 | `kick-accent.wav` |
+| snare CR78 | Roland CompuRhythm CR-78 | `snare.wav` |
+| snare CR78 hart | Roland CompuRhythm CR-78 | `snare-accent.wav` |
+| snare CR78 Rim | Roland CompuRhythm CR-78 | `rim.wav` |
+| hat CR78 zu | Roland CompuRhythm CR-78 | `hihat.wav` |
+| hat CR78 zu hart | Roland CompuRhythm CR-78 | `hihat-accent.wav` |
+| hat CR78 Metall | Roland CompuRhythm CR-78 | `hihat-metal.wav` |
+| hat CR78 Becken | Roland CompuRhythm CR-78 | `cymbal.wav` |
+| hat CR78 Tamburin | Roland CompuRhythm CR-78 | `tamb-short.wav` |
+| hat CR78 Tamburin lang | Roland CompuRhythm CR-78 | `tamb-long.wav` |
+| perc CR78 Guiro | Roland CompuRhythm CR-78 | `guiro-short.wav` |
+| perc CR78 Guiro lang | Roland CompuRhythm CR-78 | `guiro-long.wav` |
+| perc CR78 Bongo hoch | Roland CompuRhythm CR-78 | `bongo-h.wav` |
+| perc CR78 Bongo tief | Roland CompuRhythm CR-78 | `bongo-l.wav` |
+| perc CR78 Conga | Roland CompuRhythm CR-78 | `conga-l.wav` |
+| perc CR78 Kuhglocke | Roland CompuRhythm CR-78 | `cowbell.wav` |
+| kick 505 | Roland TR-505 | `tr505-kick.wav` |
+| snare 505 | Roland TR-505 | `tr505-snare.wav` |
+| snare 505 Clap | Roland TR-505 | `tr505-clap.wav` |
+| snare 505 Rim | Roland TR-505 | `tr505-rim.wav` |
+| hat 505 zu | Roland TR-505 | `tr505-hihat-closed.wav` |
+| hat 505 offen | Roland TR-505 | `tr505-hihat-open.wav` |
+| hat 505 Ride | Roland TR-505 | `tr505-ride.wav` |
+| fx 505 Crash | Roland TR-505 | `tr505-crash.wav` |
+| perc 505 Conga hoch | Roland TR-505 | `tr505-conga-h.wav` |
+| perc 505 Conga tief | Roland TR-505 | `tr505-conga-l.wav` |
+| perc 505 Kuhglocke hoch | Roland TR-505 | `tr505-cowb-h.wav` |
+| perc 505 Kuhglocke tief | Roland TR-505 | `tr505-cowb-l.wav` |
+| perc 505 Timbal | Roland TR-505 | `tr505-timbal.wav` |
+| perc 505 Tom hoch | Roland TR-505 | `tr505-tom-h.wav` |
+| perc 505 Tom | Roland TR-505 | `tr505-tom-m.wav` |
+| perc 505 Tom tief | Roland TR-505 | `tr505-tom-l.wav` |
+| kick Rhythm King | Maestro Rhythm King MRK-2 | `kick.wav` |
+| snare Rhythm King | Maestro Rhythm King MRK-2 | `snare.wav` |
+| hat Rhythm King zu | Maestro Rhythm King MRK-2 | `hihat-closed.wav` |
+| hat Rhythm King offen | Maestro Rhythm King MRK-2 | `hihat-open.wav` |
+| hat Rhythm King Becken | Maestro Rhythm King MRK-2 | `cymball-short.wav` |
+| fx Rhythm King Becken lang | Maestro Rhythm King MRK-2 | `cymball-long.wav` |
+| perc Rhythm King Holz | Maestro Rhythm King MRK-2 | `block.wav` |
+| perc Rhythm King Bongo | Maestro Rhythm King MRK-2 | `bongo.wav` |
+| perc Rhythm King Claves | Maestro Rhythm King MRK-2 | `clave.wav` |
+| perc Rhythm King Tom | Maestro Rhythm King MRK-2 | `tom.wav` |
+## Selbst berechnet: Hip-Hop, Dub und Ambient
+
+Diese Klänge hat `werkzeug/hiphop_bauen.py` errechnet (Sinus, FM, Rauschen, Filter, Hall, Lo-Fi) – keine fremden Aufnahmen. Sie stehen ebenfalls unter CC0.
+
+kick 808 Boom 1, kick 808 Boom 2, kick 808 Boom 3, kick 808 Boom 4, bass 808 sauber 1, bass 808 Zerre 1, bass 808 kurz 1, bass 808 lang 1, kick Boom Bap 1, kick Boom Bap 2, kick Boom Bap 3, kick Boom Bap 4, kick Boom Bap 5, kick Boom Bap 6, snare Boom Bap 1, snare Boom Bap 2, snare Boom Bap 3, snare Boom Bap 4, snare Boom Bap 5, snare Boom Bap 6, snare Rim Boom Bap 1, snare Rim Boom Bap 2, snare Rim Boom Bap 3, snare Schnipp 1, snare Schnipp 2, snare Schnipp 3, snare Trap Clap 1, snare Trap Clap 2, snare Trap Clap 3, snare Trap 1, snare Trap 2, hat Trap zu 1, hat Trap zu 2, hat Trap zu 3, hat Trap zu 4, hat Trap offen 1, hat Trap offen 2, hat Boom Bap 1, hat Boom Bap 2, hat Boom Bap 3, hat Boom Bap offen 1, taste Lofi Keys 1, taste Lofi Keys 2, taste Lofi Keys 3, taste Lofi Keys 4, taste Lofi Keys 5, ton Lofi Akkord Moll9, ton Lofi Akkord Moll7, ton Lofi Akkord Moll11, ton Lofi Akkord Dur7, ton Lofi Akkord Sus, fx Scratch 1, fx Scratch 2, fx Scratch 3, blas Melodica 1, blas Melodica 2, blas Melodica 3, fx Federhall 1, fx Federhall 2, ton Glocke weich 1, ton Glocke weich 2, ton Glocke weich 3

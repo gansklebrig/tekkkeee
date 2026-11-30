@@ -455,6 +455,7 @@ Eine vorgemerkte Variation blinkt im Live-Fenster jetzt als ganzes Feld, bis der
 | Tekk, Hardtekk, Techno, Acid, Psy-Bounce | Haupt (ohne Melodie) · Voll · Break · zwei Aufbauten mit Trommelwirbel · Gipfel · Nackt (Kick, Hat, Bass) |
 | Psytrance, Dark Psy, Hi-Tech, Psycore | Intro = Raum und Geräusch, der Bass kommt erst mit der Kick · „Kick & Bass“ = das rollende Herz · im Break steht die Melodie allein über der Fläche |
 | Downtempo, Dub, Dub-Techno, Ambient-Techno | kein Trommelwirbel: statt „Aufbau“ eine **Schwebe** ohne Kick, die sich füllt · **Riddim** = Kick, Snare, Bass · Break = Bass und Akkorde im Echo · „Alle“ statt Gipfel |
+| Hip-Hop | **Strophe** (Trommeln, Bass, Akkorde – Platz für die Stimme) · **Hook** (mit Melodie) · **Pause** (ohne Trommeln) · **Stopp** (alles bricht weg bis auf die Hat, zurück auf der Eins) · **Beat** (Kick, Snare, Hat, Bass) · kein Trommelwirbel, keine Filterfahrt |
 | Synthwave, Darkwave | **Strophe** (Bass, Trommeln, Fläche – ohne Melodie) und **Refrain** (mit Arpeggio bzw. Klage) · Intro = Fläche und Arpeggio · Break = Fläche, Melodie, Toms |
 
 Die Namen stehen unter den Variations-Knöpfen. Die Kette folgt derselben Dramaturgie.
@@ -682,6 +683,7 @@ Welche Bauarten ein Stil ziehen kann (die Grundform kommt etwa bei jedem fünfte
 - **Psytrance · Dark Psy · Hi-Tech:** Erzähler, Lauf, Frage und Antwort, Luftloch, Dreierfigur, Riff, Hypnose, Trommelfeuer, Langer Atem, Peitsche, Oktavantwort, Arpeggio
 - **Psycore:** Lauf, Frage und Antwort, Luftloch, Trommelfeuer, Peitsche, Hypnose, Langer Atem, Dreierfigur, Oktavantwort, Arpeggio
 - **Ambient-Techno · Downtempo · Dub · Dub-Techno:** Arpeggio, Frage und Antwort, Weite, Versetzt, Halbzeit, Hypnose, Bruch, Keim, Oktavantwort, Luftloch, Hymne, Langer Atem
+- **Hip-Hop:** Hypnose, Frage und Antwort, Langer Atem, Luftloch, Keim, Halbzeit, Versetzt, Oktavantwort
 - **Synthwave · Darkwave:** Gesang, Erzähler, Frage und Antwort, Halbzeit, Hypnose, Oktavantwort, Luftloch, Versetzt, Bruch, Langer Atem, Anderer Bass, Dreierfigur, Weite
 
 **Gemischt:** etwa jeder vierte Wurf zieht zwei Bauarten, die sich nicht in die Quere kommen – je eine aus verschiedenen Gruppen
@@ -735,6 +737,7 @@ Welche Formen ein Stil ziehen kann:
 - **Psytrance · Dark Psy · Hi-Tech:** Reise, Bogen, Langer Anlauf, Zwei Gipfel, Wellen, Kaltstart
 - **Psycore:** Dauerdruck, Bogen, Tür ins Haus, Zwei Gipfel, Kaltstart
 - **Ambient-Techno · Downtempo · Dub · Dub-Techno:** Bogen, Sitzung, Ebbe und Flut, Langer Anlauf, Schleife
+- **Hip-Hop:** Strophe und Refrain, Brücke, Bogen, Kaltstart, Schleife, Sitzung
 - **Synthwave · Darkwave:** Strophe und Refrain, Brücke, Bogen, Zwei Gipfel, Ebbe und Flut, Kaltstart
 
 Die Würfel-Art lenkt mit: **Minimal** und **Verträumt** ziehen meist die ruhigen Formen (Langer Anlauf, Sitzung, Schleife,
@@ -866,3 +869,37 @@ In Psytrance, Dark Psy, Hi-Tech, Acid und Hardtekk ist die Melodie jetzt ein kur
 nur zwei Farbtöne nutzt. Die betonten Schritte liegen fest, und der Oktavsprung kommt immer an derselben Stelle. Das Motiv
 läuft dreimal gleich und wird beim vierten Mal beantwortet. Vorher wählte jeder Schritt frei aus der Tonleiter, darum blieb
 nichts im Ohr.
+
+## Hip-Hop, Stile nachgeschärft, 133 neue Klänge (ab 0.60)
+
+**Hip-Hop** ist der 16. Stil. Jeder Wurf zieht eine von drei Spielarten (sie steht in der Meldung nach dem Würfeln):
+- **Boom Bap** (86–96 BPM, kräftiger Swing): staubige Kick auf der Eins und versetzt, Snare auf Zwei und Vier mit Geisternoten,
+  Hats in geswingten Achteln, gezupfter Bass, gechoppte Akkorde wie aus einer Platte geschnitten, Bläser, Rhodes oder Streicher,
+  dazu Scratches.
+- **Lo-Fi** (72–88 BPM, viel Swing): weiche Trommeln, Fingerschnipsen, Lo-Fi-E-Piano-Akkorde, die liegen, Knistern oder Regen.
+- **Trap** (134–150 BPM im halben Tempo): synkopierte Kick, Clap auf der Drei, Hats mit Wirbeln (Triolen, 32tel), lange
+  808-Bässe, die mit der Kick gehen, eine kurze Glocken- oder Flöten-Figur.
+Die Akkordfolge kreist um ein, zwei Akkorde. Die Strophe lässt Platz für die Stimme (keine Melodie), die Hook bringt sie.
+
+**Passende Klänge je Stil:** Becken, Percussion und Effekte zog der Würfel bisher aus allen Klängen der Gruppe – so kamen weiche
+Rasseln ins Hardtekk und Regen ins Acid. Jetzt hat jede Stil-Familie ihren Klang-Charakter: Tekk, Hardtekk, Techno, Acid und
+Psy-Bounce nehmen nur harte, elektronische Hats, Percussion und Effekte; Ambient-Techno nur weiche (Shaker, Holz, Glas, Regen,
+Wind); Dub, Hip-Hop und die Wellen haben eigene Listen.
+
+**Stile nachgeschärft:**
+- **Hardtekk** ist weniger wahllos: Clap auf Zwei und Vier (vorher eine Snare auf jedem Off-Beat zusätzlich zu Hat und Bass),
+  die Kick stampft gerade durch, weniger Stabs, die Lead-Figur wiederholt sich.
+- **Dub:** der Skank sitzt immer auf Zwei und Vier (auch „chka-chka“ oder mit blubbernder Orgel) und wird nie mehr ausgedünnt;
+  Melodica, Posaune, Trompete, Saxofon oder Orgel singen; Effekte sind Sirene, Federhall und Echo-Tropfen; am Ende mancher Teile
+  dreht sich das Echo auf dem Skank (und der Rim) kurz auf – der Echo-Wurf, der in den nächsten Teil hinüberhallt.
+- **Ambient-Techno:** statt der quietschenden Acid-Linie spielt ein weiches Instrument (Glocken, Kalimba, Vibraphon, Rhodes,
+  Celesta …) wenige Töne mit viel Echo; Fläche und weiche Klänge bleiben unangetastet.
+- **Synthwave-Intros** beginnen wie die Platten des Genres: **Nachtfahrt** (Fläche, darunter der Achtel-Bass), **Arpeggio**
+  (das ganze Arpeggio über der Fläche), **Maschine** (Kick, Hat auf dem „und“, Bass) oder **Aufgang** (Fläche allein, am Ende
+  der Tom-Lauf). Vorher war es ein halbes Arpeggio.
+
+**133 neue Klänge** (jetzt rund 1300, alle frei): die alten Trommel-Maschinen LinnDrum LM-2, Roland CR-78, Roland TR-505 und
+Maestro Rhythm King (gemeinfrei, für Synthwave, Darkwave und Hip-Hop) und 62 selbst berechnete: 808-Kicks und 808-Bässe,
+Boom-Bap-Kicks und -Snares, Rimshots, Fingerschnipsen, Trap-Claps und -Hats, ein Lo-Fi-E-Piano in fünf Lagen, Lo-Fi-Akkorde
+(Moll 7, Moll 9, Moll 11, Dur 7, Sus), Scratches, eine Melodica, Federhall und weiche Glocken. Herkunft in `samples/frei/LIZENZ.md`.
+
