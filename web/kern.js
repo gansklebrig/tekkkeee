@@ -134,14 +134,42 @@ function klangLaden(slot, anspielen) {
     d = new Float32Array(d);
     const g2 = geladen.get(slot);
     if (g2) g2.bytes = d.length * 4;
-    const b = { c: "sample", slot, d };
+    const [h1, h2] = oktaven(d);
+    if (g2) g2.bytes += ((h1 ? h1.length : 0) + (h2 ? h2.length : 0)) * 4;
+    const b = { c: "sample", slot, d, h1, h2 };
     if (anspielen != null) b.trig = anspielen;
-    knoten.port.postMessage(b, [d.buffer]);
+    knoten.port.postMessage(b, [d.buffer].concat(h1 ? [h1.buffer] : [], h2 ? [h2.buffer] : []));
   })().catch((e) => { geladen.delete(slot); if (window.melde) window.melde("Ein Klang lässt sich nicht laden (" + slot + ")", 3); throw e; });
   geladen.set(slot, { versprechen, zeit: ++ladeZaehler, bytes: 0 });
   aufraeumen();
   return versprechen;
 }
+
+/* Für hoch gestimmte Töne: dieselbe Aufnahme mit halber und viertel Abtastrate, vorher tiefpass-gefiltert (Halbband, 47 Abgriffe,
+   Blackman) – dieselben Zahlen wie klang.py am Zynthian. Die Ton-Maschine liest ab rund +6 Halbtönen daraus, sonst kratzt es. */
+const HALBBAND = (() => {
+  const n = 47, h = new Float64Array(n);
+  let s = 0;
+  for (let i = 0; i < n; i++) {
+    const k = i - (n - 1) / 2, w = 0.42 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1)) + 0.08 * Math.cos(4 * Math.PI * i / (n - 1));
+    h[i] = (k === 0 ? 0.5 : Math.sin(Math.PI * 0.5 * k) / (Math.PI * k)) * w; s += h[i];
+  }
+  for (let i = 0; i < n; i++) h[i] /= s;
+  return h;
+})();
+function halbieren(x, n) {
+  if (n < 64) return null;
+  const m = n >> 1, y = new Float32Array(m), h = HALBBAND;
+  for (let j = 0; j < m; j++) {
+    let a = 0;
+    const c = 2 * j - 23;
+    const von = Math.max(0, -c), bis = Math.min(47, n - c);
+    for (let i = von; i < bis; i++) a += x[c + i] * h[i];
+    y[j] = a;
+  }
+  return y;
+}
+function oktaven(d) { const h1 = halbieren(d, d.length); return [h1, h1 ? halbieren(h1, h1.length) : null]; }
 
 function aufraeumen() {                          // beim Stöbern im Regal sammeln sich Klänge an: die ältesten unbenutzten wieder freigeben
   let summe = 0;

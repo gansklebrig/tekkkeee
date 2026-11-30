@@ -18,6 +18,7 @@ class TekkTon extends AudioWorkletProcessor {
     this.zeiger = { l: this.x.tw_aus_l(), r: this.x.tw_aus_r(), s: this.x.tw_schritte() };
     this.puffer = null;
     this.samples = new Map();                            // Platz → Zeiger im Kern-Speicher
+    this.mips = new Map();                               // Platz → Zeiger der gefilterten Fassungen (halbe, viertel Abtastrate)
     this.plen = new Array(NPAT).fill(16);
     this.auto = new Map();                               // Muster → Map(Ziel → Werte je Schritt)
     this.basis = new Map(); this.autoIst = new Map(); this.autoSoll = new Map();
@@ -128,11 +129,30 @@ class TekkTon extends AudioWorkletProcessor {
       x.tm_set_sample(b.slot, p, n + 1);
       if (alt) x.tw_sample_frei(alt);
       this.samples.set(b.slot, p);
+      // gefilterte Fassungen für hoch gestimmte Töne (wenn die Ton-Maschine sie kennt)
+      for (const q of this.mips.get(b.slot) || []) x.tw_sample_frei(q);
+      this.mips.delete(b.slot);
+      if (x.tm_set_mip) {
+        const neu = [];
+        [b.h1, b.h2].forEach((h, stufe) => {
+          if (!h) return;
+          const q = x.tw_sample_platz(h.length);
+          if (!q) return;
+          this.sicht();
+          this.f32.set(h, q >> 2);
+          this.f32.fill(0, (q >> 2) + h.length, (q >> 2) + h.length + 4);
+          x.tm_set_mip(b.slot, stufe, q, h.length);
+          neu.push(q);
+        });
+        this.mips.set(b.slot, neu);
+      }
       if (b.trig != null) x.tm_trigger(b.trig, b.n || 0, 110);
       this.port.postMessage({ geladen: b.slot });
     } else if (c === "sample_weg") {
       const alt = this.samples.get(b.slot);
       if (alt) { x.tm_set_sample(b.slot, 0, 0); x.tw_sample_frei(alt); this.samples.delete(b.slot); }
+      for (const q of this.mips.get(b.slot) || []) x.tw_sample_frei(q);
+      this.mips.delete(b.slot);
     } else if (c === "takt") {                           // ein ganzer neuer Track: erst zur nächsten Eins umschalten
       this.takt = (this.takt || []).concat(b.befehle);
       if (!this.spielt) { this.takt_anwenden(); this.weichAus(); }

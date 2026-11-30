@@ -78,6 +78,12 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
+## Kein Kratzen bei hoch gespielten Klängen (ab 1.14)
+
+Wie am Zynthian (0.50): spielt eine Spur einen Klang ab rund +6 Halbtönen über seiner Aufnahme, liest die Ton-Maschine aus einer
+vorher sauber gefilterten Fassung. Vorher falteten sich die Höhen zurück – ein leises, metallisches Kratzen bei hoch gespielten
+Saxofonen, Gitarren, Harfen. Im Abbau-Übergang halten Kick und Hat den Puls, wenn im alten Muster kaum Tonales spielt.
+
 ## Bewertungen hochladen (ab 1.13)
 
 Jede Bewertung – Wurf „passt“ / „nein“, Klang 👍 / 👎 – wird mit Stil, Art, Bauart, Liedform, Tempo, Tonart und allen Klängen im
