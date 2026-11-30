@@ -760,3 +760,9 @@ und Fluss bleiben unter 2 dB. Aufbau, Bass-Tausch, Abbau, Echo-Brücke und Nebel
 - **Tonart beim Würfeln:** sie bleibt jetzt öfter (etwa 4 von 10 Würfen). Wechselt sie, dann meist in eine Tonart mit genau
   denselben Tönen (z. B. D Moll → F Dur → A Phrygisch) – dort reibt beim Übergang kein einziger Ton. Tonarten, in denen ein Ton
   anders ist (Quinte, Quarte), kommen seltener. Wer gar keinen Wechsel will: Menü → „Tonart beim Würfeln: bleibt, wie sie ist“.
+
+## Bewertungen mit Bauart und Liedform (ab 0.49)
+
+Jede Bewertung im Tagebuch (das als Bericht ins Diagnose-Repository geht) enthält jetzt auch die **Bauart** und die **Liedform**
+des Wurfs. So lässt sich später ablesen, welche Bauweisen je Stil gefallen. Die Handy-App schreibt dasselbe Tagebuch und kann es
+ebenfalls hochladen (dort im Menü unter „Bewertungen hochladen“).

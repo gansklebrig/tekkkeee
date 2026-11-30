@@ -1062,8 +1062,8 @@ s_ = geschmack.laden()
 pruef(s_["arten"].get("Tekk/Klassisch") == -1.0 and app.projekt["name"] != name_w, "ZS3 + Regler 2 drücken: passt doch nicht – Bewertung gedreht, es wird neu gewürfelt")
 time.sleep(0.3)                                                  # (das Tagebuch schreibt ein eigener Faden)
 zeilen_, gesamt_ = geschmack.tagebuch_neu(0)
-pruef(gesamt_ >= 2 and any('"wurf gut"' in z_ and '"stil": "Tekk"' in z_ and '"klaenge"' in z_ and '"bpm"' in z_ for z_ in zeilen_),
-      f"jede Bewertung steht mit Stil, Art, Tempo, Tonart und Klängen im Tagebuch ({gesamt_} Einträge)")
+pruef(gesamt_ >= 2 and any('"wurf gut"' in z_ and '"stil": "Tekk"' in z_ and '"klaenge"' in z_ and '"bpm"' in z_ and '"bau"' in z_ and '"form"' in z_ for z_ in zeilen_),
+      f"jede Bewertung steht mit Stil, Art, Bauart, Liedform, Tempo, Tonart und Klängen im Tagebuch ({gesamt_} Einträge)")
 import bericht as _ber  # noqa: E402
 _ber._zuletzt.clear()
 vor_ = len(_ber.offen(tekk.DATEN))
