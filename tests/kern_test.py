@@ -103,7 +103,7 @@ for stil in generator.STIL_NAMEN:
             pb = generator.erzeugen(stil, saat=9100 + saat, bau=bau)
             m_ = [_j.dumps(mu["spuren"]) for mu in pb["muster"][:13]]
             ok_ = (pb["bau"] == bau and len(set(m_)) == 13 and not any(modell.muster_leer(mu) for mu in pb["muster"][:13])
-                   and pb["g"] == g0["g"] and pb["grundton"] == g0["grundton"] and [s_["p"] for s_ in pb["spuren"]] == [s_["p"] for s_ in g0["spuren"]]
+                   and pb["g"] == g0["g"] and pb["grundton"] == g0["grundton"] and [{k: v for k, v in s_["p"].items() if k != "tief"} for s_ in pb["spuren"]] == [{k: v for k, v in s_["p"].items() if k != "tief"} for s_ in g0["spuren"]]
                    and modell._entpacken(modell._packen(pb)) == pb)
             if not ok_:
                 _fehl.append((stil, bau, saat))
@@ -141,6 +141,25 @@ pruef(len(_noten) >= 20 and not _schief, f"{len(_noten)} Klänge mit Note im Dat
 for _n, _klasse_soll in (("ton Glockenspiel 2", 8), ("ton Kalimba 1", 9), ("ton Röhrenglocke 1", 10), ("blas Querflöte 4", None)):
     _m = klang.merkmal("frei/" + _n)
     pruef(_m is not None and (_klasse_soll is None or round(_m["ton"]) % 12 == _klasse_soll), f"{_n}: Ton {_m and _m['ton']} (vorher lag er eine Quarte bis Quinte daneben)")
+
+print("Klang-Feinschliff: Kick-Sub, Kleber, Hochpass unter Melodie und Fläche, kräftigerer Bass")
+_fs = []
+for stil in generator.STIL_NAMEN:
+    for saat in range(1, 9):
+        pf = generator.erzeugen(stil, saat=9700 + saat)
+        q4 = pf["spuren"][4]["p"]
+        for t_ in (5, 6, 7):
+            q = pf["spuren"][t_]["p"]
+            noten_ = [s_[1] for mu in pf["muster"] for s_ in mu["spuren"][t_] if s_]
+            if q.get("tief") and noten_ and (q.get("typ", 0) >= 0.5 or q.get("grund")):   # (Effekte ohne Ton: fester Hochpass bei 140 Hz)
+                ton_ = (q["grund"] + q.get("tune", 0)) if q.get("typ", 0) < 0.5 else (36 + pf["grundton"] % 12 + 12 * q.get("okt", 0) + q.get("tune", 0))
+                if q["tief"] > 0.71 * 440 * 2 ** ((ton_ + min(noten_) - 69) / 12) + 0.5 or q["tief"] > 180:
+                    _fs.append((stil, saat, t_, q["tief"]))
+        if not (0 <= pf["g"]["kicksub"] <= 0.5 and pf["g"]["kleber"] in (0.6, 0.8) and (q4.get("typ", 0) < 0.5 or q4["sub"] >= 0.25)):
+            _fs.append((stil, saat, "global", pf["g"]["kicksub"], pf["g"]["kleber"], q4.get("sub")))
+pruef(not _fs, f"der Hochpass liegt nie über dem tiefsten Ton einer Spur (höchstens 180 Hz), Kick-Sub und Kleber im Rahmen {_fs[:3]}")
+pruef(generator.erzeugen("Psytrance", saat=3)["g"]["kicksub"] > generator.erzeugen("Synthwave", saat=3)["g"]["kicksub"],
+      "dünne Psy-Kicks bekommen mehr Sub als die ohnehin tiefen Synthwave-Kicks")
 
 print("Liedformen: die Kette ist nicht jedes Mal gleich gebaut")
 _ffehl, _fges, _fart = [], _c.defaultdict(set), _c.Counter()

@@ -1470,6 +1470,66 @@ def festhalten(neu, alt, spuren):
     return neu
 
 
+# ---------------------------------------------------------------------------------------------
+# Klang-Feinschliff: was einen fertig gemischten Track ausmacht (gemessen an allen Stilen, siehe ANLEITUNG „Fertiger Klang“)
+#   Kick-Sub  – ein kurzer Sinus auf dem Grundton unter der Kick: wo die Kick unten dünn ist (Psy, Psycore, Darkwave …)
+#   Kleber    – Bus-Kompressor auf der Summe: am stärksten bei den Ruhigen (sie lagen 5 dB leiser, mit 15 dB Spitzen über dem Mittel)
+#   Tiefen    – Hochpass unter Melodie, Fläche und Effekten: knapp unter ihrem tiefsten Ton, höchstens 180 Hz
+#   Bass      – mehr Sub (Synth) bzw. eine Sub-Schicht (Sample-Bass), etwas mehr Zerre mit Glättung, Platz für die Kick
+# ---------------------------------------------------------------------------------------------
+KICK_SUB = {"Tekk": 0.35, "Hardtekk": 0.35, "Techno": 0.1, "Acid": 0.1, "Psy-Bounce": 0.35, "Ambient-Techno": 0.25, "Psytrance": 0.5,
+            "Dark Psy": 0.4, "Hi-Tech": 0.4, "Psycore": 0.45, "Downtempo": 0.3, "Dub": 0.2, "Dub-Techno": 0.0, "Synthwave": 0.0, "Darkwave": 0.4}
+BASS_MEHR = {"tekk": (0.1, 0.05), "techno": (0.0, 0.05), "psy": (0.15, 0.05), "core": (0.15, 0.05), "ruhig": (0.4, 0.0), "welle": (0.1, 0.05)}
+
+
+def _kennung(sp):
+    if sp.get("eigen"):
+        return sp["eigen"]
+    s = int(sp["p"].get("sample", 0))
+    return klang.NAMEN[s] if 0 <= s < len(klang.NAMEN) else None
+
+
+def _feinschliff(p, stil):
+    g = p["g"]
+    fam = bau_familie(stil)
+    kick = p["spuren"][0]
+    ks = KICK_SUB.get(stil, 0.25)
+    m0 = klang.merkmal(_kennung(kick)) if kick["p"].get("typ", 0) < 0.5 else None
+    if m0 and m0.get("hell", 999) < 90:                          # die Kick ist fast nur Sub: weniger dazu
+        ks *= 0.5
+    g["kicksub"] = round(ks, 2)
+    g["kleber"] = 0.8 if fam == "ruhig" else 0.6
+    wurzel = 36 + int(p.get("grundton", 0)) % 12
+    for t_, sp in enumerate(p["spuren"]):
+        q = sp["p"]
+        tief_ton = None
+        if q.get("typ", 0) < 0.5:
+            m = klang.merkmal(_kennung(sp)) if _kennung(sp) else None
+            if m and m.get("ton") is not None and m.get("sicher", 0) >= 0.55:
+                q["grund"] = round(float(m["ton"]), 2)
+                tief_ton = q["grund"] + float(q.get("tune", 0))
+        else:
+            tief_ton = wurzel + 12 * float(q.get("okt", 0)) + float(q.get("tune", 0))
+        if t_ in (5, 6, 7):
+            noten = [s_[1] for mu in p["muster"] for s_ in mu["spuren"][t_] if s_]
+            if tief_ton is not None and noten:
+                f = 440.0 * 2 ** ((tief_ton + min(noten) - 69) / 12)
+                schnitt = min(180.0, 0.7 * f)
+                q["tief"] = round(schnitt, 1) if schnitt >= 40 else 0
+            elif q.get("typ", 0) < 0.5:
+                m = klang.merkmal(_kennung(sp)) if _kennung(sp) else None
+                q["tief"] = 140.0 if m and m.get("hell", 0) > 900 and t_ == 7 else 0
+    bass = p["spuren"][4]["p"]
+    sub_mehr, zerre_mehr = BASS_MEHR.get(fam, (0.1, 0.05))
+    if bass.get("typ", 0) >= 0.5:
+        bass["sub"] = round(min(0.85, float(bass.get("sub", 0)) + sub_mehr * (1 if fam != "ruhig" else 0.25)), 2)
+        bass["drive"] = round(min(0.6, float(bass.get("drive", 0)) + zerre_mehr), 2)
+    else:
+        bass["sub"] = round(sub_mehr if bass.get("grund") else 0.0, 2)
+    if fam in ("tekk", "techno", "welle") and bass.get("sc", 0) < 0.45:
+        bass["sc"] = 0.45                                        # der Bass macht der Kick Platz: kurz, nur am Anschlag
+
+
 def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None):
     if stil not in STILE:
         stil = "Tekk"
@@ -1712,6 +1772,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if p["form"] != "Bogen":
         p["kette"], p["kette_n"] = _kette_form(rk, p["form"], sanft=bool(ruhig or stil == "Ambient-Techno"))
     p["kette"], p["kette_n"] = _entschaerfen(random.Random(f"{stil}/{saat}/kette-ruhiger"), p["kette"], p["kette_n"], p["form"], float(p["g"]["bpm"]))
+    _feinschliff(p, stil)
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"
     p.pop("_flaeche", None)

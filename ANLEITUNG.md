@@ -803,3 +803,22 @@ paar Momente kam ein Aufbau und ein Break. Jetzt laufen die Abschnitte so lange 
 Vier-Takt-Phrasen: Haupt- und Voll-Teile und der Gipfel 8–16 Takte (bei schnellen Stilen bis 32), Break, Nackt, Intro und
 Outro 4–8, ein Aufbau 2 Takte. Höchstens ein Break und ein Aufbau je Kette (bei „Zwei Gipfel“ und „Dauerdruck“ manchmal zwei
 Aufbauten). Eine Kette dauert so rund 3 Minuten (Dub gut 4). Im Lied-Fenster lässt sich jede Länge wie gewohnt ändern.
+
+## Fertiger Klang: Kick-Sub, kräftigerer Bass, Platz in den Tiefen, Kleber (ab 0.53)
+
+Vorher an allen 15 Stilen gemessen, dann gebaut, dann nachgemessen. Alles wird beim Würfeln je Stil eingestellt:
+
+- **Kick-Sub:** unter die Kick legt die Maschine einen kurzen Sinus auf dem Grundton der Tonart (37–69 Hz), mit kleinem
+  Tonhöhen-Fall beim Anschlag – so trägt die Kick auch auf kleinen Boxen. Am stärksten dort, wo die Kicks unten dünn waren
+  (Psytrance, Psycore, Hi-Tech, Darkwave, Tekk); bei Techno, Synthwave und Dub-Techno kaum oder gar nicht (die sind schon tief).
+  Global-Regler **„Kick-Sub“** (0 = aus).
+- **Bass:** Synth-Bässe bekommen mehr Sub und etwas mehr Zerre; hinter der Zerre glättet ein sanfter Tiefpass das Kratzen oben.
+  Sample-Bässe der ruhigen Stile bekommen eine Sub-Schicht eine Oktave tiefer (nie im Einklang – das gäbe ein Schweben).
+  Bei Tekk, Techno und Synthwave macht der Bass der Kick am Anschlag kurz Platz.
+- **Platz in den Tiefen:** Melodie, Fläche und Effekte bekommen einen Hochpass knapp unter ihrem tiefsten Ton (höchstens 180 Hz) –
+  ihr Grummeln unten nimmt Kick und Bass nicht mehr die Luft. Ihre Töne selbst bleiben unberührt.
+- **Kleber:** ein Bus-Kompressor auf der Summe. Seine Schwelle folgt dem mittleren Pegel des Stücks, er drückt, was darüber
+  hinausschießt (2,5 : 1), und hebt den Rest wieder an; danach rundet ein weicher Begrenzer nur die obersten Spitzen.
+  Gemessen: rund 1 dB dichter und lauter, kein Zusatz an Höhen (also kein Kratzen). Global-Regler **„Kleber“** (0 = aus).
+
+Gespeicherte Tracks bekommen den Kleber ebenfalls (Standard 0,6), aber keinen Kick-Sub – den bringt erst ein neuer Wurf.

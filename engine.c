@@ -21,11 +21,11 @@
 #define PI 3.14159265358979f
 
 enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUNE, P_SC, P_TYPE, P_WAVE, P_ENVMOD,
-       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, P_VAR, P_FX2, P_FOLGT, P_KEYREF, NP };
+       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, P_VAR, P_FX2, P_FOLGT, P_KEYREF, P_GRUND, P_TIEF, NP };
 enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
        G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
        G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT,
-       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, NG };
+       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, G_KICKSUB, G_KLEBER, NG };
 
 typedef struct { uint8_t flags, vel; int8_t note; uint8_t len, prob, ratch; int8_t mt; } Step;   /* flags: 1 an, 2 slide · mt: Versatz in % eines Schritts */
 typedef struct { uint32_t off; uint8_t len, d[3]; } MEv;
@@ -44,6 +44,8 @@ typedef struct {
     float freq, ftarget, aenv, fenv, vel, acc; double ph[4], ph2[4], phs;
     Svf f; float g, k; int fcount; float cut_s, vol_s;
     float peak, lastmidi; int midinote;
+    /* Klang-Feinschliff: Hochpass gegen Matsch unter Melodie und Fläche, Sub-Schicht unter Sample-Bässen, Glättung nach der Zerre */
+    Svf hf; float subf, subph, subenv, zlp;
 } Trk;
 
 static struct {
@@ -66,7 +68,9 @@ static struct {
     float mpeak[2], inpeak; uint32_t trigmask;
     float rec[4][4]; int nrec;
     MEv *mo; int nmo, maxmo;
-    float noise_lp; int pm; float limmin; float fk_s, vol_s, drive_s; int glatt; int geheilt;
+    float noise_lp; int pm; float limmin;
+    float ks_t, ks_amp, ks_ph; int ks_on;          /* Sub-Schicht unter der Kick */
+    float kdet, kgr, kmit;                         /* Kleber: Bus-Kompressor auf der Summe (kmit: mittlerer Pegel in dB) */ float fk_s, vol_s, drive_s; int glatt; int geheilt;
     int mute_q, seg; float shift;
     float fl[2048]; int flw; float ap_x[4], ap_y[4], fx_fb, fx_halt; int fx_n; double fx_ph; float fx_a, fx_d;
 } E;
@@ -131,7 +135,10 @@ static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_ab
     vel = vel > 127 ? 127 : (vel < 1 ? 1 : vel);
     float v = vel / 127.0f;
     E.trigmask |= 1u << ti;
-    if (ti == 0) E.sc = 1.0f;
+    if (ti == 0) {
+        E.sc = 1.0f;
+        if (E.g[G_KICKSUB] > 0.001f) { E.ks_on = 1; E.ks_t = 0; E.ks_amp = (vel / 127.0f) * (vel / 127.0f); }
+    }
     if (t->p[P_TYPE] < 0.5f) {                               /* Sample */
         int slot = (int)t->p[P_SAMPLE];
         if (slot < 0 || slot >= NSAMP || !E.smp[slot]) return;
@@ -149,6 +156,14 @@ static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_ab
         }
         n->on = 1; n->pos = 0; n->fade = 0; n->env = 1.0f; n->slot = slot;
         n->rate = powf(2.0f, halb / 12.0f);
+        /* Sub-Schicht: ein Sinus eine (oder zwei) Oktaven unter dem gespielten Ton, zwischen 30 und 62 Hz – nie im Einklang mit dem
+           Grundton der Aufnahme (ein paar Cent daneben gäbe ein langsames Schweben). Kennt die Spur den Ton ihrer Aufnahme nicht: keine. */
+        t->subf = 0;
+        if (t->p[P_GRUND] > 1.0f) {
+            float f0 = 440.0f * powf(2.0f, (t->p[P_GRUND] + t->p[P_TUNE] + (midi_abs ? note - 60 : note) - 69.0f) / 12.0f), fs = f0 * 0.5f;
+            while (fs > 62.0f) fs *= 0.5f;
+            if (fs >= 30.0f) t->subf = fs;
+        }
         n->gain = lg * v * v * (vel >= 110 ? 1.0f + 0.35f * t->p[P_ACCENT] : 1.0f);
     } else {                                                 /* Synth */
         float m = midi_abs ? note : E.g[G_ROOT] + E.g[G_TRANSPOSE] + note + 12.0f * t->p[P_OCT];
@@ -328,6 +343,24 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             }
             if (t->aenv < 2e-4f && (!t->gate || t->stage == 1)) { t->active = 0; t->f.ic1 = t->f.ic2 = 0; }
         }
+        if (ti == 0 && E.ks_on) {
+            /* Sub-Schicht unter der Kick: ein kurzer Sinus auf dem Grundton der Tonart (zwischen 37 und 69 Hz), der mit einem kleinen
+               Tonhöhen-Fall einsetzt – so trägt die Kick auch dort, wo ihre Aufnahme unten dünn ist */
+            if (!any) { memset(b, 0, n * sizeof(float)); any = 1; }
+            int pc = ((int)(E.g[G_ROOT] + E.g[G_TRANSPOSE]) % 12 + 12) % 12;
+            float fb = 440.0f * powf(2.0f, (26 + ((pc - 2 + 12) % 12) - 69.0f) / 12.0f);
+            float bpm = E.g[G_BPM] > 40 ? E.g[G_BPM] : 120, tau = 0.16f * 120.0f / bpm; if (tau < 0.07f) tau = 0.07f;
+            float am = E.ks_amp * E.g[G_KICKSUB] * 0.5f;
+            for (int i = 0; i < n; i++) {
+                float tt = E.ks_t / sr;
+                float f = fb * (1.0f + 1.4f * expf(-tt / 0.012f));
+                float a = am * expf(-tt / tau) * (tt < 0.0015f ? tt / 0.0015f : 1.0f);
+                b[i] += a * sinf(E.ks_ph);
+                E.ks_ph += 2 * PI * f / sr; if (E.ks_ph > 2 * PI) E.ks_ph -= 2 * PI;
+                E.ks_t += 1.0f;
+            }
+            if (E.ks_t / sr > tau * 9.0f) { E.ks_on = 0; E.ks_ph = 0; }
+        }
         if (!any) continue;
         if (t->p[P_TYPE] < 0.5f && (t->p[P_CUT] < 0.985f || t->cut_s < 0.98f)) {
             for (int i = 0; i < n; i++) {                       /* Filter folgt dem Regler in kleinen Schritten – kein Kratzen */
@@ -337,6 +370,24 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         } else if (t->p[P_TYPE] < 0.5f) t->cut_s = t->p[P_CUT];
         float dr = t->p[P_DRIVE];
         if (dr > 0.01f) { float gn = 1.0f + dr * 9.0f, nm = 1.0f / sqrtf(gn); for (int i = 0; i < n; i++) b[i] = sat(b[i] * gn) * nm; }
+        if (ti == 4 && dr > 0.01f) {                            /* hinter der Zerre des Basses: das Kratzen oben weg (sanft ab rund 5 kHz) */
+            float c = 1.0f - expf(-2 * PI * 5000.0f / sr), z = t->zlp;
+            for (int i = 0; i < n; i++) { z += (b[i] - z) * c; b[i] = z; }
+            t->zlp = z;
+        }
+        if (t->p[P_TYPE] < 0.5f && t->p[P_SUB] > 0.01f && t->subf > 0) {
+            /* Sub-Schicht unter einem Sample-Bass: folgt der Hüllkurve der Aufnahme, damit kurze Töne kurz bleiben */
+            float am = t->p[P_SUB] * 1.3f, ph = t->subph, ev = t->subenv, inc = 2 * PI * t->subf / sr;
+            for (int i = 0; i < n; i++) {
+                float a = fabsf(b[i]); ev += (a - ev) * (a > ev ? 0.02f : 0.0012f);
+                b[i] += am * ev * sinf(ph); ph += inc; if (ph > 2 * PI) ph -= 2 * PI;
+            }
+            t->subph = ph; t->subenv = ev;
+        }
+        if (t->p[P_TIEF] > 20.0f) {                             /* Hochpass (12 dB je Oktave): unter Melodie und Fläche Platz für Kick und Bass */
+            float g2, k2 = 1.414f; g2 = tanf(PI * clampf(t->p[P_TIEF], 20.0f, 400.0f) / sr);
+            for (int i = 0; i < n; i++) { float h; svf_lp(&t->hf, b[i], g2, k2, &h); b[i] = h; }
+        }
         float vziel = t->p[P_VOL], pan = clampf(t->p[P_PAN], -1, 1);
         float pl = sqrtf(0.5f * (1 - pan)) * 1.4142f, pr = sqrtf(0.5f * (1 + pan)) * 1.4142f;
         float sca = t->p[P_SC], sc = sc0, pk = t->peak, ds = t->p[P_DLY], rs = t->p[P_REV], vol = t->vol_s, xs = t->p[P_FX2];
@@ -395,6 +446,8 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     float lpc = 1.0f, hpc = 0.0f, g1 = 0, k1 = 1, g2 = 0, k2 = 1;
     float mdr = E.drive_s, mg = 1.0f + mdr * 5.0f, mvol = E.vol_s;
     float limrel = expf(-1.0f / (sr * 0.12f));
+    float kl = clampf(E.g[G_KLEBER], 0, 1), kdc = 1.0f - expf(-1.0f / (sr * 0.03f));
+    float katk = 1.0f - expf(-1.0f / (sr * 0.012f)), krel = 1.0f - expf(-1.0f / (sr * 0.2f)), kmk = 2.0f * kl, kmc = 1.0f - expf(-1.0f / (sr * 3.0f));
     float gsp = 1.0f - 2.0f * PI * 8.0f / sr;                 /* Gleichanteil-Sperre: Hochpass bei 8 Hz */
     for (int i = 0; i < n; i++) {
         if ((E.glatt++ & 15) == 0 || i == 0) {                  /* Master-Regler gleiten in 16-Sample-Schritten nach */
@@ -455,6 +508,24 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         /* Gleichanteil sperren (Hochpass bei rund 8 Hz): unsymmetrische Wellen und Zerre schieben das Signal sonst aus der Mitte –
            das kostet Aussteuerung und knackt bei Start und Stop */
         { float yl = l - E.gx[0] + gsp * E.gy[0], yr = r - E.gx[1] + gsp * E.gy[1]; E.gx[0] = l; E.gx[1] = r; E.gy[0] = yl; E.gy[1] = yr; l = yl; r = yr; }
+        if (kl > 0.001f) {
+            /* Kleber: ein Bus-Kompressor, dessen Schwelle dem mittleren Pegel des Stücks folgt (3 dB darüber, gemittelt über rund
+               3 Sekunden) – so arbeitet er in jedem Stil gleich: was über das Mittel hinausschießt, drückt er im Verhältnis 2,5 : 1 (bis
+               6 dB × Kleber), der Rest kommt um 2 dB × Kleber lauter. Das Ganze rückt zusammen. Danach rundet ein weicher Begrenzer nur
+               die obersten Spitzen (über 0,8) ab, bevor der Limiter sie überhaupt sehen muss */
+            float lv = l * l > r * r ? l * l : r * r;
+            E.kdet += (lv - E.kdet) * kdc;
+            float db = 10.0f * log10f(E.kdet + 1e-12f);
+            if (db > -60.0f) E.kmit += (db - E.kmit) * kmc;
+            float ueber = db - (E.kmit + 3.0f);
+            float soll = ueber > 0 ? ueber * (1.0f - 1.0f / 2.5f) : 0.0f; if (soll > 6.0f * kl) soll = 6.0f * kl;
+            E.kgr += (soll - E.kgr) * (soll > E.kgr ? katk : krel);
+            float gn = powf(10.0f, (kmk - E.kgr) / 20.0f);
+            l *= gn; r *= gn;
+            float al = fabsf(l), ar = fabsf(r);
+            if (al > 0.8f) l = (l > 0 ? 1 : -1) * (0.8f + 0.2f * tanhf((al - 0.8f) / 0.2f));
+            if (ar > 0.8f) r = (r > 0 ? 1 : -1) * (0.8f + 0.2f * tanhf((ar - 0.8f) / 0.2f));
+        }
         float a = fabsf(l) > fabsf(r) ? fabsf(l) : fabsf(r);
         float want = a > 0.89f ? 0.89f / a : 1.0f;
         if (want < E.lim) E.lim = want; else E.lim = 1.0f - (1.0f - E.lim) * limrel;
@@ -528,7 +599,7 @@ static void midi_in(const MEv *m) {
 int tm_init(double sr) {
     memset(&E, 0, sizeof(E));
     E.fk_s = 0.5f; E.vol_s = 0.8f; E.mute_q = -1;
-    E.sr = sr; E.rnd = 0x2545F491u; E.queued = -1; E.lim = 1.0f; E.limmin = 1.0f;
+    E.sr = sr; E.rnd = 0x2545F491u; E.queued = -1; E.lim = 1.0f; E.limmin = 1.0f; E.kmit = -20.0f;
     E.dn = (int)(sr * 2.5); E.dl = calloc(E.dn, sizeof(float)); E.dr = calloc(E.dn, sizeof(float));
     E.stn = (int)(sr * 2.0); E.st[0] = calloc(E.stn, sizeof(float)); E.st[1] = calloc(E.stn, sizeof(float));
     static const int CB[4] = {1116, 1277, 1422, 1557}, AP[2] = {556, 341};
@@ -558,7 +629,7 @@ void tm_set_g(int id, float v) {
             case G_DLY_FB: b = 0.93f; break; case G_DLY_MIX: case G_REV_MIX: case G_FX2_MIX: b = 2; break; case G_IN_GAIN: b = 8; break;
             case G_STUTTER: b = 16; break; case G_BREAKMASK: case G_SOLOMASK: b = 255; break; case G_ROOT: b = 96; break; case G_MIDI_TRACK: a = -1; b = NT - 1; break;
             case G_MIDI_CH: b = 16; break; case G_TRANSPOSE: a = -24; b = 24; break; case G_SCALE: b = 4095; break; case G_FOLGE_N: b = 8; break;
-            case G_FOLGE_STEPS: b = 256; break; case G_FX2_ART: b = 2; break; default: if (id >= G_F0) { a = -24; b = 24; } break;
+            case G_FOLGE_STEPS: b = 256; break; case G_KICKSUB: case G_KLEBER: a = 0; b = 1; break; case G_FX2_ART: b = 2; break; default: if (id >= G_F0) { a = -24; b = 24; } break;
         }
         v = clampf(v, a, b);
     }
@@ -576,7 +647,7 @@ void tm_set_p(int t, int id, float v) {
     switch (id) {
         case P_VOL: b = 2; break; case P_PAN: a = -1; break; case P_TUNE: a = -48; b = 48; break; case P_OCT: a = -4; b = 4; break;
         case P_WAVE: b = 2; break; case P_CHORD: b = 7; break; case P_MIDICH: b = 16; break; case P_SAMPLE: a = -1; b = NSAMP - 1; break;
-        case P_KEYREF: b = 11; break; case P_FOLGT: b = 2; break; default: break;
+        case P_KEYREF: b = 11; break; case P_FOLGT: b = 2; break; case P_GRUND: b = 127; break; case P_TIEF: b = 400; break; default: break;
     }
     E.t[t].p[id] = clampf(v, a, b);
     if (id == P_SAMPLE) E.t[t].nlage = 0;                    /* neuer Klang: seine Lagen kommen gleich hinterher (oder gar nicht) */
@@ -633,7 +704,7 @@ static void heilen(void) {
     }
     memset(E.fl, 0, sizeof(E.fl)); memset(E.ap_x, 0, sizeof(E.ap_x)); memset(E.ap_y, 0, sizeof(E.ap_y));
     E.gx[0] = E.gx[1] = E.gy[0] = E.gy[1] = 0;
-    E.fx_fb = E.fx_halt = 0; E.lim = 1; E.sc = 0; E.metro = 0; E.noise_lp = 0; E.fk_s = 0.5f; E.vol_s = E.g[G_VOL]; E.drive_s = 0; E.build = 0;
+    E.fx_fb = E.fx_halt = 0; E.ks_on = 0; E.kgr = 0; E.kdet = 0; E.kmit = -20.0f; E.lim = 1; E.sc = 0; E.metro = 0; E.noise_lp = 0; E.fk_s = 0.5f; E.vol_s = E.g[G_VOL]; E.drive_s = 0; E.build = 0;
     for (int i = 0; i < NT; i++) {
         Trk *t = &E.t[i]; t->f.ic1 = t->f.ic2 = 0; t->active = 0; t->gate = 0; t->aenv = t->fenv = 0; t->sv[0].on = t->sv[1].on = 0;
         t->cut_s = t->p[P_CUT]; t->vol_s = t->p[P_VOL]; t->freq = t->ftarget = 110; t->peak = 0;

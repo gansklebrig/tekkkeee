@@ -15,11 +15,11 @@ NSTEP = 64
 NPAT = 16
 # Reihenfolge wie in engine.c
 P = ["vol", "pan", "mute", "dly", "rev", "cut", "res", "drive", "decay", "tune", "sc", "typ", "wave", "envmod",
-     "fdecay", "glide", "okt", "midich", "sample", "fat", "sub", "chord", "rel", "accent", "var", "fx2", "folgt", "keyref"]
+     "fdecay", "glide", "okt", "midich", "sample", "fat", "sub", "chord", "rel", "accent", "var", "fx2", "folgt", "keyref", "grund", "tief"]
 G = ["bpm", "swing", "vol", "dly_time", "dly_fb", "dly_mix", "rev_size", "rev_mix", "rev_damp", "filter", "fres",
      "drive", "sc_time", "in_gain", "in_dly", "in_rev", "clock_src", "clock_out", "stutter", "breakmask", "fill",
      "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec", "solomask", "notes_out",
-     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7"]
+     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "kicksub", "kleber"]
 PI = {n: i for i, n in enumerate(P)}
 GI = {n: i for i, n in enumerate(G)}
 SCHRITT = struct.Struct("<BBbBBBb")
@@ -103,13 +103,15 @@ GLOBAL_REGLER = {
     "in_rev": ("Eingang→Hall", 0, 1, 0.02, _pz), "transpose": ("Transponieren", -12, 12, 1, lambda v: f"{int(v):+d}"),
     "fx2_art": ("Psy-Effekt", 0, 2, 1, lambda v: FX2_ARTEN[int(v)]), "fx2_rate": ("Effekt-Tempo", 0, 1, 0.02, _pz),
     "fx2_tiefe": ("Effekt-Tiefe", 0, 1, 0.02, _pz), "fx2_mix": ("Effekt-Pegel", 0, 1.5, 0.02, _pz),
+    "kicksub": ("Kick-Sub", 0, 1, 0.02, _pz), "kleber": ("Kleber", 0, 1, 0.02, _pz),
 }
 G_STANDARD = {"bpm": 170, "swing": 0.0, "vol": 0.8, "dly_time": 3, "dly_fb": 0.45, "dly_mix": 1.0, "rev_size": 0.6,
               "rev_mix": 1.0, "rev_damp": 0.4, "filter": 0.5, "fres": 0.25, "drive": 0.0, "sc_time": 0.3,
-              "in_gain": 0.0, "in_dly": 0.0, "in_rev": 0.2, "transpose": 0, "fx2_art": 0, "fx2_rate": 0.35, "fx2_tiefe": 0.6, "fx2_mix": 1.0}
+              "in_gain": 0.0, "in_dly": 0.0, "in_rev": 0.2, "transpose": 0, "fx2_art": 0, "fx2_rate": 0.35, "fx2_tiefe": 0.6, "fx2_mix": 1.0,
+              "kicksub": 0.0, "kleber": 0.6}
 P_STANDARD = {"vol": 0.8, "pan": 0, "mute": 0, "dly": 0, "rev": 0, "cut": 1.0, "res": 0.1, "drive": 0, "decay": 1.0,
               "tune": 0, "sc": 0, "typ": 0, "wave": 0, "envmod": 0.3, "fdecay": 0.3, "glide": 0, "okt": 0, "midich": 0,
-              "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6, "var": 0, "fx2": 0, "folgt": 0, "keyref": 0}
+              "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6, "var": 0, "fx2": 0, "folgt": 0, "keyref": 0, "grund": 0, "tief": 0}
 
 
 def schritt(vel=100, note=0, laenge=1, prob=100, ratch=1, slide=0, versatz=0):
@@ -286,7 +288,7 @@ def befehle_spur(projekt, t):
 
 
 # Aufgezeichnete Regler-Bewegungen: muster["auto"] = {"p:5:cut": {"3": 0.42, …}, "g:filter": {…}}  (Schritt → Wert)
-AUTO_NICHT = {"bpm", "midich", "typ", "sample", "mute", "folgt", "keyref", "fx2_art"}
+AUTO_NICHT = {"bpm", "midich", "typ", "sample", "mute", "folgt", "keyref", "fx2_art", "grund", "tief"}
 
 
 def auto_ziel(key):
