@@ -78,6 +78,11 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
+## Ausreißer (ab 1.19)
+
+Wie am Zynthian (0.61): ganz selten spielt eine Spur einen verspielten Klang, der nicht zum Stil gehört. Die Meldung nach dem
+Würfeln nennt ihn („Ausreißer: Perc“), und er steht in den Bewertungen.
+
 ## Hip-Hop und nachgeschärfte Stile (ab 1.18)
 
 Wie am Zynthian (0.60):
