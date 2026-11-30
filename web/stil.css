@@ -231,3 +231,7 @@ label.leise { display: block; margin-top: 6px; }
 .feld { display: block; width: 100%; box-sizing: border-box; margin-top: 3px; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--linie);
   background: var(--karte2); color: var(--text, #f3e9d8); font: inherit; -webkit-user-select: text; user-select: text; }
 .feld:focus { outline: 2px solid var(--gold, #e8b04a); outline-offset: -1px; }
+
+/* Würfel während eines Übergangs: blinkt und füllt sich */
+#wurf.uebergang { animation: wurfblink 0.66s steps(2, jump-none) infinite; }
+@keyframes wurfblink { 0% { border-color: var(--glut); } 100% { border-color: var(--linie); } }

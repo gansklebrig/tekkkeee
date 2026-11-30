@@ -243,6 +243,7 @@ async function allesSenden(imTakt) {
    rund 37-mal je Sekunde ihren Stand; mit jedem Stand fährt der Übergang seine Blenden weiter und schickt vor jeder Eins, was fällig ist. */
 function wechselAntwort(a) {
   a.befehle.map(wandeln).forEach(ton);
+  wuerfelFort(a.laeuft ? a.fort : null);
   if (a.text && window.melde) window.melde(a.text, 5);
   if (T.wechsel && !a.laeuft) wechselFertig(a.alles);
 }
@@ -250,8 +251,18 @@ function wechselSchritt(z) {
   try { wechselAntwort(py("wechsel_schritt", Array.from(z.subarray(0, 8)))); }
   catch (e) { wechselFertig(true); if (window.melde) window.melde("Übergang abgebrochen: " + e, 4); }
 }
+/* Solange der Übergang läuft, füllt sich der Würfel oben von links und blinkt – danach ist er wieder normal. */
+function wuerfelFort(anteil) {
+  const w = document.getElementById("wurf");
+  if (!w) return;
+  if (anteil == null) { w.style.background = ""; w.classList.remove("uebergang"); return; }
+  const p = Math.round(Math.max(0.02, Math.min(1, anteil)) * 100);
+  w.style.background = `linear-gradient(90deg, rgba(242,163,58,.55) ${p}%, transparent ${p}%)`;
+  w.classList.add("uebergang");
+}
 function wechselFertig(alles) {
   T.wechsel = false;
+  wuerfelFort(null);
   if (alles) return allesSenden();               // abgebrochen (Stop): der neue Track steht sofort komplett da
   einstBefehle().forEach(ton);                   // Lied-Kette, Metronom, Solo: wieder so, wie sie eingestellt sind
   if (T.ketteWeiter && T.e.lied) ton({ c: "kette", an: true, liste: T.p.kette || [], n: T.p.kette_n || [], pos: T.ketteWeiter.pos, rest: T.ketteWeiter.rest });

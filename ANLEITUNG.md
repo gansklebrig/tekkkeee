@@ -78,7 +78,13 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
-## Lied-Kette läuft beim Würfeln weiter, Darkwave neu (ab 1.16)
+## Übergang sichtbar, Platz für die Melodie (ab 1.17)
+
+- Solange ein Würfel-Übergang läuft, blinkt der Würfel-Knopf und füllt sich mit einer Leiste (mit Prozent).
+- Wie am Zynthian (0.57–0.59): Stab, FX und Perc machen der Melodie Platz statt sie zuzudecken, und in Psytrance, Dark Psy,
+  Hi-Tech, Acid und Hardtekk ist die Melodie ein kurzes, wiederkehrendes Motiv um den Grundton (eingängiger).
+
+## Lied-Kette läuft beim Würfeln weiter, Darkwave neu (ab 1.16, Abbau-Übergang ohne Loch ab 1.17)
 
 - Mitten im Lied gewürfelt: das neue Lied geht mit derselben Art Abschnitt weiter (voll bleibt voll, Break bleibt Break), an
   ähnlich weit hinten liegender Stelle – und läuft nach dem Übergang weiter. Vorher blieb die Kette stehen.

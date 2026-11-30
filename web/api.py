@@ -304,7 +304,9 @@ def _w_antwort():
     raus, _W.ton.raus = _W.ton.raus, []
     text, _W.text = _W.text, ""
     alles, _W.alles = _W.alles, False
+    fs = wechsel.fortschritt(_W)
     return {"befehle": raus, "laeuft": _W.wue is not None, "text": text, "alles": alles, "akt": _W.projekt["akt"] if _W.projekt else 0,
+            "fort": round(fs[0], 3) if fs else 1.0,
             "art": wechsel.NAMEN.get(_W.wue_letzte, "").split(" – ")[0]}
 
 

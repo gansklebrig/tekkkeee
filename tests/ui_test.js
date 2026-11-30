@@ -114,11 +114,12 @@ async function ablauf(p, name) {
     await p.evaluate((s) => { T.e.im_takt = true; T.e.weich = true; T.e.stil = s; T.e.art = "Klassisch"; }, ziel);
     await tipp(p, "#wurf");
     await p.waitForFunction("!wurfLaeuft");
-    let gesehen = 0, leise = 1, laut = 0;
+    let gesehen = 0, leise = 1, laut = 0, blinkt = false;
     const art = await T(p, "T.wechselArt");
     for (let i = 0; i < 260; i++) {                               // der Übergang des Zynthian: je nach Art 4 bis 20 Takte
       const sp = await pegel(p, 300);
       const st = (await T(p, "T.wechsel")) ? 1 : 0;
+      if (st) blinkt = blinkt || await p.evaluate(() => document.getElementById("wurf").classList.contains("uebergang"));
       gesehen = Math.max(gesehen, st);
       leise = Math.min(leise, sp); laut = Math.max(laut, sp);
       if (st === 0) break;
@@ -126,6 +127,7 @@ async function ablauf(p, name) {
     const bruecke = /Nebel|Echo/.test(art || "");
     pruefe(gesehen >= 1 && !!art, `weicher Wechsel nach ${ziel}: lief gar nicht (${art})`);
     pruefe(!(await T(p, "T.wechsel")), `weicher Wechsel nach ${ziel} (${art}): wird nicht fertig`);
+    pruefe(blinkt && !(await p.evaluate(() => document.getElementById("wurf").classList.contains("uebergang"))), `weicher Wechsel nach ${ziel}: der Würfel zeigt den Übergang nicht an (oder hört nicht auf)`);
     pruefe(leise > (bruecke ? 0.0005 : 0.01), `weicher Wechsel nach ${ziel} (${art}): zwischendurch still (${leise.toFixed(4)})`);
     pruefe(laut <= 1.0001, `weicher Wechsel nach ${ziel} (${art}): übersteuert`);
     pruefe((await pegel(p, 900)) > 0.02 && (await T(p, "T.p.stil")) === ziel, `weicher Wechsel nach ${ziel} (${art}): danach kein Ton`);
