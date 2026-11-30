@@ -320,6 +320,32 @@ for i, (von, nach, art, mu) in enumerate(faelle):
     pruef(ok, f"{von} → {nach} aus „{generator.MUSTER_TITEL[mu]}“ ({kind}, {dauer:.0f} s): leiseste Stelle {tief:.0f} dB, längste Stille {still_sek:.1f} s, "
               f"größter Sprung {knall:.2f}, Spitze {spitze:.2f}, danach {pegel:+.0f} dB")
 
+print("7b. Hoch gestimmte Klänge falten ihre Höhen nicht zurück (sonst kratzt ein Saxofon eine Oktave höher)")
+_rng = np.random.default_rng(1)
+_w = _rng.standard_normal(RATE * 2)
+_S = np.fft.rfft(_w)
+_f = np.fft.rfftfreq(len(_w), 1 / RATE)
+_S[(_f > 6000) & (_f < 12000)] = 0                              # eine Lücke: eine Oktave höher darf dort (12–24 kHz) nichts landen
+_x = np.fft.irfft(_S, len(_w))
+_x = (_x / np.abs(_x).max() * 0.5).astype(np.float32)
+_p = generator.erzeugen("Tekk", saat=1)
+laden(m, _p, 2)
+m.kern.sample_setzen(900, np.concatenate([_x, np.zeros(1, np.float32)]))
+rechnen(m, 0.05)
+for k_, v_ in (("typ", 0.0), ("sample", 900.0), ("cut", 1.0), ("decay", 1.0), ("vol", 0.8), ("tune", 0.0), ("drive", 0.0), ("dly", 0.0), ("rev", 0.0)):
+    m.befehl({"c": "p", "t": 5, "k": M.PI[k_], "v": v_})
+g(m, "filter", 0.5)
+for halb_, grenze_ in ((7, -18), (12, -18)):
+    m.befehl({"c": "trig", "t": 5, "n": halb_, "v": 110})
+    _y = rechnen(m, 0.6)[:, 0]
+    m.befehl({"c": "los", "t": 5})
+    rechnen(m, 0.4)
+    _Y = np.abs(np.fft.rfft(_y * np.hanning(len(_y)))) ** 2
+    _fy = np.fft.rfftfreq(len(_y), 1 / RATE)
+    _r = 2 ** (halb_ / 12)
+    _db = 10 * np.log10(_Y[(_fy > 6000 * _r) & (_fy < min(12000 * _r, 23000))].sum() / _Y[_fy < 22000].sum())
+    pruef(_db < grenze_, f"+{halb_} Halbtöne: zurückgefaltete Höhen {_db:.1f} dB (vorher rund {-9 if halb_ == 7 else -5} dB)")
+
 print("8. Stockende Oberfläche (ein Bild alle 0,3 s): der Übergang kommt trotzdem sauber an")
 for i, (von, nach, art, mu) in enumerate([("Psycore", "Psycore", "fluss", 2), ("Tekk", "Dub", "nebel", 2), ("Techno", "Techno", "wurzel", 2), ("Hi-Tech", "Dark Psy", None, 1)]):
     kind, dauer, tief, still_sek, knall, spitze, pegel, sauber = uebergang_messen(von, nach, art, mu, 50 + i, bild=0.3)

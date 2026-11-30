@@ -237,6 +237,36 @@ def eigene_ordner(daten):
     return os.path.join(daten, "samples", "eigene")
 
 
+# Für hoch gestimmte Töne: Fassungen mit halber und viertel Abtastrate, vorher sauber tiefpass-gefiltert (Halbband, 47 Abgriffe,
+# Blackman-Fenster). Die Ton-Maschine liest ab rund +6 Halbtönen aus ihnen – sonst falten sich die Höhen zurück und es kratzt.
+# Dieselben Zahlen stehen in der Handy-App (kern.js: halbieren).
+def _halbband():
+    import numpy as np
+    n = 47
+    i = np.arange(n)
+    k = i - (n - 1) / 2
+    w = 0.42 - 0.5 * np.cos(2 * np.pi * i / (n - 1)) + 0.08 * np.cos(4 * np.pi * i / (n - 1))
+    h = np.where(k == 0, 0.5, np.sin(np.pi * 0.5 * k) / (np.pi * np.where(k == 0, 1, k))) * w
+    return (h / h.sum()).astype(np.float64)
+
+
+def halbieren(x):
+    """→ dieselbe Aufnahme mit halber Abtastrate (float32, mit vier Nullen dahinter wie der Klang selbst)"""
+    import numpy as np
+    x = np.asarray(x, dtype=np.float64)
+    if len(x) < 64:
+        return None
+    y = np.convolve(x, _halbband())[23:23 + len(x)][::2]
+    return np.concatenate([y, np.zeros(4)]).astype(np.float32)
+
+
+def oktaven(x):
+    """→ (halbe, viertel) Abtastrate – oder (None, None) bei sehr kurzen Klängen"""
+    h1 = halbieren(x)
+    h2 = halbieren(h1[:-4]) if h1 is not None else None
+    return h1, h2
+
+
 def werk_bauen(daten, rate=RATE, melden=None):
     """Legt die eingebauten Klänge an, falls sie fehlen (oder für eine andere Rate/Version gebaut wurden)."""
     ziel = werk_ordner(daten)

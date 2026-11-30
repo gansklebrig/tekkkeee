@@ -768,3 +768,16 @@ des Wurfs. So lässt sich später ablesen, welche Bauweisen je Stil gefallen. Di
 ebenfalls hochladen (dort im Menü unter „Bewertungen hochladen“).
 **Abbau-Übergang:** spielt im alten Muster kaum Bass, Melodie oder Fläche (z. B. aus Intro oder Break), halten Kick und Hat den
 Puls bis zum Tausch – vorher konnte dort ein Loch entstehen.
+
+## Kein Kratzen bei hoch gespielten Klängen (ab 0.50)
+
+Alle 1146 mitgelieferten Klänge und die Klang-Maschine wurden nachgemessen. Gefunden:
+
+- **Hoch gestimmte Klänge kratzten:** spielt eine Spur einen Klang ab rund +6 Halbtönen über seiner Aufnahme (vor allem Saxofon,
+  Mundharmonika, Gitarre, Harfe, Flügel als Melodie), falteten sich seine Höhen ins Hörbare zurück – ein leises, metallisches
+  Kratzen. Jetzt liest die Ton-Maschine solche Töne aus einer vorher sauber gefilterten Fassung (halbe bzw. viertel Abtastrate).
+  Gemessen: das Zurückgefaltete liegt bei +12 Halbtönen 18 dB leiser als vorher.
+- **Der Limiter** auf der Summe greift bei Dub, Downtempo und Ambient-Techno mit viel Sub-Bass um bis zu 4,5 dB – messbar verzerrt
+  er dabei nicht; er bleibt, wie er ist.
+- **86 Aufnahmen** haben schon in der Original-Datei abgeschnittene Spitzen (am stärksten: Reese 1–3, Bass Hard, Tom Lo Hard,
+  Heavy Kick, Snare Hard). Das ist Teil ihres Klangs; wer sie nicht mag: im Klang-Regal 👎 – dann kommen sie nie wieder.

@@ -128,6 +128,7 @@ class Kern:
         L.tm_set_len.argtypes = [ctypes.c_int, ctypes.c_int]
         L.tm_set_tlen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
         L.tm_set_sample.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
+        L.tm_set_mip.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
         L.tm_trigger.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
         L.tm_set_lagen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
         L.tm_szene.argtypes = [ctypes.c_int]
@@ -156,9 +157,14 @@ class Kern:
         self.lib.tm_set_lagen(int(t), n, ctypes.addressof(s), ctypes.addressof(b), ctypes.addressof(g))
 
     def sample_setzen(self, slot, daten):
+        h1, h2 = klang.oktaven(daten[:-1])                      # (hier, nicht in der Ton-Schleife: das Filtern dauert)
+
         def tun():
             self.lib.tm_set_sample(slot, daten.ctypes.data, len(daten) - 1)
-            self.samples[slot] = daten
+            for stufe, h in enumerate((h1, h2)):
+                if h is not None:
+                    self.lib.tm_set_mip(slot, stufe, h.ctypes.data, len(h) - 4)
+            self.samples[slot] = (daten, h1, h2)                # festhalten: die Ton-Maschine liest direkt aus diesem Speicher
         self.q.append((tun, ()))
 
     def block(self, n, ein_l, ein_r, aus_l, aus_r, midi_ein):

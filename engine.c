@@ -51,6 +51,7 @@ static struct {
     float g[NG]; Trk t[NT];
     Step pat[NPAT][NT][NSTEP]; int plen[NPAT]; int tlen[NPAT][NT];
     const float *smp[NSAMP]; int slen[NSAMP];
+    const float *mip[NSAMP][2]; int mlen[NSAMP][2];   /* je Klang: halbe und viertel Abtastrate, sauber gefiltert (gehören dem Aufrufer) */
     int playing, cur, queued; double pos, inc; int64_t next_step, base, next_tick;
     Pend pend[NPEND];
     /* externe Clock */
@@ -266,11 +267,22 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                 const float *d = (slot >= 0 && slot < NSAMP) ? E.smp[slot] : 0; int len = d ? E.slen[slot] : 0;
                 if (!d) { s->on = 0; continue; }
                 if (!any) { memset(b, 0, n * sizeof(float)); any = 1; }
+                /* Hoch gestimmt (ab rund +6 Halbtönen) liest die Stimme aus einer vorher gefilterten Fassung mit halber bzw. viertel
+                   Abtastrate: sonst falten sich die Höhen zurück ins Hörbare – das klang bei hoch gespielten Saxofonen, Gitarren,
+                   Harfen als Kratzen. */
+                const float *md = d; int mlen = len; double msk = 1.0;
+                if (s->rate > 2.83f && E.mip[slot][1]) { md = E.mip[slot][1]; mlen = E.mlen[slot][1]; msk = 0.25; }
+                else if (s->rate > 1.41f && E.mip[slot][0]) { md = E.mip[slot][0]; mlen = E.mlen[slot][0]; msk = 0.5; }
                 float dc = t->p[P_DECAY] >= 0.99f ? 1.0f : expf(-1.0f / (sr * (0.012f + 1.2f * t->p[P_DECAY] * t->p[P_DECAY])));
                 for (int i = 0; i < n; i++) {
                     int ip = (int)s->pos;
                     if (ip >= len - 1) { s->on = 0; break; }
-                    float fr = s->pos - ip, x = d[ip] + (d[ip + 1] - d[ip]) * fr;
+                    float x;
+                    if (msk < 1.0) {
+                        double mp = s->pos * msk; int mi = (int)mp;
+                        if (mi >= mlen - 1) { s->on = 0; break; }
+                        float mf = (float)(mp - mi); x = md[mi] + (md[mi + 1] - md[mi]) * mf;
+                    } else { float fr = (float)(s->pos - ip); x = d[ip] + (d[ip + 1] - d[ip]) * fr; }
                     float gn = s->gain * s->env;
                     if (s->fade > 0) { gn *= s->fade; s->fade -= 1.0f / (0.004f * sr); if (s->fade <= 0) { s->on = 0; b[i] += x * gn * 0; break; } }
                     b[i] += x * gn; s->env *= dc; s->pos += s->rate;
@@ -575,7 +587,14 @@ void tm_set_tlen(int p, int t, int len) { if (p >= 0 && p < NPAT && t >= 0 && t 
 void tm_set_sample(int slot, const float *d, int n) {
     if (slot < 0 || slot >= NSAMP) return;
     for (int i = 0; i < NT; i++) for (int v = 0; v < 2; v++) if (E.t[i].sv[v].slot == slot) E.t[i].sv[v].on = 0;
+    E.mip[slot][0] = E.mip[slot][1] = 0; E.mlen[slot][0] = E.mlen[slot][1] = 0;     /* die gefilterten Fassungen kommen gleich danach */
     E.smp[slot] = d; E.slen[slot] = n;
+}
+/* Gefilterte Fassung eines Klangs mit halber (stufe 0) oder viertel (stufe 1) Abtastrate – für hoch gestimmte Töne.
+   Wie beim Klang selbst gehört der Speicher dem Aufrufer (Python bzw. die App) und muss liegen bleiben, solange er gesetzt ist. */
+void tm_set_mip(int slot, int stufe, const float *d, int n) {
+    if (slot < 0 || slot >= NSAMP || stufe < 0 || stufe > 1) return;
+    E.mip[slot][stufe] = (d && n > 2) ? d : 0; E.mlen[slot][stufe] = (d && n > 2) ? n : 0;
 }
 /* Lagen einer Spur setzen (n = 0: keine). basis = um wie viele Halbtöne die Aufnahme höher klingt als der Haupt-Klang der Spur. */
 void tm_set_lagen(int t, int n, const int *slots, const float *basis, const float *gain) {
