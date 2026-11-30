@@ -1381,6 +1381,47 @@ FORM_RUHIG = ("Langer Anlauf", "Sitzung", "Schleife", "Ebbe und Flut", "Wellen")
 FORM_DRANG = ("Dauerdruck", "Tür ins Haus", "Zwei Gipfel", "Kaltstart")
 
 
+ZWEI_WELLEN = ("Zwei Gipfel", "Dauerdruck")
+
+
+def _entschaerfen(r, kette, n, form, bpm=125):
+    """Aufbau und Break sind das Besondere – nicht der Alltag. Höchstens ein Break, ein Aufbau (bei „Zwei Gipfel“ und „Dauerdruck“
+    manchmal zwei); was zu viel ist, wird ein Haupt- oder Voll-Teil. Haupt- und Voll-Teile laufen öfter zweimal: der Track darf
+    in seinem Groove stehen, bevor wieder etwas passiert. Länge der Kette, erster Aufbau und Outro bleiben."""
+    k = list(kette)
+    n = list(n)
+    gesehen_auf = gesehen_brk = 0
+    erlaubt_auf = 2 if form in ZWEI_WELLEN and r.random() < 0.5 else 1
+    for i, m in enumerate(k):
+        ersatz = None
+        if m in (9, 12):
+            gesehen_auf += 1
+            if gesehen_auf > erlaubt_auf:
+                ersatz = (2, 6, 7)                      # statt des zweiten Aufbaus: ein voller Teil
+        elif m == 3:
+            gesehen_brk += 1
+            if gesehen_brk > 1:
+                ersatz = (1, 4, 5)                      # statt des zweiten Breaks: ein Hauptteil
+        if ersatz:
+            nachbarn = {k[i - 1] if i else -1, k[i + 1] if i + 1 < len(k) else -1}
+            frei = [x for x in ersatz if x not in nachbarn]
+            k[i] = r.choice(frei or list(ersatz))
+            n[i] = r.choice([1, 2])
+    # Wie lange jeder Abschnitt läuft – in Phrasen wie bei einem fertigen Track (ein Muster = 2 Takte): Haupt- und Voll-Teile 8–16
+    # Takte, Break und Nackt 4–8, Intro und Outro 4–8, der Gipfel 8–16, ein Aufbau 2 (er steigt über sein Muster an – wiederholt
+    # finge er von vorn an). Vorher lief die ganze Kette in rund 30 Takten durch – alle 50 Sekunden kam ein Aufbau und ein Break.
+    lang = {0: (2, 4), 1: (4, 8), 4: (4, 8), 5: (4, 8), 2: (4, 8), 6: (4, 8), 7: (4, 8), 3: (2, 4), 10: (2, 4), 8: (4, 8), 11: (2, 4)}
+    schnell = max(1.0, min(2.0, bpm / 105.0))          # schnelle Stile brauchen mehr Takte für dieselbe Zeit (ein Track: 3–5 Minuten)
+    for i, m in enumerate(k):
+        if m in lang:
+            kurz, weit = lang[m]
+            x = (weit if n[i] >= 2 and r.random() < 0.6 else kurz) * (schnell if m not in (3, 10) else 1.0)
+            n[i] = min(16, max(2, 2 * int(round(x / 2))))      # in ganzen Vier-Takt-Phrasen
+        else:
+            n[i] = 1
+    return k, n
+
+
 def form_waehlen(r, stil, art="Klassisch"):
     """Die Liedform für diesen Wurf: aus dem Vorrat der Stil-Familie, nach der Würfel-Art gewichtet."""
     mal = {"Minimal": (2.5, 0.3), "Verträumt": (2.5, 0.3), "Wild": (0.3, 2.5), "Dunkel": (1.5, 0.8)}.get(art, (1.0, 1.0))
@@ -1670,6 +1711,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p["form"] = form if form in LIEDFORMEN and any(form == n_ for n_, _ in FORM_VORRAT[bau_familie(stil)]) else form_waehlen(rk, stil, art)
     if p["form"] != "Bogen":
         p["kette"], p["kette_n"] = _kette_form(rk, p["form"], sanft=bool(ruhig or stil == "Ambient-Techno"))
+    p["kette"], p["kette_n"] = _entschaerfen(random.Random(f"{stil}/{saat}/kette-ruhiger"), p["kette"], p["kette_n"], p["form"], float(p["g"]["bpm"]))
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"
     p.pop("_flaeche", None)

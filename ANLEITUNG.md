@@ -795,3 +795,11 @@ wo der Original-Dateiname die Note nennt (VCSL), entscheidet sie. Ergebnis über
   sie werden nicht mehr als Melodie gestimmt.
 - **Klang-Pack:** 14 Pack-Klänge korrigiert, 42 gelten als ohne klaren Ton. Die neuen Messwerte kommen mit dem Update; das Gerät
   schreibt sie beim nächsten Start neben die schon geladenen Pack-Klänge (kein neues Herunterladen nötig).
+
+## Lied-Kette mit echten Phrasen (ab 0.52)
+
+Die gewürfelte Kette lief bisher in rund 30 Takten durch – bei 170 BPM nach knapp einer Minute – und fing dann von vorn an: alle
+paar Momente kam ein Aufbau und ein Break. Jetzt laufen die Abschnitte so lange wie in einem fertigen Track, in ganzen
+Vier-Takt-Phrasen: Haupt- und Voll-Teile und der Gipfel 8–16 Takte (bei schnellen Stilen bis 32), Break, Nackt, Intro und
+Outro 4–8, ein Aufbau 2 Takte. Höchstens ein Break und ein Aufbau je Kette (bei „Zwei Gipfel“ und „Dauerdruck“ manchmal zwei
+Aufbauten). Eine Kette dauert so rund 3 Minuten (Dub gut 4). Im Lied-Fenster lässt sich jede Länge wie gewohnt ändern.
