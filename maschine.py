@@ -130,6 +130,8 @@ class Kern:
         L.tm_set_sample.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
         L.tm_set_mip.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
         L.tm_trigger.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
+        L.tm_pad.argtypes = [ctypes.c_int, ctypes.c_float, ctypes.c_float, ctypes.c_int]
+        L.tm_pad_stop.argtypes = []
         L.tm_set_lagen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
         L.tm_szene.argtypes = [ctypes.c_int]
         L.tm_process.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
@@ -708,6 +710,10 @@ class Maschine:
             k.befehl(L.tm_trigger, int(b["t"]), int(b.get("n", 0)), int(b.get("v", 110)))
         elif c == "los":
             k.befehl(L.tm_release, int(b["t"]))
+        elif c == "pad":
+            k.befehl(L.tm_pad, int(b["slot"]), float(b.get("rate", 1.0)), float(b.get("gain", 0.8)), int(b.get("q", 1)))
+        elif c == "pad_stop":
+            k.befehl(L.tm_pad_stop)
         elif c == "sample":
             self.lade_q.put((b["slot"], b["pfad"], b.get("trig")))
         elif c == "lagen":

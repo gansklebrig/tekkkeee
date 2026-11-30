@@ -103,6 +103,10 @@ foto("1-raster-leer")
 app.e["art"], app.e["wuerfel_ueb"] = "Klassisch", False      # im Test ohne Zufall: klassische Art, sofort umschalten
 print("Würfeln und Abspielen")
 app.wuerfeln("Tekk")
+for _ in range(12):                                     # (für die Klang-Prüfungen unten: ein Wurf, in dem der Synth die Acid-Linie spielt, kein Vocal-Chop)
+    if app.projekt["spuren"][5]["p"]["typ"] >= 0.5:
+        break
+    app.wuerfeln("Tekk")
 pruef(sum(1 for m in app.projekt["muster"] if not M.muster_leer(m)) == 13, "Würfel füllt dreizehn Muster (zwölf + zweiter Aufbau)")
 tt("PLAY")
 runde(30, 0.03)
@@ -966,7 +970,7 @@ app.zonen.los((fz.x + int(fz.w * 0.9), fz.centery))
 pruef(app.projekt["g"]["filter"] > 0.85, "ein einzelner Tipp (mit Pause) setzt den Filter dorthin")
 app.filter_mitte()
 runde(1)
-tipp(620, 398)
+tipp(516, 398)
 pruef(app.mseite == 1, "„Lied ▸“ öffnet die zweite Seite")
 tipp(620, 384)
 pruef(app.mseite == 2, "„Mehr ▸“ öffnet das Blatt mit allem Übrigen")
@@ -1152,6 +1156,58 @@ name = app.projekt["datei"]
 kopie = M._packen(app.projekt)
 app.wuerfeln("Acid")
 app.laden(os.path.join(tekk.PROJEKTE, name + ".json"))
+print("Bühne: Variationen und Pads")
+app.ansicht, app.mseite = "muster", 0
+app.liste = None
+gesendet = []
+_cmd4 = app.ton.cmd
+app.ton.cmd = lambda **k: (gesendet.append(k), _cmd4(**k))[1]
+app.buehne_zeigen()
+foto("36-buehne")
+pruef(app.mseite == 4 and any(b_.get("c") == "sample" for b_ in gesendet), "Bühne öffnet, die Pad-Klänge werden geladen")
+del gesendet[:]
+tipp(312 + 45, 58 + 50)
+pads_ = [b_ for b_ in gesendet if b_.get("c") == "pad"]
+pruef(len(pads_) == 1 and pads_[0]["slot"] == app.pad_belegung()[0]["slot"], f"Pad 1 antippen spielt seinen Klang ({app.pad_belegung()[0]['name']})")
+del gesendet[:]
+app.taste("REC", True)
+app.taste("SEL", True); app.taste("SEL", False)                  # noqa: E702
+karte_ = ST.karte(app)
+app.taste("REC", False)
+pads_ = [b_ for b_ in gesendet if b_.get("c") == "pad"]
+pruef(len(pads_) == 1 and pads_[0]["slot"] == app.pad_belegung()[2]["slot"] and karte_[1]["SEL"][0] == app.pad_belegung()[2]["name"],
+      "REC halten + Nummern-Taste 3 = Pad 3, die Tastenkarte zeigt die Pads")
+rec_vor = app.rec
+tt("REC")
+pruef(app.rec != rec_vor, "REC antippen schaltet weiterhin die Aufnahme")
+tt("REC")
+bank_vor = app.pad_bank()
+app.taste("REC", True)
+app.taste("F1", True); app.taste("F1", False)                    # noqa: E702
+app.taste("REC", False)
+pruef(app.pad_bank() != bank_vor, f"REC + F1 = nächste Pad-Bank ({bank_vor} → {app.pad_bank()})")
+foto("36b-buehne-bank")
+del gesendet[:]
+tt("STOP")
+pruef(any(b_.get("c") == "pad_stop" for b_ in gesendet), "STOP macht auch die Pads still")
+tt("ZS3")
+pruef(app.mseite == 0, "ZS3 auf der Bühne = zurück zum Spielen")
+print("Wurfkarte: Tipp auf den Namen oben")
+app.ueb_zuletzt = {"art": "filter", "name": "Filterfahrt", "von": "Tekk", "von_name": "Tekk 1", "nach": app.projekt.get("stil"), "nach_name": app.projekt.get("name"), "zeit": 0}
+tipp(240, 20)
+pruef(app.liste is not None and app.liste.titel == "Wurfkarte" and any("Übergang hierher" in z_.get("text", "") for z_ in app.liste.zeilen),
+      "Tipp auf den Namen öffnet die Wurfkarte – mit Bewertung des letzten Übergangs")
+foto("37-wurfkarte")
+_tb = __import__("geschmack").tagebuch_datei()
+_n_vor = len(open(_tb, encoding="utf-8").read().splitlines()) if os.path.isfile(_tb) else 0
+next(z_ for z_ in app.liste.zeilen if z_.get("text") == "+ Übergang war gut")["ok"]()
+time.sleep(0.3)
+_zeilen = open(_tb, encoding="utf-8").read().splitlines() if os.path.isfile(_tb) else []
+pruef(app.liste is None and len(_zeilen) == _n_vor + 1 and '"übergang gut"' in _zeilen[-1] and '"uebergang": "filter"' in _zeilen[-1],
+      "„Übergang war gut“ steht im Tagebuch (mit Art des Übergangs und woher)")
+app.e["pad_bank"] = "Stimmen"
+app.ton.cmd = _cmd4
+app.ton.cmd(c="play", an=1)
 pruef(M._packen(app.projekt)["muster"] == kopie["muster"], "Speichern und Laden")
 app.sichern()
 pruef(os.path.isfile(tekk.AKTUELL), "Stand wird für den nächsten Start gesichert")

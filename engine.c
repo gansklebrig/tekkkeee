@@ -273,6 +273,31 @@ static void fire_step(int64_t k, uint32_t off) {
 }
 
 /* ---- Ton für n Rahmen ab Versatz off ---- */
+/* Pads: acht Knöpfe auf der Live-Seite spielen einzelne Klänge (Stimmen, Rufe, Effekte) – mit eigenen Stimmen neben den acht
+   Spuren, auf die nächste Achtel gesetzt (läuft die Musik nicht: sofort). Echo und Hall bekommen sie mit. */
+#define NPADV 4
+#define NPADQ 8
+static SVoice padv[NPADV];
+static struct { int slot, on; float rate, gain; int64_t step; } padq[NPADQ];
+static void pad_start(int slot, float rate, float gain) {
+    int w = 0; float leise = 1e9f;
+    for (int i = 0; i < NPADV; i++) { if (!padv[i].on) { w = i; break; } if (padv[i].gain * padv[i].env < leise) { leise = padv[i].gain * padv[i].env; w = i; } }
+    for (int i = 0; i < NPADV; i++) if (padv[i].on && padv[i].slot == slot && padv[i].fade <= 0) padv[i].fade = 1.0f;   /* derselbe Klang nochmal: der alte blendet aus */
+    SVoice *v = &padv[w];
+    v->on = 1; v->slot = slot; v->pos = 0; v->rate = rate; v->gain = gain; v->env = 1.0f; v->fade = 0;
+}
+void tm_pad(int slot, float rate, float gain, int quant) {
+    if (slot < 0 || slot >= NSAMP || !E.smp[slot] || E.slen[slot] < 2) return;
+    rate = clampf(rate, 0.25f, 4.0f); gain = clampf(gain, 0, 1.5f);
+    if (!quant || !E.playing) { pad_start(slot, rate, gain); return; }
+    int64_t s = E.next_step; if ((s - E.base) & 1) s++;
+    for (int i = 0; i < NPADQ; i++) if (!padq[i].on) { padq[i].on = 1; padq[i].slot = slot; padq[i].rate = rate; padq[i].gain = gain; padq[i].step = s; return; }
+}
+void tm_pad_stop(void) { for (int i = 0; i < NPADV; i++) if (padv[i].on) padv[i].fade = 1.0f; for (int i = 0; i < NPADQ; i++) padq[i].on = 0; }
+static void pad_faellig(int64_t schritt) {
+    for (int i = 0; i < NPADQ; i++) if (padq[i].on && padq[i].step <= schritt) { padq[i].on = 0; pad_start(padq[i].slot, padq[i].rate, padq[i].gain); }
+}
+
 /* Lebendigkeit: jede Spur atmet langsam über 16–32 Takte – Filter der Synths, Echo- und Hall-Anteil, Stereo-Lage der Becken und
    der Percussion. Die Phase hängt an der Liedposition (Takte), nicht an der Uhr: dieselbe Stelle klingt beim Wiederholen gleich. */
 static const float LEB_TAKTE[NT] = { 32, 24, 20, 28, 32, 16, 24, 28 };
@@ -426,6 +451,21 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         }
         t->vol_s = vol;
         t->peak = pk;
+    }
+    /* Pads */
+    for (int v = 0; v < NPADV; v++) {
+        SVoice *s = &padv[v];
+        if (!s->on) continue;
+        const float *d = E.smp[s->slot]; int len = E.slen[s->slot];
+        if (!d) { s->on = 0; continue; }
+        for (int i = 0; i < n; i++) {
+            int ip = (int)s->pos;
+            if (ip >= len - 1) { s->on = 0; break; }
+            float fr = (float)(s->pos - ip), x = (d[ip] + (d[ip + 1] - d[ip]) * fr) * s->gain;
+            if (s->fade > 0) { x *= s->fade; s->fade -= 1.0f / (0.03f * sr); if (s->fade <= 0) { s->on = 0; break; } }
+            oL[off + i] += x; oR[off + i] += x; sd[i] += x * 0.3f; sr_[i] += x * 0.25f;
+            s->pos += s->rate * (double)s->env;
+        }
     }
     /* Eingang (Handpan, Mikrofon, anderes Instrument) */
     if (inL && E.g[G_IN_GAIN] > 0.001f) {
@@ -731,6 +771,7 @@ static void heilen(void) {
     }
     memset(E.fl, 0, sizeof(E.fl)); memset(E.ap_x, 0, sizeof(E.ap_x)); memset(E.ap_y, 0, sizeof(E.ap_y));
     E.gx[0] = E.gx[1] = E.gy[0] = E.gy[1] = 0;
+    memset(padv, 0, sizeof(padv)); memset(padq, 0, sizeof(padq));
     E.fx_fb = E.fx_halt = 0; E.ks_on = 0; E.kgr = 0; E.kdet = 0; E.kmit = -20.0f; E.lim = 1; E.sc = 0; E.metro = 0; E.noise_lp = 0; E.fk_s = 0.5f; E.vol_s = E.g[G_VOL]; E.drive_s = 0; E.build = 0;
     for (int i = 0; i < NT; i++) {
         Trk *t = &E.t[i]; t->f.ic1 = t->f.ic2 = 0; t->active = 0; t->gate = 0; t->aenv = t->fenv = 0; t->sv[0].on = t->sv[1].on = 0;
@@ -763,7 +804,7 @@ static void verarbeiten(int n, const float *inL, const float *inR, float *oL, fl
                 double tp = (double)E.next_step + ((E.next_step - E.base) & 1 ? sw : 0.0);
                 double tk = E.next_tick / 6.0;
                 if (E.pos >= tk - 1e-9 && E.g[G_CLOCK_SRC] < 0.5f) { if (E.g[G_CLOCK_OUT] > 0.5f) mout(done, 1, 0xF8, 0, 0); E.next_tick++; continue; }
-                if (E.pos >= tp - 1e-9) { fire_step(E.next_step, done); E.next_step++; continue; }
+                if (E.pos >= tp - 1e-9) { pad_faellig(E.next_step); fire_step(E.next_step, done); E.next_step++; continue; }
                 double nx = tp; if (E.g[G_CLOCK_SRC] < 0.5f && tk < nx) nx = tk;
                 int64_t d = (int64_t)ceil((nx - E.pos) / E.inc); if (d < 1) d = 1;
                 if (d < c) c = (int)d;

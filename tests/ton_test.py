@@ -328,6 +328,20 @@ g(m, "leben", 0.0)
 pruef(ergebnis_l[0.0][1] and ergebnis_l[1.0][1] and ergebnis_l[0.0][0] < 0.02 and ergebnis_l[1.0][0] > 0.04,
       f"Lebendigkeit: die Lage der Hat wandert über die Takte nur mit Lebendigkeit ({ergebnis_l[0.0][0]:.3f} → {ergebnis_l[1.0][0]:.3f}), sauber")
 
+# Pads: ein Klang neben den Spuren – sofort, wenn nichts läuft; nach „still“ bricht er ab (nur Echo und Hall klingen aus)
+slot_ = int(p_l["spuren"][7]["p"]["sample"]) if p_l["spuren"][7]["p"]["typ"] < 0.5 else int(p_l["spuren"][1]["p"]["sample"])
+m.befehl({"c": "play", "an": 0})
+energie_ = {}
+for still_ in (False, True):
+    rechnen(m, 1.5)
+    m.befehl({"c": "pad", "slot": slot_, "rate": 0.5, "gain": 1.0, "q": 0})      # (halbe Geschwindigkeit: der Klang dauert länger)
+    x_ = rechnen(m, 0.05)
+    if still_:
+        m.befehl({"c": "pad_stop"})
+    y_ = rechnen(m, 0.25)
+    energie_[still_] = (float(np.abs(x_).max()), float(np.sqrt((y_ ** 2).mean())), np.isfinite(y_).all())
+pruef(energie_[False][0] > 0.02 and energie_[False][2] and energie_[True][1] < 0.6 * energie_[False][1],
+      f"Pad: spielt seinen Klang (Spitze {energie_[False][0]:.2f}) und bricht nach „still“ ab ({energie_[False][1]:.3f} → {energie_[True][1]:.3f})")
 
 faelle = [("Tekk", "Tekk", "fluss", 2), ("Tekk", "Hardtekk", "fluss", 0), ("Techno", "Acid", "wurzel", 2), ("Dark Psy", "Dark Psy", "fluss", 10),
           ("Dub", "Dub", "dub", 2), ("Downtempo", "Dub", "fluss", 0), ("Dub", "Psycore", "nebel", 2), ("Psycore", "Downtempo", "nebel", 1),

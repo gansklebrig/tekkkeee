@@ -10,6 +10,7 @@ bekommen die anderen Tasten eine zweite Bedeutung, leuchten in den passenden Far
   CTRL  halten   Spur-Ebene: Nummern-Taste = Spur wählen und anspielen
   ZS3   halten   Muster-Ebene: Nummern-Taste = Muster wechseln (im Takt)
   PAD   halten   Bau-Ebene: Nummern-Taste = nächste Figur für diese Spur
+  REC   halten   Pad-Ebene: Nummern-Taste = Pad 1–8 abfeuern (Stimmen, Rufe, Effekte – auf die nächste Achtel); F1 = nächste Bank
 
 Die acht Nummern-Tasten sind NUMMERN (zwei Reihen à vier). karte() beschreibt für jeden Zustand – jede Ansicht, jede
 Liste, das Klang-Regal, die Hilfe, jede Ebene – was jede Taste gerade tut und wie sie leuchtet; daraus entstehen
@@ -22,7 +23,7 @@ import generator
 import modell as M
 
 NUMMERN = ["BACK", "UP", "SEL", "F3", "LEFT", "DOWN", "RIGHT", "F4"]
-EBENEN = {"ALT": "Schnellgriffe", "MIXER": "Stumm-Ebene", "CTRL": "Spur-Ebene", "ZS3": "Muster-Ebene", "PAD": "Bau-Ebene", "TEMPO": "Szenen-Ebene"}
+EBENEN = {"ALT": "Schnellgriffe", "MIXER": "Stumm-Ebene", "CTRL": "Spur-Ebene", "ZS3": "Muster-Ebene", "PAD": "Bau-Ebene", "TEMPO": "Szenen-Ebene", "REC": "Pad-Ebene"}
 # so liegen die 20 Tasten in der Tastenkarte (Reihenfolge der Tasten-Nummern des Zynthian V5)
 RASTER = [["MENU", "MIXER", "CTRL", "ZS3"], ["ALT", "TEMPO", "PAD", "F1"], ["REC", "STOP", "PLAY", "F2"],
           ["BACK", "UP", "SEL", "F3"], ["LEFT", "DOWN", "RIGHT", "F4"]]
@@ -60,6 +61,10 @@ def _nummern(app, e, k):
             k[t] = (sp["name"], SPUR_LED[i] if i == app.spur else dunkler(SPUR_LED[i], 0.3))
         elif e == "PAD":
             k[t] = (sp["name"] + ": Figur", SPUR_LED[i] if any(app.muster["spuren"][i]) else dunkler(SPUR_LED[i], 0.25))
+        elif e == "REC":
+            pd = app.pad_belegung()[i]
+            blitz = time.monotonic() - app.pad_blitz.get(i, -9) < 0.25
+            k[t] = (pd["name"] if pd["kennung"] else "–", WEISS if blitz else (SPUR_LED[pd["farbe"]] if pd["kennung"] else AUS))
         elif e == "TEMPO":
             sz = p["szenen"][i]
             k[t] = (f"Szene {i + 1}" + (" leer" if sz is None else ""), ROT if app.sz_speichern else (GRUEN if sz == app.stumm_maske() and sz is not None else (dunkler(GOLD, 0.06) if sz is None else GOLD)))
@@ -70,7 +75,7 @@ def _nummern(app, e, k):
             k[t] = (M.MUSTER_NAMEN[m] + (" leer" if leer else ""), GRUEN if laeuft else (GOLD if m == p["akt"] else (dunkler(GOLD, 0.08) if leer else dunkler(GOLD, 0.45))))
 
 
-LISTEN_EBENEN = ("ALT", "MIXER", "ZS3", "TEMPO")       # diese Ebenen gehen auch, während eine Liste oder das Klang-Regal offen ist
+LISTEN_EBENEN = ("ALT", "MIXER", "ZS3", "TEMPO", "REC")       # diese Ebenen gehen auch, während eine Liste oder das Klang-Regal offen ist
 
 
 def karte(app):
@@ -137,6 +142,8 @@ def _karte(app):
                 k.update(PLAY=("Klang gut", GRUEN), MENU=("Klang raus", ROT))
         elif e == "PAD":
             k.update(F1=("Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], GRUEN if app.rmodus != "schritt" else dunkler(GRUEN, 0.3)), F2=("Takt 1 → alle", ORANGE))
+        elif e == "REC":
+            k.update(F1=("Pad-Bank: " + app.pad_bank(), GOLD), STOP=("alles still", ROT))
         elif e == "TEMPO":
             k.update(F1=("Speichern: dann Szene drücken", ROT if app.sz_speichern else dunkler(ROT, 0.3)), F2=("alle laut", GOLD))
         else:
@@ -158,11 +165,11 @@ def _karte(app):
     if a == "raster" and app.rmodus == "fein":
         k["PAD"] = ("Raster · Fein an", VIOLETT)
     if a == "muster":
-        k["ZS3"] = (("Spielen · nochmal: Lied", "Lied · nochmal: Spielen", "Mehr · nochmal: Lied", "Effekt-Pult · nochmal: Mehr")[app.mseite], GOLD)
+        k["ZS3"] = (("Spielen · nochmal: Lied", "Lied · nochmal: Spielen", "Mehr · nochmal: Lied", "Effekt-Pult · nochmal: Mehr", "Bühne · nochmal: Spielen")[app.mseite], GOLD)
         k["ALT"] = (("Effekt-Pult · halten: Schnellgriffe" if app.mseite == 0 else "Spielen · halten: Schnellgriffe"), VIOLETT if app.mseite == 3 else dunkler(VIOLETT, 0.25))
     k.update(MENU=("Menü", dunkler(GOLD, 0.3)), TEMPO=("Tempo tippen · halten: Szenen", GELB if schlag else MATT),
              PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)),
-             REC=("Aufnahme", ROT if app.rec else ((120, 30, 0) if app.mitschnitt else dunkler(ROT, 0.12))))
+             REC=("Aufnahme · halten: Pads", ROT if app.rec else ((120, 30, 0) if app.mitschnitt else dunkler(ROT, 0.12))))
     for f_ in ("F1", "F2", "F3", "F4"):                          # Halte-Effekte (im Spielen-Fenster ein eigener Satz; frei belegbar)
         k[f_] = _f_karte(app, ("Muster:" if a == "muster" else "") + f_)
     pfeil = dunkler(GOLD, 0.25)
@@ -183,11 +190,13 @@ def _karte(app):
         k.update(SEL=("Effekt-Art wechseln", VIOLETT), BACK=("zurück zu Mehr", MATT))
     elif a == "muster" and app.mseite == 2:
         k.update(BACK=("zurück zum Lied", MATT))
+    elif a == "muster" and app.mseite == 4:
+        k.update(BACK=("zurück zum Spielen", MATT), REC=("Aufnahme · halten: Pads", WEISS if app.rec else GOLD))
     elif a == "muster":
         k.update(LEFT=("Muster ←", pfeil), RIGHT=("Muster →", pfeil), UP=("Reihe ↑", pfeil), DOWN=("Reihe ↓", pfeil), SEL=("Track würfeln", ORANGE), BACK=("zum Raster", MATT))
     titel = dict((x[0], x[1]) for x in M.ANSICHTEN)[a]
     if a == "muster":
-        titel = ("Spielen", "Lied", "Mehr", "Effekt-Pult")[app.mseite]
+        titel = ("Spielen", "Lied", "Mehr", "Effekt-Pult", "Bühne")[app.mseite]
     elif a == "raster":
         titel = "Raster · Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus]
     return titel, k, regler
@@ -278,7 +287,7 @@ def _in_ebene(app, e, name, an):
                "DREH4": lambda: app.glob_aendern("vol", wert=0.8)}.get(name)
     elif nr >= 0:
         tun = {"MIXER": lambda: app.stumm(nr), "CTRL": lambda: app.spur_wahl(nr, True), "ZS3": lambda: app.muster_wahl(app.bank * 8 + nr),
-               "PAD": lambda: (app.spur_wahl(nr), app.figur_dreh(1)), "TEMPO": lambda: app.szene(nr)}[e]
+               "PAD": lambda: (app.spur_wahl(nr), app.figur_dreh(1)), "TEMPO": lambda: app.szene(nr), "REC": lambda: app.pad_spielen(nr)}[e]
     else:
         tun = {("MIXER", "F1"): lambda: _alle_laut(app), ("MIXER", "F2"): lambda: app.solo(app.spur), ("CTRL", "F1"): app.klang_wahl,
                ("CTRL", "F2"): app.spur_wuerfeln, ("PAD", "F1"): app.rmodus_wechsel, ("PAD", "F2"): app.takt_kopieren,
@@ -288,7 +297,7 @@ def _in_ebene(app, e, name, an):
                ("ZS3", "ALT"): app.wurf_zurueck, ("ZS3", "MIXER"): app.set_merken, ("ZS3", "CTRL"): lambda: app.set_gehen(1), ("ZS3", "PAD"): lambda: app.set_gehen(-1),
                ("CTRL", "REC"): app.fest_schalten,
                **({("CTRL", "PLAY"): app.daumen_hoch, ("CTRL", "MENU"): app.daumen_runter} if app.e.get("daumen", True) else {}), ("TEMPO", "F1"): lambda: setattr(app, "sz_speichern", not app.sz_speichern),
-               ("TEMPO", "F2"): lambda: _alle_laut(app)}.get((e, name))
+               ("TEMPO", "F2"): lambda: _alle_laut(app), ("REC", "F1"): app.pad_bank_weiter}.get((e, name))
     if tun is None:
         return False
     tun()
@@ -299,6 +308,10 @@ def _antippen(app, name):
     """Ebenen-Taste kurz gedrückt: ihre normale Aufgabe"""
     if name == "TEMPO":
         return app.tippen()
+    if name == "REC":                                          # REC antippen: wie bisher (Aufnahme; auf der Lied-Seite die Kette mitschreiben)
+        if app.ansicht == "muster" and app.mseite == 1:
+            return app.mitschreiben_schalten()
+        return app.rec_setzen(not app.rec)
     if name == "ALT":                                          # ALT antippen: von überall zum Spielen · dort nochmal = Effekt-Pult und zurück
         hier = app.ansicht == "muster"
         app.mseite = 3 if (hier and app.mseite == 0) else 0
@@ -310,7 +323,7 @@ def _antippen(app, name):
     elif app.ansicht == a == "klang":
         app.kseite = (app.kseite + 1) % len(app.klang_seiten())
     elif app.ansicht == a == "muster":
-        app.mseite = (1, 0, 1, 2)[app.mseite]                  # Spielen ⇄ Lied; aus „Mehr“ und dem Effekt-Pult eine Stufe zurück
+        app.mseite = (1, 0, 1, 2, 0)[app.mseite]               # Spielen ⇄ Lied; aus „Mehr“ und dem Effekt-Pult eine Stufe zurück; Bühne → Spielen
     app.ansicht = a
 
 
@@ -371,7 +384,7 @@ def taste(app, name, an):
             return app.play()
         if an and app.halt == "ALT" and name in ("LEFT", "RIGHT"):
             return _muster_schritt(app, -1 if name == "LEFT" else 1)
-        if an and app.halt in ("MIXER", "ZS3", "TEMPO") and name in NUMMERN:
+        if an and app.halt in ("MIXER", "ZS3", "TEMPO", "REC") and name in NUMMERN:
             _in_ebene(app, app.halt, name, True)
             return
         if app.halt:
@@ -432,10 +445,6 @@ def taste(app, name, an):
         app.play()
     elif name == "STOP":
         app.panik()
-    elif name == "REC" and app.ansicht == "muster" and app.mseite == 1:
-        app.mitschreiben_schalten()                             # auf der Lied-Seite schreibt REC die Kette mit
-    elif name == "REC":
-        app.rec_setzen(not app.rec)
     elif name == "MENU":
         app.menue()
     elif name.startswith("DREH") and name[4:].isdigit() and 1 <= int(name[4:]) <= 4:

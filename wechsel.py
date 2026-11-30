@@ -929,6 +929,8 @@ def starten(app, alt, art=None, ziel=None):
     neu["akt"] = m
     art = art or waehlen(alt, neu)
     app.wue_letzte = art
+    app.ueb_zuletzt = {"art": art, "name": NAMEN.get(art, art), "von": alt.get("stil", ""), "von_name": alt.get("name", ""),
+                       "nach": neu.get("stil", ""), "nach_name": neu.get("name", ""), "zeit": time.time()}    # für die Bewertung auf der Wurfkarte
     for t in range(M.NT):                                       # neue Klänge schon mal laden (stört die alten nicht)
         if neu["spuren"][t].get("eigen", "").startswith("frei/"):
             import klang

@@ -34,7 +34,8 @@ import bild as B  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
 import geschmack  # noqa: E402
-import klang  # noqa: E402
+import klang
+import pads  # noqa: E402
 import pack  # noqa: E402
 import modell as M  # noqa: E402
 import presets as PR  # noqa: E402
@@ -59,7 +60,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_pegel": 0.8}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -457,6 +458,7 @@ class App:
         self.haenger = 0
         self.stick_lauf = None
         self.live = {k: False for k in M.LIVE}
+        self.pad_blitz = {}                                    # Pad → wann zuletzt gespielt (es blitzt kurz auf)
         self.pack_schau, self.pack_mz = 0.0, None
         threading.Thread(target=pack.merkmale_auffrischen, daemon=True).start()     # (neue Messwerte aus einem Update; der Wächter liest sie dann ein)
         self.halte_an, self.roll_stufe = {}, -1            # Halte-Effekte mit Verlauf: Name → seit wann gehalten
@@ -1551,6 +1553,45 @@ class App:
         self.melde("Wurf passt nicht – gemerkt. Es wird neu gewürfelt …", 2)
         self.wuerfeln(self.stil())
 
+    # ---- Wurfkarte: Tipp auf den Namen oben – alles über den Wurf auf einen Blick, mit Bewertung des Wurfs und des letzten Übergangs ----
+    def wurfkarte(self):
+        p = self.projekt
+        g = p["g"]
+        ausr = set(p.get("ausreisser") or [])
+        z = [{"kopf": True, "text": f"{p.get('name', '')}" + (f" · {p['hiphop_art']}" if p.get("hiphop_art") else "")},
+             {"text": "Tempo · Tonart", "wert": lambda: f"{float(g['bpm']):.0f} BPM · {M.tonart_text(p)}"},
+             {"text": "Art · Bauart", "wert": lambda: f"{p.get('art', '')} · {p.get('bau', '') or 'Grundform'}"},
+             {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"}]
+        z.append({"kopf": True, "text": "Klänge"})
+        for t_, sp in enumerate(p["spuren"]):
+            k_ = sp.get("eigen") or ("Synth" if sp["p"].get("typ", 0) >= 0.5 else klang.NAMEN[int(sp["p"].get("sample", 0))])
+            z.append({"text": ("✦ " if sp["name"] in ausr else "") + sp["name"], "wert": lambda k_=k_: k_.split("/", 1)[-1],
+                      **({"farbe": B.ROSA} if sp["name"] in ausr else {})})
+        z += [{"kopf": True, "text": "Wurf bewerten"},
+              {"text": "+ Wurf passt", "ok": lambda: (self.wurf_bewerten(True), setattr(self, "liste", None)), "farbe": B.GRUEN},
+              {"text": "− Wurf passt nicht (neu würfeln)", "ok": lambda: (setattr(self, "liste", None), self.wurf_bewerten(False)), "farbe": B.ROT}]
+        u = getattr(self, "ueb_zuletzt", None)
+        if u and u.get("nach_name") == p.get("name"):
+            z += [{"kopf": True, "text": f"Übergang hierher: {u['name']}" + (f" (aus {u['von']})" if u.get("von") else "")},
+                  {"text": "+ Übergang war gut", "ok": lambda: self.uebergang_bewerten(True), "farbe": B.GRUEN},
+                  {"text": "− Übergang war nicht gut", "ok": lambda: self.uebergang_bewerten(False), "farbe": B.ROT}]
+        if self.wurf_davor:
+            z += [{"kopf": True, "text": "Zurück"}, {"text": "◂ zum Wurf davor", "ok": lambda: (setattr(self, "liste", None), self.wurf_zurueck())}]
+        self.liste = B.Liste(self, "Wurfkarte", z)
+
+    def uebergang_bewerten(self, gut):
+        u = getattr(self, "ueb_zuletzt", None)
+        if not u:
+            return
+        if u.get("bewertet") == gut:
+            return self.melde("Dieser Übergang ist schon bewertet", 1.5)
+        u["bewertet"] = gut
+        geschmack.notieren("übergang gut" if gut else "übergang schlecht", self.projekt,
+                           mehr={"uebergang": u["art"], "uebergang_name": u["name"], "von_stil": u.get("von", ""), "von_name": u.get("von_name", "")})
+        self.geschmack_geaendert = time.monotonic()
+        self.liste = None
+        self.melde(f"Übergang „{u['name']}“: " + ("gut – gemerkt" if gut else "nicht gut – gemerkt"), 2)
+
     def daumen_hoch(self):
         if self.dauertest_sperrt("Bewerten"):
             return
@@ -2523,7 +2564,55 @@ class App:
         self.play(False)
         for t in range(M.NT):
             self.ton.cmd(c="los", t=t)
+        self.ton.cmd(c="pad_stop")
         self.alles_loslassen()
+
+    # ---- Pads: acht Klänge zum Abfeuern (Live-Seite und REC halten + Nummern-Taste) ----
+    def pad_bank(self):
+        b = self.e.get("pad_bank", "Stimmen")
+        return b if b in pads.BAENKE else "Stimmen"
+
+    def pad_belegung(self):
+        schluessel = (self.pad_bank(), int(self.projekt.get("grundton", 0)) % 12)
+        if getattr(self, "_pads", (None,))[0] != schluessel:
+            self._pads = (schluessel, pads.belegung(*schluessel))
+        return self._pads[1]
+
+    def pad_spielen(self, i):
+        bel = self.pad_belegung()
+        if not 0 <= i < len(bel) or not bel[i]["kennung"]:
+            return
+        pd = bel[i]
+        geladen = self.__dict__.setdefault("pad_geladen", set())
+        if pd["slot"] not in geladen:                           # (ein Klang, der noch nicht im Speicher ist: erst laden, er kommt dann gleich)
+            geladen.add(pd["slot"])
+            self.ton.cmd(c="sample", slot=pd["slot"], pfad=klang.frei_pfad(pd["kennung"][5:]))
+        self.ton.cmd(c="pad", slot=pd["slot"], rate=pd["rate"], gain=pd["gain"] * float(self.e.get("pad_pegel", 0.8)) / 0.8, q=1 if self.spielt() else 0)
+        self.pad_blitz[i] = time.monotonic()
+
+    def pads_laden(self):
+        geladen = self.__dict__.setdefault("pad_geladen", set())
+        for pd in self.pad_belegung():
+            if pd["kennung"] and pd["slot"] not in geladen:
+                geladen.add(pd["slot"])
+                self.ton.cmd(c="sample", slot=pd["slot"], pfad=klang.frei_pfad(pd["kennung"][5:]))
+
+    def pad_pegel_weiter(self):
+        stufen = [0.4, 0.6, 0.8, 1.0, 1.2]
+        jetzt = float(self.e.get("pad_pegel", 0.8))
+        self.e["pad_pegel"] = stufen[(min(range(len(stufen)), key=lambda i: abs(stufen[i] - jetzt)) + 1) % len(stufen)]
+        json_speichern(EINST, self.e)
+
+    def buehne_zeigen(self):
+        self.ansicht, self.mseite = "muster", 4
+        self.pads_laden()
+
+    def pad_bank_weiter(self, d=1):
+        namen = pads.BANK_NAMEN
+        self.e["pad_bank"] = namen[(namen.index(self.pad_bank()) + d) % len(namen)]
+        json_speichern(EINST, self.e)
+        self.pads_laden()
+        self.melde("Pad-Bank: " + self.pad_bank(), 1.2)
 
     def alles_loslassen(self):
         """Jeden gehaltenen Effekt beenden (Aufbau, Break, Stotter, Echo-/Hall-Wurf, Tauchen, Springen, Ausdünnen) – nichts bleibt hängen."""
@@ -2558,7 +2647,9 @@ class App:
 
     def navigieren(self, n):
         a = self.ansicht
-        if n == "zurueck" and a == "muster" and self.mseite >= 2:
+        if n == "zurueck" and a == "muster" and self.mseite == 4:
+            self.mseite = 0                                     # Bühne → Spielen
+        elif n == "zurueck" and a == "muster" and self.mseite >= 2:
             self.mseite -= 1                                    # BACK = eine Ebene zurück: Effekt-Pult → Mehr → Lied
         elif n == "zurueck":
             self.ansicht = "raster"

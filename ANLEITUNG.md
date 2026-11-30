@@ -940,3 +940,24 @@ kommt manchmal ein Akzent: ein **Trommelwirbel** im letzten halben Takt, ein **A
 Bass) oder, wenn es in einen ruhigen Teil geht, ein **Echo-Wurf**. Nie zweimal dieselbe Art hintereinander, höchstens einer in
 40 Sekunden, bei gleich vollen Teilen nie. Abschalten: Einstellungen → „Akzente in der Lied-Kette“.
 
+## Bühne mit Pads, Wurfkarte, Lied als Zeitleiste (ab 0.63)
+
+**Bühne** (Spielen → „Bühne ▸“; ZS3 oder BACK = zurück zum Spielen): links die 16 Variationen, rechts **acht Pads**,
+darunter F1–F4 zum Festhalten und das Würfeln mit + passt / − nein. Ein Pad feuert einen Klang ab – auf die nächste Achtel,
+damit er im Takt sitzt (läuft nichts, sofort). Gestimmte Pads (Vocal-Chops, Chor) klingen in der Tonart des Tracks.
+- **Bänke:** Stimmen (Hey, Chops, Here We Go, Lets Go, Chor, Drop The Bass), Rufe (Are You Ready, Yeah, Move It, Turn It Up,
+  1 2 3 4, Hell Yeah, Light It Up, Growl) und Effekte (Scratch, Einschlag, Sirene, Rückwärts, Backspin, Federhall, Gong, Crash).
+  „Bank ▸“ schaltet weiter, „Pad-Pegel“ macht alle Pads lauter oder leiser.
+- **Mit den Tasten, von überall:** **REC halten** = Pad-Ebene: die acht Nummern-Tasten spielen Pad 1–8, F1 = nächste Bank.
+  REC antippen ist wie bisher die Aufnahme (auf der Lied-Seite: Kette mitschreiben). Die Pads gehen auch, während eine
+  Liste oder das Klang-Regal offen ist. STOP macht auch die Pads still.
+
+**Wurfkarte:** Tipp oben auf den Namen des Wurfs (über der Tonart) öffnet die Wurfkarte: Tempo, Tonart, Art, Bauart, Liedform,
+alle acht Klänge (der Ausreißer mit ✦), dazu **Wurf passt / passt nicht** und – wenn der Track mit einem Übergang kam –
+**Übergang war gut / nicht gut**. Die Übergangs-Bewertung steht im Tagebuch (mit der Art des Übergangs und woher er kam) und
+wird mit den anderen Bewertungen hochgeladen. So entsteht ein Meinungsbild, welche Übergänge gefallen.
+
+**Lied als Zeitleiste:** Auf der Lied-Seite steht die Kette oben als Zeitleiste: jeder Abschnitt so breit, wie er dauert,
+in der Farbe, wie voll er ist (dunkel = Intro/Break/Outro … hell = Gipfel); ein heller Strich zeigt, wo das Lied gerade steht.
+Auf der Bühne läuft dieselbe Leiste schmal unten mit, wenn die Kette an ist.
+

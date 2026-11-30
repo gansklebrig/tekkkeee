@@ -146,7 +146,7 @@ def tagebuch_datei():
     return os.path.join(os.environ.get("TM_DATEN", DATEN), "geschmack_tagebuch.jsonl")
 
 
-def eintrag(was, projekt, spur=None, kennung=None):
+def eintrag(was, projekt, spur=None, kennung=None, mehr=None):
     """Eine Zeile fürs Tagebuch: was bewertet wurde und alles Drumherum (Stil, Art, Bauart, Liedform, Tempo, Tonart, Klänge)."""
     p = projekt
     e = {"zeit": time.strftime("%Y-%m-%d %H:%M:%S"), "was": was, "stil": p.get("stil", ""), "art": p.get("art", ""), "bau": p.get("bau", ""),
@@ -157,13 +157,15 @@ def eintrag(was, projekt, spur=None, kennung=None):
     if spur is not None:
         sp = p["spuren"][spur]
         e.update(spur=spur, kennung=kennung, einstellung={k: round(float(sp["p"].get(k, 0)), 3) for k in ("vol", "tune", "decay", "cut", "res", "dly", "rev", "drive")})
+    if mehr:
+        e.update(mehr)
     return e
 
 
-def notieren(was, projekt, spur=None, kennung=None):
-    """was: „wurf gut“, „wurf schlecht“, „klang gut“, „klang raus“, „klang neutral“"""
+def notieren(was, projekt, spur=None, kennung=None, mehr=None):
+    """was: „wurf gut“, „wurf schlecht“, „klang gut“, „klang raus“, „klang neutral“, „übergang gut“, „übergang schlecht“"""
     try:
-        zeile = json.dumps(eintrag(was, projekt, spur, kennung), ensure_ascii=False) + "\n"
+        zeile = json.dumps(eintrag(was, projekt, spur, kennung, mehr), ensure_ascii=False) + "\n"
 
         def tun():
             try:
