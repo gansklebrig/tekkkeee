@@ -766,3 +766,5 @@ und Fluss bleiben unter 2 dB. Aufbau, Bass-Tausch, Abbau, Echo-Brücke und Nebel
 Jede Bewertung im Tagebuch (das als Bericht ins Diagnose-Repository geht) enthält jetzt auch die **Bauart** und die **Liedform**
 des Wurfs. So lässt sich später ablesen, welche Bauweisen je Stil gefallen. Die Handy-App schreibt dasselbe Tagebuch und kann es
 ebenfalls hochladen (dort im Menü unter „Bewertungen hochladen“).
+**Abbau-Übergang:** spielt im alten Muster kaum Bass, Melodie oder Fläche (z. B. aus Intro oder Break), halten Kick und Hat den
+Puls bis zum Tausch – vorher konnte dort ein Loch entstehen.

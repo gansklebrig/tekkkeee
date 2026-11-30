@@ -733,16 +733,27 @@ def _weich(app, w, alt, neu, art, s0):
         # Abbau und Neuaufbau: der alte Track löst sich Spur für Spur auf, bis nur noch seine Fläche im Hall steht; darunter
         # gleitet das Tempo. Dann wächst der neue: Fläche, Bass, Kick, Becken, Melodie. Lang – für Ruhiges und für weite Wege.
         raus = _r.choice([[[2], [3, 7], [1]], [[7], [2, 3], [1]], [[2, 3], [1], [7]], [[3, 7], [2], [1]]])
+        # Spielt im alten Muster kaum Bass, Melodie oder Fläche, bliebe nach den Trommeln fast nichts im Hall stehen – ein Loch.
+        # Dann halten Kick und Hat den Puls bis zum Tausch.
+        am_ = alt["muster"][int(app.z[2]) % M.NPAT] if getattr(app, "z", None) else alt["muster"][int(alt.get("akt", 0)) % M.NPAT]
+        traegt = sum(1 for t_ in (4, 5, 6) for s_ in am_["spuren"][t_] if s_) >= 4
+        puls = [] if traegt else [0, 2]
+        raus = [[t_ for t_ in gr if t_ not in puls] for gr in raus]
+        raus = [gr for gr in raus if gr]
         k = 1
         for gr in raus:                                         # die Trommeln gehen, eine Gruppe je Takt
             weg_(gr, k - 1, k)
             tausch(gr, k)
             k += 1
-        weg_([0], k - 1, k)
-        tausch([0], k)
+        if traegt:
+            weg_([0], k - 1, k)
+            tausch([0], k)
         hallfahne([4, 5, 6], k - 1, echo=0.5, hall=0.8)
         steh = _r.choice([1, 1, 2])                             # so lange stehen Bass, Melodie und Fläche des alten Tracks allein im Hall
         k = max(k + steh, tempo_takte)
+        if puls:
+            weg_(puls, k - 0.5, k)
+            tausch(puls, k)
         weg_([5, 6], k - 0.75, k)                               # erst ganz zuletzt leiser: ihre Hallfahne trägt über den Tausch
         weg_([4], k - 0.4, k)
         tausch(TONAL, k)
