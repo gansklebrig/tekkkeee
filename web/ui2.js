@@ -118,7 +118,7 @@ function padSpielen(i) {
 function padsHTML() {
   const baenke = T.padBaenke || [padBank()], nr = baenke.indexOf(padBank());
   return `<div class="padkopf"><button class="chip klein" data-a="padBankSchritt" data-v="-1" aria-label="vorige Bank">◂</button>` +
-    `<button class="chip klein padname" data-a="padBankSchritt" data-v="1">${esc(padBank())} <small>${nr + 1}/${baenke.length}</small></button>` +
+    `<span class="padname">${esc(padBank())} <small>${nr + 1}/${baenke.length}</small></span>` +
     `<button class="chip klein" data-a="padBankSchritt" data-v="1" aria-label="nächste Bank">▸</button></div><div class="padfeld">` +
     padBelegung().map((pd, i) => `<button class="pk${pd.kennung ? "" : " leer"}" style="--k:${FARBEN[pd.farbe]}" data-pad="${i}"><small>${i + 1}</small><b>${esc(pd.name)}</b></button>`).join("") + `</div>`;
 }

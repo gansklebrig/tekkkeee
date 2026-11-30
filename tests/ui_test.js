@@ -52,7 +52,7 @@ async function ablauf(p, name) {
   await p.screenshot({ path: `${fotos}/${name}-01-raster.png` });
 
   // ---- aufgeräumt: im Normalfall ist nur das Nötige zu sehen, der Rest liegt in zugeklappten Bereichen ----
-  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 34 };
+  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 36 };   // live: + Pad-Bank ◂ ▸ (gewünscht: Bänke direkt an den Pads durchschalten)
   for (const a of Object.keys(grenzen)) {
     await ansicht(p, a);
     const n = await p.locator("#mitte [data-a]:visible, #mitte .rg:visible").count();
@@ -298,7 +298,7 @@ async function ablauf(p, name) {
   }
   await p.screenshot({ path: `${fotos}/${name}-03-regal.png` });
   await tipp(p, '#blatt [data-a="blattZu"]');
-  pruefe(await T(p, "T.p.spuren[1].p.typ") === 0 && /^(fx\/|frei\/fx )/.test(await T(p, "klangKennung(1)")), "Klang aus dem Regal nicht übernommen");
+  pruefe(await T(p, "T.p.spuren[1].p.typ") === 0 && /^(fx\/|frei\/fx |frei\/pad )/.test(await T(p, "klangKennung(1)")), "Klang aus dem Regal nicht übernommen");
   await tipp(p, '[data-a="regal"]');
   await tipp(p, '#blatt [data-a="regalFach"][data-v="0"]');
   await tipp(p, "#blatt .regal button >> nth=4");
