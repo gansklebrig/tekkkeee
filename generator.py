@@ -529,6 +529,63 @@ def klage(r, skala):
     return s
 
 
+def darkwave_hook(r, skala, hoch=False):
+    """Darkwave-Melodie, wie man sie mitsummt: ein Motiv aus einem Takt, im zweiten Takt wiederholt und mit anderem Ende beantwortet.
+    Auf den Schlägen 1 und 3 liegen Akkordtöne (Grundton, Terz, Quinte, Oktave) – sie wandern mit der Akkordfolge mit, also passt
+    jeder lange Ton zum Bass darunter. Die Linien fallen meist (das klagt), die Rhythmen sind einfach und kehren wieder."""
+    rhythmen = [[(0, 3), (4, 2), (6, 2), (8, 6)], [(0, 2), (2, 2), (4, 4), (10, 2), (12, 4)], [(0, 6), (6, 2), (8, 4), (12, 4)],
+                [(0, 1), (2, 1), (4, 2), (8, 1), (10, 1), (12, 4)], [(2, 2), (4, 2), (6, 4), (12, 2), (14, 2)], [(0, 4), (4, 4), (8, 8)],
+                [(0, 2), (3, 1), (4, 4), (8, 2), (11, 1), (12, 4)]]
+    linien = [[4, 3, 2, 0], [7, 6, 4, 2, 0], [4, 2, 1, 0], [2, 4, 7, 4, 2], [0, 2, 4, 2, 1, 0], [7, 4, 5, 4, 2], [4, 4, 2, 3, 2, 0], [2, 1, 0, -1, 0]]
+    akkordton = (0, 2, 4, 7, -3)
+    rh = r.choice(rhythmen)
+    li = r.choice(linien)
+    lage = 7 if hoch else 0
+    toene = [li[i % len(li)] for i in range(len(rh))]
+    for i, (pos, _) in enumerate(rh):                     # Schlag 1 und 3: ein Akkordton
+        if pos in (0, 8) and toene[i] not in akkordton:
+            toene[i] = min(akkordton, key=lambda a: abs(a - toene[i]))
+    antwort = list(toene)
+    antwort[-1] = r.choice([0, 0, 4, -3])                 # der zweite Takt endet anders: meist zu Hause
+    if len(antwort) > 2 and r.random() < 0.5:
+        antwort[-2] = r.choice([2, 1, 4])
+    s = {}
+    for takt, folge_ in enumerate((toene, antwort)):
+        for (pos, ln), st in zip(rh, folge_):
+            ln = min(ln, 16 - pos)
+            s[takt * 16 + pos] = schritt(vel=104 if pos % 8 == 0 else (96 if pos % 4 == 0 else 86), note=_grad(skala, st + lage), laenge=ln)
+    return s
+
+
+def darkwave_kalt(r, skala):
+    """Kaltes Arpeggio in Achteln: Akkordtöne auf und ab, in jedem Takt gleich – das Uhrwerk unter dem Gesang."""
+    toene = [0, 2, 4, 7]
+    form = r.choice([[0, 1, 2, 3, 2, 1, 0, 1], [0, 2, 1, 3, 2, 1, 0, 2], [3, 2, 1, 0, 1, 2, 3, 2], [0, 1, 2, 1, 0, 1, 2, 3]])
+    return {i: schritt(vel=96 if i % 4 == 0 else 80, note=_grad(skala, toene[form[(i // 2) % 8]]), laenge=1) for i in range(0, L, 2)}
+
+
+def an_akkorden_teilen(muster_spuren, laenge, akkorde, spuren):
+    """Lange Töne, die über einen Akkordwechsel hinaus klingen würden, an der Grenze neu anschlagen: die Ton-Maschine setzt den
+    Akkord beim Anschlag – ein gehaltener Ton bliebe im alten Akkord stehen und reibt dann am Bass (am häufigsten bei Darkwave)."""
+    n, st, stu = akkorde.get("n", 1), akkorde.get("schritte", 16), akkorde.get("stufen", [0] * 8)
+    if n <= 1 or st < 1 or len(set(stu[:n])) <= 1:
+        return
+    # Die Folge läuft über die Musterlänge hinaus weiter (vier Takte Akkorde, zwei Takte Muster): an welcher Grenze sich der Akkord
+    # ändert, hängt vom Durchlauf ab – darum wird an jeder Akkordgrenze und am Musterende neu angeschlagen.
+    for t in spuren:
+        sp = muster_spuren[t]
+        for i in range(min(laenge, len(sp))):
+            s = sp[i]
+            if not s:
+                continue
+            ende = i + int(s[2])
+            grenze = min((i // st + 1) * st, laenge)
+            if grenze < ende:
+                s[2] = grenze - i
+                if grenze < laenge and not sp[grenze]:
+                    sp[grenze] = [max(1, int(s[0]) - 8), s[1], ende - grenze] + list(s[3:])
+
+
 def stab(r, skala, folge, stil):
     vorlagen = [[3, 11], [0, 3, 6], [2, 5, 10, 13], [6, 14], [0, 3, 6, 8, 11, 14], [4, 7, 12], [2, 10], [0, 6, 10], [3, 6, 11, 14], [1, 4, 9, 12],
                 [0, 7], [2, 6, 10, 14], [5, 8, 13], [0, 3, 10, 13]]
@@ -1582,7 +1639,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         teile[3] = {i: schritt(vel=r.choice([60, 72, 84]), prob=r.choice([100, 80, 60])) for i in range(L) if euklid(r.choice([3, 4, 5]), 16, r.randint(0, 7))[i % 16] and i % 4}
     welle = d.get("welle", 0)
     if welle:
-        teile[5] = arpeggio(r, sk, r.choice([0.9, 0.9, 0.5])) if welle == 1 else klage(r, sk)
+        teile[5] = arpeggio(r, sk, r.choice([0.9, 0.9, 0.5])) if welle == 1 else darkwave_hook(r, sk)
         teile[6] = flaeche_form(r, 0.4)
         absteigend = [7, 4, 0, -5]                                   # Tom-Lauf ins nächste Muster, nicht jedes Mal
         teile[3] = {28 + i_: schritt(vel=104 - 4 * i_, note=absteigend[i_], prob=55) for i_ in range(4)}
@@ -1651,8 +1708,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         if not instr5:                                 # … und nur der Gipfel rast (ein dichter Lauf)
             gipfel_mel = core_melodie(r, sk, r.choice(["lauf", "bogen"]))
     if welle:
-        acid_b = arpeggio(r, sk, 0.5 if welle == 1 else 0.4) if welle == 1 else klage(r, sk)
-        acid_c = arpeggio(r, sk, 0.9) if welle == 1 else melodie(r, sk, 0.6)
+        acid_b = arpeggio(r, sk, 0.5 if welle == 1 else 0.4) if welle == 1 else darkwave_kalt(r, sk)
+        acid_c = arpeggio(r, sk, 0.9) if welle == 1 else darkwave_hook(r, sk, hoch=True)
         stab_b = {0: schritt(vel=84, laenge=7), 8: schritt(vel=80, laenge=7), 16: schritt(vel=84, laenge=7), 24: schritt(vel=80, laenge=7)}
         offen_b = {28 + i_: schritt(vel=108 - 4 * i_, note=[7, 4, 0, -5][i_]) for i_ in range(4)}
     if ruhig:
@@ -1697,6 +1754,17 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if welle:
         # Strophe und Refrain: das Intro gehört Fläche und Arpeggio, die Strophe trägt der Bass, erst der Refrain bringt die Melodie
         pl["Intro"] = {5: {k_: v_ for k_, v_ in teile[5].items() if k_ < 16}, 6: teile[6]}
+        if welle == 2:
+            # Darkwave beginnt nicht mit zwei verlorenen Melodietönen, sondern so, wie die Platten des Genres anfangen:
+            # die Maschine läuft schon (Kick, Hat, Bass) – oder die Kälte (Fläche und Achtel-Arpeggio) – oder der Bass pulst allein
+            beginn = r.choice(["maschine", "maschine", "kaelte", "puls"])
+            if beginn == "maschine":
+                pl["Intro"] = {0: {k_: v_ for k_, v_ in teile[0].items() if k_ % 4 == 0}, 2: {k_: v_ for k_, v_ in teile[2].items() if k_ % 4 == 2},
+                               4: {k_: v_ for k_, v_ in teile[4].items() if k_ < L - 4}}     # (die Hat erst auf dem „und“; der Bass holt am Ende Luft)
+            elif beginn == "kaelte":
+                pl["Intro"] = {5: darkwave_kalt(r, sk), 6: teile[6]}
+            else:
+                pl["Intro"] = {4: teile[4], 2: {k_: v_ for k_, v_ in teile[2].items() if k_ % 4 == 2}, 6: teile[6]}
         pl["Haupt"] = {0: kick2, 1: teile[1], 2: teile[2], 4: teile[4], 6: teile[6]}
         pl["Haupt 2"] = {0: kick_b, 1: teile[1], 2: hat_b, 4: bass_b, 6: stab_b, 3: offen_b}
         pl["Break"] = {5: teile[5], 6: teile[6], 3: teile[3]}
@@ -1772,6 +1840,9 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if p["form"] != "Bogen":
         p["kette"], p["kette_n"] = _kette_form(rk, p["form"], sanft=bool(ruhig or stil == "Ambient-Techno"))
     p["kette"], p["kette_n"] = _entschaerfen(random.Random(f"{stil}/{saat}/kette-ruhiger"), p["kette"], p["kette_n"], p["form"], float(p["g"]["bpm"]))
+    folgend = [t_ for t_ in range(NT) if p["spuren"][t_]["p"].get("folgt") == 1]
+    for mu in p["muster"]:
+        an_akkorden_teilen(mu["spuren"], mu["len"], p.get("akkorde") or {}, folgend)
     _feinschliff(p, stil)
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"

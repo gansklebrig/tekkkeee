@@ -822,3 +822,26 @@ Vorher an allen 15 Stilen gemessen, dann gebaut, dann nachgemessen. Alles wird b
   Gemessen: rund 1 dB dichter und lauter, kein Zusatz an Höhen (also kein Kratzen). Global-Regler **„Kleber“** (0 = aus).
 
 Gespeicherte Tracks bekommen den Kleber ebenfalls (Standard 0,6), aber keinen Kick-Sub – den bringt erst ein neuer Wurf.
+
+## Lied-Kette läuft beim Würfeln weiter (ab 0.55)
+
+- **Mitten im Lied gewürfelt:** das neue Lied fängt nicht beim Intro an, sondern geht mit derselben Art Abschnitt weiter, an der
+  Stelle, die im Lied ähnlich weit hinten liegt – ein voller Teil bleibt ein voller Teil, ein Break ein Break, der Gipfel ein
+  Gipfel. Gibt es die Variation, die gerade spielt, an so einer Stelle auch im neuen Lied, bleibt sie (der Übergang muss dann
+  nicht einmal das Muster wechseln). Lief gerade das Outro, beginnt das neue Lied nach seinem Intro. Während des Übergangs
+  ruht die Kette, danach läuft sie weiter. Vorher blieb sie nach einem Wurf stehen.
+- **Stop und Play:** Play macht dort weiter, wo das Lied angehalten wurde (am Anfang dieses Abschnitts).
+  **Zweimal STOP** (innerhalb von 1,5 Sekunden) setzt das Lied auf den Anfang.
+
+## Darkwave neu gebaut, keine gehaltenen Töne mehr über Akkordwechsel (ab 0.56)
+
+- **Gehaltene Töne über einen Akkordwechsel:** die Ton-Maschine setzt den Akkord beim Anschlag. Lange Töne von Melodie und
+  Fläche klangen deshalb über den Wechsel hinaus im alten Akkord weiter und rieben am Bass. Am häufigsten bei Darkwave
+  (rund 60 Stellen in 20 Würfen), seltener bei Psycore, Hardtekk, Synthwave, Dub, Downtempo, Ambient-Techno. Jetzt wird an
+  jeder Akkordgrenze neu angeschlagen – in allen Stilen.
+- **Darkwave-Melodie:** statt zufällig fallender Einzeltöne ein Motiv aus einem Takt, das im zweiten Takt wiederkehrt und anders
+  endet; auf Schlag 1 und 3 immer ein Akkordton. Dazu ein kaltes Achtel-Arpeggio als zweite Stimme; der Gipfel bringt das
+  Motiv eine Oktave höher.
+- **Darkwave-Intros** beginnen wie die Platten des Genres: die Maschine läuft schon (Kick auf den Vierteln, Hat auf dem „und“,
+  Bass) – oder die Kälte (Fläche und Achtel-Arpeggio) – oder der Bass pulst allein mit Fläche. Vorher standen im Intro nur
+  zwei, drei verlorene Melodietöne.

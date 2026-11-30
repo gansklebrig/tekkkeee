@@ -406,6 +406,46 @@ while time.time() - t0 < 14 and verlauf.count(2) < 1:
         break
 takte_a2 = len([v for v in verlauf if v[0] == 1])
 pruef(takte_a2 == 4 and verlauf[-1][0] == 2, f"Kette spielt A2 zweimal (4 Takte), dann A3: {takte_a2} Takte")
+print("Lied-Kette: mitten im Lied würfeln, Stop und Play")
+app.kette_pos, app.kette_rest = 2, 1                             # (der Test-Kette zufolge: das Lied steht beim vollen Teil)
+pos_alt = app.kette_pos
+_vorher_proj = json.loads(json.dumps(app.projekt))
+_ueb_vorher = app.e.get("wuerfel_ueb", True)
+app.e["wuerfel_ueb"] = True
+app.wuerfeln("Tekk")
+k_neu = app.projekt["kette"]
+pruef(app.kette_pos > 0 and M.ROLLE.get(k_neu[app.kette_pos]) not in ("intro", "outro"),
+      f"neu gewürfelt: das Lied fängt nicht von vorn an, sondern geht bei Stelle {app.kette_pos} ({M.ROLLE.get(k_neu[app.kette_pos])}) weiter"
+      + (" – mit Übergang" if app.wue is not None else ""))
+app.projekt["kette_n"] = [1] * len(k_neu)
+app.kette_rest = 1
+t0 = time.time()
+while time.time() - t0 < 60 and app.wue is not None:
+    runde(1, 0.03)
+pos_nach = app.kette_pos
+t0 = time.time()
+while time.time() - t0 < 20 and app.kette_pos == pos_nach:
+    runde(1, 0.03)
+pruef(app.wue is None and app.kette_pos == (pos_nach + 1) % len(k_neu) and int(app.z[2]) in (k_neu[app.kette_pos], k_neu[pos_nach]),
+      f"nach dem Übergang läuft die neue Kette weiter (Stelle {pos_nach} → {app.kette_pos})")
+stand_ = app.kette_pos
+app.panik()
+runde(5, 0.03)
+app.play(True)
+pruef(app.kette_pos == stand_ and stand_ > 0, f"Stop und wieder Play: das Lied macht bei Stelle {stand_} weiter, statt beim Intro")
+app.panik()
+runde(2, 0.03)
+app.panik()
+runde(2, 0.03)
+app.play(True)
+pruef(app.kette_pos == 0, "zweimal STOP: das Lied beginnt wieder vorn")
+app.panik()
+runde(5, 0.03)
+app.e["wuerfel_ueb"] = _ueb_vorher
+app.projekt = _vorher_proj                                       # (die folgenden Tests rechnen mit dem Projekt von vorher)
+app.alles_senden()
+app.play(True)
+runde(10, 0.03)
 app.e["lied"] = False
 halten("TEMPO")
 leds_ok = ST.karte(app)[1]["BACK"][0].startswith("Szene 1")

@@ -897,11 +897,15 @@ def _weich(app, w, alt, neu, art, s0):
     w["gleiten"] = False                                        # (die Tempo-Rampe steht schon)
 
 
-def starten(app, alt, art=None):
-    """alt = der Track, der gerade noch klingt · app.projekt = der neue. Legt den Plan fest; schritt() führt ihn aus."""
+def starten(app, alt, art=None, ziel=None):
+    """alt = der Track, der gerade noch klingt · app.projekt = der neue. Legt den Plan fest; schritt() führt ihn aus.
+    ziel: auf diese Variation hinüber (die Lied-Kette geht dort weiter) – sonst bleibt die, die gerade spielt."""
     neu = app.projekt
     z = app.z
     m = int(z[2]) if z else alt.get("akt", 0)
+    if ziel is not None and 0 <= ziel < M.NPAT and ziel != m and not M.muster_leer(neu["muster"][ziel]):
+        m = ziel                                                # (gleiche Art Abschnitt: der alte Track springt dabei nur in seine Schwester-Variation)
+        app.ton.cmd(c="muster", m=m)
     if M.muster_leer(neu["muster"][m]):
         # die gerade spielende Variation gibt es im neuen Track nicht (z. B. eine eigene auf D1–D4): auf eine wechseln, die es
         # in beiden gibt – sonst spielt die Ton-Maschine nach dem Wechsel ein leeres Muster und es bleibt still

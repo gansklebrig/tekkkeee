@@ -484,6 +484,8 @@ class App:
         self.eigene = {}
         self.geladen = set()
         self.kette_pos = -1
+        self.kette_halt = None                 # (Lied-Stelle beim letzten Stop: Play macht dort weiter)
+        self.stop_zeit = 0.0
         self.tipps = []
         self.geaendert = 0.0
         self.led_alt = {}
@@ -812,15 +814,27 @@ class App:
     def spielt(self):
         return bool(self.z and (self.z[0] > 0.5 or self.z[62] > 0.5))
 
+    def kette_marke(self):
+        return f"{self.projekt.get('name')}|{self.projekt.get('saat')}|{json.dumps(self.projekt.get('kette'))}"
+
     def play(self, an=None):
         an = (not self.spielt()) if an is None else an
+        if not an and self.e["lied"] and self.kette_pos >= 0 and self.spielt():
+            self.kette_halt = (self.kette_marke(), self.kette_pos)      # wo das Lied stand: Play macht dort weiter
         if an:
             self.kette_pos = -1
             if self.e["lied"] and self.projekt["kette"]:
-                self.kette_pos = 0
-                self.kette_rest = ((self.projekt.get("kette_n") or []) + [1] * 32)[0]
+                pos = 0
+                halt_ = getattr(self, "kette_halt", None)
+                if halt_ and halt_[0] == self.kette_marke() and 0 < halt_[1] < len(self.projekt["kette"]):
+                    pos = halt_[1]                              # weiter, wo es aufgehört hat (zweimal STOP: wieder von vorn)
+                    m_ = self.projekt["kette"][pos]
+                    titel_ = (self.projekt.get("titel") or [""] * 16)[m_] or M.MUSTER_NAMEN[m_]
+                    self.melde(f"Lied geht weiter bei {titel_} · zweimal STOP = von vorn", 3)
+                self.kette_pos = pos
+                self.kette_rest = ((self.projekt.get("kette_n") or []) + [1] * 32)[pos]
                 self.kette_scharf = True
-                self.muster_wahl(self.projekt["kette"][0], kette=True)
+                self.muster_wahl(self.projekt["kette"][pos], kette=True)
         self.ton.cmd(c="play", an=1 if an else 0)
         if an and self.e["clock"] == "extern":
             self.melde("Wartet auf den Takt von außen")
@@ -1417,26 +1431,35 @@ class App:
         else:                                               # durch die Tonarten wandern – nur in Sprüngen, die zur laufenden passen
             grund_, skala_ = generator.naechste_tonart(alt["grundton"], alt.get("skala", "Moll"), generator.skalen_fuer(stil_, art_))
         self.wurf_davor = json.dumps(M._packen(alt))          # für „zurück zum letzten Wurf“ (ZS3 + ALT)
+        kette_alt, pos_alt = list(alt.get("kette") or []), self.kette_pos
+        m_jetzt = int(self.z[2]) % M.NPAT if (self.z and war) else alt.get("akt", 0)
         self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_)
         if fest:
             generator.festhalten(self.projekt, alt, fest)
         self.cur = self.seite = 0
+        ziel_ = None
+        if war and self.e["lied"] and self.projekt.get("kette"):
+            # mitten im Lied: das neue Lied geht an der passenden Stelle weiter (voll bleibt voll, Break bleibt Break)
+            pos_, ziel_ = M.kette_anschluss(kette_alt, pos_alt, self.projekt["kette"], m_jetzt)
+            self.kette_pos = pos_
+            n_ = ((self.projekt.get("kette_n") or []) + [1] * 32)[pos_]
+            self.kette_rest = max(1, n_ - 2) if n_ > 2 else n_   # (der Übergang selbst braucht schon ein paar Takte davon)
+            self.kette_scharf = False
+            self.kette_halt = None
         if war and self.e.get("wuerfel_ueb", True) and not self.ueb and self.z and self.z[0] > 0.5:
             if self.wue:                                    # noch mitten im vorigen Übergang: dessen geliehene Effekte zurück
                 self.wue = None
                 wechsel.live_zurueck(self)
-            wechsel.starten(self, alt, self.e.get("ueb_art") if self.e.get("ueb_art") in wechsel.NAMEN else None)   # in ein paar Takten hinüberwandern
-            if self.e["lied"]:
-                self.kette_pos = 0
+            wechsel.starten(self, alt, self.e.get("ueb_art") if self.e.get("ueb_art") in wechsel.NAMEN else None, ziel=ziel_)   # in ein paar Takten hinüberwandern
             self.dirty()
             return
+        if ziel_ is not None:
+            self.projekt["akt"] = ziel_
         self.alles_senden()
         bau_ = self.projekt.get("bau", "")
         self.melde(f"Neuer Track: {self.projekt['name']} · {self.projekt.get('art', '')}" + (f" · Bauart {bau_}" if bau_ and bau_ != "Grundform" else "") +
                    (f" · Lied: {self.projekt['form']}" if self.e.get("lied") and self.projekt.get("form") else "") +
                    f" · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 5)
-        if war and self.e["lied"]:
-            self.kette_pos = 0
 
     # ---- Mithören: gespielte Noten (Handpan …) → Tonart ----
     def gehoert_text(self):
@@ -2448,6 +2471,11 @@ class App:
         self.melde("Metronom an" if self.e["metronom"] else "Metronom aus", 1.5)
 
     def panik(self):
+        jetzt_ = time.monotonic()
+        if not self.spielt() and jetzt_ - getattr(self, "stop_zeit", 0.0) < 1.5 and getattr(self, "kette_halt", None):
+            self.kette_halt = None                              # zweimal STOP: das Lied fängt beim nächsten Play wieder vorn an
+            self.melde("Lied wieder auf Anfang", 1.5)
+        self.stop_zeit = jetzt_
         self.play(False)
         for t in range(M.NT):
             self.ton.cmd(c="los", t=t)
@@ -2755,7 +2783,7 @@ class App:
             if int(z[3]) < 0 and m != self.projekt["akt"] and self.kette_pos < 0 and jetzt - self.geaendert > 0.5:
                 pass
             # Lied-Kette: im letzten halben Takt das nächste Muster vormerken
-            if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0 and not self.ueb and not self.sprung:
+            if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0 and not self.ueb and not self.sprung and not self.wue:
                 ln = self.projekt["muster"][m]["len"]
                 kette = self.projekt["kette"]
                 if z[1] < ln - 8:

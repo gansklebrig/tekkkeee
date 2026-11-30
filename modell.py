@@ -171,6 +171,45 @@ def muster_leer(muster):
     return not any(s for sp in muster["spuren"] for s in sp)
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Lied-Kette: wo es im neuen Track weitergeht, wenn mitten im Lied gewürfelt wird
+# ---------------------------------------------------------------------------------------------------------
+ROLLE = {0: "intro", 1: "haupt", 4: "haupt", 5: "haupt", 2: "voll", 6: "voll", 7: "voll", 3: "break", 10: "nackt",
+         9: "aufbau", 12: "aufbau", 8: "gipfel", 11: "outro"}
+# was als Nächstes passt, wenn es die Rolle im neuen Lied nicht gibt (der Reihe nach)
+ROLLE_ERSATZ = {"intro": ("haupt", "nackt"), "haupt": ("voll", "nackt"), "voll": ("gipfel", "haupt"), "break": ("nackt", "haupt"),
+                "nackt": ("break", "haupt"), "aufbau": ("voll", "gipfel"), "gipfel": ("voll", "haupt"), "outro": ("haupt", "nackt")}
+
+
+def kette_anschluss(kette_alt, pos_alt, kette_neu, m_jetzt):
+    """Mitten im Lied gewürfelt: an welcher Stelle der neuen Kette geht es weiter? → (Stelle, Muster)
+    Es geht mit derselben Art Abschnitt weiter (ein voller Teil bleibt ein voller Teil, ein Break ein Break), an der Stelle, die
+    im Lied ähnlich weit hinten liegt. Spielt im neuen Lied dieselbe Variation an so einer Stelle, wird sie genommen (dann muss
+    nicht einmal das Muster wechseln). Ein Intro wird nie neu begonnen; lief gerade das Outro, beginnt das neue Lied nach dem Intro."""
+    if not kette_neu:
+        return -1, m_jetzt
+    n_alt = max(1, len(kette_alt) - 1)
+    anteil = (pos_alt / n_alt) if (kette_alt and pos_alt >= 0) else 0.0
+    rolle = ROLLE.get(m_jetzt, "haupt")
+    if rolle == "outro":
+        rolle, anteil = "haupt", 0.0
+    elif rolle == "intro":
+        rolle = "haupt"
+    n_neu = max(1, len(kette_neu) - 1)
+
+    def beste(r):
+        kand = [i for i, x in enumerate(kette_neu) if ROLLE.get(x) == r and ROLLE.get(x) != "intro"]
+        if not kand:
+            return None
+        return min(kand, key=lambda i: (abs(i / n_neu - anteil) + (0 if kette_neu[i] == m_jetzt else 0.15), i))
+    for r in (rolle,) + ROLLE_ERSATZ.get(rolle, ()):
+        i = beste(r)
+        if i is not None:
+            return i, kette_neu[i]
+    i = next((i for i, x in enumerate(kette_neu) if ROLLE.get(x) not in ("intro", "outro")), 0)
+    return i, kette_neu[i]
+
+
 def grundton_midi(projekt):
     return 36 + int(projekt.get("grundton", 0)) % 12
 
