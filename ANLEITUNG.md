@@ -945,10 +945,10 @@ Bass) oder, wenn es in einen ruhigen Teil geht, ein **Echo-Wurf**. Nie zweimal d
 **Bühne** (Spielen → „Bühne ▸“; ZS3 oder BACK = zurück zum Spielen): links die 16 Variationen, rechts **acht Pads**,
 darunter F1–F4 zum Festhalten und das Würfeln mit + passt / − nein. Ein Pad feuert einen Klang ab – auf die nächste Achtel,
 damit er im Takt sitzt (läuft nichts, sofort). Gestimmte Pads (Vocal-Chops, Chor) klingen in der Tonart des Tracks.
-- **Bänke:** Stimmen (Hey, Chops, Here We Go, Lets Go, Chor, Drop The Bass), Rufe (Are You Ready, Yeah, Move It, Turn It Up,
-  1 2 3 4, Hell Yeah, Light It Up, Growl) und Effekte (Scratch, Einschlag, Sirene, Rückwärts, Backspin, Federhall, Gong, Crash).
+- **Bänke (ab 0.64 zwölf Stück):** Stimmen (das Beste gemischt), Ansagen, Ansager, Sätze, Sätze 2, Weisheiten, Weisheiten 2,
+  Chops, Hupen, Effekte, Laser, Ork-Rufe – siehe „Sprüche statt Schreie“ weiter unten.
   „Bank ▸“ schaltet weiter, „Pad-Pegel“ macht alle Pads lauter oder leiser.
-- **Mit den Tasten, von überall:** **REC halten** = Pad-Ebene: die acht Nummern-Tasten spielen Pad 1–8, F1 = nächste Bank.
+- **Mit den Tasten, von überall:** **REC halten** = Pad-Ebene: die acht Nummern-Tasten spielen Pad 1–8, F1 = nächste Bank, F2 = vorige Bank.
   REC antippen ist wie bisher die Aufnahme (auf der Lied-Seite: Kette mitschreiben). Die Pads gehen auch, während eine
   Liste oder das Klang-Regal offen ist. STOP macht auch die Pads still.
 
@@ -961,3 +961,32 @@ wird mit den anderen Bewertungen hochgeladen. So entsteht ein Meinungsbild, welc
 in der Farbe, wie voll er ist (dunkel = Intro/Break/Outro … hell = Gipfel); ein heller Strich zeigt, wo das Lied gerade steht.
 Auf der Bühne läuft dieselbe Leiste schmal unten mit, wenn die Kette an ist.
 
+## Sprüche statt Schreie (ab 0.64)
+
+Die geschrienen Rufe waren nicht jedermanns Sache. Jetzt gibt es ein neues Klang-Fach **„Sprüche & Hupen“** mit 104 Klängen,
+und die Pads haben zwölf Bänke zum Durchschalten (Bühne → „Bank ▸“, oder **REC halten + F1 / F2** = nächste / vorige Bank):
+
+| Bank | Was drin ist |
+|---|---|
+| Stimmen | das Beste gemischt: Go!, Ready?, Level Up, Fight!, 3 2 1 Go, „Neues Zeitalter“, „Alles ist Schwingung“, Lufthorn |
+| Ansagen · Ansager | echte Sprecher (Mann, Frau, Kampfspiel-Ansager), englisch: Ready?, Go!, Power Up, Final Round, Fight!, Combo, Winner … |
+| Sätze · Sätze 2 | echte Sprecherin, deutsch: „Für die Menschheit beginnt ein neues Zeitalter“, „Wir können wieder atmen!“, „Um Mitternacht ist das Treiben beendet“, „Nein, du Genie!“ … |
+| Weisheiten · Weisheiten 2 | „Alles ist Schwingung“, „Atme ein, atme aus“, „Zeit ist eine Illusion“ … – das ist eine **Computerstimme** (tiefer gelegt, mit Hall), keine Aufnahme |
+| Chops | die gestimmten Silben und der Chor (klingen in der Tonart des Tracks) |
+| Hupen | Lufthorn (lang, dreifach, kurz, tief), Trillerpfeife, Alarm, Sub-Drop |
+| Effekte · Laser | Scratch, Einschlag, Sirene … · Laser, Phaser, Power-Up, Zap, Explosion |
+| Ork-Rufe | die alten geschrienen Rufe – wer es hart mag |
+
+- **Vor dem Drop** spricht der Würfel jetzt eine Ansage („Ready?“, „Go!“, „3 2 1 Go“ …), bei Psy manchmal auch einen Satz oder
+  eine Weisheit. Geschrien wird nur noch bei Core und Dark Psy.
+- Alle neuen Klänge lassen sich auch auf eine Spur legen: Klang-Regal → Fach „Sprüche & Hupen“.
+- Echten Sprechgesang (Rap) gibt es nicht frei verwendbar – der fehlt deshalb. Woher jeder Klang stammt, steht in
+  `samples/frei/LIZENZ.md` (alles gemeinfrei).
+
+**Stil-Wahl auf einer Seite (ab 0.64):** Die Liste „Stil für den Würfel“ zeigt alle Musikrichtungen in zwei Spalten – nichts
+blättert mehr. ↑ ↓ oder der Regler gehen der Reihe nach durch, ← → springen in die andere Spalte, SEL oder Antippen nimmt den Stil.
+
+**Echo-Wurf und Hall-Wurf: Stärke (ab 0.64):** MENU → „Echo-Wurf: Stärke“ und „Hall-Wurf: Stärke“, je 25 % (dezent) bis 100 %
+(voll, wie bisher). Das gilt für die gehaltenen Würfe (ALT + F1 / F2) und für den Echo-Wurf als Akzent in der Lied-Kette.
+Wie laut Hall und Echo überhaupt sind, stellst du wie bisher auf dem Blatt „Mehr“ ein: „Hall-Pegel“, „Delay-Pegel“ und
+„Delay-Echos“ (wie lange das Echo nachklingt); wie viel einer einzelnen Spur hineingeht, im Klang-Fenster bei der Spur.

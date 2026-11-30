@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Pads der Live-Seite: acht Knöpfe, die einzelne Klänge abfeuern – Stimmen, Rufe, Effekte. Auf die nächste Achtel gesetzt.
+"""Pads der Live-Seite: acht Knöpfe, die einzelne Klänge abfeuern – Ansagen, Sätze, Weisheiten, Hupen, Effekte. Auf die nächste Achtel gesetzt.
 
 Bänke: je acht Plätze; ein Platz nennt Anfänge von Klang-Namen (aus dem Fach „frei“). Gespielt wird der erste vorhandene;
 tonale Klänge (Vocal-Chops, gesungene Vokale, Chor) werden in die Tonart des Tracks gestimmt, Rufe und Effekte nicht.
@@ -7,26 +7,100 @@ Geteilt von der Zynthian-Oberfläche und der Handy-App."""
 import klang
 
 # (Beschriftung, Farbe als Name aus bild.SPUR_FARBEN-Reihenfolge 0–7, Klang-Anfänge, gestimmt?)
+def _a(*namen):
+    return tuple("pad " + n for n in namen)
+
+
 BAENKE = {
-    "Stimmen": [
-        ("Hey!", 0, ("stimme Ausruf Hey",), False),
-        ("Ah-Chop", 1, ("stimme Chop Ah 2",), True),
-        ("Da-Chop", 2, ("stimme Chop Da 2",), True),
-        ("Ya-Chop", 3, ("stimme Chop Ya 3",), True),
-        ("Here We Go", 4, ("stimme Ruf Here We Go",), False),
-        ("Lets Go", 5, ("stimme Ruf Lets Go",), False),
-        ("Chor Ah", 6, ("stimme Vokal A", "atmo Chor"), True),
-        ("Drop The Bass", 7, ("stimme Ruf Drop The Bass",), False),
+    "Stimmen": [                                               # das Beste gemischt – die Bank, mit der man anfängt
+        ("Go!", 0, _a("Ansage Go M"), False),
+        ("Ready?", 1, _a("Ansage Ready M"), False),
+        ("Level Up", 2, _a("Ansage Level Up F"), False),
+        ("Fight!", 3, _a("Ansage Fight"), False),
+        ("3 2 1 Go", 4, _a("Ansage Drei Zwei Eins Go M"), False),
+        ("Neues Zeitalter", 5, _a("Satz Neues Zeitalter"), False),
+        ("Schwingung", 6, _a("Weisheit Alles ist Schwingung"), False),
+        ("Lufthorn", 7, _a("Lufthorn 1"), False),
     ],
-    "Rufe": [
-        ("Are You Ready", 0, ("stimme Ruf Are You Ready",), False),
-        ("Yeah", 1, ("stimme Ruf Yeah",), False),
-        ("Move It", 2, ("stimme Ruf Move It",), False),
-        ("Turn It Up", 3, ("stimme Ruf Turn It Up",), False),
-        ("1 2 3 4", 4, ("stimme Ruf One Two Three Four",), False),
-        ("Hell Yeah", 5, ("stimme Ruf Hell Yeah",), False),
-        ("Light It Up", 6, ("stimme Ruf Light It Up",), False),
-        ("Growl", 7, ("stimme Growl A",), False),
+    "Ansagen": [
+        ("Ready?", 0, _a("Ansage Ready F"), False),
+        ("Go!", 1, _a("Ansage Go F"), False),
+        ("Go Go Go", 2, _a("Ansage Go Go Go M"), False),
+        ("Power Up", 3, _a("Ansage Power Up M"), False),
+        ("Level Up", 4, _a("Ansage Level Up M"), False),
+        ("Hurry Up", 5, _a("Ansage Hurry Up M"), False),
+        ("Final Round", 6, _a("Ansage Final Round M"), False),
+        ("Game Over", 7, _a("Ansage Game Over M"), False),
+    ],
+    "Ansager": [
+        ("Fight!", 0, _a("Ansage Fight"), False),
+        ("Begin", 1, _a("Ansage Begin"), False),
+        ("Combo", 2, _a("Ansage Combo"), False),
+        ("Prepare Yourself", 3, _a("Ansage Prepare Yourself"), False),
+        ("Round One", 4, _a("Ansage Round One"), False),
+        ("Flawless Victory", 5, _a("Ansage Flawless Victory"), False),
+        ("Sudden Death", 6, _a("Ansage Sudden Death"), False),
+        ("Winner", 7, _a("Ansage Winner"), False),
+    ],
+    "Sätze": [
+        ("Neues Zeitalter", 0, _a("Satz Neues Zeitalter"), False),
+        ("Wieder atmen", 1, _a("Satz Wieder atmen"), False),
+        ("Klangfarben", 2, _a("Satz Klangfarben"), False),
+        ("Um Mitternacht", 3, _a("Satz Um Mitternacht"), False),
+        ("Kopf hoch!", 4, _a("Satz Kopf hoch"), False),
+        ("Nein, du Genie", 5, _a("Satz Nein du Genie"), False),
+        ("Zombie", 6, _a("Satz Zombie"), False),
+        ("Oh oh oh", 7, _a("Satz Oh oh oh"), False),
+    ],
+    "Sätze 2": [
+        ("Wie Inseln", 0, _a("Satz Wie Inseln"), False),
+        ("Kurz, schmerzlos", 1, _a("Satz Kurz und schmerzlos"), False),
+        ("In einer Minute", 2, _a("Satz In einer Minute"), False),
+        ("Woher das Geld?", 3, _a("Satz Woher das Geld"), False),
+        ("Schäme dich", 4, _a("Satz Schäme dich"), False),
+        ("Ich weiß …", 5, _a("Satz Ich weiß was Sie denken"), False),
+        ("Der Arzt schwieg", 6, _a("Satz Der Arzt schwieg"), False),
+        ("Komm, geh weg", 7, _a("Satz Komm geh weg"), False),
+    ],
+    "Weisheiten": [
+        ("Schwingung", 0, _a("Weisheit Alles ist Schwingung"), False),
+        ("Atme", 1, _a("Weisheit Atme"), False),
+        ("Lass los", 2, _a("Weisheit Lass los"), False),
+        ("Wir sind eins", 3, _a("Weisheit Wir sind eins"), False),
+        ("Zeit: Illusion", 4, _a("Weisheit Zeit ist Illusion"), False),
+        ("Folge dem Klang", 5, _a("Weisheit Folge dem Klang"), False),
+        ("Alles fließt", 6, _a("Weisheit Alles fließt"), False),
+        ("Wach auf", 7, _a("Weisheit Wach auf"), False),
+    ],
+    "Weisheiten 2": [
+        ("Universum", 0, _a("Weisheit Du bist das Universum"), False),
+        ("Drittes Auge", 1, _a("Weisheit Drittes Auge"), False),
+        ("Meditation", 2, _a("Weisheit Tanz ist Meditation"), False),
+        ("Hör den Bass", 3, _a("Weisheit Hör auf den Bass"), False),
+        ("Hier und Jetzt", 4, _a("Weisheit Hier und Jetzt"), False),
+        ("Frequenz", 5, _a("Weisheit Spür die Frequenz"), False),
+        ("Nichts ist, wie …", 6, _a("Weisheit Nichts ist wie es scheint"), False),
+        ("Bewusstsein", 7, _a("Weisheit Das Bewusstsein tanzt"), False),
+    ],
+    "Chops": [
+        ("Ah-Chop", 0, ("stimme Chop Ah 2",), True),
+        ("Da-Chop", 1, ("stimme Chop Da 2",), True),
+        ("Ya-Chop", 2, ("stimme Chop Ya 3",), True),
+        ("Na-Chop", 3, ("stimme Chop Na 2",), True),
+        ("Oh-Chop", 4, ("stimme Chop Oh 2",), True),
+        ("Wa-Chop", 5, ("stimme Chop Wa 2",), True),
+        ("Chor Ah", 6, ("stimme Vokal A", "atmo Chor"), True),
+        ("Roboter", 7, ("stimme Roboter 1", "stimme Mehackit Robot1"), False),
+    ],
+    "Hupen": [
+        ("Lufthorn", 0, _a("Lufthorn 1"), False),
+        ("Lufthorn ×3", 1, _a("Lufthorn Dreifach"), False),
+        ("Lufthorn kurz", 2, _a("Lufthorn kurz"), False),
+        ("Lufthorn tief", 3, _a("Lufthorn 2"), False),
+        ("Trillerpfeife", 4, _a("Trillerpfeife"), False),
+        ("Pfeife ×3", 5, _a("Trillerpfeife Dreifach"), False),
+        ("Alarm", 6, _a("Alarm"), False),
+        ("Sub-Drop", 7, _a("Sub Drop"), False),
     ],
     "Effekte": [
         ("Scratch", 0, ("fx Scratch 1", "fx Vinyl Scratch"), False),
@@ -37,6 +111,26 @@ BAENKE = {
         ("Federhall", 5, ("fx Federhall 1",), False),
         ("Gong", 6, ("fx Gong",), False),
         ("Crash", 7, ("fx Linn Crash", "fx 505 Crash"), False),
+    ],
+    "Laser": [
+        ("Laser", 0, _a("Laser 1"), False),
+        ("Laser 2", 1, _a("Laser 2"), False),
+        ("Großer Laser", 2, _a("Großer Laser"), False),
+        ("Phaser auf", 3, _a("Phaser Auf"), False),
+        ("Phaser ab", 4, _a("Phaser Ab"), False),
+        ("Power-Up", 5, _a("Power Up 2"), False),
+        ("Zap", 6, _a("Zap Auf"), False),
+        ("Explosion", 7, _a("Explosion 1"), False),
+    ],
+    "Ork-Rufe": [                                               # die alten, geschrienen Rufe – wer es hart mag
+        ("Are You Ready", 0, ("stimme Ruf Are You Ready",), False),
+        ("Here We Go", 1, ("stimme Ruf Here We Go",), False),
+        ("Lets Go", 2, ("stimme Ruf Lets Go",), False),
+        ("Drop The Bass", 3, ("stimme Ruf Drop The Bass",), False),
+        ("Yeah", 4, ("stimme Ruf Yeah",), False),
+        ("Turn It Up", 5, ("stimme Ruf Turn It Up",), False),
+        ("Hey!", 6, ("stimme Ausruf Hey",), False),
+        ("Growl", 7, ("stimme Growl A",), False),
     ],
 }
 BANK_NAMEN = list(BAENKE)

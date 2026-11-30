@@ -4463,6 +4463,838 @@
 "sicher": 0.48,
 "ton": 42.66
 },
+"frei/pad Alarm": {
+"flach": 0.0,
+"hell": 852,
+"lang": 1.579,
+"laut": -3.3,
+"sicher": 0.86,
+"ton": 81.99
+},
+"frei/pad Ansage Begin": {
+"flach": 0.077,
+"hell": 403,
+"lang": 0.953,
+"laut": -10.0,
+"sicher": 0.6,
+"ton": 41.29
+},
+"frei/pad Ansage Choose Your Character": {
+"flach": 0.076,
+"hell": 606,
+"lang": 1.825,
+"laut": -8.3,
+"sicher": 0.83,
+"ton": 48.34
+},
+"frei/pad Ansage Combo": {
+"flach": 0.044,
+"hell": 280,
+"lang": 0.832,
+"laut": -8.5,
+"sicher": 0.5,
+"ton": 45.9
+},
+"frei/pad Ansage Congratulations F": {
+"flach": 0.016,
+"hell": 1078,
+"lang": 1.152,
+"laut": -5.2,
+"sicher": 0.99,
+"ton": 65.88
+},
+"frei/pad Ansage Congratulations M": {
+"flach": 0.072,
+"hell": 1630,
+"lang": 1.424,
+"laut": -6.3,
+"sicher": 0.79,
+"ton": 56.2
+},
+"frei/pad Ansage Correct M": {
+"flach": 0.003,
+"hell": 1070,
+"lang": 0.557,
+"laut": -4.8,
+"sicher": 0.68,
+"ton": 62.28
+},
+"frei/pad Ansage Drei Zwei Eins Go F": {
+"flach": 0.031,
+"hell": 1075,
+"lang": 1.969,
+"laut": -5.7,
+"sicher": 0.8,
+"ton": 61.27
+},
+"frei/pad Ansage Drei Zwei Eins Go M": {
+"flach": 0.018,
+"hell": 925,
+"lang": 2.016,
+"laut": -4.5,
+"sicher": 0.99,
+"ton": 62.7
+},
+"frei/pad Ansage Fight": {
+"flach": 0.2,
+"hell": 1562,
+"lang": 0.626,
+"laut": -9.1,
+"sicher": 0.31,
+"ton": 89.29
+},
+"frei/pad Ansage Final Round F": {
+"flach": 0.003,
+"hell": 824,
+"lang": 1.028,
+"laut": -5.8,
+"sicher": 0.5,
+"ton": 62.78
+},
+"frei/pad Ansage Final Round M": {
+"flach": 0.002,
+"hell": 942,
+"lang": 0.918,
+"laut": -7.1,
+"sicher": 0.5,
+"ton": 59.65
+},
+"frei/pad Ansage Flawless Victory": {
+"flach": 0.278,
+"hell": 1845,
+"lang": 1.604,
+"laut": -9.1,
+"sicher": 0.6,
+"ton": 39.17
+},
+"frei/pad Ansage Game Over F": {
+"flach": 0.002,
+"hell": 493,
+"lang": 1.111,
+"laut": -6.4,
+"sicher": 0.5,
+"ton": 58.97
+},
+"frei/pad Ansage Game Over M": {
+"flach": 0.006,
+"hell": 676,
+"lang": 1.274,
+"laut": -4.8,
+"sicher": 0.5,
+"ton": 56.6
+},
+"frei/pad Ansage Go F": {
+"flach": 0.003,
+"hell": 807,
+"lang": 0.473,
+"laut": -5.3,
+"sicher": 0.54,
+"ton": 65.76
+},
+"frei/pad Ansage Go Go Go M": {
+"flach": 0.004,
+"hell": 913,
+"lang": 0.864,
+"laut": -4.7,
+"sicher": 0.86,
+"ton": 65.15
+},
+"frei/pad Ansage Go M": {
+"flach": 0.002,
+"hell": 878,
+"lang": 0.517,
+"laut": -4.2,
+"sicher": 0.5,
+"ton": 62.73
+},
+"frei/pad Ansage Hurry Up F": {
+"flach": 0.003,
+"hell": 967,
+"lang": 0.495,
+"laut": -6.6,
+"sicher": 0.5,
+"ton": 68.66
+},
+"frei/pad Ansage Hurry Up M": {
+"flach": 0.007,
+"hell": 1139,
+"lang": 0.536,
+"laut": -6.1,
+"sicher": 0.8,
+"ton": 63.75
+},
+"frei/pad Ansage Level Up F": {
+"flach": 0.004,
+"hell": 855,
+"lang": 0.583,
+"laut": -4.7,
+"sicher": 0.58,
+"ton": 66.21
+},
+"frei/pad Ansage Level Up M": {
+"flach": 0.002,
+"hell": 973,
+"lang": 0.696,
+"laut": -3.2,
+"sicher": 0.74,
+"ton": 61.11
+},
+"frei/pad Ansage Mission Completed F": {
+"flach": 0.021,
+"hell": 799,
+"lang": 1.181,
+"laut": -5.9,
+"sicher": 0.68,
+"ton": 66.94
+},
+"frei/pad Ansage Mission Completed M": {
+"flach": 0.035,
+"hell": 903,
+"lang": 1.097,
+"laut": -6.0,
+"sicher": 0.5,
+"ton": 62.62
+},
+"frei/pad Ansage New Highscore M": {
+"flach": 0.063,
+"hell": 1382,
+"lang": 1.083,
+"laut": -4.9,
+"sicher": 0.5,
+"ton": 62.05
+},
+"frei/pad Ansage Objective Achieved M": {
+"flach": 0.051,
+"hell": 1489,
+"lang": 1.235,
+"laut": -6.0,
+"sicher": 0.6,
+"ton": 58.77
+},
+"frei/pad Ansage Power Up F": {
+"flach": 0.002,
+"hell": 1011,
+"lang": 0.611,
+"laut": -5.1,
+"sicher": 0.5,
+"ton": 64.48
+},
+"frei/pad Ansage Power Up M": {
+"flach": 0.002,
+"hell": 836,
+"lang": 0.661,
+"laut": -4.0,
+"sicher": 0.5,
+"ton": 60.26
+},
+"frei/pad Ansage Prepare Yourself": {
+"flach": 0.281,
+"hell": 1255,
+"lang": 1.539,
+"laut": -8.8,
+"sicher": 0.31,
+"ton": 30.43
+},
+"frei/pad Ansage Ready": {
+"flach": 0.107,
+"hell": 385,
+"lang": 0.863,
+"laut": -10.8,
+"sicher": 0.66,
+"ton": 39.88
+},
+"frei/pad Ansage Ready F": {
+"flach": 0.004,
+"hell": 932,
+"lang": 0.385,
+"laut": -6.4,
+"sicher": 0.94,
+"ton": 59.61
+},
+"frei/pad Ansage Ready M": {
+"flach": 0.011,
+"hell": 1469,
+"lang": 0.568,
+"laut": -4.8,
+"sicher": 0.5,
+"ton": 61.08
+},
+"frei/pad Ansage Round One": {
+"flach": 0.057,
+"hell": 218,
+"lang": 1.238,
+"laut": -11.5,
+"sicher": 0.5,
+"ton": 38.21
+},
+"frei/pad Ansage Set M": {
+"flach": 0.052,
+"hell": 1326,
+"lang": 0.463,
+"laut": -5.6,
+"sicher": 0.58,
+"ton": 63.24
+},
+"frei/pad Ansage Sudden Death": {
+"flach": 0.045,
+"hell": 444,
+"lang": 1.205,
+"laut": -7.9,
+"sicher": 0.28,
+"ton": 46.79
+},
+"frei/pad Ansage Time": {
+"flach": 0.051,
+"hell": 278,
+"lang": 0.807,
+"laut": -8.9,
+"sicher": 0.5,
+"ton": 39.84
+},
+"frei/pad Ansage Time Over M": {
+"flach": 0.002,
+"hell": 702,
+"lang": 0.856,
+"laut": -5.0,
+"sicher": 0.76,
+"ton": 60.65
+},
+"frei/pad Ansage Winner": {
+"flach": 0.083,
+"hell": 800,
+"lang": 1.152,
+"laut": -8.8,
+"sicher": 0.5,
+"ton": 45.08
+},
+"frei/pad Ansage Wrong M": {
+"flach": 0.002,
+"hell": 1041,
+"lang": 0.577,
+"laut": -4.7,
+"sicher": 0.6,
+"ton": 57.69
+},
+"frei/pad Ansage You Win F": {
+"flach": 0.003,
+"hell": 768,
+"lang": 0.732,
+"laut": -5.3,
+"sicher": 0.5,
+"ton": 67.48
+},
+"frei/pad Ansage You Win M": {
+"flach": 0.009,
+"hell": 885,
+"lang": 0.873,
+"laut": -5.5,
+"sicher": 0.7,
+"ton": 63.34
+},
+"frei/pad Computer": {
+"flach": 0.0,
+"hell": 1044,
+"lang": 2.976,
+"laut": -4.7,
+"sicher": 0.71,
+"ton": 80.75
+},
+"frei/pad Dreiklang": {
+"flach": 0.0,
+"hell": 299,
+"lang": 0.57,
+"laut": -5.9,
+"sicher": 0.71,
+"ton": 61.96
+},
+"frei/pad Explosion 1": {
+"flach": 0.02,
+"hell": 178,
+"lang": 0.642,
+"laut": -14.0,
+"sicher": 0.22,
+"ton": 25.58
+},
+"frei/pad Explosion 2": {
+"flach": 0.0,
+"hell": 74,
+"lang": 0.962,
+"laut": -13.9,
+"sicher": 0.25,
+"ton": 41.31
+},
+"frei/pad Großer Laser": {
+"flach": 0.035,
+"hell": 718,
+"lang": 0.403,
+"laut": -12.0,
+"sicher": 0.89,
+"ton": 44.1
+},
+"frei/pad Kraftfeld": {
+"flach": 0.0,
+"hell": 158,
+"lang": 0.542,
+"laut": -7.3,
+"sicher": 0.96,
+"ton": 48.93
+},
+"frei/pad Laser 1": {
+"flach": 0.0,
+"hell": 118,
+"lang": 0.814,
+"laut": -9.9,
+"sicher": 0.3,
+"ton": 44.11
+},
+"frei/pad Laser 2": {
+"flach": 0.001,
+"hell": 179,
+"lang": 0.62,
+"laut": -7.8,
+"sicher": 0.29,
+"ton": 43.77
+},
+"frei/pad Laser 3": {
+"flach": 0.02,
+"hell": 803,
+"lang": 0.624,
+"laut": -6.9,
+"sicher": 0.38,
+"ton": 68.28
+},
+"frei/pad Lufthorn 1": {
+"flach": 0.004,
+"hell": 1298,
+"lang": 0.974,
+"laut": -5.3,
+"sicher": 0.58,
+"ton": 43.04
+},
+"frei/pad Lufthorn 2": {
+"flach": 0.003,
+"hell": 1290,
+"lang": 1.275,
+"laut": -5.6,
+"sicher": 0.75,
+"ton": 39.02
+},
+"frei/pad Lufthorn Dreifach": {
+"flach": 0.007,
+"hell": 1300,
+"lang": 1.459,
+"laut": -4.9,
+"sicher": 0.48,
+"ton": 53.79
+},
+"frei/pad Lufthorn kurz": {
+"flach": 0.007,
+"hell": 1321,
+"lang": 0.257,
+"laut": -5.2,
+"sicher": 0.62,
+"ton": 43.93
+},
+"frei/pad Phaser Ab": {
+"flach": 0.0,
+"hell": 610,
+"lang": 0.203,
+"laut": -14.3,
+"sicher": 0.35,
+"ton": 65.86
+},
+"frei/pad Phaser Auf": {
+"flach": 0.0,
+"hell": 662,
+"lang": 0.322,
+"laut": -11.0,
+"sicher": 0.6,
+"ton": 73.64
+},
+"frei/pad Power Up 1": {
+"flach": 0.0,
+"hell": 2566,
+"lang": 0.167,
+"laut": -7.4,
+"sicher": 0.83,
+"ton": 82.06
+},
+"frei/pad Power Up 2": {
+"flach": 0.001,
+"hell": 3112,
+"lang": 0.265,
+"laut": -6.8,
+"sicher": 0.8,
+"ton": 54.01
+},
+"frei/pad Satz Der Arzt schwieg": {
+"flach": 0.01,
+"hell": 3314,
+"lang": 0.898,
+"laut": -9.3,
+"sicher": 0.6,
+"ton": 50.35
+},
+"frei/pad Satz Ich weiß was Sie denken": {
+"flach": 0.001,
+"hell": 813,
+"lang": 2.124,
+"laut": -8.3,
+"sicher": 0.5,
+"ton": 54.14
+},
+"frei/pad Satz In einer Minute": {
+"flach": 0.0,
+"hell": 635,
+"lang": 1.609,
+"laut": -8.5,
+"sicher": 0.44,
+"ton": 56.71
+},
+"frei/pad Satz Irgendwoher": {
+"flach": 0.001,
+"hell": 671,
+"lang": 1.968,
+"laut": -5.3,
+"sicher": 0.6,
+"ton": 55.98
+},
+"frei/pad Satz Klangfarben": {
+"flach": 0.001,
+"hell": 1029,
+"lang": 2.351,
+"laut": -8.0,
+"sicher": 0.5,
+"ton": 57.53
+},
+"frei/pad Satz Komm geh weg": {
+"flach": 0.0,
+"hell": 855,
+"lang": 1.07,
+"laut": -7.3,
+"sicher": 0.97,
+"ton": 58.54
+},
+"frei/pad Satz Kopf hoch": {
+"flach": 0.0,
+"hell": 524,
+"lang": 0.398,
+"laut": -10.2,
+"sicher": 0.5,
+"ton": 56.57
+},
+"frei/pad Satz Kurz und schmerzlos": {
+"flach": 0.002,
+"hell": 792,
+"lang": 2.129,
+"laut": -6.0,
+"sicher": 0.68,
+"ton": 58.66
+},
+"frei/pad Satz Nein du Genie": {
+"flach": 0.002,
+"hell": 706,
+"lang": 0.748,
+"laut": -6.3,
+"sicher": 0.6,
+"ton": 52.27
+},
+"frei/pad Satz Neues Zeitalter": {
+"flach": 0.001,
+"hell": 921,
+"lang": 2.182,
+"laut": -7.4,
+"sicher": 0.93,
+"ton": 55.28
+},
+"frei/pad Satz Oh oh oh": {
+"flach": 0.0,
+"hell": 438,
+"lang": 0.731,
+"laut": -5.0,
+"sicher": 0.57,
+"ton": 55.94
+},
+"frei/pad Satz Pinocchio": {
+"flach": 0.0,
+"hell": 607,
+"lang": 1.889,
+"laut": -7.7,
+"sicher": 0.77,
+"ton": 57.7
+},
+"frei/pad Satz Poetisch": {
+"flach": 0.002,
+"hell": 1012,
+"lang": 2.503,
+"laut": -7.3,
+"sicher": 0.86,
+"ton": 54.03
+},
+"frei/pad Satz Schäme dich": {
+"flach": 0.007,
+"hell": 1968,
+"lang": 1.597,
+"laut": -7.1,
+"sicher": 0.5,
+"ton": 57.72
+},
+"frei/pad Satz Um Mitternacht": {
+"flach": 0.001,
+"hell": 976,
+"lang": 1.79,
+"laut": -9.5,
+"sicher": 0.6,
+"ton": 54.45
+},
+"frei/pad Satz Weder noch": {
+"flach": 0.0,
+"hell": 527,
+"lang": 2.292,
+"laut": -7.9,
+"sicher": 0.6,
+"ton": 56.37
+},
+"frei/pad Satz Wie Inseln": {
+"flach": 0.0,
+"hell": 591,
+"lang": 1.72,
+"laut": -7.2,
+"sicher": 0.5,
+"ton": 57.21
+},
+"frei/pad Satz Wieder atmen": {
+"flach": 0.0,
+"hell": 680,
+"lang": 1.177,
+"laut": -7.4,
+"sicher": 0.8,
+"ton": 56.56
+},
+"frei/pad Satz Woher das Geld": {
+"flach": 0.001,
+"hell": 590,
+"lang": 1.095,
+"laut": -7.2,
+"sicher": 0.94,
+"ton": 53.48
+},
+"frei/pad Satz Zombie": {
+"flach": 0.003,
+"hell": 1354,
+"lang": 1.692,
+"laut": -8.7,
+"sicher": 0.79,
+"ton": 52.26
+},
+"frei/pad Schub": {
+"flach": 0.022,
+"hell": 899,
+"lang": 2.962,
+"laut": -18.4,
+"sicher": 0.22,
+"ton": 76.77
+},
+"frei/pad Sprung": {
+"flach": 0.0,
+"hell": 567,
+"lang": 0.242,
+"laut": -7.8,
+"sicher": 0.49,
+"ton": 72.01
+},
+"frei/pad Sub Drop": {
+"flach": 0.0,
+"hell": 43,
+"lang": 2.142,
+"laut": -6.5,
+"sicher": 0.5,
+"ton": 46.13
+},
+"frei/pad Trillerpfeife": {
+"flach": 0.013,
+"hell": 3129,
+"lang": 0.681,
+"laut": -5.0,
+"sicher": 0.91,
+"ton": 89.74
+},
+"frei/pad Trillerpfeife Dreifach": {
+"flach": 0.014,
+"hell": 3122,
+"lang": 0.942,
+"laut": -5.4,
+"sicher": 0.89,
+"ton": 89.62
+},
+"frei/pad Weisheit Alles fließt": {
+"flach": 0.0,
+"hell": 262,
+"lang": 1.231,
+"laut": -9.4,
+"sicher": 0.61,
+"ton": 43.36
+},
+"frei/pad Weisheit Alles ist Schwingung": {
+"flach": 0.0,
+"hell": 218,
+"lang": 1.64,
+"laut": -9.8,
+"sicher": 0.69,
+"ton": 49.12
+},
+"frei/pad Weisheit Atme": {
+"flach": 0.0,
+"hell": 244,
+"lang": 2.71,
+"laut": -9.1,
+"sicher": 0.77,
+"ton": 43.49
+},
+"frei/pad Weisheit Das Bewusstsein tanzt": {
+"flach": 0.0,
+"hell": 222,
+"lang": 1.669,
+"laut": -9.2,
+"sicher": 0.5,
+"ton": 40.89
+},
+"frei/pad Weisheit Der Weg ist das Ziel": {
+"flach": 0.0,
+"hell": 254,
+"lang": 1.403,
+"laut": -10.8,
+"sicher": 0.75,
+"ton": 43.11
+},
+"frei/pad Weisheit Drittes Auge": {
+"flach": 0.0,
+"hell": 258,
+"lang": 1.718,
+"laut": -10.1,
+"sicher": 0.85,
+"ton": 43.35
+},
+"frei/pad Weisheit Du bist das Universum": {
+"flach": 0.0,
+"hell": 246,
+"lang": 1.526,
+"laut": -9.7,
+"sicher": 0.84,
+"ton": 44.52
+},
+"frei/pad Weisheit Folge dem Klang": {
+"flach": 0.0,
+"hell": 227,
+"lang": 1.479,
+"laut": -10.2,
+"sicher": 0.62,
+"ton": 42.49
+},
+"frei/pad Weisheit Hier und Jetzt": {
+"flach": 0.0,
+"hell": 212,
+"lang": 2.131,
+"laut": -8.4,
+"sicher": 0.43,
+"ton": 43.85
+},
+"frei/pad Weisheit Hör auf den Bass": {
+"flach": 0.0,
+"hell": 228,
+"lang": 1.354,
+"laut": -8.7,
+"sicher": 0.95,
+"ton": 43.41
+},
+"frei/pad Weisheit Lass los": {
+"flach": 0.0,
+"hell": 233,
+"lang": 1.096,
+"laut": -10.5,
+"sicher": 0.94,
+"ton": 43.83
+},
+"frei/pad Weisheit Nichts ist wie es scheint": {
+"flach": 0.0,
+"hell": 317,
+"lang": 1.882,
+"laut": -7.8,
+"sicher": 0.6,
+"ton": 42.96
+},
+"frei/pad Weisheit Spür die Frequenz": {
+"flach": 0.0,
+"hell": 260,
+"lang": 1.587,
+"laut": -9.4,
+"sicher": 0.6,
+"ton": 44.24
+},
+"frei/pad Weisheit Stille zwischen den Tönen": {
+"flach": 0.0,
+"hell": 181,
+"lang": 2.931,
+"laut": -9.7,
+"sicher": 0.97,
+"ton": 42.9
+},
+"frei/pad Weisheit Tanz ist Meditation": {
+"flach": 0.0,
+"hell": 233,
+"lang": 1.728,
+"laut": -10.0,
+"sicher": 0.63,
+"ton": 45.76
+},
+"frei/pad Weisheit Wach auf": {
+"flach": 0.0,
+"hell": 255,
+"lang": 1.036,
+"laut": -10.8,
+"sicher": 0.5,
+"ton": 43.88
+},
+"frei/pad Weisheit Wir sind eins": {
+"flach": 0.0,
+"hell": 190,
+"lang": 1.42,
+"laut": -8.1,
+"sicher": 0.5,
+"ton": 43.71
+},
+"frei/pad Weisheit Zeit ist Illusion": {
+"flach": 0.0,
+"hell": 190,
+"lang": 1.962,
+"laut": -9.9,
+"sicher": 0.76,
+"ton": 41.91
+},
+"frei/pad Weltraumschrott": {
+"flach": 0.031,
+"hell": 1433,
+"lang": 1.303,
+"laut": -11.0,
+"sicher": 0.79,
+"ton": 71.62
+},
+"frei/pad Zap Ab": {
+"flach": 0.0,
+"hell": 263,
+"lang": 1.067,
+"laut": -3.8,
+"sicher": 0.85,
+"ton": 58.01
+},
+"frei/pad Zap Auf": {
+"flach": 0.0,
+"hell": 332,
+"lang": 0.924,
+"laut": -3.4,
+"sicher": 0.86,
+"ton": 62.96
+},
 "frei/perc 505 Conga hoch": {
 "flach": 0.001,
 "hell": 641,

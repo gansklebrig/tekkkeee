@@ -60,7 +60,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_pegel": 0.8}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_pegel": 0.8, "wurf_echo": 1.0, "wurf_hall": 1.0}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -886,10 +886,27 @@ class App:
             return
         self.wurf = an
         p = self.projekt
+        st = self.wurf_staerke("wurf_echo")
         for t in (1, 2, 3, 5, 6, 7):
             eigen = float(p["spuren"][t]["p"].get("dly", 0))
-            self.ton.cmd(c="p", t=t, k=M.PI["dly"], v=min(1.0, eigen + 0.65) if an else eigen)
-        self.ton.cmd(c="g", k="dly_fb", v=0.86 if an else float(p["g"].get("dly_fb", 0.45)))
+            self.ton.cmd(c="p", t=t, k=M.PI["dly"], v=min(1.0, eigen + 0.65 * st) if an else eigen)
+        fb = float(p["g"].get("dly_fb", 0.45))
+        self.ton.cmd(c="g", k="dly_fb", v=max(fb, fb + (0.86 - fb) * st) if an else fb)
+
+    WURF_STUFEN = (0.25, 0.4, 0.55, 0.7, 0.85, 1.0)
+
+    def wurf_staerke(self, key):
+        """Wie kräftig Echo-Wurf („wurf_echo“) und Hall-Wurf („wurf_hall“) zupacken: 0,25 = dezent … 1 = voll (wie früher)"""
+        try:
+            return max(0.1, min(1.0, float(self.e.get(key, 1.0))))
+        except (TypeError, ValueError):
+            return 1.0
+
+    def wurf_staerke_dreh(self, key, d):
+        st = self.WURF_STUFEN
+        i = min(range(len(st)), key=lambda j: abs(st[j] - self.wurf_staerke(key)))
+        self.e[key] = st[max(0, min(len(st) - 1, i + (1 if d > 0 else -1)))]
+        json_speichern(EINST, self.e)
 
     def hall_wurf(self, an):
         """Halten: alles außer Kick und Bass taucht in einen großen Hall. Loslassen: zurück, der Raum klingt aus."""
@@ -897,11 +914,13 @@ class App:
             return
         self.hallwurf = an
         p = self.projekt
+        st = self.wurf_staerke("wurf_hall")
         for t in (1, 2, 3, 5, 6, 7):
             eigen = float(p["spuren"][t]["p"].get("rev", 0))
-            self.ton.cmd(c="p", t=t, k=M.PI["rev"], v=min(1.0, eigen + 0.7) if an else eigen)
-        self.ton.cmd(c="g", k="rev_size", v=0.96 if an else float(p["g"].get("rev_size", 0.6)))
-        self.ton.cmd(c="g", k="rev_mix", v=max(1.3, float(p["g"].get("rev_mix", 1.0))) if an else float(p["g"].get("rev_mix", 1.0)))
+            self.ton.cmd(c="p", t=t, k=M.PI["rev"], v=min(1.0, eigen + 0.7 * st) if an else eigen)
+        gr, mi = float(p["g"].get("rev_size", 0.6)), float(p["g"].get("rev_mix", 1.0))
+        self.ton.cmd(c="g", k="rev_size", v=max(gr, gr + (0.96 - gr) * st) if an else gr)
+        self.ton.cmd(c="g", k="rev_mix", v=max(mi, mi + (1.3 - mi) * st) if an else mi)
 
     def tauchen(self, an):
         """Halten: der ganze Klang taucht unter Wasser (Tiefpass zu, etwas Resonanz). Loslassen: sofort wieder klar."""
@@ -1959,6 +1978,8 @@ class App:
                "dreh": lambda d=0: (e.__setitem__("tonart_wandert", not e.get("tonart_wandert", True)), json_speichern(EINST, e))},
               {"text": "Übergang beim Würfeln", "wert": lambda: "sofort umschalten" if not e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(e.get("ueb_art")) or "jedes Mal anders"),
                "ok": self.uebergang_liste},
+              {"text": "Echo-Wurf: Stärke", "wert": lambda: f"{self.wurf_staerke('wurf_echo') * 100:.0f} %", "dreh": lambda d: self.wurf_staerke_dreh("wurf_echo", d)},
+              {"text": "Hall-Wurf: Stärke", "wert": lambda: f"{self.wurf_staerke('wurf_hall') * 100:.0f} %", "dreh": lambda d: self.wurf_staerke_dreh("wurf_hall", d)},
               {"text": "Akzente in der Lied-Kette (Wirbel, Atemholen, Echo-Wurf an Wendepunkten)", "wert": janein("akzente"), "dreh": schalter("akzente", False)},
               {"text": "Daumen-Tasten im Klang-Fenster (Klänge bewerten)", "wert": janein("daumen"), "dreh": schalter("daumen", False)},
               {"kopf": True, "text": "Anzeige"},
@@ -2108,7 +2129,7 @@ class App:
             self.liste = None
         z = [{"text": n, "wert": lambda n=n: f"{generator.STILE[n]['bpm'][0]}–{generator.STILE[n]['bpm'][1]} BPM", "ok": lambda n=n: nimm(n)}
              for n in generator.STIL_NAMEN]
-        self.liste = B.Liste(self, "Stil für den Würfel", z, generator.STIL_NAMEN.index(self.stil()))
+        self.liste = B.Liste(self, "Stil für den Würfel", z, generator.STIL_NAMEN.index(self.stil()), spalten=2)
 
     def programm(self, cmd, name):
         if self.dauertest_sperrt("Programmwechsel"):

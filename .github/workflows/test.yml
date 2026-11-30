@@ -44,6 +44,8 @@ jobs:
         run: python3 tests/ton_test.py
       - name: Klang-Pack (Rezept, Holen aus nachgestelltem privatem Repository, Abbruch und Fortsetzen)
         run: python3 tests/pack_test.py
+      - name: Pads (jede Bank vollständig, vor dem Drop wird gesprochen)
+        run: python3 tests/pads_test.py
       - name: Auftritts-Modus und Dauertest (keine Updates, nichts verlässt das Programm, BACK lange beendet)
         run: python3 tests/auftritt_test.py
       - name: Installation testen

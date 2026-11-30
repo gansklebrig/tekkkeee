@@ -19,7 +19,7 @@ EIGENE_AB = 2048
 EIGENE_PLAETZE = 320
 GRUPPEN = [("kick", "Kicks"), ("snare", "Snares & Claps"), ("hat", "Hats & Becken"), ("perc", "Percussion"),
            ("bass", "Bass"), ("ton", "Töne"), ("atmo", "Flächen & Dunkles"), ("psy", "Psy"), ("taste", "Tasten"), ("saite", "Saiten"), ("streich", "Streicher"), ("blas", "Bläser"), ("stimme", "Stimmen"),
-           ("fx", "Effekte")]
+           ("fx", "Effekte"), ("pad", "Sprüche & Hupen")]
 
 
 def _t(sek, rate):

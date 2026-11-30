@@ -10,7 +10,7 @@ bekommen die anderen Tasten eine zweite Bedeutung, leuchten in den passenden Far
   CTRL  halten   Spur-Ebene: Nummern-Taste = Spur wählen und anspielen
   ZS3   halten   Muster-Ebene: Nummern-Taste = Muster wechseln (im Takt)
   PAD   halten   Bau-Ebene: Nummern-Taste = nächste Figur für diese Spur
-  REC   halten   Pad-Ebene: Nummern-Taste = Pad 1–8 abfeuern (Stimmen, Rufe, Effekte – auf die nächste Achtel); F1 = nächste Bank
+  REC   halten   Pad-Ebene: Nummern-Taste = Pad 1–8 abfeuern (Ansagen, Sätze, Weisheiten, Hupen, Effekte – auf die nächste Achtel); F1 = nächste Bank, F2 = vorige Bank
 
 Die acht Nummern-Tasten sind NUMMERN (zwei Reihen à vier). karte() beschreibt für jeden Zustand – jede Ansicht, jede
 Liste, das Klang-Regal, die Hilfe, jede Ebene – was jede Taste gerade tut und wie sie leuchtet; daraus entstehen
@@ -102,7 +102,8 @@ def _karte(app):
         return "Kurzanleitung", k, ["", "", "", ""]
     if app.liste is not None:
         regal = isinstance(app.liste, B.Regal)
-        k.update(UP=("hoch", GOLD), DOWN=("runter", GOLD), LEFT=("links" if regal else "Wert −", GOLD), RIGHT=("rechts" if regal else "Wert +", GOLD),
+        zweisp = getattr(app.liste, "spalten", 1) > 1
+        k.update(UP=("hoch", GOLD), DOWN=("runter", GOLD), LEFT=("links" if regal or zweisp else "Wert −", GOLD), RIGHT=("rechts" if regal or zweisp else "Wert +", GOLD),
                  SEL=("anhören + nehmen" if regal else "auswählen", GRUEN), BACK=("zurück", ROT), MENU=("schließen", dunkler(GOLD, 0.4)),
                  PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)))
         # Der Beat bleibt in der Hand: F1–F4 halten ihre Effekte auch hier, und ALT · MIXER · ZS3 · TEMPO bleiben Ebenen
@@ -143,7 +144,7 @@ def _karte(app):
         elif e == "PAD":
             k.update(F1=("Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], GRUEN if app.rmodus != "schritt" else dunkler(GRUEN, 0.3)), F2=("Takt 1 → alle", ORANGE))
         elif e == "REC":
-            k.update(F1=("Pad-Bank: " + app.pad_bank(), GOLD), STOP=("alles still", ROT))
+            k.update(F1=("Bank ▸ " + app.pad_bank(), GOLD), F2=("Bank ◂ zurück", GOLD), STOP=("alles still", ROT))
         elif e == "TEMPO":
             k.update(F1=("Speichern: dann Szene drücken", ROT if app.sz_speichern else dunkler(ROT, 0.3)), F2=("alle laut", GOLD))
         else:
@@ -297,7 +298,7 @@ def _in_ebene(app, e, name, an):
                ("ZS3", "ALT"): app.wurf_zurueck, ("ZS3", "MIXER"): app.set_merken, ("ZS3", "CTRL"): lambda: app.set_gehen(1), ("ZS3", "PAD"): lambda: app.set_gehen(-1),
                ("CTRL", "REC"): app.fest_schalten,
                **({("CTRL", "PLAY"): app.daumen_hoch, ("CTRL", "MENU"): app.daumen_runter} if app.e.get("daumen", True) else {}), ("TEMPO", "F1"): lambda: setattr(app, "sz_speichern", not app.sz_speichern),
-               ("TEMPO", "F2"): lambda: _alle_laut(app), ("REC", "F1"): app.pad_bank_weiter}.get((e, name))
+               ("TEMPO", "F2"): lambda: _alle_laut(app), ("REC", "F1"): app.pad_bank_weiter, ("REC", "F2"): lambda: app.pad_bank_weiter(-1)}.get((e, name))
     if tun is None:
         return False
     tun()

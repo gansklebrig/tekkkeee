@@ -172,7 +172,40 @@ tt("BACK")
 pruef(app.liste is None, "BACK schließt das Menü")
 app.stil_liste()
 foto("11-stil")
+pruef(app.liste.spalten == 2, "Stil-Wahl ist zweispaltig")
+n_stile = len(app.liste.zeilen)
+je_spalte = -(-n_stile // 2)
+app.liste.wahl = 0
+tt("RIGHT")
+pruef(app.liste.wahl == je_spalte, "Stil-Wahl: → springt in die zweite Spalte")
+tt("LEFT")
+pruef(app.liste.wahl == 0, "Stil-Wahl: ← springt zurück")
+tt("DOWN")
+pruef(app.liste.wahl == 1, "Stil-Wahl: ↓ geht einen weiter")
+ziel_stil = app.liste.zeilen[je_spalte + 1]["text"]
+app.liste.wahl = je_spalte + 1
+tt("SEL")
+pruef(app.liste is None and app.stil() == ziel_stil, "Stil-Wahl: SEL nimmt den Stil aus der zweiten Spalte")
 app.liste = None
+# Echo- und Hall-Wurf: Stärke einstellbar
+gesendet = []
+ton_cmd = app.ton.cmd
+app.ton.cmd = lambda **kw: (gesendet.append(kw), ton_cmd(**kw))[1]
+for key, wurf, griff in (("wurf_echo", app.echo_wurf, "dly"), ("wurf_hall", app.hall_wurf, "rev")):
+    hub = {}
+    for st in (1.0, 0.25):
+        app.e[key] = st
+        gesendet.clear()
+        wurf(True)
+        eigen = float(app.projekt["spuren"][5]["p"].get(griff, 0))
+        hub[st] = next(b["v"] for b in gesendet if b.get("c") == "p" and b.get("t") == 5) - eigen
+        wurf(False)
+    pruef(hub[1.0] > hub[0.25] >= 0 and (hub[1.0] == 0 or hub[0.25] < hub[1.0]), f"{key}: 25 % packt schwächer zu als 100 %")
+    app.e[key] = 1.0
+    app.wurf_staerke_dreh(key, -1)
+    pruef(app.e[key] == 0.85, f"{key}: Stärke lässt sich im Menü herunterdrehen")
+    app.e[key] = 1.0
+app.ton.cmd = ton_cmd
 app.hilfe = True
 foto("12-hilfe")
 app.hilfe = False
@@ -1165,6 +1198,12 @@ app.ton.cmd = lambda **k: (gesendet.append(k), _cmd4(**k))[1]
 app.buehne_zeigen()
 foto("36-buehne")
 pruef(app.mseite == 4 and any(b_.get("c") == "sample" for b_ in gesendet), "Bühne öffnet, die Pad-Klänge werden geladen")
+# Pads: Bank vor und zurück
+bank0 = app.pad_bank()
+app.pad_bank_weiter(1)
+pruef(app.pad_bank() != bank0, "Pad-Bank schaltet weiter")
+app.pad_bank_weiter(-1)
+pruef(app.pad_bank() == bank0, "Pad-Bank schaltet zurück")
 del gesendet[:]
 tipp(312 + 45, 58 + 50)
 pads_ = [b_ for b_ in gesendet if b_.get("c") == "pad"]

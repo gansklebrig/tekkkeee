@@ -2018,6 +2018,10 @@ def _groove(p, stil, r):
 # Stimmen: wie oft ein Wurf einen Vocal-Chop als Melodie bekommt und wie oft vor dem Drop gerufen wird (je Familie)
 CHOP_CHANCE = {"tekk": 0.15, "techno": 0.15, "psy": 0.08, "core": 0.05, "hiphop": 0.2, "ruhig": 0.12, "welle": 0.1}
 RUF_CHANCE = {"tekk": 0.3, "techno": 0.15, "psy": 0.25, "core": 0.3, "hiphop": 0.25, "ruhig": 0.0, "welle": 0.05}
+# Was vor dem Drop gesagt wird: gesprochene Ansagen aus dem Fach „pad“ (die geschrienen Ork-Rufe nur noch bei Core und Dark Psy)
+VOR_DROP = ("Go M", "Go F", "Ready M", "Ready F", "Ready", "Go Go Go M", "Drei Zwei Eins Go M", "Drei Zwei Eins Go F", "Fight", "Begin",
+            "Prepare Yourself", "Level Up M", "Level Up F", "Power Up M", "Power Up F", "Hurry Up M", "Final Round M")
+VOR_DROP_SAETZE = ("Neues Zeitalter", "Wieder atmen", "Um Mitternacht", "Klangfarben")
 
 
 def _stimmen_klaenge(p, stil, r):
@@ -2040,8 +2044,14 @@ def _stimmen_klaenge(p, stil, r):
             sp[5]["p"]["sample"], sp[5]["eigen"] = klang.platz(k)
             p["_chop"] = True
     if r.random() < RUF_CHANCE.get(fam, 0.0):
-        rufe = [k for k in klang.auswahl("stimme") if (" Ruf " in k or (fam == "hiphop" and " Ausruf " in k)) and "Zwei" not in k and "Drei" not in k]
-        if fam == "core" or STILE.get(stil, {}).get("psy") == 2:
+        hart = fam == "core" or STILE.get(stil, {}).get("psy") == 2
+        da = set(klang.auswahl("pad"))
+        rufe = [] if hart else [k for k in ("frei/pad Ansage " + n for n in VOR_DROP) if k in da]
+        if rufe and fam == "psy":                           # Psy: vor dem Drop darf auch ein Satz oder eine Weisheit stehen
+            rufe += sorted(k for k in da if " Weisheit " in k or any(k.endswith(" Satz " + n) for n in VOR_DROP_SAETZE))
+        if not rufe:                                        # Core und Dark Psy (oder ohne das Fach „pad“): die geschrienen Rufe
+            rufe = [k for k in klang.auswahl("stimme") if (" Ruf " in k or (fam == "hiphop" and " Ausruf " in k)) and "Zwei" not in k and "Drei" not in k]
+        if hart:
             rufe += [k for k in klang.auswahl("stimme") if " Growl " in k]
         if rufe:
             k = r.choice(rufe)

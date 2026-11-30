@@ -176,8 +176,9 @@ class Liste:
 
     H = 42
 
-    def __init__(self, app, titel, zeilen, wahl=None, bleibt=False):
+    def __init__(self, app, titel, zeilen, wahl=None, bleibt=False, spalten=1):
         self.app, self.titel, self.zeilen, self.bleibt = app, titel, zeilen, bleibt
+        self.spalten = max(1, int(spalten))                 # 2 = kurze Auswahl in zwei Spalten, damit alles auf eine Seite passt
         self.wahl = wahl if wahl is not None else next((i for i, z in enumerate(zeilen) if not z.get("kopf")), 0)
         self.oben = 0
         self.zieh_y = None
@@ -197,6 +198,11 @@ class Liste:
             self.wahl = i
         elif n in ("links", "rechts") and z.get("dreh"):
             z["dreh"](-1 if n == "links" else 1)
+        elif n in ("links", "rechts") and self.spalten > 1 and self.zeilen:
+            je = -(-len(self.zeilen) // self.spalten)        # Zeilen je Spalte: links/rechts springt in die Nachbar-Spalte
+            i = self.wahl + (-je if n == "links" else je)
+            if 0 <= i < len(self.zeilen):
+                self.wahl = i
         elif n == "ok":
             if z.get("ok"):
                 z["ok"]()
@@ -225,6 +231,8 @@ class Liste:
         text(s, "Zurück", 15, zu.center, CHAMP)
         app.zonen.neu(pygame.Rect(0, 0, app.b, app.h), tipp=lambda p: None)
         app.zonen.neu(zu, tipp=lambda p: setattr(app, "liste", None))
+        if self.spalten > 1:
+            return self._spalten_zeichnen(s, rahmen)
         n = self._sichtbar()
         if self.wahl < self.oben:
             self.oben = self.wahl
@@ -274,6 +282,31 @@ class Liste:
             hh = rahmen.h - S(60)
             pygame.draw.rect(s, LINIE, (rahmen.right - S(7), rahmen.y + S(50) + hh * self.oben // len(self.zeilen), S(4),
                                         max(S(20), hh * n // len(self.zeilen))), border_radius=2)
+
+    def _spalten_zeichnen(self, s, rahmen):
+        """Alles auf einer Seite: die Einträge laufen spaltenweise von oben nach unten (nichts blättert)."""
+        app = self.app
+        je = max(1, -(-len(self.zeilen) // self.spalten))
+        zh = min(S(self.H), (rahmen.h - S(58)) // je)
+        sb = (rahmen.w - S(20) - S(8) * (self.spalten - 1)) // self.spalten
+        for i, z in enumerate(self.zeilen):
+            r = pygame.Rect(rahmen.x + S(10) + (i // je) * (sb + S(8)), rahmen.y + S(50) + (i % je) * zh, sb, zh - S(4))
+            aktiv = i == self.wahl
+            kasten(s, KARTE2 if not aktiv else misch(KARTE2, GOLD, 0.28), r, 7)
+            if aktiv:
+                kasten(s, GOLD, r, 7, 2)
+            w = z["wert"]() if z.get("wert") else ""
+            text(s, z["text"], 16, (r.x + S(12), r.centery), z.get("farbe", CHAMP), "links", max_b=r.w * (0.6 if w else 0.92))
+            if w:
+                text(s, w, 12, (r.right - S(10), r.centery), TX2, "rechts", max_b=r.w * 0.36)
+
+            def tipp(p, i=i, z=z):
+                self.wahl = i
+                if z.get("ok"):
+                    z["ok"]()
+                elif z.get("dreh"):
+                    z["dreh"](1)
+            app.zonen.neu(r, tipp=tipp)
 
 
 class Regal:

@@ -1056,3 +1056,118 @@ kick 808 Boom 1, kick 808 Boom 2, kick 808 Boom 3, kick 808 Boom 4, bass 808 sau
 **Vocal-Chops** (`stimme Chop …`): von `werkzeug/stimmen_bauen.py` aus Formanten berechnet – CC0.
 
 stimme Chop Da 1, stimme Chop Da 2, stimme Chop Da 3, stimme Chop Ya 1, stimme Chop Ya 2, stimme Chop Ya 3, stimme Chop Na 1, stimme Chop Na 2, stimme Chop Na 3, stimme Chop Ah 1, stimme Chop Ah 2, stimme Chop Ah 3, stimme Chop Oh 1, stimme Chop Oh 2, stimme Chop Oh 3, stimme Chop Eh 1, stimme Chop Eh 2, stimme Chop Eh 3, stimme Chop Uh 1, stimme Chop Uh 2, stimme Chop Uh 3, stimme Chop Wa 1, stimme Chop Wa 2, stimme Chop Wa 3
+## Das Fach „pad“: Ansagen, Sätze, Weisheiten, Hupen
+
+Gebaut von `werkzeug/sprueche_bauen.py`. Alles gemeinfrei (CC0 1.0).
+
+- **Ansagen und Spiel-Effekte:** Kenney (www.kenney.nl) – Voiceover Pack, Voiceover Pack (Fighter), Digital SFX, Sci-Fi Sounds – CC0. Geholt vom Spiegel https://github.com/zuujis-cc0/opengameart-kenney-sound-effect
+- **Sätze:** rhasspy, dataset-voice-kerstin, https://github.com/rhasspy/dataset-voice-kerstin – CC0. Echte Aufnahmen einer Sprecherin.
+- **Weisheiten:** KEINE Aufnahmen, sondern eine Computerstimme: eigene Sprüche, gesprochen von Piper (https://github.com/rhasspy/piper, MIT) mit der Stimme „Thorsten (low)“. Deren Datensatz Thorsten-Voice ist CC0; das Stimm-Modell wurde laut seiner Karte auf einem Modell der englischen Stimme „Ryan“ weitertrainiert, deren Datensatz (RyanSpeech) unter CC BY-NC-SA 4.0 steht. In den Klängen hier steckt keine Aufnahme daraus. Wer ganz sichergehen will, löscht die Dateien `pad Weisheit …`.
+- **Lufthorn, Trillerpfeife, Sub Drop, Alarm:** berechnet.
+
+| Klang | Quelle | Datei / Text |
+|---|---|---|
+| pad Ansage Go M | Kenney Voiceover | `Male/go.ogg` |
+| pad Ansage Ready M | Kenney Voiceover | `Male/ready.ogg` |
+| pad Ansage Set M | Kenney Voiceover | `Male/set.ogg` |
+| pad Ansage Go Go Go M | Kenney Voiceover | `Male/war_go_go_go.ogg` |
+| pad Ansage Level Up M | Kenney Voiceover | `Male/level_up.ogg` |
+| pad Ansage Power Up M | Kenney Voiceover | `Male/power_up.ogg` |
+| pad Ansage Hurry Up M | Kenney Voiceover | `Male/hurry_up.ogg` |
+| pad Ansage Game Over M | Kenney Voiceover | `Male/game_over.ogg` |
+| pad Ansage You Win M | Kenney Voiceover | `Male/you_win.ogg` |
+| pad Ansage Congratulations M | Kenney Voiceover | `Male/congratulations.ogg` |
+| pad Ansage New Highscore M | Kenney Voiceover | `Male/new_highscore.ogg` |
+| pad Ansage Mission Completed M | Kenney Voiceover | `Male/mission_completed.ogg` |
+| pad Ansage Objective Achieved M | Kenney Voiceover | `Male/objective_achieved.ogg` |
+| pad Ansage Final Round M | Kenney Voiceover | `Male/final_round.ogg` |
+| pad Ansage Time Over M | Kenney Voiceover | `Male/time_over.ogg` |
+| pad Ansage Correct M | Kenney Voiceover | `Male/correct.ogg` |
+| pad Ansage Wrong M | Kenney Voiceover | `Male/wrong.ogg` |
+| pad Ansage Drei Zwei Eins Go M | Kenney Voiceover | aus `3.ogg`, `2.ogg`, `1.ogg`, `go.ogg` |
+| pad Ansage Go F | Kenney Voiceover | `Female/go.ogg` |
+| pad Ansage Ready F | Kenney Voiceover | `Female/ready.ogg` |
+| pad Ansage Level Up F | Kenney Voiceover | `Female/level_up.ogg` |
+| pad Ansage Power Up F | Kenney Voiceover | `Female/power_up.ogg` |
+| pad Ansage Hurry Up F | Kenney Voiceover | `Female/hurry_up.ogg` |
+| pad Ansage Game Over F | Kenney Voiceover | `Female/game_over.ogg` |
+| pad Ansage You Win F | Kenney Voiceover | `Female/you_win.ogg` |
+| pad Ansage Congratulations F | Kenney Voiceover | `Female/congratulations.ogg` |
+| pad Ansage Final Round F | Kenney Voiceover | `Female/final_round.ogg` |
+| pad Ansage Mission Completed F | Kenney Voiceover | `Female/mission_completed.ogg` |
+| pad Ansage Drei Zwei Eins Go F | Kenney Voiceover | aus `3.ogg`, `2.ogg`, `1.ogg`, `go.ogg` |
+| pad Ansage Fight | Kenney Voiceover | `Audio/fight.ogg` |
+| pad Ansage Begin | Kenney Voiceover | `Audio/begin.ogg` |
+| pad Ansage Combo | Kenney Voiceover | `Audio/combo.ogg` |
+| pad Ansage Flawless Victory | Kenney Voiceover | `Audio/flawless_victory.ogg` |
+| pad Ansage Prepare Yourself | Kenney Voiceover | `Audio/prepare_yourself.ogg` |
+| pad Ansage Sudden Death | Kenney Voiceover | `Audio/sudden_death.ogg` |
+| pad Ansage Round One | Kenney Voiceover | `Audio/round_1.ogg` |
+| pad Ansage Winner | Kenney Voiceover | `Audio/winner.ogg` |
+| pad Ansage Time | Kenney Voiceover | `Audio/time.ogg` |
+| pad Ansage Choose Your Character | Kenney Voiceover | `Audio/choose_your_character.ogg` |
+| pad Ansage Ready | Kenney Voiceover | `Audio/ready.ogg` |
+| pad Satz Neues Zeitalter | dataset-voice-kerstin | `de_rhasspy-1010` – „Für die Menschheit beginnt ein neues Zeitalter.“ |
+| pad Satz Wieder atmen | dataset-voice-kerstin | `de_rhasspy-0882` – „Wir können wieder atmen!“ |
+| pad Satz Klangfarben | dataset-voice-kerstin | `de_rhasspy-1413` – „Die Klangfarben changieren vielfältig.“ |
+| pad Satz Um Mitternacht | dataset-voice-kerstin | `de_rhasspy-1614` – „Um Mitternacht ist das Treiben beendet.“ |
+| pad Satz Kopf hoch | dataset-voice-kerstin | `de_rhasspy-0512` – „Kopf hoch!“ |
+| pad Satz Nein du Genie | dataset-voice-kerstin | `de_rhasspy-0790` – „Nein, du Genie!“ |
+| pad Satz Zombie | dataset-voice-kerstin | `de_rhasspy-1649` – „Doch sie kehrt als Zombie zurück.“ |
+| pad Satz Wie Inseln | dataset-voice-kerstin | `de_rhasspy-0733` – „Alle Bereiche liegen da wie Inseln.“ |
+| pad Satz Kurz und schmerzlos | dataset-voice-kerstin | `de_rhasspy-0783` – „Die Prozedur ist kurz und schmerzlos.“ |
+| pad Satz In einer Minute | dataset-voice-kerstin | `de_rhasspy-0608` – „In einer Minute werde ich fertig sein.“ |
+| pad Satz Oh oh oh | dataset-voice-kerstin | `de_rhasspy-0894` – „Oh oh oh,“ |
+| pad Satz Woher das Geld | dataset-voice-kerstin | `de_rhasspy-2383` – „Woher nehmen wir das Geld?“ |
+| pad Satz Schäme dich | dataset-voice-kerstin | `de_rhasspy-2258` – „Geh in die Ecke und schäme dich.“ |
+| pad Satz Komm geh weg | dataset-voice-kerstin | `de_rhasspy-0501` – „Komm, geh weg!“ |
+| pad Satz Ich weiß was Sie denken | dataset-voice-kerstin | `de_rhasspy-1895` – „Ich weiß, dass Sie dies denken werden.“ |
+| pad Satz Poetisch | dataset-voice-kerstin | `de_rhasspy-0081` – „Sie haben oft sehr poetischen Charakter.“ |
+| pad Satz Weder noch | dataset-voice-kerstin | `de_rhasspy-1228` – „Dies ist weder hinnehmbar noch seriös.“ |
+| pad Satz Der Arzt schwieg | dataset-voice-kerstin | `de_rhasspy-1699` – „Der Arzt schwieg.“ |
+| pad Satz Pinocchio | dataset-voice-kerstin | `de_rhasspy-0140` – „Pinocchio ist jetzt ein normaler Junge.“ |
+| pad Satz Irgendwoher | dataset-voice-kerstin | `de_rhasspy-0365` – „Irgendwoher muss man es sich ja besorgen.“ |
+| pad Weisheit Alles ist Schwingung | Piper, Stimme Thorsten (Computerstimme) | „Alles ist Schwingung.“ |
+| pad Weisheit Atme | Piper, Stimme Thorsten (Computerstimme) | „Atme ein. Atme aus.“ |
+| pad Weisheit Lass los | Piper, Stimme Thorsten (Computerstimme) | „Lass los.“ |
+| pad Weisheit Wir sind eins | Piper, Stimme Thorsten (Computerstimme) | „Wir sind alle eins.“ |
+| pad Weisheit Zeit ist Illusion | Piper, Stimme Thorsten (Computerstimme) | „Zeit ist eine Illusion.“ |
+| pad Weisheit Folge dem Klang | Piper, Stimme Thorsten (Computerstimme) | „Folge dem Klang.“ |
+| pad Weisheit Du bist das Universum | Piper, Stimme Thorsten (Computerstimme) | „Du bist das Universum.“ |
+| pad Weisheit Alles fließt | Piper, Stimme Thorsten (Computerstimme) | „Alles fließt.“ |
+| pad Weisheit Der Weg ist das Ziel | Piper, Stimme Thorsten (Computerstimme) | „Der Weg ist das Ziel.“ |
+| pad Weisheit Drittes Auge | Piper, Stimme Thorsten (Computerstimme) | „Öffne dein drittes Auge.“ |
+| pad Weisheit Tanz ist Meditation | Piper, Stimme Thorsten (Computerstimme) | „Tanzen ist Meditation.“ |
+| pad Weisheit Hör auf den Bass | Piper, Stimme Thorsten (Computerstimme) | „Höre auf den Bass.“ |
+| pad Weisheit Hier und Jetzt | Piper, Stimme Thorsten (Computerstimme) | „Es gibt nur das Hier und Jetzt.“ |
+| pad Weisheit Stille zwischen den Tönen | Piper, Stimme Thorsten (Computerstimme) | „Die Musik wohnt in der Stille zwischen den Tönen.“ |
+| pad Weisheit Wach auf | Piper, Stimme Thorsten (Computerstimme) | „Wach auf.“ |
+| pad Weisheit Spür die Frequenz | Piper, Stimme Thorsten (Computerstimme) | „Spüre die Frequenz.“ |
+| pad Weisheit Nichts ist wie es scheint | Piper, Stimme Thorsten (Computerstimme) | „Nichts ist, wie es scheint.“ |
+| pad Weisheit Das Bewusstsein tanzt | Piper, Stimme Thorsten (Computerstimme) | „Das Bewusstsein tanzt.“ |
+| pad Laser 1 | Kenney Digital SFX | `laser1.mp3` |
+| pad Laser 2 | Kenney Digital SFX | `laser4.mp3` |
+| pad Laser 3 | Kenney Digital SFX | `laser7.mp3` |
+| pad Phaser Auf | Kenney Digital SFX | `phaserUp3.mp3` |
+| pad Phaser Ab | Kenney Digital SFX | `phaserDown2.mp3` |
+| pad Power Up 1 | Kenney Digital SFX | `powerUp2.mp3` |
+| pad Power Up 2 | Kenney Digital SFX | `powerUp7.mp3` |
+| pad Zap Auf | Kenney Digital SFX | `zapThreeToneUp.mp3` |
+| pad Zap Ab | Kenney Digital SFX | `zapThreeToneDown.mp3` |
+| pad Sprung | Kenney Digital SFX | `phaseJump2.mp3` |
+| pad Dreiklang | Kenney Digital SFX | `threeTone1.mp3` |
+| pad Weltraumschrott | Kenney Digital SFX | `spaceTrash3.mp3` |
+| pad Explosion 1 | Kenney Sci-Fi Sounds | `explosionCrunch_000.ogg` |
+| pad Explosion 2 | Kenney Sci-Fi Sounds | `lowFrequency_explosion_000.ogg` |
+| pad Kraftfeld | Kenney Sci-Fi Sounds | `forceField_001.ogg` |
+| pad Großer Laser | Kenney Sci-Fi Sounds | `laserLarge_002.ogg` |
+| pad Computer | Kenney Sci-Fi Sounds | `computerNoise_001.ogg` |
+| pad Schub | Kenney Sci-Fi Sounds | `thrusterFire_002.ogg` |
+| pad Lufthorn 1 | berechnet | `werkzeug/sprueche_bauen.py` |
+| pad Lufthorn 2 | berechnet | `werkzeug/sprueche_bauen.py` |
+| pad Lufthorn Dreifach | berechnet | `werkzeug/sprueche_bauen.py` |
+| pad Lufthorn kurz | berechnet | `werkzeug/sprueche_bauen.py` |
+| pad Trillerpfeife | berechnet | `werkzeug/sprueche_bauen.py` |
+| pad Trillerpfeife Dreifach | berechnet | `werkzeug/sprueche_bauen.py` |
+| pad Sub Drop | berechnet | `werkzeug/sprueche_bauen.py` |
+| pad Alarm | berechnet | `werkzeug/sprueche_bauen.py` |
