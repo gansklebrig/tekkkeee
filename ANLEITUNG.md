@@ -854,3 +854,15 @@ fast still werden.
 Solange ein Würfel-Übergang läuft, füllt sich der Würfel-Knopf im Spielen-Fenster von links (mit Prozent), der Würfel darauf
 blinkt, oben im Kopf steht die Art des Übergangs mit den restlichen Takten und einer Leiste, und die Taste ZS3 blinkt orange.
 Ist er fertig, ist alles wieder wie vorher.
+
+## Platz für die Melodie und eingängigere Motive (ab 0.59)
+
+Viele Stile waren zu voll, die Melodie ging darin unter. Spielt die Melodie-Spur (Spur 6) mindestens drei Töne, räumt der
+Würfel jetzt um sie herum auf: Der Stab spielt höchstens zweimal je Takt und nie genau mit einem Melodie-Ton (lange Flächen
+bleiben), der FX-Schlag kommt nur noch am Musteranfang, die Perc höchstens zweimal je Takt und nicht auf Melodie-Tönen. Perc,
+Stab und FX bekommen in den treibenden Stilen weniger Echo. Wäre ein Muster dadurch leer oder doppelt, bleibt es wie es war.
+
+In Psytrance, Dark Psy, Hi-Tech, Acid und Hardtekk ist die Melodie jetzt ein kurzes Motiv, das um den Grundton kreist und
+nur zwei Farbtöne nutzt. Die betonten Schritte liegen fest, und der Oktavsprung kommt immer an derselben Stelle. Das Motiv
+läuft dreimal gleich und wird beim vierten Mal beantwortet. Vorher wählte jeder Schritt frei aus der Tonleiter, darum blieb
+nichts im Ohr.

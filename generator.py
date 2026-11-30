@@ -9,6 +9,7 @@ Tekk-Maschine – der Würfel: baut aus Stil + Saat einen kompletten, tanzbaren 
 
 Gleiche Saat = gleicher Track. Jede Spur lässt sich einzeln neu würfeln (spur_wuerfeln).
 """
+import collections
 import random
 
 import geschmack
@@ -408,8 +409,12 @@ def fx_ruhig(r):
     return {r.choice([0, 16]): schritt(vel=r.choice([70, 84]), prob=r.choice([50, 35, 25]))}
 
 
-def acid(r, skala, dichte=0.6):
-    """Ohrwurm-Regel: ein kurzes Motiv, dreimal wiederholt, beim vierten Mal beantwortet."""
+def acid(r, skala, dichte=0.6, eingaengig=False):
+    """Ohrwurm-Regel: ein kurzes Motiv, dreimal wiederholt, beim vierten Mal beantwortet.
+    eingaengig: das Motiv kreist um den Grundton und höchstens zwei Farbtöne, die Oktave sitzt immer an derselben Stelle –
+    so bleibt es im Ohr (Psytrance, Dark Psy, Hi-Tech, Acid, Hardtekk; vorher wählte jeder Schritt frei aus der Tonleiter)."""
+    if eingaengig:
+        return _acid_eingaengig(r, skala, dichte)
     if len(SKALEN[skala]) >= 7:                        # jeder Track nimmt einen anderen Ausschnitt der Tonleiter – das gibt ihm sein Gesicht
         stufen = r.choice([[0, 0, 0, 2, 3, 4, 4, 6, 7], [0, 0, 2, 4, 4, 7], [0, 0, 1, 2, 4, 5], [0, 0, 3, 4, 6, 7, 9], [0, 2, 2, 4, 6, 7]])
     else:
@@ -584,6 +589,43 @@ def an_akkorden_teilen(muster_spuren, laenge, akkorde, spuren):
                 s[2] = grenze - i
                 if grenze < laenge and not sp[grenze]:
                     sp[grenze] = [max(1, int(s[0]) - 8), s[1], ende - grenze] + list(s[3:])
+
+
+EINGAENGIG = ("Psytrance", "Dark Psy", "Hi-Tech", "Acid", "Hardtekk")
+
+
+def _acid_eingaengig(r, skala, dichte):
+    if len(SKALEN[skala]) >= 7:
+        farben_wahl = [[2, 4], [4, 6], [1, 4], [2, 6], [4, 7], [1, 2], [3, 4]]
+    else:
+        farben_wahl = [[2, 3], [3, 4], [1, 3]]
+    f1, f2 = r.choice(farben_wahl)
+    betont = r.choice([(0, 3, 6), (0, 3, 6), (0, 2, 5), (0, 4, 6), (0, 3, 5)])
+    rhythmus = [r.random() < (0.9 if i in betont else dichte * 0.55) for i in range(8)]
+    rhythmus[0] = True
+    zelle = []
+    for i in range(8):
+        w = r.random()
+        if i == 0:
+            zelle.append(0)
+        elif i in betont:
+            zelle.append(0 if w < 0.55 else f1)
+        else:
+            zelle.append(0 if w < 0.5 else (f1 if w < 0.8 else f2))
+    okt = r.choice([k for k in range(1, 8) if rhythmus[k]] or [0])    # die Oktave: immer an derselben Stelle der Zelle
+    gleiten = {k for k in range(1, 8) if rhythmus[k] and r.random() < 0.18}
+    antwort = list(zelle)
+    for i in r.sample(range(4, 8), 2):
+        antwort[i] = r.choice([f2, 4, 0])
+    s = {}
+    for z in range(4):
+        tonr = antwort if z == 3 else zelle
+        for i in range(8):
+            if not rhythmus[i]:
+                continue
+            s[z * 8 + i] = schritt(vel=118 if i in betont else 86, note=_grad(skala, tonr[i]) + (12 if i == okt and z != 3 else 0),
+                                   slide=1 if i in gleiten else 0)
+    return s
 
 
 def stab(r, skala, folge, stil):
@@ -1539,6 +1581,56 @@ KICK_SUB = {"Tekk": 0.35, "Hardtekk": 0.35, "Techno": 0.1, "Acid": 0.1, "Psy-Bou
 BASS_MEHR = {"tekk": (0.1, 0.05), "techno": (0.0, 0.05), "psy": (0.15, 0.05), "core": (0.15, 0.05), "ruhig": (0.4, 0.0), "welle": (0.1, 0.05)}
 
 
+def _platz_fuer_melodie(p, stil):
+    """Platz für die Melodie: wo sie spielt, treten die anderen zurück – wie in einem gemischten Track, in dem die Hook vorne steht.
+      Stab/Arp (Spur 6): höchstens zwei Anschläge je Takt, nie auf demselben Sechzehntel wie die Melodie (lange Flächen bleiben)
+      Effekte (7): nur noch der eine Einschlag auf der Eins
+      Perc (3): höchstens zwei Schläge je Takt, neben den Melodietönen
+    Ändert sich ein Muster dadurch so, dass es einem anderen gleicht, bleibt es, wie es war (jede Variation soll anders sein)."""
+    import json as _j
+    muster = p["muster"][:13]
+    for i, mu in enumerate(muster):
+        L_ = mu["len"]
+        sp = mu["spuren"]
+        mel = {k for k, s in enumerate(sp[5][:L_]) if s}
+        if len(mel) < 3:
+            continue
+        vorher = [list(x) for x in sp]
+        # Stab / Arpeggio
+        s6 = [k for k, s in enumerate(sp[6][:L_]) if s]
+        lang6 = all(sp[6][k][2] >= 6 for k in s6) if s6 else True
+        if s6 and not lang6:
+            behalten, je_takt = [], collections.Counter()
+            for k in sorted(s6, key=lambda k: (k % 16 != 0, k % 4 != 0, k)):
+                if k in mel or (k - 1) in mel or je_takt[k // 16] >= 2:
+                    continue
+                behalten.append(k)
+                je_takt[k // 16] += 1
+            for k in s6:
+                if k not in behalten:
+                    sp[6][k] = None
+        # Effekte: nur der Einschlag auf der Eins
+        for k, s in enumerate(sp[7][:L_]):
+            if s and k != 0:
+                sp[7][k] = None
+        # Perc: höchstens zwei je Takt, nicht auf den Melodietönen
+        je_takt = collections.Counter()
+        for k, s in enumerate(sp[3][:L_]):
+            if not s:
+                continue
+            if k in mel or je_takt[k // 16] >= 2:
+                sp[3][k] = None
+            else:
+                je_takt[k // 16] += 1
+        bild = _j.dumps(sp)
+        if any(_j.dumps(o["spuren"]) == bild for j, o in enumerate(muster) if j != i) or all(not any(x) for x in sp):
+            mu["spuren"] = vorher
+    if bau_familie(stil) != "ruhig":                             # Echos nur dort, wo sie etwas erzählen: Melodie ja, Begleitung kaum
+        for t_ in (3, 6, 7):
+            q = p["spuren"][t_]["p"]
+            q["dly"] = round(min(float(q.get("dly", 0)), 0.2), 2)
+
+
 def _kennung(sp):
     if sp.get("eigen"):
         return sp["eigen"]
@@ -1632,7 +1724,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
             p["spuren"][i_]["p"]["folgt"] = 1
         p["spuren"][i_]["p"]["keyref"] = p["grundton"]
     teile = {0: kick(r, stil), 1: snare(r, d["snare"]), 2: hat(r, d["hat"]), 3: offen(r, d["hat"]),
-             4: bass(r, d["bass"], sk, folge), 5: acid(r, sk, 0.4 + 0.4 * d["acid"]), 6: stab(r, sk, folge, stil), 7: fx(r)}
+             4: bass(r, d["bass"], sk, folge), 5: acid(r, sk, 0.4 + 0.4 * d["acid"], eingaengig=stil in EINGAENGIG), 6: stab(r, sk, folge, stil), 7: fx(r)}
     ruhig = d.get("ruhig", 0)
     if ruhig:
         teile[5], teile[6], teile[7] = melodie(r, sk, 0.3 + 0.4 * d["acid"]), stab_ruhig(r, ruhig), fx_ruhig(r)
@@ -1695,7 +1787,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     kick_b, snare_b, hat_b = kick(r, stil), snare(r, snare_art), hat(r, "16" if d["hat"] != "16" else "off")
     offen_b = offen(r, "x")
     bass_b = bass(r, {"huepf": "off", "off": "huepf", "roll": "roll", "tief": "tief"}.get(d["bass"], d["bass"]), sk, [x for x in folge[:4]] + [folge[6]] * 2 + folge[6:])
-    acid_b, acid_c = acid(r, sk, 0.5 + 0.3 * d["acid"]), acid(r, sk, 0.75)
+    acid_b, acid_c = acid(r, sk, 0.5 + 0.3 * d["acid"], eingaengig=stil in EINGAENGIG), acid(r, sk, 0.75, eingaengig=stil in EINGAENGIG)
     stab_b = stab(r, sk, folge, stil)
     if instr5:
         acid_b, acid_c = melodie(r, sk, 0.5), melodie(r, sk, 0.85)
@@ -1840,6 +1932,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if p["form"] != "Bogen":
         p["kette"], p["kette_n"] = _kette_form(rk, p["form"], sanft=bool(ruhig or stil == "Ambient-Techno"))
     p["kette"], p["kette_n"] = _entschaerfen(random.Random(f"{stil}/{saat}/kette-ruhiger"), p["kette"], p["kette_n"], p["form"], float(p["g"]["bpm"]))
+    _platz_fuer_melodie(p, stil)
     folgend = [t_ for t_ in range(NT) if p["spuren"][t_]["p"].get("folgt") == 1]
     for mu in p["muster"]:
         an_akkorden_teilen(mu["spuren"], mu["len"], p.get("akkorde") or {}, folgend)

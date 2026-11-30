@@ -315,8 +315,9 @@ faelle = [("Tekk", "Tekk", "fluss", 2), ("Tekk", "Hardtekk", "fluss", 0), ("Tech
 for i, (von, nach, art, mu) in enumerate(faelle):
     wechsel._r.seed(7000 + i)                                   # fester Würfel je Fall: ein Fehler lässt sich nachstellen, statt mal da, mal weg zu sein
     kind, dauer, tief, still_sek, knall, spitze, pegel, sauber = uebergang_messen(von, nach, art, mu, i)
+    # 1.3 × eigen: beim Musteranfang dürfen Kick und FX-Schlag zusammenfallen (einmal je 2 Takte, Spitze bleibt unter 1) – ein echter Knacks liegt weit darüber
     erlaubt_still = 2.5 if kind in ("nebel", "dub") else 0.8      # in den Brücken darf es kurz nur nachklingen – aber nie lange still sein
-    ok = sauber and spitze <= 1.0001 and still_sek <= erlaubt_still and (knall < 0.9 or knall <= 1.15 * uebergang_messen.eigen)
+    ok = sauber and spitze <= 1.0001 and still_sek <= erlaubt_still and (knall < 0.9 or knall <= 1.3 * uebergang_messen.eigen)
     pruef(ok, f"{von} → {nach} aus „{generator.MUSTER_TITEL[mu]}“ ({kind}, {dauer:.0f} s): leiseste Stelle {tief:.0f} dB, längste Stille {still_sek:.1f} s, "
               f"größter Sprung {knall:.2f}, Spitze {spitze:.2f}, danach {pegel:+.0f} dB")
 
