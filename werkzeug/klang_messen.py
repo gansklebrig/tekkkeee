@@ -69,7 +69,117 @@ def tonhoehe(x):
     return float(np.median(nah)), float(gut * (0.6 + 0.4 * len(nah) / len(funde)))
 
 
-def messen(x):
+def _yin(x, fmin=28, fmax=1800):
+    """Zweite Meinung: YIN über die ganze tragende Länge (Median vieler Fenster) → (midi, güte) oder (None, 0)"""
+    n = 2048
+    lo, hi = int(SR / fmax), int(SR / fmin)
+    spitze = np.abs(x).max() + 1e-9
+    werte, guete = [], []
+    taus = np.arange(1, hi + 1)
+    for start in range(int(0.03 * SR), max(int(0.03 * SR) + 1, len(x) - n - hi), int(0.02 * SR)):
+        teil = x[start:start + n + hi]
+        if len(teil) < n + hi or np.sqrt(np.mean(teil[:n] ** 2)) < 0.03 * spitze:
+            if werte and start > 0.5 * SR:
+                break
+            continue
+        a = teil[:n]
+        kum = np.concatenate([[0.0], np.cumsum(teil ** 2)])
+        m = 1 << int(np.ceil(np.log2(2 * len(teil))))
+        kor = np.fft.irfft(np.fft.rfft(teil, m) * np.conj(np.fft.rfft(a, m)), m)[:hi + 1]
+        d = np.empty(hi + 1)
+        d[0] = 0.0
+        d[1:] = np.sum(a ** 2) + (kum[taus + n] - kum[taus]) - 2 * kor[1:]
+        cm = np.ones(hi + 1)
+        cm[1:] = d[1:] * taus / np.maximum(np.cumsum(d[1:]), 1e-12)
+        unter = np.nonzero(cm[lo:] < 0.15)[0]
+        if len(unter):
+            t_ = lo + unter[0]
+            while t_ + 1 <= hi and cm[t_ + 1] < cm[t_]:
+                t_ += 1
+        else:
+            t_ = lo + int(np.argmin(cm[lo:]))
+            if cm[t_] > 0.4:
+                continue
+        tt = float(t_)
+        if 1 <= t_ < hi:
+            a_, b_, c_ = cm[t_ - 1], cm[t_], cm[t_ + 1]
+            dd = a_ - 2 * b_ + c_
+            tt += 0.5 * (a_ - c_) / dd if dd else 0.0
+        werte.append(69 + 12 * np.log2(SR / tt / 440))
+        guete.append(1 - cm[t_])
+        if len(werte) >= 25:
+            break
+    if len(werte) < 3:
+        return None, 0.0
+    w = np.array(werte)
+    med = np.median(w)
+    nah = np.abs(w - med) < 0.5
+    return float(np.median(w[nah])), float(np.mean(nah) * np.mean(np.array(guete)[nah]))
+
+
+def _harmonik(x):
+    """Dritte Meinung: welcher Grundton erklärt die Teiltöne im Spektrum am besten (Harmonik-Summe) → midi oder None"""
+    n = min(len(x), int(0.6 * SR))
+    st = int(0.03 * SR)
+    teil = x[st:st + n]
+    if len(teil) < 4096:
+        teil = x[:n]
+    if len(teil) < 1024:
+        return None
+    S = np.log(1e-9 + np.abs(np.fft.rfft(teil * np.hanning(len(teil)), 8 * len(teil))))
+    df = SR / (8 * len(teil))
+    kand = 440.0 * 2 ** ((np.arange(28 * 4, 96 * 4) / 4 - 69) / 12)
+    summe = np.zeros(len(kand))
+    for h in range(1, 7):
+        idx = np.round(h * kand / df).astype(int)
+        gueltig = idx + 2 < len(S)
+        breit = np.full(len(kand), -1e9)
+        for o in range(-2, 3):
+            breit[gueltig] = np.maximum(breit[gueltig], S[np.clip(idx[gueltig] + o, 0, len(S) - 1)])
+        summe += np.where(gueltig, breit, 0.0) / h
+    return float(69 + 12 * np.log2(kand[int(np.argmax(summe))] / 440))
+
+
+def _klasse(a, b):
+    """Abstand zweier Töne als Tonklasse (−6 … +6 Halbtöne): Oktaven zählen nicht"""
+    return (a - b + 6) % 12 - 6
+
+
+def ton_entscheiden(x, ton, sicher, tonal=True):
+    """Drei Messungen (Autokorrelation, YIN, Harmonik-Summe) – es gilt die Tonklasse, auf die sich mindestens zwei einigen.
+    Bei Glocken, Kalimbas, Glockenspielen (unharmonische Teiltöne) lag die erste Messung oft eine Quarte oder Terz daneben –
+    gestimmt klang die Melodie dann schief. Einigen sich keine zwei, gilt der Klang als „ohne klaren Ton“ (sicher < 0,55)."""
+    y, yg = _yin(x)
+    h = _harmonik(x)
+    meinungen = [(ton, sicher), (y, yg), (h, 0.6)]
+    meinungen = [(m, g) for m, g in meinungen if m is not None and np.isfinite(m)]
+    if ton is not None and any(m is not None for m, _ in meinungen[1:]):
+        if any(abs(_klasse(m, ton)) < 0.5 for m, _ in meinungen[1:]):
+            return ton, sicher                                   # die erste Messung hat eine Bestätigung: bleibt (auf den Cent gleich)
+    for i in range(len(meinungen)):
+        for j in range(i + 1, len(meinungen)):
+            a, b = meinungen[i][0], meinungen[j][0]
+            if abs(_klasse(a, b)) < 0.5:
+                gewaehlt = b if j == 1 else a                    # (YIN ist bei Glocken die feinere: wenn sie dabei ist, ihr Wert)
+                return float(gewaehlt), float(max(0.6, min(0.9, max(meinungen[i][1], meinungen[j][1]))))
+    # Trommeln (Kick, Tom, Tabla …) gleiten oft im Ton: ihr Anschlag und ihr Ausklang liegen verschieden hoch. Ohne Einigung bleibt
+    # bei ihnen die erste Messung – sie werden ohnehin nur in der Nähe gestimmt. Melodie-Klänge ohne Einigung werden nicht gestimmt.
+    return (ton, sicher) if not tonal else (ton, min(sicher, 0.5))
+
+
+TROMMELN = ("kick", "snare", "hat", "perc", "clap", "rim", "tom")
+
+
+def ist_tonal(name):
+    """Ist der Klang (nach seinem Namen) ein Melodie-, Bass- oder Flächenklang – keine Trommel?"""
+    n = name.split("/")[-1].lower() if "/" in name and not name.startswith("frei/") else name.lower()
+    gruppe = name.split("/")[0].lower() if "/" in name and not name.startswith("frei/") else n.replace("frei/", "").split(" ")[0]
+    return gruppe not in TROMMELN
+
+
+def messen(x, soll=None, tonal=True):
+    """soll: Tonhöhe laut Dateiname der Quelle (MIDI-Zahl), wenn bekannt – sie entscheidet die Tonklasse.
+    tonal: False bei Trommeln (siehe ton_entscheiden)"""
     x = np.asarray(x, dtype=np.float64)
     spitze = np.abs(x).max() + 1e-9
     huell = np.abs(x)
@@ -90,6 +200,15 @@ def messen(x):
     else:
         e = np.mean(gewichtet ** 2)
     ton, sicher = tonhoehe(x)
+    if ton is not None and not np.isfinite(ton):
+        ton, sicher = None, 0.0
+    if soll is not None:
+        bezug = ton if ton is not None else (_yin(x)[0] or soll)
+        if abs(_klasse(soll, bezug)) >= 0.5:                     # der Dateiname sagt eine andere Tonklasse: er hat recht, die Oktave bleibt
+            bezug = _yin(x)[0] if _yin(x)[0] is not None and abs(_klasse(soll, _yin(x)[0])) < 0.5 else bezug + _klasse(soll, bezug)
+        ton, sicher = float(bezug), max(sicher, 0.9)
+    else:
+        ton, sicher = ton_entscheiden(x, ton, sicher, tonal)
     if ton is not None and not np.isfinite(ton):                # (NaN stünde sonst in der Datei – das ist kein gültiges JSON)
         ton, sicher = None, 0.0
     if not np.isfinite(sicher):
@@ -98,15 +217,33 @@ def messen(x):
             "hell": round(hell), "lang": round(lang, 3), "flach": round(flach, 3)}
 
 
+def vcsl_noten(plan_datei):
+    """Aus der VCSL-Auswahl: Klangname → Note aus dem Original-Dateinamen (z. B. glock_loud_C5_01.wav → 72)"""
+    import re
+    noten = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+    raus = {}
+    try:
+        with open(plan_datei, encoding="utf-8") as f:
+            plan = json.load(f)
+    except (OSError, ValueError):
+        return raus
+    for pfad, gruppe, name in plan:
+        m = re.search(r"(?<![A-Za-z])([A-G])([#b]?)(-?\d)(?![0-9])", pfad.split("/")[-1])
+        if m:
+            raus[f"{gruppe} {name}"] = 12 * (int(m.group(3)) + 1) + noten[m.group(1)] + {"#": 1, "b": -1}.get(m.group(2), 0)
+    return raus
+
+
 if __name__ == "__main__":
     hier = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     raus = {}
     tmp = tempfile.mkdtemp()
     klang.werk_bauen(tmp, SR)
     for i, name in enumerate(klang.NAMEN):
-        raus[name] = messen(klang.wav_lesen(klang.pfad(tmp, i), SR))
+        raus[name] = messen(klang.wav_lesen(klang.pfad(tmp, i), SR), tonal=ist_tonal(name))
+    soll = vcsl_noten(os.path.join(hier, "werkzeug", "vcsl_plan.json"))
     for name in klang.frei_liste():
-        raus["frei/" + name] = messen(klang.wav_lesen(klang.frei_pfad(name), SR))
+        raus["frei/" + name] = messen(klang.wav_lesen(klang.frei_pfad(name), SR), soll.get(name), ist_tonal("frei/" + name))
     with open(os.path.join(hier, "samples", "merkmale.json"), "w", encoding="utf-8") as f:
         json.dump(raus, f, ensure_ascii=False, indent=0, sort_keys=True, allow_nan=False)
     print(len(raus), "Klänge vermessen")

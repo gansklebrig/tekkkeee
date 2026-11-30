@@ -116,16 +116,16 @@
 "hell": 193,
 "lang": 3.965,
 "laut": -10.3,
-"sicher": 0.61,
-"ton": 35.04
+"sicher": 0.6,
+"ton": 28.06
 },
 "frei/atmo Dröhnen 7": {
 "flach": 0.0,
 "hell": 139,
 "lang": 3.95,
 "laut": -11.2,
-"sicher": 0.54,
-"ton": 36.04
+"sicher": 0.6,
+"ton": 29.41
 },
 "frei/atmo Dröhnen 8": {
 "flach": 0.0,
@@ -236,7 +236,7 @@
 "hell": 966,
 "lang": 3.486,
 "laut": -11.3,
-"sicher": 0.61,
+"sicher": 0.5,
 "ton": 83.37
 },
 "frei/atmo Höhle 2": {
@@ -284,8 +284,8 @@
 "hell": 211,
 "lang": 3.71,
 "laut": -11.1,
-"sicher": 0.84,
-"ton": 47.35
+"sicher": 0.6,
+"ton": 48.39
 },
 "frei/atmo Psalter Bogen 1": {
 "flach": 0.002,
@@ -340,7 +340,7 @@
 "hell": 240,
 "lang": 1.676,
 "laut": -9.9,
-"sicher": 0.55,
+"sicher": 0.5,
 "ton": 73.75
 },
 "frei/atmo Weinglas 1": {
@@ -692,8 +692,8 @@
 "hell": 98,
 "lang": 1.247,
 "laut": -12.8,
-"sicher": 0.57,
-"ton": 37.51
+"sicher": 0.6,
+"ton": 39.71
 },
 "frei/bass Kontrabass Pizzicato 2": {
 "flach": 0.0,
@@ -1348,8 +1348,8 @@
 "hell": 885,
 "lang": 2.482,
 "laut": -5.3,
-"sicher": 0.97,
-"ton": 49.18
+"sicher": 0.75,
+"ton": 77.02
 },
 "frei/blas Klarinette B 5": {
 "flach": 0.0,
@@ -1620,8 +1620,8 @@
 "hell": 1769,
 "lang": 2.486,
 "laut": -2.1,
-"sicher": 1.0,
-"ton": 73.96
+"sicher": 0.9,
+"ton": 92.99
 },
 "frei/blas Querflöte gerade 1": {
 "flach": 0.0,
@@ -1884,7 +1884,7 @@
 "hell": 272,
 "lang": 1.467,
 "laut": -3.0,
-"sicher": 0.69,
+"sicher": 0.5,
 "ton": 78.25
 },
 "frei/fx Abfall 4": {
@@ -1892,7 +1892,7 @@
 "hell": 272,
 "lang": 2.468,
 "laut": -2.9,
-"sicher": 0.72,
+"sicher": 0.5,
 "ton": 81.48
 },
 "frei/fx Aufbau 1": {
@@ -1916,15 +1916,15 @@
 "hell": 468,
 "lang": 1.999,
 "laut": -5.5,
-"sicher": 0.71,
-"ton": 48.93
+"sicher": 0.6,
+"ton": 52.22
 },
 "frei/fx Aufbau 4": {
 "flach": 0.008,
 "hell": 467,
 "lang": 2.999,
 "laut": -5.1,
-"sicher": 0.71,
+"sicher": 0.5,
 "ton": 47.66
 },
 "frei/fx Aufbau 5": {
@@ -1932,7 +1932,7 @@
 "hell": 623,
 "lang": 1.492,
 "laut": -2.9,
-"sicher": 0.57,
+"sicher": 0.5,
 "ton": 35.44
 },
 "frei/fx Bandstopp 1": {
@@ -1940,7 +1940,7 @@
 "hell": 313,
 "lang": 1.167,
 "laut": -6.3,
-"sicher": 0.52,
+"sicher": 0.5,
 "ton": 54.79
 },
 "frei/fx Bandstopp 2": {
@@ -1948,7 +1948,7 @@
 "hell": 313,
 "lang": 1.982,
 "laut": -6.1,
-"sicher": 0.63,
+"sicher": 0.5,
 "ton": 56.0
 },
 "frei/fx Chimes": {
@@ -1956,7 +1956,7 @@
 "hell": 8184,
 "lang": 2.935,
 "laut": -11.0,
-"sicher": 0.51,
+"sicher": 0.5,
 "ton": 65.2
 },
 "frei/fx Cineboom": {
@@ -1964,8 +1964,8 @@
 "hell": 370,
 "lang": 2.981,
 "laut": -11.8,
-"sicher": 0.35,
-"ton": 41.3
+"sicher": 0.6,
+"ton": 30.68
 },
 "frei/fx Crow": {
 "flach": 0.0,
@@ -1996,7 +1996,7 @@
 "hell": 1159,
 "lang": 2.474,
 "laut": -0.7,
-"sicher": 0.58,
+"sicher": 0.5,
 "ton": 84.07
 },
 "frei/fx Dub Sirene 3": {
@@ -2004,15 +2004,15 @@
 "hell": 673,
 "lang": 2.474,
 "laut": -0.7,
-"sicher": 0.62,
-"ton": 81.42
+"sicher": 0.6,
+"ton": 43.35
 },
 "frei/fx Dub Sirene 4": {
 "flach": 0.019,
 "hell": 1383,
 "lang": 2.474,
 "laut": -0.1,
-"sicher": 0.72,
+"sicher": 0.5,
 "ton": 71.59
 },
 "frei/fx Echo Tropfen 1": {
@@ -2060,8 +2060,8 @@
 "hell": 75,
 "lang": 1.972,
 "laut": -12.0,
-"sicher": 0.72,
-"ton": 34.88
+"sicher": 0.6,
+"ton": 34.37
 },
 "frei/fx Einschlag 4": {
 "flach": 0.001,
@@ -2076,8 +2076,8 @@
 "hell": 58,
 "lang": 2.038,
 "laut": -15.2,
-"sicher": 0.3,
-"ton": 33.91
+"sicher": 0.6,
+"ton": 31.8
 },
 "frei/fx Flexaton 1": {
 "flach": 0.053,
@@ -2132,7 +2132,7 @@
 "hell": 715,
 "lang": 2.893,
 "laut": -7.2,
-"sicher": 0.64,
+"sicher": 0.5,
 "ton": 69.53
 },
 "frei/fx Handsirene 2": {
@@ -2204,15 +2204,15 @@
 "hell": 52,
 "lang": 2.4,
 "laut": -14.5,
-"sicher": 0.0,
-"ton": null
+"sicher": 0.72,
+"ton": 30.0
 },
 "frei/fx Sog 2": {
 "flach": 0.001,
 "hell": 49,
 "lang": 2.4,
 "laut": -15.6,
-"sicher": 0.68,
+"sicher": 0.5,
 "ton": 26.76
 },
 "frei/fx Sog 3": {
@@ -2372,8 +2372,8 @@
 "hell": 2342,
 "lang": 1.155,
 "laut": -11.3,
-"sicher": 0.42,
-"ton": 48.67
+"sicher": 0.63,
+"ton": 21.42
 },
 "frei/hat Becken 2": {
 "flach": 0.022,
@@ -2476,8 +2476,8 @@
 "hell": 859,
 "lang": 1.177,
 "laut": -12.2,
-"sicher": 0.73,
-"ton": 72.27
+"sicher": 0.6,
+"ton": 71.72
 },
 "frei/hat Besen zu 1": {
 "flach": 0.17,
@@ -3244,16 +3244,16 @@
 "hell": 47,
 "lang": 0.785,
 "laut": -9.3,
-"sicher": 0.66,
-"ton": 30.53
+"sicher": 0.72,
+"ton": 29.93
 },
 "frei/kick Dub 2": {
 "flach": 0.0,
 "hell": 42,
 "lang": 0.792,
 "laut": -10.5,
-"sicher": 0.65,
-"ton": 29.3
+"sicher": 0.64,
+"ton": 28.0
 },
 "frei/kick Dub 3": {
 "flach": 0.0,
@@ -3484,8 +3484,8 @@
 "hell": 42,
 "lang": 0.59,
 "laut": -9.6,
-"sicher": 0.61,
-"ton": 26.3
+"sicher": 0.6,
+"ton": 27.97
 },
 "frei/kick Mess Deep 1": {
 "flach": 0.003,
@@ -3556,8 +3556,8 @@
 "hell": 64,
 "lang": 0.434,
 "laut": -10.4,
-"sicher": 0.81,
-"ton": 35.75
+"sicher": 0.6,
+"ton": 34.14
 },
 "frei/kick Mess Distorted 3": {
 "flach": 0.0,
@@ -3724,8 +3724,8 @@
 "hell": 73,
 "lang": 0.153,
 "laut": -6.5,
-"sicher": 0.73,
-"ton": 35.91
+"sicher": 0.63,
+"ton": 35.22
 },
 "frei/kick Psy 8": {
 "flach": 0.0,
@@ -4332,8 +4332,8 @@
 "hell": 1622,
 "lang": 0.315,
 "laut": -2.0,
-"sicher": 0.98,
-"ton": 63.59
+"sicher": 0.6,
+"ton": 79.44
 },
 "frei/perc Cuica 1": {
 "flach": 0.0,
@@ -4348,8 +4348,8 @@
 "hell": 928,
 "lang": 0.349,
 "laut": -5.6,
-"sicher": 0.86,
-"ton": 74.8
+"sicher": 0.6,
+"ton": 75.72
 },
 "frei/perc Darbuka 1": {
 "flach": 0.0,
@@ -4756,16 +4756,16 @@
 "hell": 1125,
 "lang": 0.262,
 "laut": -9.9,
-"sicher": 0.99,
-"ton": 53.13
+"sicher": 0.6,
+"ton": 68.57
 },
 "frei/perc Metall 4": {
 "flach": 0.0,
 "hell": 1587,
 "lang": 0.265,
 "laut": -9.9,
-"sicher": 0.99,
-"ton": 59.21
+"sicher": 0.6,
+"ton": 74.65
 },
 "frei/perc Pauke 2": {
 "flach": 0.0,
@@ -4844,8 +4844,8 @@
 "hell": 94,
 "lang": 0.615,
 "laut": -11.4,
-"sicher": 0.81,
-"ton": 41.1
+"sicher": 0.6,
+"ton": 39.88
 },
 "frei/perc Rahmentrommel 3": {
 "flach": 0.001,
@@ -4940,16 +4940,16 @@
 "hell": 86,
 "lang": 1.276,
 "laut": -6.9,
-"sicher": 0.84,
-"ton": 45.36
+"sicher": 0.6,
+"ton": 41.67
 },
 "frei/perc Tabla Ghe3": {
 "flach": 0.0,
 "hell": 71,
 "lang": 1.282,
 "laut": -8.1,
-"sicher": 0.97,
-"ton": 44.83
+"sicher": 0.6,
+"ton": 41.72
 },
 "frei/perc Tabla Ghe4": {
 "flach": 0.0,
@@ -4980,16 +4980,16 @@
 "hell": 78,
 "lang": 1.275,
 "laut": -7.6,
-"sicher": 0.71,
-"ton": 46.26
+"sicher": 0.6,
+"ton": 41.71
 },
 "frei/perc Tabla Ghe8": {
 "flach": 0.0,
 "hell": 123,
 "lang": 0.354,
 "laut": -7.4,
-"sicher": 0.71,
-"ton": 52.91
+"sicher": 0.6,
+"ton": 51.27
 },
 "frei/perc Tabla Ke1": {
 "flach": 0.002,
@@ -5172,48 +5172,48 @@
 "hell": 237,
 "lang": 0.327,
 "laut": -10.5,
-"sicher": 0.66,
-"ton": 49.96
+"sicher": 0.6,
+"ton": 26.66
 },
 "frei/perc Tom Hi Hard": {
 "flach": 0.0,
 "hell": 162,
 "lang": 0.51,
 "laut": -6.7,
-"sicher": 0.93,
-"ton": 51.5
+"sicher": 0.69,
+"ton": 50.73
 },
 "frei/perc Tom Hi Soft": {
 "flach": 0.0,
 "hell": 162,
 "lang": 0.404,
 "laut": -11.3,
-"sicher": 0.83,
-"ton": 51.48
+"sicher": 0.73,
+"ton": 50.76
 },
 "frei/perc Tom Lo Hard": {
 "flach": 0.0,
 "hell": 100,
 "lang": 0.847,
 "laut": -7.5,
-"sicher": 0.8,
-"ton": 42.77
+"sicher": 0.64,
+"ton": 41.99
 },
 "frei/perc Tom Lo Soft": {
 "flach": 0.0,
 "hell": 98,
 "lang": 0.696,
 "laut": -12.7,
-"sicher": 0.95,
-"ton": 42.95
+"sicher": 0.71,
+"ton": 41.8
 },
 "frei/perc Tom Mid Hard": {
 "flach": 0.0,
 "hell": 132,
 "lang": 0.631,
 "laut": -6.9,
-"sicher": 0.92,
-"ton": 47.63
+"sicher": 0.6,
+"ton": 46.67
 },
 "frei/perc Tom Mid Soft": {
 "flach": 0.0,
@@ -5348,8 +5348,8 @@
 "hell": 1813,
 "lang": 0.122,
 "laut": -6.1,
-"sicher": 1.0,
-"ton": 74.56
+"sicher": 0.9,
+"ton": 93.59
 },
 "frei/perc Tropfen 3": {
 "flach": 0.0,
@@ -5428,7 +5428,7 @@
 "hell": 1580,
 "lang": 0.601,
 "laut": -1.4,
-"sicher": 0.52,
+"sicher": 0.5,
 "ton": 55.21
 },
 "frei/psy Alien 5": {
@@ -5476,7 +5476,7 @@
 "hell": 947,
 "lang": 0.67,
 "laut": -4.0,
-"sicher": 0.53,
+"sicher": 0.5,
 "ton": 24.28
 },
 "frei/psy Blubber 3": {
@@ -5484,7 +5484,7 @@
 "hell": 539,
 "lang": 0.499,
 "laut": -5.1,
-"sicher": 0.64,
+"sicher": 0.5,
 "ton": 29.51
 },
 "frei/psy Blubber 4": {
@@ -5540,7 +5540,7 @@
 "hell": 5116,
 "lang": 0.413,
 "laut": -11.2,
-"sicher": 0.6,
+"sicher": 0.5,
 "ton": 74.36
 },
 "frei/psy Glitch 5": {
@@ -5556,8 +5556,8 @@
 "hell": 3453,
 "lang": 0.412,
 "laut": -7.4,
-"sicher": 0.96,
-"ton": 77.28
+"sicher": 0.6,
+"ton": 83.84
 },
 "frei/psy Glitch 7": {
 "flach": 0.186,
@@ -5628,7 +5628,7 @@
 "hell": 736,
 "lang": 0.237,
 "laut": -4.9,
-"sicher": 0.6,
+"sicher": 0.5,
 "ton": 63.06
 },
 "frei/psy Gummi 2": {
@@ -5636,7 +5636,7 @@
 "hell": 1074,
 "lang": 0.196,
 "laut": -4.2,
-"sicher": 0.6,
+"sicher": 0.5,
 "ton": 72.22
 },
 "frei/psy Gummi 3": {
@@ -5780,7 +5780,7 @@
 "hell": 2230,
 "lang": 0.09,
 "laut": -3.6,
-"sicher": 0.59,
+"sicher": 0.5,
 "ton": 84.51
 },
 "frei/psy Laser 7": {
@@ -5804,7 +5804,7 @@
 "hell": 7762,
 "lang": 0.424,
 "laut": -3.0,
-"sicher": 0.68,
+"sicher": 0.5,
 "ton": 59.95
 },
 "frei/psy Morse 2": {
@@ -5812,8 +5812,8 @@
 "hell": 1602,
 "lang": 0.27,
 "laut": -5.4,
-"sicher": 0.62,
-"ton": 58.9
+"sicher": 0.6,
+"ton": 77.92
 },
 "frei/psy Morse 3": {
 "flach": 0.018,
@@ -5828,7 +5828,7 @@
 "hell": 5550,
 "lang": 0.168,
 "laut": -3.0,
-"sicher": 0.7,
+"sicher": 0.5,
 "ton": 63.72
 },
 "frei/psy Morse 5": {
@@ -5988,7 +5988,7 @@
 "hell": 2191,
 "lang": 0.468,
 "laut": -6.3,
-"sicher": 0.59,
+"sicher": 0.5,
 "ton": 84.37
 },
 "frei/psy Zap 1": {
@@ -6060,8 +6060,8 @@
 "hell": 443,
 "lang": 0.221,
 "laut": -4.7,
-"sicher": 0.33,
-"ton": 65.98
+"sicher": 0.6,
+"ton": 52.0
 },
 "frei/psy Zap 9": {
 "flach": 0.017,
@@ -8636,7 +8636,7 @@
 "hell": 814,
 "lang": 0.301,
 "laut": -10.1,
-"sicher": 0.81,
+"sicher": 0.9,
 "ton": 61.44
 },
 "frei/ton Balafon 2": {
@@ -8652,7 +8652,7 @@
 "hell": 570,
 "lang": 0.305,
 "laut": -9.9,
-"sicher": 0.81,
+"sicher": 0.9,
 "ton": 61.4
 },
 "frei/ton Beep": {
@@ -8660,7 +8660,7 @@
 "hell": 1608,
 "lang": 0.095,
 "laut": -11.4,
-"sicher": 0.56,
+"sicher": 0.5,
 "ton": 35.81
 },
 "frei/ton Bell": {
@@ -8668,7 +8668,7 @@
 "hell": 3607,
 "lang": 2.13,
 "laut": -6.5,
-"sicher": 0.98,
+"sicher": 0.5,
 "ton": 51.95
 },
 "frei/ton Bell2": {
@@ -8780,8 +8780,8 @@
 "hell": 1064,
 "lang": 1.846,
 "laut": -9.2,
-"sicher": 0.8,
-"ton": 37.26
+"sicher": 0.9,
+"ton": 84.03
 },
 "frei/ton Glockenspiel 2": {
 "flach": 0.0,
@@ -8789,14 +8789,14 @@
 "lang": 1.034,
 "laut": -3.8,
 "sicher": 1.0,
-"ton": 85.14
+"ton": 92.16
 },
 "frei/ton Glockenspiel Konzert 1": {
 "flach": 0.0,
 "hell": 1588,
 "lang": 1.156,
 "laut": -9.1,
-"sicher": 0.85,
+"sicher": 0.5,
 "ton": 53.05
 },
 "frei/ton Glockenspiel Konzert 2": {
@@ -8908,15 +8908,15 @@
 "hell": 717,
 "lang": 0.382,
 "laut": -11.8,
-"sicher": 0.79,
-"ton": 61.56
+"sicher": 0.9,
+"ton": 68.71
 },
 "frei/ton Kalimba 2": {
 "flach": 0.001,
 "hell": 507,
 "lang": 0.648,
 "laut": -10.6,
-"sicher": 0.81,
+"sicher": 0.9,
 "ton": 71.21
 },
 "frei/ton Kalimba 3": {
@@ -8932,8 +8932,8 @@
 "hell": 617,
 "lang": 0.355,
 "laut": -11.3,
-"sicher": 0.75,
-"ton": 47.38
+"sicher": 0.9,
+"ton": 51.0
 },
 "frei/ton Kalimba weich 1": {
 "flach": 0.0,
@@ -9004,7 +9004,7 @@
 "hell": 849,
 "lang": 1.04,
 "laut": -8.6,
-"sicher": 0.85,
+"sicher": 0.9,
 "ton": 46.16
 },
 "frei/ton Mbira 2": {
@@ -9012,7 +9012,7 @@
 "hell": 2176,
 "lang": 0.986,
 "laut": -10.3,
-"sicher": 0.47,
+"sicher": 0.9,
 "ton": 60.64
 },
 "frei/ton Mbira 3": {
@@ -9020,7 +9020,7 @@
 "hell": 382,
 "lang": 1.602,
 "laut": -10.6,
-"sicher": 0.82,
+"sicher": 0.9,
 "ton": 64.18
 },
 "frei/ton Pad 1": {
@@ -9076,24 +9076,24 @@
 "hell": 1036,
 "lang": 2.402,
 "laut": -11.7,
-"sicher": 0.69,
-"ton": 37.68
+"sicher": 0.9,
+"ton": 69.99
 },
 "frei/ton Röhrenglocke 2": {
 "flach": 0.0,
 "hell": 1095,
 "lang": 2.418,
 "laut": -7.6,
-"sicher": 0.81,
-"ton": 67.32
+"sicher": 0.9,
+"ton": 62.42
 },
 "frei/ton Röhrenglocke 3": {
 "flach": 0.0,
 "hell": 918,
 "lang": 2.423,
 "laut": -8.3,
-"sicher": 0.67,
-"ton": 48.85
+"sicher": 0.9,
+"ton": 52.0
 },
 "frei/ton Triangle": {
 "flach": 0.0,
@@ -9116,7 +9116,7 @@
 "hell": 313,
 "lang": 0.619,
 "laut": -1.9,
-"sicher": 0.85,
+"sicher": 0.9,
 "ton": 56.52
 },
 "frei/ton Vibraphon 2": {
@@ -9124,8 +9124,8 @@
 "hell": 263,
 "lang": 2.33,
 "laut": -2.6,
-"sicher": 0.85,
-"ton": 60.69
+"sicher": 0.9,
+"ton": 60.23
 },
 "frei/ton Vibraphon 3": {
 "flach": 0.0,
@@ -9164,8 +9164,8 @@
 "hell": 1649,
 "lang": 0.263,
 "laut": -7.7,
-"sicher": 0.99,
-"ton": 63.28
+"sicher": 0.76,
+"ton": 91.02
 },
 "fx/Crash": {
 "flach": 0.427,
@@ -9212,7 +9212,7 @@
 "hell": 52,
 "lang": 0.9,
 "laut": -7.5,
-"sicher": 0.61,
+"sicher": 0.5,
 "ton": 33.07
 },
 "hat/Offen": {
@@ -9268,8 +9268,8 @@
 "hell": 61,
 "lang": 0.478,
 "laut": -5.3,
-"sicher": 0.63,
-"ton": 32.89
+"sicher": 0.6,
+"ton": 31.15
 },
 "kick/Punch": {
 "flach": 0.0,
@@ -9284,8 +9284,8 @@
 "hell": 46,
 "lang": 0.749,
 "laut": -5.7,
-"sicher": 0.63,
-"ton": 29.41
+"sicher": 0.64,
+"ton": 27.95
 },
 "kick/Rund": {
 "flach": 0.0,
@@ -9300,8 +9300,8 @@
 "hell": 79,
 "lang": 0.499,
 "laut": -3.1,
-"sicher": 0.63,
-"ton": 34.7
+"sicher": 0.61,
+"ton": 33.08
 },
 "kick/Tekk Hart": {
 "flach": 0.0,

@@ -781,3 +781,17 @@ Alle 1146 mitgelieferten Klänge und die Klang-Maschine wurden nachgemessen. Gef
   er dabei nicht; er bleibt, wie er ist.
 - **86 Aufnahmen** haben schon in der Original-Datei abgeschnittene Spitzen (am stärksten: Reese 1–3, Bass Hard, Tom Lo Hard,
   Heavy Kick, Snare Hard). Das ist Teil ihres Klangs; wer sie nicht mag: im Klang-Regal 👎 – dann kommen sie nie wieder.
+
+## Tonhöhen aller Klänge nachgemessen (ab 0.51)
+
+Manche Melodien klangen schief, weil die gemessene Tonhöhe ihres Klangs nicht stimmte – vor allem bei Glocken, Glockenspiel,
+Kalimba, Röhrenglocken, Xylophon (ihre Teiltöne sind unharmonisch, die Messung griff eine Quarte oder Terz daneben). Jetzt messen
+drei Verfahren unabhängig (Autokorrelation, YIN, Harmonik-Summe), es gilt die Tonklasse, auf die sich mindestens zwei einigen;
+wo der Original-Dateiname die Note nennt (VCSL), entscheidet sie. Ergebnis über alle 1177 eingebauten Klänge:
+
+- **44 Klänge** lagen in der falschen Tonklasse und sind korrigiert (u. a. Glockenspiel 1+2, Kalimba 1+4, Röhrenglocke 1–3,
+  Xylophon 3, Querflöte 4, Klarinette B 4, Kontrabass Pizzicato 1, Cowbell, Tabla, Toms).
+- **23 Melodie- und Effektklänge** haben keinen eindeutigen Ton (Bell, Beep, Glockenspiel Konzert, einige Sirenen und Psy-Effekte):
+  sie werden nicht mehr als Melodie gestimmt.
+- **Klang-Pack:** 14 Pack-Klänge korrigiert, 42 gelten als ohne klaren Ton. Die neuen Messwerte kommen mit dem Update; das Gerät
+  schreibt sie beim nächsten Start neben die schon geladenen Pack-Klänge (kein neues Herunterladen nötig).

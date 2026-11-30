@@ -457,6 +457,7 @@ class App:
         self.stick_lauf = None
         self.live = {k: False for k in M.LIVE}
         self.pack_schau, self.pack_mz = 0.0, None
+        threading.Thread(target=pack.merkmale_auffrischen, daemon=True).start()     # (neue Messwerte aus einem Update; der Wächter liest sie dann ein)
         self.halte_an, self.roll_stufe = {}, -1            # Halte-Effekte mit Verlauf: Name → seit wann gehalten
         self.duenn = 0                                         # „Ausdünnen“: so viele Spuren sind gerade herausgedreht
         self.wurf_davor = None                                 # der Track vor dem letzten Würfeln

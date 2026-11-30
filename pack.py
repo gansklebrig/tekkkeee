@@ -197,6 +197,26 @@ def _merkmale_schreiben(r):
     os.replace(pf + ".teil", pf)
 
 
+def merkmale_auffrischen():
+    """Nach einem Update kann das Rezept neue Messwerte bringen (z. B. besser gemessene Tonhöhen): liegen die Klänge schon da,
+    die Messwerte daneben neu schreiben – ohne einen Klang neu zu holen. → True, wenn sich etwas geändert hat"""
+    try:
+        r = rezept()
+        pf = os.path.join(ordner(), "merkmale.json")
+        if not os.path.exists(pf):
+            return False
+        with open(pf, encoding="utf-8") as f:
+            jetzt = json.load(f)
+        da = {k["name"] for k in r["klaenge"] if os.path.exists(os.path.join(ordner(), k["name"] + ".wav"))}
+        soll = {ken: v for ken, v in r["merkmale"].items() if ken[5:] in da}
+        if soll == jetzt:
+            return False
+        _merkmale_schreiben(r)
+        return True
+    except (OSError, ValueError, KeyError):
+        return False
+
+
 def holen(melden=None, halt=None, faeden=4):
     """Holt, was fehlt. melden(fertig, gesamt, text) · halt() → True bricht ab. → (ok, Text)"""
     k = konf()

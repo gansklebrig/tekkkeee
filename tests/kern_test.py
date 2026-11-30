@@ -128,6 +128,20 @@ for stil in generator.STIL_NAMEN:
             _mfehl.append((stil, saat, pm["bau"]))
 pruef(not _mfehl and len(_misch) >= 40, f"gemischte Bauarten: {len(_misch)} verschiedene Paare in {_n} Würfen, nie aus derselben Gruppe, immer dreizehn verschiedene Muster, wiederholbar {_mfehl[:3] if _mfehl else ''}")
 pruef(all(generator.bau_gruppe(b_) >= 0 for b_ in generator.BAUARTEN if b_ != "Grundform"), "jede Bauart gehört zu einer Gruppe")
+print("Tonhöhen der Klänge: wo der Dateiname der Quelle die Note nennt, stimmt die gemessene Tonklasse")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "werkzeug"))
+import klang_messen as _km  # noqa: E402
+_noten = _km.vcsl_noten(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "werkzeug", "vcsl_plan.json"))
+_schief = []
+for _n, _soll in _noten.items():
+    _m = klang.merkmal("frei/" + _n)
+    if _m and _m["ton"] is not None and _m["sicher"] >= 0.55 and abs((_m["ton"] - _soll + 6) % 12 - 6) >= 0.5:
+        _schief.append((_n, _m["ton"], _soll))
+pruef(len(_noten) >= 20 and not _schief, f"{len(_noten)} Klänge mit Note im Dateinamen – alle in der richtigen Tonklasse {_schief}")
+for _n, _klasse_soll in (("ton Glockenspiel 2", 8), ("ton Kalimba 1", 9), ("ton Röhrenglocke 1", 10), ("blas Querflöte 4", None)):
+    _m = klang.merkmal("frei/" + _n)
+    pruef(_m is not None and (_klasse_soll is None or round(_m["ton"]) % 12 == _klasse_soll), f"{_n}: Ton {_m and _m['ton']} (vorher lag er eine Quarte bis Quinte daneben)")
+
 print("Liedformen: die Kette ist nicht jedes Mal gleich gebaut")
 _ffehl, _fges, _fart = [], _c.defaultdict(set), _c.Counter()
 for stil in generator.STIL_NAMEN:

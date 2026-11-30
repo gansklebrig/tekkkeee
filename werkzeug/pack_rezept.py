@@ -255,7 +255,8 @@ class Rezept:
                 teil = teil / (np.abs(teil).max() + 1e-12) * 0.89          # so laut legt das Gerät ihn ab (pack.SPITZE)
                 # in der Rate der Maschine messen
                 n48 = int(len(teil) * SR / rate)
-                mess = klang_messen.messen(np.interp(np.arange(n48) * (len(teil) - 1) / max(1, n48 - 1), np.arange(len(teil)), teil))
+                mess = klang_messen.messen(np.interp(np.arange(n48) * (len(teil) - 1) / max(1, n48 - 1), np.arange(len(teil)), teil),
+                                           tonal=familie != "TROMMEL" and klang_messen.ist_tonal("frei/" + familie))
                 fam = familie
                 if familie == "TROMMEL":                           # helle kurze Schläge sind Hats, der Rest Percussion
                     fam = "hat Zen" if (mess["hell"] > 5500 and mess["lang"] < 0.2) else "perc Zen"
