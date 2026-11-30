@@ -900,6 +900,18 @@ def _weich(app, w, alt, neu, art, s0):
     w["gleiten"] = False                                        # (die Tempo-Rampe steht schon)
 
 
+def fortschritt(app):
+    """Wie weit ist der laufende Würfel-Übergang? → (Anteil 0…1, Name der Art, Takte noch) oder None, wenn keiner läuft"""
+    w = getattr(app, "wue", None)
+    if not w:
+        return None
+    ende = max(1, int(w.get("ende", 1)))
+    z = getattr(app, "z", None)
+    teil = (int(z[1]) % 16) / 16.0 if z else 0.0
+    anteil = max(0.0, min(1.0, (w.get("takt", 0) + teil) / ende))
+    return anteil, NAMEN.get(w.get("art", ""), w.get("art", "")).split(" – ")[0], max(0, ende - w.get("takt", 0))
+
+
 def starten(app, alt, art=None, ziel=None):
     """alt = der Track, der gerade noch klingt · app.projekt = der neue. Legt den Plan fest; schritt() führt ihn aus.
     ziel: auf diese Variation hinüber (die Lied-Kette geht dort weiter) – sonst bleibt die, die gerade spielt."""

@@ -848,3 +848,9 @@ Gespeicherte Tracks bekommen den Kleber ebenfalls (Standard 0,6), aber keinen Ki
 **Abbau-Übergang (0.57):** bis zum Tausch halten die Trommeln den Puls, die im alten Muster wirklich spielen (im Break oft nur
 Perc und Snare) – und tragen noch einen Takt über den Tausch, bis das Neue da ist. Vorher konnte es aus einem Break heraus
 fast still werden.
+
+## Man sieht, wann der Übergang fertig ist (ab 0.58)
+
+Solange ein Würfel-Übergang läuft, füllt sich der Würfel-Knopf im Spielen-Fenster von links (mit Prozent), der Würfel darauf
+blinkt, oben im Kopf steht die Art des Übergangs mit den restlichen Takten und einer Leiste, und die Taste ZS3 blinkt orange.
+Ist er fertig, ist alles wieder wie vorher.

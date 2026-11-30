@@ -74,6 +74,16 @@ LISTEN_EBENEN = ("ALT", "MIXER", "ZS3", "TEMPO")       # diese Ebenen gehen auch
 
 
 def karte(app):
+    """→ (titel, {taste: (beschriftung, (r, g, b))}, [vier Regler-Beschriftungen])
+    Läuft ein Würfel-Übergang, blinkt ZS3 (damit wird gewürfelt) orange, bis er fertig ist."""
+    titel, k, regler = _karte(app)
+    if getattr(app, "wue", None) and app.halt != "ZS3" and not app.hilfe and "ZS3" in k:
+        an = int(time.monotonic() * 3) % 2
+        k["ZS3"] = (k["ZS3"][0] + " · Übergang läuft", ORANGE if an else dunkler(ORANGE, 0.2))
+    return titel, k, regler
+
+
+def _karte(app):
     """→ (titel, {taste: (beschriftung, (r, g, b))}, [vier Regler-Beschriftungen])"""
     z = app.z
     schlag = bool(z and z[0] > 0.5 and int(z[1]) % 4 == 0)

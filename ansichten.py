@@ -138,6 +138,17 @@ def kopf(app):
             an = spielt and i == takt and j == schlag
             pygame.draw.rect(s, B.GOLD if an else (B.LINIE if i != takt or not spielt else (120, 92, 40)),
                              (app.x0 + S(410 + i * 46 + j * 10), app.y0 + S(15), S(8), S(10)), border_radius=2)
+    # Würfel-Übergang läuft: blinkender Würfel, eine Leiste, die sich füllt, und ganz unten am Kopf dieselbe Leiste über die Breite
+    fs = wechsel.fortschritt(app)
+    if fs:
+        anteil, art_, rest_ = fs
+        an_ = int(time.monotonic() * 3) % 2
+        B.symbol(s, "wuerfel", (app.x0 + S(528), app.y0 + S(14)), S(8), B.GLUT if an_ else B.TX2)
+        B.text(s, f"{art_} · noch {rest_} T.", 9, (app.x0 + S(540), app.y0 + S(14)), B.GLUT, "links", max_b=S(92))
+        leiste = _r(app, 540, 25, 90, 6)
+        B.kasten(s, B.KARTE2, leiste, 3)
+        B.kasten(s, B.GLUT, pygame.Rect(leiste.x, leiste.y, max(S(3), int(leiste.w * anteil)), leiste.h), 3)
+        pygame.draw.rect(s, B.GLUT, (app.x0, app.y0 + S(38), int(S(800) * anteil), S(2)))
     # Auslastung, Aussetzer, Mitschnitt
     if z:
         last = z[67]
@@ -467,8 +478,16 @@ def _wuerfel_zeile(app, y, h):
         else:
             app.wuerfeln(app.stil())
     knopf(app, r, "", down=lambda q: setattr(app, "wuerfel_druck", time.monotonic()), tipp=wuerfel_los, farbe=B.GOLD, aktiv=True)
-    B.symbol(s, "wuerfel", (r.x + S(24), r.centery), S(11), (255, 250, 240))
-    B.text(s, "Würfeln", 15, (r.x + S(82), r.centery), (255, 250, 240), fett=True)
+    fs = wechsel.fortschritt(app)
+    if fs:                                                      # der Übergang läuft noch: der Knopf füllt sich von links und der Würfel blinkt
+        B.kasten(s, B.misch(B.GOLD, B.GLUT, 0.6), pygame.Rect(r.x, r.y, max(S(6), int(r.w * fs[0])), r.h), 7)
+        an_ = int(time.monotonic() * 3) % 2
+        B.symbol(s, "wuerfel", (r.x + S(24), r.centery), S(11), (255, 250, 240) if an_ else (90, 60, 20))
+        B.text(s, f"{int(fs[0] * 100)} %", 15, (r.x + S(82), r.centery - S(6)), (255, 250, 240), fett=True)
+        B.text(s, "Übergang", 9, (r.x + S(82), r.centery + S(9)), (255, 250, 240))
+    else:
+        B.symbol(s, "wuerfel", (r.x + S(24), r.centery), S(11), (255, 250, 240))
+        B.text(s, "Würfeln", 15, (r.x + S(82), r.centery), (255, 250, 240), fett=True)
     rs = _r(app, 140, y, 226, h)
     B.kasten(s, B.KARTE2, rs, 7)
     B.kasten(s, B.GOLD, rs, 7, 1)

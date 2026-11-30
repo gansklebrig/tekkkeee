@@ -25,6 +25,7 @@ import pygame  # noqa: E402
 import ansichten  # noqa: E402
 import bild  # noqa: E402
 import modell as M  # noqa: E402
+import wechsel  # noqa: E402
 import tekk  # noqa: E402
 
 fehler = []
@@ -414,6 +415,13 @@ _ueb_vorher = app.e.get("wuerfel_ueb", True)
 app.e["wuerfel_ueb"] = True
 app.wuerfeln("Tekk")
 k_neu = app.projekt["kette"]
+if app.wue is not None:
+    app.ansicht, app.mseite = "muster", 0
+    runde(3, 0.03)
+    foto("27b-uebergang-laeuft")
+    fs_ = wechsel.fortschritt(app)
+    pruef(fs_ is not None and 0 <= fs_[0] < 1 and fs_[1] and ST.karte(app)[1]["ZS3"][0].endswith("Übergang läuft"),
+          f"während des Übergangs: Fortschritt {fs_ and round(fs_[0], 2)} ({fs_ and fs_[1]}), ZS3 blinkt")
 pruef(app.kette_pos > 0 and M.ROLLE.get(k_neu[app.kette_pos]) not in ("intro", "outro"),
       f"neu gewürfelt: das Lied fängt nicht von vorn an, sondern geht bei Stelle {app.kette_pos} ({M.ROLLE.get(k_neu[app.kette_pos])}) weiter"
       + (" – mit Übergang" if app.wue is not None else ""))
@@ -426,6 +434,7 @@ pos_nach = app.kette_pos
 t0 = time.time()
 while time.time() - t0 < 20 and app.kette_pos == pos_nach:
     runde(1, 0.03)
+pruef(wechsel.fortschritt(app) is None and not ST.karte(app)[1]["ZS3"][0].endswith("Übergang läuft"), "Übergang fertig: Anzeige und Blinken sind weg")
 pruef(app.wue is None and app.kette_pos == (pos_nach + 1) % len(k_neu) and int(app.z[2]) in (k_neu[app.kette_pos], k_neu[pos_nach]),
       f"nach dem Übergang läuft die neue Kette weiter (Stelle {pos_nach} → {app.kette_pos})")
 stand_ = app.kette_pos
