@@ -845,3 +845,6 @@ Gespeicherte Tracks bekommen den Kleber ebenfalls (Standard 0,6), aber keinen Ki
 - **Darkwave-Intros** beginnen wie die Platten des Genres: die Maschine läuft schon (Kick auf den Vierteln, Hat auf dem „und“,
   Bass) – oder die Kälte (Fläche und Achtel-Arpeggio) – oder der Bass pulst allein mit Fläche. Vorher standen im Intro nur
   zwei, drei verlorene Melodietöne.
+**Abbau-Übergang (0.57):** bis zum Tausch halten die Trommeln den Puls, die im alten Muster wirklich spielen (im Break oft nur
+Perc und Snare) – und tragen noch einen Takt über den Tausch, bis das Neue da ist. Vorher konnte es aus einem Break heraus
+fast still werden.

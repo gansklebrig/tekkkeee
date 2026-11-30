@@ -736,8 +736,11 @@ def _weich(app, w, alt, neu, art, s0):
         # Spielt im alten Muster kaum Bass, Melodie oder Fläche, bliebe nach den Trommeln fast nichts im Hall stehen – ein Loch.
         # Dann halten Kick und Hat den Puls bis zum Tausch.
         am_ = alt["muster"][int(app.z[2]) % M.NPAT] if getattr(app, "z", None) else alt["muster"][int(alt.get("akt", 0)) % M.NPAT]
-        traegt = sum(1 for t_ in (4, 5, 6) for s_ in am_["spuren"][t_] if s_) >= 4
-        puls = [] if traegt else [0, 2]
+        traegt = sum(1 for t_ in (4, 5, 6) for s_ in am_["spuren"][t_] if s_) >= 8 and sum(va[t_] for t_ in (4, 5, 6)) >= 0.9
+        # was den Puls hält, bis das Neue da ist: Trommeln, die in diesem Muster wirklich spielen (Kick, Hat, Perc, Snare –
+        # im Break oft nur Perc und Snare); trägt das Tonale, reicht eine
+        spielen = [t_ for t_ in (0, 2, 3, 1) if sum(1 for s_ in am_["spuren"][t_] if s_) >= 2]
+        puls = spielen[:1] if traegt else spielen[:2]
         raus = [[t_ for t_ in gr if t_ not in puls] for gr in raus]
         raus = [gr for gr in raus if gr]
         k = 1
@@ -745,15 +748,15 @@ def _weich(app, w, alt, neu, art, s0):
             weg_(gr, k - 1, k)
             tausch(gr, k)
             k += 1
-        if traegt:
+        if 0 not in puls:                                       # (die Kick geht mit – es sei denn, sie hält gerade den Puls)
             weg_([0], k - 1, k)
             tausch([0], k)
         hallfahne([4, 5, 6], k - 1, echo=0.5, hall=0.8)
         steh = _r.choice([1, 1, 2])                             # so lange stehen Bass, Melodie und Fläche des alten Tracks allein im Hall
         k = max(k + steh, tempo_takte)
-        if puls:
-            weg_(puls, k - 0.5, k)
-            tausch(puls, k)
+        if puls:                                                # der Puls trägt noch einen Takt über den Tausch hinweg, bis das Neue da ist
+            weg_(puls, k + 0.5, k + 1)
+            tausch(puls, k + 1)
         weg_([5, 6], k - 0.75, k)                               # erst ganz zuletzt leiser: ihre Hallfahne trägt über den Tausch
         weg_([4], k - 0.4, k)
         tausch(TONAL, k)
