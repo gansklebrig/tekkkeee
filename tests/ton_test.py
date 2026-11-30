@@ -313,6 +313,7 @@ faelle = [("Tekk", "Tekk", "fluss", 2), ("Tekk", "Hardtekk", "fluss", 0), ("Tech
           ("Tekk", "Hardtekk", "aufbau", 2), ("Psytrance", "Dark Psy", "bassdrop", 2), ("Techno", "Acid", "tunnel", 2), ("Techno", "Downtempo", "abbau", 2),
           ("Dub-Techno", "Dub", "kaskade", 0), ("Downtempo", "Tekk", "aufbau", 1), ("Hi-Tech", "Dub-Techno", "abbau", 2), ("Acid", "Acid", "tunnel", 10), ("Hi-Tech", "Psycore", None, 1), ("Dub-Techno", "Tekk", None, 0)]
 for i, (von, nach, art, mu) in enumerate(faelle):
+    wechsel._r.seed(7000 + i)                                   # fester Würfel je Fall: ein Fehler lässt sich nachstellen, statt mal da, mal weg zu sein
     kind, dauer, tief, still_sek, knall, spitze, pegel, sauber = uebergang_messen(von, nach, art, mu, i)
     erlaubt_still = 2.5 if kind in ("nebel", "dub") else 0.8      # in den Brücken darf es kurz nur nachklingen – aber nie lange still sein
     ok = sauber and spitze <= 1.0001 and still_sek <= erlaubt_still and (knall < 0.9 or knall <= 1.15 * uebergang_messen.eigen)
