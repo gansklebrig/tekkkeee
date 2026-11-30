@@ -83,7 +83,12 @@ Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („
 Wie am Zynthian (0.63):
 - **Spielen** ist jetzt die Bühne: neben den Mustern acht **Pads** (Stimmen, Rufe vor dem Drop, Effekte – auf die nächste Achtel,
   gestimmte Pads in der Tonart) und darunter Fill, Aufbau, Stotter, Break. **Feld ⇄** schaltet auf Filterfeld und alle acht
-  Flächen um, **Pads ⇄** zurück. Bank und Pegel der Pads: zugeklappt unter „Pads, Flächen, Filterfeld, Stotter“.
+  Flächen um, **Pads ⇄** zurück. Pegel der Pads: zugeklappt unter „Pads, Flächen, Filterfeld, Stotter“.
+- **Bank durchschalten (ab 1.22):** direkt über den Pads steht die Bank mit **◂** und **▸** – zwölf Bänke: Stimmen (das Beste
+  gemischt), Ansagen, Ansager, Sätze, Sätze 2, Weisheiten, Weisheiten 2, Chops, Hupen (Lufthorn, Trillerpfeife, Alarm, Sub-Drop),
+  Effekte, Laser, Ork-Rufe (die alten geschrienen). Die Weisheiten spricht eine Computerstimme, alles andere sind echte Aufnahmen
+  oder berechnete Klänge. Vor dem Drop sagt der Würfel jetzt „Ready?“, „Go!“ und Ähnliches, geschrien wird nur noch bei Core und Dark Psy.
+- **Echo-Wurf Stärke (ab 1.22):** unter „Delay und Hall“ – 25 % (dezent) bis 100 % (voll).
 - **Wurfkarte:** Tipp oben auf den Namen (Muster · Tonart · Wurf) zeigt alles über den Wurf – Tempo, Tonart, Art, Bauart, Liedform,
   alle Klänge (Ausreißer mit ✦) – mit **Wurf passt / nein** und, wenn der Track mit einem Übergang kam, **Übergang war gut /
   nicht gut**. Das landet im Tagebuch und wird mit den Bewertungen hochgeladen.

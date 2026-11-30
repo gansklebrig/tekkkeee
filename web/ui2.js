@@ -101,6 +101,7 @@ const FLAECHEN = [["fill", "Fill", "#ff9000"], ["build", "Aufbau", "#f5d90a"], [
   ["drums", "Drums weg", "#e8b04a"], ["melodie", "Melodie weg", "#e8b04a"], ["echo", "Echo-Wurf", "#b04ad0"], ["sprung", "Springen", "#3dd68c"]];
 const XY_ZIELE = [["fres", "Resonanz"], ["dly_fb", "Echos"], ["drive", "Zerre"], ["rev_mix", "Hall"]];
 // ------------------------------------------------------------------------------------------------ Pads, Zeitleiste, Wurfkarte
+function wurfSt() { const v = +T.e.wurf_echo; return v >= 0.1 && v <= 1 ? v : 1; }   // wie kräftig der Echo-Wurf zupackt (1 = voll)
 function padBank() { const b = T.e.pad_bank || "Stimmen"; return (T.padBaenke || [b]).includes(b) ? b : "Stimmen"; }
 function padBelegung() {
   if (!T.padBaenke) T.padBaenke = py("pad_baenke");
@@ -115,7 +116,10 @@ function padSpielen(i) {
   klangLaden(pd.slot).then(() => ton({ c: "pad", slot: pd.slot, rate: pd.rate, gain: pd.gain * pegel / 0.8, q: T.spielt ? 1 : 0 }));
 }
 function padsHTML() {
-  return `<div class="padfeld">` +
+  const baenke = T.padBaenke || [padBank()], nr = baenke.indexOf(padBank());
+  return `<div class="padkopf"><button class="chip klein" data-a="padBankSchritt" data-v="-1" aria-label="vorige Bank">◂</button>` +
+    `<button class="chip klein padname" data-a="padBankSchritt" data-v="1">${esc(padBank())} <small>${nr + 1}/${baenke.length}</small></button>` +
+    `<button class="chip klein" data-a="padBankSchritt" data-v="1" aria-label="nächste Bank">▸</button></div><div class="padfeld">` +
     padBelegung().map((pd, i) => `<button class="pk${pd.kennung ? "" : " leer"}" style="--k:${FARBEN[pd.farbe]}" data-pad="${i}"><small>${i + 1}</small><b>${esc(pd.name)}</b></button>`).join("") + `</div>`;
 }
 const STUFE = { 0: 1, 11: 1, 3: 1, 10: 2, 1: 2, 4: 2, 5: 2, 9: 3, 12: 3, 2: 3, 6: 3, 7: 3, 8: 4 };
@@ -170,14 +174,15 @@ function liveHTML() {
   h += `<div class="zweispaltig" style="margin-top:6px">${rg("g:vol")}${rg("g:dly_fb")}${rg("g:rev_mix")}${rg("g:drive")}</div>`;
   h += klapp("l:feld", "Pads, Flächen, Filterfeld, Stotter", () => `<div class="reihe"><span class="leise">Pad-Bank:</span>` + (T.padBaenke || ["Stimmen"]).map((b) => `<button class="chip klein${b === padBank() ? " an" : ""}" data-a="padBankWahl" data-v="${esc(b)}">${esc(b)}</button>`).join("") +
     `</div><div class="reihe" style="margin-top:6px"><span class="leise">Pad-Pegel:</span>` + [0.4, 0.6, 0.8, 1.0, 1.2].map((v) => `<button class="chip klein${Math.abs((T.e.pad_pegel == null ? 0.8 : T.e.pad_pegel) - v) < 0.05 ? " an" : ""}" data-a="padPegelWahl" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>
-    <div class="leise" style="margin:6px 0">Ein Pad feuert seinen Klang auf die nächste Achtel – Stimmen, Rufe vor dem Drop, Effekte. Gestimmte Pads klingen in der Tonart des Tracks.</div><div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
+    <div class="leise" style="margin:6px 0">Ein Pad feuert seinen Klang auf die nächste Achtel – Ansagen, Sätze, Weisheiten, Hupen, Effekte. Die Bank schaltest du mit ◂ ▸ direkt über den Pads. Gestimmte Pads klingen in der Tonart des Tracks.</div><div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Feld nach oben:</span>` +
     XY_ZIELE.map(([k, n]) => `<button class="chip klein${T.e.xy === k ? " an" : ""}" data-a="xyZiel" data-v="${k}">${n}</button>`).join("") + `</div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Stotter:</span>` +
     I().stotter.map(([, n], i) => `<button class="chip klein${(T.e.stotter | 0) === i ? " an" : ""}" data-a="stotter" data-v="${i}">${n}</button>`).join("") + `</div>`,
     padBank() + " · " + (T.e.halten ? "rastet ein · " : "") + XY_ZIELE.find((x) => x[0] === T.e.xy)[1] + " · " + I().stotter[(T.e.stotter | 0) % I().stotter.length][1]);
   h += klapp("l:summe", "Filter, Swing, Pumpen", () => `<div class="zweispaltig">${rg("g:filter")}${rg("g:fres")}${rg("g:swing")}${rg("g:sc_time")}</div>`);
-  h += klapp("l:raum", "Delay und Hall", () => `<div class="zweispaltig">${rg("g:dly_time")}${rg("g:dly_mix")}${rg("g:rev_size")}${rg("g:rev_damp")}</div>`);
+  h += klapp("l:raum", "Delay und Hall", () => `<div class="zweispaltig">${rg("g:dly_time")}${rg("g:dly_mix")}${rg("g:rev_size")}${rg("g:rev_damp")}</div>
+    <div class="reihe" style="margin-top:6px"><span class="leise">Echo-Wurf Stärke:</span>` + [0.25, 0.4, 0.55, 0.7, 0.85, 1].map((v) => `<button class="chip klein${Math.abs(wurfSt() - v) < 0.05 ? " an" : ""}" data-a="wurfStaerke" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>`);
   h += klapp("l:psy", "Psy-Effekt", () => `<div class="zweispaltig">${rg("g:fx2_art")}${rg("g:fx2_rate")}${rg("g:fx2_tiefe")}${rg("g:fx2_mix")}</div>`, globText("fx2_art", T.p.g.fx2_art));
   h += klapp("l:ton", "Tonhöhe", () => rg("g:transpose"), globText("transpose", T.p.g.transpose));
   return h + musterKlappHTML();
@@ -192,8 +197,9 @@ function liveSetzen(name, an) {
     for (const k in masken) if (T.live[k]) maske |= masken[k];
     ton({ c: "g", k: "breakmask", v: maske });
   } else if (name === "echo") {                    // alles außer Kick und Bass fliegt ins Echo, das Echo trägt lange nach
-    for (const t of [1, 2, 3, 5, 6, 7]) { const eigen = +T.p.spuren[t].p.dly || 0; ton({ c: "p", t, k: T.PI.dly, v: an ? Math.min(1, eigen + 0.65) : eigen }); }
-    ton({ c: "g", k: "dly_fb", v: an ? 0.86 : +T.p.g.dly_fb });
+    for (const t of [1, 2, 3, 5, 6, 7]) { const eigen = +T.p.spuren[t].p.dly || 0; ton({ c: "p", t, k: T.PI.dly, v: an ? Math.min(1, eigen + 0.65 * wurfSt()) : eigen }); }
+    const fb = +T.p.g.dly_fb;
+    ton({ c: "g", k: "dly_fb", v: an ? Math.max(fb, fb + (0.86 - fb) * wurfSt()) : fb });
   } else if (name === "sprung") {                  // jeden Takt eine andere Variation
     const wahl = [];
     T.p.muster.forEach((m, i) => { if (!musterLeer(m)) wahl.push(i); });
@@ -591,6 +597,12 @@ const A = {
     ton({ c: "play", an: 1, pos });
   },
   padBankWahl(el) { T.e.pad_bank = el.dataset.v; geaendert(); zeichnen(); },
+  padBankSchritt(el) {                               // Bank vor/zurück – direkt über den Pads
+    const b = T.padBaenke || [padBank()];
+    T.e.pad_bank = b[(b.indexOf(padBank()) + (+el.dataset.v || 1) + b.length) % b.length];
+    geaendert(); zeichnen();
+  },
+  wurfStaerke(el) { T.e.wurf_echo = +el.dataset.v; geaendert(); zeichnen(); },
   padPegelWahl(el) { T.e.pad_pegel = +el.dataset.v; geaendert(); zeichnen(); },
   livePads() { T.e.live_pads = T.e.live_pads === false; geaendert(); zeichnen(); },
   wurfkarte() { wurfkarte(); },

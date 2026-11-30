@@ -237,6 +237,10 @@ label.leise { display: block; margin-top: 6px; }
 @keyframes wurfblink { 0% { border-color: var(--glut); } 100% { border-color: var(--linie); } }
 
 /* Pads (Live-Seite) */
+.padkopf { display: flex; gap: 6px; margin-bottom: 6px; align-items: stretch; }
+.padkopf .chip { min-width: 44px; min-height: 36px; }
+.padkopf .padname { flex: 1; font-weight: 600; color: var(--gold, #e8b04a); }
+.padkopf .padname small { color: var(--leise); font-weight: 400; margin-left: 6px; }
 .padfeld { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pk { min-height: 64px; padding: 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
   border-color: var(--k); background: color-mix(in srgb, var(--k) 16%, #18130f); touch-action: manipulation; }

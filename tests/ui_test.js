@@ -196,6 +196,17 @@ async function ablauf(p, name) {
   await p.dispatchEvent("#mitte .padfeld .pk >> nth=0", "pointerdown", { pointerId: 9, isPrimary: true });
   await p.waitForFunction("window.__pads.length > 0", null, { timeout: 4000 }).catch(() => {});
   pruefe(await T(p, "window.__pads.length === 1 && window.__pads[0].slot === padBelegung()[0].slot"), "Pad 1 antippen spielt seinen Klang nicht");
+  // Bank durchschalten: direkt über den Pads, vor und zurück, jede Bank mit acht vorhandenen Klängen
+  const bank0 = await T(p, "padBank()"), bankZahl = await T(p, "T.padBaenke.length");
+  pruefe(bankZahl >= 10, "weniger als zehn Pad-Bänke: " + bankZahl);
+  for (let i = 0; i < bankZahl; i++) {
+    pruefe(await T(p, "padBelegung().length === 8 && padBelegung().every((x) => x.kennung)"), "Pad-Bank mit fehlendem Klang: " + (await T(p, "padBank()")));
+    await tipp(p, '#mitte .padkopf [aria-label="nächste Bank"]');
+  }
+  pruefe((await T(p, "padBank()")) === bank0, "Bank ▸ kommt nach einer Runde nicht wieder vorn an");
+  await tipp(p, '#mitte .padkopf [aria-label="vorige Bank"]');
+  pruefe((await T(p, "padBank()")) === (await T(p, "T.padBaenke[T.padBaenke.length - 1]")), "Bank ◂ geht nicht zurück");
+  await tipp(p, '#mitte .padkopf [aria-label="nächste Bank"]');
   await p.evaluate(() => { window.ton = window.__ton; T.uebZuletzt = { art: "filter", name: "Filterfahrt", von: "Tekk", von_name: "x", nach: T.p.stil, nach_name: T.p.name }; });
   await tipp(p, "#lage");
   pruefe(!!(await p.$('#blatt [data-a="uebUrteil"]')), "Tipp auf den Namen oben öffnet keine Wurfkarte mit Übergangs-Bewertung");
