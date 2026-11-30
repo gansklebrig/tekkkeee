@@ -78,7 +78,7 @@ Variationen), D bleibt frei für Kopien und Variationen.
 Das große Feld ist der Filter (links Tiefpass, Mitte offen, rechts Hochpass), nach oben Resonanz, Echos, Zerre oder
 Hall. Die Flächen wirken, solange der Finger drauf ist – oder rasten ein („rastet ein“). Mehrere Finger zugleich gehen.
 
-## Übergänge beim Würfeln (ab 1.11)
+## Übergänge beim Würfeln (ab 1.12)
 
 Läuft Musik und steht „weicher Übergang“ an (Würfel-Blatt → „Wechsel bei laufender Musik“), wandert die App jetzt genauso
 hinüber wie die Tekk-Maschine am Zynthian – es ist dieselbe Programmdatei. Sie sucht je nach Stil, Tempo-Abstand und Melodie

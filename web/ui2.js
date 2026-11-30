@@ -239,7 +239,14 @@ function webAppStarten() {
     setInterval(() => reg.update().catch(() => {}), 6 * 3600 * 1000);
   }).catch((e) => { webApp.stand = "Offline-Speicher nicht verfügbar: " + (e && e.message || e); });
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!hatte) { webApp.stand = "Auf dem Gerät gespeichert – läuft jetzt auch ohne Netz"; return; }
+    if (!hatte) {
+      /* Erster Start: die Klänge, die schon geladen wurden, bevor der Helfer übernommen hat, noch einmal durch ihn holen –
+         erst damit liegen sie im Speicher der App und der nächste Start klappt auch ohne Netz. */
+      Promise.all([...geladen.keys()].map((slot) => fetch("k/" + slot + (ohneOpus ? ".flac" : ".opus")).catch(() => {})))
+        .then(() => { webApp.stand = "Auf dem Gerät gespeichert – läuft jetzt auch ohne Netz"; blattAuffrischen(); });
+      webApp.stand = "Wird auf dem Gerät gespeichert …";
+      return;
+    }
     webApp.neu = true;
     webApp.stand = "Neue Fassung ist da";
     if (!T.spielt) location.reload(); else melde("Update geladen – aktiv beim nächsten Start (oder im Menü: „Jetzt neu starten“)", 5);
