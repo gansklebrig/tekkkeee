@@ -136,6 +136,7 @@ BAENKE = {
 BANK_NAMEN = list(BAENKE)
 
 
+SPRACHE_WEIT = 1.0                                       # Gesprochenes wird höchstens so viele Halbtöne verschoben (6 % schneller/langsamer)
 PAD_DB = -2.0                                            # so laut steht ein Pad bei 100 %: 2 dB unter einer typischen Kick
 PEGEL_STUFEN = (0.5, 0.7, 1.0, 1.4, 2.0, 2.8)             # Pad-Pegel (1,0 = 100 %)
 SEND_STUFEN = (0.0, 0.15, 0.3, 0.5, 0.75, 1.0)           # Pad-Echo und Pad-Hall
@@ -150,18 +151,39 @@ def _finden(anfaenge):
     return None
 
 
-def belegung(bank, grundton=0):
-    """→ Liste von acht Einträgen: {"name", "farbe", "kennung", "slot", "rate", "gain"} (kennung None, wenn der Klang fehlt)"""
+def _sprache(kennung):
+    """gesprochen (Ansage, Satz, Weisheit, Ruf)? Dann darf nur ganz sanft gestimmt werden."""
+    n = kennung.split("/", 1)[-1]
+    return n.startswith(("pad Ansage ", "pad Satz ", "pad Weisheit ", "stimme Ruf ", "stimme Ausruf ", "stimme Growl ", "stimme Roboter", "stimme Mehackit"))
+
+
+def _verschiebung(kennung, gestimmt, grundton, skala, stimmen):
+    """Um wie viele Halbtöne das Pad verschoben wird, damit es zur Tonart passt (None = bleibt, wie es ist).
+    - gestimmte Pads (Chops, Chor): immer genau auf den Grundton,
+    - Effekte mit klarem Ton (Lufthorn, Pfeife, Alarm, Sirene …): auf Grundton oder Quinte, was näher liegt,
+    - Gesprochenes: höchstens einen Halbton, auf den nächsten Ton der Tonleiter – das hört man als „passt“, nicht als Verzerrung."""
+    if gestimmt:
+        return klang.stimmung(kennung, grundton)
+    if not stimmen:
+        return None
+    if _sprache(kennung):
+        import modell
+        return klang.stimmung(kennung, grundton, tuple(modell.SKALEN.get(skala) or modell.SKALEN["Moll"]), weit=SPRACHE_WEIT)
+    return klang.stimmung(kennung, grundton, (0, 7))
+
+
+def belegung(bank, grundton=0, skala=None, stimmen=True):
+    """→ Liste von acht Einträgen: {"name", "farbe", "kennung", "slot", "rate", "gain", "st"} (kennung None, wenn der Klang fehlt;
+    st = Verschiebung in Halbtönen). stimmen=False: nur die gestimmten Pads (Chops) folgen der Tonart."""
     raus = []
     for name, farbe, anfaenge, gestimmt in BAENKE.get(bank) or BAENKE["Stimmen"]:
         k = _finden(anfaenge)
-        e = {"name": name, "farbe": farbe, "kennung": k, "slot": -1, "rate": 1.0, "gain": 0.8}
+        e = {"name": name, "farbe": farbe, "kennung": k, "slot": -1, "rate": 1.0, "gain": 0.8, "st": 0.0}
         if k:
             e["slot"] = klang.platz(k)[0]
-            if gestimmt:
-                st = klang.stimmung(k, int(grundton) % 12)
-                if st is not None:
-                    e["rate"] = round(2.0 ** (st / 12.0), 5)
+            st = _verschiebung(k, gestimmt, int(grundton) % 12, skala, stimmen)
+            if st is not None:
+                e["rate"], e["st"] = round(2.0 ** (st / 12.0), 5), st
             m = klang.merkmal(k)                            # Pads stehen vorn: knapp unter der Kick, nicht so leise wie eine Begleitspur
             if m:
                 e["gain"] = round(max(0.3, min(2.5, 10 ** ((klang.KICK_BEZUG + PAD_DB - m["laut"]) / 20.0))), 3)

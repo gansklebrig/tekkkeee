@@ -60,7 +60,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "wurf_echo": 1.0, "wurf_hall": 1.0}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "wurf_echo": 1.0, "wurf_hall": 1.0}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -1988,6 +1988,7 @@ class App:
               {"text": "Übergang beim Würfeln", "wert": lambda: "sofort umschalten" if not e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(e.get("ueb_art")) or "jedes Mal anders"),
                "ok": self.uebergang_liste},
               {"text": "Pads: Pegel", "wert": lambda: f"{self.pad_wert('pad_laut') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_laut", d)},
+              {"text": "Pads: zur Tonart stimmen", "wert": janein("pad_stimmen"), "dreh": schalter("pad_stimmen", False)},
               {"text": "Pads: Echo-Anteil", "wert": lambda: f"{self.pad_wert('pad_echo') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_echo", d)},
               {"text": "Pads: Hall-Anteil", "wert": lambda: f"{self.pad_wert('pad_hall') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_hall", d)},
               {"text": "Echo-Wurf: Stärke", "wert": lambda: f"{self.wurf_staerke('wurf_echo') * 100:.0f} %", "dreh": lambda d: self.wurf_staerke_dreh("wurf_echo", d)},
@@ -2606,7 +2607,7 @@ class App:
         return b if b in pads.BAENKE else "Stimmen"
 
     def pad_belegung(self):
-        schluessel = (self.pad_bank(), int(self.projekt.get("grundton", 0)) % 12)
+        schluessel = (self.pad_bank(), int(self.projekt.get("grundton", 0)) % 12, self.projekt.get("skala"), bool(self.e.get("pad_stimmen", True)))
         if getattr(self, "_pads", (None,))[0] != schluessel:
             self._pads = (schluessel, pads.belegung(*schluessel))
         return self._pads[1]

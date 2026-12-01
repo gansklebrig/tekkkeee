@@ -1000,3 +1000,10 @@ der Kick). Dazu drei Einstellungen unter MENU:
 **Zeitleiste der Kette stimmt jetzt (ab 0.65):** Der Strich in der Lied-Zeitleiste sprang im letzten halben Takt eines Abschnitts
 schon in den nächsten (oder einen Durchlauf weiter) und auf der Eins wieder zurück – die Kette merkt dort das nächste Muster vor,
 und die Anzeige hat das Vorgemerkte gezeigt. Jetzt zeigen Strich, grüner Block und „noch N“ immer das, was gerade wirklich klingt.
+
+**Pads passen zur Tonart (ab 0.66):** MENU → „Pads: zur Tonart stimmen“ (an). Wechselt die Tonart, stimmen sich die Pads neu.
+- **Effekte mit klarem Ton** (Lufthorn, Trillerpfeife, Alarm, manche Laser) rücken auf den Grundton oder die Quinte – je nachdem,
+  was näher liegt.
+- **Gesprochenes** (Ansagen, Sätze, Weisheiten) wird höchstens einen Halbton verschoben, auf den nächsten Ton der Tonleiter. Das
+  sind höchstens 6 % Tempo – die Stimme klingt wie vorher, sitzt aber nicht mehr quer zur Musik.
+- Geräusche ohne klaren Ton (Scratch, Explosion, Einschlag, Sub-Drop) bleiben, wie sie sind. Die Chops folgten der Tonart schon immer.

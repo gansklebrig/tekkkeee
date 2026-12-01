@@ -23,6 +23,24 @@ for bank in pads.BANK_NAMEN:
         assert len(e["name"]) <= 26, e["name"]
         assert 0.3 <= e["gain"] <= 2.5, (e["name"], e["gain"])
     assert sum(e["gain"] for e in bel) / 8 > 0.4, ("Bank zu leise", bank)
+# zur Tonart stimmen: Gesprochenes höchstens einen Halbton, Hupen auf Grundton oder Quinte, abschaltbar
+for grund in range(12):
+    for skala in modell.SKALEN:
+        for bank in pads.BANK_NAMEN:
+            for e in pads.belegung(bank, grund, skala):
+                if pads._sprache(e["kennung"]):
+                    assert abs(e["st"]) <= pads.SPRACHE_WEIT and 0.94 < e["rate"] < 1.06, (bank, e["name"], e["st"])
+                assert abs(e["st"]) <= 6 and abs(e["rate"] - 2 ** (e["st"] / 12)) < 1e-3, (bank, e["name"], e["st"])
+        hupen = pads.belegung("Hupen", grund, skala)
+        assert sum(1 for e in hupen if e["st"] or klang.stimmung(e["kennung"], grund, (0, 7)) == 0) >= 5, ("Hupen folgen der Tonart nicht", grund)
+        for e in hupen:
+            st0 = klang.stimmung(e["kennung"], grund, (0, 7))
+            if st0 is not None:                             # nach dem Stimmen liegt der Ton auf Grundton oder Quinte
+                ton = (klang.merkmal(e["kennung"])["ton"] + e["st"] - grund) % 12
+                assert min(abs(ton - z) for z in (0, 7, 12)) < 0.05, (e["name"], ton)
+assert any(e["st"] for b in ("Sätze", "Weisheiten") for e in pads.belegung(b, 2, "Moll")), "Gesprochenes wird gar nicht gestimmt"
+assert not any(e["st"] for b in pads.BANK_NAMEN if b != "Chops" for e in pads.belegung(b, 2, "Moll", False)), "abgeschaltet wird trotzdem gestimmt"
+assert any(e["st"] for e in pads.belegung("Chops", 2, "Moll", False)), "Chops folgen der Tonart immer"
 # die Bank, mit der man anfängt, schreit nicht
 assert not any(" Ruf " in e["kennung"] or " Growl " in e["kennung"] for e in pads.belegung("Stimmen"))
 # jeder Klang des neuen Fachs ist vermessen
