@@ -98,7 +98,7 @@ Wie am Zynthian (0.63):
   Tonart“ unter „Pads, Flächen, Filterfeld, Stotter“.
 - **Philosophie auf den Pads (ab 1.25):** neun neue Bänke mit echten Lesungen (LibriVox, gemeinfrei): Tao, Tao 2, Tao 3
   (Tao Te King, deutsch), Heraklit, Heraklit 2, Griechen, Griechen 2 (Pythagoreer, Anaxagoras, Parmenides), Nietzsche,
-  Nietzsche 2 (Jenseits von Gut und Böse, englisch). Mit ◂ ▸ über den Pads durchschalten.
+  Nietzsche 2 (Jenseits von Gut und Böse, englisch), ab 1.26 auch Hume. Mit ◂ ▸ über den Pads durchschalten.
 - Mikro-Aufnahme und Stimm-Korrektur gibt es vorerst nur am Zynthian (die Handy-App hat noch keinen Audio-Eingang).
 - **Echo-Wurf Stärke (ab 1.22):** unter „Delay und Hall“ – 25 % (dezent) bis 100 % (voll).
 - **Wurfkarte:** Tipp oben auf den Namen (Muster · Tonart · Wurf) zeigt alles über den Wurf – Tempo, Tonart, Art, Bauart, Liedform,
