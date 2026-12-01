@@ -28,7 +28,7 @@ class TekkTon extends AudioWorkletProcessor {
     super();
     const opt = o.processorOptions;
     this.GI = opt.GI;                                    // Name → Nummer der globalen Regler (wie in engine.c)
-    const env = { sinf: Math.sin, tanf: Math.tan, expf: Math.exp, powf: Math.pow, pow: Math.pow };
+    const env = { sinf: Math.sin, cosf: Math.cos, tanf: Math.tan, expf: Math.exp, exp2f: (x) => Math.pow(2, x), log2f: Math.log2, powf: Math.pow, pow: Math.pow };
     this.x = new WebAssembly.Instance(new WebAssembly.Module(opt.wasm), { env }).exports;
     this.ok = this.x.tm_init(sampleRate) > 0;
     this.zeiger = { l: this.x.tw_aus_l(), r: this.x.tw_aus_r(), s: this.x.tw_schritte() };

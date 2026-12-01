@@ -2,7 +2,7 @@
    die übrigen (sin, tan, exp, pow) liefert der Browser. */
 #ifndef TM_MATH_H
 #define TM_MATH_H
-float sinf(float); float tanf(float); float expf(float); float powf(float, float); double pow(double, double);
+float sinf(float); float cosf(float); float tanf(float); float expf(float); float exp2f(float); float log2f(float); float powf(float, float); double pow(double, double);
 #define sqrtf(x) __builtin_sqrtf(x)
 #define fabsf(x) __builtin_fabsf(x)
 #define fabs(x) __builtin_fabs(x)
