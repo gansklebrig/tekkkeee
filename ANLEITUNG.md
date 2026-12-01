@@ -93,6 +93,9 @@ Wie am Zynthian (0.63):
 - **Beide Reihen Flächen auch bei den Pads (ab 1.23):** unter den Pads stehen wieder alle acht Flächen, wie unter dem Filterfeld.
 - **Zeitleiste der Kette stimmt (ab 1.23):** der Strich sprang im letzten halben Takt schon in den nächsten Abschnitt und auf der Eins
   zurück. Jetzt zeigt er immer das, was gerade wirklich klingt.
+- **Pads passen zur Tonart (ab 1.24):** Lufthorn, Pfeife, Alarm und andere Effekte mit klarem Ton rücken auf Grundton oder Quinte;
+  Gesprochenes wird höchstens einen Halbton verschoben (klingt wie vorher, sitzt aber nicht quer). Abschalten: „Pads folgen der
+  Tonart“ unter „Pads, Flächen, Filterfeld, Stotter“.
 - **Echo-Wurf Stärke (ab 1.22):** unter „Delay und Hall“ – 25 % (dezent) bis 100 % (voll).
 - **Wurfkarte:** Tipp oben auf den Namen (Muster · Tonart · Wurf) zeigt alles über den Wurf – Tempo, Tonart, Art, Bauart, Liedform,
   alle Klänge (Ausreißer mit ✦) – mit **Wurf passt / nein** und, wenn der Track mit einem Übergang kam, **Übergang war gut /

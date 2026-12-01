@@ -226,9 +226,9 @@ def wurf_bewerten(p, gut, vorher):
             "geschmack": geschmack.laden(), "eintrag": _eintrag("wurf gut" if gut else "wurf schlecht", p)}
 
 
-def pad_belegung(bank, grundton):
-    """die acht Pads der Bank (wie am Zynthian): Name, Farbe, Klang, Platz, Geschwindigkeit (gestimmt), Pegel"""
-    return pads.belegung(bank, int(grundton))
+def pad_belegung(bank, grundton, skala=None, stimmen=True):
+    """die acht Pads der Bank (wie am Zynthian): Name, Farbe, Klang, Platz, Geschwindigkeit (zur Tonart gestimmt), Pegel"""
+    return pads.belegung(bank, int(grundton), skala, bool(stimmen))
 
 
 def pad_baenke():

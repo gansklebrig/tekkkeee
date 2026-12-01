@@ -108,8 +108,9 @@ function padSend() { ton({ c: "pad_send", echo: padWert("pad_echo"), hall: padWe
 function padBank() { const b = T.e.pad_bank || "Stimmen"; return (T.padBaenke || [b]).includes(b) ? b : "Stimmen"; }
 function padBelegung() {
   if (!T.padBaenke) T.padBaenke = py("pad_baenke");
-  const schluessel = padBank() + "|" + ((T.p.grundton | 0) % 12);
-  if (!T.pads || T.pads.schluessel !== schluessel) T.pads = { schluessel, bel: py("pad_belegung", padBank(), T.p.grundton | 0) };
+  const stimmen = T.e.pad_stimmen !== false;
+  const schluessel = padBank() + "|" + ((T.p.grundton | 0) % 12) + "|" + T.p.skala + "|" + stimmen;
+  if (!T.pads || T.pads.schluessel !== schluessel) T.pads = { schluessel, bel: py("pad_belegung", padBank(), T.p.grundton | 0, T.p.skala || null, stimmen) };
   return T.pads.bel;
 }
 function padSpielen(i) {
@@ -179,6 +180,7 @@ function liveHTML() {
   h += klapp("l:feld", "Pads, Flächen, Filterfeld, Stotter", () => `<div class="reihe"><span class="leise">Pad-Bank:</span>` + (T.padBaenke || ["Stimmen"]).map((b) => `<button class="chip klein${b === padBank() ? " an" : ""}" data-a="padBankWahl" data-v="${esc(b)}">${esc(b)}</button>`).join("") +
     `</div>` + [["pad_laut", "Pad-Pegel", [0.5, 0.7, 1, 1.4, 2, 2.8]], ["pad_echo", "Pad-Echo", [0, 0.15, 0.3, 0.5, 0.75, 1]], ["pad_hall", "Pad-Hall", [0, 0.15, 0.3, 0.5, 0.75, 1]]].map(([k, n, st]) =>
       `<div class="reihe" style="margin-top:6px"><span class="leise">${n}:</span>` + st.map((v) => `<button class="chip klein${Math.abs(padWert(k) - v) < 0.03 ? " an" : ""}" data-a="padWertWahl" data-k="${k}" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>`).join("") + `
+    <div class="reihe" style="margin-top:6px"><button class="chip klein${T.e.pad_stimmen !== false ? " an" : ""}" data-a="padStimmen">${T.e.pad_stimmen !== false ? "Pads folgen der Tonart" : "Pads: nicht gestimmt"}</button></div>
     <div class="leise" style="margin:6px 0">Ein Pad feuert seinen Klang auf die nächste Achtel – Ansagen, Sätze, Weisheiten, Hupen, Effekte. Die Bank schaltest du mit ◂ ▸ direkt über den Pads. Pad-Echo und Pad-Hall: wie viel von jedem Pad ins Echo und in den Hall geht. Gestimmte Pads klingen in der Tonart des Tracks.</div><div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Feld nach oben:</span>` +
     XY_ZIELE.map(([k, n]) => `<button class="chip klein${T.e.xy === k ? " an" : ""}" data-a="xyZiel" data-v="${k}">${n}</button>`).join("") + `</div>
@@ -608,6 +610,7 @@ const A = {
     geaendert(); zeichnen();
   },
   wurfStaerke(el) { T.e.wurf_echo = +el.dataset.v; geaendert(); zeichnen(); },
+  padStimmen() { T.e.pad_stimmen = T.e.pad_stimmen === false; geaendert(); zeichnen(); },
   padWertWahl(el) { T.e[el.dataset.k] = +el.dataset.v; padSend(); geaendert(); zeichnen(); },
   livePads() { T.e.live_pads = T.e.live_pads === false; geaendert(); zeichnen(); },
   wurfkarte() { wurfkarte(); },
