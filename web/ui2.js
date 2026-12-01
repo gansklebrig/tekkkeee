@@ -58,7 +58,7 @@ function musterKlappHTML() {                       // was man an Mustern seltene
   h += klapp("m:kette", "Lied-Kette", () => {
     let k = `<div class="reihe"><button class="chip gruen${T.e.lied ? " an" : ""}" data-a="lied">${T.e.lied ? "Lied läuft durch" : "Muster bleibt stehen"}</button>`;
     (p.kette || []).forEach((x, i) => {
-      k += `<button class="chip klein${T.e.lied && T.z && (T.z[41] | 0) === i ? " an" : ""}" data-a="ketteTipp" data-v="${i}">${I().muster_namen[x]}<span class="leise"> ×${(p.kette_n || [])[i] || 1}</span></button>`;
+      k += `<button class="chip klein${T.e.lied && T.z && (T.z[47] | 0) === i ? " an" : ""}" data-a="ketteTipp" data-v="${i}">${I().muster_namen[x]}<span class="leise"> ×${(p.kette_n || [])[i] || 1}</span></button>`;
     });
     return k + `<button class="chip klein" data-a="vonVorn">⏮ von vorn</button><button class="chip klein" data-a="ketteDazu">＋ ${I().muster_namen[p.akt]}</button>${(p.kette || []).length ? `<button class="chip klein" data-a="ketteWeg">⌫</button>` : ""}</div>
       <div class="leise" style="margin-top:4px">Eintrag antippen = Wiederholungen (1 · 2 · 4 · 8)</div>`;
@@ -88,12 +88,12 @@ function musterKlappHTML() {                       // was man an Mustern seltene
 
 let musterStand = "";
 function musterTakt(z) {                           // nur umfärben, was sich bewegt – nie das Bild unter dem Finger neu aufbauen
-  const stand = [T.spielt, T.lauf, z[3] | 0, z[36] | 0, z[41] | 0].join();
+  const stand = [T.spielt, T.lauf, z[3] | 0, z[36] | 0, z[41] | 0, z[47] | 0].join();
   if (stand === musterStand) return;
   musterStand = stand;
   $$("#mitte .plaetze button").forEach((b, i) => { b.classList.toggle("lauf", T.spielt && i === T.lauf); b.classList.toggle("wartet", i === (z[3] | 0)); });
   $$("#mitte .akk b").forEach((b, i) => { b.style.color = T.spielt && (z[36] | 0) === i ? "var(--gruen)" : ""; });
-  $$('#mitte [data-a="ketteTipp"]').forEach((b, i) => b.classList.toggle("an", T.e.lied && T.spielt && (z[41] | 0) === i));
+  $$('#mitte [data-a="ketteTipp"]').forEach((b, i) => b.classList.toggle("an", T.e.lied && T.spielt && (z[47] | 0) === i));
 }
 
 // ------------------------------------------------------------------------------------------------ Live
@@ -102,6 +102,9 @@ const FLAECHEN = [["fill", "Fill", "#ff9000"], ["build", "Aufbau", "#f5d90a"], [
 const XY_ZIELE = [["fres", "Resonanz"], ["dly_fb", "Echos"], ["drive", "Zerre"], ["rev_mix", "Hall"]];
 // ------------------------------------------------------------------------------------------------ Pads, Zeitleiste, Wurfkarte
 function wurfSt() { const v = +T.e.wurf_echo; return v >= 0.1 && v <= 1 ? v : 1; }   // wie kräftig der Echo-Wurf zupackt (1 = voll)
+const PAD_VOREIN = { pad_laut: 1, pad_echo: 0.3, pad_hall: 0.25 };   // Pad-Pegel (1 = 100 %), Anteil der Pads im Echo und im Hall
+function padWert(k) { const v = T.e[k]; return v == null || !(v >= 0) ? PAD_VOREIN[k] : Math.min(k === "pad_laut" ? 3 : 1, +v); }
+function padSend() { ton({ c: "pad_send", echo: padWert("pad_echo"), hall: padWert("pad_hall") }); }
 function padBank() { const b = T.e.pad_bank || "Stimmen"; return (T.padBaenke || [b]).includes(b) ? b : "Stimmen"; }
 function padBelegung() {
   if (!T.padBaenke) T.padBaenke = py("pad_baenke");
@@ -112,8 +115,7 @@ function padBelegung() {
 function padSpielen(i) {
   const pd = padBelegung()[i];
   if (!pd || !pd.kennung) return;
-  const pegel = T.e.pad_pegel == null ? 0.8 : T.e.pad_pegel;
-  klangLaden(pd.slot).then(() => ton({ c: "pad", slot: pd.slot, rate: pd.rate, gain: pd.gain * pegel / 0.8, q: T.spielt ? 1 : 0 }));
+  klangLaden(pd.slot).then(() => { padSend(); ton({ c: "pad", slot: pd.slot, rate: pd.rate, gain: pd.gain * padWert("pad_laut"), q: T.spielt ? 1 : 0 }); });
 }
 function padsHTML() {
   const baenke = T.padBaenke || [padBank()], nr = baenke.indexOf(padBank());
@@ -135,12 +137,14 @@ function zeitleisteHTML() {                        // das Lied als Zeitleiste: B
 function zeitleisteTakt(z) {
   const st = $("#zl-strich");
   if (!st) return;
-  const p = T.p, k = p.kette || [], n = p.kette_n || [], pos = z[41] | 0;
+  const p = T.p, k = p.kette || [], n = p.kette_n || [], pos = z[47] | 0;   // 47/48: was gerade klingt (41/46 springen schon einen halben Takt vorher weiter)
   if (!T.spielt || pos < 0 || pos >= k.length) { st.style.display = "none"; return; }
   let vorher = 0;
   for (let i = 0; i < pos; i++) vorher += (n[i] || 1) * Math.max(16, p.muster[k[i]].len);
-  const ln = Math.max(16, p.muster[k[pos]].len), rest = Math.max(1, z[46] | 0);
-  const hier = vorher + ((n[pos] || 1) - rest) * ln + ((T.pos | 0) % ln);
+  const ln = Math.max(16, p.muster[k[pos]].len), rest = Math.min(n[pos] || 1, Math.max(1, z[48] | 0));
+  // nur, solange wirklich das Muster dieses Eintrags klingt, zählt der Schritt im Muster mit – sonst bleibt der Strich am Blockanfang
+  const drin = (z[2] | 0) === k[pos] ? Math.min(ln - 1, (T.pos | 0) % ln) : 0;
+  const hier = vorher + ((n[pos] || 1) - rest) * ln + drin;
   st.style.display = "";
   st.style.left = (100 * Math.min(1, hier / +st.dataset.ganz)) + "%";
 }
@@ -166,15 +170,16 @@ function liveHTML() {
   /* Bühne (wie am Zynthian): neben den Mustern die acht Pads und die vier wichtigsten Flächen – oder, umgeschaltet, das Filterfeld
      mit allen acht Flächen. */
   const pads = T.e.live_pads !== false;
-  const flaechen = (pads ? FLAECHEN.slice(0, 4) : FLAECHEN).map(([k, n, f]) => `<button class="${T.live[k] ? "an" : ""}" style="--k:${f}" data-h="${k}">${n}</button>`).join("");
-  let h = zeitleisteHTML() + `<div class="live"><div class="live-muster">${plaetzeHTML()}</div><div class="live-spiel">` + (pads ? padsHTML() :
+  const flaechen = FLAECHEN.map(([k, n, f]) => `<button class="${T.live[k] ? "an" : ""}" style="--k:${f}" data-h="${k}">${n}</button>`).join("");
+  let h = zeitleisteHTML() + `<div class="live"><div class="live-muster">${plaetzeHTML()}</div><div class="live-spiel${pads ? " mitpads" : ""}">` + (pads ? padsHTML() :
     `<div class="xy" id="xy"><span style="left:8px;bottom:6px">◀ Tiefpass</span><span style="right:8px;bottom:6px">Hochpass ▶</span>
     <span style="left:50%;top:6px;transform:translateX(-50%)">▲ ${XY_ZIELE.find((x) => x[0] === T.e.xy)[1]}</span><i></i></div>`) +
     `<div class="flaechen" style="margin-top:6px">${flaechen}</div></div></div>`;
   h += `<div class="zweispaltig" style="margin-top:6px">${rg("g:vol")}${rg("g:dly_fb")}${rg("g:rev_mix")}${rg("g:drive")}</div>`;
   h += klapp("l:feld", "Pads, Flächen, Filterfeld, Stotter", () => `<div class="reihe"><span class="leise">Pad-Bank:</span>` + (T.padBaenke || ["Stimmen"]).map((b) => `<button class="chip klein${b === padBank() ? " an" : ""}" data-a="padBankWahl" data-v="${esc(b)}">${esc(b)}</button>`).join("") +
-    `</div><div class="reihe" style="margin-top:6px"><span class="leise">Pad-Pegel:</span>` + [0.4, 0.6, 0.8, 1.0, 1.2].map((v) => `<button class="chip klein${Math.abs((T.e.pad_pegel == null ? 0.8 : T.e.pad_pegel) - v) < 0.05 ? " an" : ""}" data-a="padPegelWahl" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>
-    <div class="leise" style="margin:6px 0">Ein Pad feuert seinen Klang auf die nächste Achtel – Ansagen, Sätze, Weisheiten, Hupen, Effekte. Die Bank schaltest du mit ◂ ▸ direkt über den Pads. Gestimmte Pads klingen in der Tonart des Tracks.</div><div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
+    `</div>` + [["pad_laut", "Pad-Pegel", [0.5, 0.7, 1, 1.4, 2, 2.8]], ["pad_echo", "Pad-Echo", [0, 0.15, 0.3, 0.5, 0.75, 1]], ["pad_hall", "Pad-Hall", [0, 0.15, 0.3, 0.5, 0.75, 1]]].map(([k, n, st]) =>
+      `<div class="reihe" style="margin-top:6px"><span class="leise">${n}:</span>` + st.map((v) => `<button class="chip klein${Math.abs(padWert(k) - v) < 0.03 ? " an" : ""}" data-a="padWertWahl" data-k="${k}" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>`).join("") + `
+    <div class="leise" style="margin:6px 0">Ein Pad feuert seinen Klang auf die nächste Achtel – Ansagen, Sätze, Weisheiten, Hupen, Effekte. Die Bank schaltest du mit ◂ ▸ direkt über den Pads. Pad-Echo und Pad-Hall: wie viel von jedem Pad ins Echo und in den Hall geht. Gestimmte Pads klingen in der Tonart des Tracks.</div><div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Feld nach oben:</span>` +
     XY_ZIELE.map(([k, n]) => `<button class="chip klein${T.e.xy === k ? " an" : ""}" data-a="xyZiel" data-v="${k}">${n}</button>`).join("") + `</div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Stotter:</span>` +
@@ -603,7 +608,7 @@ const A = {
     geaendert(); zeichnen();
   },
   wurfStaerke(el) { T.e.wurf_echo = +el.dataset.v; geaendert(); zeichnen(); },
-  padPegelWahl(el) { T.e.pad_pegel = +el.dataset.v; geaendert(); zeichnen(); },
+  padWertWahl(el) { T.e[el.dataset.k] = +el.dataset.v; padSend(); geaendert(); zeichnen(); },
   livePads() { T.e.live_pads = T.e.live_pads === false; geaendert(); zeichnen(); },
   wurfkarte() { wurfkarte(); },
   uebUrteil(el) {

@@ -226,6 +226,7 @@ class TekkTon extends AudioWorkletProcessor {
     else if (c === "akzente") this.akzente = !!b.an;
     else if (c === "pad") x.tm_pad(b.slot | 0, +b.rate || 1, b.gain == null ? 0.8 : +b.gain, b.q ? 1 : 0);
     else if (c === "pad_stop") x.tm_pad_stop();
+    else if (c === "pad_send") x.tm_pad_send(b.echo == null ? 0.3 : +b.echo, b.hall == null ? 0.25 : +b.hall);
     else if (c === "sprung") {
       if (b.an && !this.sprung) { this.sprung = { von: b.von, wahl: b.wahl || [], scharf: false }; this.springen(); }
       else if (!b.an && this.sprung) { x.tm_queue(this.sprung.von); this.sprung = null; }
@@ -349,14 +350,16 @@ class TekkTon extends AudioWorkletProcessor {
       const k = this.kette;                              // Lied-Kette: im letzten halben Takt das nächste Muster vormerken
       if (k.an && k.pos >= 0 && k.liste.length && z[3] < 0 && !this.ueb && !this.sprung) {
         const ln = this.plen[this.cur] || 16;
-        if (pos < ln - 8) k.scharf = true;
+        if (pos < ln - 8) { k.scharf = true; k.vor = null; }
         else if (k.scharf && this.cur === k.liste[k.pos % k.liste.length]) {
           k.scharf = false;
+          k.vor = [k.pos, k.rest];                         // für die Anzeige: bis zur Eins läuft noch dieser Eintrag, dieser Durchlauf
           if (--k.rest <= 0) {
             k.pos = (k.pos + 1) % k.liste.length;
             k.rest = k.n[k.pos] || 1;
             if (k.liste[k.pos] !== this.cur) { x.tm_queue(k.liste[k.pos]); this.akzentPlanen(this.cur, k.liste[k.pos]); }
           }
+          k.vor.push(k.pos, k.rest);
         }
       }
       this.akzentLauf(pos);
@@ -370,6 +373,8 @@ class TekkTon extends AudioWorkletProcessor {
       for (let i = 0; i < 11; i++) { raus[5 + i] = this.spitze[i]; this.spitze[i] = 0; }
       raus[16] = this.trig; this.trig = 0;
       raus[61] = this.limmin; this.limmin = 1;
+      { const k = this.kette, v = k.vor && k.vor[2] === k.pos && k.vor[3] === k.rest ? k.vor : null;   // Anzeige: was gerade wirklich klingt (nicht das Vorgemerkte)
+        raus[47] = v ? v[0] : k.pos; raus[48] = v ? v[1] : k.rest; }
       raus[41] = this.kette.pos; raus[42] = this.ueb ? 1 + this.ueb.stufe : 0; raus[43] = this.takt ? 1 : 0; raus[44] = this.samples.size; raus[45] = this.weich ? 1 + this.weich.stufe : 0; raus[46] = this.kette.rest;
       this.port.postMessage(raus);
     }

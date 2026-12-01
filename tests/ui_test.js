@@ -65,7 +65,7 @@ async function ablauf(p, name) {
     const teile = [...document.querySelectorAll("#mitte .plaetze button, #mitte #xy, #mitte .pk, #mitte [data-h], #mitte [data-a='uebergang'], #mitte > .zweispaltig .rg")];
     return { n: teile.length, unten: Math.max(...teile.map((e) => e.getBoundingClientRect().bottom)) - m.bottom };
   });
-  pruefe(passt.n === 16 + 8 + 4 + 1 + 4 && passt.unten <= 0, `Live (Bühne): nicht alles auf einen Blick (${passt.n} Teile, ${Math.round(passt.unten)} px zu tief)`);
+  pruefe(passt.n === 16 + 8 + 8 + 1 + 4 && passt.unten <= 0, `Live (Bühne): nicht alles auf einen Blick (${passt.n} Teile, ${Math.round(passt.unten)} px zu tief)`);
   await p.evaluate(() => { T.e.live_pads = false; zeichnen(); });
   const passt2 = await p.evaluate(() => {
     const m = document.querySelector("#mitte").getBoundingClientRect();

@@ -88,6 +88,11 @@ Wie am Zynthian (0.63):
   gemischt), Ansagen, Ansager, Sätze, Sätze 2, Weisheiten, Weisheiten 2, Chops, Hupen (Lufthorn, Trillerpfeife, Alarm, Sub-Drop),
   Effekte, Laser, Ork-Rufe (die alten geschrienen). Die Weisheiten spricht eine Computerstimme, alles andere sind echte Aufnahmen
   oder berechnete Klänge. Vor dem Drop sagt der Würfel jetzt „Ready?“, „Go!“ und Ähnliches, geschrien wird nur noch bei Core und Dark Psy.
+- **Pads lauter und einstellbar (ab 1.23):** die Pads stehen gut doppelt so laut im Mix. Unter „Pads, Flächen, Filterfeld, Stotter“:
+  **Pad-Pegel** (50 bis 280 %), **Pad-Echo** und **Pad-Hall** (wie viel von jedem Pad ins Echo und in den Hall geht, 0 bis 100 %).
+- **Beide Reihen Flächen auch bei den Pads (ab 1.23):** unter den Pads stehen wieder alle acht Flächen, wie unter dem Filterfeld.
+- **Zeitleiste der Kette stimmt (ab 1.23):** der Strich sprang im letzten halben Takt schon in den nächsten Abschnitt und auf der Eins
+  zurück. Jetzt zeigt er immer das, was gerade wirklich klingt.
 - **Echo-Wurf Stärke (ab 1.22):** unter „Delay und Hall“ – 25 % (dezent) bis 100 % (voll).
 - **Wurfkarte:** Tipp oben auf den Namen (Muster · Tonart · Wurf) zeigt alles über den Wurf – Tempo, Tonart, Art, Bauart, Liedform,
   alle Klänge (Ausreißer mit ✦) – mit **Wurf passt / nein** und, wenn der Track mit einem Übergang kam, **Übergang war gut /
