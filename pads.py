@@ -176,6 +176,16 @@ BAENKE = {
         ("Desires", 6, _l("Nietzsche Desires"), False),
         ("Conscience Bites", 7, _l("Nietzsche Conscience"), False),
     ],
+    "Hume": [
+        ("Abstract Reasoning?", 0, _l("Hume Abstract Reasoning"), False),
+        ("Matter of Fact?", 1, _l("Hume Matter Of Fact"), False),
+        ("To the Flames", 2, _l("Hume To The Flames"), False),
+        ("Bundle of Perceptions", 3, _l("Hume Bundle Of Perceptions"), False),
+        ("A Kind of Theatre", 4, _l("Hume Theatre"), False),
+        ("Catch Myself", 5, _l("Hume Catch Myself"), False),
+        ("Above the Clouds", 6, _l("Hume Above The Clouds"), False),
+        ("True Sceptic", 7, _l("Hume True Sceptic"), False),
+    ],
     "Chops": [
         ("Ah-Chop", 0, ("stimme Chop Ah 2",), True),
         ("Da-Chop", 1, ("stimme Chop Da 2",), True),

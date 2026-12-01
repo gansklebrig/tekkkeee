@@ -1181,6 +1181,7 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 - Parmenides, Fragmente, englisch von John Burnet (1892) – LibriVox „Ancient Greek Philosopher-Scientists“
 - Friedrich Nietzsche, Jenseits von Gut und Böse, Kapitel 4, englisch von Helen Zimmern (1907) – LibriVox „Beyond Good and Evil“
 - Pythagoreer (Zeugnisse bei Aristoteles u. a.), englisch – LibriVox „Ancient Greek Philosopher-Scientists“
+- David Hume, zitiert in James Orr, „David Hume and His Influence on Philosophy and Theology“ (1903) – LibriVox
 
 | Klang | Wortlaut | Stelle |
 |---|---|---|
@@ -1260,3 +1261,14 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 | pad Lesung Pythagoras Sound And Silence | The distinction of sound and silence lies in their contrast with each other. | `agps_07_pythagoras_64kb.mp3` 337.40–341.05 s |
 | pad Lesung Pythagoras Harmony And Number | They assumed that the elements of numbers were the elements of all things, and that the whole heavens were harmony and number. | `agps_07_pythagoras_64kb.mp3` 491.10–497.10 s |
 | pad Lesung Pythagoras Rhythm And Melody | He first proved the motion of the seven stars to be rhythm and melody. | `agps_07_pythagoras_64kb.mp3` 2165.20–2169.40 s |
+| pad Lesung Hume Abstract Reasoning | Does it contain any abstract reasoning concerning quantity or number? No. | `davidhume_03_orr_64kb.mp3` 1353.30–1358.70 s |
+| pad Lesung Hume Matter Of Fact | Does it contain any experimental reasoning concerning matter of fact and existence? No. | `davidhume_03_orr_64kb.mp3` 1359.35–1365.15 s |
+| pad Lesung Hume To The Flames | Commit it then to the flames: for it can contain nothing but sophistry and illusion. | `davidhume_03_orr_64kb.mp3` 1365.55–1370.85 s |
+| pad Lesung Hume Bundle Of Perceptions | They are nothing but a bundle or collection of different perceptions. | `davidhume_08_orr_64kb.mp3` 456.10–459.70 s |
+| pad Lesung Hume Perpetual Flux | …which succeed each other with an inconceivable rapidity, and are in a perpetual flux and movement. | `davidhume_08_orr_64kb.mp3` 459.95–465.75 s |
+| pad Lesung Hume Theatre | The mind is a kind of theatre, where several perceptions successively make their appearance. | `davidhume_08_orr_64kb.mp3` 466.50–471.10 s |
+| pad Lesung Hume Glide Away | …pass, repass, glide away, and mingle in an infinite variety of postures and situations. | `davidhume_08_orr_64kb.mp3` 471.45–477.85 s |
+| pad Lesung Hume Catch Myself | I never can catch myself at any time without a perception. | `davidhume_08_orr_64kb.mp3` 716.35–719.45 s |
+| pad Lesung Hume Above The Clouds | Sometimes it elevates me above the clouds, at other times it depresses me with doubts and fears. | `davidhume_02_orr_64kb.mp3` 1690.50–1696.15 s |
+| pad Lesung Hume True Sceptic | A true sceptic will be diffident of his philosophical doubts, as well as of his philosophical conviction. | `davidhume_05_orr_64kb.mp3` 1177.55–1184.00 s |
+| pad Lesung Hume Inflamed Imagination | Having now time and leisure to cool my inflamed imagination … | `davidhume_02_orr_64kb.mp3` 1126.25–1130.55 s |

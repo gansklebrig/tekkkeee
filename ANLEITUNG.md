@@ -1038,7 +1038,7 @@ erkennt den gesungenen Ton und schiebt ihn sanft auf den nächsten Ton der Tonle
 
 ## Philosophie auf den Pads (ab 0.68)
 
-Neun neue Pad-Bänke mit echten Lesungen (LibriVox, gemeinfrei) – zum Durchschalten wie die anderen Bänke:
+Zehn neue Pad-Bänke mit echten Lesungen (LibriVox, gemeinfrei) – zum Durchschalten wie die anderen Bänke:
 
 | Bank | Was drin ist |
 |---|---|
@@ -1046,6 +1046,7 @@ Neun neue Pad-Bänke mit echten Lesungen (LibriVox, gemeinfrei) – zum Durchsch
 | Heraklit · Heraklit 2 | englisch: „Into the same river you could not step twice“, „The hidden harmony is better than the visible“, „War is the father and king of all“, „In change is rest“ … |
 | Griechen · Griechen 2 | Pythagoreer („The whole heavens were harmony and number“, „…the motion of the seven stars to be rhythm and melody“), Anaxagoras, Parmenides, Heraklit |
 | Nietzsche · Nietzsche 2 | Jenseits von Gut und Böse, englisch: „He who fights with monsters…“, „…the abyss will also gaze into thee“, „By means of music the very passions enjoy themselves“ … |
+| Hume (ab 0.69) | Hume-Zitate aus James Orrs Buch über ihn: „Does it contain any abstract reasoning …? No. … Commit it then to the flames“, „The mind is a kind of theatre“, „I never can catch myself at any time without a perception“ … |
 
 - Jeder Satz ist an den Atempausen geschnitten, beginnt und endet also sauber. Die Sätze sind länger als die Ansagen
   (meist 3–9 Sekunden) – gut über einem Break oder als Teppich mit etwas Pad-Hall.

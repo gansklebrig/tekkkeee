@@ -5071,6 +5071,94 @@
 "sicher": 0.71,
 "ton": 53.51
 },
+"frei/pad Lesung Hume Above The Clouds": {
+"flach": 0.002,
+"hell": 870,
+"lang": 5.72,
+"laut": -3.7,
+"sicher": 0.5,
+"ton": 60.73
+},
+"frei/pad Lesung Hume Abstract Reasoning": {
+"flach": 0.003,
+"hell": 565,
+"lang": 4.852,
+"laut": -5.7,
+"sicher": 0.6,
+"ton": 52.35
+},
+"frei/pad Lesung Hume Bundle Of Perceptions": {
+"flach": 0.0,
+"hell": 336,
+"lang": 3.369,
+"laut": -6.3,
+"sicher": 0.5,
+"ton": 44.43
+},
+"frei/pad Lesung Hume Catch Myself": {
+"flach": 0.0,
+"hell": 304,
+"lang": 2.903,
+"laut": -7.6,
+"sicher": 0.5,
+"ton": 44.42
+},
+"frei/pad Lesung Hume Glide Away": {
+"flach": 0.0,
+"hell": 277,
+"lang": 5.884,
+"laut": -5.8,
+"sicher": 0.85,
+"ton": 40.31
+},
+"frei/pad Lesung Hume Inflamed Imagination": {
+"flach": 0.001,
+"hell": 574,
+"lang": 4.191,
+"laut": -2.2,
+"sicher": 0.6,
+"ton": 61.37
+},
+"frei/pad Lesung Hume Matter Of Fact": {
+"flach": 0.003,
+"hell": 556,
+"lang": 5.383,
+"laut": -6.1,
+"sicher": 0.5,
+"ton": 51.38
+},
+"frei/pad Lesung Hume Perpetual Flux": {
+"flach": 0.0,
+"hell": 288,
+"lang": 5.219,
+"laut": -5.9,
+"sicher": 0.5,
+"ton": 64.13
+},
+"frei/pad Lesung Hume Theatre": {
+"flach": 0.0,
+"hell": 379,
+"lang": 4.335,
+"laut": -6.3,
+"sicher": 0.6,
+"ton": 43.06
+},
+"frei/pad Lesung Hume To The Flames": {
+"flach": 0.003,
+"hell": 517,
+"lang": 5.066,
+"laut": -5.1,
+"sicher": 0.5,
+"ton": 47.89
+},
+"frei/pad Lesung Hume True Sceptic": {
+"flach": 0.002,
+"hell": 359,
+"lang": 6.113,
+"laut": -9.1,
+"sicher": 0.6,
+"ton": 49.81
+},
 "frei/pad Lesung Nietzsche Abyss": {
 "flach": 0.006,
 "hell": 764,
