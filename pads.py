@@ -7,6 +7,10 @@ Geteilt von der Zynthian-Oberfläche und der Handy-App."""
 import klang
 
 # (Beschriftung, Farbe als Name aus bild.SPUR_FARBEN-Reihenfolge 0–7, Klang-Anfänge, gestimmt?)
+def _l(name):
+    return ("pad Lesung " + name,)
+
+
 def _a(*namen):
     return tuple("pad " + n for n in namen)
 
@@ -82,6 +86,96 @@ BAENKE = {
         ("Nichts ist, wie …", 6, _a("Weisheit Nichts ist wie es scheint"), False),
         ("Bewusstsein", 7, _a("Weisheit Das Bewusstsein tanzt"), False),
     ],
+    "Tao": [
+        ("Der ewige Sinn", 0, _l("Tao Der ewige Sinn"), False),
+        ("Der ewige Name", 1, _l("Tao Der ewige Name"), False),
+        ("Nichtsein", 2, _l("Tao Nichtsein"), False),
+        ("Sein, Nichtsein", 3, _l("Tao Sein und Nichtsein"), False),
+        ("Wie eine Flöte", 4, _l("Tao Wie eine Flöte"), False),
+        ("Geist des Tals", 5, _l("Tao Geist des Tals"), False),
+        ("Der große Ton", 6, _l("Tao Der große Ton"), False),
+        ("Eins, Zwei, Drei", 7, _l("Tao Eins Zwei Drei"), False),
+    ],
+    "Tao 2": [
+        ("Selbst kennen", 0, _l("Tao Wer sich selber kennt"), False),
+        ("Selbst besiegen", 1, _l("Tao Wer sich selber besiegt"), False),
+        ("Das Weiche siegt", 2, _l("Tao Das Weiche siegt"), False),
+        ("Wie das Wasser", 3, _l("Tao Wie das Wasser"), False),
+        ("Tausend Meilen", 4, _l("Tao Tausend Meilen"), False),
+        ("Wahre Worte", 5, _l("Tao Wahre Worte"), False),
+        ("Wer weiß …", 6, _l("Tao Wer weiß redet nicht"), False),
+        ("Ohne aus der Tür", 7, _l("Tao Ohne aus der Tür"), False),
+    ],
+    "Tao 3": [
+        ("Augen blind", 0, _l("Tao Augen blind"), False),
+        ("Ohren taub", 1, _l("Tao Ohren taub"), False),
+        ("Dreißig Speichen", 2, _l("Tao Dreißig Speichen"), False),
+        ("Rückkehr", 3, _l("Tao Rückkehr"), False),
+        ("Das große Bild", 4, _l("Tao Das große Bild"), False),
+        ("Güte, Tiefe", 5, _l("Tao Güte in der Tiefe"), False),
+        ("Kleine Fische", 6, _l("Tao Kleine Fische"), False),
+        ("Der Weise", 7, _l("Tao Der Weise"), False),
+    ],
+    "Heraklit": [
+        ("Same River", 0, _l("Heraklit Same River"), False),
+        ("We Are, Are Not", 1, _l("Heraklit We Are And Are Not"), False),
+        ("Fire", 2, _l("Heraklit Exchanged For Fire"), False),
+        ("War Is the Father", 3, _l("Heraklit War Is The Father"), False),
+        ("Hidden Harmony", 4, _l("Heraklit Hidden Harmony"), False),
+        ("Way Up, Way Down", 5, _l("Heraklit Way Up And Down"), False),
+        ("Sun Is New", 6, _l("Heraklit Sun Is New"), False),
+        ("In Change Is Rest", 7, _l("Heraklit In Change Is Rest"), False),
+    ],
+    "Heraklit 2": [
+        ("Ever-Living Fire", 0, _l("Heraklit Ever Living Fire"), False),
+        ("Bow and Lyre", 1, _l("Heraklit Bow And Lyre"), False),
+        ("Nature Hides", 2, _l("Heraklit Nature Loves"), False),
+        ("Character", 3, _l("Heraklit Character"), False),
+        ("Good and Evil", 4, _l("Heraklit Good And Evil"), False),
+        ("Time Is a Child", 5, _l("Heraklit Child Playing"), False),
+        ("Beautiful Harmony", 6, _l("Heraklit Beautiful Harmony"), False),
+        ("One World", 7, _l("Heraklit One World"), False),
+    ],
+    "Griechen": [
+        ("From All Comes One", 0, _l("Heraklit From All Comes One"), False),
+        ("Immortals", 1, _l("Heraklit Immortals Are Mortal"), False),
+        ("Light at Night", 2, _l("Heraklit Light At Night"), False),
+        ("All Things Are One", 3, _l("Heraklit All Things Are One"), False),
+        ("Sound and Silence", 4, _l("Pythagoras Sound And Silence"), False),
+        ("Harmony and Number", 5, _l("Pythagoras Harmony And Number"), False),
+        ("Rhythm and Melody", 6, _l("Pythagoras Rhythm And Melody"), False),
+        ("Thought and Being", 7, _l("Parmenides Thought And Being"), False),
+    ],
+    "Griechen 2": [
+        ("Portion of All", 0, _l("Anaxagoras Portion Of Everything"), False),
+        ("Mingling", 1, _l("Anaxagoras Mingling"), False),
+        ("Vision of the Unseen", 2, _l("Anaxagoras Vision Of The Unseen"), False),
+        ("Hair from Not-Hair?", 3, _l("Anaxagoras Hair"), False),
+        ("Dogs Bark", 4, _l("Heraklit Dogs Bark"), False),
+        ("Gold Seekers", 5, _l("Heraklit Gold Seekers"), False),
+        ("Sun Is New", 6, _l("Heraklit Sun Is New"), False),
+        ("War Is the Father", 7, _l("Heraklit War Is The Father"), False),
+    ],
+    "Nietzsche": [
+        ("Monsters", 0, _l("Nietzsche Monsters"), False),
+        ("The Abyss", 1, _l("Nietzsche Abyss"), False),
+        ("Beyond Good & Evil", 2, _l("Nietzsche Beyond Good And Evil"), False),
+        ("Music", 3, _l("Nietzsche Music"), False),
+        ("Moral Phenomena", 4, _l("Nietzsche Moral Phenomena"), False),
+        ("Insanity", 5, _l("Nietzsche Insanity"), False),
+        ("Around the Hero", 6, _l("Nietzsche Around The Hero"), False),
+        ("Love Every Fate", 7, _l("Nietzsche Love Every Fate"), False),
+    ],
+    "Nietzsche 2": [
+        ("Child at Play", 0, _l("Nietzsche Maturity"), False),
+        ("Great Sentiments", 1, _l("Nietzsche Great Sentiments"), False),
+        ("Explained", 2, _l("Nietzsche Explained"), False),
+        ("Tree of Knowledge", 3, _l("Nietzsche Tree Of Knowledge"), False),
+        ("Signs of Health", 4, _l("Nietzsche Signs Of Health"), False),
+        ("Concealing Oneself", 5, _l("Nietzsche Concealing Oneself"), False),
+        ("Desires", 6, _l("Nietzsche Desires"), False),
+        ("Conscience Bites", 7, _l("Nietzsche Conscience"), False),
+    ],
     "Chops": [
         ("Ah-Chop", 0, ("stimme Chop Ah 2",), True),
         ("Da-Chop", 1, ("stimme Chop Da 2",), True),
@@ -154,7 +248,7 @@ def _finden(anfaenge):
 def _sprache(kennung):
     """gesprochen (Ansage, Satz, Weisheit, Ruf)? Dann darf nur ganz sanft gestimmt werden."""
     n = kennung.split("/", 1)[-1]
-    return n.startswith(("pad Ansage ", "pad Satz ", "pad Weisheit ", "stimme Ruf ", "stimme Ausruf ", "stimme Growl ", "stimme Roboter", "stimme Mehackit"))
+    return n.startswith(("pad Ansage ", "pad Satz ", "pad Weisheit ", "pad Lesung ", "stimme Ruf ", "stimme Ausruf ", "stimme Growl ", "stimme Roboter", "stimme Mehackit"))
 
 
 def _verschiebung(kennung, gestimmt, grundton, skala, stimmen):

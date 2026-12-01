@@ -1035,3 +1035,19 @@ erkennt den gesungenen Ton und schiebt ihn sanft auf den nächsten Ton der Tonle
 - Hall und Echo für die Stimme: dieselben Einstellungen „Eingang→Hall“ und „Eingang→Delay“ wie für die Handpan;
   „Eingang direkt hören“ muss an sein. Der Eingang muss über „Eingang“ aufgedreht sein, sonst hört man nichts.
 - Am besten mit einer Stimme allein – ein Akkord oder die Handpan im selben Eingang verwirrt die Ton-Erkennung.
+
+## Philosophie auf den Pads (ab 0.68)
+
+Neun neue Pad-Bänke mit echten Lesungen (LibriVox, gemeinfrei) – zum Durchschalten wie die anderen Bänke:
+
+| Bank | Was drin ist |
+|---|---|
+| Tao · Tao 2 · Tao 3 | Laozi, Tao Te King, deutsch (Richard Wilhelm): „Der Sinn, der sich aussprechen lässt, ist nicht der ewige Sinn“, „Der Zwischenraum zwischen Himmel und Erde ist wie eine Flöte“, „Der große Ton hat unhörbaren Laut“, „Eine Reise von tausend Meilen beginnt vor deinen Füßen“ … |
+| Heraklit · Heraklit 2 | englisch: „Into the same river you could not step twice“, „The hidden harmony is better than the visible“, „War is the father and king of all“, „In change is rest“ … |
+| Griechen · Griechen 2 | Pythagoreer („The whole heavens were harmony and number“, „…the motion of the seven stars to be rhythm and melody“), Anaxagoras, Parmenides, Heraklit |
+| Nietzsche · Nietzsche 2 | Jenseits von Gut und Böse, englisch: „He who fights with monsters…“, „…the abyss will also gaze into thee“, „By means of music the very passions enjoy themselves“ … |
+
+- Jeder Satz ist an den Atempausen geschnitten, beginnt und endet also sauber. Die Sätze sind länger als die Ansagen
+  (meist 3–9 Sekunden) – gut über einem Break oder als Teppich mit etwas Pad-Hall.
+- Sie folgen wie alles Gesprochene höchstens einen Halbton der Tonart.
+- Woher jeder Satz stammt (Lesung, Minute, Wortlaut), steht in `samples/frei/LIZENZ.md`.

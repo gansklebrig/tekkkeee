@@ -4863,6 +4863,614 @@
 "sicher": 0.38,
 "ton": 68.28
 },
+"frei/pad Lesung Anaxagoras Hair": {
+"flach": 0.001,
+"hell": 515,
+"lang": 2.886,
+"laut": -7.9,
+"sicher": 0.62,
+"ton": 49.07
+},
+"frei/pad Lesung Anaxagoras Mingling": {
+"flach": 0.002,
+"hell": 483,
+"lang": 5.823,
+"laut": -7.3,
+"sicher": 0.6,
+"ton": 48.6
+},
+"frei/pad Lesung Anaxagoras Portion Of Everything": {
+"flach": 0.001,
+"hell": 605,
+"lang": 3.186,
+"laut": -6.1,
+"sicher": 0.6,
+"ton": 46.14
+},
+"frei/pad Lesung Anaxagoras Vision Of The Unseen": {
+"flach": 0.002,
+"hell": 612,
+"lang": 2.81,
+"laut": -6.5,
+"sicher": 0.7,
+"ton": 47.4
+},
+"frei/pad Lesung Heraklit All Things Are One": {
+"flach": 0.003,
+"hell": 1166,
+"lang": 7.019,
+"laut": -4.0,
+"sicher": 0.6,
+"ton": 52.55
+},
+"frei/pad Lesung Heraklit Beautiful Harmony": {
+"flach": 0.003,
+"hell": 1140,
+"lang": 5.388,
+"laut": -5.3,
+"sicher": 0.54,
+"ton": 53.56
+},
+"frei/pad Lesung Heraklit Bow And Lyre": {
+"flach": 0.003,
+"hell": 1561,
+"lang": 4.809,
+"laut": -5.8,
+"sicher": 0.71,
+"ton": 51.23
+},
+"frei/pad Lesung Heraklit Character": {
+"flach": 0.004,
+"hell": 1455,
+"lang": 2.065,
+"laut": -5.3,
+"sicher": 0.6,
+"ton": 50.48
+},
+"frei/pad Lesung Heraklit Child Playing": {
+"flach": 0.003,
+"hell": 1230,
+"lang": 3.908,
+"laut": -5.7,
+"sicher": 0.96,
+"ton": 48.93
+},
+"frei/pad Lesung Heraklit Dogs Bark": {
+"flach": 0.001,
+"hell": 985,
+"lang": 2.998,
+"laut": -5.2,
+"sicher": 0.95,
+"ton": 50.28
+},
+"frei/pad Lesung Heraklit Ever Living Fire": {
+"flach": 0.001,
+"hell": 1215,
+"lang": 5.476,
+"laut": -5.5,
+"sicher": 0.5,
+"ton": 46.9
+},
+"frei/pad Lesung Heraklit Exchanged For Fire": {
+"flach": 0.001,
+"hell": 1116,
+"lang": 4.809,
+"laut": -4.4,
+"sicher": 0.6,
+"ton": 48.12
+},
+"frei/pad Lesung Heraklit From All Comes One": {
+"flach": 0.0,
+"hell": 638,
+"lang": 2.816,
+"laut": -5.5,
+"sicher": 0.5,
+"ton": 48.39
+},
+"frei/pad Lesung Heraklit Gold Seekers": {
+"flach": 0.001,
+"hell": 950,
+"lang": 4.04,
+"laut": -5.3,
+"sicher": 0.6,
+"ton": 48.88
+},
+"frei/pad Lesung Heraklit Good And Evil": {
+"flach": 0.002,
+"hell": 875,
+"lang": 1.783,
+"laut": -4.7,
+"sicher": 0.5,
+"ton": 51.28
+},
+"frei/pad Lesung Heraklit Hidden Harmony": {
+"flach": 0.001,
+"hell": 955,
+"lang": 2.397,
+"laut": -4.7,
+"sicher": 0.38,
+"ton": 49.35
+},
+"frei/pad Lesung Heraklit Immortals Are Mortal": {
+"flach": 0.002,
+"hell": 1100,
+"lang": 6.15,
+"laut": -4.0,
+"sicher": 0.78,
+"ton": 50.83
+},
+"frei/pad Lesung Heraklit In Change Is Rest": {
+"flach": 0.005,
+"hell": 1965,
+"lang": 1.609,
+"laut": -4.2,
+"sicher": 0.5,
+"ton": 47.37
+},
+"frei/pad Lesung Heraklit Light At Night": {
+"flach": 0.002,
+"hell": 1466,
+"lang": 3.795,
+"laut": -5.2,
+"sicher": 0.45,
+"ton": 51.9
+},
+"frei/pad Lesung Heraklit Nature Loves": {
+"flach": 0.007,
+"hell": 1785,
+"lang": 2.067,
+"laut": -5.6,
+"sicher": 0.51,
+"ton": 50.2
+},
+"frei/pad Lesung Heraklit One World": {
+"flach": 0.0,
+"hell": 848,
+"lang": 2.993,
+"laut": -5.8,
+"sicher": 0.6,
+"ton": 50.36
+},
+"frei/pad Lesung Heraklit Same River": {
+"flach": 0.003,
+"hell": 1040,
+"lang": 6.312,
+"laut": -4.7,
+"sicher": 0.73,
+"ton": 55.41
+},
+"frei/pad Lesung Heraklit Sun Is New": {
+"flach": 0.002,
+"hell": 1349,
+"lang": 1.975,
+"laut": -4.9,
+"sicher": 0.64,
+"ton": 50.97
+},
+"frei/pad Lesung Heraklit War Is The Father": {
+"flach": 0.003,
+"hell": 1163,
+"lang": 2.832,
+"laut": -5.2,
+"sicher": 0.97,
+"ton": 48.83
+},
+"frei/pad Lesung Heraklit Way Up And Down": {
+"flach": 0.001,
+"hell": 1053,
+"lang": 3.39,
+"laut": -5.3,
+"sicher": 0.71,
+"ton": 48.26
+},
+"frei/pad Lesung Heraklit We Are And Are Not": {
+"flach": 0.003,
+"hell": 1302,
+"lang": 5.895,
+"laut": -3.5,
+"sicher": 0.71,
+"ton": 53.51
+},
+"frei/pad Lesung Nietzsche Abyss": {
+"flach": 0.006,
+"hell": 764,
+"lang": 4.746,
+"laut": -4.3,
+"sicher": 0.5,
+"ton": 59.44
+},
+"frei/pad Lesung Nietzsche Around The Hero": {
+"flach": 0.003,
+"hell": 603,
+"lang": 10.527,
+"laut": -5.0,
+"sicher": 0.5,
+"ton": 57.54
+},
+"frei/pad Lesung Nietzsche Beyond Good And Evil": {
+"flach": 0.004,
+"hell": 709,
+"lang": 4.759,
+"laut": -5.5,
+"sicher": 0.6,
+"ton": 59.83
+},
+"frei/pad Lesung Nietzsche Concealing Oneself": {
+"flach": 0.004,
+"hell": 680,
+"lang": 4.88,
+"laut": -5.6,
+"sicher": 0.85,
+"ton": 62.09
+},
+"frei/pad Lesung Nietzsche Conscience": {
+"flach": 0.007,
+"hell": 745,
+"lang": 4.001,
+"laut": -5.3,
+"sicher": 0.5,
+"ton": 57.98
+},
+"frei/pad Lesung Nietzsche Desires": {
+"flach": 0.005,
+"hell": 726,
+"lang": 4.531,
+"laut": -5.3,
+"sicher": 0.99,
+"ton": 58.53
+},
+"frei/pad Lesung Nietzsche Echo": {
+"flach": 0.003,
+"hell": 544,
+"lang": 4.85,
+"laut": -5.0,
+"sicher": 0.75,
+"ton": 58.35
+},
+"frei/pad Lesung Nietzsche Explained": {
+"flach": 0.007,
+"hell": 927,
+"lang": 2.894,
+"laut": -4.3,
+"sicher": 0.99,
+"ton": 63.86
+},
+"frei/pad Lesung Nietzsche Fetters": {
+"flach": 0.005,
+"hell": 699,
+"lang": 6.078,
+"laut": -4.8,
+"sicher": 0.99,
+"ton": 59.89
+},
+"frei/pad Lesung Nietzsche Great Sentiments": {
+"flach": 0.007,
+"hell": 787,
+"lang": 5.309,
+"laut": -5.7,
+"sicher": 0.5,
+"ton": 59.58
+},
+"frei/pad Lesung Nietzsche Insanity": {
+"flach": 0.005,
+"hell": 639,
+"lang": 7.595,
+"laut": -4.9,
+"sicher": 0.5,
+"ton": 57.2
+},
+"frei/pad Lesung Nietzsche Knowledge": {
+"flach": 0.006,
+"hell": 736,
+"lang": 4.658,
+"laut": -5.6,
+"sicher": 0.99,
+"ton": 58.53
+},
+"frei/pad Lesung Nietzsche Love Every Fate": {
+"flach": 0.002,
+"hell": 541,
+"lang": 5.967,
+"laut": -5.8,
+"sicher": 0.6,
+"ton": 54.65
+},
+"frei/pad Lesung Nietzsche Maturity": {
+"flach": 0.006,
+"hell": 813,
+"lang": 7.211,
+"laut": -5.9,
+"sicher": 0.97,
+"ton": 56.9
+},
+"frei/pad Lesung Nietzsche Monsters": {
+"flach": 0.005,
+"hell": 794,
+"lang": 5.302,
+"laut": -5.7,
+"sicher": 0.6,
+"ton": 56.32
+},
+"frei/pad Lesung Nietzsche Moral Phenomena": {
+"flach": 0.001,
+"hell": 483,
+"lang": 5.419,
+"laut": -4.7,
+"sicher": 0.84,
+"ton": 59.18
+},
+"frei/pad Lesung Nietzsche Music": {
+"flach": 0.004,
+"hell": 641,
+"lang": 3.829,
+"laut": -5.4,
+"sicher": 0.73,
+"ton": 59.6
+},
+"frei/pad Lesung Nietzsche Signs Of Health": {
+"flach": 0.006,
+"hell": 819,
+"lang": 8.671,
+"laut": -4.9,
+"sicher": 0.5,
+"ton": 56.91
+},
+"frei/pad Lesung Nietzsche Tree Of Knowledge": {
+"flach": 0.003,
+"hell": 579,
+"lang": 3.131,
+"laut": -5.1,
+"sicher": 0.5,
+"ton": 59.26
+},
+"frei/pad Lesung Parmenides Thought And Being": {
+"flach": 0.004,
+"hell": 674,
+"lang": 3.312,
+"laut": -5.8,
+"sicher": 0.91,
+"ton": 44.48
+},
+"frei/pad Lesung Pythagoras Harmony And Number": {
+"flach": 0.001,
+"hell": 305,
+"lang": 6.187,
+"laut": -7.0,
+"sicher": 0.77,
+"ton": 47.91
+},
+"frei/pad Lesung Pythagoras Rhythm And Melody": {
+"flach": 0.002,
+"hell": 448,
+"lang": 4.443,
+"laut": -5.4,
+"sicher": 0.67,
+"ton": 49.29
+},
+"frei/pad Lesung Pythagoras Sound And Silence": {
+"flach": 0.001,
+"hell": 392,
+"lang": 3.805,
+"laut": -8.2,
+"sicher": 0.95,
+"ton": 47.64
+},
+"frei/pad Lesung Tao Augen blind": {
+"flach": 0.004,
+"hell": 1099,
+"lang": 6.899,
+"laut": -4.7,
+"sicher": 0.71,
+"ton": 48.25
+},
+"frei/pad Lesung Tao Das Weiche siegt": {
+"flach": 0.022,
+"hell": 1819,
+"lang": 3.888,
+"laut": -4.7,
+"sicher": 0.34,
+"ton": 77.32
+},
+"frei/pad Lesung Tao Das große Bild": {
+"flach": 0.003,
+"hell": 1063,
+"lang": 3.84,
+"laut": -5.5,
+"sicher": 0.62,
+"ton": 77.08
+},
+"frei/pad Lesung Tao Der Himmel ist ewig": {
+"flach": 0.015,
+"hell": 1637,
+"lang": 2.68,
+"laut": -5.1,
+"sicher": 0.61,
+"ton": 49.48
+},
+"frei/pad Lesung Tao Der Weise": {
+"flach": 0.007,
+"hell": 1254,
+"lang": 7.323,
+"laut": -5.6,
+"sicher": 0.6,
+"ton": 49.58
+},
+"frei/pad Lesung Tao Der ewige Name": {
+"flach": 0.037,
+"hell": 2479,
+"lang": 6.057,
+"laut": -2.8,
+"sicher": 0.6,
+"ton": 51.76
+},
+"frei/pad Lesung Tao Der ewige Sinn": {
+"flach": 0.037,
+"hell": 2479,
+"lang": 6.559,
+"laut": -5.1,
+"sicher": 0.59,
+"ton": 48.61
+},
+"frei/pad Lesung Tao Der große Ton": {
+"flach": 0.001,
+"hell": 774,
+"lang": 5.229,
+"laut": -5.1,
+"sicher": 0.89,
+"ton": 54.27
+},
+"frei/pad Lesung Tao Dreißig Speichen": {
+"flach": 0.018,
+"hell": 1576,
+"lang": 10.579,
+"laut": -5.4,
+"sicher": 0.6,
+"ton": 57.56
+},
+"frei/pad Lesung Tao Eins Zwei Drei": {
+"flach": 0.022,
+"hell": 1808,
+"lang": 14.793,
+"laut": -5.1,
+"sicher": 0.37,
+"ton": 64.62
+},
+"frei/pad Lesung Tao Geheimnis": {
+"flach": 0.017,
+"hell": 1674,
+"lang": 6.396,
+"laut": -5.8,
+"sicher": 0.9,
+"ton": 54.52
+},
+"frei/pad Lesung Tao Geist des Tals": {
+"flach": 0.024,
+"hell": 1956,
+"lang": 7.864,
+"laut": -6.1,
+"sicher": 0.85,
+"ton": 50.75
+},
+"frei/pad Lesung Tao Güte in der Liebe": {
+"flach": 0.008,
+"hell": 1429,
+"lang": 5.42,
+"laut": -6.0,
+"sicher": 0.3,
+"ton": 87.99
+},
+"frei/pad Lesung Tao Güte in der Tiefe": {
+"flach": 0.01,
+"hell": 1569,
+"lang": 6.146,
+"laut": -6.3,
+"sicher": 0.69,
+"ton": 45.76
+},
+"frei/pad Lesung Tao Kleine Fische": {
+"flach": 0.008,
+"hell": 1140,
+"lang": 7.675,
+"laut": -4.6,
+"sicher": 0.5,
+"ton": 54.33
+},
+"frei/pad Lesung Tao Nichtsein": {
+"flach": 0.013,
+"hell": 1729,
+"lang": 5.384,
+"laut": -4.2,
+"sicher": 0.42,
+"ton": 57.26
+},
+"frei/pad Lesung Tao Ohne aus der Tür": {
+"flach": 0.005,
+"hell": 1184,
+"lang": 5.044,
+"laut": -5.6,
+"sicher": 0.5,
+"ton": 61.9
+},
+"frei/pad Lesung Tao Ohren taub": {
+"flach": 0.002,
+"hell": 1155,
+"lang": 5.825,
+"laut": -5.0,
+"sicher": 0.95,
+"ton": 55.89
+},
+"frei/pad Lesung Tao Rückkehr": {
+"flach": 0.021,
+"hell": 1988,
+"lang": 8.443,
+"laut": -6.4,
+"sicher": 0.82,
+"ton": 57.64
+},
+"frei/pad Lesung Tao Sein und Nichtsein": {
+"flach": 0.011,
+"hell": 1489,
+"lang": 5.787,
+"laut": -5.6,
+"sicher": 0.55,
+"ton": 48.04
+},
+"frei/pad Lesung Tao Tausend Meilen": {
+"flach": 0.009,
+"hell": 1301,
+"lang": 7.054,
+"laut": -4.9,
+"sicher": 0.95,
+"ton": 55.13
+},
+"frei/pad Lesung Tao Wahre Worte": {
+"flach": 0.008,
+"hell": 1237,
+"lang": 7.473,
+"laut": -5.3,
+"sicher": 0.5,
+"ton": 50.15
+},
+"frei/pad Lesung Tao Wer sich selber besiegt": {
+"flach": 0.013,
+"hell": 1570,
+"lang": 8.407,
+"laut": -5.6,
+"sicher": 0.5,
+"ton": 52.68
+},
+"frei/pad Lesung Tao Wer sich selber kennt": {
+"flach": 0.016,
+"hell": 1545,
+"lang": 7.786,
+"laut": -6.7,
+"sicher": 0.61,
+"ton": 53.06
+},
+"frei/pad Lesung Tao Wer weiß redet nicht": {
+"flach": 0.006,
+"hell": 1268,
+"lang": 6.783,
+"laut": -5.7,
+"sicher": 0.34,
+"ton": 50.23
+},
+"frei/pad Lesung Tao Wie das Wasser": {
+"flach": 0.036,
+"hell": 2457,
+"lang": 8.817,
+"laut": -5.3,
+"sicher": 0.72,
+"ton": 57.88
+},
+"frei/pad Lesung Tao Wie eine Flöte": {
+"flach": 0.011,
+"hell": 1394,
+"lang": 5.723,
+"laut": -6.0,
+"sicher": 0.8,
+"ton": 51.23
+},
 "frei/pad Lufthorn 1": {
 "flach": 0.004,
 "hell": 1298,

@@ -1171,3 +1171,92 @@ Gebaut von `werkzeug/sprueche_bauen.py`. Alles gemeinfrei (CC0 1.0).
 | pad Trillerpfeife Dreifach | berechnet | `werkzeug/sprueche_bauen.py` |
 | pad Sub Drop | berechnet | `werkzeug/sprueche_bauen.py` |
 | pad Alarm | berechnet | `werkzeug/sprueche_bauen.py` |
+## Philosophie-Lesungen (LibriVox)
+
+Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`. Alle LibriVox-Aufnahmen sind gemeinfrei (Public Domain, https://librivox.org), ebenso die Übersetzungen (alle vor 1929 erschienen). Echte Aufnahmen, nur zugeschnitten und etwas verdichtet.
+
+- Laozi, Daodejing, deutsch von Richard Wilhelm (1911) – LibriVox „Daodejing (deutsch)“
+- Heraklit, Fragmente, englisch von G. T. W. Patrick (1889) – LibriVox „Ancient Greek Philosopher-Scientists“
+- Anaxagoras, Fragmente, englisch von John Burnet (1892) – LibriVox „Ancient Greek Philosopher-Scientists“
+- Parmenides, Fragmente, englisch von John Burnet (1892) – LibriVox „Ancient Greek Philosopher-Scientists“
+- Friedrich Nietzsche, Jenseits von Gut und Böse, Kapitel 4, englisch von Helen Zimmern (1907) – LibriVox „Beyond Good and Evil“
+- Pythagoreer (Zeugnisse bei Aristoteles u. a.), englisch – LibriVox „Ancient Greek Philosopher-Scientists“
+
+| Klang | Wortlaut | Stelle |
+|---|---|---|
+| pad Lesung Tao Der ewige Sinn | Der Sinn, der sich aussprechen lässt, ist nicht der ewige Sinn. | `daodejing_01_laozi_64kb.mp3` 38.95–45.75 s |
+| pad Lesung Tao Der ewige Name | Der Name, der sich nennen lässt, ist nicht der ewige Name. | `daodejing_01_laozi_64kb.mp3` 46.65–53.20 s |
+| pad Lesung Tao Nichtsein | Nichtsein nenne ich den Anfang von Himmel und Erde. | `daodejing_01_laozi_64kb.mp3` 54.05–59.65 s |
+| pad Lesung Tao Geheimnis | Des Geheimnisses noch tieferes Geheimnis ist das Tor … | `daodejing_01_laozi_64kb.mp3` 100.20–106.75 s |
+| pad Lesung Tao Sein und Nichtsein | Sein und Nichtsein erzeugen einander. | `daodejing_01_laozi_64kb.mp3` 140.40–146.30 s |
+| pad Lesung Tao Wie eine Flöte | Der Zwischenraum zwischen Himmel und Erde ist wie eine Flöte. | `daodejing_01_laozi_64kb.mp3` 365.30–371.20 s |
+| pad Lesung Tao Geist des Tals | Der Geist des Tals stirbt nicht, das heißt das dunkle Weib. | `daodejing_01_laozi_64kb.mp3` 394.90–403.55 s |
+| pad Lesung Tao Der Himmel ist ewig | Der Himmel ist ewig. | `daodejing_01_laozi_64kb.mp3` 422.80–425.30 s |
+| pad Lesung Tao Güte in der Tiefe | Beim Denken zeigt sich die Güte in der Tiefe. | `daodejing_01_laozi_64kb.mp3` 508.20–514.65 s |
+| pad Lesung Tao Güte in der Liebe | Beim Schenken zeigt sich die Güte in der Liebe. | `daodejing_01_laozi_64kb.mp3` 515.95–521.60 s |
+| pad Lesung Tao Dreißig Speichen | Dreißig Speichen umgeben eine Nabe: In ihrem Nichts besteht des Wagens Werk. | `daodejing_01_laozi_64kb.mp3` 702.00–712.75 s |
+| pad Lesung Tao Augen blind | Die fünf Farben machen der Menschen Augen blind. | `daodejing_01_laozi_64kb.mp3` 748.90–755.95 s |
+| pad Lesung Tao Ohren taub | Die fünf Töne machen der Menschen Ohren taub. | `daodejing_01_laozi_64kb.mp3` 756.45–762.40 s |
+| pad Lesung Tao Wer sich selber kennt | Wer andere kennt, ist klug. Wer sich selber kennt, ist weise. | `daodejing_02_laozi_64kb.mp3` 1047.90–1056.10 s |
+| pad Lesung Tao Wer sich selber besiegt | Wer andere besiegt, hat Kraft. Wer sich selber besiegt, ist stark. | `daodejing_02_laozi_64kb.mp3` 1056.90–1065.60 s |
+| pad Lesung Tao Das Weiche siegt | Das Weiche siegt über das Harte. | `daodejing_02_laozi_64kb.mp3` 1270.70–1274.45 s |
+| pad Lesung Tao Rückkehr | Rückkehr ist die Bewegung des Sinns. Schwachheit ist die Wirkung des Sinns. | `daodejing_03_laozi_64kb.mp3` 38.70–47.60 s |
+| pad Lesung Tao Der große Ton | Der große Ton hat unhörbaren Laut. | `daodejing_03_laozi_64kb.mp3` 165.10–170.50 s |
+| pad Lesung Tao Das große Bild | Das große Bild hat keine Form. | `daodejing_03_laozi_64kb.mp3` 171.00–175.30 s |
+| pad Lesung Tao Eins Zwei Drei | Der Sinn erzeugt die Eins. Die Eins erzeugt die Zwei. Die Zwei erzeugt die Drei. Die Drei erzeugt alle Dinge. | `daodejing_03_laozi_64kb.mp3` 195.10–211.30 s |
+| pad Lesung Tao Ohne aus der Tür | Ohne aus der Tür zu gehen, kennt man die Welt. | `daodejing_03_laozi_64kb.mp3` 489.80–495.30 s |
+| pad Lesung Tao Wer weiß redet nicht | Der Wissende redet nicht. Der Redende weiß nicht. | `daodejing_03_laozi_64kb.mp3` 1170.25–1177.10 s |
+| pad Lesung Tao Kleine Fische | Ein großes Land muss man leiten, wie man kleine Fischlein brät. | `daodejing_03_laozi_64kb.mp3` 1540.15–1548.00 s |
+| pad Lesung Tao Tausend Meilen | Eine Reise von tausend Meilen beginnt vor deinen Füßen. | `daodejing_04_laozi_64kb.mp3` 286.80–294.35 s |
+| pad Lesung Tao Wie das Wasser | Auf der ganzen Welt gibt es nichts Weicheres und Schwächeres als das Wasser. | `daodejing_04_laozi_64kb.mp3` 1317.65–1326.60 s |
+| pad Lesung Tao Wahre Worte | Wahre Worte sind nicht schön, schöne Worte sind nicht wahr. | `daodejing_04_laozi_64kb.mp3` 1523.95–1531.65 s |
+| pad Lesung Tao Der Weise | Der Weise ist nicht gelehrt, der Gelehrte ist nicht weise. | `daodejing_04_laozi_64kb.mp3` 1540.20–1547.90 s |
+| pad Lesung Heraklit Same River | Into the same river you could not step twice, for other and still other waters are flowing. | `agps_05_heraclitus_64kb.mp3` 457.30–464.00 s |
+| pad Lesung Heraklit We Are And Are Not | Into the same river we both step and do not step. We both are and are not. | `agps_05_heraclitus_64kb.mp3` 737.50–743.80 s |
+| pad Lesung Heraklit Exchanged For Fire | All things are exchanged for fire, and fire for all things. | `agps_05_heraclitus_64kb.mp3` 304.80–309.80 s |
+| pad Lesung Heraklit Ever Living Fire | An ever living fire, kindled in due measure, and in due measure extinguished. | `agps_05_heraclitus_64kb.mp3` 283.50–289.20 s |
+| pad Lesung Heraklit War Is The Father | War is the father and king of all. | `agps_05_heraclitus_64kb.mp3` 475.40–478.20 s |
+| pad Lesung Heraklit Hidden Harmony | The hidden harmony is better than the visible. | `agps_05_heraclitus_64kb.mp3` 503.20–505.95 s |
+| pad Lesung Heraklit Bow And Lyre | It is a harmony of oppositions, as in the case of the bow and of the lyre. | `agps_05_heraclitus_64kb.mp3` 495.00–500.10 s |
+| pad Lesung Heraklit Way Up And Down | The way upward and downward are one and the same. | `agps_05_heraclitus_64kb.mp3` 661.60–665.10 s |
+| pad Lesung Heraklit Nature Loves | Nature loves to conceal herself. | `agps_05_heraclitus_64kb.mp3` 173.20–175.50 s |
+| pad Lesung Heraklit Sun Is New | The sun is new every day. | `agps_05_heraclitus_64kb.mp3` 396.40–398.60 s |
+| pad Lesung Heraklit Character | A man's character is his demon. | `agps_05_heraclitus_64kb.mp3` 1072.20–1074.50 s |
+| pad Lesung Heraklit In Change Is Rest | In change is rest. | `agps_05_heraclitus_64kb.mp3` 755.30–757.10 s |
+| pad Lesung Heraklit Good And Evil | Good and evil are one. | `agps_05_heraclitus_64kb.mp3` 1379.10–1380.90 s |
+| pad Lesung Heraklit Child Playing | Time is a child playing draughts, a child's kingdom. | `agps_05_heraclitus_64kb.mp3` 726.30–730.40 s |
+| pad Lesung Heraklit From All Comes One | From all comes one, and from one all. | `agps_05_heraclitus_64kb.mp3` 580.00–583.35 s |
+| pad Lesung Heraklit Immortals Are Mortal | Immortals are mortal, mortals immortal, living in their death and dying in their life. | `agps_05_heraclitus_64kb.mp3` 636.10–642.65 s |
+| pad Lesung Heraklit Light At Night | Man, as a light at night, is lighted and extinguished. | `agps_05_heraclitus_64kb.mp3` 719.70–723.80 s |
+| pad Lesung Heraklit Dogs Bark | Dogs also bark at what they do not know. | `agps_05_heraclitus_64kb.mp3` 1031.20–1034.50 s |
+| pad Lesung Heraklit Beautiful Harmony | The unlike is joined together, and from differences results the most beautiful harmony. | `agps_05_heraclitus_64kb.mp3` 1335.30–1341.20 s |
+| pad Lesung Heraklit One World | For those who are awake there is one world in common. | `agps_05_heraclitus_64kb.mp3` 1535.10–1538.30 s |
+| pad Lesung Heraklit All Things Are One | It is wise for those who hear, not me, but the universal reason, to confess that all things are one. | `agps_05_heraclitus_64kb.mp3` 49.30–56.70 s |
+| pad Lesung Heraklit Gold Seekers | Gold seekers dig over much earth and find little gold. | `agps_05_heraclitus_64kb.mp3` 162.60–166.85 s |
+| pad Lesung Anaxagoras Hair | How can hair come from what is not hair? | `agps_01_anaxagoras_64kb.mp3` 320.80–323.65 s |
+| pad Lesung Anaxagoras Portion Of Everything | For in everything there is a portion of everything. | `agps_01_anaxagoras_64kb.mp3` 364.90–368.00 s |
+| pad Lesung Anaxagoras Mingling | For nothing comes into being or passes away, but there is a mingling and separation. | `agps_01_anaxagoras_64kb.mp3` 580.90–586.50 s |
+| pad Lesung Anaxagoras Vision Of The Unseen | What appears is a vision of the unseen. | `agps_01_anaxagoras_64kb.mp3` 643.30–646.10 s |
+| pad Lesung Parmenides Thought And Being | For it is the same thing that can be thought and that can be. | `agps_06_parmenides_64kb.mp3` 278.40–282.10 s |
+| pad Lesung Nietzsche Monsters | He who fights with monsters should be careful lest he thereby become a monster. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1116.85–1122.65 s |
+| pad Lesung Nietzsche Abyss | And if thou gaze long into an abyss, the abyss will also gaze into thee. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1123.60–1128.70 s |
+| pad Lesung Nietzsche Beyond Good And Evil | What is done out of love always takes place beyond good and evil. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1219.90–1224.95 s |
+| pad Lesung Nietzsche Music | By means of music the very passions enjoy themselves. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 589.50–593.50 s |
+| pad Lesung Nietzsche Moral Phenomena | There is no such thing as moral phenomena, but only a moral interpretation of phenomena. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 615.00–620.85 s |
+| pad Lesung Nietzsche Insanity | Insanity in individuals is something rare – but in groups, parties, nations and epochs it is the rule. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1254.40–1262.95 s |
+| pad Lesung Nietzsche Around The Hero | Around the hero everything becomes a tragedy; around the demigod everything becomes a satyr-play; and around God everything becomes – what? perhaps a world? | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1178.50–1191.20 s |
+| pad Lesung Nietzsche Love Every Fate | Everything now turns out best for me, I now love every fate: who would like to be my fate? | `beyondgoodandevil_04_nietzsche_64kb.mp3` 540.10–546.95 s |
+| pad Lesung Nietzsche Maturity | The maturity of man – that means, to have reacquired the seriousness that one had as a child at play. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 432.60–440.45 s |
+| pad Lesung Nietzsche Great Sentiments | It is not the strength, but the duration of great sentiments that makes great men. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 141.00–146.45 s |
+| pad Lesung Nietzsche Explained | The thing that is explained ceases to concern us. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 244.10–247.05 s |
+| pad Lesung Nietzsche Tree Of Knowledge | Where there is the tree of knowledge, there is always Paradise. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1207.30–1210.60 s |
+| pad Lesung Nietzsche Signs Of Health | Objection, evasion, joyous distrust, and love of irony are signs of health; everything absolute belongs to pathology. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1229.80–1239.90 s |
+| pad Lesung Nietzsche Concealing Oneself | To talk much about oneself may also be a means of concealing oneself. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1414.45–1419.40 s |
+| pad Lesung Nietzsche Desires | One loves ultimately one's desires, not the thing desired. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1485.80–1490.65 s |
+| pad Lesung Nietzsche Conscience | When one trains one's conscience, it kisses one while it bites. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 479.20–483.35 s |
+| pad Lesung Nietzsche Fetters | When one firmly fetters one's heart and keeps it prisoner, one can allow one's spirit many liberties. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 341.05–347.60 s |
+| pad Lesung Nietzsche Knowledge | One no longer loves one's knowledge sufficiently after one has communicated it. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1303.10–1307.90 s |
+| pad Lesung Nietzsche Echo | The disappointed one speaks: I listened for the echo and I heard only praise. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 487.80–493.60 s |
+| pad Lesung Pythagoras Sound And Silence | The distinction of sound and silence lies in their contrast with each other. | `agps_07_pythagoras_64kb.mp3` 337.40–341.05 s |
+| pad Lesung Pythagoras Harmony And Number | They assumed that the elements of numbers were the elements of all things, and that the whole heavens were harmony and number. | `agps_07_pythagoras_64kb.mp3` 491.10–497.10 s |
+| pad Lesung Pythagoras Rhythm And Melody | He first proved the motion of the seven stars to be rhythm and melody. | `agps_07_pythagoras_64kb.mp3` 2165.20–2169.40 s |
