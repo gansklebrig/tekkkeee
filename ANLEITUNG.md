@@ -103,6 +103,9 @@ Wie am Zynthian (0.63):
 - **Mehr Bänke, mit Nummern (ab 1.27):** über den Pads steht „Bank 8 · Tao von 27“, in der Liste der Bänke hat jede ihre
   Nummer. Neu: Tao 4 und Tao 5 (noch mehr Tao Te King, deutsch) und Trash, Trash 2, Trash 3 – herrlich sinnlose deutsche
   Sätze, ernst vorgelesen („Wie entsorgt man fach- und umweltgerecht sein Getriebeöl?“, „Gössner ist parteilos.“).
+- **Stimm-Effekte und viel mehr Sätze (ab 1.28):** über den Pads schaltet **„FX …“** die Stimm-Effekte durch – Radio, Rückwärts,
+  Tief, Hoch, Stotter, Einfrieren, Chor, Wortsalat; sie wirken nur auf die Pads. Unter „Pads, Flächen, Filterfeld, Stotter“ alle
+  Effekte zum Antippen und ihre Stärke. Dazu 23 neue Bänke (jetzt 50): Tao 6–13, Griechen 3–7, Nietzsche 3–7, Trash 4–8.
 - **Echo-Wurf Stärke (ab 1.22):** unter „Delay und Hall“ – 25 % (dezent) bis 100 % (voll).
 - **Wurfkarte:** Tipp oben auf den Namen (Muster · Tonart · Wurf) zeigt alles über den Wurf – Tempo, Tonart, Art, Bauart, Liedform,
   alle Klänge (Ausreißer mit ✦) – mit **Wurf passt / nein** und, wenn der Track mit einem Übergang kam, **Übergang war gut /

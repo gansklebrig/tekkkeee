@@ -52,7 +52,7 @@ async function ablauf(p, name) {
   await p.screenshot({ path: `${fotos}/${name}-01-raster.png` });
 
   // ---- aufgeräumt: im Normalfall ist nur das Nötige zu sehen, der Rest liegt in zugeklappten Bereichen ----
-  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 36 };   // live: + Pad-Bank ◂ ▸ (gewünscht: Bänke direkt an den Pads durchschalten)
+  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 37 };   // live: + Pad-Bank ◂ ▸ und der Stimm-Effekt-Knopf „FX“ (gewünscht: Bänke direkt an den Pads durchschalten)
   for (const a of Object.keys(grenzen)) {
     await ansicht(p, a);
     const n = await p.locator("#mitte [data-a]:visible, #mitte .rg:visible").count();
@@ -207,6 +207,12 @@ async function ablauf(p, name) {
   await tipp(p, '#mitte .padkopf [aria-label="vorige Bank"]');
   pruefe((await T(p, "padBank()")) === (await T(p, "T.padBaenke[T.padBaenke.length - 1]")), "Bank ◂ geht nicht zurück");
   await tipp(p, '#mitte .padkopf [aria-label="nächste Bank"]');
+  // Stimm-Effekte: „FX“ über den Pads schaltet durch und geht an den Klang-Kern
+  await p.evaluate(() => { window.__fx = []; const alt = window.ton; window.ton = (b) => { if (b && b.c === "pad_fx") window.__fx.push(b); return alt(b); }; T.e.stimm_fx = 0; });
+  await tipp(p, '#mitte .padkopf [aria-label="Stimm-Effekt"]');
+  pruefe(await T(p, "T.e.stimm_fx === 1 && window.__fx.length > 0 && window.__fx[window.__fx.length - 1].art === 1"), "„FX“ über den Pads schaltet den Stimm-Effekt nicht weiter (Radio)");
+  await p.screenshot({ path: `${fotos}/${name}-09-stimmeffekt.png` });
+  await p.evaluate(() => { T.e.stimm_fx = 0; padSend(); });
   await p.evaluate(() => { window.ton = window.__ton; T.uebZuletzt = { art: "filter", name: "Filterfahrt", von: "Tekk", von_name: "x", nach: T.p.stil, nach_name: T.p.name }; });
   await tipp(p, "#lage");
   pruefe(!!(await p.$('#blatt [data-a="uebUrteil"]')), "Tipp auf den Namen oben öffnet keine Wurfkarte mit Übergangs-Bewertung");

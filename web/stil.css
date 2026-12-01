@@ -239,6 +239,9 @@ label.leise { display: block; margin-top: 6px; }
 /* Pads (Live-Seite) */
 .padkopf { display: flex; gap: 6px; margin-bottom: 6px; align-items: stretch; }
 .padkopf .chip { min-width: 44px; min-height: 30px; padding-top: 2px; padding-bottom: 2px; }
+.padkopf .fxchip { position: relative; min-width: 92px; overflow: hidden; }
+.padkopf .fxchip.an { border-color: var(--k); color: var(--k); }
+.padkopf .fxchip i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--k); }
 .padkopf .padname { flex: 1; font-weight: 600; color: var(--gold, #e8b04a); display: flex; align-items: center; justify-content: center; }
 .padkopf .padname small { color: var(--leise); font-weight: 400; margin-left: 6px; }
 .padfeld { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }

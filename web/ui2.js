@@ -104,7 +104,12 @@ const XY_ZIELE = [["fres", "Resonanz"], ["dly_fb", "Echos"], ["drive", "Zerre"],
 function wurfSt() { const v = +T.e.wurf_echo; return v >= 0.1 && v <= 1 ? v : 1; }   // wie kräftig der Echo-Wurf zupackt (1 = voll)
 const PAD_VOREIN = { pad_laut: 1, pad_echo: 0.3, pad_hall: 0.25 };   // Pad-Pegel (1 = 100 %), Anteil der Pads im Echo und im Hall
 function padWert(k) { const v = T.e[k]; return v == null || !(v >= 0) ? PAD_VOREIN[k] : Math.min(k === "pad_laut" ? 3 : 1, +v); }
-function padSend() { ton({ c: "pad_send", echo: padWert("pad_echo"), hall: padWert("pad_hall") }); }
+// Stimm-Effekte – wirken nur auf die Pads (wie am Zynthian: REC halten + Regler 1/2)
+const STIMM_FX = [["aus", "#a69a8a"], ["Radio", "#ff9000"], ["Rückwärts", "#ff6096"], ["Tief", "#e5484d"], ["Hoch", "#f5d90a"], ["Stotter", "#ff6096"],
+  ["Einfrieren", "#ffd98a"], ["Chor", "#b04ad0"], ["Wortsalat", "#3dd68c"]];
+function stimmFx() { const v = T.e.stimm_fx | 0; return v >= 0 && v < STIMM_FX.length ? v : 0; }
+function stimmFxSt() { const v = T.e.stimm_fx_st; return v == null || !(v >= 0) ? 0.5 : Math.min(1, +v); }
+function padSend() { ton({ c: "pad_send", echo: padWert("pad_echo"), hall: padWert("pad_hall") }); ton({ c: "pad_fx", art: stimmFx(), st: stimmFxSt() }); }
 function padBank() { const b = T.e.pad_bank || "Stimmen"; return (T.padBaenke || [b]).includes(b) ? b : "Stimmen"; }
 function padBelegung() {
   if (!T.padBaenke) T.padBaenke = py("pad_baenke");
@@ -122,7 +127,9 @@ function padsHTML() {
   const baenke = T.padBaenke || [padBank()], nr = baenke.indexOf(padBank());
   return `<div class="padkopf"><button class="chip klein" data-a="padBankSchritt" data-v="-1" aria-label="vorige Bank">◂</button>` +
     `<span class="padname"><small>Bank</small>&nbsp;${nr + 1}&nbsp;·&nbsp;${esc(padBank())} <small>von ${baenke.length}</small></span>` +
-    `<button class="chip klein" data-a="padBankSchritt" data-v="1" aria-label="nächste Bank">▸</button></div><div class="padfeld">` +
+    `<button class="chip klein" data-a="padBankSchritt" data-v="1" aria-label="nächste Bank">▸</button>` +
+    `<button class="chip klein fxchip${stimmFx() ? " an" : ""}" style="--k:${STIMM_FX[stimmFx()][1]}" data-a="stimmFxWeiter" aria-label="Stimm-Effekt">FX ${STIMM_FX[stimmFx()][0]}` +
+    `${stimmFx() ? `<i style="width:${Math.round(stimmFxSt() * 100)}%"></i>` : ""}</button></div><div class="padfeld">` +
     padBelegung().map((pd, i) => `<button class="pk${pd.kennung ? "" : " leer"}" style="--k:${FARBEN[pd.farbe]}" data-pad="${i}"><small>${i + 1}</small><b>${esc(pd.name)}</b></button>`).join("") + `</div>`;
 }
 const STUFE = { 0: 1, 11: 1, 3: 1, 10: 2, 1: 2, 4: 2, 5: 2, 9: 3, 12: 3, 2: 3, 6: 3, 7: 3, 8: 4 };
@@ -180,8 +187,10 @@ function liveHTML() {
   h += klapp("l:feld", "Pads, Flächen, Filterfeld, Stotter", () => `<div class="reihe"><span class="leise">Pad-Bank:</span>` + (T.padBaenke || ["Stimmen"]).map((b, i) => `<button class="chip klein${b === padBank() ? " an" : ""}" data-a="padBankWahl" data-v="${esc(b)}">${i + 1}&nbsp;${esc(b)}</button>`).join("") +
     `</div>` + [["pad_laut", "Pad-Pegel", [0.5, 0.7, 1, 1.4, 2, 2.8]], ["pad_echo", "Pad-Echo", [0, 0.15, 0.3, 0.5, 0.75, 1]], ["pad_hall", "Pad-Hall", [0, 0.15, 0.3, 0.5, 0.75, 1]]].map(([k, n, st]) =>
       `<div class="reihe" style="margin-top:6px"><span class="leise">${n}:</span>` + st.map((v) => `<button class="chip klein${Math.abs(padWert(k) - v) < 0.03 ? " an" : ""}" data-a="padWertWahl" data-k="${k}" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>`).join("") + `
+    <div class="reihe" style="margin-top:6px"><span class="leise">Stimm-Effekt:</span>` + STIMM_FX.map(([n], i) => `<button class="chip klein${stimmFx() === i ? " an" : ""}" data-a="stimmFxWahl" data-v="${i}">${n}</button>`).join("") + `</div>
+    <div class="reihe" style="margin-top:6px"><span class="leise">Stärke:</span>` + [0.1, 0.3, 0.5, 0.7, 0.9, 1].map((v) => `<button class="chip klein${Math.abs(stimmFxSt() - v) < 0.03 ? " an" : ""}" data-a="stimmFxStWahl" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>
     <div class="reihe" style="margin-top:6px"><button class="chip klein${T.e.pad_stimmen !== false ? " an" : ""}" data-a="padStimmen">${T.e.pad_stimmen !== false ? "Pads folgen der Tonart" : "Pads: nicht gestimmt"}</button></div>
-    <div class="leise" style="margin:6px 0">Ein Pad feuert seinen Klang auf die nächste Achtel – Ansagen, Sätze, Weisheiten, Hupen, Effekte. Die Bank schaltest du mit ◂ ▸ direkt über den Pads. Pad-Echo und Pad-Hall: wie viel von jedem Pad ins Echo und in den Hall geht. Gestimmte Pads klingen in der Tonart des Tracks.</div><div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
+    <div class="leise" style="margin:6px 0">Ein Pad feuert seinen Klang auf die nächste Achtel – Ansagen, Sätze, Weisheiten, Hupen, Effekte. Die Bank schaltest du mit ◂ ▸ direkt über den Pads. Pad-Echo und Pad-Hall: wie viel von jedem Pad ins Echo und in den Hall geht. Gestimmte Pads klingen in der Tonart des Tracks. Stimm-Effekte wirken nur auf die Pads: Radio, Rückwärts, Tief (Dämon), Hoch (Kind), Stotter im Takt, Einfrieren (ein Ton bleibt stehen, bis du ein anderes Pad drückst oder ■), Chor in der Tonart, Wortsalat. „FX“ über den Pads schaltet sie durch.</div><div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Feld nach oben:</span>` +
     XY_ZIELE.map(([k, n]) => `<button class="chip klein${T.e.xy === k ? " an" : ""}" data-a="xyZiel" data-v="${k}">${n}</button>`).join("") + `</div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Stotter:</span>` +
@@ -610,6 +619,9 @@ const A = {
     geaendert(); zeichnen();
   },
   wurfStaerke(el) { T.e.wurf_echo = +el.dataset.v; geaendert(); zeichnen(); },
+  stimmFxWeiter() { T.e.stimm_fx = (stimmFx() + 1) % STIMM_FX.length; padSend(); geaendert(); zeichnen(); },
+  stimmFxWahl(el) { T.e.stimm_fx = +el.dataset.v; padSend(); geaendert(); zeichnen(); },
+  stimmFxStWahl(el) { T.e.stimm_fx_st = +el.dataset.v; padSend(); geaendert(); zeichnen(); },
   padStimmen() { T.e.pad_stimmen = T.e.pad_stimmen === false; geaendert(); zeichnen(); },
   padWertWahl(el) { T.e[el.dataset.k] = +el.dataset.v; padSend(); geaendert(); zeichnen(); },
   livePads() { T.e.live_pads = T.e.live_pads === false; geaendert(); zeichnen(); },

@@ -226,6 +226,7 @@ class TekkTon extends AudioWorkletProcessor {
     else if (c === "akzente") this.akzente = !!b.an;
     else if (c === "pad") x.tm_pad(b.slot | 0, +b.rate || 1, b.gain == null ? 0.8 : +b.gain, b.q ? 1 : 0);
     else if (c === "pad_stop") x.tm_pad_stop();
+    else if (c === "pad_fx") x.tm_pad_fx(b.art | 0, b.st == null ? 0.5 : +b.st);
     else if (c === "pad_send") x.tm_pad_send(b.echo == null ? 0.3 : +b.echo, b.hall == null ? 0.25 : +b.hall);
     else if (c === "sprung") {
       if (b.an && !this.sprung) { this.sprung = { von: b.von, wahl: b.wahl || [], scharf: false }; this.springen(); }
