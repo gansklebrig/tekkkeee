@@ -93,11 +93,16 @@ def main(ordner):
             zeilen.append(f"| pad Lesung {e['name']} | {e['text']} | `{e['quelle']}` {e['von']:.2f}–{e['bis']:.2f} s |")
             werke[e["werk"]] = True
     liz = os.path.join(ZIEL, "LIZENZ.md")
-    text = open(liz, encoding="utf-8").read().split(KOPF)[0].rstrip("\n")
+    alt = open(liz, encoding="utf-8").read()
+    vorn, _, rest = alt.partition(KOPF)
+    rest = rest.partition("\n## ")[2]                       # spätere Abschnitte (z. B. Trash) bleiben erhalten
+    text = vorn.rstrip("\n")
     text += (KOPF + "\n\nGebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`. Alle LibriVox-Aufnahmen sind "
              "gemeinfrei (Public Domain, https://librivox.org), ebenso die Übersetzungen (alle vor 1929 erschienen). Echte Aufnahmen, "
              "nur zugeschnitten und etwas verdichtet.\n\n" + "\n".join(f"- {w}" for w in werke) +
              "\n\n| Klang | Wortlaut | Stelle |\n|---|---|---|\n" + "\n".join(zeilen) + "\n")
+    if rest:
+        text += "\n## " + rest
     open(liz, "w", encoding="utf-8").write(text)
     print(len(zeilen), "Sätze aus Lesungen")
 

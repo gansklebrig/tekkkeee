@@ -913,11 +913,12 @@ class App:
         except (TypeError, ValueError):
             return 1.0
 
-    def wurf_staerke_dreh(self, key, d):
+    def wurf_staerke_dreh(self, key, d, rund=False):
         st = self.WURF_STUFEN
-        i = min(range(len(st)), key=lambda j: abs(st[j] - self.wurf_staerke(key)))
-        self.e[key] = st[max(0, min(len(st) - 1, i + (1 if d > 0 else -1)))]
+        i = min(range(len(st)), key=lambda j: abs(st[j] - self.wurf_staerke(key))) + (1 if d > 0 else -1)
+        self.e[key] = st[i % len(st) if rund else max(0, min(len(st) - 1, i))]
         json_speichern(EINST, self.e)
+        self.melde(("Echo-Wurf" if key == "wurf_echo" else "Hall-Wurf") + f": Stärke {self.e[key] * 100:.0f} %", 1.5)
 
     def hall_wurf(self, an):
         """Halten: alles außer Kick und Bass taucht in einen großen Hall. Loslassen: zurück, der Raum klingt aus."""
@@ -1999,6 +2000,7 @@ class App:
                "dreh": lambda d=0: (e.__setitem__("tonart_wandert", not e.get("tonart_wandert", True)), json_speichern(EINST, e))},
               {"text": "Übergang beim Würfeln", "wert": lambda: "sofort umschalten" if not e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(e.get("ueb_art")) or "jedes Mal anders"),
                "ok": self.uebergang_liste},
+              {"kopf": True, "text": "Pads und Effekt-Würfe"},
               {"text": "Pads: Pegel", "wert": lambda: f"{self.pad_wert('pad_laut') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_laut", d)},
               {"text": "Pads: zur Tonart stimmen", "wert": janein("pad_stimmen"), "dreh": schalter("pad_stimmen", False)},
               {"text": "Pads: Echo-Anteil", "wert": lambda: f"{self.pad_wert('pad_echo') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_echo", d)},
@@ -2620,6 +2622,12 @@ class App:
             self._mikro_baenke = [n for n, _ in mikro.baenke(DATEN)]
         return pads.BANK_NAMEN + self._mikro_baenke
 
+    def pad_bank_text(self):
+        """„8/27 · Tao“ – Nummer der Bank, wie viele es gibt, Name"""
+        namen = self.pad_bank_namen()
+        b = self.pad_bank()
+        return f"{namen.index(b) + 1}/{len(namen)} · {b}" if b in namen else b
+
     def pad_bank(self):
         b = self.e.get("pad_bank", "Stimmen")
         return b if b in pads.BAENKE or b in self.pad_bank_namen() else "Stimmen"
@@ -2813,7 +2821,7 @@ class App:
         self.e["pad_bank"] = namen[(namen.index(self.pad_bank()) + d) % len(namen)]
         json_speichern(EINST, self.e)
         self.pads_laden()
-        self.melde("Pad-Bank: " + self.pad_bank(), 1.2)
+        self.melde("Pad-Bank " + self.pad_bank_text(), 1.2)
 
     def alles_loslassen(self):
         """Jeden gehaltenen Effekt beenden (Aufbau, Break, Stotter, Echo-/Hall-Wurf, Tauchen, Springen, Ausdünnen) – nichts bleibt hängen."""

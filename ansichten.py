@@ -495,7 +495,7 @@ def buehne(app):
         if da:
             app.zonen.neu(r, down=lambda q, i=i: app.pad_spielen(i))
     rb = _r(app, 312, 268, 186, 30)
-    knopf(app, rb, "Bank: " + app.pad_bank() + " ▸", tipp=lambda q: app.pad_bank_weiter(1), groesse=12, text_farbe=B.GOLD2)
+    knopf(app, rb, "Bank " + app.pad_bank_text() + " ▸", tipp=lambda q: app.pad_bank_weiter(1), groesse=12, text_farbe=B.GOLD2)
     rp = _r(app, 502, 268, 92, 30)
     knopf(app, rp, f"Pegel {int(round(app.pad_wert('pad_laut') * 100))} %", tipp=lambda q: app.pad_pegel_weiter(), groesse=12)
     rm = _r(app, 598, 268, 90, 30)                              # Mikro: aufnehmen → neue Bank (REC halten + F3)
@@ -921,8 +921,11 @@ def effekt_pult(app):
     sch(4 + hb + 3, 346, "sc_time", B.ORANGE)
     vb = (INHALT_B - 8) / 4
     knopf(app, _r(app, 4, 398, vb - 4, 28), "Delay " + app.glob_text("dly_time"), tipp=lambda q: app.glob_aendern("dly_time", wert=(g["dly_time"] + 1) % len(M.DLY_ZEITEN)), groesse=12)
-    knopf(app, _r(app, 4 + vb, 398, vb - 4, 28), "Zerre " + app.glob_text("drive"), tipp=lambda q: app.glob_aendern("drive", wert=(round(g["drive"] * 4) + 1) % 5 / 4), groesse=12)
-    knopf(app, _r(app, 4 + 2 * vb, 398, vb - 4, 28), "Filter Mitte", tipp=lambda q: app.glob_aendern("filter", wert=0.5), groesse=12)
+    # Stärke der gehaltenen Würfe (ALT + F1 / F2): antippen = nächste Stufe (25 … 100 %, dann wieder von vorn)
+    knopf(app, _r(app, 4 + vb, 398, vb - 4, 28), f"Echo-Wurf {app.wurf_staerke('wurf_echo') * 100:.0f} %",
+          tipp=lambda q: app.wurf_staerke_dreh("wurf_echo", 1, rund=True), groesse=12, text_farbe=B.GOLD2)
+    knopf(app, _r(app, 4 + 2 * vb, 398, vb - 4, 28), f"Hall-Wurf {app.wurf_staerke('wurf_hall') * 100:.0f} %",
+          tipp=lambda q: app.wurf_staerke_dreh("wurf_hall", 1, rund=True), groesse=12, text_farbe=B.GOLD2)
     knopf(app, _r(app, 4 + 3 * vb, 398, vb - 4, 28), "Mitschnitt", tipp=lambda q: app.mitschnitt_setzen(not app.mitschnitt), aktiv=app.mitschnitt, farbe=B.ROT, groesse=12)
 
 

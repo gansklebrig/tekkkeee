@@ -215,7 +215,9 @@ def main(kenney, kerstin, piper_stimme):
         ablegen(name, x / np.abs(x).max() * 0.9, "berechnet", "`werkzeug/sprueche_bauen.py`")
 
     liz = os.path.join(ZIEL, "LIZENZ.md")
-    text = open(liz, encoding="utf-8").read().split(KOPF)[0].rstrip("\n")
+    vorn, _, rest = open(liz, encoding="utf-8").read().partition(KOPF)
+    rest = rest.partition("\n## ")[2]                       # spätere Abschnitte (Lesungen, Trash) bleiben erhalten
+    text = vorn.rstrip("\n")
     text += (KOPF + "\n\nGebaut von `werkzeug/sprueche_bauen.py`. Alles gemeinfrei (CC0 1.0).\n\n"
              "- **Ansagen und Spiel-Effekte:** Kenney (www.kenney.nl) – Voiceover Pack, Voiceover Pack (Fighter), Digital SFX, Sci-Fi Sounds – CC0. "
              "Geholt vom Spiegel https://github.com/zuujis-cc0/opengameart-kenney-sound-effect\n"
@@ -226,6 +228,8 @@ def main(kenney, kerstin, piper_stimme):
              "Aufnahme daraus. Wer ganz sichergehen will, löscht die Dateien `pad Weisheit …`.\n"
              "- **Lufthorn, Trillerpfeife, Sub Drop, Alarm:** berechnet.\n\n"
              "| Klang | Quelle | Datei / Text |\n|---|---|---|\n" + "\n".join(zeilen) + "\n")
+    if rest:
+        text += "\n## " + rest
     open(liz, "w", encoding="utf-8").write(text)
     print(len(zeilen), "Klänge im Fach pad")
 

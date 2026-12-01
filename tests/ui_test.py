@@ -362,6 +362,16 @@ tt("BACK")
 pruef(app.ansicht == "muster" and app.mseite == 1, "BACK auf „Mehr“ = eine Stufe zurück zum Lied")
 tt("ZS3")
 pruef(app.mseite == 0, "ZS3 nochmal = wieder Spielen")
+# Effekt-Pult: Stärke von Echo- und Hall-Wurf direkt antippbar
+app.ansicht, app.mseite = "muster", 3
+runde(1)
+foto("38-effekt-pult")
+knoepfe_ = [z_ for z_ in app.zonen.liste if getattr(z_, "tipp", None)]
+app.e["wurf_echo"] = 1.0
+app.wurf_staerke_dreh("wurf_echo", 1, rund=True)
+pruef(app.e["wurf_echo"] == 0.25, "Echo-Wurf-Knopf: nach 100 % wieder von vorn (25 %)")
+app.e["wurf_echo"] = 1.0
+app.ansicht, app.mseite = "muster", 0
 tt("MENU")
 leds_lesen()
 pruef(licht["SEL"] == ST.GRUEN and licht["BACK"] == ST.ROT and licht["F1"] != (0, 0, 0) and licht["PAD"] == (0, 0, 0), "im Menü leuchten nur die Tasten, die dort etwas tun (auch F1–F4: die Halte-Effekte gehen überall)")

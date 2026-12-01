@@ -11,6 +11,10 @@ def _l(name):
     return ("pad Lesung " + name,)
 
 
+def _t(name):
+    return ("pad Trash " + name,)
+
+
 def _a(*namen):
     return tuple("pad " + n for n in namen)
 
@@ -116,6 +120,26 @@ BAENKE = {
         ("Kleine Fische", 6, _l("Tao Kleine Fische"), False),
         ("Der Weise", 7, _l("Tao Der Weise"), False),
     ],
+    "Tao 4": [
+        ("Wirken ohne Handeln", 0, _l("Tao Wirken ohne Handeln"), False),
+        ("Immer strömend", 1, _l("Tao Immer strömend"), False),
+        ("Opferhunde", 2, _l("Tao Opferhunde"), False),
+        ("Festhalten", 3, _l("Tao Festhalten"), False),
+        ("Werk vollbracht", 4, _l("Tao Werk vollbracht"), False),
+        ("Herzen toll", 5, _l("Tao Herzen toll"), False),
+        ("Schaffe Leere", 6, _l("Tao Schaffe Leere"), False),
+        ("Halb wird ganz", 7, _l("Tao Halb wird ganz"), False),
+    ],
+    "Tao 5": [
+        ("Es gibt ein Ding", 0, _l("Tao Es gibt ein Ding"), False),
+        ("Lernen und Sinn", 1, _l("Tao Lernen und Sinn"), False),
+        ("Weich und schwach", 2, _l("Tao Weich und schwach"), False),
+        ("Mund verschließen", 3, _l("Tao Mund verschließen"), False),
+        ("Gnade", 4, _l("Tao Gnade"), False),
+        ("Ohne Machen", 5, _l("Tao Ohne Machen"), False),
+        ("Das Allerweichste", 6, _l("Tao Das Allerweichste"), False),
+        ("Verliert nichts", 7, _l("Tao Verliert nichts"), False),
+    ],
     "Heraklit": [
         ("Same River", 0, _l("Heraklit Same River"), False),
         ("We Are, Are Not", 1, _l("Heraklit We Are And Are Not"), False),
@@ -185,6 +209,36 @@ BAENKE = {
         ("Catch Myself", 5, _l("Hume Catch Myself"), False),
         ("Above the Clouds", 6, _l("Hume Above The Clouds"), False),
         ("True Sceptic", 7, _l("Hume True Sceptic"), False),
+    ],
+    "Trash": [
+        ("Kommissionspräsidentin!", 0, _t("Frau Kommissionspräsidentin"), False),
+        ("Oomen-Ruijten, bitte!", 1, _t("Frau Oomen-Ruijten bitte"), False),
+        ("Verzögert-epigäisch", 2, _t("Verzögert epigäisch"), False),
+        ("Embryo gekrümmt", 3, _t("Der Embryo ist gekrümmt"), False),
+        ("Gössner parteilos", 4, _t("Gössner ist parteilos"), False),
+        ("Getriebeöl", 5, _t("Getriebeöl"), False),
+        ("Tanz subventionieren", 6, _t("Tanz subventionieren"), False),
+        ("Alles Leben auslöschen", 7, _t("Alles Leben auslöschen"), False),
+    ],
+    "Trash 2": [
+        ("Neunkirchen-Seelscheid", 0, _t("Neunkirchen-Seelscheid"), False),
+        ("Achänen, Pappus", 1, _t("Achänen und Pappus"), False),
+        ("USB-Schnittstelle", 2, _t("USB-Schnittstelle"), False),
+        ("Interlaken?", 3, _t("Was ist in Interlaken passiert"), False),
+        ("Der Verbraucher", 4, _t("Liest der Verbraucher"), False),
+        ("Herr Kommissar", 5, _t("Herr Kommissar"), False),
+        ("Feuerstöße", 6, _t("Feuerstöße"), False),
+        ("Besitzt einen Hund", 7, _t("Besitzt einen Hund"), False),
+    ],
+    "Trash 3": [
+        ("Myon-Kammern", 0, _t("Myon-Kammern"), False),
+        ("Staubfäden", 1, _t("Staubfäden"), False),
+        ("Junge Leute gehen weg", 2, _t("Die jungen Leute gehen weg"), False),
+        ("Bangladesch", 3, _t("Neujahr in Bangladesch"), False),
+        ("Olivbraun", 4, _t("Überwiegend olivbraun"), False),
+        ("Band löste sich auf", 5, _t("Die Band löste sich auf"), False),
+        ("Zukunft der Menschheit", 6, _t("Zukunft der Menschheit"), False),
+        ("Diskussionen dauern", 7, _t("Die Diskussionen dauern an"), False),
     ],
     "Chops": [
         ("Ah-Chop", 0, ("stimme Chop Ah 2",), True),
@@ -258,7 +312,7 @@ def _finden(anfaenge):
 def _sprache(kennung):
     """gesprochen (Ansage, Satz, Weisheit, Ruf)? Dann darf nur ganz sanft gestimmt werden."""
     n = kennung.split("/", 1)[-1]
-    return n.startswith(("pad Ansage ", "pad Satz ", "pad Weisheit ", "pad Lesung ", "stimme Ruf ", "stimme Ausruf ", "stimme Growl ", "stimme Roboter", "stimme Mehackit"))
+    return n.startswith(("pad Ansage ", "pad Satz ", "pad Weisheit ", "pad Lesung ", "pad Trash ", "stimme Ruf ", "stimme Ausruf ", "stimme Growl ", "stimme Roboter", "stimme Mehackit"))
 
 
 def _verschiebung(kennung, gestimmt, grundton, skala, stimmen):

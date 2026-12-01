@@ -144,7 +144,7 @@ def _karte(app):
         elif e == "PAD":
             k.update(F1=("Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], GRUEN if app.rmodus != "schritt" else dunkler(GRUEN, 0.3)), F2=("Takt 1 → alle", ORANGE))
         elif e == "REC":
-            k.update(F1=("Bank ▸ " + app.pad_bank(), GOLD), F2=("Bank ◂ zurück", GOLD), PLAY=("■ Aufnahme fertig" if app.mikro_an else "● Mikro aufnehmen", ROT), STOP=("alles still", ROT))
+            k.update(F1=("Bank ▸ " + app.pad_bank_text(), GOLD), F2=("Bank ◂ zurück", GOLD), PLAY=("■ Aufnahme fertig" if app.mikro_an else "● Mikro aufnehmen", ROT), STOP=("alles still", ROT))
         elif e == "TEMPO":
             k.update(F1=("Speichern: dann Szene drücken", ROT if app.sz_speichern else dunkler(ROT, 0.3)), F2=("alle laut", GOLD))
         else:

@@ -1076,3 +1076,16 @@ Hilfsprogramm). Reißt die Verbindung ab, wird sie von selbst neu aufgebaut.
 **Das Hilfsprogramm** (zita-ajbridge) wird beim Update auf 0.70 gleich mitgeladen. Fehlt es trotzdem, steht im Menü beim
 Mikro „Hilfsprogramm fehlt“ – dann „USB-Mikro: Hilfsprogramm laden“ antippen (Internet nötig) und das Mikro neu einstecken.
 Nicht im Auftritts-Modus.
+
+## Mehr Sprüche und Bank-Nummern (ab 0.71)
+
+- **Bank-Nummern:** der Knopf auf der Bühne zeigt jetzt „Bank 8/27 · Tao ▸“ (Nummer / wie viele es gibt · Name), ebenso die
+  Meldung beim Weiterschalten und die Tastenkarte (REC halten). Eigene Mikro-Bänke zählen hinten mit.
+- **Tao 4 · Tao 5:** sechzehn weitere Sätze aus dem Tao Te King (deutsch): „Der Sinn ist immer strömend“, „Schaffe Leere bis
+  zum Höchsten“, „Rennen und Jagen machen der Menschen Herzen toll“, „Der Sinn ist ewig ohne Machen, und nichts bleibt ungemacht“ …
+- **Trash · Trash 2 · Trash 3:** vierundzwanzig herrlich sinnlose deutsche Sätze, ernst vorgelesen (echte Aufnahmen, frei
+  nutzbar): „Wie entsorgt man fach- und umweltgerecht sein Getriebeöl?“, „Die Stadt Essen wollte nicht mehr den Tanz
+  subventionieren.“, „Der Samen keimt verzögert-epigäisch.“, „Frau Oomen-Ruijten, bitte!“ …
+- **Stärke von Echo-Wurf und Hall-Wurf leichter zu finden:** im Effekt-Pult (Spielen → Lied → Mehr → „Effekt-Pult ▸“, oder
+  ALT zweimal antippen) unten zwei Knöpfe „Echo-Wurf 100 %“ und „Hall-Wurf 100 %“ – antippen = nächste Stufe (25, 40, 55,
+  70, 85, 100 %, dann wieder von vorn). Im MENU stehen sie jetzt unter der eigenen Überschrift „Pads und Effekt-Würfe“.

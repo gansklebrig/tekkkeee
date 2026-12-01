@@ -5351,6 +5351,14 @@
 "sicher": 0.71,
 "ton": 48.25
 },
+"frei/pad Lesung Tao Das Allerweichste": {
+"flach": 0.008,
+"hell": 1034,
+"lang": 7.817,
+"laut": -5.7,
+"sicher": 0.62,
+"ton": 54.27
+},
 "frei/pad Lesung Tao Das Weiche siegt": {
 "flach": 0.022,
 "hell": 1819,
@@ -5423,6 +5431,22 @@
 "sicher": 0.37,
 "ton": 64.62
 },
+"frei/pad Lesung Tao Es gibt ein Ding": {
+"flach": 0.026,
+"hell": 2159,
+"lang": 5.617,
+"laut": -5.1,
+"sicher": 0.16,
+"ton": 57.83
+},
+"frei/pad Lesung Tao Festhalten": {
+"flach": 0.008,
+"hell": 1180,
+"lang": 8.775,
+"laut": -3.5,
+"sicher": 0.73,
+"ton": 52.23
+},
 "frei/pad Lesung Tao Geheimnis": {
 "flach": 0.017,
 "hell": 1674,
@@ -5438,6 +5462,14 @@
 "laut": -6.1,
 "sicher": 0.85,
 "ton": 50.75
+},
+"frei/pad Lesung Tao Gnade": {
+"flach": 0.008,
+"hell": 1538,
+"lang": 3.739,
+"laut": -6.2,
+"sicher": 0.5,
+"ton": 53.09
 },
 "frei/pad Lesung Tao Güte in der Liebe": {
 "flach": 0.008,
@@ -5455,6 +5487,30 @@
 "sicher": 0.69,
 "ton": 45.76
 },
+"frei/pad Lesung Tao Halb wird ganz": {
+"flach": 0.028,
+"hell": 2241,
+"lang": 7.697,
+"laut": -5.5,
+"sicher": 0.33,
+"ton": 51.63
+},
+"frei/pad Lesung Tao Herzen toll": {
+"flach": 0.012,
+"hell": 1485,
+"lang": 5.074,
+"laut": -4.8,
+"sicher": 0.37,
+"ton": 52.45
+},
+"frei/pad Lesung Tao Immer strömend": {
+"flach": 0.002,
+"hell": 1050,
+"lang": 8.011,
+"laut": -5.1,
+"sicher": 0.34,
+"ton": 50.92
+},
 "frei/pad Lesung Tao Kleine Fische": {
 "flach": 0.008,
 "hell": 1140,
@@ -5463,6 +5519,22 @@
 "sicher": 0.5,
 "ton": 54.33
 },
+"frei/pad Lesung Tao Lernen und Sinn": {
+"flach": 0.006,
+"hell": 1196,
+"lang": 9.83,
+"laut": -5.6,
+"sicher": 0.6,
+"ton": 52.59
+},
+"frei/pad Lesung Tao Mund verschließen": {
+"flach": 0.022,
+"hell": 1780,
+"lang": 5.406,
+"laut": -5.8,
+"sicher": 0.83,
+"ton": 54.21
+},
 "frei/pad Lesung Tao Nichtsein": {
 "flach": 0.013,
 "hell": 1729,
@@ -5470,6 +5542,14 @@
 "laut": -4.2,
 "sicher": 0.42,
 "ton": 57.26
+},
+"frei/pad Lesung Tao Ohne Machen": {
+"flach": 0.014,
+"hell": 1382,
+"lang": 7.554,
+"laut": -5.4,
+"sicher": 0.6,
+"ton": 53.01
 },
 "frei/pad Lesung Tao Ohne aus der Tür": {
 "flach": 0.005,
@@ -5487,6 +5567,14 @@
 "sicher": 0.95,
 "ton": 55.89
 },
+"frei/pad Lesung Tao Opferhunde": {
+"flach": 0.019,
+"hell": 1740,
+"lang": 9.602,
+"laut": -4.7,
+"sicher": 0.78,
+"ton": 55.34
+},
 "frei/pad Lesung Tao Rückkehr": {
 "flach": 0.021,
 "hell": 1988,
@@ -5494,6 +5582,14 @@
 "laut": -6.4,
 "sicher": 0.82,
 "ton": 57.64
+},
+"frei/pad Lesung Tao Schaffe Leere": {
+"flach": 0.02,
+"hell": 1682,
+"lang": 6.445,
+"laut": -5.5,
+"sicher": 0.58,
+"ton": 55.91
 },
 "frei/pad Lesung Tao Sein und Nichtsein": {
 "flach": 0.011,
@@ -5511,6 +5607,14 @@
 "sicher": 0.95,
 "ton": 55.13
 },
+"frei/pad Lesung Tao Verliert nichts": {
+"flach": 0.012,
+"hell": 1422,
+"lang": 4.949,
+"laut": -5.6,
+"sicher": 0.6,
+"ton": 53.68
+},
 "frei/pad Lesung Tao Wahre Worte": {
 "flach": 0.008,
 "hell": 1237,
@@ -5518,6 +5622,14 @@
 "laut": -5.3,
 "sicher": 0.5,
 "ton": 50.15
+},
+"frei/pad Lesung Tao Weich und schwach": {
+"flach": 0.012,
+"hell": 1544,
+"lang": 12.323,
+"laut": -5.4,
+"sicher": 0.65,
+"ton": 55.03
 },
 "frei/pad Lesung Tao Wer sich selber besiegt": {
 "flach": 0.013,
@@ -5543,6 +5655,14 @@
 "sicher": 0.34,
 "ton": 50.23
 },
+"frei/pad Lesung Tao Werk vollbracht": {
+"flach": 0.024,
+"hell": 1908,
+"lang": 8.705,
+"laut": -5.3,
+"sicher": 0.36,
+"ton": 57.09
+},
 "frei/pad Lesung Tao Wie das Wasser": {
 "flach": 0.036,
 "hell": 2457,
@@ -5558,6 +5678,14 @@
 "laut": -6.0,
 "sicher": 0.8,
 "ton": 51.23
+},
+"frei/pad Lesung Tao Wirken ohne Handeln": {
+"flach": 0.001,
+"hell": 963,
+"lang": 7.425,
+"laut": -4.4,
+"sicher": 0.8,
+"ton": 56.22
 },
 "frei/pad Lufthorn 1": {
 "flach": 0.004,
@@ -5806,6 +5934,198 @@
 "laut": -6.5,
 "sicher": 0.5,
 "ton": 46.13
+},
+"frei/pad Trash Achänen und Pappus": {
+"flach": 0.001,
+"hell": 746,
+"lang": 2.446,
+"laut": -7.9,
+"sicher": 0.27,
+"ton": 49.83
+},
+"frei/pad Trash Alles Leben auslöschen": {
+"flach": 0.0,
+"hell": 601,
+"lang": 1.641,
+"laut": -7.7,
+"sicher": 0.83,
+"ton": 55.27
+},
+"frei/pad Trash Besitzt einen Hund": {
+"flach": 0.0,
+"hell": 688,
+"lang": 2.967,
+"laut": -7.3,
+"sicher": 0.5,
+"ton": 54.98
+},
+"frei/pad Trash Der Embryo ist gekrümmt": {
+"flach": 0.0,
+"hell": 530,
+"lang": 1.364,
+"laut": -10.5,
+"sicher": 0.6,
+"ton": 52.76
+},
+"frei/pad Trash Die Band löste sich auf": {
+"flach": 0.002,
+"hell": 814,
+"lang": 1.618,
+"laut": -6.5,
+"sicher": 0.6,
+"ton": 53.41
+},
+"frei/pad Trash Die Diskussionen dauern an": {
+"flach": 0.001,
+"hell": 731,
+"lang": 2.562,
+"laut": -7.4,
+"sicher": 0.82,
+"ton": 54.23
+},
+"frei/pad Trash Die jungen Leute gehen weg": {
+"flach": 0.0,
+"hell": 559,
+"lang": 1.245,
+"laut": -7.4,
+"sicher": 0.84,
+"ton": 54.12
+},
+"frei/pad Trash Feuerstöße": {
+"flach": 0.001,
+"hell": 686,
+"lang": 2.917,
+"laut": -7.9,
+"sicher": 0.5,
+"ton": 53.95
+},
+"frei/pad Trash Frau Kommissionspräsidentin": {
+"flach": 0.001,
+"hell": 602,
+"lang": 1.741,
+"laut": -7.6,
+"sicher": 0.93,
+"ton": 54.5
+},
+"frei/pad Trash Frau Oomen-Ruijten bitte": {
+"flach": 0.0,
+"hell": 482,
+"lang": 1.512,
+"laut": -10.8,
+"sicher": 0.6,
+"ton": 55.89
+},
+"frei/pad Trash Getriebeöl": {
+"flach": 0.0,
+"hell": 581,
+"lang": 3.64,
+"laut": -8.2,
+"sicher": 0.68,
+"ton": 54.43
+},
+"frei/pad Trash Gössner ist parteilos": {
+"flach": 0.001,
+"hell": 796,
+"lang": 1.254,
+"laut": -6.4,
+"sicher": 0.5,
+"ton": 58.15
+},
+"frei/pad Trash Herr Kommissar": {
+"flach": 0.001,
+"hell": 666,
+"lang": 1.82,
+"laut": -8.6,
+"sicher": 0.49,
+"ton": 57.78
+},
+"frei/pad Trash Liest der Verbraucher": {
+"flach": 0.0,
+"hell": 627,
+"lang": 1.778,
+"laut": -8.2,
+"sicher": 0.5,
+"ton": 58.38
+},
+"frei/pad Trash Myon-Kammern": {
+"flach": 0.001,
+"hell": 721,
+"lang": 3.306,
+"laut": -9.1,
+"sicher": 0.68,
+"ton": 53.06
+},
+"frei/pad Trash Neujahr in Bangladesch": {
+"flach": 0.002,
+"hell": 1103,
+"lang": 1.839,
+"laut": -7.4,
+"sicher": 0.6,
+"ton": 52.6
+},
+"frei/pad Trash Neunkirchen-Seelscheid": {
+"flach": 0.001,
+"hell": 606,
+"lang": 2.254,
+"laut": -7.6,
+"sicher": 0.79,
+"ton": 54.09
+},
+"frei/pad Trash Staubfäden": {
+"flach": 0.002,
+"hell": 843,
+"lang": 2.42,
+"laut": -7.5,
+"sicher": 0.75,
+"ton": 55.08
+},
+"frei/pad Trash Tanz subventionieren": {
+"flach": 0.001,
+"hell": 706,
+"lang": 2.767,
+"laut": -9.9,
+"sicher": 0.67,
+"ton": 53.73
+},
+"frei/pad Trash USB-Schnittstelle": {
+"flach": 0.002,
+"hell": 645,
+"lang": 3.12,
+"laut": -4.0,
+"sicher": 0.5,
+"ton": 51.01
+},
+"frei/pad Trash Verzögert epigäisch": {
+"flach": 0.001,
+"hell": 656,
+"lang": 2.312,
+"laut": -8.0,
+"sicher": 0.81,
+"ton": 54.76
+},
+"frei/pad Trash Was ist in Interlaken passiert": {
+"flach": 0.001,
+"hell": 679,
+"lang": 1.896,
+"laut": -7.9,
+"sicher": 0.74,
+"ton": 55.0
+},
+"frei/pad Trash Zukunft der Menschheit": {
+"flach": 0.002,
+"hell": 1189,
+"lang": 2.55,
+"laut": -7.7,
+"sicher": 0.87,
+"ton": 55.32
+},
+"frei/pad Trash Überwiegend olivbraun": {
+"flach": 0.0,
+"hell": 566,
+"lang": 2.088,
+"laut": -7.2,
+"sicher": 0.74,
+"ton": 56.67
 },
 "frei/pad Trillerpfeife": {
 "flach": 0.013,

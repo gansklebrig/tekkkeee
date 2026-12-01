@@ -1272,3 +1272,50 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 | pad Lesung Hume Above The Clouds | Sometimes it elevates me above the clouds, at other times it depresses me with doubts and fears. | `davidhume_02_orr_64kb.mp3` 1690.50–1696.15 s |
 | pad Lesung Hume True Sceptic | A true sceptic will be diffident of his philosophical doubts, as well as of his philosophical conviction. | `davidhume_05_orr_64kb.mp3` 1177.55–1184.00 s |
 | pad Lesung Hume Inflamed Imagination | Having now time and leisure to cool my inflamed imagination … | `davidhume_02_orr_64kb.mp3` 1126.25–1130.55 s |
+| pad Lesung Tao Wirken ohne Handeln | Also auch der Berufene: Er verweilt im Wirken ohne Handeln. | `daodejing_01_laozi_64kb.mp3` 175.80–184.20 s |
+| pad Lesung Tao Immer strömend | Der Sinn ist immer strömend, aber er läuft in seinem Wirken doch nie über. | `daodejing_01_laozi_64kb.mp3` 297.85–306.25 s |
+| pad Lesung Tao Opferhunde | Himmel und Erde sind nicht gütig, ihnen sind die Menschen wie stroherne Opferhunde. | `daodejing_01_laozi_64kb.mp3` 344.45–354.30 s |
+| pad Lesung Tao Festhalten | Etwas festhalten wollen und dabei es überfüllen: das lohnt der Mühe nicht. | `daodejing_01_laozi_64kb.mp3` 561.30–570.65 s |
+| pad Lesung Tao Werk vollbracht | Ist das Werk vollbracht, dann sich zurückziehen: das ist des Himmels Sinn. | `daodejing_01_laozi_64kb.mp3` 604.10–613.75 s |
+| pad Lesung Tao Herzen toll | Rennen und Jagen machen der Menschen Herzen toll. | `daodejing_01_laozi_64kb.mp3` 770.55–775.80 s |
+| pad Lesung Tao Schaffe Leere | Schaffe Leere bis zum Höchsten, wahre die Stille … | `daodejing_01_laozi_64kb.mp3` 1121.00–1127.90 s |
+| pad Lesung Tao Halb wird ganz | Was halb ist, wird ganz werden. Was krumm ist, wird gerade werden. | `daodejing_02_laozi_64kb.mp3` 40.10–47.95 s |
+| pad Lesung Tao Es gibt ein Ding | Es gibt ein Ding, das ist unterschiedslos vollendet. | `daodejing_02_laozi_64kb.mp3` 322.00–327.85 s |
+| pad Lesung Tao Lernen und Sinn | Wer das Lernen übt, vermehrt täglich. Wer den Sinn übt, vermindert täglich. | `daodejing_03_laozi_64kb.mp3` 536.70–547.45 s |
+| pad Lesung Tao Weich und schwach | Der Mensch, wenn er ins Leben tritt, ist weich und schwach, und wenn er stirbt, so ist er hart und stark. | `daodejing_04_laozi_64kb.mp3` 1160.70–1173.10 s |
+| pad Lesung Tao Mund verschließen | Wer seinen Mund schließt und seine Pforten zumacht … | `daodejing_03_laozi_64kb.mp3` 827.45–832.90 s |
+| pad Lesung Tao Gnade | Gnade ist beschämend wie ein Schreck. | `daodejing_01_laozi_64kb.mp3` 800.50–804.20 s |
+| pad Lesung Tao Ohne Machen | Der Sinn ist ewig ohne Machen, und nichts bleibt ungemacht. | `daodejing_02_laozi_64kb.mp3` 1300.25–1308.20 s |
+| pad Lesung Tao Das Allerweichste | Das Allerweichste auf Erden überholt das Allerhärteste auf Erden. | `daodejing_03_laozi_64kb.mp3` 278.75–287.00 s |
+| pad Lesung Tao Verliert nichts | Er hält nicht fest, so verliert er nichts. | `daodejing_04_laozi_64kb.mp3` 314.70–319.95 s |
+
+## Trash (dataset-voice-kerstin)
+
+Gebaut von `werkzeug/trash_bauen.py`. Echte Aufnahmen, CC0 1.0: rhasspy, dataset-voice-kerstin, https://github.com/rhasspy/dataset-voice-kerstin
+
+| Klang | Satz |
+|---|---|
+| pad Trash Frau Kommissionspräsidentin | `de_rhasspy-0129` – „Frau Kommissionspräsidentin!“ |
+| pad Trash Frau Oomen-Ruijten bitte | `de_rhasspy-0151` – „Frau Oomen-Ruijten, bitte!“ |
+| pad Trash Verzögert epigäisch | `de_rhasspy-0145` – „Der Samen keimt verzögert-epigäisch.“ |
+| pad Trash Der Embryo ist gekrümmt | `de_rhasspy-0164` – „Der Embryo ist gekrümmt.“ |
+| pad Trash Gössner ist parteilos | `de_rhasspy-1239` – „Gössner ist parteilos.“ |
+| pad Trash Getriebeöl | `de_rhasspy-1448` – „Wie entsorgt man fach- und umweltgerecht sein Getriebeöl?“ |
+| pad Trash Tanz subventionieren | `de_rhasspy-1196` – „Die Stadt Essen wollte nicht mehr den Tanz subventionieren.“ |
+| pad Trash Alles Leben auslöschen | `de_rhasspy-1939` – „Er will alles Leben dort auslöschen.“ |
+| pad Trash Neunkirchen-Seelscheid | `de_rhasspy-2198` – „Stolz wohnt in Neunkirchen-Seelscheid.“ |
+| pad Trash Achänen und Pappus | `de_rhasspy-1200` – „Die Achänen besitzen einen Pappus.“ |
+| pad Trash USB-Schnittstelle | `de_rhasspy-0681` – „Der PMP 500 hat eine USB-Schnittstelle“ |
+| pad Trash Was ist in Interlaken passiert | `de_rhasspy-1794` – „Was genau ist in Interlaken passiert?“ |
+| pad Trash Liest der Verbraucher | `de_rhasspy-2067` – „Liest der Verbraucher die Information?“ |
+| pad Trash Herr Kommissar | `de_rhasspy-0313` – „Da pflichte ich dem Herrn Kommissar bei.“ |
+| pad Trash Feuerstöße | `de_rhasspy-1915` – „Tatsächlich relevant ist dies vor allem für Feuerstöße.“ |
+| pad Trash Besitzt einen Hund | `de_rhasspy-2392` – „Sie steht kurz vor der Hochzeit und besitzt einen Hund.“ |
+| pad Trash Myon-Kammern | `de_rhasspy-0168` – „Umschlossen wird der Detektor von Myon-Kammern.“ |
+| pad Trash Staubfäden | `de_rhasspy-2054` – „Die aufrechten Staubfäden sind abgeflacht.“ |
+| pad Trash Die jungen Leute gehen weg | `de_rhasspy-0270` – „Die jungen Leute gehen weg.“ |
+| pad Trash Neujahr in Bangladesch | `de_rhasspy-1537` – „Heute ist in Bangladesch Neujahrstag.“ |
+| pad Trash Überwiegend olivbraun | `de_rhasspy-0517` – „Das Gefieder ist überwiegend olivbraun.“ |
+| pad Trash Die Band löste sich auf | `de_rhasspy-1300` – „Die Band löste sich danach auf.“ |
+| pad Trash Zukunft der Menschheit | `de_rhasspy-0343` – „Die nachhaltige Zukunft der Menschheit steht auf dem Spiel.“ |
+| pad Trash Die Diskussionen dauern an | `de_rhasspy-1621` – „Kurz gesagt, die Diskussionen dauern noch an.“ |
