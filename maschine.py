@@ -131,6 +131,7 @@ class Kern:
         L.tm_set_mip.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_int]
         L.tm_trigger.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
         L.tm_pad.argtypes = [ctypes.c_int, ctypes.c_float, ctypes.c_float, ctypes.c_int]
+        L.tm_pad_fx.argtypes = [ctypes.c_int, ctypes.c_float]
         L.tm_pad_stop.argtypes = []
         L.tm_pad_send.argtypes = [ctypes.c_float, ctypes.c_float]
         L.tm_set_lagen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
@@ -839,6 +840,8 @@ class Maschine:
             k.befehl(L.tm_pad, int(b["slot"]), float(b.get("rate", 1.0)), float(b.get("gain", 0.8)), int(b.get("q", 1)))
         elif c == "pad_stop":
             k.befehl(L.tm_pad_stop)
+        elif c == "pad_fx":
+            k.befehl(L.tm_pad_fx, int(b.get("art", 0)), float(b.get("st", 0.5)))
         elif c == "pad_send":
             k.befehl(L.tm_pad_send, float(b.get("echo", 0.3)), float(b.get("hall", 0.25)))
         elif c == "sample":

@@ -34,7 +34,8 @@ import bild as B  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
 import geschmack  # noqa: E402
-import klang
+import klang  # noqa: E402
+import numpy as np  # noqa: E402
 import mikro  # noqa: E402
 import pads  # noqa: E402
 import pack  # noqa: E402
@@ -2001,10 +2002,14 @@ class App:
               {"text": "Übergang beim Würfeln", "wert": lambda: "sofort umschalten" if not e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(e.get("ueb_art")) or "jedes Mal anders"),
                "ok": self.uebergang_liste},
               {"kopf": True, "text": "Pads und Effekt-Würfe"},
+              {"text": "Bühnen-Layout (Spielen → Bühne)", "wert": lambda: dict(self.BUEHNEN_LAYOUTS)[self.buehnen_layout()], "dreh": lambda d: self.buehnen_layout_dreh(d)},
+              {"text": "Pad-Bank wählen ▸ (auch REC halten + Regler 3)", "wert": lambda: self.pad_bank_text(), "ok": self.pad_bank_liste},
               {"text": "Pads: Pegel", "wert": lambda: f"{self.pad_wert('pad_laut') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_laut", d)},
               {"text": "Pads: zur Tonart stimmen", "wert": janein("pad_stimmen"), "dreh": schalter("pad_stimmen", False)},
               {"text": "Pads: Echo-Anteil", "wert": lambda: f"{self.pad_wert('pad_echo') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_echo", d)},
               {"text": "Pads: Hall-Anteil", "wert": lambda: f"{self.pad_wert('pad_hall') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_hall", d)},
+              {"text": "Stimm-Effekt auf den Pads (auch REC halten + Regler 1)", "wert": lambda: self.stimm_fx_name(), "dreh": lambda d: self.stimm_fx_dreh(d, rund=False)},
+              {"text": "Stimm-Effekt: Stärke (REC halten + Regler 2)", "wert": lambda: f"{self.stimm_fx_st() * 100:.0f} %", "dreh": lambda d: self.stimm_fx_st_dreh(d)},
               {"text": "Echo-Wurf: Stärke", "wert": lambda: f"{self.wurf_staerke('wurf_echo') * 100:.0f} %", "dreh": lambda d: self.wurf_staerke_dreh("wurf_echo", d)},
               {"text": "Hall-Wurf: Stärke", "wert": lambda: f"{self.wurf_staerke('wurf_hall') * 100:.0f} %", "dreh": lambda d: self.wurf_staerke_dreh("wurf_hall", d)},
               {"text": "Akzente in der Lied-Kette (Wirbel, Atemholen, Echo-Wurf an Wendepunkten)", "wert": janein("akzente"), "dreh": schalter("akzente", False)},
@@ -2686,6 +2691,70 @@ class App:
 
     def pad_send(self):
         self.ton.cmd(c="pad_send", echo=self.pad_wert("pad_echo"), hall=self.pad_wert("pad_hall"))
+        self.ton.cmd(c="pad_fx", art=self.stimm_fx(), st=self.stimm_fx_st())
+
+    # ---- Stimm-Effekte: wirken nur auf die Pads (REC halten + Regler 1 = welcher, Regler 2 = wie stark) ----
+    STIMM_FX = ["aus", "Radio", "Rückwärts", "Tief (Dämon)", "Hoch (Kind)", "Stotter", "Einfrieren", "Chor", "Wortsalat"]
+    STIMM_FX_FARBE = [B.TX2, B.ORANGE, B.ROSA, B.ROT, B.GELB, B.ROSA, B.GOLD2, B.VIOLETT, B.GRUEN]
+
+    def stimm_fx(self):
+        try:
+            return max(0, min(len(self.STIMM_FX) - 1, int(self.e.get("stimm_fx", 0))))
+        except (TypeError, ValueError):
+            return 0
+
+    def stimm_fx_st(self):
+        try:
+            return max(0.0, min(1.0, float(self.e.get("stimm_fx_st", 0.5))))
+        except (TypeError, ValueError):
+            return 0.5
+
+    def stimm_fx_name(self, kurz=False):
+        n = self.STIMM_FX[self.stimm_fx()]
+        return n.split(" (")[0] if kurz else n
+
+    def stimm_fx_dreh(self, d, rund=True):
+        n = len(self.STIMM_FX)
+        w = self.stimm_fx() + (1 if d > 0 else -1)
+        self.e["stimm_fx"] = w % n if rund else max(0, min(n - 1, w))
+        json_speichern(EINST, self.e)
+        self.pad_send()
+        self.melde(f"Stimm-Effekt: {self.stimm_fx_name()}", 1.2)
+
+    def stimm_fx_setzen(self, art):
+        if self.stimm_fx():
+            self.e["stimm_fx_zuletzt"] = self.stimm_fx()
+        self.e["stimm_fx"] = max(0, min(len(self.STIMM_FX) - 1, int(art)))
+        json_speichern(EINST, self.e)
+        self.pad_send()
+        self.melde(f"Stimm-Effekt: {self.stimm_fx_name()}", 1.2)
+
+    def stimm_fx_st_dreh(self, d=0, wert=None):
+        v = wert if wert is not None else round(self.stimm_fx_st() + (0.05 if d > 0 else -0.05), 2)
+        self.e["stimm_fx_st"] = max(0.0, min(1.0, v))
+        json_speichern(EINST, self.e)
+        self.pad_send()
+        self.melde(f"Stimm-Effekt-Stärke: {self.stimm_fx_st() * 100:.0f} %", 1.0)
+
+    def stimm_fx_regler(self):
+        """die vier Regler, solange REC gehalten wird"""
+        fx, st = self.stimm_fx(), self.stimm_fx_st()
+        return [("Stimm-Effekt", self.stimm_fx_name(True), fx / (len(self.STIMM_FX) - 1), self.stimm_fx_dreh, self._stimm_fx_aus),
+                ("Effekt-Stärke", f"{st * 100:.0f} %", st, lambda d: self.stimm_fx_st_dreh(d), lambda: self.stimm_fx_st_dreh(wert=0.5)),
+                ("Pad-Bank", self.pad_bank(), (self.pad_bank_namen().index(self.pad_bank()) if self.pad_bank() in self.pad_bank_namen() else 0) / max(1, len(self.pad_bank_namen()) - 1),
+                 lambda d: self.pad_bank_weiter(1 if d > 0 else -1), self.pad_bank_liste),
+                ("Pad-Pegel", f"{self.pad_wert('pad_laut') * 100:.0f} %", self.pad_wert("pad_laut") / 3, lambda d: self.pad_dreh("pad_laut", d), None)]
+
+    def _stimm_fx_aus(self):
+        """Regler 1 drücken: Effekt aus – nochmal drücken: der letzte wieder an"""
+        if self.stimm_fx():
+            self.e["stimm_fx_zuletzt"] = self.stimm_fx()
+            self.e["stimm_fx"] = 0
+        else:
+            self.e["stimm_fx"] = int(self.e.get("stimm_fx_zuletzt", 1) or 1)
+        json_speichern(EINST, self.e)
+        self.pad_send()
+        self.melde(f"Stimm-Effekt: {self.stimm_fx_name()}", 1.2)
 
     # ---- USB-Mikros: die Ton-Maschine erkennt sie selbst (usbmikro.py); hier nur Anzeige und Einstellungen ----
     def usb_senden(self):
@@ -2815,6 +2884,94 @@ class App:
     def buehne_zeigen(self):
         self.ansicht, self.mseite = "muster", 4
         self.pads_laden()
+
+    # ---- Bank-Reiter (Bühnen-Layouts A und B): Kategorien wie Tao, Griechen, Trash … ----
+    def pad_kategorien(self):
+        """→ [(Name, [Bänke])] – nur Kategorien, die es gibt; eigene Mikro-Bänke als „● Eigene“ hinten"""
+        namen = self.pad_bank_namen()
+        erg = [(k, [b for b in namen if pads.kategorie(b) == k]) for k, _ in pads.KATEGORIEN]
+        erg.append((pads.EIGENE, [b for b in namen if pads.kategorie(b) == pads.EIGENE]))
+        return [(k, bs) for k, bs in erg if bs]
+
+    def pad_kategorie_tipp(self, kat):
+        """Reiter antippen: in eine andere Kategorie = dort, wo man zuletzt war; in der eigenen = nächste Bank darin"""
+        baenke = dict(self.pad_kategorien()).get(kat) or []
+        if not baenke:
+            return
+        b = self.pad_bank()
+        zuletzt = self.e.setdefault("pad_kat_zuletzt", {})
+        if pads.kategorie(b) == kat:
+            ziel = baenke[(baenke.index(b) + 1) % len(baenke)] if b in baenke else baenke[0]
+        else:
+            ziel = zuletzt.get(kat) if zuletzt.get(kat) in baenke else baenke[0]
+        zuletzt[kat] = ziel
+        self.e["pad_bank"] = ziel
+        json_speichern(EINST, self.e)
+        self.pads_laden()
+        self.melde("Pad-Bank " + self.pad_bank_text(), 1.2)
+
+    def pad_welle(self, pd, n=24):
+        """grobes Wellenbild eines Pads (n Balken 0–1), einmal gelesen und gemerkt"""
+        cache = self.__dict__.setdefault("_wellen", {})
+        pfad = self._pad_pfad(pd) if pd.get("kennung") else None
+        if not pfad:
+            return [], 0.0
+        if pfad not in cache:
+            try:
+                import wave
+                with wave.open(pfad) as w:
+                    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
+                    if w.getnchannels() > 1:
+                        x = x.reshape(-1, w.getnchannels()).mean(axis=1)
+                    dauer = len(x) / float(w.getframerate())
+                teile = np.array_split(np.abs(x), n) if len(x) >= n else [np.zeros(1)] * n
+                sp = np.array([float(t.max()) if len(t) else 0.0 for t in teile])
+                cache[pfad] = ([float(v) for v in sp / max(1.0, sp.max())], dauer)
+            except Exception:
+                cache[pfad] = ([], 0.0)
+            if len(cache) > 400:
+                cache.pop(next(iter(cache)))
+        return cache[pfad]
+
+    def pad_fortschritt(self, i, pd):
+        """wie weit der Satz auf Pad i schon gespielt ist (0–1) – oder None, wenn er nicht (mehr) klingt"""
+        t0 = self.pad_blitz.get(i)
+        if t0 is None:
+            return None
+        _, dauer = self.pad_welle(pd)
+        if dauer <= 0:
+            return None
+        fx = self.stimm_fx()
+        if fx == 6:                                             # eingefroren: bleibt stehen
+            return 1.0 if time.monotonic() - t0 < 60 else None
+        tempo = float(pd.get("rate", 1.0)) * ({3: 0.6, 4: 1.6}.get(fx, 1.0))
+        a = (time.monotonic() - t0) * tempo / dauer
+        return a if 0 <= a < 1.0 else None
+
+    BUEHNEN_LAYOUTS = [("klassisch", "Standard (mit FX-Knopf)"), ("pads", "B · Pads mit Wellen und Stimm-Effekten"), ("regal", "A · Bank-Regal"),
+                       ("lied", "C · Lied im Blick")]
+
+    def buehnen_layout(self):
+        w = self.e.get("buehne_layout", "klassisch")
+        return w if w in dict(self.BUEHNEN_LAYOUTS) else "klassisch"
+
+    def buehnen_layout_dreh(self, d=1):
+        k = [a for a, _ in self.BUEHNEN_LAYOUTS]
+        self.e["buehne_layout"] = k[(k.index(self.buehnen_layout()) + (1 if d > 0 else -1)) % len(k)]
+        json_speichern(EINST, self.e)
+        self.melde("Bühne: " + dict(self.BUEHNEN_LAYOUTS)[self.buehnen_layout()], 1.5)
+
+    def pad_bank_liste(self):
+        """alle Pad-Bänke auf einer Seite (zwei Spalten) – antippen = diese Bank"""
+        def nimm(b):
+            self.e["pad_bank"] = b
+            json_speichern(EINST, self.e)
+            self.pads_laden()
+            self.liste = None
+            self.melde("Pad-Bank " + self.pad_bank_text(), 1.2)
+        namen = self.pad_bank_namen()
+        z = [{"text": f"{i + 1} · {b}", "ok": lambda b=b: nimm(b), **({"farbe": B.GOLD2} if b == self.pad_bank() else {})} for i, b in enumerate(namen)]
+        self.liste = B.Liste(self, "Pad-Bank wählen", z, namen.index(self.pad_bank()) if self.pad_bank() in namen else 0, spalten=2)
 
     def pad_bank_weiter(self, d=1):
         namen = self.pad_bank_namen()

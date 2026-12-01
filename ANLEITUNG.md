@@ -948,7 +948,7 @@ damit er im Takt sitzt (läuft nichts, sofort). Gestimmte Pads (Vocal-Chops, Cho
 - **Bänke (ab 0.64 zwölf Stück):** Stimmen (das Beste gemischt), Ansagen, Ansager, Sätze, Sätze 2, Weisheiten, Weisheiten 2,
   Chops, Hupen, Effekte, Laser, Ork-Rufe – siehe „Sprüche statt Schreie“ weiter unten.
   „Bank ▸“ schaltet weiter, „Pad-Pegel“ macht alle Pads lauter oder leiser (50 bis 280 %).
-- **Mit den Tasten, von überall:** **REC halten** = Pad-Ebene: die acht Nummern-Tasten spielen Pad 1–8, F1 = nächste Bank, F2 = vorige Bank.
+- **Mit den Tasten, von überall:** **REC halten** = Pad-Ebene: die acht Nummern-Tasten spielen Pad 1–8, F1 = nächste Bank, F2 = vorige Bank. Dazu die Drehregler: **REC + Regler 1** = Stimm-Effekt wählen, **REC + Regler 2** = seine Stärke, **REC + Regler 3** = Bank durchdrehen (drücken = Liste aller Bänke), **REC + Regler 4** = Pad-Pegel (ab 0.72).
   REC antippen ist wie bisher die Aufnahme (auf der Lied-Seite: Kette mitschreiben). Die Pads gehen auch, während eine
   Liste oder das Klang-Regal offen ist. STOP macht auch die Pads still.
 
@@ -1089,3 +1089,34 @@ Nicht im Auftritts-Modus.
 - **Stärke von Echo-Wurf und Hall-Wurf leichter zu finden:** im Effekt-Pult (Spielen → Lied → Mehr → „Effekt-Pult ▸“, oder
   ALT zweimal antippen) unten zwei Knöpfe „Echo-Wurf 100 %“ und „Hall-Wurf 100 %“ – antippen = nächste Stufe (25, 40, 55,
   70, 85, 100 %, dann wieder von vorn). Im MENU stehen sie jetzt unter der eigenen Überschrift „Pads und Effekt-Würfe“.
+
+## Stimm-Effekte auf den Pads und viel mehr Sätze (ab 0.72)
+
+- **Stimm-Effekte – wirken nur auf die Pads, nicht auf die Musik:** Radio (dünn und angezerrt wie aus dem Telefon),
+  Rückwärts, Tief (Dämon), Hoch (Kind), Stotter (der Anfang wiederholt sich im Takt), Einfrieren (ein Stück Stimme bleibt als
+  schwebende Fläche stehen, bis du ein anderes Pad drückst oder STOP), Chor (Terz und Quinte aus der Tonart dazu, stark: auch eine
+  Oktave tiefer) und Wortsalat (springt auf jede Achtel an eine andere Stelle des Satzes).
+  - **REC halten + Regler 1** = Effekt wählen (dreht rund), **Regler 1 drücken** = aus / wieder der letzte.
+  - **REC halten + Regler 2** = Stärke (drücken = 50 %). Radio, Tief und Hoch wirken auch auf schon klingende Pads – man kann fahren.
+  - **REC halten + Regler 3** = Pad-Bank durchdrehen, **drücken** = Liste aller Bänke auf einer Seite. **Regler 4** = Pad-Pegel.
+  - Auf der Bühne zeigt der Knopf **„FX …“** unter den Pads den Effekt (ein Strich unten = Stärke); antippen = nächster Effekt.
+  - Im MENU unter „Pads und Effekt-Würfe“: Stimm-Effekt, Stärke und „Pad-Bank wählen ▸“.
+  Nichts Altes wurde umbelegt: REC antippen nimmt weiter auf, REC + Nummer spielt die Pads, REC + F1/F2 blättert die Bänke.
+- **50 Pad-Bänke statt 27** (gern später wieder ausdünnen):
+  - **Tao 6 – Tao 13:** 64 weitere Sätze aus dem Tao Te King: „Ein guter Wanderer lässt keine Spur zurück“, „Der Mensch
+    richtet sich nach der Erde … der Sinn richtet sich nach sich selber“, „Alles Große auf Erden beginnt stets als Kleines“ …
+  - **Griechen 3 – 7:** Heraklit, Parmenides, Thales, Xenophanes, Empedokles, Anaxagoras, Zenon (englisch): „God is day and
+    night, winter and summer“, „How can one escape that which never sets?“, „Self-control is the highest virtue“ …
+  - **Nietzsche 3 – 7:** „Supposing that truth is a woman – what then?“, „Life itself is will to power“, „Everything that is
+    profound loves the mask“, „God is disproved, but not the devil“, „We sail away right over morality“ …
+  - **Trash 4 – 8:** „Teilweise gehen die Tracks in die Chill-Out-Schiene über“, „Aus sorgfältig ausgeführten repetitiven
+    Gesten entsteht ein virtuoser Gesamteindruck“, „Die Milch wird mit Vakuum rhythmisch ausgesaugt“ …
+- **Bank-Leiste auf der Bühne:** unter den Pads stehen jetzt vier Kategorien nebeneinander (Stimmen · Sätze · Tao · Griechen ·
+  Nietzsche · Hume · Trash · Effekte · ● Eigene – die Leiste wandert mit). Kategorie antippen = dorthin, wo du zuletzt warst;
+  nochmal antippen = nächste Bank darin („3/13“ zeigt, welche). **◂ / ▸** an den Enden = vorige / nächste Bank.
+- **Bühnen-Layouts zum Ausprobieren** (MENU → „Pads und Effekt-Würfe“ → „Bühnen-Layout“, Regler drehen): **Standard** (wie oben,
+  mit FX-Knopf – bleibt eingestellt, bis du es änderst), **B · Pads mit Wellen und Stimm-Effekten** (Kategorie-Reiter über den Pads,
+  jedes Pad zeigt sein Wellenbild und läuft beim Spielen mit, rechts die acht Effekte als Bildzeichen mit Stärke-Balken zum
+  Antippen oder Ziehen, Würfeln in kleinen Teilen), **A · Bank-Regal** (Reiter und darunter die Bänke der Kategorie als Punkte)
+  und **C · Lied im Blick** (die Lied-Kette über die ganze Breite, „→ Gipfel in 3 Takten“ und kleine Pegel für Drums, Bass,
+  Melodie und Pads).

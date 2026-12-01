@@ -1182,6 +1182,14 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 - Friedrich Nietzsche, Jenseits von Gut und Böse, Kapitel 4, englisch von Helen Zimmern (1907) – LibriVox „Beyond Good and Evil“
 - Pythagoreer (Zeugnisse bei Aristoteles u. a.), englisch – LibriVox „Ancient Greek Philosopher-Scientists“
 - David Hume, zitiert in James Orr, „David Hume and His Influence on Philosophy and Theology“ (1903) – LibriVox
+- Thales (Zeugnisse bei Aristoteles, Diogenes Laertius, Cicero u. a.), englisch – LibriVox „Ancient Greek Philosopher-Scientists“
+- Xenophanes, Fragmente und Zeugnisse, englisch – LibriVox „Ancient Greek Philosopher-Scientists“
+- Anaximenes (Zeugnisse antiker Autoren), englisch – LibriVox „Ancient Greek Philosopher-Scientists“
+- Empedokles, Fragmente, englisch – LibriVox „Ancient Greek Philosopher-Scientists“
+- Zenon von Elea (Zeugnis bei Simplikios), englisch – LibriVox „Ancient Greek Philosopher-Scientists“
+- Friedrich Nietzsche, Jenseits von Gut und Böse, Vorrede, englisch von Helen Zimmern (1907) – LibriVox „Beyond Good and Evil“
+- Friedrich Nietzsche, Jenseits von Gut und Böse, Kapitel 1, englisch von Helen Zimmern (1907) – LibriVox „Beyond Good and Evil“
+- Friedrich Nietzsche, Jenseits von Gut und Böse, Kapitel 2, englisch von Helen Zimmern (1907) – LibriVox „Beyond Good and Evil“
 
 | Klang | Wortlaut | Stelle |
 |---|---|---|
@@ -1288,6 +1296,150 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 | pad Lesung Tao Ohne Machen | Der Sinn ist ewig ohne Machen, und nichts bleibt ungemacht. | `daodejing_02_laozi_64kb.mp3` 1300.25–1308.20 s |
 | pad Lesung Tao Das Allerweichste | Das Allerweichste auf Erden überholt das Allerhärteste auf Erden. | `daodejing_03_laozi_64kb.mp3` 278.75–287.00 s |
 | pad Lesung Tao Verliert nichts | Er hält nicht fest, so verliert er nichts. | `daodejing_04_laozi_64kb.mp3` 314.70–319.95 s |
+| pad Lesung Tao Einheit | In seiner Einheit heißt es das Geheimnis. | `daodejing_01_laozi_64kb.mp3` 94.25–99.40 s |
+| pad Lesung Tao Er wirkt | Er wirkt und behält nicht. | `daodejing_01_laozi_64kb.mp3` 202.98–206.59 s |
+| pad Lesung Tao Geheimes Leben | Das ist geheimes Leben. | `daodejing_01_laozi_64kb.mp3` 696.45–699.77 s |
+| pad Lesung Tao Seele bilden | Kannst du deine Seele bilden, dass sie das Eine umfängt? | `daodejing_01_laozi_64kb.mp3` 616.26–622.40 s |
+| pad Lesung Tao Menschen lieben | Kannst du die Menschen lieben und den Staat lenken? | `daodejing_01_laozi_64kb.mp3` 648.29–653.95 s |
+| pad Lesung Tao Man schaut | Man schaut nach ihm und sieht es nicht. | `daodejing_01_laozi_64kb.mp3` 890.18–894.37 s |
+| pad Lesung Tao Gestaltlose Gestalt | Das heißt die gestaltlose Gestalt. | `daodejing_01_laozi_64kb.mp3` 949.15–954.21 s |
+| pad Lesung Tao Alter Anfang | So kann man den alten Anfang wissen. | `daodejing_01_laozi_64kb.mp3` 990.57–995.52 s |
+| pad Lesung Tao Klarheit | Das Erkennen der Ewigkeit heißt Klarheit. | `daodejing_01_laozi_64kb.mp3` 1166.60–1171.20 s |
+| pad Lesung Tao Das Ewige | Kennt man das Ewige, so wird man duldsam. | `daodejing_01_laozi_64kb.mp3` 1181.03–1187.14 s |
+| pad Lesung Tao Werft weg das Wissen | Tut ab die Heiligkeit, werft weg das Wissen. | `daodejing_01_laozi_64kb.mp3` 1304.52–1310.34 s |
+| pad Lesung Tao Großes Opfer | Alle Menschen sind so strahlend, als ginge es zum großen Opfer. | `daodejing_01_laozi_64kb.mp3` 1414.63–1422.14 s |
+| pad Lesung Tao Herz eines Toren | Ich habe das Herz eines Toren. | `daodejing_01_laozi_64kb.mp3` 1454.89–1458.82 s |
+| pad Lesung Tao Ach so klug | Die Weltmenschen sind klug, ach so klug. | `daodejing_01_laozi_64kb.mp3` 1472.16–1477.38 s |
+| pad Lesung Tao Ich allein | Ich allein bin anders als die Menschen. | `daodejing_01_laozi_64kb.mp3` 1501.54–1505.63 s |
+| pad Lesung Tao Der Same | Dieser Same ist ganz wahr. | `daodejing_01_laozi_64kb.mp3` 1550.40–1554.27 s |
+| pad Lesung Tao Frei von Sorgen | So werdet ihr frei von Sorgen. | `daodejing_01_laozi_64kb.mp3` 1380.64–1384.00 s |
+| pad Lesung Tao Wirbelsturm | Ein Wirbelsturm dauert keinen Morgen lang. | `daodejing_02_laozi_64kb.mp3` 148.20–153.06 s |
+| pad Lesung Tao Auf den Zehen | Wer auf den Zehen steht, steht nicht fest. | `daodejing_02_laozi_64kb.mp3` 259.24–263.84 s |
+| pad Lesung Tao Allein steht es | Allein steht es und ändert sich nicht. | `daodejing_02_laozi_64kb.mp3` 338.69–343.16 s |
+| pad Lesung Tao Im Kreis | Im Kreis läuft es und gefährdet sich nicht. | `daodejing_02_laozi_64kb.mp3` 344.01–348.90 s |
+| pad Lesung Tao Mutter der Welt | Man kann es nennen die Mutter der Welt. | `daodejing_02_laozi_64kb.mp3` 349.47–354.30 s |
+| pad Lesung Tao Seinen Namen | Ich weiß nicht seinen Namen. | `daodejing_02_laozi_64kb.mp3` 354.89–358.08 s |
+| pad Lesung Tao Nach der Erde | Der Mensch richtet sich nach der Erde. | `daodejing_02_laozi_64kb.mp3` 405.77–409.51 s |
+| pad Lesung Tao Nach dem Himmel | Die Erde richtet sich nach dem Himmel. | `daodejing_02_laozi_64kb.mp3` 410.09–413.70 s |
+| pad Lesung Tao Nach dem Sinn | Der Himmel richtet sich nach dem Sinn. | `daodejing_02_laozi_64kb.mp3` 414.37–417.88 s |
+| pad Lesung Tao Nach sich selber | Der Sinn richtet sich nach sich selber. | `daodejing_02_laozi_64kb.mp3` 418.44–423.23 s |
+| pad Lesung Tao Guter Wanderer | Ein guter Wanderer lässt keine Spur zurück. | `daodejing_02_laozi_64kb.mp3` 483.91–488.64 s |
+| pad Lesung Tao Guter Redner | Ein guter Redner braucht nichts zu widerlegen. | `daodejing_02_laozi_64kb.mp3` 489.32–494.21 s |
+| pad Lesung Tao Guter Rechner | Ein guter Rechner braucht keine Rechenstäbchen. | `daodejing_02_laozi_64kb.mp3` 494.76–500.58 s |
+| pad Lesung Tao Ewiges Leben | So verlässt ihn nicht das ewige Leben. | `daodejing_02_laozi_64kb.mp3` 600.74–605.44 s |
+| pad Lesung Tao Geistiges Ding | Die Welt ist ein geistiges Ding. | `daodejing_02_laozi_64kb.mp3` 698.66–701.79 s |
+| pad Lesung Tao Wer sie behandelt | Wer sie behandelt, verdirbt sie. | `daodejing_02_laozi_64kb.mp3` 705.63–709.44 s |
+| pad Lesung Tao Waffen | Waffen sind unheilvolle Geräte. | `daodejing_02_laozi_64kb.mp3` 820.45–824.32 s |
+| pad Lesung Tao Überströmend | Der große Sinn ist überströmend. | `daodejing_02_laozi_64kb.mp3` 1091.43–1095.62 s |
+| pad Lesung Tao Kein Ende | Du handelst nach ihm und findest kein Ende. | `daodejing_02_laozi_64kb.mp3` 1217.73–1222.59 s |
+| pad Lesung Tao Das Unsichtbare | Das heißt Klarheit über das Unsichtbare. | `daodejing_02_laozi_64kb.mp3` 1265.45–1269.96 s |
+| pad Lesung Tao Sein und Schein | Er wohnt im Sein und nicht im Schein. | `daodejing_02_laozi_64kb.mp3` 1474.50–1478.85 s |
+| pad Lesung Tao Das Eine | Der Himmel erlangte das Eine und wurde rein. | `daodejing_02_laozi_64kb.mp3` 1494.28–1499.46 s |
+| pad Lesung Tao Wurde fest | Die Erde erlangte das Eine und wurde fest. | `daodejing_02_laozi_64kb.mp3` 1500.32–1505.85 s |
+| pad Lesung Tao Durch das Eine | Alles ist durch das Eine bewirkt. | `daodejing_02_laozi_64kb.mp3` 1536.42–1541.05 s |
+| pad Lesung Tao Klarer Sinn | Der klare Sinn erscheint dunkel. | `daodejing_03_laozi_64kb.mp3` 110.12–113.80 s |
+| pad Lesung Tao Höchstes Leben | Das höchste Leben erscheint als Tal. | `daodejing_03_laozi_64kb.mp3` 121.57–125.44 s |
+| pad Lesung Tao Höchste Reinheit | Die höchste Reinheit erscheint als Schmach. | `daodejing_03_laozi_64kb.mp3` 130.88–136.07 s |
+| pad Lesung Tao Keine Ecken | Das große Geviert hat keine Ecken. | `daodejing_03_laozi_64kb.mp3` 154.21–158.43 s |
+| pad Lesung Tao Nach dem Licht | Alle Dinge haben im Rücken das Dunkle und streben nach dem Licht. | `daodejing_03_laozi_64kb.mp3` 212.10–219.39 s |
+| pad Lesung Tao Wie dumm | Große Begabung muss wie dumm erscheinen. | `daodejing_03_laozi_64kb.mp3` 404.61–409.76 s |
+| pad Lesung Tao Wie stumm | Große Beredsamkeit muss wie stumm erscheinen. | `daodejing_03_laozi_64kb.mp3` 410.57–416.20 s |
+| pad Lesung Tao Reinheit und Stille | Reinheit und Stille sind der Welt Richtmaß. | `daodejing_03_laozi_64kb.mp3` 425.60–431.71 s |
+| pad Lesung Tao Kein Genüge | Es gibt kein größeres Übel, als kein Genüge kennen. | `daodejing_03_laozi_64kb.mp3` 462.53–468.54 s |
+| pad Lesung Tao Weiß doch alles | Darum braucht der Berufene nicht zu gehen und weiß doch alles. | `daodejing_03_laozi_64kb.mp3` 512.22–520.29 s |
+| pad Lesung Tao Einen Anfang | Die Welt hat einen Anfang, das ist die Mutter der Welt. | `daodejing_03_laozi_64kb.mp3` 803.69–809.89 s |
+| pad Lesung Tao Tiefe Wurzel | Das ist der Sinn der tiefen Wurzel. | `daodejing_03_laozi_64kb.mp3` 1525.29–1529.19 s |
+| pad Lesung Tao Unten bleiben | Aber das Große muss unten bleiben. | `daodejing_03_laozi_64kb.mp3` 1697.35–1700.86 s |
+| pad Lesung Tao Das Große im Kleinen | Er sieht das Große im Kleinen, das Viele im Wenigen. | `daodejing_04_laozi_64kb.mp3` 151.20–157.73 s |
+| pad Lesung Tao Als Leichtes | Alles Schwere auf Erden beginnt stets als Leichtes. | `daodejing_04_laozi_64kb.mp3` 175.43–181.47 s |
+| pad Lesung Tao Als Kleines | Alles Große auf Erden beginnt stets als Kleines. | `daodejing_04_laozi_64kb.mp3` 182.15–187.87 s |
+| pad Lesung Tao Drei Schätze | Ich habe drei Schätze. | `daodejing_04_laozi_64kb.mp3` 584.45–586.72 s |
+| pad Lesung Tao Durch Liebe | Durch Liebe kann man mutig sein. | `daodejing_04_laozi_64kb.mp3` 607.97–612.16 s |
+| pad Lesung Tao Gehen ohne Beine | Das heißt: gehen ohne Beine. | `daodejing_04_laozi_64kb.mp3` 749.19–752.10 s |
+| pad Lesung Tao Leicht zu verstehen | Meine Worte sind sehr leicht zu verstehen, sehr leicht auszuführen. | `daodejing_04_laozi_64kb.mp3` 795.39–803.14 s |
+| pad Lesung Tao Von selbst | Und es kommt doch alles von selbst. | `daodejing_04_laozi_64kb.mp3` 1004.97–1008.77 s |
+| pad Lesung Tao Gesellen des Lebens | Die Weichen und Schwachen sind Gesellen des Lebens. | `daodejing_04_laozi_64kb.mp3` 1196.16–1201.12 s |
+| pad Lesung Tao Gefällt | Sind die Bäume stark, so werden sie gefällt. | `daodejing_04_laozi_64kb.mp3` 1209.03–1213.44 s |
+| pad Lesung Heraklit Bad Witnesses | Eyes and ears are bad witnesses to men having rude souls. | `agps_05_heraclitus_64kb.mp3` 116.84–121.47 s |
+| pad Lesung Heraklit If You Do Not Hope | If you do not hope, you will not win that which is not hoped for. | `agps_05_heraclitus_64kb.mp3` 151.08–155.17 s |
+| pad Lesung Heraklit Neither Plainly | Neither speaks plainly nor conceals. | `agps_05_heraclitus_64kb.mp3` 181.80–184.45 s |
+| pad Lesung Heraklit Death Of Earth | Fire lives in the death of earth, air lives in the death of fire, water lives in the death of air. | `agps_05_heraclitus_64kb.mp3` 332.99–339.96 s |
+| pad Lesung Heraklit Never Sets | How can one escape that which never sets? | `agps_05_heraclitus_64kb.mp3` 355.04–357.92 s |
+| pad Lesung Heraklit Day And Night | God is day and night, winter and summer, war and peace, plenty and want. | `agps_05_heraclitus_64kb.mp3` 416.68–422.66 s |
+| pad Lesung Heraklit Comes And Goes | It disperses and gathers. It comes and goes. | `agps_05_heraclitus_64kb.mp3` 450.60–454.34 s |
+| pad Lesung Heraklit Strife Is Right | We must know that war is universal and strife right. | `agps_05_heraclitus_64kb.mp3` 595.11–599.20 s |
+| pad Lesung Heraklit One Wisdom | There is only one supreme wisdom. | `agps_05_heraclitus_64kb.mp3` 619.81–621.69 s |
+| pad Lesung Heraklit The Bow | The name of the bow is life, but its work is death. | `agps_05_heraclitus_64kb.mp3` 629.54–633.09 s |
+| pad Lesung Heraklit Beginning And End | The beginning and end are common. | `agps_05_heraclitus_64kb.mp3` 667.75–670.08 s |
+| pad Lesung Heraklit Limits Of The Soul | The limits of the soul you would not find out, though you should traverse every way. | `agps_05_heraclitus_64kb.mp3` 673.61–678.63 s |
+| pad Lesung Heraklit Inquired Of Myself | I have inquired of myself. | `agps_05_heraclitus_64kb.mp3` 733.06–734.91 s |
+| pad Lesung Heraklit Sickness | Sickness makes health pleasant and good. | `agps_05_heraclitus_64kb.mp3` 898.72–901.34 s |
+| pad Lesung Heraklit Self Control | Self-control is the highest virtue. | `agps_05_heraclitus_64kb.mp3` 927.33–929.60 s |
+| pad Lesung Heraklit One Day | One day is like all. | `agps_05_heraclitus_64kb.mp3` 1066.95–1068.80 s |
+| pad Lesung Heraklit After Death | There awaits men after death what they neither hope nor think. | `agps_05_heraclitus_64kb.mp3` 1078.92–1083.01 s |
+| pad Lesung Heraklit One End | We all work together to one end. Some consciously and with purpose, others unconsciously. | `agps_05_heraclitus_64kb.mp3` 1512.13–1518.30 s |
+| pad Lesung Parmenides Night And Day | There are the gates of the ways of night and day. | `agps_06_parmenides_64kb.mp3` 95.24–97.89 s |
+| pad Lesung Parmenides Continuous One | Nor was it ever, nor will it be; for now it is all at once, a continuous one. | `agps_06_parmenides_64kb.mp3` 355.97–362.17 s |
+| pad Lesung Parmenides Light And Dark | Everything is full at once of light and dark night. | `agps_06_parmenides_64kb.mp3` 660.93–663.80 s |
+| pad Lesung Parmenides Borrowed Light | Shining by night with borrowed light. | `agps_06_parmenides_64kb.mp3` 740.07–742.14 s |
+| pad Lesung Thales At His Feet | In his zeal for things in the sky, he does not see what is at his feet. | `agps_08_thales_64kb.mp3` 548.68–553.79 s |
+| pad Lesung Thales God Is The Mind | … God is the mind which formed all things from water. | `agps_08_thales_64kb.mp3` 1071.93–1075.84 s |
+| pad Lesung Xenophanes Mind And Thought | But without effort he sets in motion all things by mind and thought. | `agps_09_xenophanes_64kb.mp3` 62.34–66.69 s |
+| pad Lesung Xenophanes In The Beginning | In the beginning the gods did not at all reveal all things clearly to mortals. | `agps_09_xenophanes_64kb.mp3` 226.73–231.33 s |
+| pad Lesung Xenophanes Our Wisdom | But our wisdom is better than the strength of men or of horses. | `agps_09_xenophanes_64kb.mp3` 322.76–327.01 s |
+| pad Lesung Xenophanes Their Gods | Ethiopians make their gods black and snub-nosed, Thracians red-haired and with blue eyes. | `agps_09_xenophanes_64kb.mp3` 635.59–642.21 s |
+| pad Lesung Xenophanes Incomprehensible | He was the first to say that all things are incomprehensible. | `agps_09_xenophanes_64kb.mp3` 1087.58–1091.17 s |
+| pad Lesung Xenophanes Without Beginning | The world is without beginning. | `agps_09_xenophanes_64kb.mp3` 1242.50–1244.45 s |
+| pad Lesung Xenophanes Compressed Cloud | The moon is a compressed cloud. | `agps_09_xenophanes_64kb.mp3` 1353.16–1355.39 s |
+| pad Lesung Anaxagoras All Together | When all things were together, none of them could be distinguished for their smallness. | `agps_01_anaxagoras_64kb.mp3` 53.25–57.50 s |
+| pad Lesung Anaxagoras Weakness Of Senses | From the weakness of our senses we are not able to judge truth. | `agps_01_anaxagoras_64kb.mp3` 635.85–639.59 s |
+| pad Lesung Anaximenes Infinite Worlds | Infinite worlds exist in the infinite of every cycle. | `agps_03_anaximenes_64kb.mp3` 508.29–511.00 s |
+| pad Lesung Empedokles Hear My Words | But come, hear my words, for knowledge gained makes strong thy soul. | `agps_04_Empedocles_64kb.mp3` 268.61–272.67 s |
+| pad Lesung Empedokles Solitude | The sphere on every side the boundless same, exultant in surrounding solitude. | `agps_04_Empedocles_64kb.mp3` 583.97–588.13 s |
+| pad Lesung Empedokles Breathe | And thus does all breathe in and out. | `agps_04_Empedocles_64kb.mp3` 1152.45–1154.52 s |
+| pad Lesung Empedokles Will Of Chance | Thus all things think their thought by will of chance. | `agps_04_Empedocles_64kb.mp3` 1257.32–1260.26 s |
+| pad Lesung Empedokles Strange Place | I wept and wailed, beholding the strange place. | `agps_04_Empedocles_64kb.mp3` 1506.82–1509.60 s |
+| pad Lesung Zenon Nothing | It is plain that what was added was nothing, and what was taken away was nothing. | `agps_10_zeno_64kb.mp3` 259.97–264.26 s |
+| pad Lesung Nietzsche Truth Is A Woman | Supposing that truth is a woman – what then? | `beyondgoodandevil_00_nietzsche_64kb.mp3` 32.12–35.45 s |
+| pad Lesung Nietzsche Will To Truth | The will to truth. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 16.57–17.72 s |
+| pad Lesung Nietzsche Will To Power | A living thing seeks above all to discharge its strength. Life itself is will to power. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 1812.25–1818.90 s |
+| pad Lesung Nietzsche Falseness | The falseness of an opinion is not for us any objection to it. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 425.11–429.08 s |
+| pad Lesung Nietzsche Untruth | To recognise untruth as a condition of life. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 480.54–483.71 s |
+| pad Lesung Nietzsche Stoicism | Stoicism is self-tyranny. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 1056.96–1058.91 s |
+| pad Lesung Nietzsche Tyrannical Impulse | Philosophy is this tyrannical impulse itself, the most spiritual will to power. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 1085.14–1090.87 s |
+| pad Lesung Nietzsche Cause And Effect | Why do I believe in cause and effect? | `beyondgoodandevil_01_nietzsche_64kb.mp3` 2192.86–2195.03 s |
+| pad Lesung Nietzsche Refutable | It is certainly not the least charm of a theory that it is refutable. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 2337.21–2341.21 s |
+| pad Lesung Nietzsche Mythology | The non-free will is mythology. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 3026.46–3028.73 s |
+| pad Lesung Nietzsche Strong And Weak | In real life it is only a question of strong and weak wills. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 3029.21–3032.92 s |
+| pad Lesung Nietzsche Interpretation | That is interpretation, not text. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 3192.60–3195.22 s |
+| pad Lesung Nietzsche Sail Away | We sail away right over morality. | `beyondgoodandevil_01_nietzsche_64kb.mp3` 3398.72–3401.02 s |
+| pad Lesung Nietzsche The Rule | But the rule is more interesting than the exception. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 454.74–457.69 s |
+| pad Lesung Nietzsche Understood | It is difficult to be understood. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 663.90–665.62 s |
+| pad Lesung Nietzsche The Very Few | It is the business of the very few to be independent. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 970.81–973.91 s |
+| pad Lesung Nietzsche Follies | Our deepest insights must and should appear as follies. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 1028.06–1032.95 s |
+| pad Lesung Nietzsche Pure Air | One should not go into churches if one wishes to breathe pure air. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 1179.74–1183.80 s |
+| pad Lesung Nietzsche Bad Character | The philosopher has, at length, a right to bad character. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 1753.05–1756.66 s |
+| pad Lesung Nietzsche Ticklish | There is something ticklish in the truth. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 1901.56–1903.76 s |
+| pad Lesung Nietzsche Mighty Unity | … in which everything still lies locked in a mighty unity. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 1969.41–1973.08 s |
+| pad Lesung Nietzsche From Within | The world seen from within. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2123.20–2125.08 s |
+| pad Lesung Nietzsche The Devil | God is disproved, but not the devil. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2142.49–2144.79 s |
+| pad Lesung Nietzsche No Arguments | Happiness and virtue are no arguments. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2239.67–2242.29 s |
+| pad Lesung Nietzsche Loves The Mask | Everything that is profound loves the mask. The profoundest things have a hatred even of figure and likeness. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2375.13–2382.81 s |
+| pad Lesung Nietzsche Goodness In Craft | There is not only deceit behind a mask. There is so much goodness in craft. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2436.28–2441.36 s |
+| pad Lesung Nietzsche Needs A Mask | Every profound spirit needs a mask. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2512.28–2514.74 s |
+| pad Lesung Nietzsche Own Tests | One must subject oneself to one's own tests that one is destined for independence and command. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2536.76–2543.25 s |
+| pad Lesung Nietzsche A Prison | Not to cleave to any person, be it even the dearest – every person is a prison and also a recess. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2561.31–2568.90 s |
+| pad Lesung Nietzsche Own Liberation | Not to cleave to one's own liberation. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2603.00–2605.56 s |
+| pad Lesung Nietzsche Conserve Oneself | One must know how to conserve oneself. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2640.60–2643.51 s |
+| pad Lesung Nietzsche My Opinion | My opinion is my opinion. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2718.71–2720.98 s |
+| pad Lesung Nietzsche Good Is No Longer Good | Good is no longer good when one's neighbour takes it into his mouth. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2734.33–2738.04 s |
+| pad Lesung Nietzsche Abyss Is For The Profound | The abyss is for the profound. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2756.76–2758.58 s |
+| pad Lesung Nietzsche Rare For The Rare | Everything rare for the rare. | `beyondgoodandevil_02_nietzsche_64kb.mp3` 2764.76–2766.87 s |
+| pad Lesung Nietzsche Love Brings To Light | Love brings to light the noble and hidden qualities of a lover. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 1334.75–1338.84 s |
+| pad Lesung Nietzsche Great Epochs | … epochs of our life are at the points when we gain courage to rebaptize our badness as the best in us. | `beyondgoodandevil_04_nietzsche_64kb.mp3` 707.39–713.98 s |
+| pad Lesung Nietzsche Platonism | Christianity is Platonism for the people. | `beyondgoodandevil_00_nietzsche_64kb.mp3` 270.02–272.51 s |
+| pad Lesung Nietzsche Wander | All great things have first wandered about the earth. | `beyondgoodandevil_00_nietzsche_64kb.mp3` 172.61–176.16 s |
+| pad Lesung Nietzsche Free Spirits | Good Europeans and free, very free spirits. | `beyondgoodandevil_00_nietzsche_64kb.mp3` 329.67–333.86 s |
 
 ## Trash (dataset-voice-kerstin)
 
@@ -1319,3 +1471,43 @@ Gebaut von `werkzeug/trash_bauen.py`. Echte Aufnahmen, CC0 1.0: rhasspy, dataset
 | pad Trash Die Band löste sich auf | `de_rhasspy-1300` – „Die Band löste sich danach auf.“ |
 | pad Trash Zukunft der Menschheit | `de_rhasspy-0343` – „Die nachhaltige Zukunft der Menschheit steht auf dem Spiel.“ |
 | pad Trash Die Diskussionen dauern an | `de_rhasspy-1621` – „Kurz gesagt, die Diskussionen dauern noch an.“ |
+| pad Trash Chill-Out-Schiene | `de_rhasspy-0456` – „Teilweise gehen die Tracks in die Chill-Out-Schiene über.“ |
+| pad Trash Repetitive Gesten | `de_rhasspy-2448` – „Aus sorgfältig ausgeführten repetitiven Gesten entsteht ein virtuoser Gesamteindruck.“ |
+| pad Trash Rhythmisch ausgesaugt | `de_rhasspy-2378` – „Die Milch wird mit Vakuum rhythmisch „ausgesaugt“.“ |
+| pad Trash Logik modifiziert | `de_rhasspy-0419` – „Dazu musste die herkömmliche Logik modifiziert werden.“ |
+| pad Trash Berühren sich nicht | `de_rhasspy-2419` – „Sie liegen nahe beieinander, berühren sich aber nicht.“ |
+| pad Trash Zeit zum Nachdenken | `de_rhasspy-0138` – „Deshalb wollte ich Ihnen Zeit zum Nachdenken geben.“ |
+| pad Trash Geschwätz Unsinn | `de_rhasspy-0193` – „Das mittelhochdeutsche Substantiv tant bedeutet „Geschwätz, Unsinn“.“ |
+| pad Trash Raus aus meinem Laden | `de_rhasspy-0933` – „Raus aus meinem Laden, aber ein bisschen plötzlich!“ |
+| pad Trash Ich verstehe das nicht | `de_rhasspy-0153` – „Frau Oomen-Ruijten, ich verstehe das nicht.“ |
+| pad Trash Zu bescheiden | `de_rhasspy-0150` – „Frau Oomen-Ruijten war zu bescheiden.“ |
+| pad Trash Zutiefst human | `de_rhasspy-0207` – „Er hat zutiefst human gehandelt.“ |
+| pad Trash Kopf oder Zahl | `de_rhasspy-0233` – „Bei Kopf soll sie bleiben, bei Zahl gehen.“ |
+| pad Trash Lautstärkeregler | `de_rhasspy-0268` – „Im Kopfhörerkabel muss unbedingt ein Lautstärkeregler integriert sein.“ |
+| pad Trash Nasenlöcher | `de_rhasspy-0294` – „Die Nasenlöcher waren deutlich vergrößert und annähernd rund.“ |
+| pad Trash Herausforderungen | `de_rhasspy-0335` – „Mit diesen beiden Herausforderungen müssen wir fertig werden.“ |
+| pad Trash Fräsmaschine | `de_rhasspy-0473` – „Kannst du mir zeigen, wie man die Fräsmaschine programmiert?“ |
+| pad Trash Kofferraum | `de_rhasspy-0523` – „Können Sie vielleicht mal den Kofferraum aufmachen?“ |
+| pad Trash Zwei Dinge | `de_rhasspy-0697` – „Dies bringt mich auf zwei Dinge.“ |
+| pad Trash Schweröl | `de_rhasspy-0720` – „Frachtschiffe werden mit Schweröl betrieben.“ |
+| pad Trash Keine Trumpffarbe | `de_rhasspy-0735` – „Es gibt keine Trumpffarbe, man muss jedoch Farbe bedienen.“ |
+| pad Trash Tüte Süßigkeiten | `de_rhasspy-0799` – „Die Tüte ist prall gefüllt mit Süßigkeiten.“ |
+| pad Trash Wichtige Richtlinie | `de_rhasspy-0807` – „Wir beraten heute Abend eine sehr wichtige Richtlinie.“ |
+| pad Trash Mogli weigert sich | `de_rhasspy-0884` – „Im Dschungel weigert sich Mogli weiterzugehen.“ |
+| pad Trash Gespött der Medien | `de_rhasspy-0885` – „Offenbar will er sich zum Gespött der Medien machen.“ |
+| pad Trash Politischer Wille | `de_rhasspy-1024` – „Ist der politische Wille dazu überhaupt vorhanden?“ |
+| pad Trash Europa hilfreich | `de_rhasspy-1111` – „Ja, Europa kann hilfreich sein.“ |
+| pad Trash Keinerlei Entscheidung | `de_rhasspy-1261` – „Ich möchte in dieser Sache keinerlei Entscheidung treffen.“ |
+| pad Trash Nicht alleine gewinnen | `de_rhasspy-1482` – „Die Kommission kann diesen Kampf jedoch nicht alleine gewinnen.“ |
+| pad Trash Voll und ganz | `de_rhasspy-1757` – „Ich unterstütze die Erhöhung des Etats voll und ganz.“ |
+| pad Trash Der Stöpsel | `de_rhasspy-1803` – „Zur Miktion wird der Stöpsel herausgezogen.“ |
+| pad Trash Ungestüm | `de_rhasspy-1810` – „Er war ungestüm und tendenziell herrschsüchtig und aufbrausend.“ |
+| pad Trash Herzlichen Glückwunsch | `de_rhasspy-1890` – „Dazu einen herzlichen Glückwunsch, Herr Ministerpräsident!“ |
+| pad Trash Zwei Euro pro Paar | `de_rhasspy-2189` – „Die Gebühr beträgt zwei Euro pro Paar.“ |
+| pad Trash Begrüßenswerte Methode | `de_rhasspy-2190` – „An sich ist das eine begrüßenswerte Methode.“ |
+| pad Trash Biomüll | `de_rhasspy-2231` – „Der Behälter für den Biomüll ist unter dem Waschbecken.“ |
+| pad Trash Zu nobel | `de_rhasspy-2349` – „Mir war das sündhaft teure Restaurant zu nobel.“ |
+| pad Trash Selten fertiggestellt | `de_rhasspy-1998` – „Selten wurde ein Werk in einem Arbeitsprozess fertiggestellt.“ |
+| pad Trash Kein Bezugspunkt | `de_rhasspy-1841` – „Allerdings fehlt hier ein klar definierter Bezugspunkt.“ |
+| pad Trash Teufelskreis | `de_rhasspy-2151` – „Dennoch bedeutet die Haushaltsunterstützung das Ende eines Teufelskreises.“ |
+| pad Trash Canyons | `de_rhasspy-1728` – „Im Laufe der Jahrtausende entstanden dabei Canyons.“ |

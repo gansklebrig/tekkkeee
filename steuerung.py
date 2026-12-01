@@ -145,6 +145,7 @@ def _karte(app):
             k.update(F1=("Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], GRUEN if app.rmodus != "schritt" else dunkler(GRUEN, 0.3)), F2=("Takt 1 → alle", ORANGE))
         elif e == "REC":
             k.update(F1=("Bank ▸ " + app.pad_bank_text(), GOLD), F2=("Bank ◂ zurück", GOLD), PLAY=("■ Aufnahme fertig" if app.mikro_an else "● Mikro aufnehmen", ROT), STOP=("alles still", ROT))
+            regler = [f"Stimm-Effekt: {app.stimm_fx_name(True)}", f"Stärke {app.stimm_fx_st() * 100:.0f} %", "Bank ◂ ▸", "Pad-Pegel"]
         elif e == "TEMPO":
             k.update(F1=("Speichern: dann Szene drücken", ROT if app.sz_speichern else dunkler(ROT, 0.3)), F2=("alle laut", GOLD))
         else:
@@ -298,7 +299,8 @@ def _in_ebene(app, e, name, an):
                ("ZS3", "ALT"): app.wurf_zurueck, ("ZS3", "MIXER"): app.set_merken, ("ZS3", "CTRL"): lambda: app.set_gehen(1), ("ZS3", "PAD"): lambda: app.set_gehen(-1),
                ("CTRL", "REC"): app.fest_schalten,
                **({("CTRL", "PLAY"): app.daumen_hoch, ("CTRL", "MENU"): app.daumen_runter} if app.e.get("daumen", True) else {}), ("TEMPO", "F1"): lambda: setattr(app, "sz_speichern", not app.sz_speichern),
-               ("TEMPO", "F2"): lambda: _alle_laut(app), ("REC", "F1"): app.pad_bank_weiter, ("REC", "F2"): lambda: app.pad_bank_weiter(-1), ("REC", "PLAY"): app.mikro_umschalten}.get((e, name))
+               ("TEMPO", "F2"): lambda: _alle_laut(app), ("REC", "F1"): app.pad_bank_weiter, ("REC", "F2"): lambda: app.pad_bank_weiter(-1), ("REC", "PLAY"): app.mikro_umschalten,
+               ("REC", "DREH1"): app._stimm_fx_aus, ("REC", "DREH2"): lambda: app.stimm_fx_st_dreh(wert=0.5), ("REC", "DREH3"): app.pad_bank_liste}.get((e, name))
     if tun is None:
         return False
     tun()
@@ -464,6 +466,9 @@ def dreh(app, nr, d):
         key = ("bpm", "swing", "filter", "vol")[nr]
         app.glob_aendern(key, d * (2 if key in ("filter", "vol") else 1))
         return app.melde(f"{M.GLOBAL_REGLER[key][0]}: {app.glob_text(key)}", 1.2)
+    if ebene(app) == "REC" and 0 <= nr < 4:                     # REC + Regler: Stimm-Effekte auf den Pads (welcher · wie stark · Pegel · Hall)
+        app.halt_benutzt = True
+        return app.stimm_fx_regler()[nr][3](d)
     if 0 <= nr < 4 and app.gedrueckt.get(f"DREH{nr + 1}"):       # gedrückt drehen = Belegung durchschalten
         app.dreh_gedreht[nr] = True
         return app.regler_weiter(nr, d)

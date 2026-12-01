@@ -26,6 +26,17 @@ TRASH = {
     "2067": "Liest der Verbraucher", "0313": "Herr Kommissar", "1915": "Feuerstöße", "2392": "Besitzt einen Hund",
     "0168": "Myon-Kammern", "2054": "Staubfäden", "0270": "Die jungen Leute gehen weg", "1537": "Neujahr in Bangladesch",
     "0517": "Überwiegend olivbraun", "1300": "Die Band löste sich auf", "0343": "Zukunft der Menschheit", "1621": "Die Diskussionen dauern an",
+    # zweite Ladung (Version 0.72)
+    "0456": "Chill-Out-Schiene", "2448": "Repetitive Gesten", "2378": "Rhythmisch ausgesaugt", "0419": "Logik modifiziert",
+    "2419": "Berühren sich nicht", "0138": "Zeit zum Nachdenken", "0193": "Geschwätz Unsinn", "0933": "Raus aus meinem Laden",
+    "0153": "Ich verstehe das nicht", "0150": "Zu bescheiden", "0207": "Zutiefst human", "0233": "Kopf oder Zahl",
+    "0268": "Lautstärkeregler", "0294": "Nasenlöcher", "0335": "Herausforderungen", "0473": "Fräsmaschine",
+    "0523": "Kofferraum", "0697": "Zwei Dinge", "0720": "Schweröl", "0735": "Keine Trumpffarbe",
+    "0799": "Tüte Süßigkeiten", "0807": "Wichtige Richtlinie", "0884": "Mogli weigert sich", "0885": "Gespött der Medien",
+    "1024": "Politischer Wille", "1111": "Europa hilfreich", "1261": "Keinerlei Entscheidung", "1482": "Nicht alleine gewinnen",
+    "1757": "Voll und ganz", "1803": "Der Stöpsel", "1810": "Ungestüm", "1890": "Herzlichen Glückwunsch",
+    "2189": "Zwei Euro pro Paar", "2190": "Begrüßenswerte Methode", "2231": "Biomüll", "2349": "Zu nobel",
+    "1998": "Selten fertiggestellt", "1841": "Kein Bezugspunkt", "2151": "Teufelskreis", "1728": "Canyons",
 }
 
 

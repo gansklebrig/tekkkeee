@@ -6,6 +6,7 @@ Tekk-Maschine – die fünf Ansichten. Entworfen auf 800×480 (Zynthian-Display)
   Inhalt (388)   links 690 breit die Ansicht, rechts 110 die vier Drehregler (wie am Gerät übereinander)
   Fuß (52)       fünf Reiter + Aufnahme
 """
+import math
 import time
 
 import pygame
@@ -15,6 +16,7 @@ import geschmack
 import steuerung as ST
 import wechsel
 import modell as M
+import pads
 from bild import S
 
 INHALT_B = 690
@@ -453,6 +455,12 @@ def muster(app):
 
 
 def buehne(app):
+    """Bühne: das Layout ist einstellbar (MENU → „Bühnen-Layout“) – Standard (mit FX-Knopf), zum Ausprobieren B (Pads mit Wellen und
+    Stimm-Effekten), A (Bank-Regal) oder C (Lied im Blick)."""
+    {"pads": _buehne_b, "regal": _buehne_a, "lied": _buehne_c}.get(app.buehnen_layout(), _buehne_klassisch)(app)
+
+
+def _buehne_klassisch(app):
     """Bühne (geteilte Bühne): links die Variationen, rechts acht Pads (Stimmen, Rufe, Effekte – auf die nächste Achtel),
     darunter die Halte-Effekte F1–F4 und das Würfeln. Pads gehen auch mit REC halten + Nummern-Taste."""
     s, p, z = app.s, app.projekt, app.z
@@ -476,7 +484,7 @@ def buehne(app):
     # ---- Pads ----
     bel = app.pad_belegung()
     jetzt = time.monotonic()
-    B.text(s, "Pads · REC halten + Nummer · auf die nächste Achtel", 10, (app.x0 + S(314), app.y0 + S(51)), B.TX2, "links")
+    B.text(s, "Pads · REC halten + Nummer · REC + Regler 1/2 = Stimm-Effekt", 10, (app.x0 + S(314), app.y0 + S(51)), B.TX2, "links")
     for i, pd in enumerate(bel):
         r = _r(app, 312 + (i % 4) * 95, 58 + (i // 4) * 104, 91, 100)
         farbe = B.SPUR_FARBEN[pd["farbe"]]
@@ -494,16 +502,20 @@ def buehne(app):
             B.text(s, z_, 14, (r.centerx, r.centery + S(9) * (2 * j_ - (len(zeilen_) - 1))), (255, 250, 240) if blitz else B.CHAMP, fett=True, max_b=r.w - S(10))
         if da:
             app.zonen.neu(r, down=lambda q, i=i: app.pad_spielen(i))
-    rb = _r(app, 312, 268, 186, 30)
-    knopf(app, rb, "Bank " + app.pad_bank_text() + " ▸", tipp=lambda q: app.pad_bank_weiter(1), groesse=12, text_farbe=B.GOLD2)
-    rp = _r(app, 502, 268, 92, 30)
-    knopf(app, rp, f"Pegel {int(round(app.pad_wert('pad_laut') * 100))} %", tipp=lambda q: app.pad_pegel_weiter(), groesse=12)
-    rm = _r(app, 598, 268, 90, 30)                              # Mikro: aufnehmen → neue Bank (REC halten + F3)
+    _bank_leiste(app, 312, 266, 376, 30)                        # Bank-Leiste: ◂ vier Kategorien ▸
+    fx = app.stimm_fx()                                         # darunter: Stimm-Effekt (antippen = nächster; REC + Regler 1/2), Pegel, Mikro
+    rf = _r(app, 312, 300, 170, 22)
+    knopf(app, rf, ("FX " + app.stimm_fx_name()) if fx else "FX aus", tipp=lambda q: app.stimm_fx_dreh(1), aktiv=bool(fx),
+          farbe=app.STIMM_FX_FARBE[fx], groesse=11)
+    if fx:                                                      # die Stärke als feiner Strich unten im Knopf
+        B.kasten(s, app.STIMM_FX_FARBE[fx], (rf.x + S(6), rf.bottom - S(3), max(1, int((rf.w - S(12)) * app.stimm_fx_st())), S(2)), 0)
+    knopf(app, _r(app, 486, 300, 96, 22), f"Pegel {int(round(app.pad_wert('pad_laut') * 100))} %", tipp=lambda q: app.pad_pegel_weiter(), groesse=11)
+    rm = _r(app, 586, 300, 102, 22)                             # Mikro: aufnehmen → neue Bank (REC halten + PLAY)
     if app.mikro_an:
         sek = int(time.monotonic() - app.mikro_seit)
-        knopf(app, rm, f"■ {sek} s", tipp=lambda q: app.mikro_umschalten(), groesse=12, text_farbe=B.ROT if int(jetzt * 2) % 2 else B.CHAMP)
+        knopf(app, rm, f"■ {sek} s", tipp=lambda q: app.mikro_umschalten(), groesse=11, text_farbe=B.ROT if int(jetzt * 2) % 2 else B.CHAMP)
     else:
-        knopf(app, rm, "● Mikro", tipp=lambda q: app.mikro_umschalten(), groesse=12, text_farbe=B.ROT)
+        knopf(app, rm, "● Mikro", tipp=lambda q: app.mikro_umschalten(), groesse=11, text_farbe=B.ROT)
     # ---- Halte-Effekte F1–F4 (wie im Spielen-Fenster) ----
     for i in range(4):
         key = app.f_belegung(f"Muster:F{i + 1}")
@@ -523,6 +535,386 @@ def buehne(app):
     else:
         B.text(s, "Bühne · ZS3 = Spielen", 9, (app.x0 + S(290), app.y0 + S(426)), B.TX2, "links")
 
+
+
+# ---------------------------------------------------------------- Bühnen-Layouts A · B · C (ab 0.72)
+def _variationen(app, x, y, w, h):
+    """die sechzehn Variationen als 4×4-Feld in diesem Rechteck"""
+    s, p, z = app.s, app.projekt, app.z
+    spielt = int(z[2]) if (z and z[0] > 0.5) else -1
+    vor = int(z[3]) if z else -1
+    blink = int(time.monotonic() * 4) % 2
+    titel = p.get("titel") or []
+    tw, th = (w - 3 * 4) / 4.0, (h - 3 * 4) / 4.0
+    for i in range(M.NPAT):
+        r = _r(app, x + (i % 4) * (tw + 4), y + (i // 4) * (th + 4), tw, th)
+        leer = M.muster_leer(p["muster"][i])
+        akt = i == p["akt"]
+        farbe = B.GRUEN if i == spielt else (B.GOLD if akt else B.LINIE)
+        B.kasten(s, B.misch(B.KARTE2, farbe, 0.45 if (akt or i == spielt) else 0.0) if not leer else (18, 15, 12), r, 7)
+        B.kasten(s, B.GOLD2 if (i == vor and blink) else farbe, r, 7, 3 if (i == spielt or i == vor) else 1)
+        B.text(s, M.MUSTER_NAMEN[i], 16 if tw >= 60 else 14, (r.x + S(6), r.y + S(13)), B.CHAMP if not leer else B.LINIE, "links", fett=True)
+        if not leer and i < len(titel) and th >= 44:
+            B.text(s, str(titel[i]), 9, (r.x + S(6), r.bottom - S(11)), B.GRUEN if i == spielt else B.TX2, "links", max_b=r.w - S(8))
+        if not leer:
+            app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
+
+
+def _pads(app, x, y, w, h, welle=False):
+    """die acht Pads (2 × 4); mit welle: kleines Wellenbild und ein Balken, wie weit der Satz schon ist"""
+    s = app.s
+    bel = app.pad_belegung()
+    jetzt = time.monotonic()
+    pw, ph = (w - 3 * 4) / 4.0, (h - 4) / 2.0
+    for i, pd in enumerate(bel):
+        r = _r(app, x + (i % 4) * (pw + 4), y + (i // 4) * (ph + 4), pw, ph)
+        farbe = B.SPUR_FARBEN[pd["farbe"]]
+        da = bool(pd["kennung"])
+        blitz = jetzt - app.pad_blitz.get(i, -9) < 0.25
+        B.kasten(s, B.misch(B.KARTE2, farbe, 0.75 if blitz else 0.16) if da else (18, 15, 12), r, 9)
+        B.kasten(s, (255, 250, 240) if blitz else (farbe if da else B.LINIE), r, 9, 2 if blitz else 1)
+        B.text(s, str(i + 1), 10, (r.x + S(9), r.y + S(11)), B.TX2, "links")
+        name_ = pd["name"] if da else "–"
+        zeilen_ = [name_]
+        if len(name_) > 9 and " " in name_:
+            mitte_ = min((i_ for i_, c_ in enumerate(name_) if c_ == " "), key=lambda i_: abs(i_ - len(name_) / 2))
+            zeilen_ = [name_[:mitte_], name_[mitte_ + 1:]]
+        ny = r.centery - (S(10) if welle else 0)
+        for j_, z_ in enumerate(zeilen_):
+            B.text(s, z_, 13, (r.centerx, ny + S(8) * (2 * j_ - (len(zeilen_) - 1))), (255, 250, 240) if blitz else B.CHAMP, fett=True, max_b=r.w - S(8))
+        if welle and da:
+            werte, _ = app.pad_welle(pd)
+            fs = app.pad_fortschritt(i, pd)
+            if werte:
+                bx, bw = r.x + S(7), r.w - S(14)
+                unten, hoch = r.bottom - S(9), S(16)
+                schritt = bw / float(len(werte))
+                for k, v in enumerate(werte):
+                    gespielt = fs is not None and k / float(len(werte)) < fs
+                    hh = max(S(1), int(hoch * v))
+                    pygame.draw.rect(s, farbe if gespielt else B.misch(B.KARTE2, farbe, 0.45),
+                                     (int(bx + k * schritt), unten - hh, max(1, int(schritt) - 1), hh))
+            if fs is not None:
+                pygame.draw.rect(s, farbe, (r.x + S(4), r.bottom - S(5), int((r.w - S(8)) * min(1.0, fs)), S(3)), border_radius=S(1))
+        if da:
+            app.zonen.neu(r, down=lambda q, i=i: app.pad_spielen(i))
+
+
+def _kategorie_reiter(app, x, y, w, h):
+    """Reiter über den Pads: Stimmen · Sätze · Tao · Griechen · Nietzsche · Hume · Trash · Effekte · ● Eigene.
+    Antippen = in die Kategorie (dorthin, wo man zuletzt war); nochmal = nächste Bank der Kategorie."""
+    s = app.s
+    kats = app.pad_kategorien()
+    jetzt_k = pads.kategorie(app.pad_bank())
+    bw = (w - (len(kats) - 1) * 3) / float(len(kats))
+    for j, (k, baenke) in enumerate(kats):
+        r = _r(app, x + j * (bw + 3), y, bw, h)
+        an = k == jetzt_k
+        farbe = B.ROT if k == pads.EIGENE else B.GOLD
+        B.kasten(s, B.misch(B.KARTE2, farbe, 0.55) if an else B.KARTE2, r, 6)
+        B.kasten(s, farbe if an else B.LINIE, r, 6, 1)
+        eng = r.w <= S(44)
+        B.text(s, k if not eng else {"Stimmen": "Stimme", "Griechen": "Grieche", "Nietzsche": "Nietz.", "Effekte": "FX"}.get(k, k),
+               9 if eng else 11, r.center, (255, 250, 240) if an else B.CHAMP, fett=an and not eng, max_b=r.w - S(2))
+        app.zonen.neu(r, tipp=lambda q, k=k: app.pad_kategorie_tipp(k))
+
+
+def _bank_leiste(app, x, y, w, h, sichtbar=4):
+    """Bank-Leiste der Standard-Bühne: ◂ / ▸ = vorige / nächste Bank, dazwischen vier Kategorien (die aktuelle mit „3/13“).
+    Kategorie antippen = dorthin (wo man zuletzt war), nochmal = nächste Bank darin."""
+    s = app.s
+    kats = app.pad_kategorien()
+    b = app.pad_bank()
+    jetzt_k = pads.kategorie(b)
+    ki = next((j for j, (k, _) in enumerate(kats) if k == jetzt_k), 0)
+    n = min(sichtbar, len(kats))
+    start = max(0, min(len(kats) - n, ki - 1))                  # die aktuelle steht an zweiter Stelle, solange es geht
+    pw = 30
+    for seite, (zeichen, d) in enumerate((("pfeil_l", -1), ("pfeil_r", 1))):
+        r = _r(app, x if seite == 0 else x + w - pw, y, pw, h)
+        B.kasten(s, B.KARTE2, r, 7)
+        B.symbol(s, zeichen, r.center, S(8), B.GOLD)
+        app.zonen.neu(r, tipp=lambda q, d=d: app.pad_bank_weiter(d))
+    cw = (w - 2 * pw - 2 * 4 - (n - 1) * 3) / float(n)
+    for j in range(n):
+        k, baenke = kats[start + j]
+        r = _r(app, x + pw + 4 + j * (cw + 3), y, cw, h)
+        an = k == jetzt_k
+        farbe = B.ROT if k == pads.EIGENE else B.GOLD
+        B.kasten(s, B.misch(B.KARTE2, farbe, 0.5) if an else B.KARTE2, r, 7)
+        B.kasten(s, farbe if an else B.LINIE, r, 7, 2 if an else 1)
+        if an:
+            nr = baenke.index(b) + 1 if b in baenke else 1
+            B.text(s, k, 12, (r.centerx, r.centery - S(6)), (255, 250, 240), fett=True, max_b=r.w - S(6))
+            B.text(s, f"{nr}/{len(baenke)}", 10, (r.centerx, r.centery + S(8)), B.GOLD2)
+        else:
+            B.text(s, k, 12, r.center, B.CHAMP, max_b=r.w - S(6))
+        app.zonen.neu(r, tipp=lambda q, k=k: app.pad_kategorie_tipp(k))
+
+
+def _bank_punkte(app, x, y, w, h):
+    """„Tao 3 von 13“ und je Bank der Kategorie ein Punkt (antippen = diese Bank)"""
+    s = app.s
+    b = app.pad_bank()
+    baenke = dict(app.pad_kategorien()).get(pads.kategorie(b)) or [b]
+    nr = baenke.index(b) + 1 if b in baenke else 1
+    B.text(s, f"{b} · {nr} von {len(baenke)}", 11, (app.x0 + S(x + 2), app.y0 + S(y + h / 2.0)), B.GOLD2, "links")
+    px = x + 150
+    for j, bb in enumerate(baenke[:24]):
+        mx, my = app.x0 + S(px + j * 14), app.y0 + S(y + h / 2.0)
+        pygame.draw.circle(s, B.GOLD if bb == b else B.LINIE, (mx, my), S(4 if bb == b else 3))
+        app.zonen.neu(pygame.Rect(mx - S(7), my - S(8), S(14), S(16)), tipp=lambda q, bb=bb: (app.e.__setitem__("pad_bank", bb), app.pads_laden(), app.melde("Pad-Bank " + app.pad_bank_text(), 1.2)))
+
+
+def _pad_unterzeile(app, x, y, w, h, fx_knopf=True):
+    """unter den Pads: Bank ◂ ▸ · (Stimm-Effekt) · Pad-Pegel · Mikro"""
+    s = app.s
+    jetzt = time.monotonic()
+    rest = w - 62 - 4 - 70 - 4 - ((112 + 4) if fx_knopf else 0)
+    _pfeile(app, x, y, rest, h, app.pad_bank_text() if rest >= 190 else app.pad_bank(), lambda: app.pad_bank_weiter(-1), lambda: app.pad_bank_weiter(1), groesse=12)
+    xx = x + rest + 4
+    if fx_knopf:
+        fx = app.stimm_fx()
+        rf = _r(app, xx, y, 112, h)
+        knopf(app, rf, ("FX " + app.stimm_fx_name(True)) if fx else "FX aus", tipp=lambda q: app.stimm_fx_dreh(1), aktiv=bool(fx),
+              farbe=app.STIMM_FX_FARBE[fx], groesse=12)
+        if fx:
+            B.kasten(s, app.STIMM_FX_FARBE[fx], (rf.x + S(6), rf.bottom - S(4), max(1, int((rf.w - S(12)) * app.stimm_fx_st())), S(2)), 0)
+        xx += 116
+    knopf(app, _r(app, xx, y, 70, h), f"{int(round(app.pad_wert('pad_laut') * 100))} %", tipp=lambda q: app.pad_pegel_weiter(), groesse=12)
+    rm = _r(app, xx + 74, y, 62, h)
+    if app.mikro_an:
+        knopf(app, rm, f"■ {int(jetzt - app.mikro_seit)} s", tipp=lambda q: app.mikro_umschalten(), groesse=12,
+              text_farbe=B.ROT if int(jetzt * 2) % 2 else B.CHAMP)
+    else:
+        knopf(app, rm, "● Mikro", tipp=lambda q: app.mikro_umschalten(), groesse=12, text_farbe=B.ROT)
+
+
+def _fx_zeichen(s, art, c, r, farbe):
+    """kleine Bildzeichen für die Stimm-Effekte – ohne Schrift"""
+    x, y = c
+    lw = max(1, r // 5)
+    if art == 1:                                                # Radio: Kasten, Lautsprecher, Antenne
+        pygame.draw.rect(s, farbe, (x - r, y - r // 2, 2 * r, r + r // 2), lw, border_radius=2)
+        pygame.draw.circle(s, farbe, (x + r // 3, y + r // 6), r // 3, lw)
+        pygame.draw.line(s, farbe, (x - r // 2, y - r // 2), (x + r // 2, y - r), lw)
+    elif art == 2:                                              # Rückwärts: zwei Dreiecke nach links
+        for dx in (0, r):
+            pygame.draw.polygon(s, farbe, [(x - r + dx, y), (x + dx, y - r * 2 // 3), (x + dx, y + r * 2 // 3)])
+    elif art in (3, 4):                                         # Tief / Hoch: Pfeil
+        rt = 1 if art == 3 else -1
+        pygame.draw.line(s, farbe, (x, y - r * rt), (x, y + r // 3 * rt), lw + 1)
+        pygame.draw.polygon(s, farbe, [(x - r * 2 // 3, y + r // 4 * rt), (x + r * 2 // 3, y + r // 4 * rt), (x, y + r * rt)])
+    elif art == 5:                                              # Stotter: gleiche kurze Striche
+        for k in range(4):
+            pygame.draw.rect(s, farbe, (x - r + k * r // 2, y - r // 2, max(2, r // 4), r))
+    elif art == 6:                                              # Einfrieren: Schneeflocke
+        for a in range(3):
+            dx, dy = int(r * math.cos(a * math.pi / 3)), int(r * math.sin(a * math.pi / 3))
+            pygame.draw.line(s, farbe, (x - dx, y - dy), (x + dx, y + dy), lw)
+    elif art == 7:                                              # Chor: drei Köpfe
+        for dx, dy in ((-r * 2 // 3, r // 4), (0, -r // 4), (r * 2 // 3, r // 4)):
+            pygame.draw.circle(s, farbe, (x + dx, y + dy), max(2, r // 3), lw)
+    elif art == 8:                                              # Wortsalat: verstreute Stücke
+        for dx, dy in ((-r, -r // 2), (-r // 4, r // 3), (r // 2, -r // 2), (r - r // 4, r // 2), (-r // 2, r * 2 // 3)):
+            pygame.draw.rect(s, farbe, (x + dx - r // 5, y + dy - r // 5, max(2, r * 2 // 5), max(2, r * 2 // 5)))
+
+
+def _fx_feld(app, x, y, w, h):
+    """rechts neben den Pads: die acht Stimm-Effekte als kleine Bildzeichen (antippen = an, nochmal = aus) und darunter die Stärke"""
+    s = app.s
+    fx, st = app.stimm_fx(), app.stimm_fx_st()
+    B.text(s, "Stimm-Effekt", 10, (app.x0 + S(x + w / 2.0), app.y0 + S(y + 7)), B.TX2)
+    tw, th = (w - 4) / 2.0, (h - 16 - 40 - 3 * 4) / 4.0
+    for k in range(1, 9):
+        j = k - 1
+        r = _r(app, x + (j % 2) * (tw + 4), y + 16 + (j // 2) * (th + 4), tw, th)
+        an = k == fx
+        farbe = app.STIMM_FX_FARBE[k]
+        B.kasten(s, B.misch(B.KARTE2, farbe, 0.5) if an else B.KARTE2, r, 6)
+        B.kasten(s, farbe if an else B.LINIE, r, 6, 2 if an else 1)
+        _fx_zeichen(s, k, (r.centerx, r.y + int(r.h * 0.4)), S(8), (255, 250, 240) if an else farbe)
+        B.text(s, ("", "Radio", "Rückw.", "Tief", "Hoch", "Stotter", "Frieren", "Chor", "Salat")[k], 9, (r.centerx, r.bottom - S(7)), (255, 250, 240) if an else B.TX2, max_b=r.w - S(2))
+        app.zonen.neu(r, tipp=lambda q, k=k: app.stimm_fx_setzen(0 if app.stimm_fx() == k else k))
+    rb = _r(app, x, y + h - 36, w, 36)                          # Stärke: antippen oder ziehen
+    B.kasten(s, B.KARTE2, rb, 6)
+    farbe = app.STIMM_FX_FARBE[fx] if fx else B.LINIE
+    innen = pygame.Rect(rb.x + S(5), rb.bottom - S(12), rb.w - S(10), S(7))
+    B.kasten(s, B.KARTE, innen, 3)
+    B.kasten(s, farbe, pygame.Rect(innen.x, innen.y, max(S(2), int(innen.w * st)), innen.h), 3)
+    B.text(s, f"Stärke {int(round(st * 100))} %" if fx else "aus", 11, (rb.centerx, rb.y + S(11)), B.CHAMP if fx else B.TX2)
+
+    def setzen(q):
+        app.stimm_fx_st_dreh(wert=round(max(0.0, min(1.0, (q[0] - innen.x) / float(max(1, innen.w)))) * 20) / 20.0)
+    app.zonen.neu(rb, down=setzen, drag=setzen)
+
+
+def _halte_zeile(app, x, y, w, h):
+    """die Halte-Effekte F1–F4 (wie im Spielen-Fenster)"""
+    s = app.s
+    bw = (w - 3 * 4) / 4.0
+    for i in range(4):
+        key = app.f_belegung(f"Muster:F{i + 1}")
+        r = _r(app, x + i * (bw + 4), y, bw, h)
+        farbe = BILD_FARBE.get(key, B.LINIE)
+        an = bool(key) and app.f_aktiv(key)
+        B.kasten(s, B.misch(B.KARTE, farbe, 0.6 if an else 0.08), r, 7)
+        B.kasten(s, farbe if an else B.LINIE, r, 7, 1)
+        B.text(s, f"F{i + 1}", 10, (r.x + S(9), r.centery), B.TX2, "links")
+        B.text(s, app.F_EFFEKTE.get(key, "").split(" (")[0] if key else "–", 13, (r.centerx + S(8), r.centery), (255, 250, 240) if an else B.CHAMP,
+               max_b=r.w - S(34))
+        if key:
+            app.zonen.neu(r, down=lambda q, key=key: app.effekt_halten(key, True), up=lambda q, key=key: app.effekt_halten(key, False))
+
+
+def _wuerfel_klein(app, x, y, h):
+    """Würfeln in kleinen Teilen: Würfel · Stil ◂ ▸ (darunter die Art) · + · –"""
+    s, p = app.s, app.projekt
+    r = _r(app, x, y, 104, h)
+
+    def wuerfel_los(q):
+        if time.monotonic() - app.wuerfel_druck > 0.6:
+            app.uebergang_liste()
+        else:
+            app.wuerfeln(app.stil())
+    knopf(app, r, "", down=lambda q: setattr(app, "wuerfel_druck", time.monotonic()), tipp=wuerfel_los, farbe=B.GOLD, aktiv=True)
+    fs = wechsel.fortschritt(app)
+    if fs:
+        B.kasten(s, B.misch(B.GOLD, B.GLUT, 0.6), pygame.Rect(r.x, r.y, max(S(6), int(r.w * fs[0])), r.h), 7)
+        B.text(s, f"{int(fs[0] * 100)} %", 14, (r.x + S(64), r.centery), (255, 250, 240), fett=True)
+    else:
+        B.text(s, "Würfeln", 13, (r.x + S(64), r.centery), (255, 250, 240), fett=True)
+    B.symbol(s, "wuerfel", (r.x + S(18), r.centery), S(9), (255, 250, 240))
+    rs = _r(app, x + 108, y, 196, h)
+    B.kasten(s, B.KARTE2, rs, 7)
+    B.kasten(s, B.GOLD, rs, 7, 1)
+    B.symbol(s, "pfeil_l", (rs.x + S(12), rs.centery), S(7), B.GOLD)
+    B.symbol(s, "pfeil_r", (rs.right - S(12), rs.centery), S(7), B.GOLD)
+    B.text(s, app.stil(), 13, (rs.centerx, rs.centery - S(7)), B.GOLD2, fett=True, max_b=rs.w - S(48))
+    B.text(s, "Art: " + app.art(), 9, (rs.centerx, rs.centery + S(10)), B.TX2, max_b=rs.w - S(48))
+
+    def stil_tipp(q):
+        if q[0] < rs.x + S(34):
+            app.stil_weiter(-1)
+        elif q[0] > rs.right - S(34):
+            app.stil_weiter(1)
+        elif q[1] > rs.centery + S(4):
+            app.art_weiter(1)
+        else:
+            app.stil_liste()
+    app.zonen.neu(rs, tipp=stil_tipp)
+    urteil = getattr(app, "wurf_bewertet", (None, None))
+    hier = urteil[0] == (p.get("name"), p.get("saat"))
+    for j, (zeichen, farbe, gut_) in enumerate((("+", B.GRUEN, True), ("–", B.ROT, False))):
+        rb = _r(app, x + 308 + j * 52, y, 48, h)
+        an = hier and urteil[1] == gut_
+        B.kasten(s, B.misch(B.KARTE2, farbe, 0.6 if an else 0.14), rb, 7)
+        B.kasten(s, farbe, rb, 7, 2 if an else 1)
+        B.text(s, zeichen, 18, rb.center, (255, 250, 240) if an else farbe, fett=True)
+        app.zonen.neu(rb, tipp=lambda q, gut_=gut_: app.wurf_bewerten(gut_))
+
+
+def _unten_kette(app):
+    p = app.projekt
+    if app.e["lied"] and p.get("kette"):
+        zeitleiste(app, _r(app, 4, 424, INHALT_B - 8, 5), beschriften=False)
+
+
+def _buehne_b(app):
+    """B · Pads mit Wellenbild und Stimm-Effekten: links die Variationen, in der Mitte die Bank-Reiter über den Pads,
+    rechts die acht Stimm-Effekte mit Stärke; darunter die Halte-Effekte und das Würfeln in kleinen Teilen."""
+    _variationen(app, 4, 52, 206, 266)
+    _kategorie_reiter(app, 214, 52, 380, 24)
+    _pads(app, 214, 80, 380, 208, welle=True)
+    _pad_unterzeile(app, 214, 292, 380, 26, fx_knopf=False)
+    _fx_feld(app, 598, 52, 90, 266)
+    _halte_zeile(app, 4, 324, 684, 44)
+    _wuerfel_klein(app, 4, 374, 44)
+    _wurf_rest(app, 418, 374, 270, 44)
+    _unten_kette(app)
+
+
+def _wurf_rest(app, x, y, w, h):
+    """rechts neben dem kleinen Würfeln: wo das Lied steht (oder ein Hinweis)"""
+    s, p = app.s, app.projekt
+    r = _r(app, x, y, w, h)
+    B.kasten(s, B.KARTE, r, 7)
+    if app.e["lied"] and p.get("kette"):
+        B.text(s, _was_kommt(app), 12, r.center, B.GOLD2, max_b=r.w - S(10))
+    else:
+        B.text(s, "Lied-Kette aus · ZS3 halten + PLAY", 11, r.center, B.TX2, max_b=r.w - S(10))
+
+
+def _was_kommt(app):
+    """„→ Gipfel in 3 Takten“ – was die Lied-Kette als Nächstes spielt"""
+    p, z = app.projekt, app.z
+    kette = p.get("kette") or []
+    if not kette:
+        return ""
+    kpos, krest = app.kette_anzeige()
+    if not (z and z[0] > 0.5) or kpos < 0:
+        return "Kette steht bereit: " + (str((p.get("titel") or [""] * 16)[kette[0]] or M.MUSTER_NAMEN[kette[0]]))
+    m = kette[kpos % len(kette)]
+    nxt = kette[(kpos + 1) % len(kette)]
+    ln = max(16, int(p["muster"][m]["len"]))
+    drin = int(z[1]) % ln if int(z[2]) == m else 0
+    rest = (max(1, int(krest)) - 1) * ln + (ln - drin)
+    takte = max(1, -(-rest // 16))
+    titel = (p.get("titel") or []) + [""] * 16
+    name = str(titel[nxt] or M.MUSTER_NAMEN[nxt])
+    return f"→ {name} in {takte} Takt" + ("en" if takte != 1 else "")
+
+
+def _buehne_a(app):
+    """A · Bank-Regal: Kategorien als Reiter, darunter die Bänke der Kategorie als Punkte, dann die Pads."""
+    _variationen(app, 4, 52, 196, 266)
+    _kategorie_reiter(app, 204, 52, 484, 26)
+    _bank_punkte(app, 204, 80, 484, 16)
+    _pads(app, 204, 100, 484, 188)
+    _pad_unterzeile(app, 204, 292, 484, 26)
+    _halte_zeile(app, 4, 324, 684, 44)
+    _wuerfel_zeile(app, 374, 44)
+    _unten_kette(app)
+
+
+def _pegel_saeulen(app, x, y, w, h):
+    """vier schmale Pegel: Drums, Bass, Melodie, Pads"""
+    s, z = app.s, app.z
+    pads_an = any(app.pad_fortschritt(i, pd) is not None for i, pd in enumerate(app.pad_belegung()) if pd["kennung"])
+    werte = [max(z[5:9]) if z else 0, z[9] if z else 0, max(z[10:13]) if z else 0, 0.55 if pads_an else 0.0]
+    glut = app.__dict__.setdefault("_saeulen_glut", [0.0] * 4)
+    farben = (B.ROT, B.GRUEN, B.VIOLETT, B.GOLD)
+    sw = (w - 3 * 3) / 4.0
+    for k in range(4):
+        v = min(1.0, float(werte[k]) * 1.8)
+        glut[k] = v if v > glut[k] else glut[k] * 0.85
+        r = _r(app, x + k * (sw + 3), y, sw, h - 14)
+        B.kasten(s, B.KARTE, r, 3)
+        hh = int(r.h * glut[k])
+        if hh > 0:
+            pygame.draw.rect(s, farben[k], (r.x, r.bottom - hh, r.w, hh), border_radius=S(3))
+        B.text(s, "DBMP"[k], 9, (r.centerx, app.y0 + S(y + h - 6)), B.TX2)
+
+
+def _buehne_c(app):
+    """C · Lied im Blick: oben die Lied-Kette über die ganze Breite und was als Nächstes kommt, rechts kleine Pegel."""
+    s, p = app.s, app.projekt
+    if app.e["lied"] and p.get("kette"):
+        zeitleiste(app, _r(app, 4, 52, 684, 26), beschriften=True)
+    else:
+        r = _r(app, 4, 52, 684, 26)
+        B.kasten(s, B.KARTE, r, 6)
+        B.text(s, "Lied-Kette aus · ZS3 halten + PLAY schaltet sie an (Kette bauen: ZS3 zweimal → Lied)", 11, r.center, B.TX2, max_b=r.w - S(10))
+    rk = _r(app, 4, 82, 300, 28)
+    B.kasten(s, B.misch(B.KARTE2, B.ORANGE, 0.12), rk, 6)
+    B.kasten(s, B.ORANGE, rk, 6, 1)
+    B.text(s, _was_kommt(app) or "Variationen · ZS3 halten + Nummer", 12, rk.center, B.CHAMP, max_b=rk.w - S(10))
+    _variationen(app, 4, 114, 300, 204)
+    _pads(app, 308, 82, 332, 206)
+    _pegel_saeulen(app, 644, 82, 44, 206)
+    _pad_unterzeile(app, 308, 292, 380, 26)
+    _halte_zeile(app, 4, 324, 684, 44)
+    _wuerfel_zeile(app, 374, 44)
 
 def _seiten_punkte(app, seite, text):
     """ganz unten: zwei kleine Striche (welche der beiden Seiten) und was ZS3 jetzt tut"""
