@@ -121,7 +121,7 @@ function padSpielen(i) {
 function padsHTML() {
   const baenke = T.padBaenke || [padBank()], nr = baenke.indexOf(padBank());
   return `<div class="padkopf"><button class="chip klein" data-a="padBankSchritt" data-v="-1" aria-label="vorige Bank">◂</button>` +
-    `<span class="padname">${esc(padBank())} <small>${nr + 1}/${baenke.length}</small></span>` +
+    `<span class="padname"><small>Bank</small>&nbsp;${nr + 1}&nbsp;·&nbsp;${esc(padBank())} <small>von ${baenke.length}</small></span>` +
     `<button class="chip klein" data-a="padBankSchritt" data-v="1" aria-label="nächste Bank">▸</button></div><div class="padfeld">` +
     padBelegung().map((pd, i) => `<button class="pk${pd.kennung ? "" : " leer"}" style="--k:${FARBEN[pd.farbe]}" data-pad="${i}"><small>${i + 1}</small><b>${esc(pd.name)}</b></button>`).join("") + `</div>`;
 }
@@ -177,7 +177,7 @@ function liveHTML() {
     <span style="left:50%;top:6px;transform:translateX(-50%)">▲ ${XY_ZIELE.find((x) => x[0] === T.e.xy)[1]}</span><i></i></div>`) +
     `<div class="flaechen" style="margin-top:6px">${flaechen}</div></div></div>`;
   h += `<div class="zweispaltig" style="margin-top:6px">${rg("g:vol")}${rg("g:dly_fb")}${rg("g:rev_mix")}${rg("g:drive")}</div>`;
-  h += klapp("l:feld", "Pads, Flächen, Filterfeld, Stotter", () => `<div class="reihe"><span class="leise">Pad-Bank:</span>` + (T.padBaenke || ["Stimmen"]).map((b) => `<button class="chip klein${b === padBank() ? " an" : ""}" data-a="padBankWahl" data-v="${esc(b)}">${esc(b)}</button>`).join("") +
+  h += klapp("l:feld", "Pads, Flächen, Filterfeld, Stotter", () => `<div class="reihe"><span class="leise">Pad-Bank:</span>` + (T.padBaenke || ["Stimmen"]).map((b, i) => `<button class="chip klein${b === padBank() ? " an" : ""}" data-a="padBankWahl" data-v="${esc(b)}">${i + 1}&nbsp;${esc(b)}</button>`).join("") +
     `</div>` + [["pad_laut", "Pad-Pegel", [0.5, 0.7, 1, 1.4, 2, 2.8]], ["pad_echo", "Pad-Echo", [0, 0.15, 0.3, 0.5, 0.75, 1]], ["pad_hall", "Pad-Hall", [0, 0.15, 0.3, 0.5, 0.75, 1]]].map(([k, n, st]) =>
       `<div class="reihe" style="margin-top:6px"><span class="leise">${n}:</span>` + st.map((v) => `<button class="chip klein${Math.abs(padWert(k) - v) < 0.03 ? " an" : ""}" data-a="padWertWahl" data-k="${k}" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>`).join("") + `
     <div class="reihe" style="margin-top:6px"><button class="chip klein${T.e.pad_stimmen !== false ? " an" : ""}" data-a="padStimmen">${T.e.pad_stimmen !== false ? "Pads folgen der Tonart" : "Pads: nicht gestimmt"}</button></div>
