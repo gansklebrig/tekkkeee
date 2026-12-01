@@ -60,7 +60,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_pegel": 0.8, "wurf_echo": 1.0, "wurf_hall": 1.0}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "wurf_echo": 1.0, "wurf_hall": 1.0}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -630,6 +630,7 @@ class App:
 
     def einst_senden(self):
         e, t = self.e, self.ton
+        self.pad_send()
         t.cmd(c="g", k="clock_src", v=1 if e["clock"] == "extern" else 0)
         t.cmd(c="g", k="clock_out", v=1 if e["clock_senden"] else 0)
         t.cmd(c="g", k="notes_out", v=1 if e["noten_senden"] else 0)
@@ -841,6 +842,14 @@ class App:
         self.ton.cmd(c="play", an=1 if an else 0)
         if an and self.e["clock"] == "extern":
             self.melde("Wartet auf den Takt von außen")
+
+    def kette_anzeige(self):
+        """→ (Eintrag, Durchläufe übrig) dessen, was gerade wirklich klingt. Die Kette selbst zählt schon einen halben Takt vor der
+        Eins weiter (da merkt sie das nächste Muster vor) – die Anzeige darf das erst zeigen, wenn es so weit ist."""
+        v = getattr(self, "kette_vor", None)
+        if v and self.kette_pos >= 0 and (self.kette_pos, self.kette_rest) == v[2:]:
+            return v[0], v[1]
+        return self.kette_pos, self.kette_rest
 
     def muster_wahl(self, m, kette=False, sofort=False):
         if self.ueb and not sofort and not kette and self.ueb["stufe"] == 0:
@@ -1978,6 +1987,9 @@ class App:
                "dreh": lambda d=0: (e.__setitem__("tonart_wandert", not e.get("tonart_wandert", True)), json_speichern(EINST, e))},
               {"text": "Übergang beim Würfeln", "wert": lambda: "sofort umschalten" if not e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(e.get("ueb_art")) or "jedes Mal anders"),
                "ok": self.uebergang_liste},
+              {"text": "Pads: Pegel", "wert": lambda: f"{self.pad_wert('pad_laut') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_laut", d)},
+              {"text": "Pads: Echo-Anteil", "wert": lambda: f"{self.pad_wert('pad_echo') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_echo", d)},
+              {"text": "Pads: Hall-Anteil", "wert": lambda: f"{self.pad_wert('pad_hall') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_hall", d)},
               {"text": "Echo-Wurf: Stärke", "wert": lambda: f"{self.wurf_staerke('wurf_echo') * 100:.0f} %", "dreh": lambda d: self.wurf_staerke_dreh("wurf_echo", d)},
               {"text": "Hall-Wurf: Stärke", "wert": lambda: f"{self.wurf_staerke('wurf_hall') * 100:.0f} %", "dreh": lambda d: self.wurf_staerke_dreh("wurf_hall", d)},
               {"text": "Akzente in der Lied-Kette (Wirbel, Atemholen, Echo-Wurf an Wendepunkten)", "wert": janein("akzente"), "dreh": schalter("akzente", False)},
@@ -2608,7 +2620,7 @@ class App:
         if pd["slot"] not in geladen:                           # (ein Klang, der noch nicht im Speicher ist: erst laden, er kommt dann gleich)
             geladen.add(pd["slot"])
             self.ton.cmd(c="sample", slot=pd["slot"], pfad=klang.frei_pfad(pd["kennung"][5:]))
-        self.ton.cmd(c="pad", slot=pd["slot"], rate=pd["rate"], gain=pd["gain"] * float(self.e.get("pad_pegel", 0.8)) / 0.8, q=1 if self.spielt() else 0)
+        self.ton.cmd(c="pad", slot=pd["slot"], rate=pd["rate"], gain=pd["gain"] * self.pad_wert("pad_laut"), q=1 if self.spielt() else 0)
         self.pad_blitz[i] = time.monotonic()
 
     def pads_laden(self):
@@ -2618,11 +2630,27 @@ class App:
                 geladen.add(pd["slot"])
                 self.ton.cmd(c="sample", slot=pd["slot"], pfad=klang.frei_pfad(pd["kennung"][5:]))
 
-    def pad_pegel_weiter(self):
-        stufen = [0.4, 0.6, 0.8, 1.0, 1.2]
-        jetzt = float(self.e.get("pad_pegel", 0.8))
-        self.e["pad_pegel"] = stufen[(min(range(len(stufen)), key=lambda i: abs(stufen[i] - jetzt)) + 1) % len(stufen)]
+    PAD_VOREIN = {"pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25}
+
+    def pad_wert(self, key):
+        """Pad-Pegel („pad_laut“, 1 = 100 %), Pad-Echo und Pad-Hall (0–1)"""
+        try:
+            return max(0.0, min(3.0 if key == "pad_laut" else 1.0, float(self.e.get(key, self.PAD_VOREIN[key]))))
+        except (TypeError, ValueError):
+            return self.PAD_VOREIN[key]
+
+    def pad_dreh(self, key, d, rund=False):
+        st = pads.PEGEL_STUFEN if key == "pad_laut" else pads.SEND_STUFEN
+        i = min(range(len(st)), key=lambda j: abs(st[j] - self.pad_wert(key))) + (1 if d > 0 else -1)
+        self.e[key] = st[i % len(st) if rund else max(0, min(len(st) - 1, i))]
         json_speichern(EINST, self.e)
+        self.pad_send()
+
+    def pad_send(self):
+        self.ton.cmd(c="pad_send", echo=self.pad_wert("pad_echo"), hall=self.pad_wert("pad_hall"))
+
+    def pad_pegel_weiter(self):
+        self.pad_dreh("pad_laut", 1, rund=True)
 
     def buehne_zeigen(self):
         self.ansicht, self.mseite = "muster", 4
@@ -2944,8 +2972,10 @@ class App:
                 kette = self.projekt["kette"]
                 if z[1] < ln - 8:
                     self.kette_scharf = True                   # je Durchlauf nur einmal zählen
+                    self.kette_vor = None
                 elif self.kette_scharf and m == kette[self.kette_pos % len(kette)]:
                     self.kette_scharf = False
+                    vor = (self.kette_pos, self.kette_rest)   # für die Anzeige: bis zur Eins klingt noch dieser Eintrag, dieser Durchlauf
                     self.kette_rest -= 1
                     if self.kette_rest <= 0:
                         self.kette_pos = (self.kette_pos + 1) % len(kette)
@@ -2954,6 +2984,7 @@ class App:
                         if nxt != m:
                             self.muster_wahl(nxt, kette=True)
                             self.akzent_planen(m, nxt, jetzt)
+                    self.kette_vor = vor + (self.kette_pos, self.kette_rest)
             if self.mitschreiben:
                 if self.mit is None:
                     self.mit = {"m": m, "n": 1, "p": z[1]}

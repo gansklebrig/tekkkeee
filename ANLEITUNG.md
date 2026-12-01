@@ -947,7 +947,7 @@ darunter F1–F4 zum Festhalten und das Würfeln mit + passt / − nein. Ein Pad
 damit er im Takt sitzt (läuft nichts, sofort). Gestimmte Pads (Vocal-Chops, Chor) klingen in der Tonart des Tracks.
 - **Bänke (ab 0.64 zwölf Stück):** Stimmen (das Beste gemischt), Ansagen, Ansager, Sätze, Sätze 2, Weisheiten, Weisheiten 2,
   Chops, Hupen, Effekte, Laser, Ork-Rufe – siehe „Sprüche statt Schreie“ weiter unten.
-  „Bank ▸“ schaltet weiter, „Pad-Pegel“ macht alle Pads lauter oder leiser.
+  „Bank ▸“ schaltet weiter, „Pad-Pegel“ macht alle Pads lauter oder leiser (50 bis 280 %).
 - **Mit den Tasten, von überall:** **REC halten** = Pad-Ebene: die acht Nummern-Tasten spielen Pad 1–8, F1 = nächste Bank, F2 = vorige Bank.
   REC antippen ist wie bisher die Aufnahme (auf der Lied-Seite: Kette mitschreiben). Die Pads gehen auch, während eine
   Liste oder das Klang-Regal offen ist. STOP macht auch die Pads still.
@@ -990,3 +990,13 @@ blättert mehr. ↑ ↓ oder der Regler gehen der Reihe nach durch, ← → spri
 (voll, wie bisher). Das gilt für die gehaltenen Würfe (ALT + F1 / F2) und für den Echo-Wurf als Akzent in der Lied-Kette.
 Wie laut Hall und Echo überhaupt sind, stellst du wie bisher auf dem Blatt „Mehr“ ein: „Hall-Pegel“, „Delay-Pegel“ und
 „Delay-Echos“ (wie lange das Echo nachklingt); wie viel einer einzelnen Spur hineingeht, im Klang-Fenster bei der Spur.
+
+**Pads lauter und einstellbar (ab 0.65):** Die Pads waren zu leise – sie stehen jetzt gut doppelt so laut im Mix (knapp unter
+der Kick). Dazu drei Einstellungen unter MENU:
+- **Pads: Pegel** – 50, 70, 100, 140, 200, 280 % (auch der Knopf „Pad-Pegel“ auf der Bühne schaltet diese Stufen durch),
+- **Pads: Echo-Anteil** – wie viel von jedem Pad ins Echo geht (0 bis 100 %, bisher fest 30 %),
+- **Pads: Hall-Anteil** – wie viel in den Hall geht (0 bis 100 %, bisher fest 25 %).
+
+**Zeitleiste der Kette stimmt jetzt (ab 0.65):** Der Strich in der Lied-Zeitleiste sprang im letzten halben Takt eines Abschnitts
+schon in den nächsten (oder einen Durchlauf weiter) und auf der Eins wieder zurück – die Kette merkt dort das nächste Muster vor,
+und die Anzeige hat das Vorgemerkte gezeigt. Jetzt zeigen Strich, grüner Block und „noch N“ immer das, was gerade wirklich klingt.

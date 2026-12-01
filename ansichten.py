@@ -497,7 +497,7 @@ def buehne(app):
     rb = _r(app, 312, 268, 186, 30)
     knopf(app, rb, "Bank: " + app.pad_bank() + " ▸", tipp=lambda q: app.pad_bank_weiter(1), groesse=12, text_farbe=B.GOLD2)
     rp = _r(app, 502, 268, 186, 30)
-    knopf(app, rp, f"Pad-Pegel {int(round(float(app.e.get('pad_pegel', 0.8)) * 100))} %", tipp=lambda q: app.pad_pegel_weiter(), groesse=12)
+    knopf(app, rp, f"Pad-Pegel {int(round(app.pad_wert('pad_laut') * 100))} %", tipp=lambda q: app.pad_pegel_weiter(), groesse=12)
     # ---- Halte-Effekte F1–F4 (wie im Spielen-Fenster) ----
     for i in range(4):
         key = app.f_belegung(f"Muster:F{i + 1}")
@@ -692,20 +692,23 @@ def zeitleiste(app, rect, beschriften=True):
     dauer = [max(1, int(kn[i])) * max(16, int(p["muster"][m]["len"])) for i, m in enumerate(kette)]
     ganz = float(sum(dauer))
     x = rect.x
-    spielt = bool(z and z[0] > 0.5) and app.e["lied"] and app.kette_pos >= 0
+    kpos, krest = app.kette_anzeige()
+    spielt = bool(z and z[0] > 0.5) and app.e["lied"] and kpos >= 0
     titel = (p.get("titel") or []) + [""] * 16
     strich = None
     for i, m in enumerate(kette):
         w = max(2, int(rect.w * dauer[i] / ganz))
         r = pygame.Rect(x, rect.y, w - 1, rect.h)
         farbe = STUFEN_FARBE.get(M.AKZENT_STUFE.get(m, 2), B.LINIE)
-        jetzt = spielt and i == app.kette_pos
+        jetzt = spielt and i == kpos
         pygame.draw.rect(s, B.misch(farbe, B.GRUEN, 0.5) if jetzt else farbe, r, border_radius=S(3))
         if beschriften and w > S(26):
             B.text(s, str(titel[m] or M.MUSTER_NAMEN[m])[:10], 9, (r.x + S(3), r.centery), B.BG if M.AKZENT_STUFE.get(m, 2) >= 3 else B.CHAMP, "links", max_b=w - S(5))
         if jetzt:
             ln = max(16, int(p["muster"][m]["len"]))
-            fertig = (kn[i] - max(1, app.kette_rest)) * ln + (int(z[1]) % ln)
+            # der Schritt im Muster zählt nur mit, solange wirklich das Muster dieses Eintrags klingt
+            drin = min(ln - 1, int(z[1]) % ln) if int(z[2]) == m else 0
+            fertig = (kn[i] - min(kn[i], max(1, krest))) * ln + drin
             strich = x + int(w * min(1.0, fertig / float(dauer[i])))
         if beschriften:
             app.zonen.neu(r, tipp=lambda q, i=i: app.kette_tipp(i))
@@ -747,7 +750,7 @@ def lied(app):
             if i == len(kette):
                 B.text(s, "leer – oben antippen" if not kette else "+", 10 if not kette else 16, r.center, B.LINIE)
             continue
-        laeuft = spielt and lied_an and i == app.kette_pos
+        laeuft = spielt and lied_an and i == app.kette_anzeige()[0]
         B.kasten(s, B.misch(B.KARTE2, B.GRUEN if laeuft else B.GOLD, 0.45 if laeuft else 0.22), r, 6)
         if i == app.ket_wahl:
             B.kasten(s, B.GOLD2, r, 6, 2)
@@ -755,7 +758,7 @@ def lied(app):
         B.text(s, titel[kette[i]][:9], 8, (r.x + S(24), r.bottom - S(8)), B.TX2, max_b=S(44))
         B.text(s, f"×{kn[i]}", 15, (r.right - S(20), r.centery), B.GOLD2, fett=True)
         if laeuft and kn[i] > 1:
-            B.text(s, f"noch {max(1, app.kette_rest)}", 8, (r.right - S(20), r.bottom - S(7)), B.GRUEN)
+            B.text(s, f"noch {max(1, app.kette_anzeige()[1])}", 8, (r.right - S(20), r.bottom - S(7)), B.GRUEN)
         app.zonen.neu(r, tipp=lambda q, i=i: app.kette_tipp(i))
     kb = INHALT_B / 8
     for i, (name, tun, aktiv, farbe) in enumerate([

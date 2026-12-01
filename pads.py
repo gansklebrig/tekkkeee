@@ -136,6 +136,11 @@ BAENKE = {
 BANK_NAMEN = list(BAENKE)
 
 
+PAD_DB = -2.0                                            # so laut steht ein Pad bei 100 %: 2 dB unter einer typischen Kick
+PEGEL_STUFEN = (0.5, 0.7, 1.0, 1.4, 2.0, 2.8)             # Pad-Pegel (1,0 = 100 %)
+SEND_STUFEN = (0.0, 0.15, 0.3, 0.5, 0.75, 1.0)           # Pad-Echo und Pad-Hall
+
+
 def _finden(anfaenge):
     alle = klang.frei_liste()
     for a in anfaenge:
@@ -157,6 +162,8 @@ def belegung(bank, grundton=0):
                 st = klang.stimmung(k, int(grundton) % 12)
                 if st is not None:
                     e["rate"] = round(2.0 ** (st / 12.0), 5)
-            e["gain"] = round(min(1.2, klang.pegel(k, "ton") * 0.9), 3)
+            m = klang.merkmal(k)                            # Pads stehen vorn: knapp unter der Kick, nicht so leise wie eine Begleitspur
+            if m:
+                e["gain"] = round(max(0.3, min(2.5, 10 ** ((klang.KICK_BEZUG + PAD_DB - m["laut"]) / 20.0))), 3)
         raus.append(e)
     return raus

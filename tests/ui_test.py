@@ -436,12 +436,25 @@ foto("22-lied")
 app.e["lied"] = True
 app.play(True)
 verlauf, t0 = [], time.time()
+zl_falsch, zl_vor, zl_rueck, zl_letzt = 0, 0, 0, -1.0
 while time.time() - t0 < 14 and verlauf.count(2) < 1:
     runde(1, 0.02)
+    if app.z and app.z[0] > 0.5 and app.kette_pos >= 0:        # Zeitleiste: zeigt, was klingt – nie schon den nächsten Eintrag
+        kp, kr = app.kette_anzeige()
+        zl_falsch += app.projekt["kette"][kp] != int(app.z[2])
+        zl_vor += (app.kette_pos, app.kette_rest) != (kp, kr)
+        ln_ = app.projekt["muster"][app.projekt["kette"][kp]]["len"]
+        wo = sum(app.projekt["kette_n"][i] * app.projekt["muster"][app.projekt["kette"][i]]["len"] for i in range(kp)) \
+            + (app.projekt["kette_n"][kp] - kr) * ln_ + int(app.z[1]) % ln_
+        zl_rueck += wo < zl_letzt
+        zl_letzt = wo
     if app.z and app.z[0] > 0.5 and (not verlauf or verlauf[-1] != (int(app.z[2]), int(app.z[18]))):
         verlauf.append((int(app.z[2]), int(app.z[18])))
     if any(v[0] == 2 for v in verlauf):
         break
+pruef(zl_falsch == 0, f"Zeitleiste zeigt immer den Eintrag, der gerade klingt ({zl_falsch} Bilder daneben)")
+pruef(zl_rueck == 0, f"Zeitleiste läuft nur vorwärts ({zl_rueck} Sprünge zurück)")
+pruef(zl_vor > 0, "Test greift: die Kette hat vor der Eins schon weitergezählt, die Anzeige nicht")
 takte_a2 = len([v for v in verlauf if v[0] == 1])
 pruef(takte_a2 == 4 and verlauf[-1][0] == 2, f"Kette spielt A2 zweimal (4 Takte), dann A3: {takte_a2} Takte")
 print("Lied-Kette: mitten im Lied würfeln, Stop und Play")
@@ -1204,6 +1217,23 @@ app.pad_bank_weiter(1)
 pruef(app.pad_bank() != bank0, "Pad-Bank schaltet weiter")
 app.pad_bank_weiter(-1)
 pruef(app.pad_bank() == bank0, "Pad-Bank schaltet zurück")
+# Pads: Pegel, Echo- und Hall-Anteil
+gesendet = []
+ton_cmd = app.ton.cmd
+app.ton.cmd = lambda **kw: (gesendet.append(kw), ton_cmd(**kw))[1]
+app.e.update(pad_laut=1.0, pad_echo=0.3, pad_hall=0.25)
+app.pad_spielen(0)
+leise = next(b["gain"] for b in gesendet if b.get("c") == "pad")
+app.pad_dreh("pad_laut", 1)
+app.pad_spielen(0)
+pruef([b["gain"] for b in gesendet if b.get("c") == "pad"][-1] > leise and app.e["pad_laut"] == 1.4, "Pad-Pegel macht die Pads lauter")
+app.pad_dreh("pad_hall", 1)
+app.pad_dreh("pad_echo", -1)
+letzter = [b for b in gesendet if b.get("c") == "pad_send"][-1]
+pruef(letzter["hall"] == 0.5 and letzter["echo"] == 0.15, "Pad-Echo und Pad-Hall gehen an den Klang-Kern")
+app.e.update(pad_laut=1.0, pad_echo=0.3, pad_hall=0.25)
+app.pad_send()
+app.ton.cmd = ton_cmd
 del gesendet[:]
 tipp(312 + 45, 58 + 50)
 pads_ = [b_ for b_ in gesendet if b_.get("c") == "pad"]

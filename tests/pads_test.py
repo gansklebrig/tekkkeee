@@ -21,6 +21,8 @@ for bank in pads.BANK_NAMEN:
         assert os.path.exists(klang.frei_pfad(e["kennung"][5:])), e["kennung"]
         assert klang.merkmal(e["kennung"]), ("nicht vermessen", e["kennung"])
         assert len(e["name"]) <= 26, e["name"]
+        assert 0.3 <= e["gain"] <= 2.5, (e["name"], e["gain"])
+    assert sum(e["gain"] for e in bel) / 8 > 0.4, ("Bank zu leise", bank)
 # die Bank, mit der man anfängt, schreit nicht
 assert not any(" Ruf " in e["kennung"] or " Growl " in e["kennung"] for e in pads.belegung("Stimmen"))
 # jeder Klang des neuen Fachs ist vermessen

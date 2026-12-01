@@ -288,11 +288,13 @@ static void pad_start(int slot, float rate, float gain) {
 }
 void tm_pad(int slot, float rate, float gain, int quant) {
     if (slot < 0 || slot >= NSAMP || !E.smp[slot] || E.slen[slot] < 2) return;
-    rate = clampf(rate, 0.25f, 4.0f); gain = clampf(gain, 0, 1.5f);
+    rate = clampf(rate, 0.25f, 4.0f); gain = clampf(gain, 0, 4.0f);
     if (!quant || !E.playing) { pad_start(slot, rate, gain); return; }
     int64_t s = E.next_step; if ((s - E.base) & 1) s++;
     for (int i = 0; i < NPADQ; i++) if (!padq[i].on) { padq[i].on = 1; padq[i].slot = slot; padq[i].rate = rate; padq[i].gain = gain; padq[i].step = s; return; }
 }
+static float pad_ds = 0.3f, pad_rs = 0.25f;                 /* wie viel der Pads ins Echo und in den Hall geht */
+void tm_pad_send(float echo, float hall) { pad_ds = clampf(echo, 0, 1.0f); pad_rs = clampf(hall, 0, 1.0f); }
 void tm_pad_stop(void) { for (int i = 0; i < NPADV; i++) if (padv[i].on) padv[i].fade = 1.0f; for (int i = 0; i < NPADQ; i++) padq[i].on = 0; }
 static void pad_faellig(int64_t schritt) {
     for (int i = 0; i < NPADQ; i++) if (padq[i].on && padq[i].step <= schritt) { padq[i].on = 0; pad_start(padq[i].slot, padq[i].rate, padq[i].gain); }
@@ -463,7 +465,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             if (ip >= len - 1) { s->on = 0; break; }
             float fr = (float)(s->pos - ip), x = (d[ip] + (d[ip + 1] - d[ip]) * fr) * s->gain;
             if (s->fade > 0) { x *= s->fade; s->fade -= 1.0f / (0.03f * sr); if (s->fade <= 0) { s->on = 0; break; } }
-            oL[off + i] += x; oR[off + i] += x; sd[i] += x * 0.3f; sr_[i] += x * 0.25f;
+            oL[off + i] += x; oR[off + i] += x; sd[i] += x * pad_ds; sr_[i] += x * pad_rs;
             s->pos += s->rate * (double)s->env;
         }
     }
