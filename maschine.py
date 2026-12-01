@@ -453,6 +453,8 @@ class Maschine:
         self.backend = 1
         log(f"JACK: {self.rate} Hz, Block {self.block}")
         threading.Thread(target=self._midi_suchen, daemon=True).start()
+        if not os.environ.get("TM_KEIN_USBMIKRO"):
+            threading.Thread(target=self._usb_wache, daemon=True).start()
 
     def _audio_verbinden(self):
         c = self.c
@@ -469,6 +471,85 @@ class Maschine:
                     pass
         except Exception as e:
             log("Verbinden:", e)
+
+    # ---- USB-Mikros (usbmikro.py): erkennen, Brücke starten, auf den Eingang legen ----
+    usb = None
+    usb_nur = False                                             # True: nur das USB-Mikro, der Eingang des Zynthian ist abgehängt
+
+    def _usb_wache(self):
+        import usbmikro
+        self.usb = usbmikro.Wache(melden=lambda t: self.melde_q.append(t if t.startswith("F ") else "F " + t),
+                                  verbinden=self._usb_verbinden, trennen=self._usb_trennen)
+        if getattr(self, "usb_wunsch", None):
+            self.usb_einstellen(self.usb_wunsch)
+        vorher = None
+        while self.laeuft:
+            try:
+                self.usb.tick()
+                stand = self.usb.zustand()
+                if stand != vorher:
+                    vorher = stand
+                    self._geraete_schreiben(self.geraete())
+            except Exception as e:
+                log("USB-Mikro:", e)
+            for _ in range(30):                                 # alle 3 s nachsehen (ein paar kleine Dateien unter /proc)
+                if not self.laeuft:
+                    break
+                time.sleep(0.1)
+        try:
+            self.usb.ende()
+        except Exception:
+            pass
+
+    def _usb_verbinden(self, name, kanaele):
+        c = self.c
+        try:
+            ports = [p for p in c.get_ports(is_audio=True, is_output=True) if p.name.startswith(name + ":")]
+        except Exception:
+            return False
+        if not ports:
+            return False
+        ports.sort(key=lambda p: p.name)
+        ziele = [(ports[0], self.ein[0]), (ports[0] if len(ports) == 1 or kanaele == 1 else ports[1], self.ein[1])]
+        for q, z in ziele:
+            try:
+                c.connect(q, z)
+            except Exception:
+                pass
+        if self.usb_nur:
+            self._physisch_trennen()
+        return True
+
+    def _usb_trennen(self, name):
+        if self.usb_nur and not any(g.get("verbunden") for g in (self.usb.geraete.values() if self.usb else []) if "usbmikro-" + g["id"] != name):
+            self._audio_verbinden()                             # kein USB-Mikro mehr: der Eingang des Zynthian kommt zurück
+
+    def _physisch_trennen(self):
+        try:
+            for q in self.c.get_ports(is_audio=True, is_output=True, is_physical=True):
+                for z in self.ein:
+                    try:
+                        self.c.disconnect(q, z)
+                    except Exception:
+                        pass
+        except Exception:
+            pass
+
+    def usb_einstellen(self, b):
+        if self.usb is None:
+            return
+        if "aus" in b:
+            self.usb.aus = {str(x) for x in b["aus"]}
+        if "an" in b:
+            self.usb.an = bool(b["an"])
+        if "pegel" in b and int(b["pegel"]) != self.usb.pegel:
+            self.usb.pegel_neu(int(b["pegel"]))
+        if "nur" in b and bool(b["nur"]) != self.usb_nur:
+            self.usb_nur = bool(b["nur"])
+            if self.usb_nur and any(g.get("verbunden") for g in self.usb.geraete.values()):
+                self._physisch_trennen()
+            elif not self.usb_nur:
+                self._audio_verbinden()
 
     @staticmethod
     def _anzeige(port):
@@ -616,7 +697,8 @@ class Maschine:
         if self.din_fd is not None:
             ein.append("MIDI-Buchse")
             aus.append("MIDI-Buchse")
-        return {"ein": ein, "aus": aus, "ein_aus": sorted(self.ein_aus), "aus_aus": sorted(self.aus_aus), "din": self.din_status}
+        return {"ein": ein, "aus": aus, "ein_aus": sorted(self.ein_aus), "aus_aus": sorted(self.aus_aus), "din": self.din_status,
+                "usbmikro": self.usb.zustand() if self.usb is not None else []}
 
     def _geraete_schreiben(self, stand):
         try:
@@ -776,6 +858,11 @@ class Maschine:
             self.mitschnitt(bool(b["an"]))
         elif c == "mikro":
             self.mikro(bool(b["an"]))
+        elif c == "usbmikro":
+            if self.usb is None:
+                self.usb_wunsch = b                             # die Wache startet gleich – dann gilt das
+            else:
+                self.usb_einstellen(b)
         elif c == "midi":
             self.ein_aus = set(b.get("ein_aus", []))
             self.aus_aus = set(b.get("aus_aus", []))

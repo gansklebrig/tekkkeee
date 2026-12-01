@@ -50,6 +50,8 @@ jobs:
         run: python3 tests/mikro_test.py
       - name: Stimme stimmen (Ton-Erkennung und Korrektur am Eingang)
         run: python3 tests/stimme_test.py
+      - name: USB-Mikros (Erkennen, Startbefehle, Ausweichwege, Aus-/Einstecken – mit nachgestellten Mikros)
+        run: python3 tests/usbmikro_test.py
       - name: Auftritts-Modus und Dauertest (keine Updates, nichts verlässt das Programm, BACK lange beendet)
         run: python3 tests/auftritt_test.py
       - name: Installation testen

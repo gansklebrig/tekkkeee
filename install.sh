@@ -25,6 +25,11 @@ chmod +x "$DEST"/tekk-maschine "$DEST"/*.sh "$DEST"/*.py 2>/dev/null || true
 echo "SCHRITT 2/3 Richte Befehl und Dienst ein"
 if [ -d /run/systemd/system ] && [ -z "$TM_KEIN_DIENST" ]; then
     TM_DIR="$DEST" bash "$DEST/tekk-maschine" einrichten
+    # Brücke für USB-Mikros gleich mitbringen (ein Update hat ohnehin Internet). Geht es nicht, kann man sie später im Menü laden.
+    if ! command -v zita-a2j >/dev/null 2>&1 && [ ! -e /zynthian/zynthian-my-data/auftritt-modus ] && command -v apt-get >/dev/null 2>&1; then
+        echo "(lade die Brücke für USB-Mikros)"
+        DEBIAN_FRONTEND=noninteractive timeout 180 apt-get install -y -q --no-install-recommends zita-ajbridge >/dev/null 2>&1 || true
+    fi
 else
     echo "(kein systemd – Dienst übersprungen)"
 fi

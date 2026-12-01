@@ -99,6 +99,14 @@ case "$1" in
     bereit && kern && { echo "FERTIG" >> "$LOG"; echo "Die Tekk-Maschine ist bereit."; exit 0; }
     echo "FEHLER" >> "$LOG"; tail -5 "$LOG"; exit 1
     ;;
+  usb-paket)
+    # Brücke für USB-Mikros (zita-a2j; alsa_in kommt mit JACK). Nur auf Wunsch aus dem Menü – nie während eines Auftritts.
+    command -v zita-a2j >/dev/null && { echo "zita-a2j ist schon da."; exit 0; }
+    export DEBIAN_FRONTEND=noninteractive
+    { apt-get install -y -q --no-install-recommends zita-ajbridge || { apt-get update -q; apt-get install -y -q --no-install-recommends zita-ajbridge; }; } \
+      > "$DATEN/usb-paket.log" 2>&1
+    command -v zita-a2j >/dev/null && echo "zita-a2j installiert." || { echo "Ging nicht – siehe $DATEN/usb-paket.log"; exit 1; }
+    ;;
   einrichten)
     chmod +x "$SRC/tekk-maschine" "$SRC/sitzung.sh" 2>/dev/null
     rm -f /usr/local/bin/tekk-maschine; install -m 755 "$SRC/tekk-maschine" /usr/local/bin/tekk-maschine

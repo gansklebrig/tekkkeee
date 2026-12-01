@@ -16,6 +16,7 @@ im Vollbild, ohne Rechner.
 - Beat bauen mit vier Reglern: Figur (80 fertige Rhythmen und Linien) · Dichte · Drehen · Lebendig; Variation und Auto-Fill
 - 7 Werk-Presets (Tekk, Hardtekk, Acid, Dark Psy, Psytrance, Ambient), 16 Synth-Klänge; eigene Klänge und Stimmungen speichern, laden, löschen
 - Regler-Bewegungen aufzeichnen (Automation je Muster), Klänge vom USB-Stick holen
+- USB-Mikros werden beim Einstecken erkannt und auf den Eingang gelegt (für fast alle Mikros: Rate, Kanäle, Ausweichwege)
 - Mikro auf die Pads: aufnehmen, automatisch zuschneiden und zerteilen, jede Aufnahme eine eigene Bank; Singen mit Stimm-Korrektur („Autotune“) am Eingang
 - Bühne mit acht Pads in vielen Bänken (Ansagen, Sätze, Weisheiten, Philosophie-Lesungen, Chops, Hupen, Effekte, Laser – auf die nächste Achtel), Wurfkarte mit Bewertung von Wurf und Übergang, Lied als Zeitleiste
 - Halte-Ebenen auf den Tasten (Stumm, Spur, Muster, Bauen, Pads, Schnellgriffe) mit passendem Tastenlicht und Tastenkarte im Bild

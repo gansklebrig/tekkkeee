@@ -1052,3 +1052,27 @@ Zehn neue Pad-Bänke mit echten Lesungen (LibriVox, gemeinfrei) – zum Durchsch
   (meist 3–9 Sekunden) – gut über einem Break oder als Teppich mit etwas Pad-Hall.
 - Sie folgen wie alles Gesprochene höchstens einen Halbton der Tonart.
 - Woher jeder Satz stammt (Lesung, Minute, Wortlaut), steht in `samples/frei/LIZENZ.md`.
+
+## USB-Mikro einstecken genügt (ab 0.70)
+
+Ein USB-Mikro (oder USB-Headset, kleines USB-Interface mit Mikro) einfach in den Zynthian stecken – auch während die Musik läuft.
+Nach zwei, drei Sekunden steht oben „USB-Mikro erkannt“ und kurz danach „bereit – liegt auf dem Eingang“. Dann geht alles,
+was mit dem Eingang geht: Mikro auf die Pads (● Mikro / REC + PLAY), Stimme stimmen, Hall und Echo.
+
+- **Ist der Eingang zugedreht**, wird er beim ersten Einstecken von selbst auf 100 % gestellt (und „Eingang direkt hören“ an).
+- **Handpan und Mikro zugleich:** Standard ist „beide“ – Zynthian-Eingang und USB-Mikro landen zusammen auf dem Eingang.
+  MENU → „USB-Mikro allein“ hängt den Eingang des Zynthian ab, solange ein USB-Mikro steckt (gut zum Singen mit Stimm-Korrektur).
+- **Viele USB-Mikros starten leise oder stumm.** Beim Einstecken wird ihr Aufnahme-Regler einmal auf 80 % gestellt und
+  eingeschaltet. Zu leise oder verzerrt: MENU → „Aufnahme-Pegel am USB-Mikro“ (10–100 %).
+- **Mehrere USB-Mikros** gehen gleichzeitig. Jedes steht im Menü (● läuft · … startet · ✗ geht nicht) und lässt sich dort
+  einzeln abschalten; „USB-Mikros erkennen“ schaltet das Ganze ab.
+- Nicht als Mikro genommen werden die eigene Soundkarte des Zynthian und USB-Geräte, die nichts aufnehmen (etwa das DJ-Pult).
+
+**Damit es mit möglichst allen Mikros geht:** Die Maschine liest aus, was das Mikro kann (Abtastrate, Kanäle) und nimmt
+48 kHz, sonst 44,1 kHz, sonst die höchste mögliche; Mono, Stereo und Mikros mit 4 Kanälen gehen. Startet das Mikro damit
+nicht, probiert sie der Reihe nach andere Einstellungen (größerer Puffer, andere Rate, Umrechnung durch ALSA, anderes
+Hilfsprogramm). Reißt die Verbindung ab, wird sie von selbst neu aufgebaut.
+
+**Das Hilfsprogramm** (zita-ajbridge) wird beim Update auf 0.70 gleich mitgeladen. Fehlt es trotzdem, steht im Menü beim
+Mikro „Hilfsprogramm fehlt“ – dann „USB-Mikro: Hilfsprogramm laden“ antippen (Internet nötig) und das Mikro neu einstecken.
+Nicht im Auftritts-Modus.

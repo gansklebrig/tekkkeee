@@ -61,7 +61,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "wurf_echo": 1.0, "wurf_hall": 1.0}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -632,6 +632,7 @@ class App:
     def einst_senden(self):
         e, t = self.e, self.ton
         self.pad_send()
+        self.usb_senden()
         t.cmd(c="g", k="clock_src", v=1 if e["clock"] == "extern" else 0)
         t.cmd(c="g", k="clock_out", v=1 if e["clock_senden"] else 0)
         t.cmd(c="g", k="notes_out", v=1 if e["noten_senden"] else 0)
@@ -1980,6 +1981,7 @@ class App:
             z.append({"text": f"Ausgang: {name}", "wert": lambda name=name: "aus" if name in e["aus_aus"] else "an", "dreh": geraet("aus_aus", name)})
         if not self.geraete.get("ein") and not self.geraete.get("aus"):
             z.append({"text": "Noch kein MIDI-Gerät gefunden", "farbe": B.TX2})
+        z += self.usb_menue(e, janein, schalter)
         z += [{"kopf": True, "text": "Mikro auf die Pads"},
               {"text": "■ Aufnahme beenden" if self.mikro_an else "● Aufnehmen (auch REC halten + PLAY)", "ok": lambda: (self.mikro_umschalten(), setattr(self, "liste", None)),
                "farbe": B.ROT},
@@ -2677,6 +2679,59 @@ class App:
     def pad_send(self):
         self.ton.cmd(c="pad_send", echo=self.pad_wert("pad_echo"), hall=self.pad_wert("pad_hall"))
 
+    # ---- USB-Mikros: die Ton-Maschine erkennt sie selbst (usbmikro.py); hier nur Anzeige und Einstellungen ----
+    def usb_senden(self):
+        e = self.e
+        self.ton.cmd(c="usbmikro", an=bool(e.get("usb_an", True)), aus=list(e.get("usb_aus", [])), pegel=int(e.get("usb_pegel", 80)),
+                     nur=bool(e.get("usb_nur", False)))
+
+    def usb_neu_pruefen(self):
+        """Ist gerade ein USB-Mikro bereit geworden und der Eingang zugedreht: aufdrehen – sonst hört man nichts"""
+        laeuft = {g["id"] for g in self.geraete.get("usbmikro", []) if g.get("status") == "läuft"}
+        neu = laeuft - getattr(self, "_usb_lief", set())
+        self._usb_lief = laeuft
+        if neu and self.projekt["g"].get("in_gain", 0) < 0.05:
+            self.glob_aendern("in_gain", wert=1.0)
+            if not self.e.get("ein_monitor", True):
+                self.e["ein_monitor"] = True
+                json_speichern(EINST, self.e)
+                self.ton.cmd(c="g", k="in_mon", v=1)
+            self.melde("USB-Mikro liegt auf dem Eingang – Eingang aufgedreht (Menü → Eingang)", 5)
+
+    def usb_menue(self, e, janein, schalter):
+        z = [{"kopf": True, "text": "USB-Mikro (einstecken genügt)"}]
+        geraete_ = self.geraete.get("usbmikro", [])
+        for g in geraete_:
+            def wechseln(d=0, kid=g["id"]):
+                aus = set(e.get("usb_aus", []))
+                aus ^= {kid}
+                e["usb_aus"] = sorted(aus)
+                json_speichern(EINST, e)
+                self.usb_senden()
+            zeichen = {"läuft": "●", "startet": "…", "geht nicht": "✗", "fehlt": "✗", "aus": "○"}.get(g.get("status"), "…")
+            z.append({"text": f"{zeichen} {g['name']}", "wert": lambda g=g: ("aus" if not g.get("an", True) else (g.get("text") or g.get("status", ""))),
+                      "dreh": wechseln})
+        if not geraete_:
+            z.append({"text": "Kein USB-Mikro eingesteckt", "farbe": B.TX2})
+        z += [{"text": "USB-Mikro allein (Eingang des Zynthian abhängen)", "wert": janein("usb_nur"), "dreh": schalter("usb_nur")},
+              {"text": "Aufnahme-Pegel am USB-Mikro", "wert": lambda: f"{int(e.get('usb_pegel', 80))} %",
+               "dreh": lambda d: (e.__setitem__("usb_pegel", max(10, min(100, int(e.get("usb_pegel", 80)) + (10 if d > 0 else -10)))),
+                                  json_speichern(EINST, e), self.usb_senden())},
+              {"text": "USB-Mikros erkennen", "wert": janein("usb_an"), "dreh": schalter("usb_an")}]
+        if any(g.get("status") == "fehlt" for g in geraete_):
+            z.append({"text": "USB-Mikro: Hilfsprogramm laden (Internet nötig)", "ok": self.usb_paket_laden, "farbe": B.GOLD})
+        return z
+
+    def usb_paket_laden(self):
+        if self.dauertest_sperrt("Paket laden"):
+            return
+        try:
+            subprocess.Popen(["systemd-run", "--no-block", "--collect", "/usr/local/bin/tekk-maschine", "usb-paket"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            self.melde("Hilfsprogramm für USB-Mikros wird geladen – in einer Minute einfach neu einstecken", 6)
+        except OSError as e:
+            self.melde(f"Geht nicht: {e}", 5)
+
     # ---- Mikro-Aufnahme auf die Pads (REC halten + PLAY, oder „● Aufnehmen“ auf der Bühne) ----
     mikro_an = False
     mikro_seit = 0.0
@@ -3142,6 +3197,7 @@ class App:
                 from maschine import GERAETE_DATEI
                 with open(GERAETE_DATEI, encoding="utf-8") as f:
                     self.geraete = json.load(f)
+                self.usb_neu_pruefen()
             except (OSError, ValueError):
                 pass
         if jetzt - self.led_zeit > 0.08:

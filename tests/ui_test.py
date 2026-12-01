@@ -1295,6 +1295,29 @@ app.mikro_bank_loeschen()
 pruef(app.pad_bank() == "Stimmen" and mbank not in app.pad_bank_namen(), "Aufnahme-Bank löschen (Papierkorb)")
 app.mikro_bank_zurueck()
 pruef(mbank in app.pad_bank_namen(), "Aufnahme-Bank zurückholen")
+# USB-Mikro: die Ton-Maschine meldet es als „läuft“ → Eingang wird aufgedreht, das Menü zeigt es, abschalten geht
+app.projekt["g"]["in_gain"] = 0.0
+del gesendet[:]
+app.geraete = dict(app.geraete, usbmikro=[{"id": "Microphone", "name": "Yeti Stereo Microphone", "status": "läuft", "text": "48 kHz · 2 Kanäle",
+                                           "rate": 48000, "kanaele": 2, "an": True}])
+app.usb_neu_pruefen()
+pruef(app.projekt["g"]["in_gain"] >= 0.9 and any(b_.get("c") == "g" and b_.get("k") == "in_gain" for b_ in gesendet),
+      "USB-Mikro bereit: Eingang von selbst aufgedreht")
+gain_vor = app.projekt["g"]["in_gain"]
+app.usb_neu_pruefen()
+pruef(app.projekt["g"]["in_gain"] == gain_vor, "nur beim ersten Mal (kein Zurückdrehen, kein Dauer-Aufdrehen)")
+zeilen_usb = app.usb_menue(app.e, lambda k: (lambda: "an" if app.e[k] else "aus"), lambda k, s=True: (lambda d=0: app.e.__setitem__(k, not app.e[k])))
+pruef(any("Yeti" in z_.get("text", "") for z_ in zeilen_usb), "Menü zeigt das USB-Mikro")
+del gesendet[:]
+next(z_ for z_ in zeilen_usb if "Yeti" in z_.get("text", ""))["dreh"](1)
+pruef(app.e["usb_aus"] == ["Microphone"] and any(b_.get("c") == "usbmikro" and b_.get("aus") == ["Microphone"] for b_ in gesendet),
+      "USB-Mikro im Menü abschaltbar, die Ton-Maschine erfährt es")
+next(z_ for z_ in zeilen_usb if "Yeti" in z_.get("text", ""))["dreh"](1)
+app.liste = None
+app.menue()
+app.liste.wahl = next(i_ for i_, z_ in enumerate(app.liste.zeilen) if "Yeti" in z_.get("text", ""))
+foto("37-menue-usb")
+app.liste = None
 app.e["pad_bank"] = "Stimmen"
 app.dauertest_sperrt = lambda was="": True                     # im Dauertest nimmt nichts auf
 app.mikro_umschalten()
