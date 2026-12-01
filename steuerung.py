@@ -10,7 +10,7 @@ bekommen die anderen Tasten eine zweite Bedeutung, leuchten in den passenden Far
   CTRL  halten   Spur-Ebene: Nummern-Taste = Spur wählen und anspielen
   ZS3   halten   Muster-Ebene: Nummern-Taste = Muster wechseln (im Takt)
   PAD   halten   Bau-Ebene: Nummern-Taste = nächste Figur für diese Spur
-  REC   halten   Pad-Ebene: Nummern-Taste = Pad 1–8 abfeuern (Ansagen, Sätze, Weisheiten, Hupen, Effekte – auf die nächste Achtel); F1 = nächste Bank, F2 = vorige Bank
+  REC   halten   Pad-Ebene: Nummern-Taste = Pad 1–8 abfeuern (Ansagen, Sätze, Weisheiten, Hupen, Effekte – auf die nächste Achtel); F1 = nächste Bank, F2 = vorige Bank, PLAY = Mikro aufnehmen
 
 Die acht Nummern-Tasten sind NUMMERN (zwei Reihen à vier). karte() beschreibt für jeden Zustand – jede Ansicht, jede
 Liste, das Klang-Regal, die Hilfe, jede Ebene – was jede Taste gerade tut und wie sie leuchtet; daraus entstehen
@@ -144,7 +144,7 @@ def _karte(app):
         elif e == "PAD":
             k.update(F1=("Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], GRUEN if app.rmodus != "schritt" else dunkler(GRUEN, 0.3)), F2=("Takt 1 → alle", ORANGE))
         elif e == "REC":
-            k.update(F1=("Bank ▸ " + app.pad_bank(), GOLD), F2=("Bank ◂ zurück", GOLD), STOP=("alles still", ROT))
+            k.update(F1=("Bank ▸ " + app.pad_bank(), GOLD), F2=("Bank ◂ zurück", GOLD), PLAY=("■ Aufnahme fertig" if app.mikro_an else "● Mikro aufnehmen", ROT), STOP=("alles still", ROT))
         elif e == "TEMPO":
             k.update(F1=("Speichern: dann Szene drücken", ROT if app.sz_speichern else dunkler(ROT, 0.3)), F2=("alle laut", GOLD))
         else:
@@ -298,7 +298,7 @@ def _in_ebene(app, e, name, an):
                ("ZS3", "ALT"): app.wurf_zurueck, ("ZS3", "MIXER"): app.set_merken, ("ZS3", "CTRL"): lambda: app.set_gehen(1), ("ZS3", "PAD"): lambda: app.set_gehen(-1),
                ("CTRL", "REC"): app.fest_schalten,
                **({("CTRL", "PLAY"): app.daumen_hoch, ("CTRL", "MENU"): app.daumen_runter} if app.e.get("daumen", True) else {}), ("TEMPO", "F1"): lambda: setattr(app, "sz_speichern", not app.sz_speichern),
-               ("TEMPO", "F2"): lambda: _alle_laut(app), ("REC", "F1"): app.pad_bank_weiter, ("REC", "F2"): lambda: app.pad_bank_weiter(-1)}.get((e, name))
+               ("TEMPO", "F2"): lambda: _alle_laut(app), ("REC", "F1"): app.pad_bank_weiter, ("REC", "F2"): lambda: app.pad_bank_weiter(-1), ("REC", "PLAY"): app.mikro_umschalten}.get((e, name))
     if tun is None:
         return False
     tun()

@@ -1256,6 +1256,50 @@ app.taste("F1", True); app.taste("F1", False)                    # noqa: E702
 app.taste("REC", False)
 pruef(app.pad_bank() != bank_vor, f"REC + F1 = nächste Pad-Bank ({bank_vor} → {app.pad_bank()})")
 foto("36b-buehne-bank")
+# Mikro auf die Pads: REC + PLAY startet und beendet die Aufnahme; die fertige Aufnahme wird eine eigene Bank
+del gesendet[:]
+app.taste("REC", True)
+app.taste("PLAY", True); app.taste("PLAY", False)                # noqa: E702
+karte_rec = ST.karte(app)
+app.taste("REC", False)
+pruef(app.mikro_an and any(b_.get("c") == "mikro" and b_.get("an") for b_ in gesendet) and "Aufnahme" in karte_rec[1]["PLAY"][0],
+      "REC + PLAY = Mikro-Aufnahme läuft, die Tastenkarte zeigt sie")
+foto("36c-buehne-mikro")
+app.taste("REC", True)
+app.taste("PLAY", True); app.taste("PLAY", False)                # noqa: E702
+app.taste("REC", False)
+pruef(not app.mikro_an and any(b_.get("c") == "mikro" and not b_.get("an") for b_ in gesendet), "REC + PLAY nochmal = Aufnahme fertig")
+import mikro as MK  # noqa: E402
+import klang as KL  # noqa: E402
+import numpy as _np  # noqa: E402
+roh = os.path.join(TMP, "roh-test.wav")
+KL.wav_schreiben(roh, _np.concatenate([_np.zeros(48000), KL.wav_lesen(KL.frei_pfad("pad Satz Kopf hoch"), 48000), _np.zeros(48000)]), 48000)
+vorher_ = len(app.pad_bank_namen())
+app.mikro_fertig(roh)
+for _ in range(100):
+    if getattr(app, "mikro_neu", False):
+        break
+    time.sleep(0.05)
+time.sleep(0.2)
+runde(2, 0.02)
+pruef(app.pad_bank().startswith(MK.VORSILBE) and len(app.pad_bank_namen()) == vorher_ + 1, f"die Aufnahme ist eine neue Bank ({app.pad_bank()})")
+bel_m = app.pad_belegung()
+pruef(bel_m[0]["name"] == "Ganz" and sum(1 for e_ in bel_m if e_["kennung"]) >= 3, "Pad 1 = ganze Aufnahme, dahinter die Stücke")
+del gesendet[:]
+app.pad_spielen(1)
+pruef(any(b_.get("c") == "sample" and b_.get("pfad", "").endswith("2.wav") for b_ in gesendet) and any(b_.get("c") == "pad" for b_ in gesendet),
+      "Pad aus der Aufnahme wird geladen und gespielt")
+foto("36d-buehne-aufnahme-bank")
+mbank = app.pad_bank()
+app.mikro_bank_loeschen()
+pruef(app.pad_bank() == "Stimmen" and mbank not in app.pad_bank_namen(), "Aufnahme-Bank löschen (Papierkorb)")
+app.mikro_bank_zurueck()
+pruef(mbank in app.pad_bank_namen(), "Aufnahme-Bank zurückholen")
+app.e["pad_bank"] = "Stimmen"
+app.dauertest_sperrt = lambda was="": True                     # im Dauertest nimmt nichts auf
+app.mikro_umschalten()
+pruef(not app.mikro_an, "im Dauertest startet keine Aufnahme")
+del app.dauertest_sperrt
 del gesendet[:]
 tt("STOP")
 pruef(any(b_.get("c") == "pad_stop" for b_ in gesendet), "STOP macht auch die Pads still")

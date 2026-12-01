@@ -286,7 +286,7 @@ def klang_auf(spur, inhalt):
 
 def stimmung_von(projekt):
     return {"spuren": [dict(klang_von(sp), name=sp["name"]) for sp in projekt["spuren"]],
-            "g": {k: v for k, v in projekt["g"].items() if k not in ("in_gain", "in_dly", "in_rev")},
+            "g": {k: v for k, v in projekt["g"].items() if k not in ("in_gain", "in_dly", "in_rev", "in_tune")},
             "grundton": projekt["grundton"], "skala": projekt["skala"], "stil": projekt.get("stil", "Tekk")}
 
 

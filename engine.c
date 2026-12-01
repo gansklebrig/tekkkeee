@@ -15,7 +15,7 @@
 #define NT 8
 #define NSTEP 64
 #define NPAT 16
-#define NSAMP 2368
+#define NSAMP 2624                                    /* 0–2047 mitgeliefert, 2048–2367 eigene, 2368–2623 Mikro-Aufnahmen */
 #define NPEND 160
 #define CH 256
 #define PI 3.14159265358979f
@@ -25,7 +25,7 @@ enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUN
 enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
        G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
        G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT,
-       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, G_KICKSUB, G_KLEBER, G_LEBEN, NG };
+       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, G_KICKSUB, G_KLEBER, G_LEBEN, G_IN_TUNE, NG };
 
 typedef struct { uint8_t flags, vel; int8_t note; uint8_t len, prob, ratch; int8_t mt; } Step;   /* flags: 1 an, 2 slide · mt: Versatz in % eines Schritts */
 typedef struct { uint32_t off; uint8_t len, d[3]; } MEv;
@@ -310,6 +310,76 @@ static float leben_welle(int ti, int art) {
     return sinf(2 * PI * takte / per + 1.7f * (float)ti + 2.3f * (float)art);
 }
 
+/* ---- Stimme stimmen („Autotune“): Tonhöhe des Eingangs erkennen und sanft auf den nächsten Ton der Tonleiter schieben ----
+   Erkennen: YIN auf einer auf 12 kHz verkleinerten Kopie, alle 256 Abtastwerte, 80–900 Hz.
+   Schieben: zwei Lese-Köpfe in einer Verzögerung, die gegeneinander überblenden (Fenster 1536 Werte ≈ 32 ms, im Mittel gut 16 ms
+   Versatz). Für leichtes Korrigieren (bis gut einen Halbton) klingt das natürlich; ganz zurückgedreht (0) läuft der Eingang unberührt. */
+#define AT_N 4096
+#define AT_D 1024
+#define AT_FEN 1536.0f
+static struct {
+    float buf[AT_N]; int w;                                     /* Eingang, volle Abtastrate */
+    float dec[AT_D]; int dw, dz; float lp, acc; int an;         /* 12-kHz-Kopie fürs Erkennen */
+    float ph, halbton, ziel, sicher; int seit;                  /* Lese-Phase, aktuelle Verschiebung (Halbtöne), Ziel */
+} AT;
+static float at_ton(float midi) {                               /* nächster Ton der Tonleiter (MIDI-Zahl, ganzzahlig) */
+    int maske = (int)E.g[G_SCALE], wurzel = (int)E.g[G_ROOT];
+    int n0 = (int)floorf(midi + 0.5f); float best = (float)n0, bd = 99;
+    for (int k = -2; k <= 2; k++) {
+        int n = n0 + k, st = ((n - wurzel) % 12 + 12) % 12;
+        if (maske > 0 && !(maske >> st & 1)) continue;
+        float d = fabsf((float)n - midi); if (d < bd) { bd = d; best = (float)n; }
+    }
+    return best;
+}
+static void at_erkennen(void) {
+    enum { W = 400, TMIN = 13, TMAX = 150 };
+    static float x[W + TMAX + 2], d[TMAX + 2];
+    int start = AT.dw - (W + TMAX + 1);
+    float en = 0;
+    for (int i = 0; i < W + TMAX + 1; i++) { x[i] = AT.dec[(start + i + AT_D * 4) % AT_D]; en += x[i] * x[i]; }
+    if (en < 1e-5f * (W + TMAX)) { AT.sicher = 0; return; }       /* still: nichts zu erkennen */
+    float summe = 0; int tau = -1;
+    d[0] = 1;
+    for (int t = 1; t <= TMAX; t++) {
+        float s = 0;
+        for (int j = 0; j < W; j++) { float q = x[j] - x[j + t]; s += q * q; }
+        summe += s; d[t] = s * t / (summe + 1e-12f);
+        if (t > TMIN + 1 && tau < 0 && d[t - 1] < 0.18f && d[t - 1] <= d[t] && d[t - 1] <= d[t - 2]) tau = t - 1;
+    }
+    if (tau < 0) { AT.sicher = 0; return; }
+    float a = d[tau - 1], b = d[tau], c = d[tau + 1], den = a - 2 * b + c;
+    float tf = tau + (fabsf(den) > 1e-9f ? 0.5f * (a - c) / den : 0);
+    float f0 = (E.sr / 4.0f) / tf;
+    if (f0 < 75 || f0 > 950) { AT.sicher = 0; return; }
+    float midi = 69 + 12 * log2f(f0 / 440.0f);
+    AT.sicher = 1 - b;
+    AT.ziel = at_ton(midi) - midi;
+}
+static inline float at_lesen(float verz) {
+    float rp = AT.w - verz; while (rp < 0) rp += AT_N;
+    int i0 = (int)rp; float fr = rp - i0;
+    return AT.buf[i0 & (AT_N - 1)] * (1 - fr) + AT.buf[(i0 + 1) & (AT_N - 1)] * fr;
+}
+static float at_schritt(float x, float staerke) {
+    AT.buf[AT.w] = x; AT.w = (AT.w + 1) & (AT_N - 1);
+    AT.lp += 0.45f * (x - AT.lp); AT.acc += AT.lp;              /* einfach geglättet und je vier zu einem zusammengefasst */
+    if (++AT.an == 4) { AT.dec[AT.dw % AT_D] = AT.acc * 0.25f; AT.dw++; AT.acc = 0; AT.an = 0; }
+    if (++AT.seit >= 256) {
+        AT.seit = 0;
+        at_erkennen();
+        float soll = AT.sicher > 0.6f ? AT.ziel * staerke : 0;  /* ohne klaren Ton: langsam zurück auf „unverändert“ */
+        float k = AT.sicher > 0.6f ? 0.12f + 0.5f * staerke : 0.05f;
+        AT.halbton += (soll - AT.halbton) * k;
+    }
+    float r = exp2f(AT.halbton / 12.0f);
+    AT.ph += (1.0f - r) / AT_FEN; AT.ph -= floorf(AT.ph);
+    float p2 = AT.ph + 0.5f; if (p2 >= 1) p2 -= 1;
+    float g1 = 0.5f - 0.5f * cosf(2 * PI * AT.ph), g2 = 0.5f - 0.5f * cosf(2 * PI * p2);
+    return g1 * at_lesen(48 + AT.ph * AT_FEN) + g2 * at_lesen(48 + p2 * AT_FEN);
+}
+float tm_in_tune_halbton(void) { return AT.halbton; }
+
 static void render(int n, int off, const float *inL, const float *inR, float *oL, float *oR) {
     static float b[CH], sd[CH], sr_[CH], sx[CH];
     float sr = E.sr;
@@ -471,9 +541,10 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     }
     /* Eingang (Handpan, Mikrofon, anderes Instrument) */
     if (inL && E.g[G_IN_GAIN] > 0.001f) {
-        float ig = E.g[G_IN_GAIN], mon = E.g[G_IN_MON], idl = E.g[G_IN_DLY], irv = E.g[G_IN_REV];
+        float ig = E.g[G_IN_GAIN], mon = E.g[G_IN_MON], idl = E.g[G_IN_DLY], irv = E.g[G_IN_REV]; float tune = E.g[G_IN_TUNE];
         for (int i = 0; i < n; i++) {
             float l = inL[off + i] * ig, r = (inR ? inR[off + i] : inL[off + i]) * ig, m = 0.5f * (l + r);
+            if (tune > 0.001f) { m = at_schritt(m, tune); l = r = m; }     /* gestimmte Stimme: mono, auf beide Seiten */
             float a = fabsf(m); if (a > E.inpeak) E.inpeak = a;
             oL[off + i] += l * mon; oR[off + i] += r * mon; sd[i] += m * idl; sr_[i] += m * irv;
         }
@@ -667,6 +738,7 @@ static void midi_in(const MEv *m) {
 /* ===================== Schnittstelle ===================== */
 int tm_init(double sr) {
     memset(&E, 0, sizeof(E));
+    memset(&AT, 0, sizeof(AT));
     E.fk_s = 0.5f; E.vol_s = 0.8f; E.mute_q = -1;
     E.sr = sr; E.rnd = 0x2545F491u; E.queued = -1; E.lim = 1.0f; E.limmin = 1.0f; E.kmit = -20.0f;
     E.dn = (int)(sr * 2.5); E.dl = calloc(E.dn, sizeof(float)); E.dr = calloc(E.dn, sizeof(float));
@@ -698,7 +770,7 @@ void tm_set_g(int id, float v) {
             case G_DLY_FB: b = 0.93f; break; case G_DLY_MIX: case G_REV_MIX: case G_FX2_MIX: b = 2; break; case G_IN_GAIN: b = 8; break;
             case G_STUTTER: b = 16; break; case G_BREAKMASK: case G_SOLOMASK: b = 255; break; case G_ROOT: b = 96; break; case G_MIDI_TRACK: a = -1; b = NT - 1; break;
             case G_MIDI_CH: b = 16; break; case G_TRANSPOSE: a = -24; b = 24; break; case G_SCALE: b = 4095; break; case G_FOLGE_N: b = 8; break;
-            case G_FOLGE_STEPS: b = 256; break; case G_KICKSUB: case G_KLEBER: case G_LEBEN: a = 0; b = 1; break; case G_FX2_ART: b = 2; break; default: if (id >= G_F0) { a = -24; b = 24; } break;
+            case G_FOLGE_STEPS: b = 256; break; case G_KICKSUB: case G_KLEBER: case G_LEBEN: case G_IN_TUNE: a = 0; b = 1; break; case G_FX2_ART: b = 2; break; default: if (id >= G_F0) { a = -24; b = 24; } break;
         }
         v = clampf(v, a, b);
     }

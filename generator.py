@@ -2184,7 +2184,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
             tempo = (tempo[0], (tempo[0] + tempo[1]) // 2)
         p["g"].update(bpm=rh.randint(*tempo), swing=round(rh.uniform(*sw), 3))
     if alt:                                            # Eingang und MIDI-Kanäle gehören zum Aufbau, nicht zum Track
-        for k in ("in_gain", "in_dly", "in_rev", "vol"):
+        for k in ("in_gain", "in_dly", "in_rev", "in_tune", "vol"):
             p["g"][k] = alt["g"].get(k, p["g"][k])
     _klaenge(r, p, stil)
     _stimmen_klaenge(p, stil, random.Random(f"{stil}/{saat}/stimmen"))

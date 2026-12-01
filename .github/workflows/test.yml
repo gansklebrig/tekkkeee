@@ -46,6 +46,10 @@ jobs:
         run: python3 tests/pack_test.py
       - name: Pads (jede Bank vollständig, vor dem Drop wird gesprochen)
         run: python3 tests/pads_test.py
+      - name: Mikro auf die Pads (zuschneiden, zerteilen, sammeln, Papierkorb)
+        run: python3 tests/mikro_test.py
+      - name: Stimme stimmen (Ton-Erkennung und Korrektur am Eingang)
+        run: python3 tests/stimme_test.py
       - name: Auftritts-Modus und Dauertest (keine Updates, nichts verlässt das Programm, BACK lange beendet)
         run: python3 tests/auftritt_test.py
       - name: Installation testen

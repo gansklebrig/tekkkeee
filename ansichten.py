@@ -496,8 +496,14 @@ def buehne(app):
             app.zonen.neu(r, down=lambda q, i=i: app.pad_spielen(i))
     rb = _r(app, 312, 268, 186, 30)
     knopf(app, rb, "Bank: " + app.pad_bank() + " ▸", tipp=lambda q: app.pad_bank_weiter(1), groesse=12, text_farbe=B.GOLD2)
-    rp = _r(app, 502, 268, 186, 30)
-    knopf(app, rp, f"Pad-Pegel {int(round(app.pad_wert('pad_laut') * 100))} %", tipp=lambda q: app.pad_pegel_weiter(), groesse=12)
+    rp = _r(app, 502, 268, 92, 30)
+    knopf(app, rp, f"Pegel {int(round(app.pad_wert('pad_laut') * 100))} %", tipp=lambda q: app.pad_pegel_weiter(), groesse=12)
+    rm = _r(app, 598, 268, 90, 30)                              # Mikro: aufnehmen → neue Bank (REC halten + F3)
+    if app.mikro_an:
+        sek = int(time.monotonic() - app.mikro_seit)
+        knopf(app, rm, f"■ {sek} s", tipp=lambda q: app.mikro_umschalten(), groesse=12, text_farbe=B.ROT if int(jetzt * 2) % 2 else B.CHAMP)
+    else:
+        knopf(app, rm, "● Mikro", tipp=lambda q: app.mikro_umschalten(), groesse=12, text_farbe=B.ROT)
     # ---- Halte-Effekte F1–F4 (wie im Spielen-Fenster) ----
     for i in range(4):
         key = app.f_belegung(f"Muster:F{i + 1}")

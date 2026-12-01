@@ -373,6 +373,11 @@ class Maschine:
                 self.rec_q.put_nowait(np.stack([aus_l, aus_r], axis=1))
             except queue.Full:
                 pass
+        if self.mik_q is not None and ein_l is not None:      # Mikro-Aufnahme für die Pads: der rohe Eingang, mono
+            try:
+                self.mik_q.put_nowait((ein_l + (ein_r if ein_r is not None else ein_l)) * 0.5)
+            except queue.Full:
+                pass
         self.block_nr += 1                                      # Zustand für die Anzeige: gut 40-mal je Sekunde genügt
         if self.auto or self.auto_soll or self.block_nr % self.zustand_jeder == 0:
             self._zustand_schreiben()
@@ -630,7 +635,7 @@ class Maschine:
 
     def sample_laden(self, slot, pfad, trig=None):
         try:
-            self.kern.sample_setzen(int(slot), klang.wav_lesen(pfad, self.rate))
+            self.kern.sample_setzen(int(slot), klang.wav_lesen(pfad, self.rate, max_sek=61))
             if trig is not None:                                # gleich anspielen (Vorhören beim Durchstöbern)
                 self.kern.befehl(self.kern.lib.tm_trigger, int(trig), 0, 110)
         except Exception as e:
@@ -679,6 +684,43 @@ class Maschine:
             self.rec_q = q
         elif not an and self.rec_q is not None:
             q, self.rec_q = self.rec_q, None
+            q.put(None)
+
+    # ---- Mikro-Aufnahme für die Pads (höchstens 60 s; fertig = Meldung „M <pfad>“, die Oberfläche zerteilt sie) ----
+    mik_q = None
+
+    def mikro(self, an):
+        if an and self.mik_q is None:
+            ordner = os.path.join(DATEN, "samples", "mikro", "roh")
+            os.makedirs(ordner, exist_ok=True)
+            pfad = os.path.join(ordner, time.strftime("%Y-%m-%d %H.%M.%S.wav"))
+            q = queue.Queue(maxsize=8000)
+            rate, grenze = self.rate, int(self.rate * 60)
+
+            def sammeln(q=q, pfad=pfad):
+                teile, n = [], 0
+                while True:
+                    b = q.get()
+                    if b is None:
+                        break
+                    if n < grenze:
+                        teile.append(np.array(b, dtype=np.float32))
+                        n += len(b)
+                        if n >= grenze and self.mik_q is q:        # 60 s voll: von selbst fertig
+                            self.mik_q = None
+                            break
+                x = np.concatenate(teile) if teile else np.zeros(1, np.float32)
+                spitze = float(np.abs(x).max()) or 1.0
+                with wave.open(pfad, "wb") as w:
+                    w.setnchannels(1)
+                    w.setsampwidth(2)
+                    w.setframerate(rate)
+                    w.writeframes((np.clip(x / spitze * 0.89, -1, 1) * 32767).astype("<i2").tobytes())
+                self.melden("M " + pfad)
+            threading.Thread(target=sammeln, daemon=True).start()
+            self.mik_q = q
+        elif not an and self.mik_q is not None:
+            q, self.mik_q = self.mik_q, None
             q.put(None)
 
     # ---- Befehle der Oberfläche ----
@@ -732,6 +774,8 @@ class Maschine:
             k.befehl(L.tm_szene, int(b["v"]) & 255)
         elif c == "mitschnitt":
             self.mitschnitt(bool(b["an"]))
+        elif c == "mikro":
+            self.mikro(bool(b["an"]))
         elif c == "midi":
             self.ein_aus = set(b.get("ein_aus", []))
             self.aus_aus = set(b.get("aus_aus", []))
@@ -812,6 +856,7 @@ class Maschine:
             except Exception as e:
                 log("Befehl:", e)
         self.mitschnitt(False)
+        self.mikro(False)
         try:
             if self.backend == 1:
                 self.kern.befehl(self.kern.lib.tm_play, 0)

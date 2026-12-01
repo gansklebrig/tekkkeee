@@ -35,6 +35,7 @@ import fern  # noqa: E402
 import generator  # noqa: E402
 import geschmack  # noqa: E402
 import klang
+import mikro  # noqa: E402
 import pads  # noqa: E402
 import pack  # noqa: E402
 import modell as M  # noqa: E402
@@ -60,7 +61,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "wurf_echo": 1.0, "wurf_hall": 1.0}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "wurf_echo": 1.0, "wurf_hall": 1.0}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -1979,8 +1980,17 @@ class App:
             z.append({"text": f"Ausgang: {name}", "wert": lambda name=name: "aus" if name in e["aus_aus"] else "an", "dreh": geraet("aus_aus", name)})
         if not self.geraete.get("ein") and not self.geraete.get("aus"):
             z.append({"text": "Noch kein MIDI-Gerät gefunden", "farbe": B.TX2})
+        z += [{"kopf": True, "text": "Mikro auf die Pads"},
+              {"text": "■ Aufnahme beenden" if self.mikro_an else "● Aufnehmen (auch REC halten + PLAY)", "ok": lambda: (self.mikro_umschalten(), setattr(self, "liste", None)),
+               "farbe": B.ROT},
+              {"text": "Aufnahme auf die Pads", "wert": lambda: "zerteilt: neue Bank, Pad 1 ganz, 2–8 Stücke" if self.mikro_art() == "zerteilt" else "sammeln: je Aufnahme ein Pad",
+               "dreh": lambda d=0: (e.__setitem__("mikro_art", "sammeln" if self.mikro_art() == "zerteilt" else "zerteilt"), json_speichern(EINST, e))}]
+        if self.pad_bank() not in pads.BAENKE:
+            z.append({"text": f"Aufnahme-Bank {self.pad_bank()} löschen", "wert": lambda: "→ Papierkorb", "ok": self.mikro_bank_loeschen})
+        if getattr(self, "mikro_rueck", None):
+            z.append({"text": "Gelöschte Aufnahme-Bank zurückholen", "ok": self.mikro_bank_zurueck})
         z += [{"kopf": True, "text": "Eingang (Handpan, Mikrofon, Instrument)"}]
-        for key in ("in_gain", "in_rev", "in_dly"):
+        for key in ("in_gain", "in_tune", "in_rev", "in_dly"):
             z.append({"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)})
         z += [{"text": "Eingang direkt hören", "wert": janein("ein_monitor"), "dreh": schalter("ein_monitor")},
               {"text": "Tonart beim Würfeln", "wert": lambda: "wandert (nur in verwandte Tonarten)" if e.get("tonart_wandert", True) else "bleibt, wie sie ist",
@@ -2602,34 +2612,51 @@ class App:
         self.alles_loslassen()
 
     # ---- Pads: acht Klänge zum Abfeuern (Live-Seite und REC halten + Nummern-Taste) ----
+    def pad_bank_namen(self):
+        """mitgelieferte Bänke, dahinter die eigenen Mikro-Aufnahmen (● …) in der Reihenfolge, in der sie entstanden sind"""
+        if getattr(self, "_mikro_baenke", None) is None:
+            self._mikro_baenke = [n for n, _ in mikro.baenke(DATEN)]
+        return pads.BANK_NAMEN + self._mikro_baenke
+
     def pad_bank(self):
         b = self.e.get("pad_bank", "Stimmen")
-        return b if b in pads.BAENKE else "Stimmen"
+        return b if b in pads.BAENKE or b in self.pad_bank_namen() else "Stimmen"
 
     def pad_belegung(self):
-        schluessel = (self.pad_bank(), int(self.projekt.get("grundton", 0)) % 12, self.projekt.get("skala"), bool(self.e.get("pad_stimmen", True)))
+        schluessel = (self.pad_bank(), int(self.projekt.get("grundton", 0)) % 12, self.projekt.get("skala"), bool(self.e.get("pad_stimmen", True)),
+                      getattr(self, "_mikro_stand", 0))
         if getattr(self, "_pads", (None,))[0] != schluessel:
-            self._pads = (schluessel, pads.belegung(*schluessel))
+            if schluessel[0] in pads.BAENKE:
+                bel = pads.belegung(*schluessel[:4])
+            else:
+                bel = mikro.belegung(DATEN, *schluessel[:4], sprache_weit=pads.SPRACHE_WEIT, pad_db=pads.PAD_DB)
+            self._pads = (schluessel, bel)
         return self._pads[1]
+
+    def _pad_pfad(self, pd):
+        return pd.get("pfad") or klang.frei_pfad(pd["kennung"][5:])
+
+    def _pad_laden(self, pd):
+        """Klang des Pads in seinen Platz laden, wenn dort noch nicht genau dieser liegt (Mikro-Bänke teilen sich Plätze)"""
+        geladen = self.__dict__.setdefault("pad_geladen", {})
+        pfad = self._pad_pfad(pd)
+        if geladen.get(pd["slot"]) != pfad:
+            geladen[pd["slot"]] = pfad
+            self.ton.cmd(c="sample", slot=pd["slot"], pfad=pfad)
 
     def pad_spielen(self, i):
         bel = self.pad_belegung()
         if not 0 <= i < len(bel) or not bel[i]["kennung"]:
             return
         pd = bel[i]
-        geladen = self.__dict__.setdefault("pad_geladen", set())
-        if pd["slot"] not in geladen:                           # (ein Klang, der noch nicht im Speicher ist: erst laden, er kommt dann gleich)
-            geladen.add(pd["slot"])
-            self.ton.cmd(c="sample", slot=pd["slot"], pfad=klang.frei_pfad(pd["kennung"][5:]))
+        self._pad_laden(pd)                                     # (ein Klang, der noch nicht im Speicher ist: erst laden, er kommt dann gleich)
         self.ton.cmd(c="pad", slot=pd["slot"], rate=pd["rate"], gain=pd["gain"] * self.pad_wert("pad_laut"), q=1 if self.spielt() else 0)
         self.pad_blitz[i] = time.monotonic()
 
     def pads_laden(self):
-        geladen = self.__dict__.setdefault("pad_geladen", set())
         for pd in self.pad_belegung():
-            if pd["kennung"] and pd["slot"] not in geladen:
-                geladen.add(pd["slot"])
-                self.ton.cmd(c="sample", slot=pd["slot"], pfad=klang.frei_pfad(pd["kennung"][5:]))
+            if pd["kennung"]:
+                self._pad_laden(pd)
 
     PAD_VOREIN = {"pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25}
 
@@ -2650,6 +2677,75 @@ class App:
     def pad_send(self):
         self.ton.cmd(c="pad_send", echo=self.pad_wert("pad_echo"), hall=self.pad_wert("pad_hall"))
 
+    # ---- Mikro-Aufnahme auf die Pads (REC halten + PLAY, oder „● Aufnehmen“ auf der Bühne) ----
+    mikro_an = False
+    mikro_seit = 0.0
+
+    def mikro_umschalten(self):
+        if not self.mikro_an and self.dauertest_sperrt("Mikro-Aufnahme"):
+            return
+        self.mikro_an = not self.mikro_an
+        self.ton.cmd(c="mikro", an=self.mikro_an)
+        if self.mikro_an:
+            self.mikro_seit = time.monotonic()
+            self.melde("● Aufnahme läuft – sprich oder sing ins Mikro · nochmal = fertig (höchstens 60 s)", 4)
+        else:
+            self.melde("Aufnahme fertig – wird zerteilt …", 3)
+
+    def mikro_art(self):
+        a = self.e.get("mikro_art", "zerteilt")
+        return a if a in mikro.ARTEN else "zerteilt"
+
+    def mikro_fertig(self, pfad):
+        """Meldung „M <pfad>“ vom Ton-Prozess: zuschneiden, zerteilen, als Bank ablegen – im Hintergrund"""
+        self.mikro_an = False
+
+        def lauf():
+            try:
+                x = klang.wav_lesen(pfad, klang.RATE, max_sek=61)
+                bank, n = mikro.ablegen(DATEN, x, self.mikro_art())
+            except Exception as e:
+                bank, n = None, 0
+                self.melde(f"Aufnahme ging schief: {e}", 6)
+            try:
+                os.remove(pfad)
+            except OSError:
+                pass
+            if not bank:
+                self.melde("Nichts zu hören – hängt das Mikro am Eingang? (Menü → Eingang)", 6)
+                return
+            self._mikro_baenke = None
+            self._mikro_stand = getattr(self, "_mikro_stand", 0) + 1
+            self.e["pad_bank"] = bank
+            json_speichern(EINST, self.e)
+            self.mikro_neu = True                           # die Oberfläche lädt die Klänge im nächsten Bild (aus ihrem eigenen Faden)
+            self.melde(f"Neue Bank {bank}: {n} Pad{'s' if n != 1 else ''}" if self.mikro_art() == "zerteilt"
+                       else f"Aufnahme liegt in {bank}", 5)
+        threading.Thread(target=lauf, daemon=True).start()
+
+    def mikro_bank_loeschen(self):
+        bank = self.pad_bank()
+        korb = mikro.loeschen(DATEN, bank)
+        if not korb:
+            return
+        self.mikro_rueck = korb
+        self._mikro_baenke = None
+        self._mikro_stand = getattr(self, "_mikro_stand", 0) + 1
+        self.e["pad_bank"] = "Stimmen"
+        json_speichern(EINST, self.e)
+        self.pads_laden()
+        self.melde(f"{bank} liegt im Papierkorb – Menü → „Gelöschte Aufnahme-Bank zurückholen“", 5)
+
+    def mikro_bank_zurueck(self):
+        if mikro.zurueckholen(DATEN, getattr(self, "mikro_rueck", None)):
+            self.mikro_rueck = None
+            self._mikro_baenke = None
+            self._mikro_stand = getattr(self, "_mikro_stand", 0) + 1
+            self.e["pad_bank"] = self.pad_bank_namen()[-1] if self.pad_bank_namen()[-1:] else "Stimmen"
+            json_speichern(EINST, self.e)
+            self.pads_laden()
+            self.melde("Aufnahme-Bank ist zurück", 3)
+
     def pad_pegel_weiter(self):
         self.pad_dreh("pad_laut", 1, rund=True)
 
@@ -2658,7 +2754,7 @@ class App:
         self.pads_laden()
 
     def pad_bank_weiter(self, d=1):
-        namen = pads.BANK_NAMEN
+        namen = self.pad_bank_namen()
         self.e["pad_bank"] = namen[(namen.index(self.pad_bank()) + d) % len(namen)]
         json_speichern(EINST, self.e)
         self.pads_laden()
@@ -2829,6 +2925,8 @@ class App:
                     self.melde(d[2:], 6)
                 elif t[0] == "A":
                     self.melde("Mitschnitt gespeichert: " + os.path.basename(d[2:]), 5)
+                elif t[0] == "M":
+                    self.mikro_fertig(d[2:])
             except (ValueError, IndexError, KeyError):
                 pass
         for nr, summe in drehungen.items():
@@ -3092,6 +3190,9 @@ class App:
 
     def bild(self, ansichten):
         """Ein Durchlauf: Eingaben, Zustand, Zeichnen."""
+        if getattr(self, "mikro_neu", False):              # eine neue Mikro-Bank ist fertig: ihre Klänge laden
+            self.mikro_neu = False
+            self.pads_laden()
         self.meldungen()
         self.ereignisse()
         self.schritt_zeit()

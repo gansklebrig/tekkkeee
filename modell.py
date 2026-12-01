@@ -19,7 +19,7 @@ P = ["vol", "pan", "mute", "dly", "rev", "cut", "res", "drive", "decay", "tune",
 G = ["bpm", "swing", "vol", "dly_time", "dly_fb", "dly_mix", "rev_size", "rev_mix", "rev_damp", "filter", "fres",
      "drive", "sc_time", "in_gain", "in_dly", "in_rev", "clock_src", "clock_out", "stutter", "breakmask", "fill",
      "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec", "solomask", "notes_out",
-     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "kicksub", "kleber", "leben"]
+     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "kicksub", "kleber", "leben", "in_tune"]
 PI = {n: i for i, n in enumerate(P)}
 GI = {n: i for i, n in enumerate(G)}
 SCHRITT = struct.Struct("<BBbBBBb")
@@ -99,7 +99,7 @@ GLOBAL_REGLER = {
     "fres": ("Filter-Res.", 0, 0.9, 0.02, _pz), "drive": ("Master-Zerre", 0, 1, 0.02, _pz),
     "dly_time": ("Delay-Zeit", 0, len(DLY_ZEITEN) - 1, 1, None), "dly_fb": ("Delay-Echos", 0, 0.92, 0.02, _pz), "dly_mix": ("Delay-Pegel", 0, 1.5, 0.02, _pz),
     "rev_size": ("Hall-Größe", 0, 1, 0.02, _pz), "rev_mix": ("Hall-Pegel", 0, 1.5, 0.02, _pz), "rev_damp": ("Hall-Dämpfung", 0, 1, 0.02, _pz),
-    "sc_time": ("Pump-Zeit", 0, 1, 0.02, _pz), "in_gain": ("Eingang", 0, 4, 0.05, _pz), "in_dly": ("Eingang→Delay", 0, 1, 0.02, _pz),
+    "sc_time": ("Pump-Zeit", 0, 1, 0.02, _pz), "in_gain": ("Eingang", 0, 4, 0.05, _pz), "in_tune": ("Stimme stimmen", 0, 1, 0.05, _pz), "in_dly": ("Eingang→Delay", 0, 1, 0.02, _pz),
     "in_rev": ("Eingang→Hall", 0, 1, 0.02, _pz), "transpose": ("Transponieren", -12, 12, 1, lambda v: f"{int(v):+d}"),
     "fx2_art": ("Psy-Effekt", 0, 2, 1, lambda v: FX2_ARTEN[int(v)]), "fx2_rate": ("Effekt-Tempo", 0, 1, 0.02, _pz),
     "fx2_tiefe": ("Effekt-Tiefe", 0, 1, 0.02, _pz), "fx2_mix": ("Effekt-Pegel", 0, 1.5, 0.02, _pz),
@@ -107,7 +107,7 @@ GLOBAL_REGLER = {
 }
 G_STANDARD = {"bpm": 170, "swing": 0.0, "vol": 0.8, "dly_time": 3, "dly_fb": 0.45, "dly_mix": 1.0, "rev_size": 0.6,
               "rev_mix": 1.0, "rev_damp": 0.4, "filter": 0.5, "fres": 0.25, "drive": 0.0, "sc_time": 0.3,
-              "in_gain": 0.0, "in_dly": 0.0, "in_rev": 0.2, "transpose": 0, "fx2_art": 0, "fx2_rate": 0.35, "fx2_tiefe": 0.6, "fx2_mix": 1.0,
+              "in_gain": 0.0, "in_dly": 0.0, "in_rev": 0.2, "in_tune": 0.0, "transpose": 0, "fx2_art": 0, "fx2_rate": 0.35, "fx2_tiefe": 0.6, "fx2_mix": 1.0,
               "kicksub": 0.0, "kleber": 0.6, "leben": 0.0}
 P_STANDARD = {"vol": 0.8, "pan": 0, "mute": 0, "dly": 0, "rev": 0, "cut": 1.0, "res": 0.1, "drive": 0, "decay": 1.0,
               "tune": 0, "sc": 0, "typ": 0, "wave": 0, "envmod": 0.3, "fdecay": 0.3, "glide": 0, "okt": 0, "midich": 0,

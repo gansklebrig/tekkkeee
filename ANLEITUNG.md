@@ -1007,3 +1007,31 @@ und die Anzeige hat das Vorgemerkte gezeigt. Jetzt zeigen Strich, grüner Block 
 - **Gesprochenes** (Ansagen, Sätze, Weisheiten) wird höchstens einen Halbton verschoben, auf den nächsten Ton der Tonleiter. Das
   sind höchstens 6 % Tempo – die Stimme klingt wie vorher, sitzt aber nicht mehr quer zur Musik.
 - Geräusche ohne klaren Ton (Scratch, Explosion, Einschlag, Sub-Drop) bleiben, wie sie sind. Die Chops folgten der Tonart schon immer.
+
+## Mikro auf die Pads und Singen mit Stimm-Korrektur (ab 0.67)
+
+Ein Mikrofon am Eingang des Zynthian (direkt, über einen kleinen Vorverstärker oder über einen Ausgang des Band-Mischers)
+kann jetzt aufnehmen – und die Aufnahme liegt sofort auf den Pads.
+
+**Aufnehmen:** auf der Bühne **● Mikro** antippen oder **REC halten + PLAY**. Sprechen, rufen, singen – nochmal antippen
+(bzw. REC + PLAY) = fertig. Höchstens 60 Sekunden, dann endet die Aufnahme von selbst. Ein, zwei Sekunden später:
+- Stille vorn und hinten ist weg, Brummen und Trittschall sind herausgefiltert, alles ist laut gemacht.
+- Es gibt eine **neue Bank** (Name wie „● Rauchige Stimme“, hinten an der Bank-Liste): **Pad 1 = die ganze Aufnahme**,
+  **Pad 2–8 = sieben Stücke**, geschnitten an den Pausen. Sind es weniger Pausen, wird an den leisesten Stellen geteilt
+  (meist zwischen Silben); ein einzelnes kurzes Wort ergibt entsprechend weniger Stücke.
+- Die Pads der Aufnahme folgen wie alle Pads der Tonart (Stimme höchstens einen Halbton), Pegel, Echo und Hall gelten auch.
+
+**Sammeln statt zerteilen:** MENU → „Aufnahme auf die Pads“ umstellen auf „sammeln“. Dann landet jede Aufnahme ganz auf dem
+nächsten freien Pad der Sammel-Bank; sind alle acht voll, beginnt eine neue. So wächst ein Sammelsurium an Rufen und Sätzen.
+
+**Aufräumen:** Ist eine Aufnahme-Bank gewählt, steht im MENU „Aufnahme-Bank … löschen“ – sie wandert in den Ordner
+„papierkorb“. „Gelöschte Aufnahme-Bank zurückholen“ holt sie wieder. Die Aufnahmen liegen in `samples/mikro` im Daten-Ordner
+und werden von Updates nie angefasst.
+
+**Singen mit Stimm-Korrektur („Autotune“):** MENU → Abschnitt „Eingang“ → **Stimme stimmen** (0 bis 100 %). Die Maschine
+erkennt den gesungenen Ton und schiebt ihn sanft auf den nächsten Ton der Tonleiter des Tracks.
+- 20–40 % = leichtes, natürliches Nachhelfen; 100 % = hart auf den Ton (der bekannte Roboter-Effekt).
+- Die Stimme läuft dabei rund 16 ms verzögert – zum Singen noch gut, auf 0 % ist sie wie bisher unverzögert.
+- Hall und Echo für die Stimme: dieselben Einstellungen „Eingang→Hall“ und „Eingang→Delay“ wie für die Handpan;
+  „Eingang direkt hören“ muss an sein. Der Eingang muss über „Eingang“ aufgedreht sein, sonst hört man nichts.
+- Am besten mit einer Stimme allein – ein Akkord oder die Handpan im selben Eingang verwirrt die Ton-Erkennung.
