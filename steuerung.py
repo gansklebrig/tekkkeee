@@ -300,7 +300,7 @@ def _in_ebene(app, e, name, an):
                ("CTRL", "REC"): app.fest_schalten,
                **({("CTRL", "PLAY"): app.daumen_hoch, ("CTRL", "MENU"): app.daumen_runter} if app.e.get("daumen", True) else {}), ("TEMPO", "F1"): lambda: setattr(app, "sz_speichern", not app.sz_speichern),
                ("TEMPO", "F2"): lambda: _alle_laut(app), ("REC", "F1"): app.pad_bank_weiter, ("REC", "F2"): lambda: app.pad_bank_weiter(-1), ("REC", "PLAY"): app.mikro_umschalten,
-               ("REC", "DREH1"): app._stimm_fx_aus, ("REC", "DREH2"): lambda: app.stimm_fx_st_dreh(wert=0.5), ("REC", "DREH3"): app.pad_bank_liste}.get((e, name))
+               ("REC", "DREH1"): app._stimm_fx_aus, ("REC", "DREH2"): lambda: app.stimm_fx_st_dreh(wert=0.5), ("REC", "DREH3"): app.pad_kategorie_liste}.get((e, name))
     if tun is None:
         return False
     tun()

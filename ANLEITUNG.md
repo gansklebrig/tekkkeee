@@ -1139,3 +1139,22 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
   care of themselves“, „Let nothing pass by you without sucking the honey from it“ …
 - **Balladen 1–3:** gesungen und gesprochen – Tom o' Bedlam („With a burning spear and a horse of air, to the wilderness I
   wander“), „Yo ho ho“, „Twinkydoodle dum“, die drei Raben …
+
+## Feminismus, Menschlich und ein Bank-Menü (ab 0.74)
+
+- **Feminismus 1–3:** 24 weitere Verse von Alice Duer Miller (1915), diesmal die spitzesten gegen das Patriarchat: „A feminist,
+  my daughter, is any woman now who cares to think about her own affairs as men don't think she oughter“, „When a benefit is
+  suggested for women, the question is: will it benefit men?“, „They gave a pardoned crook a vote, but hadn't one for me“,
+  „As soon as men want their jobs back again“, „The nonsense talked by men“ …
+- **Menschlich 1–4** (neue Kategorie): 32 Sätze für Gleichheit, Menschenwürde und gegen starre Rollen aus allen
+  hochgeladenen Lesungen – Tao („Wer seine Mannheit kennt und seine Weibheit wahrt, der ist die Schlucht der Welt“, „Das
+  Weiche siegt über das Harte“, „Darum gibt es für ihn keine verworfenen Menschen“), Felix Adler („Every human being possesses
+  indefeasible worth“, „The rights of the few“, „Who is fit to act as judge of another?“) und Chesterton („A child does not
+  despise the real tree for being different from his drawing“). Ausdrücklich queere Stellen gibt es in diesen Büchern
+  (1883–1923) nicht.
+- Die Miller-Bänke 1–3 stehen jetzt ebenfalls in der neuen Kategorie **Feminismus** (vorher „Unsinn“).
+- Bei vielen Kategorien zeigen die Reiter in den Layouts A und B nur so viele, wie lesbar passen; ◂ ▸ an den Enden springen zur
+  vorigen / nächsten Kategorie.
+- **Bank-Menü:** in der Bank-Leiste der Bühne die gerade aktive Kategorie (die mit „3/13“) antippen = Menü mit allen
+  Überbegriffen; einen antippen = seine Bänke, eine Bank antippen = laden. Dasselbe mit REC halten + Regler 3 drücken.
+  (Andere Kategorie antippen springt wie bisher direkt hinein; ◂ ▸ = vorige / nächste Bank.)

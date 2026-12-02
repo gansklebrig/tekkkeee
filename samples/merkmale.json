@@ -6111,6 +6111,198 @@
 "sicher": 0.76,
 "ton": 49.07
 },
+"frei/pad Lesung Feminismus Benefit Men": {
+"flach": 0.001,
+"hell": 451,
+"lang": 8.363,
+"laut": -5.8,
+"sicher": 0.82,
+"ton": 59.19
+},
+"frei/pad Lesung Feminismus Biased Attestation": {
+"flach": 0.006,
+"hell": 667,
+"lang": 7.968,
+"laut": -6.3,
+"sicher": 0.72,
+"ton": 62.66
+},
+"frei/pad Lesung Feminismus Do Not Want Pockets": {
+"flach": 0.0,
+"hell": 430,
+"lang": 5.515,
+"laut": -5.2,
+"sicher": 0.5,
+"ton": 47.3
+},
+"frei/pad Lesung Feminismus Domestic Duties": {
+"flach": 0.001,
+"hell": 454,
+"lang": 8.366,
+"laut": -4.7,
+"sicher": 0.6,
+"ton": 53.12
+},
+"frei/pad Lesung Feminismus Enslaved": {
+"flach": 0.001,
+"hell": 471,
+"lang": 8.903,
+"laut": -4.9,
+"sicher": 0.94,
+"ton": 55.0
+},
+"frei/pad Lesung Feminismus Except A Man": {
+"flach": 0.001,
+"hell": 379,
+"lang": 5.485,
+"laut": -5.0,
+"sicher": 0.6,
+"ton": 61.88
+},
+"frei/pad Lesung Feminismus How To Be A Woman": {
+"flach": 0.0,
+"hell": 367,
+"lang": 5.979,
+"laut": -4.8,
+"sicher": 0.98,
+"ton": 60.78
+},
+"frei/pad Lesung Feminismus Jobs Back": {
+"flach": 0.004,
+"hell": 638,
+"lang": 8.46,
+"laut": -5.5,
+"sicher": 0.5,
+"ton": 53.36
+},
+"frei/pad Lesung Feminismus Longing To Be Free": {
+"flach": 0.004,
+"hell": 1011,
+"lang": 4.777,
+"laut": -5.9,
+"sicher": 0.9,
+"ton": 57.73
+},
+"frei/pad Lesung Feminismus Manly Man": {
+"flach": 0.008,
+"hell": 1220,
+"lang": 4.575,
+"laut": -4.1,
+"sicher": 0.94,
+"ton": 66.11
+},
+"frei/pad Lesung Feminismus Melt Away": {
+"flach": 0.005,
+"hell": 811,
+"lang": 5.848,
+"laut": -5.1,
+"sicher": 0.5,
+"ton": 53.26
+},
+"frei/pad Lesung Feminismus No Home": {
+"flach": 0.001,
+"hell": 514,
+"lang": 7.985,
+"laut": -6.2,
+"sicher": 0.5,
+"ton": 47.32
+},
+"frei/pad Lesung Feminismus Nonsense Talked By Men": {
+"flach": 0.002,
+"hell": 448,
+"lang": 8.178,
+"laut": -5.2,
+"sicher": 0.6,
+"ton": 53.53
+},
+"frei/pad Lesung Feminismus Not The Train": {
+"flach": 0.001,
+"hell": 496,
+"lang": 3.174,
+"laut": -5.9,
+"sicher": 0.75,
+"ton": 52.62
+},
+"frei/pad Lesung Feminismus Pardoned Crook": {
+"flach": 0.0,
+"hell": 401,
+"lang": 6.641,
+"laut": -6.1,
+"sicher": 0.5,
+"ton": 49.3
+},
+"frei/pad Lesung Feminismus Patriotic Angels": {
+"flach": 0.0,
+"hell": 368,
+"lang": 8.415,
+"laut": -6.1,
+"sicher": 0.6,
+"ton": 52.77
+},
+"frei/pad Lesung Feminismus Quick And Red": {
+"flach": 0.004,
+"hell": 621,
+"lang": 8.582,
+"laut": -5.1,
+"sicher": 0.5,
+"ton": 56.04
+},
+"frei/pad Lesung Feminismus So Much Alike": {
+"flach": 0.001,
+"hell": 513,
+"lang": 6.991,
+"laut": -4.5,
+"sicher": 0.5,
+"ton": 52.62
+},
+"frei/pad Lesung Feminismus The Armory": {
+"flach": 0.017,
+"hell": 2161,
+"lang": 1.846,
+"laut": -5.2,
+"sicher": 0.92,
+"ton": 62.03
+},
+"frei/pad Lesung Feminismus Tyrannies Afar": {
+"flach": 0.004,
+"hell": 761,
+"lang": 4.531,
+"laut": -4.4,
+"sicher": 0.95,
+"ton": 58.25
+},
+"frei/pad Lesung Feminismus Unfit For Government": {
+"flach": 0.013,
+"hell": 1310,
+"lang": 5.718,
+"laut": -5.4,
+"sicher": 0.93,
+"ton": 58.83
+},
+"frei/pad Lesung Feminismus What Is Feminism": {
+"flach": 0.0,
+"hell": 328,
+"lang": 9.441,
+"laut": -6.0,
+"sicher": 0.6,
+"ton": 53.82
+},
+"frei/pad Lesung Feminismus What Men Believe": {
+"flach": 0.001,
+"hell": 528,
+"lang": 3.691,
+"laut": -4.8,
+"sicher": 0.7,
+"ton": 56.04
+},
+"frei/pad Lesung Feminismus Wives Support Husbands": {
+"flach": 0.009,
+"hell": 965,
+"lang": 2.338,
+"laut": -6.9,
+"sicher": 0.5,
+"ton": 56.0
+},
 "frei/pad Lesung Heraklit After Death": {
 "flach": 0.001,
 "hell": 950,
@@ -6646,6 +6838,262 @@
 "laut": -6.7,
 "sicher": 0.63,
 "ton": 41.69
+},
+"frei/pad Lesung Menschlich All Human Beings Alike": {
+"flach": 0.001,
+"hell": 426,
+"lang": 5.954,
+"laut": -4.4,
+"sicher": 0.95,
+"ton": 48.77
+},
+"frei/pad Lesung Menschlich Before We Observe It": {
+"flach": 0.001,
+"hell": 444,
+"lang": 6.961,
+"laut": -4.8,
+"sicher": 0.67,
+"ton": 50.21
+},
+"frei/pad Lesung Menschlich Being Different": {
+"flach": 0.004,
+"hell": 537,
+"lang": 6.234,
+"laut": -3.7,
+"sicher": 0.5,
+"ton": 55.17
+},
+"frei/pad Lesung Menschlich Das Weiche Siegt": {
+"flach": 0.014,
+"hell": 1522,
+"lang": 9.314,
+"laut": -4.7,
+"sicher": 0.39,
+"ton": 77.5
+},
+"frei/pad Lesung Menschlich Dunkles Weib": {
+"flach": 0.023,
+"hell": 1997,
+"lang": 8.153,
+"laut": -6.4,
+"sicher": 0.33,
+"ton": 77.06
+},
+"frei/pad Lesung Menschlich Durch Stille": {
+"flach": 0.01,
+"hell": 1296,
+"lang": 7.784,
+"laut": -5.5,
+"sicher": 0.24,
+"ton": 48.28
+},
+"frei/pad Lesung Menschlich Equal Rights": {
+"flach": 0.001,
+"hell": 397,
+"lang": 7.849,
+"laut": -5.2,
+"sicher": 0.64,
+"ton": 51.67
+},
+"frei/pad Lesung Menschlich Football For Women": {
+"flach": 0.001,
+"hell": 502,
+"lang": 3.861,
+"laut": -6.8,
+"sicher": 0.64,
+"ton": 58.37
+},
+"frei/pad Lesung Menschlich Human Kindness": {
+"flach": 0.0,
+"hell": 340,
+"lang": 4.227,
+"laut": -4.0,
+"sicher": 0.49,
+"ton": 48.35
+},
+"frei/pad Lesung Menschlich Indefeasible Worth": {
+"flach": 0.001,
+"hell": 426,
+"lang": 5.588,
+"laut": -5.9,
+"sicher": 0.5,
+"ton": 52.1
+},
+"frei/pad Lesung Menschlich Judge Of Another": {
+"flach": 0.001,
+"hell": 540,
+"lang": 5.167,
+"laut": -5.3,
+"sicher": 0.5,
+"ton": 56.99
+},
+"frei/pad Lesung Menschlich Keine Verworfenen": {
+"flach": 0.002,
+"hell": 1047,
+"lang": 5.734,
+"laut": -4.8,
+"sicher": 0.41,
+"ton": 52.99
+},
+"frei/pad Lesung Menschlich Mannheit Und Weibheit": {
+"flach": 0.005,
+"hell": 1082,
+"lang": 10.314,
+"laut": -4.8,
+"sicher": 0.6,
+"ton": 51.96
+},
+"frei/pad Lesung Menschlich Mantle Of Glory": {
+"flach": 0.001,
+"hell": 365,
+"lang": 7.424,
+"laut": -5.5,
+"sicher": 0.63,
+"ton": 51.14
+},
+"frei/pad Lesung Menschlich Menschen Retten": {
+"flach": 0.015,
+"hell": 1352,
+"lang": 6.288,
+"laut": -4.7,
+"sicher": 0.6,
+"ton": 50.47
+},
+"frei/pad Lesung Menschlich Menschenmord": {
+"flach": 0.012,
+"hell": 1308,
+"lang": 9.383,
+"laut": -4.8,
+"sicher": 0.91,
+"ton": 51.12
+},
+"frei/pad Lesung Menschlich Moral Equal": {
+"flach": 0.001,
+"hell": 460,
+"lang": 4.85,
+"laut": -4.6,
+"sicher": 0.71,
+"ton": 50.28
+},
+"frei/pad Lesung Menschlich Responded To The Need": {
+"flach": 0.002,
+"hell": 505,
+"lang": 5.063,
+"laut": -5.6,
+"sicher": 0.5,
+"ton": 52.23
+},
+"frei/pad Lesung Menschlich Rights Of The Few": {
+"flach": 0.002,
+"hell": 515,
+"lang": 6.86,
+"laut": -5.3,
+"sicher": 0.68,
+"ton": 53.9
+},
+"frei/pad Lesung Menschlich Self-Evident": {
+"flach": 0.001,
+"hell": 438,
+"lang": 5.556,
+"laut": -4.3,
+"sicher": 0.5,
+"ton": 54.69
+},
+"frei/pad Lesung Menschlich Some Talent": {
+"flach": 0.002,
+"hell": 542,
+"lang": 4.835,
+"laut": -4.4,
+"sicher": 0.68,
+"ton": 63.28
+},
+"frei/pad Lesung Menschlich Stoff Für Die Guten": {
+"flach": 0.011,
+"hell": 1407,
+"lang": 12.461,
+"laut": -4.1,
+"sicher": 0.6,
+"ton": 59.64
+},
+"frei/pad Lesung Menschlich Two Legs": {
+"flach": 0.003,
+"hell": 638,
+"lang": 7.991,
+"laut": -5.9,
+"sicher": 0.71,
+"ton": 53.63
+},
+"frei/pad Lesung Menschlich Uncommonly Glad": {
+"flach": 0.003,
+"hell": 615,
+"lang": 5.167,
+"laut": -5.0,
+"sicher": 0.36,
+"ton": 56.91
+},
+"frei/pad Lesung Menschlich Unity": {
+"flach": 0.001,
+"hell": 419,
+"lang": 3.858,
+"laut": -4.5,
+"sicher": 0.61,
+"ton": 51.51
+},
+"frei/pad Lesung Menschlich Warum Wegwerfen": {
+"flach": 0.005,
+"hell": 1128,
+"lang": 8.671,
+"laut": -3.7,
+"sicher": 0.95,
+"ton": 53.52
+},
+"frei/pad Lesung Menschlich Wasser": {
+"flach": 0.036,
+"hell": 2461,
+"lang": 8.806,
+"laut": -5.3,
+"sicher": 0.87,
+"ton": 57.77
+},
+"frei/pad Lesung Menschlich Weiß Jedermann": {
+"flach": 0.023,
+"hell": 1945,
+"lang": 10.878,
+"laut": -5.7,
+"sicher": 0.31,
+"ton": 47.73
+},
+"frei/pad Lesung Menschlich Without Pay": {
+"flach": 0.0,
+"hell": 420,
+"lang": 3.302,
+"laut": -6.0,
+"sicher": 0.6,
+"ton": 52.47
+},
+"frei/pad Lesung Menschlich Women Will Go On": {
+"flach": 0.001,
+"hell": 468,
+"lang": 11.353,
+"laut": -5.0,
+"sicher": 0.59,
+"ton": 66.3
+},
+"frei/pad Lesung Menschlich Wooden Fences": {
+"flach": 0.005,
+"hell": 627,
+"lang": 8.545,
+"laut": -4.3,
+"sicher": 0.5,
+"ton": 61.7
+},
+"frei/pad Lesung Menschlich Worth His Salt": {
+"flach": 0.001,
+"hell": 424,
+"lang": 5.853,
+"laut": -5.4,
+"sicher": 0.6,
+"ton": 50.41
 },
 "frei/pad Lesung Miller A Fad": {
 "flach": 0.002,

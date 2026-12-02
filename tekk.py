@@ -2961,17 +2961,27 @@ class App:
         json_speichern(EINST, self.e)
         self.melde("Bühne: " + dict(self.BUEHNEN_LAYOUTS)[self.buehnen_layout()], 1.5)
 
-    def pad_bank_liste(self):
-        """alle Pad-Bänke auf einer Seite (zwei Spalten) – antippen = diese Bank"""
+    def pad_kategorie_liste(self):
+        """Bank-Menü, erste Stufe: die Überbegriffe (Tao, Griechen, Feminismus …) – antippen = deren Bänke zeigen"""
+        kats = self.pad_kategorien()
+        hier = pads.kategorie(self.pad_bank())
+        z = [{"text": f"{k} · {len(bs)}", "ok": lambda k=k: self.pad_bank_liste(k), **({"farbe": B.GOLD2} if k == hier else {})} for k, bs in kats]
+        z.append({"text": "Alle Bänke auf einer Seite", "ok": lambda: self.pad_bank_liste()})
+        self.liste = B.Liste(self, "Pad-Bank wählen · Überbegriff", z, next((i for i, (k, _) in enumerate(kats) if k == hier), 0), spalten=2)
+
+    def pad_bank_liste(self, kat=None):
+        """Pad-Bänke wählen – alle (zwei bzw. vier Spalten) oder nur die eines Überbegriffs; antippen = diese Bank laden"""
         def nimm(b):
             self.e["pad_bank"] = b
             json_speichern(EINST, self.e)
             self.pads_laden()
             self.liste = None
             self.melde("Pad-Bank " + self.pad_bank_text(), 1.2)
-        namen = self.pad_bank_namen()
-        z = [{"text": f"{i + 1} · {b}", "ok": lambda b=b: nimm(b), **({"farbe": B.GOLD2} if b == self.pad_bank() else {})} for i, b in enumerate(namen)]
-        self.liste = B.Liste(self, "Pad-Bank wählen", z, namen.index(self.pad_bank()) if self.pad_bank() in namen else 0, spalten=2 if len(namen) <= 40 else 4)
+        alle = self.pad_bank_namen()
+        namen = (dict(self.pad_kategorien()).get(kat) or alle) if kat else alle
+        z = [{"text": f"{alle.index(b) + 1} · {b}", "ok": lambda b=b: nimm(b), **({"farbe": B.GOLD2} if b == self.pad_bank() else {})} for b in namen]
+        titel = "Pad-Bank wählen" + (f" · {kat}" if kat else "")
+        self.liste = B.Liste(self, titel, z, namen.index(self.pad_bank()) if self.pad_bank() in namen else 0, spalten=2 if len(namen) <= 40 else 4)
 
     def pad_bank_weiter(self, d=1):
         namen = self.pad_bank_namen()

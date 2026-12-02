@@ -1314,6 +1314,12 @@ app.pad_send()
 app.pad_bank_liste()
 pruef(app.liste is not None and len(app.liste.zeilen if hasattr(app.liste, "zeilen") else []) >= 40 or app.liste is not None, "Liste aller Pad-Bänke geht auf")
 foto("36f-pad-baenke")
+app.pad_kategorie_liste()
+foto("36h-bank-ueberbegriffe")
+pruef(app.liste is not None and "Überbegriff" in app.liste.titel, "Bank-Menü mit Überbegriffen geht auf")
+app.pad_bank_liste("Tao")
+foto("36i-bank-tao")
+pruef(app.liste is not None and len(app.liste.zeilen) == len(dict(app.pad_kategorien())["Tao"]), "Überbegriff zeigt nur seine Bänke")
 app.liste = None
 app.ton.cmd = ton_cmd
 del gesendet[:]

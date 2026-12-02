@@ -1647,6 +1647,62 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 | pad Lesung Ballade Bushy Tail | Raccoon has a bushy tail, possum's tail is bare; rabbit's got no tail at all, but a little bitty bunch of hair. | `bilethemcabbagedown_rad_64kb.mp3` 37.91–44.76 s |
 | pad Lesung Ballade Twinkydoodle | Twinkydoodle dum, twinkydoodle dum – was a highly interesting song. | `boldfisherman_kkv_64kb.mp3` 52.60–59.00 s |
 | pad Lesung Ballade Box Of Gold | I'd have locked my heart in a box of golden and fastened it down with a silver chain. | `comeallyefairandtenderladies_rad_64kb.mp3` 71.84–77.89 s |
+| pad Lesung Feminismus What Is Feminism | Mother, what is feminism? A feminist, my daughter, is any woman now who cares to think about her own affairs as men don't think she oughter. | `arewomenpeople_44_duermiller_64kb.mp3` 7.52–18.24 s |
+| pad Lesung Feminismus Except A Man | In fact, his thesis is that no one can know what is womanly except a man. | `arewomenpeople_05_duermiller_64kb.mp3` 48.89–54.81 s |
+| pad Lesung Feminismus How To Be A Woman | … cannot listen – no, I'm only human – while he instructs me how to be a woman. | `arewomenpeople_05_duermiller_64kb.mp3` 68.67–75.10 s |
+| pad Lesung Feminismus Longing To Be Free | How can you believe that women are not stirred by this same human longing to be free? | `arewomenpeople_09_duermiller_64kb.mp3` 60.28–65.08 s |
+| pad Lesung Feminismus Tyrannies Afar | How can you see so burningly and clear injustices and tyrannies afar? | `arewomenpeople_09_duermiller_64kb.mp3` 36.67–41.18 s |
+| pad Lesung Feminismus So Much Alike | Because men and women are so much alike that men with one vote each can represent their own views and ours too. | `arewomenpeople_23_duermiller_64kb.mp3` 63.90–70.91 s |
+| pad Lesung Feminismus Domestic Duties | Because no woman will leave her domestic duties to vote. Because no woman who may vote will attend to her domestic duties. | `arewomenpeople_23_duermiller_64kb.mp3` 16.70–26.08 s |
+| pad Lesung Feminismus Do Not Want Pockets | Because the great majority of women do not want pockets. If they did, they would have them. | `arewomenpeople_24_duermiller_64kb.mp3` 17.31–23.23 s |
+| pad Lesung Feminismus Not The Train | Because woman's place is the home, not the train. | `arewomenpeople_26_duermiller_64kb.mp3` 23.55–26.78 s |
+| pad Lesung Feminismus Benefit Men | When a benefit is suggested for men, the question asked is: will it benefit men? When a benefit is suggested for women, the question is: will it benefit men? | `arewomenpeople_28_duermiller_64kb.mp3` 53.12–63.42 s |
+| pad Lesung Feminismus The Armory | Because man's place is the armory. | `arewomenpeople_29_duermiller_64kb.mp3` 10.17–12.12 s |
+| pad Lesung Feminismus Manly Man | Because no really manly man wants to settle any question otherwise than by fighting about it. | `arewomenpeople_29_duermiller_64kb.mp3` 14.27–18.97 s |
+| pad Lesung Feminismus Unfit For Government | Their innate tendency to appeal to force renders them peculiarly unfit for the task of government. | `arewomenpeople_29_duermiller_64kb.mp3` 44.96–50.75 s |
+| pad Lesung Feminismus Jobs Back | Will she never be told again that her place is the home? Oh yes, indeed. When? As soon as men want their jobs back again. | `arewomenpeople_32_duermiller_64kb.mp3` 29.44–40.06 s |
+| pad Lesung Feminismus Wives Support Husbands | Thousands of wives support their husbands. | `arewomenpeople_36_duermiller_64kb.mp3` 15.36–17.79 s |
+| pad Lesung Feminismus Quick And Red | When men in Congress come to blows at something some one said, I always notice that it shows their blood is quick and red. | `arewomenpeople_39_duermiller_64kb.mp3` 10.30–19.52 s |
+| pad Lesung Feminismus Nonsense Talked By Men | No, I don't admit they haven't, said the patient lady then, or they could not sit and listen to the nonsense talked by men. | `arewomenpeople_50_duermiller_64kb.mp3` 59.07–67.58 s |
+| pad Lesung Feminismus Pardoned Crook | I went to ask my government if they would set me free. They gave a pardoned crook a vote, but hadn't one for me. | `arewomenpeople_52_duermiller_64kb.mp3` 13.12–20.54 s |
+| pad Lesung Feminismus No Home | I went into a factory to earn my daily bread. Men said: the home is woman's sphere. I have no home, I said. | `arewomenpeople_52_duermiller_64kb.mp3` 50.20–59.13 s |
+| pad Lesung Feminismus Patriotic Angels | It's women this and women that, the home's the place for you – but it's patriotic angels when there's outside work to do. | `arewomenpeople_52_duermiller_64kb.mp3` 71.14–79.97 s |
+| pad Lesung Feminismus Biased Attestation | Do they? Really? Well, they may – but such biased attestation is not worth consideration. | `arewomenpeople_54_duermiller_64kb.mp3` 32.12–40.31 s |
+| pad Lesung Feminismus Melt Away | Suffrage won – they melt away like the snows of yesteryear. | `arewomenpeople_61_duermiller_64kb.mp3` 71.71–77.76 s |
+| pad Lesung Feminismus Enslaved | They who have no voice nor vote in the electing of representatives do not enjoy liberty, but are absolutely enslaved to those who have votes. | `arewomenpeople_64_duermiller_64kb.mp3` 6.71–15.67 s |
+| pad Lesung Feminismus What Men Believe | Yes, that's the sort of thing that men believed. | `arewomenpeople_22_duermiller_64kb.mp3` 56.54–60.16 s |
+| pad Lesung Menschlich Dunkles Weib | Das Tor des dunklen Weibs, das heißt die Wurzel von Himmel und Erde. | `daodejing_01_laozi_64kb.mp3` 404.35–412.51 s |
+| pad Lesung Menschlich Mannheit Und Weibheit | Wer seine Mannheit kennt und seine Weibheit wahrt, der ist die Schlucht der Welt. | `daodejing_02_laozi_64kb.mp3` 589.69–599.83 s |
+| pad Lesung Menschlich Das Weiche Siegt | Das Weiche siegt über das Harte, das Schwache siegt über das Starke. | `daodejing_02_laozi_64kb.mp3` 1270.78–1280.51 s |
+| pad Lesung Menschlich Durch Stille | Das Weibliche siegt immer durch seine Stille über das Männliche. | `daodejing_03_laozi_64kb.mp3` 1617.00–1624.93 s |
+| pad Lesung Menschlich Wasser | Auf der ganzen Welt gibt es nichts Weicheres und Schwächeres als das Wasser. | `daodejing_04_laozi_64kb.mp3` 1317.76–1326.53 s |
+| pad Lesung Menschlich Weiß Jedermann | Dass das Schwache das Starke besiegt, dass das Weiche das Harte besiegt, weiß jedermann auf Erden. | `daodejing_04_laozi_64kb.mp3` 1342.59–1354.02 s |
+| pad Lesung Menschlich Keine Verworfenen | Darum gibt es für ihn keine verworfenen Menschen. | `daodejing_02_laozi_64kb.mp3` 529.53–535.29 s |
+| pad Lesung Menschlich Stoff Für Die Guten | So sind die guten Menschen die Lehrer der nicht Guten, und die nicht guten Menschen sind der Stoff für die Guten. | `daodejing_02_laozi_64kb.mp3` 552.80–565.44 s |
+| pad Lesung Menschlich Warum Wegwerfen | Aber die nicht Guten unter den Menschen, warum sollte man die wegwerfen? | `daodejing_04_laozi_64kb.mp3` 63.20–72.06 s |
+| pad Lesung Menschlich Menschen Retten | Der Berufene versteht es immer gut, die Menschen zu retten. | `daodejing_02_laozi_64kb.mp3` 522.46–528.79 s |
+| pad Lesung Menschlich Menschenmord | Wer sich des Menschenmordes freut, kann nicht sein Ziel erreichen in der Welt. | `daodejing_02_laozi_64kb.mp3` 890.14–899.55 s |
+| pad Lesung Menschlich Indefeasible Worth | The fundamental principle of ethics is that every human being possesses indefeasible worth. | `essentialsofspirituality_2_adler_64kb.mp3` 223.16–228.76 s |
+| pad Lesung Menschlich Equal Rights | Upon it rests the principle of the equal rights of even the humblest before the law, the equal right of all to participate in the government. | `essentialsofspirituality_2_adler_64kb.mp3` 271.83–279.58 s |
+| pad Lesung Menschlich Without Pay | … that human beings may not be forced to work without pay. | `essentialsofspirituality_2_adler_64kb.mp3` 325.37–328.73 s |
+| pad Lesung Menschlich Judge Of Another | What human being is fit to exercise this awful office of acting as judge of another? | `essentialsofspirituality_3_adler_64kb.mp3` 354.08–359.23 s |
+| pad Lesung Menschlich All Human Beings Alike | And the greatest of the Hebrew thinkers conceived of this dignity as belonging to all human beings alike. | `essentialsofspirituality_2_adler_64kb.mp3` 488.67–494.72 s |
+| pad Lesung Menschlich Self-Evident | … the astonishing proposition that human equality is self-evident. | `essentialsofspirituality_2_adler_64kb.mp3` 627.64–633.31 s |
+| pad Lesung Menschlich Some Talent | It means equality in the sense that each is the vehicle of some talent, however small. | `essentialsofspirituality_2_adler_64kb.mp3` 964.80–969.54 s |
+| pad Lesung Menschlich Before We Observe It | The indispensable condition of this attitude is to ascribe worth to every human being before even we observe it. | `essentialsofspirituality_4_adler_64kb.mp3` 1282.08–1289.02 s |
+| pad Lesung Menschlich Mantle Of Glory | … to cast, as it were, a mantle of glory over him, to take toward every fellow human being the expectant attitude. | `essentialsofspirituality_4_adler_64kb.mp3` 1289.50–1296.86 s |
+| pad Lesung Menschlich Responded To The Need | … but more especially that the Samaritan was a neighbour because he responded to the need. | `essentialsofspirituality_2_adler_64kb.mp3` 1539.07–1544.19 s |
+| pad Lesung Menschlich Moral Equal | … whom to know more intimately is to learn to respect as a neighbour and a moral equal. | `essentialsofspirituality_2_adler_64kb.mp3` 1589.05–1593.95 s |
+| pad Lesung Menschlich Unity | … to make actual that unity between ourselves and others. | `essentialsofspirituality_1_adler_64kb.mp3` 1624.44–1628.25 s |
+| pad Lesung Menschlich Worth His Salt | No one is worth his salt who is not willing to defend his rights against those who would trample on them. | `essentialsofspirituality_3_adler_64kb.mp3` 1313.37–1319.16 s |
+| pad Lesung Menschlich Rights Of The Few | … the banded arrogance of the many, as it sometimes displays itself in contempt of the rights of the few. | `essentialsofspirituality_3_adler_64kb.mp3` 1339.32–1346.27 s |
+| pad Lesung Menschlich Human Kindness | … for some fellow human being, moved by pure human kindness. | `essentialsofspirituality_3_adler_64kb.mp3` 894.59–898.91 s |
+| pad Lesung Menschlich Women Will Go On | It seems to me that until doomsday there will always be the type of man who will cry: women have gone far enough. But no one can stop the tide of evolution. | `fanciesversusfads_23_chesterton_64kb.mp3` 79.29–91.07 s |
+| pad Lesung Menschlich Two Legs | All men have equally to die. Nothing can be funnier than having two legs, and all men can join equally in the joke. | `fanciesversusfads_16_chesterton_64kb.mp3` 95.10–103.68 s |
+| pad Lesung Menschlich Being Different | … a child does not despise the real tree for being different from his drawing of the tree. | `fanciesversusfads_02_chesterton_64kb.mp3` 386.52–392.86 s |
+| pad Lesung Menschlich Uncommonly Glad | My religion is different from his, and I am uncommonly glad of it. | `fanciesversusfads_16_chesterton_64kb.mp3` 752.13–757.34 s |
+| pad Lesung Menschlich Wooden Fences | … a wooden womanhood inside the wooden fences of certain trivial and temporary Victorian conventions. | `fanciesversusfads_23_chesterton_64kb.mp3` 529.11–537.50 s |
+| pad Lesung Menschlich Football For Women | I think tennis for women normal, and football for women. | `fanciesversusfads_23_chesterton_64kb.mp3` 563.45–567.67 s |
 
 ## Trash (dataset-voice-kerstin)
 

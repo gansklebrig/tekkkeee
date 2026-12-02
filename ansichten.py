@@ -604,8 +604,21 @@ def _kategorie_reiter(app, x, y, w, h):
     """Reiter über den Pads: Stimmen · Sätze · Tao · Griechen · Nietzsche · Hume · Trash · Effekte · ● Eigene.
     Antippen = in die Kategorie (dorthin, wo man zuletzt war); nochmal = nächste Bank der Kategorie."""
     s = app.s
-    kats = app.pad_kategorien()
+    alle = app.pad_kategorien()
     jetzt_k = pads.kategorie(app.pad_bank())
+    sicht = max(4, int(w // 54))                                # so viele, wie lesbar nebeneinander passen; der Rest wandert mit
+    kats = alle
+    if len(alle) > sicht:
+        ki = next((j for j, (k, _) in enumerate(alle) if k == jetzt_k), 0)
+        start = max(0, min(len(alle) - (sicht - 2), ki - (sicht - 2) // 2))
+        kats = alle[start:start + sicht - 2]
+        for seite, d in ((0, -1), (1, 1)):                      # ◂ ▸ an den Enden: vorige / nächste Kategorie
+            r = _r(app, x if seite == 0 else x + w - 22, y, 22, h)
+            B.kasten(s, B.KARTE2, r, 6)
+            B.symbol(s, "pfeil_l" if seite == 0 else "pfeil_r", r.center, S(6), B.GOLD)
+            ziel = alle[(ki + d) % len(alle)][0]
+            app.zonen.neu(r, tipp=lambda q, ziel=ziel: app.pad_kategorie_tipp(ziel))
+        x, w = x + 25, w - 50
     bw = (w - (len(kats) - 1) * 3) / float(len(kats))
     for j, (k, baenke) in enumerate(kats):
         r = _r(app, x + j * (bw + 3), y, bw, h)
@@ -614,7 +627,7 @@ def _kategorie_reiter(app, x, y, w, h):
         B.kasten(s, B.misch(B.KARTE2, farbe, 0.55) if an else B.KARTE2, r, 6)
         B.kasten(s, farbe if an else B.LINIE, r, 6, 1)
         eng = r.w <= S(44)
-        B.text(s, k if not eng else {"Stimmen": "Stimme", "Griechen": "Grieche", "Nietzsche": "Nietz.", "Effekte": "FX"}.get(k, k),
+        B.text(s, k if not eng else {"Stimmen": "Stimme", "Griechen": "Grieche", "Nietzsche": "Nietz.", "Effekte": "FX", "Feminismus": "Femin."}.get(k, k),
                9 if eng else 11, r.center, (255, 250, 240) if an else B.CHAMP, fett=an and not eng, max_b=r.w - S(2))
         app.zonen.neu(r, tipp=lambda q, k=k: app.pad_kategorie_tipp(k))
 
@@ -649,7 +662,7 @@ def _bank_leiste(app, x, y, w, h, sichtbar=4):
             B.text(s, f"{nr}/{len(baenke)}", 10, (r.centerx, r.centery + S(8)), B.GOLD2)
         else:
             B.text(s, k, 12, r.center, B.CHAMP, max_b=r.w - S(6))
-        app.zonen.neu(r, tipp=lambda q, k=k: app.pad_kategorie_tipp(k))
+        app.zonen.neu(r, tipp=(lambda q: app.pad_kategorie_liste()) if an else (lambda q, k=k: app.pad_kategorie_tipp(k)))
 
 
 def _bank_punkte(app, x, y, w, h):
