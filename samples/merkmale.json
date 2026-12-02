@@ -6111,6 +6111,22 @@
 "sicher": 0.76,
 "ton": 49.07
 },
+"frei/pad Lesung Feminismus Arranged To Suit Men": {
+"flach": 0.006,
+"hell": 913,
+"lang": 4.489,
+"laut": -4.4,
+"sicher": 0.5,
+"ton": 61.68
+},
+"frei/pad Lesung Feminismus Bald Headed": {
+"flach": 0.001,
+"hell": 490,
+"lang": 3.39,
+"laut": -5.6,
+"sicher": 0.64,
+"ton": 48.56
+},
 "frei/pad Lesung Feminismus Benefit Men": {
 "flach": 0.001,
 "hell": 451,
@@ -6119,6 +6135,14 @@
 "sicher": 0.82,
 "ton": 59.19
 },
+"frei/pad Lesung Feminismus Better Not Worse": {
+"flach": 0.001,
+"hell": 899,
+"lang": 3.315,
+"laut": -5.6,
+"sicher": 0.96,
+"ton": 59.23
+},
 "frei/pad Lesung Feminismus Biased Attestation": {
 "flach": 0.006,
 "hell": 667,
@@ -6126,6 +6150,30 @@
 "laut": -6.3,
 "sicher": 0.72,
 "ton": 62.66
+},
+"frei/pad Lesung Feminismus Champion": {
+"flach": 0.0,
+"hell": 248,
+"lang": 2.797,
+"laut": -6.1,
+"sicher": 0.5,
+"ton": 54.32
+},
+"frei/pad Lesung Feminismus Complementary Halves": {
+"flach": 0.002,
+"hell": 954,
+"lang": 5.628,
+"laut": -6.5,
+"sicher": 0.6,
+"ton": 60.56
+},
+"frei/pad Lesung Feminismus Divided Whole": {
+"flach": 0.003,
+"hell": 886,
+"lang": 4.106,
+"laut": -6.8,
+"sicher": 0.97,
+"ton": 57.01
 },
 "frei/pad Lesung Feminismus Do Not Want Pockets": {
 "flach": 0.0,
@@ -6143,6 +6191,14 @@
 "sicher": 0.6,
 "ton": 53.12
 },
+"frei/pad Lesung Feminismus Economic Basis": {
+"flach": 0.0,
+"hell": 271,
+"lang": 4.294,
+"laut": -4.6,
+"sicher": 0.6,
+"ton": 56.75
+},
 "frei/pad Lesung Feminismus Enslaved": {
 "flach": 0.001,
 "hell": 471,
@@ -6150,6 +6206,30 @@
 "laut": -4.9,
 "sicher": 0.94,
 "ton": 55.0
+},
+"frei/pad Lesung Feminismus Equal Not Slave": {
+"flach": 0.005,
+"hell": 737,
+"lang": 3.263,
+"laut": -6.6,
+"sicher": 0.73,
+"ton": 61.0
+},
+"frei/pad Lesung Feminismus Equal Of Any Poet": {
+"flach": 0.005,
+"hell": 738,
+"lang": 3.45,
+"laut": -5.3,
+"sicher": 0.9,
+"ton": 60.46
+},
+"frei/pad Lesung Feminismus Equal Terms": {
+"flach": 0.011,
+"hell": 946,
+"lang": 4.603,
+"laut": -4.4,
+"sicher": 0.6,
+"ton": 58.48
 },
 "frei/pad Lesung Feminismus Except A Man": {
 "flach": 0.001,
@@ -6159,6 +6239,38 @@
 "sicher": 0.6,
 "ton": 61.88
 },
+"frei/pad Lesung Feminismus Free Creature": {
+"flach": 0.001,
+"hell": 293,
+"lang": 3.22,
+"laut": -6.4,
+"sicher": 0.79,
+"ton": 51.19
+},
+"frei/pad Lesung Feminismus Free Human Beings": {
+"flach": 0.006,
+"hell": 978,
+"lang": 3.501,
+"laut": -6.9,
+"sicher": 0.96,
+"ton": 57.64
+},
+"frei/pad Lesung Feminismus Hand In Hand": {
+"flach": 0.016,
+"hell": 1756,
+"lang": 2.276,
+"laut": -6.7,
+"sicher": 0.5,
+"ton": 60.61
+},
+"frei/pad Lesung Feminismus Heart Of Iron": {
+"flach": 0.0,
+"hell": 327,
+"lang": 2.255,
+"laut": -5.7,
+"sicher": 0.5,
+"ton": 53.08
+},
 "frei/pad Lesung Feminismus How To Be A Woman": {
 "flach": 0.0,
 "hell": 367,
@@ -6167,6 +6279,22 @@
 "sicher": 0.98,
 "ton": 60.78
 },
+"frei/pad Lesung Feminismus In No Way Inferior": {
+"flach": 0.001,
+"hell": 561,
+"lang": 5.583,
+"laut": -6.9,
+"sicher": 0.55,
+"ton": 59.81
+},
+"frei/pad Lesung Feminismus Infallibility": {
+"flach": 0.013,
+"hell": 977,
+"lang": 3.073,
+"laut": -4.6,
+"sicher": 0.82,
+"ton": 54.73
+},
 "frei/pad Lesung Feminismus Jobs Back": {
 "flach": 0.004,
 "hell": 638,
@@ -6174,6 +6302,22 @@
 "laut": -5.5,
 "sicher": 0.5,
 "ton": 53.36
+},
+"frei/pad Lesung Feminismus Keep A Secret": {
+"flach": 0.004,
+"hell": 912,
+"lang": 3.138,
+"laut": -6.6,
+"sicher": 0.74,
+"ton": 62.62
+},
+"frei/pad Lesung Feminismus Law Unaltered": {
+"flach": 0.0,
+"hell": 251,
+"lang": 4.339,
+"laut": -5.7,
+"sicher": 0.85,
+"ton": 57.11
 },
 "frei/pad Lesung Feminismus Longing To Be Free": {
 "flach": 0.004,
@@ -6199,6 +6343,54 @@
 "sicher": 0.5,
 "ton": 53.26
 },
+"frei/pad Lesung Feminismus Men Become Women": {
+"flach": 0.0,
+"hell": 405,
+"lang": 3.371,
+"laut": -5.0,
+"sicher": 0.5,
+"ton": 53.0
+},
+"frei/pad Lesung Feminismus Men Triumph": {
+"flach": 0.001,
+"hell": 267,
+"lang": 2.271,
+"laut": -7.0,
+"sicher": 0.6,
+"ton": 52.25
+},
+"frei/pad Lesung Feminismus Mere Figment": {
+"flach": 0.0,
+"hell": 295,
+"lang": 9.641,
+"laut": -6.0,
+"sicher": 0.96,
+"ton": 46.4
+},
+"frei/pad Lesung Feminismus Merely A Thing": {
+"flach": 0.004,
+"hell": 600,
+"lang": 5.785,
+"laut": -5.2,
+"sicher": 0.6,
+"ton": 60.94
+},
+"frei/pad Lesung Feminismus Moral Strength": {
+"flach": 0.004,
+"hell": 515,
+"lang": 2.883,
+"laut": -6.8,
+"sicher": 0.5,
+"ton": 56.53
+},
+"frei/pad Lesung Feminismus Never Be Slaves": {
+"flach": 0.022,
+"hell": 1966,
+"lang": 1.664,
+"laut": -5.3,
+"sicher": 0.81,
+"ton": 58.8
+},
 "frei/pad Lesung Feminismus No Home": {
 "flach": 0.001,
 "hell": 514,
@@ -6214,6 +6406,14 @@
 "laut": -5.2,
 "sicher": 0.6,
 "ton": 53.53
+},
+"frei/pad Lesung Feminismus Not Inferior": {
+"flach": 0.0,
+"hell": 281,
+"lang": 3.273,
+"laut": -5.7,
+"sicher": 0.5,
+"ton": 57.48
 },
 "frei/pad Lesung Feminismus Not The Train": {
 "flach": 0.001,
@@ -6239,6 +6439,22 @@
 "sicher": 0.6,
 "ton": 52.77
 },
+"frei/pad Lesung Feminismus Price Of Pride": {
+"flach": 0.001,
+"hell": 285,
+"lang": 4.708,
+"laut": -6.5,
+"sicher": 0.82,
+"ton": 45.08
+},
+"frei/pad Lesung Feminismus Pure Intellect": {
+"flach": 0.005,
+"hell": 796,
+"lang": 4.245,
+"laut": -10.1,
+"sicher": 0.81,
+"ton": 57.5
+},
 "frei/pad Lesung Feminismus Quick And Red": {
 "flach": 0.004,
 "hell": 621,
@@ -6246,6 +6462,14 @@
 "laut": -5.1,
 "sicher": 0.5,
 "ton": 56.04
+},
+"frei/pad Lesung Feminismus Sex War": {
+"flach": 0.007,
+"hell": 773,
+"lang": 5.042,
+"laut": -6.3,
+"sicher": 0.84,
+"ton": 58.85
 },
 "frei/pad Lesung Feminismus So Much Alike": {
 "flach": 0.001,
@@ -6255,6 +6479,14 @@
 "sicher": 0.5,
 "ton": 52.62
 },
+"frei/pad Lesung Feminismus Soul Of Sappho": {
+"flach": 0.01,
+"hell": 1270,
+"lang": 2.629,
+"laut": -5.3,
+"sicher": 0.6,
+"ton": 59.44
+},
 "frei/pad Lesung Feminismus The Armory": {
 "flach": 0.017,
 "hell": 2161,
@@ -6262,6 +6494,30 @@
 "laut": -5.2,
 "sicher": 0.92,
 "ton": 62.03
+},
+"frei/pad Lesung Feminismus The Word Different": {
+"flach": 0.004,
+"hell": 644,
+"lang": 5.119,
+"laut": -4.3,
+"sicher": 0.5,
+"ton": 64.13
+},
+"frei/pad Lesung Feminismus Thinking Animal": {
+"flach": 0.0,
+"hell": 322,
+"lang": 2.856,
+"laut": -5.0,
+"sicher": 0.64,
+"ton": 56.51
+},
+"frei/pad Lesung Feminismus Three Times": {
+"flach": 0.008,
+"hell": 836,
+"lang": 5.686,
+"laut": -5.9,
+"sicher": 0.86,
+"ton": 56.18
 },
 "frei/pad Lesung Feminismus Tyrannies Afar": {
 "flach": 0.004,

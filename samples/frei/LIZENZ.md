@@ -1197,6 +1197,7 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 - Felix Adler, The Essentials of Spirituality (1905) – LibriVox
 - Benjamin B. Warfield, Aufsätze und Ansprachen (1888–1911) – LibriVox „Warfield Collection 2“
 - Volkslieder und Balladen (traditionell; Tom o' Bedlam anonym, 17. Jh.) – LibriVox „Folk Ballad Collection“
+- Frederick Adam Wright, Feminism in Greek Literature (1923) – LibriVox
 
 | Klang | Wortlaut | Stelle |
 |---|---|---|
@@ -1703,6 +1704,38 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 | pad Lesung Menschlich Uncommonly Glad | My religion is different from his, and I am uncommonly glad of it. | `fanciesversusfads_16_chesterton_64kb.mp3` 752.13–757.34 s |
 | pad Lesung Menschlich Wooden Fences | … a wooden womanhood inside the wooden fences of certain trivial and temporary Victorian conventions. | `fanciesversusfads_23_chesterton_64kb.mp3` 529.11–537.50 s |
 | pad Lesung Menschlich Football For Women | I think tennis for women normal, and football for women. | `fanciesversusfads_23_chesterton_64kb.mp3` 563.45–567.67 s |
+| pad Lesung Feminismus Moral Strength | For moral strength is the only thing that matters in history. | `feminismingreekliterature_00_wright_64kb.mp3` 41.33–44.50 s |
+| pad Lesung Feminismus Pure Intellect | And a nation has never yet succeeded merely by pure intellect or by brute force. | `feminismingreekliterature_00_wright_64kb.mp3` 44.88–49.40 s |
+| pad Lesung Feminismus Sex War | For many centuries in Ionia and Athens, there was an almost open state of sex war. | `feminismingreekliterature_00_wright_64kb.mp3` 75.55–80.70 s |
+| pad Lesung Feminismus Free Human Beings | Spartan women were regarded as free human beings. | `feminismingreekliterature_00_wright_64kb.mp3` 165.40–168.65 s |
+| pad Lesung Feminismus Infallibility | Euripides ventured to doubt man's infallibility. | `feminismingreekliterature_00_wright_64kb.mp3` 231.50–234.45 s |
+| pad Lesung Feminismus Heart Of Iron | This woman has a heart of iron in her breast. | `feminismingreekliterature_01_wright_64kb.mp3` 275.42–277.90 s |
+| pad Lesung Feminismus Thinking Animal | … little experience of woman as a thinking animal. | `feminismingreekliterature_02_wright_64kb.mp3` 124.10–126.75 s |
+| pad Lesung Feminismus Equal Of Any Poet | She is at least the equal of any poet who has lived since her day. | `feminismingreekliterature_03_wright_64kb.mp3` 258.90–262.65 s |
+| pad Lesung Feminismus Soul Of Sappho | This tender simplicity is the soul of Sappho. | `feminismingreekliterature_03_wright_64kb.mp3` 1338.25–1341.15 s |
+| pad Lesung Feminismus Arranged To Suit Men | The whole structure of social life was arranged to suit men and to exclude women. | `feminismingreekliterature_05_wright_64kb.mp3` 148.35–153.10 s |
+| pad Lesung Feminismus Men Become Women | My men have become women, and my women have become men. | `feminismingreekliterature_05_wright_64kb.mp3` 662.05–665.75 s |
+| pad Lesung Feminismus Mere Figment | You men think yourselves naturally superior to women – braver, more truthful, more unselfish. In reality, this superiority is a mere figment of your imagination. | `feminismingreekliterature_07_wright_64kb.mp3` 56.25–66.10 s |
+| pad Lesung Feminismus Champion | Euripides is the champion of women's equality. | `feminismingreekliterature_07_wright_64kb.mp3` 148.55–151.20 s |
+| pad Lesung Feminismus Men Triumph | The men triumph, and the women suffer. | `feminismingreekliterature_07_wright_64kb.mp3` 895.17–897.70 s |
+| pad Lesung Feminismus Not Inferior | Women are different from men, but they are not inferior. | `feminismingreekliterature_07_wright_64kb.mp3` 1558.30–1561.38 s |
+| pad Lesung Feminismus Price Of Pride | Women and children are seen paying the price of men's ambition and pride. | `feminismingreekliterature_07_wright_64kb.mp3` 1762.12–1767.05 s |
+| pad Lesung Feminismus Free Creature | For a few days at least she became a free creature. | `feminismingreekliterature_07_wright_64kb.mp3` 2189.12–2192.20 s |
+| pad Lesung Feminismus Merely A Thing | … and have understanding, we women are the most miserable. We are merely a thing that exists. | `feminismingreekliterature_08_wright_64kb.mp3` 766.90–772.45 s |
+| pad Lesung Feminismus Three Times | But men are fools. Rather would I stand three times in the battle line of shields than bear one child. | `feminismingreekliterature_08_wright_64kb.mp3` 1096.90–1102.85 s |
+| pad Lesung Feminismus Equal Not Slave | Euripides saw in women the equal and not the slave of men. | `feminismingreekliterature_09_wright_64kb.mp3` 324.60–328.15 s |
+| pad Lesung Feminismus In No Way Inferior | This is one proof among very many that women's nature is in no way inferior to men's. | `feminismingreekliterature_09_wright_64kb.mp3` 846.62–852.32 s |
+| pad Lesung Feminismus Better Not Worse | As a matter of fact, women are better than men, not worse. | `feminismingreekliterature_10_wright_64kb.mp3` 707.52–711.10 s |
+| pad Lesung Feminismus Never Be Slaves | Women shall never be slaves. | `feminismingreekliterature_10_wright_64kb.mp3` 1034.65–1036.45 s |
+| pad Lesung Feminismus Hand In Hand | Men and women dancing hand in hand. | `feminismingreekliterature_10_wright_64kb.mp3` 1094.62–1097.22 s |
+| pad Lesung Feminismus Keep A Secret | He pointed out that women could keep a secret far better than men. | `feminismingreekliterature_10_wright_64kb.mp3` 1345.28–1348.43 s |
+| pad Lesung Feminismus Complementary Halves | The man and the woman are not separate and opposite, but rather complementary halves of one organism. | `feminismingreekliterature_10_wright_64kb.mp3` 1513.38–1519.15 s |
+| pad Lesung Feminismus Divided Whole | They are a divided whole, and that is why men and women yearn one for the other. | `feminismingreekliterature_10_wright_64kb.mp3` 1521.06–1525.45 s |
+| pad Lesung Feminismus The Word Different | Women certainly are different from men, but we must not be misled by the word "different". | `feminismingreekliterature_11_wright_64kb.mp3` 286.30–291.70 s |
+| pad Lesung Feminismus Bald Headed | Bald-headed man is different from a long-haired man. | `feminismingreekliterature_11_wright_64kb.mp3` 292.00–295.25 s |
+| pad Lesung Feminismus Equal Terms | Men and women met on equal terms and shared responsibilities and privileges. | `feminismingreekliterature_11_wright_64kb.mp3` 910.98–915.85 s |
+| pad Lesung Feminismus Economic Basis | Many estimates of women's inferiority have ultimately an economic basis. | `feminismingreekliterature_12_wright_64kb.mp3` 424.25–428.78 s |
+| pad Lesung Feminismus Law Unaltered | Only the law remained unaltered, that women were the inferior sex. | `feminismingreekliterature_12_wright_64kb.mp3` 805.10–809.72 s |
 
 ## Trash (dataset-voice-kerstin)
 

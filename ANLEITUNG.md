@@ -1177,3 +1177,9 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
 - Ausgeblendetes wird nie gelöscht: **MENU → „Ausgeblendete Pads“** zeigt alles, antippen holt es zurück.
 - Zähler und Bewertungen gehen mit den anderen Bewertungen ins private Diagnose-Repository (abschaltbar wie bisher) –
   so lässt sich ablesen, welche Art von Samples gefällt.
+
+## Noch mehr Feminismus (ab 0.77)
+
+- Vier neue Bänke **Feminismus 4–7** aus Frederick Adam Wright, *Feminism in Greek Literature* (1923, LibriVox):
+  „Women are different from men, but they are not inferior“, „Women shall never be slaves“, „Men and women dancing hand in hand“,
+  „this superiority is a mere figment of your imagination“ … – 32 neue Pads, jetzt 86 Bänke. Im Bank-Menü unter „Feminismus“.
