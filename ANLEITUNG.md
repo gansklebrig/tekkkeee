@@ -1,5 +1,9 @@
 # Tekk-Maschine für Android – Anleitung
 
+## Noch mehr Feminismus (ab 1.33)
+
+- Vier neue Pad-Bänke **Feminismus 4–7** (aus *Feminism in Greek Literature*, 1923) – im Bank-Menü unter „Feminismus“.
+
 ## Pads bewerten (ab 1.32)
 
 - **Ein Pad 2 Sekunden halten** öffnet ein kleines Feld: **+ mag ich** (bis zu drei Pluspunkte, als goldene Punkte oben rechts
