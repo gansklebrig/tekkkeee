@@ -179,6 +179,11 @@ def _karte(app):
         hat = bool(app.schritt())
         k.update(LEFT=("Schritt ←", pfeil), RIGHT=("Schritt →", pfeil), UP=("Spur ↑", dunkler(SPUR_LED[app.spur], 0.35)), DOWN=("Spur ↓", dunkler(SPUR_LED[app.spur], 0.35)),
                  SEL=("Schritt löschen" if hat else "Schritt setzen", SPUR_LED[app.spur] if hat else dunkler(SPUR_LED[app.spur], 0.3)), BACK=("–", AUS))
+        if app.kopie is not None:
+            n = len(app.kopie["ziele"])
+            k.update(SEL=(f"Einfügen ({n})", GRUEN if n else dunkler(GRUEN, 0.3)), BACK=("Kopieren abbrechen", ROT))
+        elif app.festhalten is not None:
+            k.update(BACK=("wieder dem Takt folgen", GOLD))
     elif a == "klang":
         k.update(LEFT=("Seite ←", pfeil), RIGHT=("Seite →", pfeil), UP=("Spur ↑", dunkler(SPUR_LED[app.spur], 0.35)), DOWN=("Spur ↓", dunkler(SPUR_LED[app.spur], 0.35)),
                  SEL=("Spur würfeln", ORANGE), BACK=("zum Raster", MATT))

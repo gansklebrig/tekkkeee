@@ -83,14 +83,14 @@ runde(5, 0.05)
 print("Raster")
 app.projekt = M.neues_projekt()
 app.alles_senden()
-tipp(98 + 37 * 0 + 10, 42 + 24 + 20)            # Kick, Schritt 1
-tipp(98 + 37 * 4 + 10, 42 + 24 + 20)            # Kick, Schritt 5
+tipp(98 + 37 * 0 + 10, 42 + 30 + 20)            # Kick, Schritt 1
+tipp(98 + 37 * 4 + 10, 42 + 30 + 20)            # Kick, Schritt 5
 pruef(app.muster["spuren"][0][0] is not None and app.muster["spuren"][0][4] is not None, "Tippen setzt Schritte")
-tipp(98 + 37 * 0 + 10, 42 + 24 + 20)
+tipp(98 + 37 * 0 + 10, 42 + 30 + 20)
 pruef(app.cur == 0 and app.muster["spuren"][0][0] is not None, "erster Tipp auf gesetzten Schritt wählt ihn nur aus")
-tipp(98 + 37 * 0 + 10, 42 + 24 + 20)
+tipp(98 + 37 * 0 + 10, 42 + 30 + 20)
 pruef(app.muster["spuren"][0][0] is None, "zweiter Tipp löscht ihn")
-tipp(98 + 37 * 2 + 10, 42 + 24 + 45.5 * 5 + 20)  # Acid, Schritt 3
+tipp(98 + 37 * 2 + 10, 42 + 30 + 44.75 * 5 + 20)  # Acid, Schritt 3
 pruef(app.spur == 5 and app.muster["spuren"][5][2] is not None, "Tipp in anderer Zeile wählt die Spur")
 app.dreh(0, 2)
 pruef(app.muster["spuren"][5][2][1] == M.skala_schritt(0, "Moll", 2), "Drehregler 1 ändert den Ton in der Skala")
@@ -117,6 +117,80 @@ for _ in range(100):                                   # auf langsamen Rechnern 
     runde(1, 0.03)
 pruef(app.spielt() and app.z[1] > 0, f"läuft (Schritt {app.z[1]:.0f}, Muster {M.MUSTER_NAMEN[int(app.z[2])]})")
 foto("2-raster-tekk")
+
+print("Raster: Variationen festhalten, folgen, kopieren")
+import steuerung as ST  # noqa: E402
+
+
+def chip(i):
+    return (98 + i * 33 + 16.5, 42 + 13.5)
+
+
+app.ansicht = "raster"
+runde(3, 0.02)
+lf = app.laufende()
+voll = [i for i in range(M.NPAT) if not M.muster_leer(app.projekt["muster"][i]) and i != lf]
+gesendet = []
+_cmd = app.ton.cmd
+app.ton.cmd = lambda **k: (gesendet.append(k), _cmd(**k))[1]
+h = voll[0]
+tipp(*chip(h))
+pruef(app.festhalten == h and app.projekt["akt"] == h, "Chip antippen hält die Variation im Raster fest")
+pruef(not any(k.get("c") == "muster" for k in gesendet), "Festhalten schaltet die Musik nicht um")
+pruef(ST.karte(app)[1]["BACK"][0] == "wieder dem Takt folgen", "BACK zeigt: wieder dem Takt folgen")
+app.seite = 0
+app.seite_zeit = time.monotonic()
+vor = app.muster["spuren"][0][1]
+tipp(98 + 37 * 1 + 10, 42 + 30 + 20)
+if vor is not None:
+    tipp(98 + 37 * 1 + 10, 42 + 30 + 20)               # gesetzter Schritt: erster Tipp wählt, zweiter löscht
+pruef(app.projekt["muster"][h]["spuren"][0][1] != vor, "festgehaltene Variation lässt sich bearbeiten")
+foto("2b-raster-festgehalten")
+gesendet.clear()
+app.muster_wahl(voll[1])                                # wie ZS3 + Nummer
+pruef(any(k.get("c") == "muster" and k.get("m") == voll[1] for k in gesendet) and app.projekt["akt"] == h,
+      "ZS3 + Nummer schaltet die Musik um, das Raster bleibt festgehalten")
+app.muster_wahl(lf)
+tipp(*chip(h))
+pruef(app.festhalten is None and app.projekt["akt"] == app.laufende(), "festgehaltene nochmal antippen = Raster folgt wieder dem Takt")
+tipp(*chip(h))
+tt("BACK")
+pruef(app.festhalten is None and app.ansicht == "raster", "BACK = wieder folgen")
+# lang drücken = kopieren
+q = voll[0]
+pos = (app.x0 + tekk.S(chip(q)[0]), app.y0 + tekk.S(chip(q)[1]))
+runde()
+app.zonen.druck(pos)
+app.chip_druck = (q, time.monotonic() - 1)
+runde()
+app.zonen.los(pos)
+runde()
+pruef(app.kopie is not None and app.kopie["quelle"] == q and app.festhalten is None, "lang drücken startet das Kopieren")
+ziele = [i for i in range(M.NPAT) if i != q][:2]
+for i in ziele:
+    tipp(*chip(i))
+pruef(app.kopie["ziele"] == set(ziele), "Ziele antippen wählt sie")
+foto("2c-raster-kopieren")
+pruef(ST.karte(app)[1]["SEL"][0] == "Einfügen (2)", "SEL zeigt Einfügen (2)")
+tt("SEL")
+pruef(all(app.projekt["muster"][i]["spuren"] == app.projekt["muster"][q]["spuren"] for i in ziele) and app.kopie is None,
+      "Einfügen kopiert die ganze Variation auf beide Ziele")
+app.zurueck()
+pruef(any(app.projekt["muster"][i]["spuren"] != app.projekt["muster"][q]["spuren"] for i in ziele), "Rückgängig holt die Ziele zurück")
+app.kopie_start(q)
+app.spur = 2
+app.kopie_ziel(ziele[0])
+app.kopie_art()
+alt_kick = json.dumps(app.projekt["muster"][ziele[0]]["spuren"][0])
+app.kopie_einfuegen()
+pruef(app.projekt["muster"][ziele[0]]["spuren"][2] == app.projekt["muster"][q]["spuren"][2]
+      and json.dumps(app.projekt["muster"][ziele[0]]["spuren"][0]) == alt_kick, "nur eine Spur kopieren lässt die anderen Spuren stehen")
+app.zurueck()
+app.kopie_start(q)
+tt("BACK")
+pruef(app.kopie is None and app.ansicht == "raster", "BACK bricht das Kopieren ab")
+app.spur = 0
+app.ton.cmd = _cmd
 tt("CTRL")
 foto("3-klang-kick")
 app.spur_wahl(5)

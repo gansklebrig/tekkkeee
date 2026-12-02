@@ -222,25 +222,92 @@ def regler(app):
 
 
 # ---------------------------------------------------------------------------------------------------------
+def variationen_leiste(app, kopf_h, nb, x0, seiten):
+    """Kopf des Rasters: 16 Variationen. Grün = spielt, Gold mit Schloss = festgehalten (wird bearbeitet, die Musik läuft weiter).
+    Antippen = festhalten · die festgehaltene nochmal = wieder dem Takt folgen · lang drücken = kopieren."""
+    s, p = app.s, app.projekt
+    y, h = 42, kopf_h - 3
+    kopie = app.kopie
+    lf = app.laufende()
+    jetzt = time.monotonic()
+    cd = app.chip_druck
+    if cd is not None:
+        if app.zonen.aktiv is None:
+            app.chip_druck = None
+        elif jetzt - cd[1] > 0.55:                                 # lang gedrückt: Kopieren beginnt
+            app.chip_druck = None
+            if kopie is None:
+                app.kopie_start(cd[0])
+                kopie = app.kopie
+    if kopie is not None:
+        knopf(app, _r(app, 2, y, 44, h), "✕", tipp=lambda q: app.kopie_abbrechen(), farbe=B.ROT, aktiv=True, groesse=13)
+        knopf(app, _r(app, 48, y, nb - 50, h), ("Spur " + p["spuren"][app.spur]["name"]) if kopie["nur_spur"] else "ganz",
+              tipp=lambda q: app.kopie_art(), aktiv=kopie["nur_spur"], farbe=B.SPUR_FARBEN[app.spur] if kopie["nur_spur"] else B.GOLD, groesse=11)
+    else:
+        def blaettern(q):
+            app.seite = (app.seite + 1) % seiten
+            app.seite_zeit = time.monotonic()
+        knopf(app, _r(app, 2, y, 44, h), f"T {app.seite + 1}/{seiten}", tipp=blaettern if seiten > 1 else None, groesse=11)
+        knopf(app, _r(app, 48, y, nb - 50, h), {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], tipp=lambda q: app.rmodus_wechsel(),
+              aktiv=app.rmodus != "schritt", farbe=B.GRUEN if app.rmodus == "spur" else B.VIOLETT, groesse=11)
+    rechts_b = 62
+    cb = (INHALT_B - x0 - rechts_b - 2) / M.NPAT
+    for i in range(M.NPAT):
+        r = _r(app, x0 + i * cb + 1, y, cb - 2, h)
+        leer = M.muster_leer(p["muster"][i])
+        grund = (18, 15, 12) if leer else B.KARTE2
+        rand, textf, dicke = B.LINIE, (B.TX2 if leer else B.CHAMP), 1
+        if kopie is not None:
+            if i == kopie["quelle"]:
+                grund, rand, textf, dicke = B.misch(B.KARTE2, B.ORANGE, 0.6), B.ORANGE, (255, 250, 240), 2
+            elif i in kopie["ziele"]:
+                grund, rand, textf, dicke = B.misch(B.KARTE2, B.GRUEN, 0.45), B.GRUEN, (255, 250, 240), 2
+        elif app.festhalten == i:
+            grund, rand, textf, dicke = B.misch(B.KARTE2, B.GOLD, 0.6), B.GOLD2, (255, 250, 240), 2
+        elif i == p["akt"]:
+            rand, dicke = B.GOLD, 2
+        if i == lf and kopie is None and app.festhalten != i:
+            grund, textf = B.misch(grund, B.GRUEN, 0.35), (255, 250, 240)
+        B.kasten(s, grund, r, 5)
+        B.kasten(s, rand, r, 5, dicke)
+        B.text(s, M.MUSTER_NAMEN[i], 10, (r.centerx, r.centery - S(1)), textf, max_b=r.w - S(2))
+        if i == lf:                                                 # spielt gerade: grüner Strich unten
+            pygame.draw.rect(s, B.GRUEN, (r.x + S(3), r.bottom - S(4), r.w - S(6), S(2)))
+        if app.festhalten == i and kopie is None:                   # Schloss oben rechts
+            lx, ly = r.right - S(8), r.y + S(4)
+            pygame.draw.rect(s, (40, 28, 10), (lx - S(1), ly + S(3), S(7), S(5)), border_radius=1)
+            pygame.draw.arc(s, (40, 28, 10), (lx, ly, S(5), S(7)), 0, math.pi, 1)
+        if kopie is not None and i in kopie["ziele"]:
+            B.text(s, "+", 9, (r.right - S(5), r.y + S(6)), (255, 250, 240))
+
+        def chip_down(q, i=i):
+            app.chip_druck = (i, time.monotonic())
+
+        def chip_up(q, i=i):
+            if app.chip_druck is not None and app.chip_druck[0] == i:   # kurz: antippen
+                app.chip_druck = None
+                app.variation_tippen(i)
+        app.zonen.neu(r, down=chip_down, up=chip_up)
+    rr = _r(app, INHALT_B - rechts_b, y, rechts_b - 2, h)
+    if kopie is not None:
+        n = len(kopie["ziele"])
+        knopf(app, rr, f"Einfügen {n}" if n else "Ziele…", tipp=lambda q: app.kopie_einfuegen(), aktiv=bool(n), farbe=B.GRUEN, groesse=10)
+    elif app.festhalten is not None:
+        knopf(app, rr, "bleibt", tipp=lambda q: app.variation_folgen(), aktiv=True, farbe=B.GOLD, groesse=11)
+    else:
+        knopf(app, rr, "▶ folgt", aktiv=False, farbe=B.GRUEN, groesse=11, text_farbe=B.GRUEN if lf >= 0 else B.TX2)
+
+
 def raster(app):
     s, p, z, mu = app.s, app.projekt, app.z, app.muster
-    kopf_h, zh = 24, 45.5
+    kopf_h, zh = 30, 44.75                            # Kopf: Variationen-Leiste · 8 Spuren enden wie bisher bei 430
     nb, x0 = 96, 98                                   # Namensspalte, Beginn der Felder
     fb = (INHALT_B - x0 - 2) / 16
     seiten = (mu["len"] - 1) // 16 + 1
     app.seite = min(app.seite, seiten - 1)
     ab = app.seite * 16
     spielt_hier = bool(z and z[0] > 0.5 and int(z[2]) == p["akt"])
-    # Kopfzeile: Seite umschalten, Schlagzahlen
-    def blaettern(q):
-        app.seite = (app.seite + 1) % seiten
-        app.seite_zeit = time.monotonic()
-    knopf(app, _r(app, 2, 42, 44, kopf_h - 2), f"T {app.seite + 1}/{seiten}", tipp=blaettern if seiten > 1 else None, groesse=11)
-    knopf(app, _r(app, 48, 42, nb - 50, kopf_h - 2), {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], tipp=lambda q: app.rmodus_wechsel(),
-          aktiv=app.rmodus != "schritt", farbe=B.GRUEN if app.rmodus == "spur" else B.VIOLETT, groesse=11)
-    for i in range(16):
-        if i % 4 == 0:
-            B.text(s, str(ab + i + 1), 11, (app.x0 + S(x0 + i * fb + 4), app.y0 + S(42 + kopf_h / 2)), B.TX2, "links")
+    variationen_leiste(app, kopf_h, nb, x0, seiten)
     for t in range(M.NT):
         sp = p["spuren"][t]
         farbe = B.SPUR_FARBEN[t]

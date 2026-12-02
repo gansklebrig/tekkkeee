@@ -422,6 +422,9 @@ class App:
         self.seite = 0
         self.kseite = 0
         self.vorgabe = M.schritt()
+        self.festhalten = None             # Raster: festgehaltene Variation (wird bearbeitet, während woanders gespielt wird) – None = folgt dem Takt
+        self.kopie = None                  # Raster: Kopieren läuft – {"quelle", "ziele", "nur_spur"}
+        self.chip_druck = None             # Raster: gerade gedrückter Variations-Chip (Nummer, Zeit) – für langes Drücken
         self.rmodus = "schritt"            # Regler im Raster: „schritt“ (Ton, Anschlag …) oder „spur“ (Figur, Dichte …)
         self.figur_nr = {}
         self.figur_name = {}
@@ -623,7 +626,7 @@ class App:
         for b in M.befehle(self.projekt):
             t.cmd(**b)
         self.einst_senden()
-        t.cmd(c="muster", m=self.projekt["akt"])
+        t.cmd(c="muster", m=self.spielendes())
         if self.ton.neu_geladen:
             self.ton.neu_geladen = False
             self.eigene, self.geladen = {}, set()
@@ -859,6 +862,13 @@ class App:
         if self.ueb and not sofort and not kette and self.ueb["stufe"] == 0:
             self.ueb["ziel"] = m
             return self.melde(f"Ziel des Übergangs: {M.MUSTER_NAMEN[m]}", 2)
+        if self.festhalten is not None and (kette or self.ansicht == "raster"):
+            self.ton.cmd(c="muster", m=m)                     # spielt woanders weiter – das Raster bleibt auf der festgehaltenen
+            if not kette:
+                self.kette_pos = -1
+            return
+        self.festhalten = None
+        self.kopie = None
         self.projekt["akt"] = m
         self.ton.cmd(c="muster", m=m)
         if not kette:
@@ -1439,6 +1449,7 @@ class App:
     def werk_laden(self, name):
         self.merken()
         self.projekt = PR.werk(name)
+        self.festhalten = self.kopie = None
         self.alles_senden()
         self.liste = None
         self.cur = self.seite = 0
@@ -1470,6 +1481,7 @@ class App:
         kette_alt, pos_alt = list(alt.get("kette") or []), self.kette_pos
         m_jetzt = int(self.z[2]) % M.NPAT if (self.z and war) else alt.get("akt", 0)
         self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_)
+        self.festhalten = self.kopie = None
         if fest:
             generator.festhalten(self.projekt, alt, fest)
         self.cur = self.seite = 0
@@ -1703,6 +1715,7 @@ class App:
         neu.pop("datei", None)
         self.wurf_davor = json.dumps(M._packen(alt))
         self.projekt = neu
+        self.festhalten = self.kopie = None
         self.duenn = 0
         self.cur = self.seite = 0
         if self.e.get("wuerfel_ueb", True) and not self.ueb and self.z and self.z[0] > 0.5:
@@ -1725,6 +1738,7 @@ class App:
         self.merken()
         alt = self.projekt
         self.projekt = M._entpacken(json.loads(json.dumps(s["liste"][s["pos"]]["p"])))
+        self.festhalten = self.kopie = None
         self.projekt.pop("datei", None)
         self.liste = None
         self.cur = self.seite = 0
@@ -1778,6 +1792,89 @@ class App:
         generator.spur_wuerfeln(self.projekt, self.projekt["akt"], self.spur)
         self.muster_senden([self.spur])
         self.melde(f"{self.projekt['spuren'][self.spur]['name']} neu gewürfelt")
+
+    # ------------------------------------------------------------------ Raster: Variation festhalten, folgen, kopieren
+    def spielendes(self):
+        """Welche Variation die Ton-Maschine spielen soll: beim Festhalten die gerade laufende, sonst die gewählte."""
+        if self.festhalten is not None and self.z and 0 <= int(self.z[2]) < M.NPAT:
+            return int(self.z[2])
+        return self.projekt["akt"]
+
+    def laufende(self):
+        z = self.z
+        return int(z[2]) if (z and z[0] > 0.5) else -1
+
+    def variation_tippen(self, i):
+        """Chip im Raster angetippt: festhalten (ansehen und bearbeiten, die Musik läuft weiter) – die festgehaltene nochmal = wieder folgen."""
+        if self.kopie is not None:
+            return self.kopie_ziel(i)
+        if self.festhalten == i:
+            return self.variation_folgen()
+        self.festhalten = i
+        self.projekt["akt"] = i                              # nur das Raster wechselt – die Ton-Maschine nicht
+        self.cur = min(self.cur, self.laenge() - 1)
+        self.seite = min(self.seite, (self.muster["len"] - 1) // 16)
+        self.seite_zeit = time.monotonic()
+        self.melde(f"{M.MUSTER_NAMEN[i]} festgehalten – nochmal tippen: Raster folgt wieder dem Takt", 2)
+
+    def variation_folgen(self):
+        if self.festhalten is None:
+            return
+        self.festhalten = None
+        lf = self.laufende()
+        if lf >= 0:
+            self.projekt["akt"] = lf
+        elif self.z and 0 <= int(self.z[2]) < M.NPAT:
+            self.projekt["akt"] = int(self.z[2])
+        self.cur = min(self.cur, self.laenge() - 1)
+        self.seite = min(self.seite, (self.muster["len"] - 1) // 16)
+        self.melde("Raster folgt wieder dem Takt", 2)
+
+    def kopie_start(self, i):
+        self.kopie = {"quelle": i, "ziele": set(), "nur_spur": False}
+        self.melde(f"{M.MUSTER_NAMEN[i]} kopieren: Ziele antippen, dann Einfügen", 3)
+
+    def kopie_ziel(self, i):
+        k = self.kopie
+        if k is None:
+            return
+        if i == k["quelle"]:
+            return self.kopie_abbrechen()
+        k["ziele"] ^= {i}
+
+    def kopie_art(self):
+        if self.kopie is not None:
+            self.kopie["nur_spur"] = not self.kopie["nur_spur"]
+
+    def kopie_abbrechen(self):
+        if self.kopie is not None:
+            self.kopie = None
+            self.melde("Kopieren abgebrochen", 2)
+
+    def kopie_einfuegen(self):
+        k = self.kopie
+        if k is None:
+            return
+        if not k["ziele"]:
+            return self.melde("Erst Ziele antippen – oder ✕ zum Abbrechen", 2)
+        self.merken()
+        q = self.projekt["muster"][k["quelle"]]
+        t = self.spur
+        for z_ in sorted(k["ziele"]):
+            ziel = self.projekt["muster"][z_]
+            if k["nur_spur"]:
+                ziel["spuren"][t] = json.loads(json.dumps(q["spuren"][t]))
+                tl = q["tlen"][t] or q["len"]
+                ziel["tlen"][t] = 0 if tl == ziel["len"] else tl
+                if "dichte" in q and "dichte" in ziel:
+                    ziel["dichte"][t] = q["dichte"][t]
+            else:
+                self.projekt["muster"][z_] = json.loads(json.dumps(q))
+            self.muster_senden(m=z_)
+        n = len(k["ziele"])
+        was = f"Spur {self.projekt['spuren'][t]['name']}" if k["nur_spur"] else "Ganze Variation"
+        self.kopie = None
+        self.melde(f"{was} auf {n} {'Variation' if n == 1 else 'Variationen'} kopiert – Rückgängig holt es zurück", 3)
 
     def muster_kopieren(self):
         frei = next((i for i in list(range(self.projekt["akt"] + 1, M.NPAT)) + list(range(self.projekt["akt"]))
@@ -1856,6 +1953,7 @@ class App:
             return self.melde(f"Lässt sich nicht laden: {e}")
         self.merken()
         self.projekt = neu
+        self.festhalten = self.kopie = None
         self.alles_senden()
         self.liste = None
         self.cur = self.seite = 0
@@ -3132,8 +3230,14 @@ class App:
             self.mseite = 0                                     # Bühne → Spielen
         elif n == "zurueck" and a == "muster" and self.mseite >= 2:
             self.mseite -= 1                                    # BACK = eine Ebene zurück: Effekt-Pult → Mehr → Lied
+        elif n == "zurueck" and a == "raster" and self.kopie is not None:
+            self.kopie_abbrechen()
+        elif n == "zurueck" and a == "raster" and self.festhalten is not None:
+            self.variation_folgen()
         elif n == "zurueck":
             self.ansicht = "raster"
+        elif a == "raster" and n == "ok" and self.kopie is not None:
+            self.kopie_einfuegen()
         elif a == "raster":
             if n in ("links", "rechts"):
                 self.cur = (self.cur + (1 if n == "rechts" else -1)) % self.laenge()

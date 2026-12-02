@@ -61,6 +61,12 @@ aus, nochmal antippen löscht ihn. Regler: 1 Ton (drücken: Slide) · 2 Anschlag
 Wirbel ×2–4) · 4 Chance (drücken: löschen). Spurname = wählen und vorhören, M = stumm. Bei langen Mustern blättert
 „Takt 1/2“.
 
+**Variationen-Leiste** (oben im Raster, A1 … D4): Grün unterstrichen = spielt gerade. Eine Variation antippen = sie wird
+**festgehalten** (Gold mit Schloss): das Raster zeigt und bearbeitet sie, die Musik läuft unverändert weiter. Die
+festgehaltene nochmal antippen, „bleibt“ antippen oder **BACK** = das Raster **folgt wieder dem Takt**. ZS3 + Nummer
+schaltet auch beim Festhalten die Musik um. **Lang drücken** = kopieren: Ziele antippen (grün mit +), links „ganz“ ⇄
+„Spur …“ (nur die gewählte Spur), dann „Einfügen“ oder **SEL**. ✕ oder **BACK** bricht ab; Rückgängig holt alles zurück.
+
 **Beat bauen ohne Tippen** – im Raster PAD nochmal drücken (oder „Bauen“ antippen). Die Regler gelten dann für die
 gewählte Spur: 1 **Figur** dreht durch fertige Rhythmen bzw. Bass-Linien, Motive und Stab-Muster (drücken: Spur leeren) ·
 2 **Dichte** dünnt aus, ohne etwas zu löschen – die wichtigsten Schläge bleiben am längsten (drücken: 100 %) ·
@@ -1183,3 +1189,9 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
 - Vier neue Bänke **Feminismus 4–7** aus Frederick Adam Wright, *Feminism in Greek Literature* (1923, LibriVox):
   „Women are different from men, but they are not inferior“, „Women shall never be slaves“, „Men and women dancing hand in hand“,
   „this superiority is a mere figment of your imagination“ … – 32 neue Pads, jetzt 86 Bänke. Im Bank-Menü unter „Feminismus“.
+
+## Variationen im Raster festhalten und kopieren (ab 0.78)
+
+- Oben im Raster stehen alle 16 Variationen. Antippen hält eine fest (bearbeiten, während die Musik woanders weiterläuft),
+  nochmal antippen oder BACK = wieder dem Takt folgen. Lang drücken kopiert eine Variation – ganz oder nur die gewählte
+  Spur – auf beliebig viele andere. Die Schlagzahlen über dem Raster sind dafür weggefallen.
