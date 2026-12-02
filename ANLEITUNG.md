@@ -1195,3 +1195,7 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
 - Oben im Raster stehen alle 16 Variationen. Antippen hält eine fest (bearbeiten, während die Musik woanders weiterläuft),
   nochmal antippen oder BACK = wieder dem Takt folgen. Lang drücken kopiert eine Variation – ganz oder nur die gewählte
   Spur – auf beliebig viele andere. Die Schlagzahlen über dem Raster sind dafür weggefallen.
+
+## Die Gans tanzt schöner (ab 0.79)
+
+- Im Update-Bild sitzen die Flügel jetzt an der Schulter und zeigen nach hinten. Im Takt reißt die Gans abwechselnd einen Flügel hoch und fächert die Schwungfedern auf; der Schwanz wackelt auf dem Schlag.

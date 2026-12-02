@@ -82,6 +82,46 @@ def _box(s, x, puls, zeit, seite):
             pygame.draw.arc(s, farbe, rect, math.pi - 0.7, math.pi + 0.7, 3)
 
 
+def _fluegel(s, schulter, winkel, laenge, offen, hinten=False):
+    """Ein Flügel, der an der Schulter sitzt und nach hinten zeigt (die Gans schaut nach rechts).
+    winkel: Richtung der Flügelspitze (math.pi = waagrecht nach hinten, größer = höher gehoben) · offen 0…1: Federn gespreizt."""
+    f1, f2, f3 = (FEDER3, (184, 172, 152), (160, 148, 128)) if hinten else (FEDER, FEDER2, FEDER3)
+    rand = (150, 138, 118) if hinten else (178, 166, 146)
+    c, si = math.cos(winkel), math.sin(winkel)
+    # Querrichtung: zeigt immer zur Unterseite des Flügels (dorthin hängen die Schwungfedern)
+    qx, qy = si, -c
+    if qy < 0:
+        qx, qy = -qx, -qy
+
+    def p(u, v):
+        return (schulter[0] + c * u + qx * v, schulter[1] + si * u + qy * v)
+    # Schwungfedern: lange, schmale Federn, am hinteren Rand des Flügels – gehoben fächern sie auf
+    breit = 1.0 + 0.5 * offen
+    for k in range(6, -1, -1):
+        u0 = laenge * (0.30 + 0.10 * k)
+        lang = laenge * (0.30 + 0.045 * k) * (1.0 + 0.25 * offen)
+        basis = p(u0, 4 * breit)
+        # die äußeren zeigen fast zur Spitze, die inneren hängen zur Unterseite
+        ab = (0.95 - 0.13 * k) * (0.55 + 0.45 * offen)
+        rx, ry = c * math.cos(ab) + qx * math.sin(ab), si * math.cos(ab) + qy * math.sin(ab)
+        spitze = (basis[0] + rx * lang, basis[1] + ry * lang)
+        mitte = ((basis[0] + spitze[0]) / 2, (basis[1] + spitze[1]) / 2)
+        _ellipse(s, f3 if k % 2 else f2, mitte, lang / 2 + 3, 7, math.atan2(ry, rx))
+        pygame.draw.aaline(s, rand, basis, spitze)
+    # Armschwingen und Deckfedern: die Fläche des Flügels
+    kontur = [p(0, -11), p(laenge * 0.25, -14), p(laenge * 0.55, -12), p(laenge * 0.86, -5), p(laenge, 2),
+              p(laenge * 0.86, 10 * breit), p(laenge * 0.70, 17 * breit), p(laenge * 0.52, 22 * breit), p(laenge * 0.34, 24 * breit),
+              p(laenge * 0.16, 20 * breit), p(0, 12)]
+    pygame.draw.polygon(s, f1, kontur)
+    pygame.draw.aalines(s, rand, True, kontur)
+    for k in range(4):                                           # Reihe kleiner Deckfedern
+        a = p(laenge * (0.14 + 0.17 * k), 4)
+        _ellipse(s, f2, (a[0] + qx * 6, a[1] + qy * 6), 12, 6, winkel + 0.5 * (1 if qy > 0 else -1))
+    pygame.draw.aalines(s, rand, False, [p(laenge * 0.08, 6), p(laenge * 0.35, 10), p(laenge * 0.62, 9), p(laenge * 0.85, 4)])
+    # Schulter rund abschließen
+    pygame.draw.circle(s, f1, (int(schulter[0]), int(schulter[1] + 1)), 13)
+
+
 def _gans(s, zeit, puls, phase):
     """phase: 0…1 über zwei Schläge (für das Hin und Her), puls: 1 auf dem Schlag, klingt ab"""
     wiegen = math.sin(phase * 2 * math.pi)                       # links – rechts
@@ -103,16 +143,22 @@ def _gans(s, zeit, puls, phase):
         # Plateau-Sohle in Rosa – wer tanzt, trägt Absatz
         pygame.draw.rect(s, ROSA, (fuss[0] - 10, fuss[1] + 10, 42, 6), border_radius=3)
     neig = 0.10 * wiegen
-    # Schwanzfedern
-    for k, w in enumerate((-0.5, -0.25, 0.0)):
-        _ellipse(s, FEDER2 if k % 2 else FEDER, (cx - 78, cy + 4 - k * 9), 34, 11, neig + w - 0.35 + 0.2 * puls)
+    # Flügel: abwechselnd hochgerissen – im Takt, mit einem Zucken auf jedem Schlag
+    hub_v = max(0.0, wiegen) ** 0.7
+    hub_h = max(0.0, -wiegen) ** 0.7
+    schulter = (cx + 18 + 3 * wiegen, cy - 22)
+    _fluegel(s, (schulter[0] + 10, schulter[1] - 6), math.pi + 0.15 + 1.2 * hub_h + 0.12 * puls, 104, hub_h, hinten=True)
+    # Schwanz: kurze, spitz nach oben gestellte Federn – wackelt auf dem Schlag
+    wackel = 0.25 * puls * (1 if wiegen > 0 else -1)
+    for k, w in enumerate((0.55, 0.30, 0.05)):
+        a = math.pi + 0.35 + w + neig + wackel
+        basis = (cx - 66, cy - 2 + k * 6)
+        _ellipse(s, (FEDER3, FEDER2, FEDER)[k], (basis[0] + 22 * math.cos(a), basis[1] + 22 * math.sin(a)), 30, 9, a)
     # Rumpf
     _ellipse(s, FEDER3, (cx + 2, cy + 12), 84, 60, neig)
     _ellipse(s, FEDER, (cx, cy + 4), 84, 58, neig)
     _ellipse(s, FEDER2, (cx - 6, cy + 28), 62, 30, neig)
-    # hinterer Flügel (winkt oben)
-    wink = -1.1 - 0.5 * math.sin(phase * 4 * math.pi)
-    _ellipse(s, FEDER3, (cx - 30 + 46 * math.cos(wink), cy - 26 + 46 * math.sin(wink)), 50, 16, wink)
+    _fluegel(s, schulter, math.pi - 0.12 + 1.3 * hub_v + 0.12 * puls, 112, hub_v)
     # Hals: eine Kette aus Kreisen entlang einer Kurve, der Kopf nickt und wiegt gegenläufig
     kopf = (cx + 66 - 16 * wiegen, cy - 122 + 10 * puls)
     fuss_hals = (cx + 46, cy - 34)
@@ -136,13 +182,6 @@ def _gans(s, zeit, puls, phase):
     pygame.draw.circle(s, GOLD, anh, 11)
     pygame.draw.circle(s, (120, 84, 20), anh, 11, 2)
     _text(s, "T", 12, anh, (60, 40, 8), fett=True)
-    # vorderer Flügel (zeigt zur Seite, im Wechsel)
-    arm = 0.5 + 0.7 * math.sin(phase * 4 * math.pi + 1.2)
-    _ellipse(s, FEDER2, (cx + 4 - 44 * math.cos(arm), cy + 14 + 40 * math.sin(arm) * 0.6), 54, 19, math.pi - arm * 0.9)
-    for k in range(3):                                           # Schwungfedern
-        w = math.pi - arm * 0.9 + (k - 1) * 0.22
-        spitze = (cx + 4 - 44 * math.cos(arm) + 60 * math.cos(w), cy + 14 + 40 * math.sin(arm) * 0.6 + 60 * math.sin(w))
-        _ellipse(s, FEDER, spitze, 20, 6, w)
     # Kopf
     pygame.draw.circle(s, FEDER3, (int(kopf[0] + 2), int(kopf[1] + 2)), 25)
     pygame.draw.circle(s, FEDER, (int(kopf[0]), int(kopf[1])), 25)
