@@ -25,6 +25,7 @@ import pygame  # noqa: E402
 import ansichten  # noqa: E402
 import bild  # noqa: E402
 import modell as M  # noqa: E402
+import pads  # noqa: E402
 import wechsel  # noqa: E402
 import tekk  # noqa: E402
 
@@ -1319,7 +1320,16 @@ foto("36h-bank-ueberbegriffe")
 pruef(app.liste is not None and "Überbegriff" in app.liste.titel, "Bank-Menü mit Überbegriffen geht auf")
 app.pad_bank_liste("Tao")
 foto("36i-bank-tao")
-pruef(app.liste is not None and len(app.liste.zeilen) == len(dict(app.pad_kategorien())["Tao"]), "Überbegriff zeigt nur seine Bänke")
+pruef(app.liste is not None and len(app.liste.zeilen) == 1, "Überbegriff „Tao“ zeigt nur eine Zeile (die Gruppe)")
+app.liste.nav("ok")
+foto("36j-bank-gruppe-tao")
+pruef(app.liste is not None and len(app.liste.zeilen) == 13, "Gruppe antippen zeigt ihre 13 Bänke")
+app.liste.nav("runter")
+app.liste.nav("runter")
+app.liste.nav("ok")
+pruef(app.pad_bank() == "Tao 3" and app.liste is None, "Bank in der Gruppe antippen lädt sie")
+app.pad_bank_liste()
+pruef(len(app.liste.zeilen) == len({pads.gruppe(b) for b in app.pad_bank_namen()}), "Alle Bänke: je Gruppe nur eine Zeile")
 app.liste = None
 app.ton.cmd = ton_cmd
 del gesendet[:]

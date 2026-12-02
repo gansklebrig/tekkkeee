@@ -2966,22 +2966,39 @@ class App:
         kats = self.pad_kategorien()
         hier = pads.kategorie(self.pad_bank())
         z = [{"text": f"{k} · {len(bs)}", "ok": lambda k=k: self.pad_bank_liste(k), **({"farbe": B.GOLD2} if k == hier else {})} for k, bs in kats]
-        z.append({"text": "Alle Bänke auf einer Seite", "ok": lambda: self.pad_bank_liste()})
+        z.append({"text": "Alle Gruppen auf einer Seite", "ok": lambda: self.pad_bank_liste()})
         self.liste = B.Liste(self, "Pad-Bank wählen · Überbegriff", z, next((i for i, (k, _) in enumerate(kats) if k == hier), 0), spalten=2)
 
+    def _pad_bank_nehmen(self, b):
+        self.e["pad_bank"] = b
+        json_speichern(EINST, self.e)
+        self.pads_laden()
+        self.liste = None
+        self.melde("Pad-Bank " + self.pad_bank_text(), 1.2)
+
     def pad_bank_liste(self, kat=None):
-        """Pad-Bänke wählen – alle (zwei bzw. vier Spalten) oder nur die eines Überbegriffs; antippen = diese Bank laden"""
-        def nimm(b):
-            self.e["pad_bank"] = b
-            json_speichern(EINST, self.e)
-            self.pads_laden()
-            self.liste = None
-            self.melde("Pad-Bank " + self.pad_bank_text(), 1.2)
+        """Pad-Bänke wählen, entschlackt: je Gruppe (Tao, Griechen, Carroll …) nur eine Zeile. Antippen: hat die Gruppe nur eine
+        Bank, wird sie geladen – sonst gehen ihre Bänke auf (Tao 1 … Tao 13)."""
         alle = self.pad_bank_namen()
         namen = (dict(self.pad_kategorien()).get(kat) or alle) if kat else alle
-        z = [{"text": f"{alle.index(b) + 1} · {b}", "ok": lambda b=b: nimm(b), **({"farbe": B.GOLD2} if b == self.pad_bank() else {})} for b in namen]
+        gruppen = {}
+        for b in namen:
+            gruppen.setdefault(pads.gruppe(b), []).append(b)
+        jetzt = self.pad_bank()
+        z = [{"text": g, "ok": (lambda bs=bs: self._pad_bank_nehmen(bs[0])) if len(bs) == 1 else (lambda g=g, bs=bs: self.pad_gruppe_liste(g, bs, kat)),
+              "wert": (lambda bs=bs: f"{bs.index(jetzt) + 1}/{len(bs)} ▸" if jetzt in bs else f"{len(bs)} ▸") if len(bs) > 1 else None,
+              **({"farbe": B.GOLD2} if jetzt in bs else {})} for g, bs in gruppen.items()]
+        for zz in z:
+            if zz["wert"] is None:
+                del zz["wert"]
         titel = "Pad-Bank wählen" + (f" · {kat}" if kat else "")
-        self.liste = B.Liste(self, titel, z, namen.index(self.pad_bank()) if self.pad_bank() in namen else 0, spalten=2 if len(namen) <= 40 else 4)
+        sel = next((i for i, bs in enumerate(gruppen.values()) if jetzt in bs), 0)
+        self.liste = B.Liste(self, titel, z, sel, spalten=2 if len(z) > 6 else 1)
+
+    def pad_gruppe_liste(self, g, bs, kat=None):
+        """die Bänke einer Gruppe (Tao 1 … Tao 13) – antippen = laden"""
+        z = [{"text": b, "ok": lambda b=b: self._pad_bank_nehmen(b), **({"farbe": B.GOLD2} if b == self.pad_bank() else {})} for b in bs]
+        self.liste = B.Liste(self, f"Pad-Bank wählen · {g}", z, bs.index(self.pad_bank()) if self.pad_bank() in bs else 0, spalten=2 if len(z) > 6 else 1)
 
     def pad_bank_weiter(self, d=1):
         namen = self.pad_bank_namen()

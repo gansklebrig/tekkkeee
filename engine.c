@@ -15,7 +15,7 @@
 #define NT 8
 #define NSTEP 64
 #define NPAT 16
-#define NSAMP 2624                                    /* 0–2047 mitgeliefert, 2048–2367 eigene, 2368–2623 Mikro-Aufnahmen */
+#define NSAMP 4672                                    /* 0–4095 mitgeliefert, 4096–4415 eigene, 4416–4671 Mikro-Aufnahmen */
 #define NPEND 160
 #define CH 256
 #define PI 3.14159265358979f

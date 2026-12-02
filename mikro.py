@@ -21,7 +21,7 @@ import numpy as np
 import klang
 
 RATE = klang.RATE
-MIKRO_AB = klang.EIGENE_AB + klang.EIGENE_PLAETZE          # Sample-Plätze 2368–2623 (32 Bänke zu je 8 gleichzeitig im Speicher)
+MIKRO_AB = klang.EIGENE_AB + klang.EIGENE_PLAETZE          # Sample-Plätze 4416–4671 (32 Bänke zu je 8 gleichzeitig im Speicher)
 BANK_PLAETZE = 32
 VORSILBE = "● "                                            # so erkennt man die eigenen Bänke in der Bank-Liste
 MAX_SEK = 60.0

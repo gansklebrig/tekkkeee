@@ -4,6 +4,7 @@
 Bänke: je acht Plätze; ein Platz nennt Anfänge von Klang-Namen (aus dem Fach „frei“). Gespielt wird der erste vorhandene;
 tonale Klänge (Vocal-Chops, gesungene Vokale, Chor) werden in die Tonart des Tracks gestimmt, Rufe und Effekte nicht.
 Geteilt von der Zynthian-Oberfläche und der Handy-App."""
+import re
 import klang
 
 # (Beschriftung, Farbe als Name aus bild.SPUR_FARBEN-Reihenfolge 0–7, Klang-Anfänge, gestimmt?)
@@ -928,3 +929,8 @@ def kategorie(bank):
         if any(bank == a or bank.startswith(a + " ") for a in anfaenge):
             return name
     return "Effekte"
+
+
+def gruppe(bank):
+    """Gruppe einer Bank: „Tao 7“ → „Tao“, „Feminismus 2“ → „Feminismus“ (für die kurzen Bank-Listen)"""
+    return re.sub(r"\s+\d+$", "", bank)

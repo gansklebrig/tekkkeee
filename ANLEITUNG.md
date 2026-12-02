@@ -1152,9 +1152,17 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
   indefeasible worth“, „The rights of the few“, „Who is fit to act as judge of another?“) und Chesterton („A child does not
   despise the real tree for being different from his drawing“). Ausdrücklich queere Stellen gibt es in diesen Büchern
   (1883–1923) nicht.
+- **Doppelt so viel Platz für Klänge:** mit über 2000 mitgelieferten Klängen war die alte Grenze (2000 Plätze) erreicht – ab
+  0.74 passen 4048 hinein, dahinter wie bisher die eigenen Klänge und die Mikro-Aufnahmen.
 - Die Miller-Bänke 1–3 stehen jetzt ebenfalls in der neuen Kategorie **Feminismus** (vorher „Unsinn“).
 - Bei vielen Kategorien zeigen die Reiter in den Layouts A und B nur so viele, wie lesbar passen; ◂ ▸ an den Enden springen zur
   vorigen / nächsten Kategorie.
 - **Bank-Menü:** in der Bank-Leiste der Bühne die gerade aktive Kategorie (die mit „3/13“) antippen = Menü mit allen
   Überbegriffen; einen antippen = seine Bänke, eine Bank antippen = laden. Dasselbe mit REC halten + Regler 3 drücken.
   (Andere Kategorie antippen springt wie bisher direkt hinein; ◂ ▸ = vorige / nächste Bank.)
+
+## Entschlackte Bank-Listen (ab 0.75)
+
+- In den Bank-Listen (Bank-Menü, „Alle Gruppen auf einer Seite“) steht jede Gruppe nur noch einmal: „Tao · 3/13 ▸“ statt Tao,
+  Tao 2 … Tao 13. Antippen öffnet die Bänke der Gruppe; Gruppen mit nur einer Bank (Hume, Stimmen …) werden gleich geladen.
+- Am Handy genauso: im Bank-Menü je Gruppe ein Feld, antippen zeigt darunter die Nummern 1, 2, 3 … zum Laden.
