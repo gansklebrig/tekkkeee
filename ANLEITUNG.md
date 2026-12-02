@@ -1,5 +1,12 @@
 # Tekk-Maschine für Android – Anleitung
 
+## FX nur solange gedrückt (ab 1.34)
+
+- Der Knopf **„FX“** über den Pads schaltet nicht mehr durch: **gedrückt halten = Stimm-Effekt an, loslassen = aus.**
+- Der kleine **▾** daneben öffnet die Wahl: welcher Effekt (Radio, Rückwärts, Tief, Hoch, Stotter, Einfrieren, Chor, Wortsalat),
+  wie stark, und auf Wunsch **„Rastet ein – bleibt an“** (dann wirkt der Effekt dauerhaft, bis du es wieder ausschaltest).
+- Der leuchtende Strich unten im FX-Knopf zeigt die Stärke.
+
 ## Noch mehr Feminismus (ab 1.33)
 
 - Vier neue Pad-Bänke **Feminismus 4–7** (aus *Feminism in Greek Literature*, 1923) – im Bank-Menü unter „Feminismus“.

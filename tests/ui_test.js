@@ -52,7 +52,7 @@ async function ablauf(p, name) {
   await p.screenshot({ path: `${fotos}/${name}-01-raster.png` });
 
   // ---- aufgeräumt: im Normalfall ist nur das Nötige zu sehen, der Rest liegt in zugeklappten Bereichen ----
-  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 38 };   // live: + Pad-Bank ◂ ▸, Bank-Name (öffnet das Bank-Menü) und der Stimm-Effekt-Knopf „FX“ (gewünscht: Bänke direkt an den Pads durchschalten)
+  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 39 };   // live: + Pad-Bank ◂ ▸, Bank-Name (öffnet das Bank-Menü) und der Stimm-Effekt-Knopf „FX“ (gewünscht: Bänke direkt an den Pads durchschalten)
   for (const a of Object.keys(grenzen)) {
     await ansicht(p, a);
     const n = await p.locator("#mitte [data-a]:visible, #mitte .rg:visible").count();
@@ -242,12 +242,23 @@ async function ablauf(p, name) {
   pruefe(await T(p, `padBelegung()[0].kennung === ${JSON.stringify(k3)} && padBericht().includes("--- Pads:")`), "Lieblinge-Bank spielt nicht das gemochte Pad oder der Bericht fehlt");
   await p.screenshot({ path: `${fotos}/${name}-08e-lieblinge.png` });
   await p.evaluate(() => { T.e.pad_bank = "Tao 3"; zeichnen(); });
-  // Stimm-Effekte: „FX“ über den Pads schaltet durch und geht an den Klang-Kern
-  await p.evaluate(() => { window.__fx = []; const alt = window.ton; window.ton = (b) => { if (b && b.c === "pad_fx") window.__fx.push(b); return alt(b); }; T.e.stimm_fx = 0; });
-  await tipp(p, '#mitte .padkopf [aria-label="Stimm-Effekt"]');
-  pruefe(await T(p, "T.e.stimm_fx === 1 && window.__fx.length > 0 && window.__fx[window.__fx.length - 1].art === 1"), "„FX“ über den Pads schaltet den Stimm-Effekt nicht weiter (Radio)");
+  // Stimm-Effekte: „FX“ über den Pads wirkt nur, solange man draufdrückt; ▾ daneben wählt Effekt und Stärke
+  await p.evaluate(() => { window.__fx = []; const alt = window.ton; window.ton = (b) => { if (b && b.c === "pad_fx") window.__fx.push(b); return alt(b); }; T.e.stimm_fx_wahl = 3; T.e.stimm_fx_fest = false; });
+  await p.dispatchEvent('#mitte .padkopf [aria-label="Stimm-Effekt"]', "pointerdown", { pointerId: 21, isPrimary: true });
+  pruefe(await T(p, "stimmFx() === 3 && window.__fx[window.__fx.length - 1].art === 3 && document.querySelector('#mitte .fxchip').classList.contains('an')"), "„FX“ gedrückt: der Effekt (Tief) geht nicht an");
   await p.screenshot({ path: `${fotos}/${name}-09-stimmeffekt.png` });
-  await p.evaluate(() => { T.e.stimm_fx = 0; padSend(); });
+  await p.dispatchEvent("#mitte", "pointerup", { pointerId: 21, isPrimary: true });
+  pruefe(await T(p, "stimmFx() === 0 && window.__fx[window.__fx.length - 1].art === 0"), "„FX“ losgelassen: der Effekt bleibt an");
+  await tipp(p, '#mitte .padkopf [aria-label="Stimm-Effekt wählen"]');
+  pruefe(await T(p, "T.blatt === 'stimmfx'"), "▾ neben „FX“ öffnet keine Effekt-Wahl");
+  await p.screenshot({ path: `${fotos}/${name}-09b-stimmeffekt-wahl.png` });
+  await tipp(p, '#blatt [data-a="stimmFxWahl"][data-v="1"]');
+  await tipp(p, '#blatt [data-a="stimmFxFest"]');
+  pruefe(await T(p, "T.e.stimm_fx_wahl === 1 && stimmFx() === 1"), "Effekt-Wahl oder „rastet ein“ wirkt nicht");
+  await tipp(p, '#blatt [data-a="stimmFxFest"]');
+  pruefe(await T(p, "stimmFx() === 0"), "„rastet ein“ lässt sich nicht wieder ausschalten");
+  await p.evaluate(() => blattZu());
+  await p.evaluate(() => { T.e.stimm_fx_fest = false; padSend(); });
   await p.evaluate(() => { window.ton = window.__ton; T.uebZuletzt = { art: "filter", name: "Filterfahrt", von: "Tekk", von_name: "x", nach: T.p.stil, nach_name: T.p.name }; });
   await tipp(p, "#lage");
   pruefe(!!(await p.$('#blatt [data-a="uebUrteil"]')), "Tipp auf den Namen oben öffnet keine Wurfkarte mit Übergangs-Bewertung");
