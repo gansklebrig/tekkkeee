@@ -103,6 +103,9 @@ Wie am Zynthian (0.63):
 - **Mehr Bänke, mit Nummern (ab 1.27):** über den Pads steht „Bank 8 · Tao von 27“, in der Liste der Bänke hat jede ihre
   Nummer. Neu: Tao 4 und Tao 5 (noch mehr Tao Te King, deutsch) und Trash, Trash 2, Trash 3 – herrlich sinnlose deutsche
   Sätze, ernst vorgelesen („Wie entsorgt man fach- und umweltgerecht sein Getriebeöl?“, „Gössner ist parteilos.“).
+- **75 Pad-Bänke (ab 1.29):** 25 neue Bänke – Carroll 1–7 und Miller 1–3 (Unsinn), Chesterton 1–5 (Paradoxe), Hypnose 1–2
+  (Trance), Adler 1–3 und Warfield 1–2 (Weisheiten), Balladen 1–3 (gesungen und gesprochen). Mit ◂ ▸ über den Pads durchschalten
+  oder in der Liste unter „Pads, Flächen, Filterfeld, Stotter“ direkt wählen.
 - **Stimm-Effekte und viel mehr Sätze (ab 1.28):** über den Pads schaltet **„FX …“** die Stimm-Effekte durch – Radio, Rückwärts,
   Tief, Hoch, Stotter, Einfrieren, Chor, Wortsalat; sie wirken nur auf die Pads. Unter „Pads, Flächen, Filterfeld, Stotter“ alle
   Effekte zum Antippen und ihre Stärke. Dazu 23 neue Bänke (jetzt 50): Tao 6–13, Griechen 3–7, Nietzsche 3–7, Trash 4–8.
