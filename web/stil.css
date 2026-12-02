@@ -250,6 +250,9 @@ label.leise { display: block; margin-top: 6px; }
 .pk b { font-size: 14px; line-height: 1.15; text-align: center; }
 .pk small { position: absolute; left: 6px; top: 3px; font-size: 10px; color: var(--leise); }
 .pk.leer { opacity: .4; }
+.pk .pp { position: absolute; right: 6px; top: 2px; font-size: 9px; letter-spacing: 1px; color: var(--hell); }
+.pk .pp.minus { color: var(--rot); }
+.bewerten button { min-height: 52px; font-size: 17px; }
 .pk.blitz { background: color-mix(in srgb, var(--k) 70%, #18130f); border-color: #fff; }
 @media (orientation: landscape) and (max-height: 520px) { .padfeld { grid-template-columns: repeat(8, 1fr); } .pk { min-height: 52px; } }
 /* unter den Pads stehen beide Reihen Flächen: etwas flacher, damit alles auf einen Blick passt */

@@ -195,6 +195,7 @@ async function ablauf(p, name) {
   await p.evaluate(() => { window.__pads = []; window.__ton = window.ton; window.ton = (b) => { if (b.c === "pad") window.__pads.push(b); return window.__ton(b); }; });
   await p.dispatchEvent("#mitte .padfeld .pk >> nth=0", "pointerdown", { pointerId: 9, isPrimary: true });
   await p.waitForFunction("window.__pads.length > 0", null, { timeout: 4000 }).catch(() => {});
+  await p.dispatchEvent("#mitte", "pointerup", { pointerId: 9, isPrimary: true });
   pruefe(await T(p, "window.__pads.length === 1 && window.__pads[0].slot === padBelegung()[0].slot"), "Pad 1 antippen spielt seinen Klang nicht");
   // Bank durchschalten: direkt über den Pads, vor und zurück, jede Bank mit acht vorhandenen Klängen
   const bank0 = await T(p, "padBank()"), bankZahl = await T(p, "T.padBaenke.length");
@@ -215,6 +216,32 @@ async function ablauf(p, name) {
   pruefe(await T(p, "document.querySelectorAll('#blatt .bankwahl .nummern .chip').length === 13"), "Überbegriff „Tao“ zeigt die Gruppe nicht mit ihren 13 Bänken");
   await tipp(p, '#blatt .bankwahl [data-v="Tao 3"]');
   pruefe(await T(p, "T.e.pad_bank === 'Tao 3' && !T.blatt"), "Bank im Menü antippen lädt sie nicht oder das Menü bleibt offen");
+  // Pad-Bewertungen: zählen, 2 s halten = Bewertungsfeld, + gibt einen Punkt, Ausblenden lässt ein anderes nachrücken, ☰ holt es zurück
+  const k3 = await T(p, "padBelegung()[2].kennung"), n3 = await T(p, "(padBew().pads[padBelegung()[2].kennung] || {}).n | 0");
+  await p.dispatchEvent("#mitte .padfeld .pk >> nth=2", "pointerdown", { pointerId: 11, isPrimary: true });
+  await p.waitForFunction("T.blatt === 'padbew'", null, { timeout: 4000 }).catch(() => {});
+  pruefe(await T(p, `T.blatt === 'padbew' && padBew().pads[${JSON.stringify(k3)}].n === ${n3 + 1}`), "Pad 2 s halten öffnet kein Bewertungsfeld oder zählt den Anschlag nicht");
+  await p.dispatchEvent("#blatt", "pointerup", { pointerId: 11, isPrimary: true });
+  await p.screenshot({ path: `${fotos}/${name}-08c-pad-bewerten.png` });
+  await tipp(p, '#blatt [data-a="padBewerten"][data-v="plus"]');
+  pruefe(await T(p, `padBew().pads[${JSON.stringify(k3)}].plus === 1 && !T.blatt && document.querySelectorAll('#mitte .pk .pp').length === 1`), "„+ mag ich“ gibt keinen Pluspunkt oder der Punkt fehlt auf dem Pad");
+  pruefe(await T(p, "padBaenke()[0] === LIEBLINGE && padKategorien()[0][0] === LIEBLINGE"), "mit einem Pluspunkt fehlt die Bank „★ Lieblinge“");
+  await p.dispatchEvent("#mitte .padfeld .pk >> nth=1", "pointerdown", { pointerId: 12, isPrimary: true });
+  await p.dispatchEvent("#mitte", "pointerup", { pointerId: 12, isPrimary: true });
+  await warte(p, 2300);
+  pruefe(await T(p, "T.blatt !== 'padbew'"), "kurz angetippt: das Bewertungsfeld darf nicht aufgehen");
+  const k2 = await T(p, "padBelegung()[1].kennung");
+  await p.evaluate(() => padBewertBlatt(1));
+  await tipp(p, '#blatt [data-a="padBewerten"][data-v="weg"]');
+  pruefe(await T(p, `padWeg().includes(${JSON.stringify(k2)}) && padBelegung()[1].kennung && padBelegung()[1].kennung !== ${JSON.stringify(k2)}`), "Ausblenden: kein anderer Klang rückt nach");
+  await p.evaluate(() => padAusgeblendetBlatt());
+  await p.screenshot({ path: `${fotos}/${name}-08d-ausgeblendet.png` });
+  await tipp(p, '#blatt [data-a="padZurueck"]');
+  pruefe(await T(p, `!padWeg().length && padBelegung()[1].kennung === ${JSON.stringify(k2)}`), "Ausgeblendetes lässt sich nicht zurückholen");
+  await p.evaluate(() => { blattZu(); T.e.pad_bank = LIEBLINGE; zeichnen(); });
+  pruefe(await T(p, `padBelegung()[0].kennung === ${JSON.stringify(k3)} && padBericht().includes("--- Pads:")`), "Lieblinge-Bank spielt nicht das gemochte Pad oder der Bericht fehlt");
+  await p.screenshot({ path: `${fotos}/${name}-08e-lieblinge.png` });
+  await p.evaluate(() => { T.e.pad_bank = "Tao 3"; zeichnen(); });
   // Stimm-Effekte: „FX“ über den Pads schaltet durch und geht an den Klang-Kern
   await p.evaluate(() => { window.__fx = []; const alt = window.ton; window.ton = (b) => { if (b && b.c === "pad_fx") window.__fx.push(b); return alt(b); }; T.e.stimm_fx = 0; });
   await tipp(p, '#mitte .padkopf [aria-label="Stimm-Effekt"]');

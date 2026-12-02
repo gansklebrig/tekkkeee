@@ -110,27 +110,74 @@ const STIMM_FX = [["aus", "#a69a8a"], ["Radio", "#ff9000"], ["Rückwärts", "#ff
 function stimmFx() { const v = T.e.stimm_fx | 0; return v >= 0 && v < STIMM_FX.length ? v : 0; }
 function stimmFxSt() { const v = T.e.stimm_fx_st; return v == null || !(v >= 0) ? 0.5 : Math.min(1, +v); }
 function padSend() { ton({ c: "pad_send", echo: padWert("pad_echo"), hall: padWert("pad_hall") }); ton({ c: "pad_fx", art: stimmFx(), st: stimmFxSt() }); }
-function padBank() { const b = T.e.pad_bank || "Stimmen"; return (T.padBaenke || [b]).includes(b) ? b : "Stimmen"; }
-function padBelegung() {
+/* ---- Pad-Bewertungen (wie am Zynthian): jeder Anschlag wird gezählt; Pad 2 s halten = + mag ich / – eher nicht / ausblenden.
+   Ausgeblendetes wird nie gelöscht (☰ → „Ausgeblendete Pads“). Daraus entsteht die Bank „★ Lieblinge“. Geht mit „Bewertungen hochladen“ mit. */
+const LIEBLINGE = "★ Lieblinge";
+function padBew() { if (!T.padBew) { T.padBew = lager("tekk.padbew", null); if (!T.padBew || typeof T.padBew.pads !== "object") T.padBew = { pads: {} }; } return T.padBew; }
+function padBewSichern() { lagern("tekk.padbew", padBew()); T.padBewGesichert = Date.now(); }
+function padBewE(k, name) { const d = padBew().pads; if (!d[k]) d[k] = { n: 0 }; if (name) d[k].name = name; return d[k]; }
+function padBewGeaendert() { T.padBewStand = (T.padBewStand | 0) + 1; T.padLieb = null; padBewSichern(); bewertungenBald(); }
+function bewertungenBald() { clearTimeout(tagebuchMerken.uhr); tagebuchMerken.uhr = setTimeout(() => { tagebuchMerken.uhr = 0; bewertungenSenden(false); }, 10 * 60 * 1000); }
+function padPunkte(e) { return e.weg || e.minus ? -1 : 10 * (e.plus | 0) + 3 * Math.log2(1 + (e.n | 0)); }
+function padWeg() { return Object.keys(padBew().pads).filter((k) => padBew().pads[k].weg).sort(); }
+function padLieblinge() {                          // die besten acht: mindestens ein Pluspunkt oder fünfmal gespielt
+  if (T.padLieb && (T.e.pad_bank === LIEBLINGE || Date.now() - T.padLieb.zeit < 5000)) return T.padLieb.k;
+  const d = padBew().pads;
+  const k = Object.keys(d).filter((x) => ((d[x].plus | 0) > 0 || (d[x].n | 0) >= 5) && padPunkte(d[x]) > 0)
+    .sort((a, b) => padPunkte(d[b]) - padPunkte(d[a]) || (a < b ? 1 : -1)).slice(0, 8);
+  T.padLieb = { k, zeit: Date.now() };
+  return k;
+}
+function padKurz(k) { return String(k).split("/").pop().replace(/^pad (Lesung )?/, ""); }
+function padBaenke() {
   if (!T.padBaenke) T.padBaenke = py("pad_baenke");
-  const stimmen = T.e.pad_stimmen !== false;
-  const schluessel = padBank() + "|" + ((T.p.grundton | 0) % 12) + "|" + T.p.skala + "|" + stimmen;
-  if (!T.pads || T.pads.schluessel !== schluessel) T.pads = { schluessel, bel: py("pad_belegung", padBank(), T.p.grundton | 0, T.p.skala || null, stimmen) };
+  return (padLieblinge().length ? [LIEBLINGE] : []).concat(T.padBaenke);
+}
+function padBank() { const b = T.e.pad_bank || "Stimmen"; return padBaenke().includes(b) ? b : "Stimmen"; }
+function padBelegung() {
+  const stimmen = T.e.pad_stimmen !== false, lieb = padBank() === LIEBLINGE ? padLieblinge() : [];
+  const schluessel = padBank() + "|" + ((T.p.grundton | 0) % 12) + "|" + T.p.skala + "|" + stimmen + "|" + (T.padBewStand | 0) + "|" + lieb.join(",");
+  if (!T.pads || T.pads.schluessel !== schluessel) T.pads = { schluessel, bel: py("pad_belegung", padBank(), T.p.grundton | 0, T.p.skala || null, stimmen, padWeg(), lieb) };
   return T.pads.bel;
+}
+function padBewertBlatt(i) {
+  const pd = padBelegung()[i];
+  if (!pd || !pd.kennung) return;
+  T.padBewPad = { k: pd.kennung, name: pd.name };
+  const e = padBew().pads[pd.kennung] || {};
+  blatt(`<div class="blatt-kopf"><b>Pad ${i + 1} „${esc(pd.name)}“ · ${e.n | 0}× gespielt</b><button data-a="blattZu">Fertig</button></div>
+    <div class="liste bewerten"><button data-a="padBewerten" data-v="plus" style="color:var(--gruen)">+ mag ich ${"★".repeat(e.plus | 0)}</button>
+    <button data-a="padBewerten" data-v="minus"${e.minus ? ' class="an"' : ""}>– eher nicht</button>
+    <button data-a="padBewerten" data-v="weg" style="color:var(--rot)">Ausblenden (ein anderes rückt nach)</button>
+    <button data-a="padBewerten" data-v="neutral" class="leise">Bewertung zurücksetzen</button></div>`, "padbew");
+}
+function padAusgeblendetBlatt() {
+  const w = padWeg();
+  blatt(`<div class="blatt-kopf"><b>Ausgeblendete Pads</b><button data-a="blattZu">Fertig</button></div>` +
+    (w.length ? `<p class="leise">Antippen holt es zurück.</p><div class="liste">` + w.map((k) => `<button data-a="padZurueck" data-v="${esc(k)}">${esc(padBew().pads[k].name || padKurz(k))} <small class="leise">${esc(padKurz(k))}</small></button>`).join("") + `</div>`
+      : `<p class="leise">Nichts ausgeblendet. Ein Pad 2 Sekunden halten = bewerten oder ausblenden.</p>`), "padweg");
 }
 function padSpielen(i) {
   const pd = padBelegung()[i];
   if (!pd || !pd.kennung) return;
+  const e = padBewE(pd.kennung, pd.name);                 // zählen – sagt mehr über den Geschmack als jede Beschreibung
+  e.n = (e.n | 0) + 1; const d = new Date(); e.zuletzt = d.toISOString().slice(0, 10);
+  if (Date.now() - (T.padBewGesichert || 0) > 20000) { padBewSichern(); if (!tagebuchMerken.uhr) bewertungenBald(); }
   klangLaden(pd.slot).then(() => { padSend(); ton({ c: "pad", slot: pd.slot, rate: pd.rate, gain: pd.gain * padWert("pad_laut"), q: T.spielt ? 1 : 0 }); });
 }
+function padZeichen(pd) {
+  const e = pd.kennung && padBew().pads[pd.kennung];
+  if (!e) return "";
+  return e.minus ? `<i class="pp minus">–</i>` : (e.plus ? `<i class="pp">${"●".repeat(e.plus)}</i>` : "");
+}
 function padsHTML() {
-  const baenke = T.padBaenke || [padBank()], nr = baenke.indexOf(padBank());
+  const baenke = padBaenke(), nr = baenke.indexOf(padBank());
   return `<div class="padkopf"><button class="chip klein" data-a="padBankSchritt" data-v="-1" aria-label="vorige Bank">◂</button>` +
     `<button class="padname" data-a="padBankBlatt" aria-label="Bank wählen"><small>Bank</small>&nbsp;${nr + 1}&nbsp;·&nbsp;${esc(padBank())} <small>von ${baenke.length} ▾</small></button>` +
     `<button class="chip klein" data-a="padBankSchritt" data-v="1" aria-label="nächste Bank">▸</button>` +
     `<button class="chip klein fxchip${stimmFx() ? " an" : ""}" style="--k:${STIMM_FX[stimmFx()][1]}" data-a="stimmFxWeiter" aria-label="Stimm-Effekt">FX ${STIMM_FX[stimmFx()][0]}` +
     `${stimmFx() ? `<i style="width:${Math.round(stimmFxSt() * 100)}%"></i>` : ""}</button></div><div class="padfeld">` +
-    padBelegung().map((pd, i) => `<button class="pk${pd.kennung ? "" : " leer"}" style="--k:${FARBEN[pd.farbe]}" data-pad="${i}"><small>${i + 1}</small><b>${esc(pd.name)}</b></button>`).join("") + `</div>`;
+    padBelegung().map((pd, i) => `<button class="pk${pd.kennung ? "" : " leer"}" style="--k:${FARBEN[pd.farbe]}" data-pad="${i}"><small>${i + 1}</small>${padZeichen(pd)}<b>${esc(pd.name)}</b></button>`).join("") + `</div>`;
 }
 const STUFE = { 0: 1, 11: 1, 3: 1, 10: 2, 1: 2, 4: 2, 5: 2, 9: 3, 12: 3, 2: 3, 6: 3, 7: 3, 8: 4 };
 const STUFE_FARBE = { 1: "#463828", 2: "#785a28", 3: "#b07d26", 4: "#e8b04a" };
@@ -265,8 +312,8 @@ function blatt(html, name, voll) {
 }
 // Bank-Menü: oben die Überbegriffe (Tao, Griechen, Feminismus …), darunter die Bänke des gewählten – antippen = laden
 function padKategorien() {
-  if (!T.padKats) { try { T.padKats = py("pad_kategorien"); } catch (e) { return [["Alle", T.padBaenke || [padBank()]]]; } }
-  return T.padKats;
+  if (!T.padKats) { try { T.padKats = py("pad_kategorien"); } catch (e) { return [["Alle", padBaenke()]]; } }
+  return padLieblinge().length ? [[LIEBLINGE, [LIEBLINGE]]].concat(T.padKats) : T.padKats;
 }
 function padGruppe(b) { return String(b).replace(/\s+\d+$/, ""); }
 function padBankBlatt() {
@@ -332,6 +379,7 @@ function menue() {
   }
   if (korb.length) h += `<div class="liste"><button data-a="zurueckholen" class="leise">Gelöschtes zurückholen (${korb.length})</button></div>`;
   h += updateHTML();
+  h += `<div class="liste"><button data-a="padAusgeblendet" class="leise">Ausgeblendete Pads (${padWeg().length}) · Pad 2 s halten = bewerten</button></div>`;
   h += klapp("menue:teilen", "Bewertungen hochladen", teilenHTML, teilenKurz());
   h += klapp("menue:werk", "Fertige Tracks", () => `<div class="reihe">` + I().werk.map((n) => `<button class="chip" data-a="werk" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`, I().werk.length + " Stück");
   h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
@@ -361,7 +409,7 @@ function tagebuchMerken(e) {
   if (liste.length > 3000) { const weg = liste.length - 3000; liste.splice(0, weg); s.gesendet = Math.max(0, s.gesendet - weg); lagern("tekk.teilen", s); }
   lagern("tekk.tagebuch", liste);
   clearTimeout(tagebuchMerken.uhr);
-  tagebuchMerken.uhr = setTimeout(() => bewertungenSenden(false), 10 * 60 * 1000);
+  tagebuchMerken.uhr = setTimeout(() => { tagebuchMerken.uhr = 0; bewertungenSenden(false); }, 10 * 60 * 1000);
 }
 function teilenKurz() {
   const s = teilen(), offen = tagebuch().length - s.gesendet;
@@ -385,13 +433,21 @@ function teilenLesen() {
   return s;
 }
 function b64(text) { const b = new TextEncoder().encode(text); let s = ""; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+function padBericht() {                          // Pads: wie oft gespielt, Pluspunkte, ausgeblendet – die meistgemochten zuerst
+  const d = padBew().pads, ks = Object.keys(d).sort((a, b) => padPunkte(d[b]) - padPunkte(d[a]) || (d[b].n | 0) - (d[a].n | 0));
+  return [`--- Pads: ${ks.length} bewertet oder gespielt, ${ks.reduce((a, k) => a + (d[k].n | 0), 0)} Anschläge insgesamt ---`].concat(ks.map((k) => {
+    const e = d[k], m = "+".repeat(e.plus | 0) + (e.minus ? " eher nicht" : "") + (e.weg ? " AUSGEBLENDET" : "");
+    return `${String(e.n | 0).padStart(5)}×  ${k}  (${e.name || ""})${m ? "  " + m : ""}  zuletzt ${e.zuletzt || "–"}`;
+  })).join("\n");
+}
 async function bewertungenSenden(vonHand) {
   const s = $("#teilen-repo") ? teilenLesen() : teilen(), liste = tagebuch();
   const sagen = (text) => { s.stand = text; lagern("tekk.teilen", s); const el = $("#teilen-stand"); if (el) el.textContent = text; if (vonHand) melde(text, 4); };
   if (!s.token) return vonHand && sagen("Erst Repository und Schlüssel eintragen");
   if (!s.an && !vonHand) return;
   if (bewertungenSenden.laeuft) return;
-  if (liste.length <= s.gesendet && !vonHand) return;
+  const padSumme = Object.values(padBew().pads).reduce((a, e) => a + (e.n | 0), 0) + 1000 * (T.padBewStand | 0);
+  if (liste.length <= s.gesendet && padSumme === (s.pads | 0) && !vonHand) return;
   bewertungenSenden.laeuft = true;
   try {
     const neu = liste.slice(s.gesendet), jetzt = new Date(), z = (n) => String(n).padStart(2, "0");
@@ -401,19 +457,19 @@ async function bewertungenSenden(vonHand) {
       `Gerät ${s.id} · ${T.web ? "Web-App" : "Android-App"}`, "",
       "Bewertungen der Tekk-Maschine (gut/raus je Klang, Punkte aus bewerteten Würfen, Stil+Art)", "",
       "--- Stand (geschmack.json) ---", JSON.stringify({ gut: g.gut, raus: g.raus, punkte: g.punkte, arten: g.arten, wuerfe: g.wuerfe }), "",
-      `--- Tagebuch: ${neu.length} neue Einträge (von ${liste.length}) ---`].concat(neu.map((e) => JSON.stringify(e))).join("\n");
+      `--- Tagebuch: ${neu.length} neue Einträge (von ${liste.length}) ---`].concat(neu.map((e) => JSON.stringify(e)), ["", padBericht()]).join("\n");
     const name = `${zeit}_bewertungen_${s.id}.txt`;
     const r = await fetch(`https://api.github.com/repos/${s.repo}/contents/tekk-handy/${name}`, { method: "PUT",
       headers: { Authorization: "Bearer " + s.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json" },
       body: JSON.stringify({ message: "Tekk-Maschine Handy: " + name, content: b64(text) }) });
-    if (r.ok || r.status === 422) { s.gesendet = liste.length; sagen(`${neu.length} Bewertungen hochgeladen (${z(jetzt.getHours())}:${z(jetzt.getMinutes())} Uhr)`); }
+    if (r.ok || r.status === 422) { s.gesendet = liste.length; s.pads = padSumme; sagen(`${neu.length} Bewertungen hochgeladen (${z(jetzt.getHours())}:${z(jetzt.getMinutes())} Uhr)`); }
     else sagen({ 401: "Schlüssel falsch oder abgelaufen", 403: "Schlüssel darf nicht schreiben (Contents: Read and write?)", 404: "Repository nicht gefunden – oder der Schlüssel gilt nicht dafür" }[r.status] || "GitHub antwortet mit Fehler " + r.status);
   } catch (e) { sagen("Kein Internet – die Bewertungen bleiben auf dem Gerät und gehen später mit"); }
   bewertungenSenden.laeuft = false;
   if (T.blatt === "menue" && !$("#teilen-repo")) blattNeu();
 }
 document.addEventListener("change", (e) => { if (e.target && /^teilen-/.test(e.target.id || "")) teilenLesen(); });
-document.addEventListener("visibilitychange", () => { if (document.hidden) bewertungenSenden(false); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (T.padBew) padBewSichern(); bewertungenSenden(false); } });
 setTimeout(() => bewertungenSenden(false), 20000);        // was beim letzten Mal liegen blieb
 
 // ---- Update aus der App (nur in der Android-App; den Stand liefert die Hülle) ----
@@ -640,9 +696,21 @@ const A = {
   padKatWahl(el) { T.padKat = el.dataset.v; T.padGruppe = null; padBankBlatt(); },
   padGruppeWahl(el) { T.padGruppe = T.padGruppe === el.dataset.v ? null : el.dataset.v; padBankBlatt(); },
   padBankLaden(el) { T.e.pad_bank = el.dataset.v; T.padKat = null; T.padGruppe = null; geaendert(); blattZu(); zeichnen(); },
+  padBewerten(el) {
+    const p = T.padBewPad; if (!p) return;
+    const e = padBewE(p.k, p.name), was = el.dataset.v;
+    if (was === "plus") { e.plus = Math.min(3, (e.plus | 0) + 1); delete e.minus; }
+    else if (was === "minus") { e.minus = true; delete e.plus; }
+    else if (was === "weg") e.weg = true;
+    else { delete e.plus; delete e.minus; delete e.weg; }
+    padBewGeaendert(); blattZu(); zeichnen();
+    melde({ plus: `„${p.name}“: ${"★".repeat(e.plus | 0)}`, minus: `„${p.name}“: eher nicht`, weg: `„${p.name}“ ausgeblendet – ☰ → „Ausgeblendete Pads“ holt es zurück`, neutral: `„${p.name}“: zurückgesetzt` }[was], 2.5);
+  },
+  padAusgeblendet() { padAusgeblendetBlatt(); },
+  padZurueck(el) { const e = padBew().pads[el.dataset.v]; if (e) delete e.weg; padBewGeaendert(); padAusgeblendetBlatt(); zeichnen(); melde("wieder da", 1.2); },
   padBankWahl(el) { T.e.pad_bank = el.dataset.v; geaendert(); zeichnen(); },
   padBankSchritt(el) {                               // Bank vor/zurück – direkt über den Pads
-    const b = T.padBaenke || [padBank()];
+    const b = padBaenke();
     T.e.pad_bank = b[(b.indexOf(padBank()) + (+el.dataset.v || 1) + b.length) % b.length];
     geaendert(); zeichnen();
   },
@@ -888,6 +956,7 @@ window.tekkZurueck = function () {                // Zurück-Taste des Handys: B
 let letzterTipp = { el: null, zeit: 0 }, fingerTipp = 0;
 const zuege = new Map();                           // Finger → Zug (Filter-Feld, Regler) oder angetippter Knopf
 const gehalten = new Map();                        // Finger → gehaltene Live-Fläche
+const padHalt = { id: null, uhr: 0 };              // Finger auf einem Pad: nach 2 s geht das Bewertungsfeld auf
 function aktion(el, e) {
   const f = A[el.dataset.a];
   if (!f) return;
@@ -896,8 +965,11 @@ function aktion(el, e) {
 document.addEventListener("pointerdown", (e) => {
   if (!T.p) return;
   const pd = e.target.closest("[data-pad]");
-  if (pd) {                                        // Pads: schon beim Berühren, nicht erst beim Loslassen
+  if (pd) {                                        // Pads: schon beim Berühren, nicht erst beim Loslassen; 2 s halten = bewerten
     padSpielen(+pd.dataset.pad);
+    clearTimeout(padHalt.uhr);
+    padHalt.id = e.pointerId;
+    padHalt.uhr = setTimeout(() => { padHalt.id = null; padBewertBlatt(+pd.dataset.pad); }, 2000);
     pd.classList.add("blitz"); setTimeout(() => pd.classList.remove("blitz"), 200);
     return;
   }
@@ -945,6 +1017,7 @@ document.addEventListener("pointermove", (e) => {
   if (r.nach) r.nach();
 });
 function fingerWeg(e) {
+  if (padHalt.id === e.pointerId) { clearTimeout(padHalt.uhr); padHalt.id = null; }
   if (gehalten.has(e.pointerId)) { liveSetzen(gehalten.get(e.pointerId), false); gehalten.delete(e.pointerId); }
   if (mal && e.pointerId === mal.id) return malEnde(e);
   const z = zuege.get(e.pointerId);

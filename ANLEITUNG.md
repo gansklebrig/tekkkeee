@@ -1,5 +1,13 @@
 # Tekk-Maschine für Android – Anleitung
 
+## Pads bewerten (ab 1.32)
+
+- **Ein Pad 2 Sekunden halten** öffnet ein kleines Feld: **+ mag ich** (bis zu drei Pluspunkte, als goldene Punkte oben rechts
+  auf dem Pad), **– eher nicht**, **Ausblenden** (ein anderer Klang aus derselben Kategorie rückt nach) und **zurücksetzen**.
+- Jeder Anschlag wird unsichtbar mitgezählt. Daraus entsteht von selbst die Bank **„★ Lieblinge“** (ganz vorn im Bank-Menü).
+- Nichts wird gelöscht: **☰ → „Ausgeblendete Pads“** zeigt alles Ausgeblendete, antippen holt es zurück.
+- Zähler und Bewertungen gehen mit **„Bewertungen hochladen“** mit – so lässt sich ablesen, welche Samples gefallen.
+
 ## Eine Seite zum Spielen (ab 1.4)
 
 Die Muster-Seite gibt es nicht mehr – sie steckt in **Live**. Dort liegt alles gleichzeitig unter den Fingern, ohne zu

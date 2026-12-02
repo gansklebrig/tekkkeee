@@ -226,8 +226,11 @@ def wurf_bewerten(p, gut, vorher):
             "geschmack": geschmack.laden(), "eintrag": _eintrag("wurf gut" if gut else "wurf schlecht", p)}
 
 
-def pad_belegung(bank, grundton, skala=None, stimmen=True):
-    """die acht Pads der Bank (wie am Zynthian): Name, Farbe, Klang, Platz, Geschwindigkeit (zur Tonart gestimmt), Pegel"""
+def pad_belegung(bank, grundton, skala=None, stimmen=True, weg=None, lieblinge=None):
+    """die acht Pads der Bank (wie am Zynthian): Name, Farbe, Klang, Platz, Geschwindigkeit (zur Tonart gestimmt), Pegel.
+    weg: ausgeblendete Kennungen (ein anderer Klang derselben Kategorie rückt nach); lieblinge: Kennungen für „★ Lieblinge“"""
+    if hasattr(pads, "LIEBLINGE"):
+        return pads.belegung(bank, int(grundton), skala, bool(stimmen), weg=tuple(weg or ()), lieblinge=tuple(lieblinge or ()))
     return pads.belegung(bank, int(grundton), skala, bool(stimmen))
 
 
