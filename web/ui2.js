@@ -265,7 +265,7 @@ function blatt(html, name, voll) {
 }
 // Bank-Menü: oben die Überbegriffe (Tao, Griechen, Feminismus …), darunter die Bänke des gewählten – antippen = laden
 function padKategorien() {
-  if (!T.padKats) { try { T.padKats = py("pad_kategorien"); } catch (e) { T.padKats = [["Alle", T.padBaenke || [padBank()]]]; } }
+  if (!T.padKats) { try { T.padKats = py("pad_kategorien"); } catch (e) { return [["Alle", T.padBaenke || [padBank()]]]; } }
   return T.padKats;
 }
 function padBankBlatt() {

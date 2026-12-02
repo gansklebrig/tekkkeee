@@ -369,7 +369,7 @@ def wechsel_ende():
 
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand,
-                                    pad_belegung, pad_baenke, uebergang_bewerten,
+                                    pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 
 
