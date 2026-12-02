@@ -881,22 +881,72 @@ def _verschiebung(kennung, gestimmt, grundton, skala, stimmen):
     return klang.stimmung(kennung, grundton, (0, 7))
 
 
-def belegung(bank, grundton=0, skala=None, stimmen=True):
+LIEBLINGE = "★ Lieblinge"                                    # füllt sich selbst: die meistgespielten und am besten bewerteten Pads
+
+
+def _eintrag(name, farbe, anfaenge, gestimmt, grundton, skala, stimmen):
+    k = _finden(anfaenge)
+    e = {"name": name, "farbe": farbe, "kennung": k, "slot": -1, "rate": 1.0, "gain": 0.8, "st": 0.0}
+    if k:
+        e["slot"] = klang.platz(k)[0]
+        st = _verschiebung(k, gestimmt, int(grundton) % 12, skala, stimmen)
+        if st is not None:
+            e["rate"], e["st"] = round(2.0 ** (st / 12.0), 5), st
+        m = klang.merkmal(k)                                    # Pads stehen vorn: knapp unter der Kick, nicht so leise wie eine Begleitspur
+        if m:
+            e["gain"] = round(max(0.3, min(2.5, 10 ** ((klang.KICK_BEZUG + PAD_DB - m["laut"]) / 20.0))), 3)
+    return e
+
+
+_NACH_KENNUNG = None
+
+
+def nach_kennung():
+    """Kennung („frei/pad Lesung Tao Wasser“) → (Bank, Pad-Zeile) – für die Lieblinge-Bank und das Nachrücken"""
+    global _NACH_KENNUNG
+    if _NACH_KENNUNG is None:
+        _NACH_KENNUNG = {}
+        for b, zeilen in BAENKE.items():
+            for z in zeilen:
+                k = _finden(z[2])
+                if k and k not in _NACH_KENNUNG:
+                    _NACH_KENNUNG[k] = (b, z)
+    return _NACH_KENNUNG
+
+
+def belegung(bank, grundton=0, skala=None, stimmen=True, weg=(), lieblinge=()):
     """→ Liste von acht Einträgen: {"name", "farbe", "kennung", "slot", "rate", "gain", "st"} (kennung None, wenn der Klang fehlt;
-    st = Verschiebung in Halbtönen). stimmen=False: nur die gestimmten Pads (Chops) folgen der Tonart."""
-    raus = []
-    for name, farbe, anfaenge, gestimmt in BAENKE.get(bank) or BAENKE["Stimmen"]:
-        k = _finden(anfaenge)
-        e = {"name": name, "farbe": farbe, "kennung": k, "slot": -1, "rate": 1.0, "gain": 0.8, "st": 0.0}
-        if k:
-            e["slot"] = klang.platz(k)[0]
-            st = _verschiebung(k, gestimmt, int(grundton) % 12, skala, stimmen)
-            if st is not None:
-                e["rate"], e["st"] = round(2.0 ** (st / 12.0), 5), st
-            m = klang.merkmal(k)                            # Pads stehen vorn: knapp unter der Kick, nicht so leise wie eine Begleitspur
-            if m:
-                e["gain"] = round(max(0.3, min(2.5, 10 ** ((klang.KICK_BEZUG + PAD_DB - m["laut"]) / 20.0))), 3)
-        raus.append(e)
+    st = Verschiebung in Halbtönen). stimmen=False: nur die gestimmten Pads (Chops) folgen der Tonart.
+    weg: ausgeblendete Kennungen – an ihre Stelle rückt ein anderer Klang aus derselben Kategorie.
+    lieblinge: Kennungen für die Bank „★ Lieblinge“ (die besten zuerst)."""
+    weg = set(weg or ())
+    if bank == LIEBLINGE:
+        nk = nach_kennung()
+        raus = []
+        for k in lieblinge or ():
+            if k in nk and k not in weg and len(raus) < 8:
+                z = nk[k][1]
+                raus.append(_eintrag(z[0], len(raus), z[2], z[3], grundton, skala, stimmen))
+        while len(raus) < 8:
+            raus.append({"name": "–", "farbe": len(raus), "kennung": None, "slot": -1, "rate": 1.0, "gain": 0.8, "st": 0.0})
+        return raus
+    zeilen = BAENKE.get(bank) or BAENKE["Stimmen"]
+    raus = [_eintrag(name, farbe, anfaenge, gestimmt, grundton, skala, stimmen) for name, farbe, anfaenge, gestimmt in zeilen]
+    if weg and any(e["kennung"] in weg for e in raus):
+        kat = kategorie(bank if bank in BAENKE else "Stimmen")
+        da = {e["kennung"] for e in raus}
+        vorrat = (z for b in BANK_NAMEN if b != bank and kategorie(b) == kat for z in BAENKE[b])
+        for i, e in enumerate(raus):
+            if e["kennung"] not in weg:
+                continue
+            for z in vorrat:
+                k = _finden(z[2])
+                if k and k not in weg and k not in da:
+                    raus[i] = _eintrag(z[0], e["farbe"], z[2], z[3], grundton, skala, stimmen)
+                    da.add(k)
+                    break
+            else:
+                raus[i] = dict(e, name="–", kennung=None, slot=-1)
     return raus
 
 
@@ -923,6 +973,8 @@ EIGENE = "● Eigene"
 
 def kategorie(bank):
     """zu welcher Kategorie gehört diese Bank? (Mikro-Aufnahmen → „● Eigene“)"""
+    if bank == LIEBLINGE:
+        return LIEBLINGE
     if bank not in BAENKE:
         return EIGENE
     for name, anfaenge in KATEGORIEN:

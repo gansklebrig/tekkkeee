@@ -65,3 +65,22 @@ for stil in generator.STILE:
             gesprochen += 1
 assert gesprochen > 20, gesprochen
 print(f"Pads: {len(pads.BANK_NAMEN)} Bänke vollständig, vor dem Drop {gesprochen}-mal gesprochen, {geschrien}-mal geschrien (nur Core/Dark Psy)")
+
+# Ausblenden und Lieblinge
+import lieblinge as _lb  # noqa: E402
+_b = pads.belegung("Tao 3")
+_w = {_b[1]["kennung"]}
+_n = pads.belegung("Tao 3", weg=_w)
+assert _n[1]["kennung"] not in (None, _b[1]["kennung"]) and pads.kategorie(pads.nach_kennung()[_n[1]["kennung"]][0]) == "Tao", "Ausgeblendetes: Ersatz aus derselben Kategorie"
+assert len({e["kennung"] for e in _n}) == 8, "kein Pad doppelt"
+_d = {"pads": {}}
+for _ in range(6):
+    _lb.gespielt(_d, _b[0]["kennung"], "x")
+_lb.plus(_d, _b[2]["kennung"])
+_lb.minus(_d, _b[3]["kennung"])
+for _ in range(9):
+    _lb.gespielt(_d, _b[3]["kennung"])
+assert _lb.lieblinge(_d) == (_b[2]["kennung"], _b[0]["kennung"]), _lb.lieblinge(_d)
+_l = pads.belegung(pads.LIEBLINGE, lieblinge=_lb.lieblinge(_d))
+assert [e["kennung"] for e in _l[:2]] == list(_lb.lieblinge(_d)) and _l[2]["kennung"] is None
+print("Ausblenden und Lieblinge: in Ordnung")

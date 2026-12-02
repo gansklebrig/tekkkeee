@@ -277,6 +277,8 @@ def _in_ebene(app, e, name, an):
             app.alt_fx.add(key)
         return True
     if not an:
+        if e == "REC" and name in NUMMERN:                      # REC + Nummer losgelassen: Halten fürs Bewerten vorbei
+            app.pad_halten(NUMMERN.index(name), False)
         return False
     nr = NUMMERN.index(name) if name in NUMMERN else -1
     if e == "ALT":
@@ -289,7 +291,7 @@ def _in_ebene(app, e, name, an):
                "DREH4": lambda: app.glob_aendern("vol", wert=0.8)}.get(name)
     elif nr >= 0:
         tun = {"MIXER": lambda: app.stumm(nr), "CTRL": lambda: app.spur_wahl(nr, True), "ZS3": lambda: app.muster_wahl(app.bank * 8 + nr),
-               "PAD": lambda: (app.spur_wahl(nr), app.figur_dreh(1)), "TEMPO": lambda: app.szene(nr), "REC": lambda: app.pad_spielen(nr)}[e]
+               "PAD": lambda: (app.spur_wahl(nr), app.figur_dreh(1)), "TEMPO": lambda: app.szene(nr), "REC": lambda: (app.pad_spielen(nr), app.pad_halten(nr, True, name))}[e]
     else:
         tun = {("MIXER", "F1"): lambda: _alle_laut(app), ("MIXER", "F2"): lambda: app.solo(app.spur), ("CTRL", "F1"): app.klang_wahl,
                ("CTRL", "F2"): app.spur_wuerfeln, ("PAD", "F1"): app.rmodus_wechsel, ("PAD", "F2"): app.takt_kopieren,

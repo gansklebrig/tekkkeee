@@ -1166,3 +1166,14 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
 - In den Bank-Listen (Bank-Menü, „Alle Gruppen auf einer Seite“) steht jede Gruppe nur noch einmal: „Tao · 3/13 ▸“ statt Tao,
   Tao 2 … Tao 13. Antippen öffnet die Bänke der Gruppe; Gruppen mit nur einer Bank (Hume, Stimmen …) werden gleich geladen.
 - Am Handy genauso: im Bank-Menü je Gruppe ein Feld, antippen zeigt darunter die Nummern 1, 2, 3 … zum Laden.
+
+## Pads bewerten (ab 0.76)
+
+- **Pad 2 Sekunden halten** (Finger auf dem Pad oder REC halten + Nummer-Taste lange drücken) öffnet ein kleines Feld:
+  **+ mag ich** (bis zu drei Pluspunkte, als goldene Punkte oben rechts auf dem Pad), **– eher nicht**,
+  **Ausblenden** (an seine Stelle rückt ein anderer Klang aus derselben Kategorie) und **Bewertung zurücksetzen**.
+- Jeder Anschlag wird unsichtbar mitgezählt. Daraus entsteht von selbst die Bank **„★ Lieblinge“** (ganz vorn in der Bank-Leiste):
+  die Pads mit Pluspunkten und die oft gespielten. Solange man auf dieser Bank spielt, rutscht nichts herum.
+- Ausgeblendetes wird nie gelöscht: **MENU → „Ausgeblendete Pads“** zeigt alles, antippen holt es zurück.
+- Zähler und Bewertungen gehen mit den anderen Bewertungen ins private Diagnose-Repository (abschaltbar wie bisher) –
+  so lässt sich ablesen, welche Art von Samples gefällt.

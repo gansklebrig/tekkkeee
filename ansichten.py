@@ -501,7 +501,8 @@ def _buehne_klassisch(app):
         for j_, z_ in enumerate(zeilen_):
             B.text(s, z_, 14, (r.centerx, r.centery + S(9) * (2 * j_ - (len(zeilen_) - 1))), (255, 250, 240) if blitz else B.CHAMP, fett=True, max_b=r.w - S(10))
         if da:
-            app.zonen.neu(r, down=lambda q, i=i: app.pad_spielen(i))
+            _plus_punkte(app, r, pd)
+            app.zonen.neu(r, down=lambda q, i=i: (app.pad_spielen(i), app.pad_halten(i, True)), up=lambda q, i=i: app.pad_halten(i, False))
     _bank_leiste(app, 312, 266, 376, 30)                        # Bank-Leiste: ◂ vier Kategorien ▸
     fx = app.stimm_fx()                                         # darunter: Stimm-Effekt (antippen = nächster; REC + Regler 1/2), Pegel, Mikro
     rf = _r(app, 312, 300, 170, 22)
@@ -597,7 +598,17 @@ def _pads(app, x, y, w, h, welle=False):
             if fs is not None:
                 pygame.draw.rect(s, farbe, (r.x + S(4), r.bottom - S(5), int((r.w - S(8)) * min(1.0, fs)), S(3)), border_radius=S(1))
         if da:
-            app.zonen.neu(r, down=lambda q, i=i: app.pad_spielen(i))
+            _plus_punkte(app, r, pd)
+            app.zonen.neu(r, down=lambda q, i=i: (app.pad_spielen(i), app.pad_halten(i, True)), up=lambda q, i=i: app.pad_halten(i, False))
+
+
+def _plus_punkte(app, r, pd):
+    """Pluspunkte (Pad 2 s halten → „+ mag ich“) als goldene Punkte oben rechts; „eher nicht“ als kleiner roter Strich"""
+    e = app.pad_info(pd["kennung"])
+    for k in range(int(e.get("plus", 0))):
+        pygame.draw.circle(app.s, B.GOLD2, (r.right - S(9) - k * S(8), r.y + S(10)), S(3))
+    if e.get("minus"):
+        pygame.draw.rect(app.s, B.ROT, (r.right - S(16), r.y + S(9), S(9), S(2)))
 
 
 def _kategorie_reiter(app, x, y, w, h):

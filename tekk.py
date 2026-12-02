@@ -34,6 +34,7 @@ import bild as B  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
 import geschmack  # noqa: E402
+import lieblinge  # noqa: E402
 import klang  # noqa: E402
 import numpy as np  # noqa: E402
 import mikro  # noqa: E402
@@ -2003,6 +2004,7 @@ class App:
                "ok": self.uebergang_liste},
               {"kopf": True, "text": "Pads und Effekt-Würfe"},
               {"text": "Bühnen-Layout (Spielen → Bühne)", "wert": lambda: dict(self.BUEHNEN_LAYOUTS)[self.buehnen_layout()], "dreh": lambda d: self.buehnen_layout_dreh(d)},
+              {"text": "Ausgeblendete Pads ▸ (Pad 2 s halten = bewerten)", "wert": lambda: str(len(lieblinge.weg_menge(self.bew()))), "ok": self.pad_ausgeblendet_liste},
               {"text": "Pad-Bank wählen ▸ (auch REC halten + Regler 3)", "wert": lambda: self.pad_bank_text(), "ok": self.pad_bank_liste},
               {"text": "Pads: Pegel", "wert": lambda: f"{self.pad_wert('pad_laut') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_laut", d)},
               {"text": "Pads: zur Tonart stimmen", "wert": janein("pad_stimmen"), "dreh": schalter("pad_stimmen", False)},
@@ -2060,10 +2062,15 @@ class App:
             return
         seit = int(self.e.get("tagebuch_gesendet", 0))
         text, gesamt = geschmack.bericht_text(seit)
-        if gesamt <= seit and not sofort:
+        pad_summe = lieblinge.summe(self.bew()) + 1000 * getattr(self, "_bew_stand", 0)
+        pads_neu = pad_summe != int(self.e.get("pads_gesendet", -1))
+        if gesamt <= seit and not pads_neu and not sofort:
             return
+        text += "\n\n" + lieblinge.bericht_text(self._bew)          # Pads: wie oft gespielt, Pluspunkte, ausgeblendet
+        lieblinge.speichern(DATEN, self._bew)
         if bericht.anlegen(DATEN, "bewertungen", text, version(), schlank=True):
             self.e["tagebuch_gesendet"] = gesamt
+            self.e["pads_gesendet"] = pad_summe
             json_speichern(EINST, self.e)
             threading.Thread(target=lambda: bericht.senden(DATEN), daemon=True).start()
             if sofort:
@@ -2625,7 +2632,82 @@ class App:
         """mitgelieferte Bänke, dahinter die eigenen Mikro-Aufnahmen (● …) in der Reihenfolge, in der sie entstanden sind"""
         if getattr(self, "_mikro_baenke", None) is None:
             self._mikro_baenke = [n for n, _ in mikro.baenke(DATEN)]
-        return pads.BANK_NAMEN + self._mikro_baenke
+        vorn = [pads.LIEBLINGE] if self.lieblinge_jetzt() else []
+        return vorn + pads.BANK_NAMEN + self._mikro_baenke
+
+    # ---- Pad-Bewertungen: zählen, Pluspunkte, „eher nicht“, ausblenden (Pad 2 s halten) ----
+    def bew(self):
+        if getattr(self, "_bew", None) is None:
+            self._bew = lieblinge.laden(DATEN)
+            self._bew_stand, self._bew_gesichert = 0, time.monotonic()
+        return self._bew
+
+    def lieblinge_jetzt(self):
+        """die Kennungen der Lieblinge-Bank – höchstens alle 5 s neu ausgerechnet (die Bank-Leiste fragt jedes Bild)"""
+        auf_lieb = self.e.get("pad_bank") == pads.LIEBLINGE          # solange man auf der Bank spielt, rutscht nichts herum
+        schl = (getattr(self, "_bew_stand", 0), 0 if auf_lieb else int(time.monotonic() // 5))
+        if getattr(self, "_lieb", (None,))[0] != schl:
+            self._lieb = (schl, lieblinge.lieblinge(self.bew()))
+        return self._lieb[1]
+
+    def _bew_geaendert(self, sofort=True):
+        self._bew_stand = getattr(self, "_bew_stand", 0) + 1
+        self.geschmack_geaendert = time.monotonic()             # geht zehn Minuten später mit den anderen Bewertungen ins Diagnose-Repository
+        if sofort:
+            lieblinge.speichern(DATEN, self._bew)
+            self._bew_gesichert = time.monotonic()
+
+    def pad_info(self, kennung):
+        return lieblinge.info(self.bew(), kennung)
+
+    def pad_halten(self, i, an, taste=None):
+        """Pad gedrückt (Finger oder REC + Nummer): nach 2 s geht das Bewertungsfeld auf"""
+        self._pad_halt = [i, time.monotonic(), False, taste] if an else None
+
+    def pad_halten_pruefen(self):
+        h = getattr(self, "_pad_halt", None)
+        if h and h[3] and not self.gedrueckt.get(h[3]):         # Taste schon los (auch wenn REC zuerst losgelassen wurde)
+            self._pad_halt = h = None
+        if h and not h[2] and time.monotonic() - h[1] >= 2.0 and self.liste is None:
+            h[2] = True
+            self.pad_bewerten(h[0])
+
+    def pad_bewerten(self, i):
+        bel = self.pad_belegung()
+        if not 0 <= i < len(bel) or not bel[i]["kennung"]:
+            return
+        pd = bel[i]
+        k, name = pd["kennung"], pd["name"]
+        e = lieblinge.info(self.bew(), k)
+
+        def tun(was):
+            {"plus": lambda: lieblinge.plus(self._bew, k, name), "minus": lambda: lieblinge.minus(self._bew, k, name),
+             "weg": lambda: lieblinge.weg(self._bew, k, name), "neutral": lambda: lieblinge.neutral(self._bew, k)}[was]()
+            self._bew_geaendert()
+            self.liste = None
+            self.melde({"plus": f"„{name}“: {'★' * int(lieblinge.info(self._bew, k).get('plus', 0))}", "minus": f"„{name}“: eher nicht",
+                        "weg": f"„{name}“ ausgeblendet – MENU → Pads → „Ausgeblendete“ holt es zurück", "neutral": f"„{name}“: Bewertung zurückgesetzt"}[was], 2.5)
+        plusse = int(e.get("plus", 0))
+        z = [{"text": "+  mag ich" + ("  " + "★" * plusse if plusse else ""), "ok": lambda: tun("plus"), "farbe": B.GRUEN},
+             {"text": "–  eher nicht", "ok": lambda: tun("minus"), "farbe": B.GOLD2 if e.get("minus") else B.CHAMP},
+             {"text": "Ausblenden (ein anderes rückt nach)", "ok": lambda: tun("weg"), "farbe": B.ROT},
+             {"text": "Bewertung zurücksetzen", "ok": lambda: tun("neutral")}]
+        self.liste = B.Liste(self, f"Pad {i + 1} „{name}“ · {int(e.get('n', 0))}× gespielt", z, 0)
+
+    def pad_ausgeblendet_liste(self):
+        """ausgeblendete Pads – antippen = wieder zeigen"""
+        d = self.bew()
+        weg = sorted(lieblinge.weg_menge(d))
+
+        def zurueck(k):
+            lieblinge.zurueck(self._bew, k)
+            self._bew_geaendert()
+            self.pad_ausgeblendet_liste()
+            self.melde("wieder da", 1.2)
+        z = [{"text": lieblinge.info(d, k).get("name") or lieblinge.kurz(k), "wert": lambda k=k: lieblinge.kurz(k), "ok": lambda k=k: zurueck(k)} for k in weg]
+        if not z:
+            z = [{"text": "Nichts ausgeblendet", "ok": lambda: setattr(self, "liste", None)}]
+        self.liste = B.Liste(self, "Ausgeblendete Pads · antippen = zurückholen", z, 0)
 
     def pad_bank_text(self):
         """„8/27 · Tao“ – Nummer der Bank, wie viele es gibt, Name"""
@@ -2638,11 +2720,12 @@ class App:
         return b if b in pads.BAENKE or b in self.pad_bank_namen() else "Stimmen"
 
     def pad_belegung(self):
+        self.bew()
         schluessel = (self.pad_bank(), int(self.projekt.get("grundton", 0)) % 12, self.projekt.get("skala"), bool(self.e.get("pad_stimmen", True)),
-                      getattr(self, "_mikro_stand", 0))
+                      getattr(self, "_mikro_stand", 0), self._bew_stand, self.lieblinge_jetzt() if self.pad_bank() == pads.LIEBLINGE else ())
         if getattr(self, "_pads", (None,))[0] != schluessel:
-            if schluessel[0] in pads.BAENKE:
-                bel = pads.belegung(*schluessel[:4])
+            if schluessel[0] in pads.BAENKE or schluessel[0] == pads.LIEBLINGE:
+                bel = pads.belegung(*schluessel[:4], weg=lieblinge.weg_menge(self._bew), lieblinge=self.lieblinge_jetzt())
             else:
                 bel = mikro.belegung(DATEN, *schluessel[:4], sprache_weit=pads.SPRACHE_WEIT, pad_db=pads.PAD_DB)
             self._pads = (schluessel, bel)
@@ -2667,6 +2750,11 @@ class App:
         self._pad_laden(pd)                                     # (ein Klang, der noch nicht im Speicher ist: erst laden, er kommt dann gleich)
         self.ton.cmd(c="pad", slot=pd["slot"], rate=pd["rate"], gain=pd["gain"] * self.pad_wert("pad_laut"), q=1 if self.spielt() else 0)
         self.pad_blitz[i] = time.monotonic()
+        lieblinge.gespielt(self.bew(), pd["kennung"], pd["name"])   # zählen – sagt mehr über den Geschmack als jede Beschreibung
+        self.geschmack_geaendert = time.monotonic()
+        if time.monotonic() - self._bew_gesichert > 60:
+            lieblinge.speichern(DATEN, self._bew)
+            self._bew_gesichert = time.monotonic()
 
     def pads_laden(self):
         for pd in self.pad_belegung():
@@ -2889,7 +2977,7 @@ class App:
     def pad_kategorien(self):
         """→ [(Name, [Bänke])] – nur Kategorien, die es gibt; eigene Mikro-Bänke als „● Eigene“ hinten"""
         namen = self.pad_bank_namen()
-        erg = [(k, [b for b in namen if pads.kategorie(b) == k]) for k, _ in pads.KATEGORIEN]
+        erg = [(pads.LIEBLINGE, [b for b in namen if b == pads.LIEBLINGE])] + [(k, [b for b in namen if pads.kategorie(b) == k]) for k, _ in pads.KATEGORIEN]
         erg.append((pads.EIGENE, [b for b in namen if pads.kategorie(b) == pads.EIGENE]))
         return [(k, bs) for k, bs in erg if bs]
 
@@ -3247,6 +3335,7 @@ class App:
         if self.geschmack_geaendert and jetzt - self.geschmack_geaendert > 600:
             self.geschmack_geaendert = 0.0
             self.geschmack_senden()
+        self.pad_halten_pruefen()                               # Pad (oder REC + Nummer) 2 s gehalten → Bewertungsfeld
         if self.halte_an:
             self.halte_lauf()
         if time.monotonic() > self.pack_schau:                  # kamen (über die Zentrale, vom Rechner) neue Pack-Klänge? Dann ohne Neustart ins Regal
@@ -3473,6 +3562,8 @@ class App:
     def ende(self):
         self.sichern()
         json_speichern(EINST, self.e)
+        if getattr(self, "_bew", None) is not None:
+            lieblinge.speichern(DATEN, self._bew)
         schreiben_abwarten(8.0)
         try:
             self.led_sock.sendto(b"A 0 0 0", TASTEN_SOCK)

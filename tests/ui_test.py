@@ -1354,6 +1354,45 @@ app.taste("F1", True); app.taste("F1", False)                    # noqa: E702
 app.taste("REC", False)
 pruef(app.pad_bank() != bank_vor, f"REC + F1 = nächste Pad-Bank ({bank_vor} → {app.pad_bank()})")
 foto("36b-buehne-bank")
+# Pad-Bewertungen: zählen, 2 s halten = bewerten, ausblenden, Lieblinge-Bank
+import lieblinge as _lb  # noqa: E402
+_bel = app.pad_belegung()
+_k3 = _bel[2]["kennung"]
+_n_vor = _lb.info(app.bew(), _k3).get("n", 0)
+app.taste("REC", True)
+app.taste("SEL", True)
+app._pad_halt[1] -= 2.5                                          # zwei Sekunden gehalten
+runde()
+pruef(app.liste is not None and "gespielt" in app.liste.titel and _lb.info(app.bew(), _k3).get("n", 0) == _n_vor + 1,
+      "REC + Nummer 2 s halten: Bewertungsfeld geht auf, der Anschlag ist gezählt")
+foto("36k-pad-bewerten")
+app.taste("SEL", False)
+app.taste("REC", False)
+app.liste.nav("ok")
+pruef(_lb.info(app.bew(), _k3).get("plus") == 1 and app.liste is None, "„+ mag ich“ gibt einen Pluspunkt")
+pruef(pads.LIEBLINGE in app.pad_bank_namen() and app.pad_kategorien()[0][0] == pads.LIEBLINGE, "mit einem Pluspunkt gibt es die Bank „★ Lieblinge“ (vorn)")
+app.taste("REC", True)
+app.taste("SEL", True); app.taste("SEL", False)                  # noqa: E702
+app.taste("REC", False)
+runde()
+pruef(app.liste is None, "kurz gedrückt: kein Bewertungsfeld")
+_k2, _name2 = app.pad_belegung()[1]["kennung"], app.pad_belegung()[1]["name"]
+app.pad_bewerten(1)
+app.liste.nav("runter"); app.liste.nav("runter"); app.liste.nav("ok")  # noqa: E702
+pruef(_k2 in _lb.weg_menge(app.bew()) and app.pad_belegung()[1]["kennung"] not in (None, _k2),
+      f"Ausblenden: „{_name2}“ ist weg, „{app.pad_belegung()[1]['name']}“ rückt nach")
+app.pad_ausgeblendet_liste()
+foto("36l-ausgeblendet")
+pruef(len(app.liste.zeilen) == 1, "die Liste „Ausgeblendete Pads“ zeigt es")
+app.liste.nav("ok")
+pruef(not _lb.weg_menge(app.bew()) and app.pad_belegung()[1]["kennung"] == _k2, "antippen holt es zurück")
+app.liste = None
+app.e["pad_bank"] = pads.LIEBLINGE
+pruef(app.pad_belegung()[0]["kennung"] == _k3, "die Lieblinge-Bank spielt das Pad mit dem Pluspunkt")
+app.buehne_zeigen()
+foto("36m-lieblinge")
+pruef("--- Pads:" in _lb.bericht_text(app.bew()) and "+" in _lb.bericht_text(app.bew()), "die Pad-Zähler gehen mit den Bewertungen mit")
+app.e["pad_bank"] = bank_vor
 # Mikro auf die Pads: REC + PLAY startet und beendet die Aufnahme; die fertige Aufnahme wird eine eigene Bank
 del gesendet[:]
 app.taste("REC", True)
