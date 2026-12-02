@@ -273,3 +273,6 @@ label.leise { display: block; margin-top: 6px; }
 #blatt .bankwahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #blatt .bankwahl .chip { padding: 14px 10px; font-size: 16px; text-align: left; }
 #blatt .bankwahl .chip small { color: var(--leise, #a69a8a); margin-right: 4px; }
+#blatt .bankwahl .chip.offen { border-color: var(--gold); }
+#blatt .bankwahl .nummern { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 6px; }
+#blatt .bankwahl .nummern .chip { padding: 10px 0; min-width: 44px; text-align: center; font-size: 15px; }

@@ -103,6 +103,8 @@ Wie am Zynthian (0.63):
 - **Mehr Bänke, mit Nummern (ab 1.27):** über den Pads steht „Bank 8 · Tao von 27“, in der Liste der Bänke hat jede ihre
   Nummer. Neu: Tao 4 und Tao 5 (noch mehr Tao Te King, deutsch) und Trash, Trash 2, Trash 3 – herrlich sinnlose deutsche
   Sätze, ernst vorgelesen („Wie entsorgt man fach- und umweltgerecht sein Getriebeöl?“, „Gössner ist parteilos.“).
+- **Entschlacktes Bank-Menü (ab 1.31):** je Gruppe nur noch ein Feld („Tao 3/13“); antippen zeigt darunter die Nummern
+  1, 2, 3 … zum Laden. Unter „Pads, Flächen, Filterfeld, Stotter“ öffnet „… ▾ wählen“ dasselbe Menü.
 - **Bank-Menü und 82 Bänke (ab 1.30):** den Bank-Namen über den Pads antippen öffnet ein Menü: oben alle Überbegriffe (Tao,
   Griechen, Feminismus, Menschlich, Unsinn, Trance …), darunter deren Bänke – antippen lädt die Bank. ◂ ▸ blättern weiter
   Bank für Bank. Neu: Feminismus 1–3 und Menschlich 1–4.

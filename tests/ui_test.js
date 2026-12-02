@@ -212,7 +212,7 @@ async function ablauf(p, name) {
   pruefe(await T(p, "T.blatt === 'padbank' && document.querySelectorAll('#blatt .katreihe .chip').length >= 5"), "Bank-Name antippen öffnet kein Menü mit den Überbegriffen");
   await p.screenshot({ path: `${fotos}/${name}-08b-bankmenue.png` });
   await tipp(p, '#blatt .katreihe [data-v="Tao"]');
-  pruefe(await T(p, "[...document.querySelectorAll('#blatt .bankwahl .chip')].every((c) => /Tao/.test(c.textContent))"), "Überbegriff „Tao“ zeigt nicht nur Tao-Bänke");
+  pruefe(await T(p, "document.querySelectorAll('#blatt .bankwahl .nummern .chip').length === 13"), "Überbegriff „Tao“ zeigt die Gruppe nicht mit ihren 13 Bänken");
   await tipp(p, '#blatt .bankwahl [data-v="Tao 3"]');
   pruefe(await T(p, "T.e.pad_bank === 'Tao 3' && !T.blatt"), "Bank im Menü antippen lädt sie nicht oder das Menü bleibt offen");
   // Stimm-Effekte: „FX“ über den Pads schaltet durch und geht an den Klang-Kern

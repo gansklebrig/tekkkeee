@@ -184,7 +184,7 @@ function liveHTML() {
     <span style="left:50%;top:6px;transform:translateX(-50%)">▲ ${XY_ZIELE.find((x) => x[0] === T.e.xy)[1]}</span><i></i></div>`) +
     `<div class="flaechen" style="margin-top:6px">${flaechen}</div></div></div>`;
   h += `<div class="zweispaltig" style="margin-top:6px">${rg("g:vol")}${rg("g:dly_fb")}${rg("g:rev_mix")}${rg("g:drive")}</div>`;
-  h += klapp("l:feld", "Pads, Flächen, Filterfeld, Stotter", () => `<div class="reihe"><span class="leise">Pad-Bank:</span>` + (T.padBaenke || ["Stimmen"]).map((b, i) => `<button class="chip klein${b === padBank() ? " an" : ""}" data-a="padBankWahl" data-v="${esc(b)}">${i + 1}&nbsp;${esc(b)}</button>`).join("") +
+  h += klapp("l:feld", "Pads, Flächen, Filterfeld, Stotter", () => `<div class="reihe"><span class="leise">Pad-Bank:</span><button class="chip klein an" data-a="padBankBlatt">${esc(padBank())} ▾ wählen</button>` +
     `</div>` + [["pad_laut", "Pad-Pegel", [0.5, 0.7, 1, 1.4, 2, 2.8]], ["pad_echo", "Pad-Echo", [0, 0.15, 0.3, 0.5, 0.75, 1]], ["pad_hall", "Pad-Hall", [0, 0.15, 0.3, 0.5, 0.75, 1]]].map(([k, n, st]) =>
       `<div class="reihe" style="margin-top:6px"><span class="leise">${n}:</span>` + st.map((v) => `<button class="chip klein${Math.abs(padWert(k) - v) < 0.03 ? " an" : ""}" data-a="padWertWahl" data-k="${k}" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>`).join("") + `
     <div class="reihe" style="margin-top:6px"><span class="leise">Stimm-Effekt:</span>` + STIMM_FX.map(([n], i) => `<button class="chip klein${stimmFx() === i ? " an" : ""}" data-a="stimmFxWahl" data-v="${i}">${n}</button>`).join("") + `</div>
@@ -268,14 +268,24 @@ function padKategorien() {
   if (!T.padKats) { try { T.padKats = py("pad_kategorien"); } catch (e) { return [["Alle", T.padBaenke || [padBank()]]]; } }
   return T.padKats;
 }
+function padGruppe(b) { return String(b).replace(/\s+\d+$/, ""); }
 function padBankBlatt() {
   const kats = padKategorien(), b = padBank();
   const hier = (kats.find(([, bs]) => bs.includes(b)) || kats[0])[0];
   const kat = T.padKat && kats.some(([k]) => k === T.padKat) ? T.padKat : hier;
-  const baenke = (kats.find(([k]) => k === kat) || kats[0])[1], alle = T.padBaenke || [];
-  blatt(`<div class="blatt-kopf"><b>Pad-Bank wählen</b><button data-a="blattZu">Fertig</button></div>
-    <div class="reihe katreihe">` + kats.map(([k, bs]) => `<button class="chip${k === kat ? " an" : ""}${k === hier ? " hier" : ""}" data-a="padKatWahl" data-v="${esc(k)}">${esc(k)} <small>${bs.length}</small></button>`).join("") + `</div>
-    <div class="bankwahl">` + baenke.map((x) => `<button class="chip${x === b ? " an" : ""}" data-a="padBankLaden" data-v="${esc(x)}"><small>${alle.indexOf(x) + 1}</small> ${esc(x)}</button>`).join("") + `</div>`, "padbank");
+  const baenke = (kats.find(([k]) => k === kat) || kats[0])[1];
+  const gruppen = [];                                  // je Gruppe (Tao, Griechen, Carroll …) nur ein Feld
+  for (const x of baenke) { const g = padGruppe(x); const f = gruppen.find(([n]) => n === g); if (f) f[1].push(x); else gruppen.push([g, [x]]); }
+  const offen = T.padGruppe && gruppen.some(([g]) => g === T.padGruppe) ? T.padGruppe : (gruppen.length === 1 ? gruppen[0][0] : null);
+  let h = `<div class="blatt-kopf"><b>Pad-Bank wählen</b><button data-a="blattZu">Fertig</button></div>
+    <div class="reihe katreihe">` + kats.map(([k, bs]) => `<button class="chip${k === kat ? " an" : ""}${k === hier ? " hier" : ""}" data-a="padKatWahl" data-v="${esc(k)}">${esc(k)} <small>${bs.length}</small></button>`).join("") + `</div><div class="bankwahl">`;
+  for (const [g, bs] of gruppen) {
+    const drin = bs.includes(b);
+    h += `<button class="chip${drin ? " an" : ""}${g === offen ? " offen" : ""}" data-a="${bs.length === 1 ? "padBankLaden" : "padGruppeWahl"}" data-v="${esc(bs.length === 1 ? bs[0] : g)}">${esc(g)}` +
+      `${bs.length > 1 ? ` <small>${drin ? bs.indexOf(b) + 1 + "/" : ""}${bs.length} ${g === offen ? "▾" : "▸"}</small>` : ""}</button>`;
+    if (g === offen && bs.length > 1) h += `<div class="nummern">` + bs.map((x, i) => `<button class="chip${x === b ? " an" : ""}" data-a="padBankLaden" data-v="${esc(x)}">${i + 1}</button>`).join("") + `</div>`;
+  }
+  blatt(h + `</div>`, "padbank");
 }
 function blattZu() {
   if (!T.blatt) return false;
@@ -626,9 +636,10 @@ const A = {
     if (pos > 0) melde("Lied geht weiter, wo es stand · „von vorn“ unter Lied-Kette", 2.5);
     ton({ c: "play", an: 1, pos });
   },
-  padBankBlatt() { T.padKat = null; padBankBlatt(); },
-  padKatWahl(el) { T.padKat = el.dataset.v; padBankBlatt(); },
-  padBankLaden(el) { T.e.pad_bank = el.dataset.v; T.padKat = null; geaendert(); blattZu(); zeichnen(); },
+  padBankBlatt() { T.padKat = null; T.padGruppe = null; padBankBlatt(); },
+  padKatWahl(el) { T.padKat = el.dataset.v; T.padGruppe = null; padBankBlatt(); },
+  padGruppeWahl(el) { T.padGruppe = T.padGruppe === el.dataset.v ? null : el.dataset.v; padBankBlatt(); },
+  padBankLaden(el) { T.e.pad_bank = el.dataset.v; T.padKat = null; T.padGruppe = null; geaendert(); blattZu(); zeichnen(); },
   padBankWahl(el) { T.e.pad_bank = el.dataset.v; geaendert(); zeichnen(); },
   padBankSchritt(el) {                               // Bank vor/zurück – direkt über den Pads
     const b = T.padBaenke || [padBank()];
