@@ -126,7 +126,7 @@ function padSpielen(i) {
 function padsHTML() {
   const baenke = T.padBaenke || [padBank()], nr = baenke.indexOf(padBank());
   return `<div class="padkopf"><button class="chip klein" data-a="padBankSchritt" data-v="-1" aria-label="vorige Bank">◂</button>` +
-    `<span class="padname"><small>Bank</small>&nbsp;${nr + 1}&nbsp;·&nbsp;${esc(padBank())} <small>von ${baenke.length}</small></span>` +
+    `<button class="padname" data-a="padBankBlatt" aria-label="Bank wählen"><small>Bank</small>&nbsp;${nr + 1}&nbsp;·&nbsp;${esc(padBank())} <small>von ${baenke.length} ▾</small></button>` +
     `<button class="chip klein" data-a="padBankSchritt" data-v="1" aria-label="nächste Bank">▸</button>` +
     `<button class="chip klein fxchip${stimmFx() ? " an" : ""}" style="--k:${STIMM_FX[stimmFx()][1]}" data-a="stimmFxWeiter" aria-label="Stimm-Effekt">FX ${STIMM_FX[stimmFx()][0]}` +
     `${stimmFx() ? `<i style="width:${Math.round(stimmFxSt() * 100)}%"></i>` : ""}</button></div><div class="padfeld">` +
@@ -262,6 +262,20 @@ function blatt(html, name, voll) {
   b.innerHTML = html;
   $("#blatt-grund").hidden = false;
   T.blatt = name;
+}
+// Bank-Menü: oben die Überbegriffe (Tao, Griechen, Feminismus …), darunter die Bänke des gewählten – antippen = laden
+function padKategorien() {
+  if (!T.padKats) { try { T.padKats = py("pad_kategorien"); } catch (e) { T.padKats = [["Alle", T.padBaenke || [padBank()]]]; } }
+  return T.padKats;
+}
+function padBankBlatt() {
+  const kats = padKategorien(), b = padBank();
+  const hier = (kats.find(([, bs]) => bs.includes(b)) || kats[0])[0];
+  const kat = T.padKat && kats.some(([k]) => k === T.padKat) ? T.padKat : hier;
+  const baenke = (kats.find(([k]) => k === kat) || kats[0])[1], alle = T.padBaenke || [];
+  blatt(`<div class="blatt-kopf"><b>Pad-Bank wählen</b><button data-a="blattZu">Fertig</button></div>
+    <div class="reihe katreihe">` + kats.map(([k, bs]) => `<button class="chip${k === kat ? " an" : ""}${k === hier ? " hier" : ""}" data-a="padKatWahl" data-v="${esc(k)}">${esc(k)} <small>${bs.length}</small></button>`).join("") + `</div>
+    <div class="bankwahl">` + baenke.map((x) => `<button class="chip${x === b ? " an" : ""}" data-a="padBankLaden" data-v="${esc(x)}"><small>${alle.indexOf(x) + 1}</small> ${esc(x)}</button>`).join("") + `</div>`, "padbank");
 }
 function blattZu() {
   if (!T.blatt) return false;
@@ -612,6 +626,9 @@ const A = {
     if (pos > 0) melde("Lied geht weiter, wo es stand · „von vorn“ unter Lied-Kette", 2.5);
     ton({ c: "play", an: 1, pos });
   },
+  padBankBlatt() { T.padKat = null; padBankBlatt(); },
+  padKatWahl(el) { T.padKat = el.dataset.v; padBankBlatt(); },
+  padBankLaden(el) { T.e.pad_bank = el.dataset.v; T.padKat = null; geaendert(); blattZu(); zeichnen(); },
   padBankWahl(el) { T.e.pad_bank = el.dataset.v; geaendert(); zeichnen(); },
   padBankSchritt(el) {                               // Bank vor/zurück – direkt über den Pads
     const b = T.padBaenke || [padBank()];

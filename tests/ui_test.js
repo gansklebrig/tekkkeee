@@ -52,7 +52,7 @@ async function ablauf(p, name) {
   await p.screenshot({ path: `${fotos}/${name}-01-raster.png` });
 
   // ---- aufgeräumt: im Normalfall ist nur das Nötige zu sehen, der Rest liegt in zugeklappten Bereichen ----
-  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 37 };   // live: + Pad-Bank ◂ ▸ und der Stimm-Effekt-Knopf „FX“ (gewünscht: Bänke direkt an den Pads durchschalten)
+  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 38 };   // live: + Pad-Bank ◂ ▸, Bank-Name (öffnet das Bank-Menü) und der Stimm-Effekt-Knopf „FX“ (gewünscht: Bänke direkt an den Pads durchschalten)
   for (const a of Object.keys(grenzen)) {
     await ansicht(p, a);
     const n = await p.locator("#mitte [data-a]:visible, #mitte .rg:visible").count();
@@ -207,6 +207,14 @@ async function ablauf(p, name) {
   await tipp(p, '#mitte .padkopf [aria-label="vorige Bank"]');
   pruefe((await T(p, "padBank()")) === (await T(p, "T.padBaenke[T.padBaenke.length - 1]")), "Bank ◂ geht nicht zurück");
   await tipp(p, '#mitte .padkopf [aria-label="nächste Bank"]');
+  // Bank-Menü: Bank-Name antippen → Überbegriffe → Bank laden
+  await tipp(p, '#mitte .padkopf [aria-label="Bank wählen"]');
+  pruefe(await T(p, "T.blatt === 'padbank' && document.querySelectorAll('#blatt .katreihe .chip').length >= 5"), "Bank-Name antippen öffnet kein Menü mit den Überbegriffen");
+  await p.screenshot({ path: `${fotos}/${name}-08b-bankmenue.png` });
+  await tipp(p, '#blatt .katreihe [data-v="Tao"]');
+  pruefe(await T(p, "[...document.querySelectorAll('#blatt .bankwahl .chip')].every((c) => /Tao/.test(c.textContent))"), "Überbegriff „Tao“ zeigt nicht nur Tao-Bänke");
+  await tipp(p, '#blatt .bankwahl [data-v="Tao 3"]');
+  pruefe(await T(p, "T.e.pad_bank === 'Tao 3' && !T.blatt"), "Bank im Menü antippen lädt sie nicht oder das Menü bleibt offen");
   // Stimm-Effekte: „FX“ über den Pads schaltet durch und geht an den Klang-Kern
   await p.evaluate(() => { window.__fx = []; const alt = window.ton; window.ton = (b) => { if (b && b.c === "pad_fx") window.__fx.push(b); return alt(b); }; T.e.stimm_fx = 0; });
   await tipp(p, '#mitte .padkopf [aria-label="Stimm-Effekt"]');

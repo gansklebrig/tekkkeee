@@ -264,3 +264,12 @@ label.leise { display: block; margin-top: 6px; }
 .karte-klaenge span { color: var(--leise); }
 .karte-klaenge b { font-weight: normal; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .karte-klaenge .ausreisser span, .karte-klaenge .ausreisser b { color: #ff6096; }
+
+/* Bank-Name über den Pads: antippen öffnet das Bank-Menü */
+.padkopf button.padname { background: none; border: 0; color: inherit; font: inherit; padding: 6px 4px; cursor: pointer; }
+.padkopf button.padname small:last-child { color: var(--gold); }
+#blatt .katreihe { flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+#blatt .katreihe .chip.hier:not(.an) { border-color: var(--gold); }
+#blatt .bankwahl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+#blatt .bankwahl .chip { padding: 14px 10px; font-size: 16px; text-align: left; }
+#blatt .bankwahl .chip small { color: var(--leise, #a69a8a); margin-right: 4px; }

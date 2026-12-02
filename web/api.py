@@ -235,6 +235,14 @@ def pad_baenke():
     return pads.BANK_NAMEN
 
 
+def pad_kategorien():
+    """Überbegriffe für das Bank-Menü: [[Name, [Bänke]], …] in der Reihenfolge der Bänke"""
+    erg = {}
+    for b in pads.BANK_NAMEN:
+        erg.setdefault(pads.kategorie(b), []).append(b)
+    return [[k, v] for k, v in erg.items()]
+
+
 def uebergang_bewerten(p, gut, u):
     """Bewertung des letzten Übergangs (Wurfkarte) → die Zeile fürs Tagebuch"""
     try:
