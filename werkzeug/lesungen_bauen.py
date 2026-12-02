@@ -30,7 +30,7 @@ FB.MAX.update(pad=17.0)
 
 
 def finden(ordner, name):
-    for wurzel, _, dateien in os.walk(ordner):
+    for wurzel, _, dateien in os.walk(ordner, followlinks=True):
         if name in dateien:
             return os.path.join(wurzel, name)
     raise FileNotFoundError(name)

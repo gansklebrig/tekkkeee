@@ -4863,6 +4863,198 @@
 "sicher": 0.38,
 "ton": 68.28
 },
+"frei/pad Lesung Adler Change Places": {
+"flach": 0.002,
+"hell": 482,
+"lang": 4.242,
+"laut": -3.8,
+"sicher": 0.6,
+"ton": 50.45
+},
+"frei/pad Lesung Adler Divine Completeness": {
+"flach": 0.001,
+"hell": 452,
+"lang": 3.987,
+"laut": -6.2,
+"sicher": 0.5,
+"ton": 51.73
+},
+"frei/pad Lesung Adler Fallen As He Did": {
+"flach": 0.001,
+"hell": 489,
+"lang": 3.007,
+"laut": -4.7,
+"sicher": 0.5,
+"ton": 53.22
+},
+"frei/pad Lesung Adler Far More": {
+"flach": 0.0,
+"hell": 396,
+"lang": 4.185,
+"laut": -4.3,
+"sicher": 0.71,
+"ton": 53.2
+},
+"frei/pad Lesung Adler Farthest Bounds": {
+"flach": 0.001,
+"hell": 447,
+"lang": 4.232,
+"laut": -4.8,
+"sicher": 0.84,
+"ton": 57.67
+},
+"frei/pad Lesung Adler Forgiveness": {
+"flach": 0.001,
+"hell": 480,
+"lang": 3.292,
+"laut": -4.0,
+"sicher": 0.5,
+"ton": 65.38
+},
+"frei/pad Lesung Adler Good And Goodness": {
+"flach": 0.001,
+"hell": 447,
+"lang": 4.467,
+"laut": -5.1,
+"sicher": 0.96,
+"ton": 50.51
+},
+"frei/pad Lesung Adler Great Secret": {
+"flach": 0.001,
+"hell": 487,
+"lang": 4.986,
+"laut": -4.3,
+"sicher": 0.5,
+"ton": 53.41
+},
+"frei/pad Lesung Adler Human Shape": {
+"flach": 0.0,
+"hell": 353,
+"lang": 2.713,
+"laut": -5.9,
+"sicher": 0.69,
+"ton": 46.66
+},
+"frei/pad Lesung Adler My Neighbour": {
+"flach": 0.0,
+"hell": 335,
+"lang": 2.573,
+"laut": -4.1,
+"sicher": 0.5,
+"ton": 65.31
+},
+"frei/pad Lesung Adler Nirvana": {
+"flach": 0.001,
+"hell": 401,
+"lang": 2.974,
+"laut": -6.4,
+"sicher": 0.72,
+"ton": 49.57
+},
+"frei/pad Lesung Adler Sin In The Abstract": {
+"flach": 0.003,
+"hell": 486,
+"lang": 2.698,
+"laut": -4.6,
+"sicher": 0.83,
+"ton": 50.61
+},
+"frei/pad Lesung Adler Still Beautiful": {
+"flach": 0.001,
+"hell": 409,
+"lang": 3.642,
+"laut": -4.5,
+"sicher": 0.5,
+"ton": 52.72
+},
+"frei/pad Lesung Adler Take Care Of Themselves": {
+"flach": 0.003,
+"hell": 563,
+"lang": 3.582,
+"laut": -3.9,
+"sicher": 0.68,
+"ton": 55.59
+},
+"frei/pad Lesung Adler The Contradiction": {
+"flach": 0.001,
+"hell": 366,
+"lang": 2.698,
+"laut": -5.3,
+"sicher": 0.77,
+"ton": 48.88
+},
+"frei/pad Lesung Adler Theory In The Air": {
+"flach": 0.001,
+"hell": 381,
+"lang": 2.823,
+"laut": -4.8,
+"sicher": 0.6,
+"ton": 51.74
+},
+"frei/pad Lesung Adler Thy Last Hour": {
+"flach": 0.001,
+"hell": 451,
+"lang": 2.306,
+"laut": -4.7,
+"sicher": 0.72,
+"ton": 56.13
+},
+"frei/pad Lesung Adler To The Finish": {
+"flach": 0.001,
+"hell": 423,
+"lang": 3.28,
+"laut": -4.2,
+"sicher": 0.6,
+"ton": 48.41
+},
+"frei/pad Lesung Adler Tough Fibre": {
+"flach": 0.002,
+"hell": 457,
+"lang": 5.353,
+"laut": -4.7,
+"sicher": 0.78,
+"ton": 47.17
+},
+"frei/pad Lesung Adler Truly Two": {
+"flach": 0.001,
+"hell": 396,
+"lang": 8.243,
+"laut": -4.8,
+"sicher": 0.5,
+"ton": 49.05
+},
+"frei/pad Lesung Adler Ultimate End": {
+"flach": 0.001,
+"hell": 440,
+"lang": 1.933,
+"laut": -5.0,
+"sicher": 0.79,
+"ton": 51.44
+},
+"frei/pad Lesung Adler Unperturbed": {
+"flach": 0.001,
+"hell": 477,
+"lang": 2.795,
+"laut": -4.5,
+"sicher": 0.3,
+"ton": 46.3
+},
+"frei/pad Lesung Adler What We Have Been": {
+"flach": 0.0,
+"hell": 363,
+"lang": 3.094,
+"laut": -4.6,
+"sicher": 0.5,
+"ton": 48.32
+},
+"frei/pad Lesung Adler Within Reach": {
+"flach": 0.0,
+"hell": 365,
+"lang": 3.594,
+"laut": -5.4,
+"sicher": 0.5,
+"ton": 51.75
+},
 "frei/pad Lesung Anaxagoras All Together": {
 "flach": 0.002,
 "hell": 544,
@@ -4918,6 +5110,966 @@
 "laut": -5.9,
 "sicher": 0.5,
 "ton": 49.63
+},
+"frei/pad Lesung Ballade Any Food": {
+"flach": 0.0,
+"hell": 340,
+"lang": 4.283,
+"laut": -3.2,
+"sicher": 0.5,
+"ton": 62.34
+},
+"frei/pad Lesung Ballade Apollo": {
+"flach": 0.0,
+"hell": 720,
+"lang": 1.435,
+"laut": -4.6,
+"sicher": 0.84,
+"ton": 57.64
+},
+"frei/pad Lesung Ballade Beg Your Bacon": {
+"flach": 0.001,
+"hell": 812,
+"lang": 4.26,
+"laut": -4.1,
+"sicher": 0.97,
+"ton": 55.6
+},
+"frei/pad Lesung Ballade Bloody Wars": {
+"flach": 0.001,
+"hell": 622,
+"lang": 4.381,
+"laut": -3.2,
+"sicher": 0.63,
+"ton": 55.3
+},
+"frei/pad Lesung Ballade Box Of Gold": {
+"flach": 0.004,
+"hell": 696,
+"lang": 5.99,
+"laut": -5.7,
+"sicher": 0.94,
+"ton": 57.24
+},
+"frei/pad Lesung Ballade Breakfast": {
+"flach": 0.0,
+"hell": 483,
+"lang": 3.007,
+"laut": -4.7,
+"sicher": 0.99,
+"ton": 56.77
+},
+"frei/pad Lesung Ballade Bushy Tail": {
+"flach": 0.003,
+"hell": 904,
+"lang": 6.821,
+"laut": -4.9,
+"sicher": 0.77,
+"ton": 59.81
+},
+"frei/pad Lesung Ballade Constant Mistress": {
+"flach": 0.002,
+"hell": 786,
+"lang": 3.976,
+"laut": -4.3,
+"sicher": 0.5,
+"ton": 61.04
+},
+"frei/pad Lesung Ballade Ding Dong": {
+"flach": 0.003,
+"hell": 566,
+"lang": 3.358,
+"laut": -4.1,
+"sicher": 0.97,
+"ton": 62.0
+},
+"frei/pad Lesung Ballade Ghosts And Shadows": {
+"flach": 0.004,
+"hell": 1051,
+"lang": 3.642,
+"laut": -3.2,
+"sicher": 0.97,
+"ton": 58.06
+},
+"frei/pad Lesung Ballade Hey Down": {
+"flach": 0.0,
+"hell": 427,
+"lang": 3.534,
+"laut": -6.6,
+"sicher": 0.75,
+"ton": 54.26
+},
+"frei/pad Lesung Ballade Horse Of Air": {
+"flach": 0.004,
+"hell": 779,
+"lang": 4.449,
+"laut": -5.0,
+"sicher": 0.6,
+"ton": 58.53
+},
+"frei/pad Lesung Ballade Injure Nothing": {
+"flach": 0.0,
+"hell": 482,
+"lang": 4.156,
+"laut": -5.1,
+"sicher": 0.5,
+"ton": 63.79
+},
+"frei/pad Lesung Ballade Moustache": {
+"flach": 0.002,
+"hell": 846,
+"lang": 9.037,
+"laut": -5.2,
+"sicher": 0.6,
+"ton": 44.97
+},
+"frei/pad Lesung Ballade Never Despair": {
+"flach": 0.002,
+"hell": 719,
+"lang": 6.053,
+"laut": -5.0,
+"sicher": 0.98,
+"ton": 54.8
+},
+"frei/pad Lesung Ballade Never Waked": {
+"flach": 0.002,
+"hell": 753,
+"lang": 3.765,
+"laut": -4.3,
+"sicher": 0.5,
+"ton": 55.34
+},
+"frei/pad Lesung Ballade Night Crow": {
+"flach": 0.001,
+"hell": 489,
+"lang": 3.993,
+"laut": -4.4,
+"sicher": 0.51,
+"ton": 60.47
+},
+"frei/pad Lesung Ballade Three Ravens": {
+"flach": 0.0,
+"hell": 456,
+"lang": 3.655,
+"laut": -6.6,
+"sicher": 0.6,
+"ton": 50.08
+},
+"frei/pad Lesung Ballade Tom Rhinoceros": {
+"flach": 0.003,
+"hell": 894,
+"lang": 4.648,
+"laut": -4.8,
+"sicher": 0.79,
+"ton": 58.5
+},
+"frei/pad Lesung Ballade Twinkydoodle": {
+"flach": 0.01,
+"hell": 1039,
+"lang": 6.527,
+"laut": -4.8,
+"sicher": 0.6,
+"ton": 56.37
+},
+"frei/pad Lesung Ballade Wholesome Hunger": {
+"flach": 0.0,
+"hell": 440,
+"lang": 1.703,
+"laut": -5.2,
+"sicher": 0.74,
+"ton": 56.91
+},
+"frei/pad Lesung Ballade Will Decay": {
+"flach": 0.001,
+"hell": 368,
+"lang": 2.504,
+"laut": -10.1,
+"sicher": 0.77,
+"ton": 56.04
+},
+"frei/pad Lesung Ballade World's End": {
+"flach": 0.001,
+"hell": 659,
+"lang": 4.344,
+"laut": -4.4,
+"sicher": 0.99,
+"ton": 60.41
+},
+"frei/pad Lesung Ballade Yo Ho Ho": {
+"flach": 0.0,
+"hell": 952,
+"lang": 1.969,
+"laut": -3.9,
+"sicher": 0.7,
+"ton": 67.19
+},
+"frei/pad Lesung Carroll Absolute Blank": {
+"flach": 0.005,
+"hell": 727,
+"lang": 6.428,
+"laut": -4.9,
+"sicher": 0.41,
+"ton": 42.53
+},
+"frei/pad Lesung Carroll Absolute Prostration": {
+"flach": 0.002,
+"hell": 484,
+"lang": 4.327,
+"laut": -5.2,
+"sicher": 0.82,
+"ton": 57.39
+},
+"frei/pad Lesung Carroll Ahead Of The Fashion": {
+"flach": 0.003,
+"hell": 683,
+"lang": 5.57,
+"laut": -5.6,
+"sicher": 0.48,
+"ton": 43.4
+},
+"frei/pad Lesung Carroll An Idiot": {
+"flach": 0.0,
+"hell": 311,
+"lang": 2.845,
+"laut": -6.7,
+"sicher": 0.5,
+"ton": 43.63
+},
+"frei/pad Lesung Carroll Balanced Mind": {
+"flach": 0.003,
+"hell": 386,
+"lang": 7.003,
+"laut": -6.4,
+"sicher": 0.5,
+"ton": 46.16
+},
+"frei/pad Lesung Carroll Boojum": {
+"flach": 0.005,
+"hell": 327,
+"lang": 6.649,
+"laut": -8.5,
+"sicher": 0.31,
+"ton": 80.5
+},
+"frei/pad Lesung Carroll But A Thought": {
+"flach": 0.01,
+"hell": 1648,
+"lang": 1.886,
+"laut": -5.5,
+"sicher": 0.5,
+"ton": 54.58
+},
+"frei/pad Lesung Carroll But The Brain": {
+"flach": 0.0,
+"hell": 527,
+"lang": 6.155,
+"laut": -7.2,
+"sicher": 0.85,
+"ton": 46.75
+},
+"frei/pad Lesung Carroll Cheese Of Chalk": {
+"flach": 0.005,
+"hell": 672,
+"lang": 2.044,
+"laut": -4.8,
+"sicher": 0.96,
+"ton": 60.84
+},
+"frei/pad Lesung Carroll Choose The Sea": {
+"flach": 0.0,
+"hell": 350,
+"lang": 11.211,
+"laut": -7.3,
+"sicher": 0.6,
+"ton": 45.4
+},
+"frei/pad Lesung Carroll Conventional Signs": {
+"flach": 0.002,
+"hell": 415,
+"lang": 3.785,
+"laut": -5.1,
+"sicher": 0.77,
+"ton": 43.24
+},
+"frei/pad Lesung Carroll Courage Is Perfect": {
+"flach": 0.001,
+"hell": 459,
+"lang": 4.939,
+"laut": -7.5,
+"sicher": 0.75,
+"ton": 46.45
+},
+"frei/pad Lesung Carroll Didn't Matter": {
+"flach": 0.001,
+"hell": 274,
+"lang": 5.205,
+"laut": -7.0,
+"sicher": 0.5,
+"ton": 53.62
+},
+"frei/pad Lesung Carroll Engaging": {
+"flach": 0.001,
+"hell": 290,
+"lang": 7.495,
+"laut": -4.2,
+"sicher": 0.96,
+"ton": 49.46
+},
+"frei/pad Lesung Carroll Failed Entirely": {
+"flach": 0.001,
+"hell": 267,
+"lang": 8.163,
+"laut": -6.1,
+"sicher": 0.97,
+"ton": 48.08
+},
+"frei/pad Lesung Carroll Forgotten His Name": {
+"flach": 0.001,
+"hell": 348,
+"lang": 5.91,
+"laut": -5.2,
+"sicher": 0.79,
+"ton": 45.03
+},
+"frei/pad Lesung Carroll Full Of Blubber": {
+"flach": 0.007,
+"hell": 974,
+"lang": 3.48,
+"laut": -6.2,
+"sicher": 0.6,
+"ton": 50.68
+},
+"frei/pad Lesung Carroll Gibber": {
+"flach": 0.0,
+"hell": 577,
+"lang": 3.119,
+"laut": -2.7,
+"sicher": 0.6,
+"ton": 61.54
+},
+"frei/pad Lesung Carroll Golden Slime": {
+"flach": 0.001,
+"hell": 433,
+"lang": 4.494,
+"laut": -5.2,
+"sicher": 0.5,
+"ton": 57.49
+},
+"frei/pad Lesung Carroll Guilty": {
+"flach": 0.001,
+"hell": 290,
+"lang": 5.576,
+"laut": -5.3,
+"sicher": 0.62,
+"ton": 47.96
+},
+"frei/pad Lesung Carroll Have I Slept": {
+"flach": 0.0,
+"hell": 580,
+"lang": 2.225,
+"laut": -3.9,
+"sicher": 0.78,
+"ton": 65.05
+},
+"frei/pad Lesung Carroll Hebrew And Dutch": {
+"flach": 0.002,
+"hell": 371,
+"lang": 11.281,
+"laut": -5.3,
+"sicher": 0.38,
+"ton": 40.65
+},
+"frei/pad Lesung Carroll Human Perversity": {
+"flach": 0.001,
+"hell": 317,
+"lang": 5.745,
+"laut": -6.6,
+"sicher": 0.5,
+"ton": 45.3
+},
+"frei/pad Lesung Carroll Jubjub": {
+"flach": 0.003,
+"hell": 916,
+"lang": 3.448,
+"laut": -10.0,
+"sicher": 0.6,
+"ton": 36.95
+},
+"frei/pad Lesung Carroll Judicious Advice": {
+"flach": 0.002,
+"hell": 428,
+"lang": 7.13,
+"laut": -5.5,
+"sicher": 0.6,
+"ton": 47.28
+},
+"frei/pad Lesung Carroll Little Souls": {
+"flach": 0.001,
+"hell": 405,
+"lang": 4.993,
+"laut": -5.3,
+"sicher": 0.7,
+"ton": 64.1
+},
+"frei/pad Lesung Carroll Made Of Money": {
+"flach": 0.0,
+"hell": 547,
+"lang": 5.017,
+"laut": -4.4,
+"sicher": 0.5,
+"ton": 63.25
+},
+"frei/pad Lesung Carroll Mental Squint": {
+"flach": 0.0,
+"hell": 233,
+"lang": 8.728,
+"laut": -5.2,
+"sicher": 0.45,
+"ton": 62.87
+},
+"frei/pad Lesung Carroll Mystic Awful": {
+"flach": 0.001,
+"hell": 320,
+"lang": 2.623,
+"laut": -7.6,
+"sicher": 0.5,
+"ton": 50.02
+},
+"frei/pad Lesung Carroll No Escape": {
+"flach": 0.011,
+"hell": 1650,
+"lang": 1.397,
+"laut": -5.7,
+"sicher": 0.5,
+"ton": 53.9
+},
+"frei/pad Lesung Carroll Perfectly True": {
+"flach": 0.003,
+"hell": 642,
+"lang": 8.025,
+"laut": -5.3,
+"sicher": 0.52,
+"ton": 38.79
+},
+"frei/pad Lesung Carroll Place For A Snark": {
+"flach": 0.002,
+"hell": 393,
+"lang": 5.241,
+"laut": -7.3,
+"sicher": 0.4,
+"ton": 76.37
+},
+"frei/pad Lesung Carroll Quivering Curds": {
+"flach": 0.001,
+"hell": 292,
+"lang": 6.535,
+"laut": -6.5,
+"sicher": 0.82,
+"ton": 35.67
+},
+"frei/pad Lesung Carroll Saddest Music": {
+"flach": 0.009,
+"hell": 1177,
+"lang": 4.085,
+"laut": -6.8,
+"sicher": 0.6,
+"ton": 46.47
+},
+"frei/pad Lesung Carroll Sailed Backwards": {
+"flach": 0.001,
+"hell": 331,
+"lang": 4.821,
+"laut": -6.2,
+"sicher": 0.83,
+"ton": 48.09
+},
+"frei/pad Lesung Carroll Sensation": {
+"flach": 0.001,
+"hell": 326,
+"lang": 4.025,
+"laut": -5.6,
+"sicher": 0.98,
+"ton": 47.95
+},
+"frei/pad Lesung Carroll Seventy Years": {
+"flach": 0.002,
+"hell": 349,
+"lang": 5.873,
+"laut": -6.9,
+"sicher": 0.5,
+"ton": 48.94
+},
+"frei/pad Lesung Carroll Silence Supreme": {
+"flach": 0.003,
+"hell": 494,
+"lang": 4.822,
+"laut": -6.6,
+"sicher": 0.93,
+"ton": 40.62
+},
+"frei/pad Lesung Carroll Smiles And Soap": {
+"flach": 0.002,
+"hell": 500,
+"lang": 5.735,
+"laut": -5.9,
+"sicher": 0.67,
+"ton": 34.86
+},
+"frei/pad Lesung Carroll Spasmodic": {
+"flach": 0.001,
+"hell": 298,
+"lang": 2.184,
+"laut": -5.3,
+"sicher": 0.5,
+"ton": 53.54
+},
+"frei/pad Lesung Carroll Strangeness": {
+"flach": 0.0,
+"hell": 456,
+"lang": 5.409,
+"laut": -4.3,
+"sicher": 0.98,
+"ton": 63.62
+},
+"frei/pad Lesung Carroll Striking A Light": {
+"flach": 0.002,
+"hell": 380,
+"lang": 6.389,
+"laut": -5.7,
+"sicher": 0.48,
+"ton": 40.77
+},
+"frei/pad Lesung Carroll The More Exceeds": {
+"flach": 0.007,
+"hell": 1512,
+"lang": 1.931,
+"laut": -4.4,
+"sicher": 0.86,
+"ton": 57.78
+},
+"frei/pad Lesung Carroll The Sea": {
+"flach": 0.0,
+"hell": 264,
+"lang": 4.598,
+"laut": -6.1,
+"sicher": 0.73,
+"ton": 43.58
+},
+"frei/pad Lesung Carroll Three Times": {
+"flach": 0.003,
+"hell": 616,
+"lang": 3.519,
+"laut": -5.2,
+"sicher": 0.31,
+"ton": 72.47
+},
+"frei/pad Lesung Carroll Tibbets": {
+"flach": 0.001,
+"hell": 675,
+"lang": 2.35,
+"laut": -5.9,
+"sicher": 0.5,
+"ton": 55.76
+},
+"frei/pad Lesung Carroll Toasted Cheese": {
+"flach": 0.001,
+"hell": 391,
+"lang": 5.423,
+"laut": -6.7,
+"sicher": 0.79,
+"ton": 44.74
+},
+"frei/pad Lesung Carroll Toothache": {
+"flach": 0.002,
+"hell": 440,
+"lang": 1.91,
+"laut": -5.5,
+"sicher": 0.66,
+"ton": 60.09
+},
+"frei/pad Lesung Carroll Try All That You Don't": {
+"flach": 0.002,
+"hell": 474,
+"lang": 2.904,
+"laut": -4.9,
+"sicher": 0.5,
+"ton": 52.01
+},
+"frei/pad Lesung Carroll Unpleasant People": {
+"flach": 0.001,
+"hell": 263,
+"lang": 6.12,
+"laut": -6.1,
+"sicher": 0.5,
+"ton": 56.38
+},
+"frei/pad Lesung Carroll Utter Inanity": {
+"flach": 0.002,
+"hell": 319,
+"lang": 5.368,
+"laut": -5.2,
+"sicher": 0.84,
+"ton": 48.35
+},
+"frei/pad Lesung Carroll Vanish Away": {
+"flach": 0.003,
+"hell": 306,
+"lang": 6.185,
+"laut": -8.2,
+"sicher": 0.49,
+"ton": 71.48
+},
+"frei/pad Lesung Carroll What's O'Clock": {
+"flach": 0.001,
+"hell": 522,
+"lang": 2.08,
+"laut": -4.7,
+"sicher": 0.99,
+"ton": 59.75
+},
+"frei/pad Lesung Carroll Wings": {
+"flach": 0.0,
+"hell": 438,
+"lang": 5.385,
+"laut": -5.7,
+"sicher": 0.8,
+"ton": 65.62
+},
+"frei/pad Lesung Carroll Wretched Night": {
+"flach": 0.0,
+"hell": 605,
+"lang": 3.821,
+"laut": -2.6,
+"sicher": 0.68,
+"ton": 56.97
+},
+"frei/pad Lesung Carroll X Squared": {
+"flach": 0.001,
+"hell": 446,
+"lang": 5.128,
+"laut": -4.6,
+"sicher": 0.68,
+"ton": 54.1
+},
+"frei/pad Lesung Chesterton A Drum": {
+"flach": 0.0,
+"hell": 399,
+"lang": 2.86,
+"laut": -5.9,
+"sicher": 0.66,
+"ton": 47.77
+},
+"frei/pad Lesung Chesterton A Good Murder": {
+"flach": 0.001,
+"hell": 642,
+"lang": 3.526,
+"laut": -5.0,
+"sicher": 0.81,
+"ton": 53.25
+},
+"frei/pad Lesung Chesterton A Hundred Arts": {
+"flach": 0.008,
+"hell": 1023,
+"lang": 3.521,
+"laut": -7.9,
+"sicher": 0.47,
+"ton": 42.27
+},
+"frei/pad Lesung Chesterton A Squeak": {
+"flach": 0.001,
+"hell": 380,
+"lang": 2.364,
+"laut": -4.4,
+"sicher": 0.5,
+"ton": 54.6
+},
+"frei/pad Lesung Chesterton A Toy And A Trick": {
+"flach": 0.009,
+"hell": 719,
+"lang": 5.132,
+"laut": -3.9,
+"sicher": 0.75,
+"ton": 47.55
+},
+"frei/pad Lesung Chesterton Abolishes Something": {
+"flach": 0.001,
+"hell": 474,
+"lang": 4.196,
+"laut": -3.2,
+"sicher": 0.76,
+"ton": 54.49
+},
+"frei/pad Lesung Chesterton Beetroots": {
+"flach": 0.014,
+"hell": 1598,
+"lang": 4.714,
+"laut": -4.9,
+"sicher": 0.5,
+"ton": 59.12
+},
+"frei/pad Lesung Chesterton Coal Owner": {
+"flach": 0.009,
+"hell": 1104,
+"lang": 2.466,
+"laut": -7.8,
+"sicher": 0.41,
+"ton": 47.84
+},
+"frei/pad Lesung Chesterton Cosmic Conspirators": {
+"flach": 0.002,
+"hell": 558,
+"lang": 3.983,
+"laut": -5.9,
+"sicher": 0.69,
+"ton": 60.79
+},
+"frei/pad Lesung Chesterton Defining": {
+"flach": 0.001,
+"hell": 366,
+"lang": 2.506,
+"laut": -5.4,
+"sicher": 0.95,
+"ton": 53.32
+},
+"frei/pad Lesung Chesterton Easy To Please": {
+"flach": 0.007,
+"hell": 716,
+"lang": 3.624,
+"laut": -4.7,
+"sicher": 0.6,
+"ton": 56.67
+},
+"frei/pad Lesung Chesterton Enthusiasm For Pigs": {
+"flach": 0.001,
+"hell": 386,
+"lang": 3.109,
+"laut": -5.3,
+"sicher": 0.6,
+"ton": 51.32
+},
+"frei/pad Lesung Chesterton Extraordinary Visions": {
+"flach": 0.0,
+"hell": 366,
+"lang": 4.914,
+"laut": -3.5,
+"sicher": 0.96,
+"ton": 52.65
+},
+"frei/pad Lesung Chesterton Free Men": {
+"flach": 0.003,
+"hell": 795,
+"lang": 5.77,
+"laut": -7.2,
+"sicher": 0.5,
+"ton": 55.45
+},
+"frei/pad Lesung Chesterton Has Shape": {
+"flach": 0.006,
+"hell": 963,
+"lang": 1.808,
+"laut": -5.0,
+"sicher": 0.6,
+"ton": 51.54
+},
+"frei/pad Lesung Chesterton Humorous": {
+"flach": 0.004,
+"hell": 641,
+"lang": 3.837,
+"laut": -4.8,
+"sicher": 0.5,
+"ton": 65.21
+},
+"frei/pad Lesung Chesterton I Am Heavy": {
+"flach": 0.005,
+"hell": 1015,
+"lang": 2.499,
+"laut": -5.9,
+"sicher": 0.46,
+"ton": 56.33
+},
+"frei/pad Lesung Chesterton Laughable Whale": {
+"flach": 0.002,
+"hell": 593,
+"lang": 1.725,
+"laut": -6.6,
+"sicher": 0.81,
+"ton": 57.18
+},
+"frei/pad Lesung Chesterton Like An Eagle": {
+"flach": 0.003,
+"hell": 782,
+"lang": 5.118,
+"laut": -4.5,
+"sicher": 0.69,
+"ton": 61.01
+},
+"frei/pad Lesung Chesterton Like The Tides": {
+"flach": 0.003,
+"hell": 472,
+"lang": 3.596,
+"laut": -2.2,
+"sicher": 0.5,
+"ton": 55.35
+},
+"frei/pad Lesung Chesterton Love Makes The World": {
+"flach": 0.005,
+"hell": 654,
+"lang": 3.206,
+"laut": -4.5,
+"sicher": 0.46,
+"ton": 46.21
+},
+"frei/pad Lesung Chesterton No Metaphors": {
+"flach": 0.003,
+"hell": 651,
+"lang": 2.611,
+"laut": -5.6,
+"sicher": 0.81,
+"ton": 51.82
+},
+"frei/pad Lesung Chesterton No Way Of Behaving": {
+"flach": 0.0,
+"hell": 365,
+"lang": 1.893,
+"laut": -5.3,
+"sicher": 0.5,
+"ton": 48.9
+},
+"frei/pad Lesung Chesterton Not Been Granted": {
+"flach": 0.003,
+"hell": 689,
+"lang": 7.124,
+"laut": -6.7,
+"sicher": 0.5,
+"ton": 61.59
+},
+"frei/pad Lesung Chesterton Order Stars": {
+"flach": 0.001,
+"hell": 494,
+"lang": 4.562,
+"laut": -4.5,
+"sicher": 0.82,
+"ton": 64.44
+},
+"frei/pad Lesung Chesterton Our Blunders": {
+"flach": 0.007,
+"hell": 938,
+"lang": 3.583,
+"laut": -4.4,
+"sicher": 0.6,
+"ton": 56.91
+},
+"frei/pad Lesung Chesterton Pagoda Of Hats": {
+"flach": 0.002,
+"hell": 516,
+"lang": 5.79,
+"laut": -7.5,
+"sicher": 0.6,
+"ton": 59.47
+},
+"frei/pad Lesung Chesterton Paint Before Draw": {
+"flach": 0.001,
+"hell": 393,
+"lang": 2.395,
+"laut": -5.4,
+"sicher": 0.6,
+"ton": 50.29
+},
+"frei/pad Lesung Chesterton Pigs Can Fly": {
+"flach": 0.001,
+"hell": 391,
+"lang": 5.203,
+"laut": -5.1,
+"sicher": 0.6,
+"ton": 50.5
+},
+"frei/pad Lesung Chesterton Powers Of A Saint": {
+"flach": 0.002,
+"hell": 741,
+"lang": 5.421,
+"laut": -6.1,
+"sicher": 0.71,
+"ton": 56.0
+},
+"frei/pad Lesung Chesterton Price Of Humility": {
+"flach": 0.003,
+"hell": 647,
+"lang": 2.783,
+"laut": -6.1,
+"sicher": 0.83,
+"ton": 58.03
+},
+"frei/pad Lesung Chesterton Prodigal Father": {
+"flach": 0.011,
+"hell": 1524,
+"lang": 2.984,
+"laut": -6.5,
+"sicher": 0.55,
+"ton": 61.75
+},
+"frei/pad Lesung Chesterton Proper Use": {
+"flach": 0.005,
+"hell": 679,
+"lang": 4.091,
+"laut": -5.2,
+"sicher": 0.66,
+"ton": 62.23
+},
+"frei/pad Lesung Chesterton Somewhat Mortal": {
+"flach": 0.002,
+"hell": 510,
+"lang": 4.122,
+"laut": -5.0,
+"sicher": 0.5,
+"ton": 63.65
+},
+"frei/pad Lesung Chesterton Ten Hats": {
+"flach": 0.002,
+"hell": 608,
+"lang": 3.091,
+"laut": -6.5,
+"sicher": 0.5,
+"ton": 53.94
+},
+"frei/pad Lesung Chesterton The Nursery": {
+"flach": 0.002,
+"hell": 452,
+"lang": 3.286,
+"laut": -4.1,
+"sicher": 0.5,
+"ton": 52.65
+},
+"frei/pad Lesung Chesterton Unable To Wander": {
+"flach": 0.0,
+"hell": 404,
+"lang": 3.368,
+"laut": -4.4,
+"sicher": 0.6,
+"ton": 48.77
+},
+"frei/pad Lesung Chesterton Verging On Indifference": {
+"flach": 0.004,
+"hell": 836,
+"lang": 4.798,
+"laut": -4.8,
+"sicher": 0.6,
+"ton": 53.09
+},
+"frei/pad Lesung Chesterton Whale And Death": {
+"flach": 0.002,
+"hell": 551,
+"lang": 2.311,
+"laut": -4.8,
+"sicher": 0.5,
+"ton": 66.76
+},
+"frei/pad Lesung Chesterton What He Wants": {
+"flach": 0.002,
+"hell": 461,
+"lang": 5.059,
+"laut": -5.3,
+"sicher": 0.5,
+"ton": 64.84
 },
 "frei/pad Lesung Empedokles Breathe": {
 "flach": 0.0,
@@ -5366,6 +6518,326 @@
 "laut": -9.1,
 "sicher": 0.6,
 "ton": 49.81
+},
+"frei/pad Lesung Hypnose Absorbed": {
+"flach": 0.005,
+"hell": 644,
+"lang": 3.78,
+"laut": -5.2,
+"sicher": 0.5,
+"ton": 46.56
+},
+"frei/pad Lesung Hypnose Beings All About": {
+"flach": 0.005,
+"hell": 750,
+"lang": 5.551,
+"laut": -4.8,
+"sicher": 0.67,
+"ton": 51.86
+},
+"frei/pad Lesung Hypnose Believe Anything": {
+"flach": 0.002,
+"hell": 454,
+"lang": 5.271,
+"laut": -5.7,
+"sicher": 0.3,
+"ton": 74.32
+},
+"frei/pad Lesung Hypnose Consciousness Lost": {
+"flach": 0.021,
+"hell": 1431,
+"lang": 2.057,
+"laut": -7.0,
+"sicher": 0.62,
+"ton": 46.98
+},
+"frei/pad Lesung Hypnose Deafening": {
+"flach": 0.004,
+"hell": 614,
+"lang": 1.687,
+"laut": -5.7,
+"sicher": 0.5,
+"ton": 45.94
+},
+"frei/pad Lesung Hypnose Expanding": {
+"flach": 0.014,
+"hell": 1026,
+"lang": 3.649,
+"laut": -6.1,
+"sicher": 0.38,
+"ton": 42.67
+},
+"frei/pad Lesung Hypnose Imaginary Beings": {
+"flach": 0.016,
+"hell": 876,
+"lang": 8.801,
+"laut": -5.6,
+"sicher": 0.25,
+"ton": 40.97
+},
+"frei/pad Lesung Hypnose Intensely Cold": {
+"flach": 0.013,
+"hell": 1009,
+"lang": 1.621,
+"laut": -7.2,
+"sicher": 0.69,
+"ton": 47.89
+},
+"frei/pad Lesung Hypnose Intoxication": {
+"flach": 0.017,
+"hell": 1306,
+"lang": 3.103,
+"laut": -7.4,
+"sicher": 0.5,
+"ton": 44.48
+},
+"frei/pad Lesung Hypnose Mesmerism": {
+"flach": 0.013,
+"hell": 929,
+"lang": 3.673,
+"laut": -5.9,
+"sicher": 0.66,
+"ton": 43.88
+},
+"frei/pad Lesung Hypnose Mighty Chord": {
+"flach": 0.005,
+"hell": 529,
+"lang": 4.505,
+"laut": -7.8,
+"sicher": 0.6,
+"ton": 43.04
+},
+"frei/pad Lesung Hypnose Mighty Fire": {
+"flach": 0.007,
+"hell": 931,
+"lang": 4.541,
+"laut": -6.4,
+"sicher": 0.51,
+"ton": 48.15
+},
+"frei/pad Lesung Hypnose Not Silence": {
+"flach": 0.007,
+"hell": 741,
+"lang": 4.368,
+"laut": -5.5,
+"sicher": 0.24,
+"ton": 48.74
+},
+"frei/pad Lesung Hypnose Number 26": {
+"flach": 0.009,
+"hell": 834,
+"lang": 3.656,
+"laut": -6.1,
+"sicher": 0.5,
+"ton": 48.39
+},
+"frei/pad Lesung Hypnose Obey Suggestions": {
+"flach": 0.013,
+"hell": 1027,
+"lang": 3.837,
+"laut": -6.4,
+"sicher": 0.6,
+"ton": 50.21
+},
+"frei/pad Lesung Hypnose Stand Still": {
+"flach": 0.005,
+"hell": 538,
+"lang": 6.732,
+"laut": -6.7,
+"sicher": 0.63,
+"ton": 41.69
+},
+"frei/pad Lesung Miller A Fad": {
+"flach": 0.002,
+"hell": 569,
+"lang": 1.943,
+"laut": -5.2,
+"sicher": 0.85,
+"ton": 60.48
+},
+"frei/pad Lesung Miller Afraid Of Mice": {
+"flach": 0.008,
+"hell": 917,
+"lang": 7.35,
+"laut": -5.5,
+"sicher": 0.72,
+"ton": 52.52
+},
+"frei/pad Lesung Miller Beautiful Present": {
+"flach": 0.002,
+"hell": 504,
+"lang": 4.348,
+"laut": -5.0,
+"sicher": 0.6,
+"ton": 50.33
+},
+"frei/pad Lesung Miller Behave As If": {
+"flach": 0.004,
+"hell": 557,
+"lang": 7.376,
+"laut": -7.1,
+"sicher": 0.5,
+"ton": 55.96
+},
+"frei/pad Lesung Miller Cease To Be": {
+"flach": 0.007,
+"hell": 853,
+"lang": 3.588,
+"laut": -6.3,
+"sicher": 0.6,
+"ton": 53.54
+},
+"frei/pad Lesung Miller Corrupt Politics": {
+"flach": 0.003,
+"hell": 687,
+"lang": 6.408,
+"laut": -5.4,
+"sicher": 0.78,
+"ton": 50.9
+},
+"frei/pad Lesung Miller Face Of Nature": {
+"flach": 0.0,
+"hell": 409,
+"lang": 4.928,
+"laut": -5.7,
+"sicher": 0.83,
+"ton": 54.32
+},
+"frei/pad Lesung Miller Hip Hip Hooray": {
+"flach": 0.0,
+"hell": 367,
+"lang": 2.831,
+"laut": -5.7,
+"sicher": 0.75,
+"ton": 48.57
+},
+"frei/pad Lesung Miller Honestly": {
+"flach": 0.01,
+"hell": 1611,
+"lang": 3.014,
+"laut": -6.2,
+"sicher": 0.5,
+"ton": 54.88
+},
+"frei/pad Lesung Miller Hooray": {
+"flach": 0.0,
+"hell": 352,
+"lang": 2.671,
+"laut": -5.7,
+"sicher": 0.54,
+"ton": 50.2
+},
+"frei/pad Lesung Miller Income Tax": {
+"flach": 0.002,
+"hell": 506,
+"lang": 3.804,
+"laut": -4.9,
+"sicher": 0.5,
+"ton": 52.95
+},
+"frei/pad Lesung Miller Just A Chore": {
+"flach": 0.0,
+"hell": 371,
+"lang": 4.618,
+"laut": -5.7,
+"sicher": 0.5,
+"ton": 53.07
+},
+"frei/pad Lesung Miller Naughty Surd": {
+"flach": 0.014,
+"hell": 1351,
+"lang": 3.296,
+"laut": -5.2,
+"sicher": 0.83,
+"ton": 52.75
+},
+"frei/pad Lesung Miller Never Algebra": {
+"flach": 0.017,
+"hell": 1235,
+"lang": 1.612,
+"laut": -5.7,
+"sicher": 0.71,
+"ton": 50.81
+},
+"frei/pad Lesung Miller No One Knows": {
+"flach": 0.0,
+"hell": 555,
+"lang": 6.321,
+"laut": -4.3,
+"sicher": 0.6,
+"ton": 51.73
+},
+"frei/pad Lesung Miller No Poise": {
+"flach": 0.004,
+"hell": 551,
+"lang": 5.069,
+"laut": -4.3,
+"sicher": 0.5,
+"ton": 53.55
+},
+"frei/pad Lesung Miller Pockets": {
+"flach": 0.001,
+"hell": 490,
+"lang": 2.347,
+"laut": -4.8,
+"sicher": 0.83,
+"ton": 54.54
+},
+"frei/pad Lesung Miller Reached On Foot": {
+"flach": 0.001,
+"hell": 569,
+"lang": 5.759,
+"laut": -5.3,
+"sicher": 0.57,
+"ton": 54.99
+},
+"frei/pad Lesung Miller The Oak Tree": {
+"flach": 0.0,
+"hell": 460,
+"lang": 4.01,
+"laut": -4.3,
+"sicher": 0.66,
+"ton": 61.78
+},
+"frei/pad Lesung Miller The Residue": {
+"flach": 0.002,
+"hell": 603,
+"lang": 3.601,
+"laut": -4.3,
+"sicher": 0.5,
+"ton": 52.75
+},
+"frei/pad Lesung Miller Too Emotional": {
+"flach": 0.006,
+"hell": 823,
+"lang": 1.892,
+"laut": -4.2,
+"sicher": 0.93,
+"ton": 64.24
+},
+"frei/pad Lesung Miller Very Human Beings": {
+"flach": 0.0,
+"hell": 330,
+"lang": 8.03,
+"laut": -5.2,
+"sicher": 0.6,
+"ton": 50.04
+},
+"frei/pad Lesung Miller We Feel": {
+"flach": 0.001,
+"hell": 474,
+"lang": 2.351,
+"laut": -5.3,
+"sicher": 0.82,
+"ton": 49.2
+},
+"frei/pad Lesung Miller You Know What": {
+"flach": 0.001,
+"hell": 574,
+"lang": 6.872,
+"laut": -3.6,
+"sicher": 0.83,
+"ton": 49.59
 },
 "frei/pad Lesung Nietzsche A Prison": {
 "flach": 0.005,
@@ -6774,6 +8246,134 @@
 "laut": -4.2,
 "sicher": 0.5,
 "ton": 44.78
+},
+"frei/pad Lesung Warfield A Mind": {
+"flach": 0.002,
+"hell": 522,
+"lang": 3.615,
+"laut": -7.7,
+"sicher": 0.52,
+"ton": 45.9
+},
+"frei/pad Lesung Warfield Appalling Spectacle": {
+"flach": 0.004,
+"hell": 553,
+"lang": 2.415,
+"laut": -5.2,
+"sicher": 0.95,
+"ton": 47.33
+},
+"frei/pad Lesung Warfield Bewildered": {
+"flach": 0.001,
+"hell": 546,
+"lang": 2.577,
+"laut": -6.4,
+"sicher": 0.43,
+"ton": 46.75
+},
+"frei/pad Lesung Warfield Die Not": {
+"flach": 0.001,
+"hell": 594,
+"lang": 1.642,
+"laut": -8.0,
+"sicher": 0.81,
+"ton": 45.84
+},
+"frei/pad Lesung Warfield Digestion": {
+"flach": 0.011,
+"hell": 957,
+"lang": 3.833,
+"laut": -6.9,
+"sicher": 0.6,
+"ton": 43.22
+},
+"frei/pad Lesung Warfield Faith In A Fact": {
+"flach": 0.007,
+"hell": 803,
+"lang": 4.25,
+"laut": -6.3,
+"sicher": 0.43,
+"ton": 49.85
+},
+"frei/pad Lesung Warfield Give Us Life": {
+"flach": 0.003,
+"hell": 593,
+"lang": 4.199,
+"laut": -6.0,
+"sicher": 0.5,
+"ton": 46.79
+},
+"frei/pad Lesung Warfield Great Harvest": {
+"flach": 0.003,
+"hell": 647,
+"lang": 1.837,
+"laut": -7.7,
+"sicher": 0.82,
+"ton": 47.22
+},
+"frei/pad Lesung Warfield Greatly True": {
+"flach": 0.003,
+"hell": 523,
+"lang": 3.206,
+"laut": -6.2,
+"sicher": 0.54,
+"ton": 46.86
+},
+"frei/pad Lesung Warfield In Our Sins": {
+"flach": 0.007,
+"hell": 1010,
+"lang": 1.538,
+"laut": -7.2,
+"sicher": 0.75,
+"ton": 45.02
+},
+"frei/pad Lesung Warfield Other Side Of Death": {
+"flach": 0.005,
+"hell": 730,
+"lang": 2.292,
+"laut": -6.3,
+"sicher": 0.5,
+"ton": 45.28
+},
+"frei/pad Lesung Warfield Prayer Meeting": {
+"flach": 0.001,
+"hell": 529,
+"lang": 2.482,
+"laut": -6.8,
+"sicher": 0.7,
+"ton": 45.34
+},
+"frei/pad Lesung Warfield Repair Thou It": {
+"flach": 0.004,
+"hell": 652,
+"lang": 2.24,
+"laut": -6.7,
+"sicher": 0.74,
+"ton": 46.61
+},
+"frei/pad Lesung Warfield Steam In It": {
+"flach": 0.005,
+"hell": 735,
+"lang": 7.747,
+"laut": -7.0,
+"sicher": 0.6,
+"ton": 46.0
+},
+"frei/pad Lesung Warfield Sucking The Honey": {
+"flach": 0.006,
+"hell": 847,
+"lang": 2.755,
+"laut": -6.0,
+"sicher": 0.85,
+"ton": 48.24
+},
+"frei/pad Lesung Warfield The Heart Itself": {
+"flach": 0.005,
+"hell": 711,
+"lang": 2.551,
+"laut": -6.0,
+"sicher": 0.5,
+"ton": 49.28
 },
 "frei/pad Lesung Xenophanes Compressed Cloud": {
 "flach": 0.022,

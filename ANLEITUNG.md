@@ -1120,3 +1120,22 @@ Nicht im Auftritts-Modus.
   Antippen oder Ziehen, Würfeln in kleinen Teilen), **A · Bank-Regal** (Reiter und darunter die Bänke der Kategorie als Punkte)
   und **C · Lied im Blick** (die Lied-Kette über die ganze Breite, „→ Gipfel in 3 Takten“ und kleine Pegel für Drums, Bass,
   Melodie und Pads).
+
+## 25 neue Pad-Bänke: Unsinn, Paradox, Trance, Weisheit, Balladen (ab 0.73)
+
+Jetzt 75 Bänke. In der Bank-Leiste gibt es dafür fünf neue Kategorien (Stimmen · Sätze · Tao · Griechen · Nietzsche · Hume ·
+Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles echte LibriVox-Aufnahmen, gemeinfrei, englisch:
+
+- **Unsinn – Carroll 1–7:** Lewis Carroll, „Rhyme? and Reason?“ mit der Jagd nach dem Snark: „What I tell you three times is
+  true“, „X squared plus seven X plus fifty-three equals eleven over three“, „He had wholly forgotten his name“, „No cheese is
+  made of chalk“, „For the Snark was a Boojum, you see“ …
+- **Unsinn – Miller 1–3:** Alice Duer Miller, Spottverse von 1915: „Because pockets are not a natural right“, „No one knows what
+  we oppose, and we hope they never will“, „Her husband's doomed – hooray, hooray!“ …
+- **Paradox – Chesterton 1–5:** G. K. Chesterton: „It is only those who have ordinary views who have extraordinary visions“,
+  „I trust, most admirable of beetroots, that you are as well as you look“, „I have myself a poetical enthusiasm for pigs“ …
+- **Trance – Hypnose 1–2:** aus einem Hypnose-Buch von 1903: „The world existed for me only in the tones of the mighty chord“,
+  „I had a sensation as though I were expanding“, „Then all consciousness was lost“ …
+- **Weisheit – Adler 1–3, Warfield 1–2:** „Live as if this hour were thy last“, „Mend your virtues, and your vices will take
+  care of themselves“, „Let nothing pass by you without sucking the honey from it“ …
+- **Balladen 1–3:** gesungen und gesprochen – Tom o' Bedlam („With a burning spear and a horse of air, to the wilderness I
+  wander“), „Yo ho ho“, „Twinkydoodle dum“, die drei Raben …

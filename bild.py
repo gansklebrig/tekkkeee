@@ -296,7 +296,8 @@ class Liste:
             if aktiv:
                 kasten(s, GOLD, r, 7, 2)
             w = z["wert"]() if z.get("wert") else ""
-            text(s, z["text"], 16, (r.x + S(12), r.centery), z.get("farbe", CHAMP), "links", max_b=r.w * (0.6 if w else 0.92))
+            gr = 16 if zh >= S(30) else (13 if zh >= S(22) else 11)      # viele Einträge: kleinere Schrift, damit nichts überlappt
+            text(s, z["text"], gr, (r.x + S(12 if gr > 11 else 6), r.centery), z.get("farbe", CHAMP), "links", max_b=r.w * (0.6 if w else 0.92))
             if w:
                 text(s, w, 12, (r.right - S(10), r.centery), TX2, "rechts", max_b=r.w * 0.36)
 

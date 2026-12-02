@@ -1190,6 +1190,13 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 - Friedrich Nietzsche, Jenseits von Gut und Böse, Vorrede, englisch von Helen Zimmern (1907) – LibriVox „Beyond Good and Evil“
 - Friedrich Nietzsche, Jenseits von Gut und Böse, Kapitel 1, englisch von Helen Zimmern (1907) – LibriVox „Beyond Good and Evil“
 - Friedrich Nietzsche, Jenseits von Gut und Böse, Kapitel 2, englisch von Helen Zimmern (1907) – LibriVox „Beyond Good and Evil“
+- Lewis Carroll, Rhyme? and Reason? (1883) – LibriVox „Rhyme? and Reason?“
+- Alice Duer Miller, Are Women People? A Book of Rhymes for Suffrage Times (1915) – LibriVox
+- G. K. Chesterton, Fancies Versus Fads (1923) – LibriVox
+- Alpheus, Complete Hypnotism (1903), Kapitel 8 – LibriVox
+- Felix Adler, The Essentials of Spirituality (1905) – LibriVox
+- Benjamin B. Warfield, Aufsätze und Ansprachen (1888–1911) – LibriVox „Warfield Collection 2“
+- Volkslieder und Balladen (traditionell; Tom o' Bedlam anonym, 17. Jh.) – LibriVox „Folk Ballad Collection“
 
 | Klang | Wortlaut | Stelle |
 |---|---|---|
@@ -1440,6 +1447,206 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 | pad Lesung Nietzsche Platonism | Christianity is Platonism for the people. | `beyondgoodandevil_00_nietzsche_64kb.mp3` 270.02–272.51 s |
 | pad Lesung Nietzsche Wander | All great things have first wandered about the earth. | `beyondgoodandevil_00_nietzsche_64kb.mp3` 172.61–176.16 s |
 | pad Lesung Nietzsche Free Spirits | Good Europeans and free, very free spirits. | `beyondgoodandevil_00_nietzsche_64kb.mp3` 329.67–333.86 s |
+| pad Lesung Carroll Strangeness | There was a strangeness in the room, and something white and wavy was standing near me in the gloom. | `rhymeandreason_02_carroll_64kb.mp3` 21.91–27.38 s |
+| pad Lesung Carroll Wretched Night | And did he really walk, said I, on such a wretched night? | `rhymeandreason_04_carroll_64kb.mp3` 11.29–15.23 s |
+| pad Lesung Carroll Wings | But phantoms often find that wings, like many other pleasant things, cost more than they are worth. | `rhymeandreason_04_carroll_64kb.mp3` 25.85–31.29 s |
+| pad Lesung Carroll Gibber | Just try and gibber if you can! That's something like a job! | `rhymeandreason_05_carroll_64kb.mp3` 172.38–175.55 s |
+| pad Lesung Carroll Made Of Money | The setting-up is always worst: such heaps of things you want at first, one must be made of money! | `rhymeandreason_05_carroll_64kb.mp3` 206.33–211.45 s |
+| pad Lesung Carroll Tibbets | Why, now? said I. My proper name is Tibbets. | `rhymeandreason_07_carroll_64kb.mp3` 123.45–125.88 s |
+| pad Lesung Carroll Have I Slept | What's this? I pondered. Have I slept? | `rhymeandreason_08_carroll_64kb.mp3` 11.99–14.30 s |
+| pad Lesung Carroll The Sea | But the thing that I hate the most is the thing they call the Sea. | `rhymeandreason_10_carroll_64kb.mp3` 19.74–24.44 s |
+| pad Lesung Carroll An Idiot | None, I think, but an idiot could. | `rhymeandreason_10_carroll_64kb.mp3` 71.96–74.87 s |
+| pad Lesung Carroll Choose The Sea | If you like coffee with sand for dregs, a decided hint of salt in your tea, and a fishy taste in the very eggs – by all means choose the Sea. | `rhymeandreason_10_carroll_64kb.mp3` 104.76–117.08 s |
+| pad Lesung Carroll Mystic Awful | Mystic, awful was the process. | `rhymeandreason_12_carroll_64kb.mp3` 82.43–85.09 s |
+| pad Lesung Carroll Failed Entirely | … picture failed entirely: failed because he moved a little, moved because he couldn't help it. | `rhymeandreason_12_carroll_64kb.mp3` 131.90–140.41 s |
+| pad Lesung Carroll Didn't Matter | Smiled in his peculiar manner, coughed and said it didn't matter. | `rhymeandreason_12_carroll_64kb.mp3` 255.80–261.05 s |
+| pad Lesung Carroll Unpleasant People | Really any one would take us, any one that did not know us, for the most unpleasant people. | `rhymeandreason_12_carroll_64kb.mp3` 339.77–345.91 s |
+| pad Lesung Carroll Saddest Music | With saddest music all day long she soothed her secret sorrow. | `rhymeandreason_13_carroll_64kb.mp3` 6.27–10.37 s |
+| pad Lesung Carroll Full Of Blubber | A fish? A whale's the one for me. It is so full of blubber! | `rhymeandreason_13_carroll_64kb.mp3` 147.52–150.98 s |
+| pad Lesung Carroll No Escape | There is no escape. | `rhymeandreason_15_carroll_64kb.mp3` 207.16–208.47 s |
+| pad Lesung Carroll But A Thought | The world is but a thought. | `rhymeandreason_15_carroll_64kb.mp3` 283.00–284.73 s |
+| pad Lesung Carroll The More Exceeds | The more exceeds the less. | `rhymeandreason_15_carroll_64kb.mp3` 365.98–368.00 s |
+| pad Lesung Carroll Cheese Of Chalk | No cheese is made of chalk. | `rhymeandreason_15_carroll_64kb.mp3` 468.03–469.95 s |
+| pad Lesung Carroll Engaging | Five showy girls – but thirty is an age when girls may be engaging, but they somehow don't engage. | `rhymeandreason_17_carroll_64kb.mp3` 51.71–59.26 s |
+| pad Lesung Carroll Spasmodic | First learn to be spasmodic. | `rhymeandreason_18_carroll_64kb.mp3` 41.63–43.84 s |
+| pad Lesung Carroll Mental Squint | Don't state the matter plainly, but put it in a hint; and learn to look at all things with a sort of mental squint. | `rhymeandreason_18_carroll_64kb.mp3` 78.71–87.45 s |
+| pad Lesung Carroll Sensation | If that is not sensation, I don't know what it is. | `rhymeandreason_18_carroll_64kb.mp3` 221.15–225.18 s |
+| pad Lesung Carroll Sailed Backwards | During these bewildering intervals, the ship usually sailed backwards. | `rhymeandreason_19_carroll_64kb.mp3` 141.21–146.07 s |
+| pad Lesung Carroll Human Perversity | … such is human perversity. | `rhymeandreason_19_carroll_64kb.mp3` 175.45–181.37 s |
+| pad Lesung Carroll Balanced Mind | But if you have that rarest of gifts, a perfectly balanced mind, you will say frumious. | `rhymeandreason_19_carroll_64kb.mp3` 221.88–228.89 s |
+| pad Lesung Carroll Place For A Snark | Just the place for a Snark! the Bellman cried, as he landed his crew with care. | `rhymeandreason_19_carroll_64kb.mp3` 260.54–265.92 s |
+| pad Lesung Carroll Three Times | I have said it thrice: what I tell you three times is true. | `rhymeandreason_19_carroll_64kb.mp3` 279.36–282.97 s |
+| pad Lesung Carroll Forgotten His Name | With three pair of boots – but the worst of it was, he had wholly forgotten his name. | `rhymeandreason_19_carroll_64kb.mp3` 348.99–354.78 s |
+| pad Lesung Carroll Toasted Cheese | His intimate friends called him Candle-ends, and his enemies Toasted-cheese. | `rhymeandreason_19_carroll_64kb.mp3` 375.07–380.51 s |
+| pad Lesung Carroll Courage Is Perfect | But his courage is perfect! And that, after all, is the thing that one needs with a Snark. | `rhymeandreason_19_carroll_64kb.mp3` 386.75–391.68 s |
+| pad Lesung Carroll Conventional Signs | And the crew would reply: they are merely conventional signs! | `rhymeandreason_20_carroll_64kb.mp3` 48.12–51.93 s |
+| pad Lesung Carroll Absolute Blank | … that's brought us the best – a perfect and absolute blank! | `rhymeandreason_20_carroll_64kb.mp3` 59.71–66.02 s |
+| pad Lesung Carroll Judicious Advice | They roused him with ice, they roused him with mustard and cress, they roused him with jam and judicious advice. | `rhymeandreason_21_carroll_64kb.mp3` 15.20–22.37 s |
+| pad Lesung Carroll Silence Supreme | There was silence supreme! Not a shriek, not a scream. | `rhymeandreason_21_carroll_64kb.mp3` 39.29–44.06 s |
+| pad Lesung Carroll Striking A Light | Fetch it home by all means – you may serve it with greens, and it's handy for striking a light. | `rhymeandreason_21_carroll_64kb.mp3` 102.88–109.31 s |
+| pad Lesung Carroll Smiles And Soap | You may threaten its life with a railway-share; you may charm it with smiles and soap. | `rhymeandreason_21_carroll_64kb.mp3` 116.31–122.20 s |
+| pad Lesung Carroll Vanish Away | For then you will softly and suddenly vanish away, and never be met with again! | `rhymeandreason_21_carroll_64kb.mp3` 141.98–148.03 s |
+| pad Lesung Carroll Quivering Curds | And my heart is like nothing so much as a bowl brimming over with quivering curds! | `rhymeandreason_21_carroll_64kb.mp3` 156.12–162.68 s |
+| pad Lesung Carroll Hebrew And Dutch | I said it in Hebrew – I said it in Dutch – I said it in German and Greek; but I wholly forgot (and it vexes me much) that English is what you speak! | `rhymeandreason_22_carroll_64kb.mp3` 58.94–70.27 s |
+| pad Lesung Carroll Try All That You Don't | Do all that you know, and try all that you don't. | `rhymeandreason_22_carroll_64kb.mp3` 111.45–114.36 s |
+| pad Lesung Carroll Jubjub | 'Tis the note of the Jubjub! Keep count, I entreat. | `rhymeandreason_23_carroll_64kb.mp3` 114.84–118.36 s |
+| pad Lesung Carroll Perfectly True | … by nine hundred and two, then subtract seventeen, and the answer must be exactly and perfectly true. | `rhymeandreason_23_carroll_64kb.mp3` 215.29–223.36 s |
+| pad Lesung Carroll But The Brain | If I had but the time and you had but the brain – but much yet remains to be said. | `rhymeandreason_23_carroll_64kb.mp3` 229.69–235.87 s |
+| pad Lesung Carroll Ahead Of The Fashion | Its taste in costume is entirely absurd – it is ages ahead of the fashion. | `rhymeandreason_23_carroll_64kb.mp3` 267.16–272.79 s |
+| pad Lesung Carroll Seventy Years | It had learnt in ten minutes far more than all books would have taught it in seventy years. | `rhymeandreason_23_carroll_64kb.mp3` 327.03–332.92 s |
+| pad Lesung Carroll Guilty | … the word GUILTY! The jury all groaned, and some of them fainted away. | `rhymeandreason_24_carroll_64kb.mp3` 165.24–171.00 s |
+| pad Lesung Carroll Utter Inanity | … words whose utter inanity proved his insanity, while he rattled a couple of bones. | `rhymeandreason_25_carroll_64kb.mp3` 112.86–118.27 s |
+| pad Lesung Carroll Boojum | He had softly and suddenly vanished away – for the Snark was a Boojum, you see. | `rhymeandreason_26_carroll_64kb.mp3` 118.97–125.88 s |
+| pad Lesung Carroll X Squared | X squared plus seven X plus fifty-three equals eleven over three. | `rhymeandreason_30_carroll_64kb.mp3` 106.01–111.10 s |
+| pad Lesung Carroll Toothache | A toothache in each spoonful. | `rhymeandreason_30_carroll_64kb.mp3` 160.92–162.84 s |
+| pad Lesung Carroll Absolute Prostration | And every one must reach the point at length of absolute prostration. | `rhymeandreason_30_carroll_64kb.mp3` 169.15–173.47 s |
+| pad Lesung Carroll What's O'Clock | Oh, uncle, what's o'clock? | `rhymeandreason_30_carroll_64kb.mp3` 244.09–246.40 s |
+| pad Lesung Carroll Little Souls | Blow, blow your trumpets till they crack, ye little men of little souls! | `rhymeandreason_31_carroll_64kb.mp3` 17.69–22.81 s |
+| pad Lesung Carroll Golden Slime | And oil each other's little heads with mutual flattery's golden slime. | `rhymeandreason_31_carroll_64kb.mp3` 116.41–121.02 s |
+| pad Lesung Miller Cease To Be | What would be left for us to do – except to cease to be? | `arewomenpeople_02_duermiller_64kb.mp3` 61.79–65.69 s |
+| pad Lesung Miller Income Tax | My wife dislikes the income tax, and so I cannot pay it. | `arewomenpeople_07_duermiller_64kb.mp3` 16.70–20.57 s |
+| pad Lesung Miller Naughty Surd | I will avoid equations, and shun the naughty surd. | `arewomenpeople_11_duermiller_64kb.mp3` 27.00–30.36 s |
+| pad Lesung Miller Never Algebra | I'll never study algebra. | `arewomenpeople_11_duermiller_64kb.mp3` 48.73–50.40 s |
+| pad Lesung Miller Just A Chore | But teach our children o'er and o'er that liberty is just a chore. | `arewomenpeople_12_duermiller_64kb.mp3` 68.28–73.21 s |
+| pad Lesung Miller No One Knows | No one knows what we oppose, and we hope they never will. | `arewomenpeople_13_duermiller_64kb.mp3` 37.12–43.39 s |
+| pad Lesung Miller You Know What | No one knows what we oppose, but we call it You-know-what. | `arewomenpeople_13_duermiller_64kb.mp3` 79.19–86.07 s |
+| pad Lesung Miller The Residue | And the woman of charm is the residue. | `arewomenpeople_14_duermiller_64kb.mp3` 93.28–96.70 s |
+| pad Lesung Miller Corrupt Politics | Because bad women will corrupt politics. Six: because bad politics will corrupt women. | `arewomenpeople_23_duermiller_64kb.mp3` 38.87–46.17 s |
+| pad Lesung Miller Pockets | Because pockets are not a natural right. | `arewomenpeople_24_duermiller_64kb.mp3` 12.99–15.20 s |
+| pad Lesung Miller Face Of Nature | Because men are men, and women are women. We must not fly in the face of nature. | `arewomenpeople_24_duermiller_64kb.mp3` 56.73–62.07 s |
+| pad Lesung Miller Reached On Foot | Because it is unnecessary: there is no point reached by a train that cannot be reached on foot. | `arewomenpeople_26_duermiller_64kb.mp3` 28.79–34.58 s |
+| pad Lesung Miller Behave As If | Because if we are educated we should have to behave as if we were, and we don't want to. | `arewomenpeople_27_duermiller_64kb.mp3` 35.84–43.33 s |
+| pad Lesung Miller Too Emotional | Because men are too emotional to vote. | `arewomenpeople_29_duermiller_64kb.mp3` 38.65–40.60 s |
+| pad Lesung Miller No Poise | It proves, and this seems strange to me, that women have no poise. | `arewomenpeople_39_duermiller_64kb.mp3` 25.31–31.29 s |
+| pad Lesung Miller The Oak Tree | It will be best for her to play the oak tree, not the vine. | `arewomenpeople_40_duermiller_64kb.mp3` 23.51–27.58 s |
+| pad Lesung Miller Afraid Of Mice | My cook is so afraid of mice. Now you'll admit it's very nice to feel your cook's afraid of mice. | `arewomenpeople_42_duermiller_64kb.mp3` 51.19–58.68 s |
+| pad Lesung Miller We Feel | No, we don't think, but we feel. | `arewomenpeople_47_duermiller_64kb.mp3` 23.77–26.20 s |
+| pad Lesung Miller A Fad | Oh, it's a fad, nothing more. | `arewomenpeople_47_duermiller_64kb.mp3` 42.78–44.76 s |
+| pad Lesung Miller Honestly | Now aren't you, honestly? Yes, he said. | `arewomenpeople_49_duermiller_64kb.mp3` 35.80–39.67 s |
+| pad Lesung Miller Beautiful Present | It's making a beautiful present and failing to pay what you owe. | `arewomenpeople_51_duermiller_64kb.mp3` 25.08–29.69 s |
+| pad Lesung Miller Very Human Beings | We are not really senseless, and we are not angels too; we are very human beings, human just as much as you. | `arewomenpeople_52_duermiller_64kb.mp3` 89.98–98.11 s |
+| pad Lesung Miller Hooray | Her husband's doomed – hooray, hooray! | `arewomenpeople_63_duermiller_64kb.mp3` 86.43–89.09 s |
+| pad Lesung Miller Hip Hip Hooray | Her husband's mad – hip hip hooray! | `arewomenpeople_63_duermiller_64kb.mp3` 111.35–114.23 s |
+| pad Lesung Chesterton Unable To Wander | The wild theorists of our time are quite unable to wander. | `fanciesversusfads_01_chesterton_64kb.mp3` 58.84–62.20 s |
+| pad Lesung Chesterton Extraordinary Visions | It is only those who have ordinary views who have extraordinary visions. | `fanciesversusfads_01_chesterton_64kb.mp3` 260.64–265.89 s |
+| pad Lesung Chesterton The Nursery | In the innermost part of all poetry is the nursery. | `fanciesversusfads_02_chesterton_64kb.mp3` 229.56–232.66 s |
+| pad Lesung Chesterton Like The Tides | All moods of song go forward and backward, like the tides of the sea. | `fanciesversusfads_02_chesterton_64kb.mp3` 928.73–932.38 s |
+| pad Lesung Chesterton Love Makes The World | It's the old story: it's love that makes the world go round. | `fanciesversusfads_02_chesterton_64kb.mp3` 1161.59–1164.70 s |
+| pad Lesung Chesterton Paint Before Draw | It learned to paint before it could draw. | `fanciesversusfads_02_chesterton_64kb.mp3` 1541.79–1544.22 s |
+| pad Lesung Chesterton Defining | I am not defending but defining. | `fanciesversusfads_02_chesterton_64kb.mp3` 1855.80–1858.30 s |
+| pad Lesung Chesterton A Toy And A Trick | I have admitted that rhyme is a toy and even a trick, of the sort that delights children. | `fanciesversusfads_02_chesterton_64kb.mp3` 1956.67–1962.14 s |
+| pad Lesung Chesterton Easy To Please | George MacDonald said that God was easy to please. | `fanciesversusfads_02_chesterton_64kb.mp3` 1981.72–1985.53 s |
+| pad Lesung Chesterton Abolishes Something | The artist does not invent anything, but only abolishes something. | `fanciesversusfads_02_chesterton_64kb.mp3` 2187.10–2191.42 s |
+| pad Lesung Chesterton I Am Heavy | I should be the last to deny that I am heavy. | `fanciesversusfads_06_chesterton_64kb.mp3` 135.48–138.07 s |
+| pad Lesung Chesterton Verging On Indifference | Individually, I regard the question with a detachment verging on indifference. | `fanciesversusfads_06_chesterton_64kb.mp3` 145.75–150.74 s |
+| pad Lesung Chesterton Beetroots | I trust, most admirable of beetroots, that you are as well as you look. | `fanciesversusfads_06_chesterton_64kb.mp3` 598.78–603.55 s |
+| pad Lesung Chesterton A Hundred Arts | That is why it has a hundred arts and no philosophy. | `fanciesversusfads_08_chesterton_64kb.mp3` 204.73–208.28 s |
+| pad Lesung Chesterton Coal Owner | … a canary is not generally a coal-owner. | `fanciesversusfads_08_chesterton_64kb.mp3` 381.02–383.48 s |
+| pad Lesung Chesterton Powers Of A Saint | When we rebuke a man for being a sinner, we imply that he has the powers of a saint. | `fanciesversusfads_11_chesterton_64kb.mp3` 402.75–408.13 s |
+| pad Lesung Chesterton Free Men | We shall never feel like free men until we assert again our sacred claim to be punished. | `fanciesversusfads_11_chesterton_64kb.mp3` 753.72–759.51 s |
+| pad Lesung Chesterton A Good Murder | They entirely spoil the fine domesticity of a good murder. | `fanciesversusfads_12_chesterton_64kb.mp3` 351.13–354.75 s |
+| pad Lesung Chesterton Like An Eagle | The good mystery story should narrow its circles like an eagle about to swoop. | `fanciesversusfads_12_chesterton_64kb.mp3` 392.60–397.59 s |
+| pad Lesung Chesterton A Squeak | In other words, they had come to hear a squeak. | `fanciesversusfads_15_chesterton_64kb.mp3` 375.74–378.04 s |
+| pad Lesung Chesterton Enthusiasm For Pigs | I have myself a poetical enthusiasm for pigs. | `fanciesversusfads_15_chesterton_64kb.mp3` 389.02–392.19 s |
+| pad Lesung Chesterton Pigs Can Fly | … who discuss whether pigs can fly? We have no particular proof that pigs ever discuss it. | `fanciesversusfads_15_chesterton_64kb.mp3` 400.28–406.33 s |
+| pad Lesung Chesterton Has Shape | Everything that lives has shape. | `fanciesversusfads_16_chesterton_64kb.mp3` 138.40–140.26 s |
+| pad Lesung Chesterton Somewhat Mortal | A man cannot be somewhat mortal. Nor can he be rather immortal. | `fanciesversusfads_16_chesterton_64kb.mp3` 179.45–183.93 s |
+| pad Lesung Chesterton Whale And Death | We do not know what a whale thinks of death. | `fanciesversusfads_16_chesterton_64kb.mp3` 475.71–478.08 s |
+| pad Lesung Chesterton Humorous | It is true, I think, that almost everything which has a shape is humorous. | `fanciesversusfads_16_chesterton_64kb.mp3` 571.26–575.20 s |
+| pad Lesung Chesterton Laughable Whale | The whale may be laughable. | `fanciesversusfads_16_chesterton_64kb.mp3` 580.32–582.14 s |
+| pad Lesung Chesterton Cosmic Conspirators | Men seem to be the only cosmic conspirators who have been let into the joke. | `fanciesversusfads_16_chesterton_64kb.mp3` 623.80–627.71 s |
+| pad Lesung Chesterton No Way Of Behaving | There is no possible way of behaving. | `fanciesversusfads_20_chesterton_64kb.mp3` 167.13–169.08 s |
+| pad Lesung Chesterton Ten Hats | I am highly civilized if I wear ten hats. | `fanciesversusfads_23_chesterton_64kb.mp3` 205.44–208.58 s |
+| pad Lesung Chesterton Pagoda Of Hats | It is possible to set a limit to the pagoda of human hats, rising forever into infinity. | `fanciesversusfads_23_chesterton_64kb.mp3` 284.48–290.37 s |
+| pad Lesung Chesterton What He Wants | How can a man know what he wants? How can he even want what he wants? | `fanciesversusfads_23_chesterton_64kb.mp3` 381.92–387.52 s |
+| pad Lesung Chesterton Proper Use | Everything has its place and proportion and proper use. | `fanciesversusfads_23_chesterton_64kb.mp3` 616.86–621.02 s |
+| pad Lesung Chesterton A Drum | A drum with a hole in it is not a drum at all. | `fanciesversusfads_27_chesterton_64kb.mp3` 401.98–404.89 s |
+| pad Lesung Chesterton Not Been Granted | The spirit I mean, strictly speaking, does not take things for granted. It takes them as if they had not been granted. | `fanciesversusfads_29_chesterton_64kb.mp3` 262.71–270.23 s |
+| pad Lesung Chesterton Order Stars | They will remind us that we can no more order souls than we can order stars. | `fanciesversusfads_29_chesterton_64kb.mp3` 346.72–351.36 s |
+| pad Lesung Chesterton No Metaphors | There are no metaphors in fairy tales. | `fanciesversusfads_29_chesterton_64kb.mp3` 650.49–653.18 s |
+| pad Lesung Chesterton Prodigal Father | There is such a thing as the prodigal father. | `fanciesversusfads_30_chesterton_64kb.mp3` 509.47–512.51 s |
+| pad Lesung Chesterton Price Of Humility | We could purchase hope at the dreadful price of humility. | `fanciesversusfads_30_chesterton_64kb.mp3` 513.40–516.28 s |
+| pad Lesung Chesterton Our Blunders | There is no need to be so much ashamed of our blunders as all that. | `fanciesversusfads_30_chesterton_64kb.mp3` 681.98–685.47 s |
+| pad Lesung Hypnose Mesmerism | Mesmerism, mind reading and spiritualism. | `completehypnotism_08_alpheus_64kb.mp3` 19.58–23.16 s |
+| pad Lesung Hypnose Number 26 | I did so. I kept the number twenty-six in my mind. | `completehypnotism_08_alpheus_64kb.mp3` 215.10–218.62 s |
+| pad Lesung Hypnose Intensely Cold | I was intensely cold. | `completehypnotism_08_alpheus_64kb.mp3` 224.16–225.73 s |
+| pad Lesung Hypnose Stand Still | My heart seemed to stand still. I had ringing in my ears. My hair seemed to rise upon my scalp. | `completehypnotism_08_alpheus_64kb.mp3` 226.11–232.77 s |
+| pad Lesung Hypnose Deafening | The roar became deafening. | `completehypnotism_08_alpheus_64kb.mp3` 239.42–240.99 s |
+| pad Lesung Hypnose Mighty Fire | It crackled like a mighty fire. I was fearfully conscious of myself. | `completehypnotism_08_alpheus_64kb.mp3` 241.44–246.05 s |
+| pad Lesung Hypnose Beings All About | I felt in a vague way that there were beings all about me, but could not hear their voices. | `completehypnotism_08_alpheus_64kb.mp3` 253.66–259.20 s |
+| pad Lesung Hypnose Absorbed | I seemed to be absorbed in this chord. I knew nothing else. | `completehypnotism_08_alpheus_64kb.mp3` 276.15–279.86 s |
+| pad Lesung Hypnose Mighty Chord | The world existed for me only in the tones of the mighty chord. | `completehypnotism_08_alpheus_64kb.mp3` 280.28–284.70 s |
+| pad Lesung Hypnose Expanding | Then I had a sensation as though I were expanding. | `completehypnotism_08_alpheus_64kb.mp3` 285.31–288.80 s |
+| pad Lesung Hypnose Not Silence | The sound in my ears died away, and yet I was not conscious of silence. | `completehypnotism_08_alpheus_64kb.mp3` 289.24–293.63 s |
+| pad Lesung Hypnose Consciousness Lost | Then all consciousness was lost. | `completehypnotism_08_alpheus_64kb.mp3` 294.01–296.09 s |
+| pad Lesung Hypnose Believe Anything | The subjects become hysterical and are ready to believe anything or do anything. | `completehypnotism_08_alpheus_64kb.mp3` 403.84–409.06 s |
+| pad Lesung Hypnose Intoxication | In fact, it is a sort of intoxication. | `completehypnotism_08_alpheus_64kb.mp3` 426.30–429.56 s |
+| pad Lesung Hypnose Imaginary Beings | … or some mighty cathedral with its lofty dome, or the faces of imaginary beings, beautiful or demoniacal. | `completehypnotism_08_alpheus_64kb.mp3` 514.78–523.45 s |
+| pad Lesung Hypnose Obey Suggestions | I will obey suggestions made to me by another. | `completehypnotism_08_alpheus_64kb.mp3` 644.09–647.93 s |
+| pad Lesung Adler Unperturbed | The spiritual life is unperturbed and serene. | `essentialsofspirituality_1_adler_64kb.mp3` 191.58–194.30 s |
+| pad Lesung Adler Divine Completeness | Nothing less than a kind of divine completeness should ever content us. | `essentialsofspirituality_1_adler_64kb.mp3` 354.23–358.26 s |
+| pad Lesung Adler Within Reach | The best is within the reach of all, or it would not be the best. | `essentialsofspirituality_1_adler_64kb.mp3` 414.56–418.21 s |
+| pad Lesung Adler Great Secret | Moreover, the spiritually-minded seem always to be possessed of a great secret. | `essentialsofspirituality_1_adler_64kb.mp3` 452.00–457.09 s |
+| pad Lesung Adler Ultimate End | He thinks always of the ultimate end. | `essentialsofspirituality_1_adler_64kb.mp3` 682.14–683.97 s |
+| pad Lesung Adler Nirvana | The thought of Nirvana is a perpetual admonition. | `essentialsofspirituality_1_adler_64kb.mp3` 736.16–739.10 s |
+| pad Lesung Adler Good And Goodness | The man, in short, who strives for good instead of striving for goodness. | `essentialsofspirituality_1_adler_64kb.mp3` 979.32–983.86 s |
+| pad Lesung Adler Thy Last Hour | Live as if this hour were thy last. | `essentialsofspirituality_1_adler_64kb.mp3` 1146.97–1149.34 s |
+| pad Lesung Adler Still Beautiful | Everything that is beautiful in the world will still be beautiful. | `essentialsofspirituality_1_adler_64kb.mp3` 1341.08–1344.73 s |
+| pad Lesung Adler Farthest Bounds | Spirituality is simply morality carried to its farthest bounds. | `essentialsofspirituality_1_adler_64kb.mp3` 1917.40–1921.69 s |
+| pad Lesung Adler Tough Fibre | It is not an airy bubble of the fancy. It is of the tough fibre of the human heart. | `essentialsofspirituality_1_adler_64kb.mp3` 1922.08–1927.62 s |
+| pad Lesung Adler My Neighbour | Every one who is in need of me is my neighbour. | `essentialsofspirituality_2_adler_64kb.mp3` 1408.73–1411.35 s |
+| pad Lesung Adler Far More | We are rewarded by finding far more than we had any reason to expect. | `essentialsofspirituality_2_adler_64kb.mp3` 1115.16–1119.42 s |
+| pad Lesung Adler Sin In The Abstract | There is no such thing as sin in the abstract. | `essentialsofspirituality_3_adler_64kb.mp3` 141.59–144.15 s |
+| pad Lesung Adler Fallen As He Did | How dare I say that I should not have fallen as he did? | `essentialsofspirituality_3_adler_64kb.mp3` 394.65–397.66 s |
+| pad Lesung Adler Change Places | Change places, and which is the justice, which is the thief? | `essentialsofspirituality_3_adler_64kb.mp3` 477.73–481.98 s |
+| pad Lesung Adler Forgiveness | This is why forgiveness is so divine a thing. | `essentialsofspirituality_3_adler_64kb.mp3` 998.78–1001.98 s |
+| pad Lesung Adler Human Shape | We must give them back their human shape. | `essentialsofspirituality_3_adler_64kb.mp3` 1653.37–1656.09 s |
+| pad Lesung Adler What We Have Been | We are what we are in virtue of what we have been. | `essentialsofspirituality_4_adler_64kb.mp3` 495.42–498.46 s |
+| pad Lesung Adler Theory In The Air | If ever there was a theory in the air, this is one. | `essentialsofspirituality_4_adler_64kb.mp3` 531.87–534.69 s |
+| pad Lesung Adler The Contradiction | It is the contradiction that makes the tragedy. | `essentialsofspirituality_4_adler_64kb.mp3` 801.28–804.00 s |
+| pad Lesung Adler Truly Two | Am I two – not truly one, but truly two? Am I too a Jekyll and a Hyde, both dwelling under the same skin? | `essentialsofspirituality_4_adler_64kb.mp3` 804.48–812.86 s |
+| pad Lesung Adler Take Care Of Themselves | Mend your virtues, and your vices will take care of themselves. | `essentialsofspirituality_4_adler_64kb.mp3` 916.96–920.61 s |
+| pad Lesung Adler To The Finish | Spirituality is morality carried out to the finish. | `essentialsofspirituality_4_adler_64kb.mp3` 1258.01–1261.34 s |
+| pad Lesung Warfield In Our Sins | We are yet in our sins. | `warfieldcollection2_07_warfield_64kb.mp3` 48.70–50.30 s |
+| pad Lesung Warfield Other Side Of Death | They knew that there was life on the other side of death. | `warfieldcollection2_06_warfield_64kb.mp3` 777.88–780.19 s |
+| pad Lesung Warfield Great Harvest | It was the beginning of a great harvest. | `warfieldcollection2_06_warfield_64kb.mp3` 1101.75–1103.67 s |
+| pad Lesung Warfield Faith In A Fact | It can indeed never be necessary to have faith in a fact. | `warfieldcollection2_06_warfield_64kb.mp3` 121.79–126.11 s |
+| pad Lesung Warfield The Heart Itself | The fault is usually to be found in the heart itself. | `warfieldcollection2_11_warfield_64kb.mp3` 363.61–366.20 s |
+| pad Lesung Warfield Prayer Meeting | I had never been at a prayer meeting in my life. | `warfieldcollection2_11_warfield_64kb.mp3` 743.26–745.82 s |
+| pad Lesung Warfield Bewildered | I sat bewildered and ashamed, and went away depressed. | `warfieldcollection2_11_warfield_64kb.mp3` 760.44–763.10 s |
+| pad Lesung Warfield Steam In It | Knowledge is a powerful thing, and practical tact is a powerful thing – and so is a locomotive, a powerful thing, provided it has steam in it. | `warfieldcollection2_11_warfield_64kb.mp3` 982.30–990.49 s |
+| pad Lesung Warfield Sucking The Honey | Let nothing pass by you without sucking the honey from it. | `warfieldcollection2_11_warfield_64kb.mp3` 1422.68–1425.50 s |
+| pad Lesung Warfield Digestion | It is by digestion that the outer food becomes assimilated with the inner life. | `warfieldcollection2_12_warfield_64kb.mp3` 569.50–573.41 s |
+| pad Lesung Warfield Greatly True | Yes, yes, our hearts reply. It is all true, greatly true. | `warfieldcollection2_12_warfield_64kb.mp3` 1758.33–1761.56 s |
+| pad Lesung Warfield Give Us Life | If we must choose between knowledge and life, why, of course, give us life! | `warfieldcollection2_12_warfield_64kb.mp3` 1774.11–1778.40 s |
+| pad Lesung Warfield Die Not | Let me die, that I die not. | `warfieldcollection2_12_warfield_64kb.mp3` 1897.28–1899.01 s |
+| pad Lesung Warfield Repair Thou It | It is fallen into ruins: repair thou it. | `warfieldcollection2_12_warfield_64kb.mp3` 1905.18–1907.52 s |
+| pad Lesung Warfield Appalling Spectacle | Can a more appalling spectacle be imagined? | `warfieldcollection2_07_warfield_64kb.mp3` 1473.24–1475.67 s |
+| pad Lesung Warfield A Mind | There could be no psychology where there were not a mind to be investigated. | `warfieldcollection2_09_warfield_64kb.mp3` 1089.79–1093.37 s |
+| pad Lesung Ballade Beg Your Bacon | … nor wander from yourselves with Tom abroad to beg your bacon. | `tomobedlam_anonymous_np_64kb.mp3` 22.88–27.14 s |
+| pad Lesung Ballade Any Food | While I do sing: any food, any feeding, feeding, drink or clothing. | `tomobedlam_anonymous_np_64kb.mp3` 28.22–32.89 s |
+| pad Lesung Ballade Injure Nothing | Come dame or maid, be not afraid, poor Tom will injure nothing. | `tomobedlam_anonymous_np_64kb.mp3` 33.60–37.98 s |
+| pad Lesung Ballade Ding Dong | Brave bracelets strong, sweet whips, ding dong! | `tomobedlam_anonymous_np_64kb.mp3` 54.08–57.44 s |
+| pad Lesung Ballade Wholesome Hunger | … with wholesome hunger plenty. | `tomobedlam_anonymous_np_64kb.mp3` 58.05–59.81 s |
+| pad Lesung Ballade Never Waked | I slept not since the Conquest, till then I never waked. | `tomobedlam_anonymous_np_64kb.mp3` 82.24–86.37 s |
+| pad Lesung Ballade Constant Mistress | The moon's my constant mistress, and the lonely owl my marrow. | `tomobedlam_anonymous_np_64kb.mp3` 114.59–119.01 s |
+| pad Lesung Ballade Night Crow | The flaming drake and the night crow make me music to my sorrow. | `tomobedlam_anonymous_np_64kb.mp3` 119.58–123.58 s |
+| pad Lesung Ballade Apollo | I know more than Apollo. | `tomobedlam_anonymous_np_64kb.mp3` 169.40–170.87 s |
+| pad Lesung Ballade Bloody Wars | I see the stars at bloody wars in the wounded welkin weeping. | `tomobedlam_anonymous_np_64kb.mp3` 173.69–178.14 s |
+| pad Lesung Ballade Tom Rhinoceros | But those that cross Tom Rhinoceros do what the panther dare not. | `tomobedlam_anonymous_np_64kb.mp3` 216.51–221.34 s |
+| pad Lesung Ballade Horse Of Air | With a burning spear and a horse of air, to the wilderness I wander. | `tomobedlam_anonymous_np_64kb.mp3` 238.04–242.52 s |
+| pad Lesung Ballade Ghosts And Shadows | By a knight of ghosts and shadows I summoned am to tourney. | `tomobedlam_anonymous_np_64kb.mp3` 243.29–247.00 s |
+| pad Lesung Ballade World's End | Ten leagues beyond the wide world's end: methinks it is no journey. | `tomobedlam_anonymous_np_64kb.mp3` 247.55–252.10 s |
+| pad Lesung Ballade Three Ravens | There were three ravens sat on a tree. | `three_ravens_ks_64kb.mp3` 9.85–13.56 s |
+| pad Lesung Ballade Hey Down | Down a down, hey down, hey down. | `three_ravens_ks_64kb.mp3` 14.01–17.34 s |
+| pad Lesung Ballade Breakfast | Where shall we our breakfast take? | `three_ravens_ks_64kb.mp3` 58.33–61.27 s |
+| pad Lesung Ballade Yo Ho Ho | Yo ho ho, and a bottle of rum! | `deadmanschest_sv_64kb.mp3` 112.89–114.74 s |
+| pad Lesung Ballade Never Despair | Don't ever give up in despair, for there's always a chance in this life. | `ifyouveonlygotamoustache_jsb_64kb.mp3` 24.38–30.21 s |
+| pad Lesung Ballade Moustache | A moustache, a moustache – if you've only got a moustache. | `ifyouveonlygotamoustache_jsb_64kb.mp3` 47.77–56.57 s |
+| pad Lesung Ballade Will Decay | For beauty is a thing that will decay. | `comeallyefairandtenderladies_rad_64kb.mp3` 81.88–84.41 s |
+| pad Lesung Ballade Bushy Tail | Raccoon has a bushy tail, possum's tail is bare; rabbit's got no tail at all, but a little bitty bunch of hair. | `bilethemcabbagedown_rad_64kb.mp3` 37.91–44.76 s |
+| pad Lesung Ballade Twinkydoodle | Twinkydoodle dum, twinkydoodle dum – was a highly interesting song. | `boldfisherman_kkv_64kb.mp3` 52.60–59.00 s |
+| pad Lesung Ballade Box Of Gold | I'd have locked my heart in a box of golden and fastened it down with a silver chain. | `comeallyefairandtenderladies_rad_64kb.mp3` 71.84–77.89 s |
 
 ## Trash (dataset-voice-kerstin)
 

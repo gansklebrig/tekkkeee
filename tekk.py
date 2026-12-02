@@ -2971,7 +2971,7 @@ class App:
             self.melde("Pad-Bank " + self.pad_bank_text(), 1.2)
         namen = self.pad_bank_namen()
         z = [{"text": f"{i + 1} · {b}", "ok": lambda b=b: nimm(b), **({"farbe": B.GOLD2} if b == self.pad_bank() else {})} for i, b in enumerate(namen)]
-        self.liste = B.Liste(self, "Pad-Bank wählen", z, namen.index(self.pad_bank()) if self.pad_bank() in namen else 0, spalten=2)
+        self.liste = B.Liste(self, "Pad-Bank wählen", z, namen.index(self.pad_bank()) if self.pad_bank() in namen else 0, spalten=2 if len(namen) <= 40 else 4)
 
     def pad_bank_weiter(self, d=1):
         namen = self.pad_bank_namen()
