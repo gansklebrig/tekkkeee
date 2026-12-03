@@ -1280,3 +1280,10 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
   - **langsamer:** leise Zwischen-Hats, etwas mehr Swing, ein kleiner Hat-Wirbel, längere Bass- und Melodietöne, Akkorde
     wechseln öfter.
 - Das Ziel geht jetzt bis **280 BPM** – z. B. Hardtekk, Psycore oder Hi-Tech als Party-Brett.
+
+## Keine Samples und Rufe mehr von selbst (ab 0.88)
+
+- Gewürfelte Tracks bringen **keine Stimmen- und Sprach-Samples** mehr mit: kein Ruf vor dem Drop, keine Vocal-Chops als
+  Melodie, keine Ansagen, kein Gesang, keine Roboter- oder Telefonstimmen. Sie waren zu oft und nervten.
+- Samples spielst du nur noch **von Hand über die Pads**. Gesummte Vokale („Ah dunkel“ …) dürfen weiter als Fläche
+  vorkommen – die klingen wie ein Instrument.

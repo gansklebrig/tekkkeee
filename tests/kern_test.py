@@ -495,7 +495,7 @@ for stil in generator.STIL_NAMEN:
     for saat in range(1, 9):
         p = generator.erzeugen(stil, saat=saat, art=generator.ART_NAMEN[saat % len(generator.ART_NAMEN)] if saat > 3 else "Klassisch")
         sp = p["spuren"][7]
-        if sp["p"]["typ"] < 0.5 and sp["name"] != "Ruf":         # (der Ruf vor dem Drop soll deutlich zu hören sein)
+        if sp["p"]["typ"] < 0.5 and sp["name"] not in ("Ruf", "Pauke"):   # (Orchester: die Pauke ist ein Schlagwerk-Part, kein Effekt)
             kn = sp["eigen"] or klang.NAMEN[int(sp["p"]["sample"])]
             mk = klang.merkmal(kn)
             laut_fx.append((mk["laut"] + 20 * np.log10(max(1e-6, sp["p"]["vol"])), klang.rauschig(kn), kn, sp["p"]["vol"]))
@@ -776,11 +776,11 @@ pruef(not any(s_ and s_[6] for mu in _ps["muster"][:13] for t_ in (1, 2) for s_ 
 _st = [generator.erzeugen(st_, saat=s) for st_ in ("Tekk", "Hip-Hop", "Psytrance", "Techno") for s in range(40)]
 _chops = [p_ for p_ in _st if p_["spuren"][5]["name"] == "Chop"]
 _rufe = [p_ for p_ in _st if p_["spuren"][7]["name"] == "Ruf"]
-pruef(5 <= len(_chops) <= 40 and all("stimme Chop" in p_["spuren"][5]["eigen"] and p_["spuren"][5]["p"]["folgt"] == 1 for p_ in _chops),
-      f"Vocal-Chops: in {len(_chops)} von {len(_st)} Würfen singt eine gestimmte Silbe die Melodie")
-pruef(len(_rufe) >= 10 and all(all(not any(mu["spuren"][7]) for nr, mu in enumerate(p_["muster"][:13]) if nr not in (9, 12))
-                               and any(p_["muster"][9]["spuren"][7]) for p_ in _rufe),
-      f"Rufe vor dem Drop ({len(_rufe)} Würfe): nur am Ende der Aufbauten, sonst still")
+pruef(not _chops and not _rufe, f"0.88: keine Vocal-Chops und keine Rufe mehr von selbst ({len(_chops)} Chops, {len(_rufe)} Rufe)")
+_sprache = [(st_, s, sp_["eigen"]) for st_ in generator.STIL_NAMEN for s in range(12) for a_ in ("Gemischt",)
+            for sp_ in generator.erzeugen(st_, saat=s, art=a_)["spuren"]
+            if sp_.get("eigen") and any(w in sp_["eigen"] + " " for w in generator.WUERFEL_NIE)]
+pruef(not _sprache, f"0.88: kein Sprach- oder Stimmen-Sample kommt von selbst in einen Wurf {_sprache[:3]}")
 pruef(len(klang.lagen("frei/stimme Gesang 5")) >= 3 and klang.merkmal("frei/stimme Ruf Are You Ready")["ton"] is None,
       "Stimmen: gesungene Töne als spielbares Instrument (Lagen), Rufe werden nicht in die Tonart gezogen")
 import modell as _mo  # noqa: E402

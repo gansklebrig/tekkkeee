@@ -49,19 +49,13 @@ assert not any(" Ruf " in e["kennung"] or " Growl " in e["kennung"] for e in pad
 # jeder Klang des neuen Fachs ist vermessen
 assert len(klang.auswahl("pad")) >= 100 and all(klang.merkmal(k) for k in klang.auswahl("pad"))
 
-# Würfel: der Ruf vor dem Drop
-gesprochen = geschrien = 0
+# Würfel: seit 0.88 kein Ruf vor dem Drop mehr – Pads nur von Hand
 for stil in generator.STILE:
-    for saat in range(40):
+    for saat in range(20):
         p = modell.neues_projekt()
         generator._stimmen_klaenge(p, stil, random.Random(f"{stil}/{saat}"))
-        if not p["_ruf"]:
-            continue
-        k = p["spuren"][7]["eigen"]
-        assert k.startswith("frei/pad "), (stil, k)             # seit 0.85 auch in Core/Dark Psy: Ansagen statt Geschrei
-        gesprochen += 1
-assert gesprochen > 20, gesprochen
-print(f"Pads: {len(pads.BANK_NAMEN)} Bänke vollständig, vor dem Drop {gesprochen}-mal gesprochen, nie geschrien")
+        assert not p["_ruf"] and not p["_chop"], stil
+print(f"Pads: {len(pads.BANK_NAMEN)} Bänke vollständig, Würfe ohne Rufe und Chops (nur von Hand)")
 
 # Ausblenden und Lieblinge
 import lieblinge as _lb  # noqa: E402

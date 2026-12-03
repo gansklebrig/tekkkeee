@@ -991,7 +991,10 @@ def stilecht(stil, rolle, liste):
 
 
 # Geschrei kommt nie von selbst in einen Track (die Ork-Rufe, Growls und Schreie bleiben als Pads zum Spaß)
-WUERFEL_NIE = (" Ruf ", " Ausruf ", " Growl ", "Schrei")
+# Ab 0.88 kommen Stimmen und Sprach-Samples nie mehr von selbst in einen Track (Rufe, Ansagen, Vocal-Chops, Gesang,
+# Roboter- und Telefonstimmen) – sie waren zu oft und nervten. Abgefeuert werden sie nur noch von Hand über die Pads.
+# Gesummte Vokale („Ah dunkel“ …) bleiben als Fläche erlaubt: die klingen wie ein Instrument, nicht wie ein Sample.
+WUERFEL_NIE = (" Ruf ", " Ausruf ", " Growl ", "Schrei", " Chop ", " Gesang ", "Mehackit", "Roboter", "frei/pad ")
 
 
 def ohne_geschrei(liste):
@@ -2478,8 +2481,9 @@ def _groove(p, stil, r):
 
 
 # Stimmen: wie oft ein Wurf einen Vocal-Chop als Melodie bekommt und wie oft vor dem Drop gerufen wird (je Familie)
-CHOP_CHANCE = {"tekk": 0.15, "techno": 0.15, "psy": 0.08, "core": 0.05, "hiphop": 0.2, "ruhig": 0.12, "welle": 0.1}
-RUF_CHANCE = {"tekk": 0.3, "techno": 0.15, "psy": 0.25, "core": 0.3, "hiphop": 0.25, "ruhig": 0.0, "welle": 0.05}
+# Seit 0.88 aus: Samples und Rufe nur noch von Hand (Pads). Die Funktionen bleiben, falls es je wieder an soll.
+CHOP_CHANCE = {}
+RUF_CHANCE = {}
 # Was vor dem Drop gesagt wird: gesprochene Ansagen aus dem Fach „pad“ (die geschrienen Ork-Rufe nie – die sind nur noch Pads)
 VOR_DROP = ("Go M", "Go F", "Ready M", "Ready F", "Ready", "Go Go Go M", "Drei Zwei Eins Go M", "Drei Zwei Eins Go F", "Fight", "Begin",
             "Prepare Yourself", "Level Up M", "Level Up F", "Power Up M", "Power Up F", "Hurry Up M", "Final Round M")
@@ -2492,7 +2496,7 @@ def _stimmen_klaenge(p, stil, r):
     sp = p["spuren"]
     grundton = int(p.get("grundton", 0)) % 12
     p["_chop"] = p["_ruf"] = False
-    if r.random() < CHOP_CHANCE.get(fam, 0.1):
+    if r.random() < CHOP_CHANCE.get(fam, 0.0):
         chops = [k for k in klang.auswahl("stimme") if "Chop" in k and klang.stimmung(k, grundton) is not None
                  and 58 <= klang.merkmal(k)["ton"] + klang.stimmung(k, grundton) <= 74]
         if chops:
