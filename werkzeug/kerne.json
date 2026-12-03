@@ -3,203 +3,245 @@
   "kern": "change places",
   "aufschrift": "Change Places",
   "von": 0.0,
-  "bis": 1.133,
+  "bis": 1.04,
   "satz": "Change places, and which is the justice, which is the thief?"
  },
  "Adler Divine Completeness": {
-  "kern": "divine completeness",
+  "kern": "divine completeness should ever content us",
   "aufschrift": "Divine Completeness",
   "von": 1.422,
-  "bis": 2.65,
+  "bis": 4.03,
   "satz": "Nothing less than a kind of divine completeness should ever content us."
  },
  "Adler Fallen As He Did": {
   "kern": "fallen as he did",
   "aufschrift": "Fallen as He Did",
   "von": 1.93,
-  "bis": 3.251,
+  "bis": 3.05,
   "satz": "How dare I say that I should not have fallen as he did?"
  },
  "Adler Far More": {
-  "kern": "far more",
+  "kern": "far more than we had any reason to expect",
   "aufschrift": "Far More",
   "von": 1.59,
-  "bis": 2.275,
+  "bis": 4.11,
   "satz": "We are rewarded by finding far more than we had any reason to expect."
  },
  "Adler Farthest Bounds": {
-  "kern": "its farthest bounds",
+  "kern": "farthest bounds",
   "aufschrift": "Farthest Bounds",
-  "von": 2.84,
-  "bis": 4.548,
+  "von": 3.05,
+  "bis": 4.29,
   "satz": "Spirituality is simply morality carried to its farthest bounds."
  },
  "Adler Forgiveness": {
-  "kern": "forgiveness",
+  "kern": "forgiveness is so divine a thing",
   "aufschrift": "Forgiveness",
   "von": 0.9,
-  "bis": 1.606,
+  "bis": 3.33,
   "satz": "This is why forgiveness is so divine a thing."
  },
  "Adler Great Secret": {
-  "kern": "a great secret",
+  "kern": "great secret",
   "aufschrift": "Great Secret",
-  "von": 4.084,
-  "bis": 5.311,
+  "von": 4.08,
+  "bis": 5.04,
   "satz": "Moreover, the spiritually-minded seem always to be possessed of a great secret."
  },
  "Adler Human Shape": {
-  "kern": "their human shape",
+  "kern": "we must give them back their human shape",
   "aufschrift": "Human Shape",
-  "von": 1.5,
-  "bis": 2.959,
+  "von": 0.0,
+  "bis": 2.79,
   "satz": "We must give them back their human shape."
  },
  "Adler My Neighbour": {
-  "kern": "my neighbour",
+  "kern": "every one who is in need of me is my neighbour",
   "aufschrift": "My Neighbour",
-  "von": 1.883,
-  "bis": 2.835,
+  "von": 0.0,
+  "bis": 2.66,
   "satz": "Every one who is in need of me is my neighbour."
  },
  "Adler Nirvana": {
-  "kern": "nirvana",
+  "kern": "the thought of nirvana is a perpetual admonition",
   "aufschrift": "Nirvana",
-  "von": 0.52,
-  "bis": 1.283,
+  "von": 0.0,
+  "bis": 3.01,
   "satz": "The thought of Nirvana is a perpetual admonition."
  },
  "Adler Sin In The Abstract": {
-  "kern": "sin in the abstract",
+  "kern": "there is no such thing as sin in the abstract",
   "aufschrift": "Sin in the Abstract",
-  "von": 1.37,
+  "von": 0.0,
   "bis": 2.803,
   "satz": "There is no such thing as sin in the abstract."
  },
  "Adler Take Care Of Themselves": {
-  "kern": "take care of themselves",
+  "kern": "and your vices will take care of themselves",
   "aufschrift": "Take Care of Themselves",
-  "von": 2.24,
-  "bis": 3.878,
+  "von": 1.22,
+  "bis": 3.63,
   "satz": "Mend your virtues, and your vices will take care of themselves."
  },
  "Adler The Contradiction": {
-  "kern": "the contradiction",
+  "kern": "it is the contradiction that makes the tragedy",
   "aufschrift": "The Contradiction",
-  "von": 0.29,
-  "bis": 1.4,
+  "von": 0.0,
+  "bis": 2.73,
   "satz": "It is the contradiction that makes the tragedy."
  },
  "Adler Theory In The Air": {
-  "kern": "a theory in the air",
+  "kern": "if ever there was a theory in the air",
   "aufschrift": "Theory in the Air",
-  "von": 0.784,
-  "bis": 2.062,
+  "von": 0.0,
+  "bis": 2.06,
   "satz": "If ever there was a theory in the air, this is one."
+ },
+ "Adler Thy Last Hour": {
+  "kern": "live as if this hour were thy last",
+  "aufschrift": "Thy Last Hour",
+  "von": 0.0,
+  "bis": 2.37,
+  "satz": "Live as if this hour were thy last."
  },
  "Adler To The Finish": {
   "kern": "to the finish",
   "aufschrift": "To the Finish",
   "von": 2.55,
-  "bis": 3.591,
+  "bis": 3.3,
   "satz": "Spirituality is morality carried out to the finish."
  },
  "Adler Tough Fibre": {
-  "kern": "the tough fibre",
+  "kern": "it is of the tough fibre of the human heart",
   "aufschrift": "Tough Fibre",
-  "von": 3.08,
-  "bis": 4.302,
+  "von": 2.6,
+  "bis": 5.42,
   "satz": "It is not an airy bubble of the fancy. It is of the tough fibre of the human heart."
  },
  "Adler Truly Two": {
-  "kern": "truly two",
+  "kern": "not truly one but truly two",
   "aufschrift": "Truly Two",
-  "von": 2.41,
-  "bis": 3.482,
+  "von": 0.828,
+  "bis": 3.35,
   "satz": "Am I two – not truly one, but truly two? Am I too a Jekyll and a Hyde, both dwelling under the same skin?"
  },
  "Adler Ultimate End": {
-  "kern": "the ultimate end",
+  "kern": "he thinks always of the ultimate end",
   "aufschrift": "Ultimate End",
-  "von": 1.011,
+  "von": 0.0,
   "bis": 2.071,
   "satz": "He thinks always of the ultimate end."
  },
  "Adler Unperturbed": {
-  "kern": "unperturbed",
+  "kern": "the spiritual life is unperturbed and serene",
   "aufschrift": "Unperturbed",
-  "von": 1.09,
-  "bis": 1.92,
+  "von": 0.0,
+  "bis": 2.83,
   "satz": "The spiritual life is unperturbed and serene."
  },
  "Adler What We Have Been": {
   "kern": "what we have been",
   "aufschrift": "What We Have Been",
   "von": 2.027,
-  "bis": 3.284,
+  "bis": 3.13,
   "satz": "We are what we are in virtue of what we have been."
  },
+ "Adler Within Reach": {
+  "kern": "the best is within the reach of all",
+  "aufschrift": "Within Reach",
+  "von": 0.0,
+  "bis": 1.9,
+  "satz": "The best is within the reach of all, or it would not be the best."
+ },
+ "Anaxagoras All Together": {
+  "kern": "when all things were together",
+  "aufschrift": "All Together",
+  "von": 0.0,
+  "bis": 1.33,
+  "satz": "When all things were together, none of them could be distinguished for their smallness."
+ },
+ "Anaxagoras Hair": {
+  "kern": "how can hair come from what is not hair",
+  "aufschrift": "Hair from Not-Hair?",
+  "von": 0.07,
+  "bis": 2.87,
+  "satz": "How can hair come from what is not hair?"
+ },
  "Anaxagoras Mingling": {
-  "kern": "a mingling",
+  "kern": "but there is a mingling and separation",
   "aufschrift": "Mingling",
-  "von": 3.235,
-  "bis": 4.228,
+  "von": 2.75,
+  "bis": 5.28,
   "satz": "For nothing comes into being or passes away, but there is a mingling and separation."
  },
+ "Anaxagoras Portion Of Everything": {
+  "kern": "for in everything there is a portion of everything",
+  "aufschrift": "Portion of All",
+  "von": 0.0,
+  "bis": 3.05,
+  "satz": "For in everything there is a portion of everything."
+ },
  "Anaxagoras Vision Of The Unseen": {
-  "kern": "a vision of the unseen",
+  "kern": "what appears is a vision of the unseen",
   "aufschrift": "Vision of the Unseen",
-  "von": 1.136,
-  "bis": 3.046,
+  "von": 0.0,
+  "bis": 2.77,
   "satz": "What appears is a vision of the unseen."
  },
  "Anaximenes Infinite Worlds": {
-  "kern": "infinite worlds",
+  "kern": "infinite worlds exist in the infinite of every cycle",
   "aufschrift": "Infinite Worlds",
   "von": 0.0,
-  "bis": 0.75,
+  "bis": 2.72,
   "satz": "Infinite worlds exist in the infinite of every cycle."
  },
  "Ballade Any Food": {
-  "kern": "any food",
+  "kern": "any food any feeding",
   "aufschrift": "Any Food",
-  "von": 0.95,
-  "bis": 1.88,
+  "von": 1.04,
+  "bis": 2.65,
   "satz": "While I do sing: any food, any feeding, feeding, drink or clothing."
  },
  "Ballade Beg Your Bacon": {
   "kern": "beg your bacon",
   "aufschrift": "Beg Your Bacon",
   "von": 3.24,
-  "bis": 4.519,
+  "bis": 4.36,
   "satz": "… nor wander from yourselves with Tom abroad to beg your bacon."
  },
- "Ballade Breakfast": {
-  "kern": "our breakfast",
-  "aufschrift": "Breakfast",
-  "von": 0.97,
-  "bis": 2.19,
-  "satz": "Where shall we our breakfast take?"
+ "Ballade Bloody Wars": {
+  "kern": "i see the stars at bloody wars",
+  "aufschrift": "Bloody Wars",
+  "von": 0.0,
+  "bis": 2.51,
+  "satz": "I see the stars at bloody wars in the wounded welkin weeping."
+ },
+ "Ballade Bushy Tail": {
+  "kern": "raccoon has a bushy tail",
+  "aufschrift": "Bushy Tail",
+  "von": 0.0,
+  "bis": 1.68,
+  "satz": "Raccoon has a bushy tail, possum's tail is bare; rabbit's got no tail at all, but a little bitty bunch of hair."
  },
  "Ballade Constant Mistress": {
-  "kern": "my constant mistress",
+  "kern": "the moon's my constant mistress",
   "aufschrift": "Constant Mistress",
-  "von": 0.583,
-  "bis": 2.1,
+  "von": 0.0,
+  "bis": 2.08,
   "satz": "The moon's my constant mistress, and the lonely owl my marrow."
  },
  "Ballade Ding Dong": {
-  "kern": "ding dong",
+  "kern": "sweet whips ding dong",
   "aufschrift": "Ding Dong",
-  "von": 2.624,
-  "bis": 3.594,
+  "von": 1.75,
+  "bis": 3.45,
   "satz": "Brave bracelets strong, sweet whips, ding dong!"
  },
  "Ballade Ghosts And Shadows": {
-  "kern": "ghosts and shadows",
+  "kern": "ghosts and shadows i summoned am to tourney",
   "aufschrift": "Ghosts and Shadows",
   "von": 0.83,
-  "bis": 2.121,
+  "bis": 3.68,
   "satz": "By a knight of ghosts and shadows I summoned am to tourney."
  },
  "Ballade Hey Down": {
@@ -210,212 +252,296 @@
   "satz": "Down a down, hey down, hey down."
  },
  "Ballade Horse Of Air": {
-  "kern": "a horse of air",
+  "kern": "with a burning spear and a horse of air",
   "aufschrift": "Horse of Air",
-  "von": 1.557,
-  "bis": 2.782,
+  "von": 0.0,
+  "bis": 2.6,
   "satz": "With a burning spear and a horse of air, to the wilderness I wander."
  },
  "Ballade Injure Nothing": {
-  "kern": "injure nothing",
+  "kern": "poor tom will injure nothing",
   "aufschrift": "Injure Nothing",
-  "von": 3.31,
-  "bis": 4.403,
+  "von": 2.45,
+  "bis": 4.13,
   "satz": "Come dame or maid, be not afraid, poor Tom will injure nothing."
  },
  "Ballade Moustache": {
-  "kern": "moustache",
+  "kern": "a moustache",
   "aufschrift": "Moustache",
-  "von": 0.9,
-  "bis": 2.295,
+  "von": 0.0,
+  "bis": 2.22,
   "satz": "A moustache, a moustache – if you've only got a moustache."
  },
+ "Ballade Never Despair": {
+  "kern": "don't ever give up in despair",
+  "aufschrift": "Never Despair",
+  "von": 0.0,
+  "bis": 2.181,
+  "satz": "Don't ever give up in despair, for there's always a chance in this life."
+ },
+ "Ballade Never Waked": {
+  "kern": "till then i never waked",
+  "aufschrift": "Never Waked",
+  "von": 2.13,
+  "bis": 3.8,
+  "satz": "I slept not since the Conquest, till then I never waked."
+ },
  "Ballade Night Crow": {
-  "kern": "the night crow",
+  "kern": "night crow make me music to my sorrow",
   "aufschrift": "Night Crow",
-  "von": 1.314,
-  "bis": 2.01,
+  "von": 1.31,
+  "bis": 4.02,
   "satz": "The flaming drake and the night crow make me music to my sorrow."
  },
  "Ballade Three Ravens": {
-  "kern": "three ravens",
+  "kern": "three ravens sat on a tree",
   "aufschrift": "Three Ravens",
   "von": 0.86,
-  "bis": 1.79,
+  "bis": 3.68,
   "satz": "There were three ravens sat on a tree."
  },
  "Ballade Tom Rhinoceros": {
-  "kern": "tom rhinoceros",
+  "kern": "but those that cross tom rhinoceros",
   "aufschrift": "Tom Rhinoceros",
-  "von": 1.11,
-  "bis": 2.624,
+  "von": 0.0,
+  "bis": 2.51,
   "satz": "But those that cross Tom Rhinoceros do what the panther dare not."
  },
+ "Ballade Twinkydoodle": {
+  "kern": "twinkydoodle dum twinkydoodle dum",
+  "aufschrift": "Twinkydoodle",
+  "von": 0.0,
+  "bis": 1.745,
+  "satz": "Twinkydoodle dum, twinkydoodle dum – was a highly interesting song."
+ },
  "Ballade Will Decay": {
-  "kern": "that will decay",
+  "kern": "for beauty is a thing that will decay",
   "aufschrift": "Will Decay",
-  "von": 1.38,
-  "bis": 2.801,
+  "von": 0.0,
+  "bis": 2.48,
   "satz": "For beauty is a thing that will decay."
  },
+ "Ballade World's End": {
+  "kern": "ten leagues beyond the wide world's end",
+  "aufschrift": "World's End",
+  "von": 0.0,
+  "bis": 2.67,
+  "satz": "Ten leagues beyond the wide world's end: methinks it is no journey."
+ },
  "Ballade Yo Ho Ho": {
-  "kern": "yo ho ho",
+  "kern": "yo ho ho and a bottle of rum",
   "aufschrift": "Yo Ho Ho",
   "von": 0.0,
-  "bis": 0.76,
+  "bis": 1.88,
   "satz": "Yo ho ho, and a bottle of rum!"
+ },
+ "Carroll Absolute Blank": {
+  "kern": "a perfect and absolute blank",
+  "aufschrift": "Absolute Blank",
+  "von": 1.86,
+  "bis": 4.81,
+  "satz": "… that's brought us the best – a perfect and absolute blank!"
  },
  "Carroll Absolute Prostration": {
   "kern": "absolute prostration",
   "aufschrift": "Absolute Prostration",
   "von": 2.293,
-  "bis": 4.554,
+  "bis": 4.37,
   "satz": "And every one must reach the point at length of absolute prostration."
  },
  "Carroll Ahead Of The Fashion": {
-  "kern": "ahead of the fashion",
+  "kern": "it is ages ahead of the fashion",
   "aufschrift": "Ahead of the Fashion",
-  "von": 4.41,
-  "bis": 5.859,
+  "von": 3.5,
+  "bis": 5.62,
   "satz": "Its taste in costume is entirely absurd – it is ages ahead of the fashion."
  },
  "Carroll An Idiot": {
-  "kern": "an idiot",
+  "kern": "but an idiot could",
   "aufschrift": "An Idiot",
-  "von": 1.669,
-  "bis": 2.323,
+  "von": 1.39,
+  "bis": 2.89,
   "satz": "None, I think, but an idiot could."
  },
- "Carroll But A Thought": {
-  "kern": "but a thought",
-  "aufschrift": "But a Thought",
-  "von": 0.959,
-  "bis": 1.975,
-  "satz": "The world is but a thought."
+ "Carroll Balanced Mind": {
+  "kern": "a perfectly balanced mind",
+  "aufschrift": "Balanced Mind",
+  "von": 2.87,
+  "bis": 4.94,
+  "satz": "But if you have that rarest of gifts, a perfectly balanced mind, you will say frumious."
+ },
+ "Carroll Boojum": {
+  "kern": "for the snark was a boojum",
+  "aufschrift": "Boojum",
+  "von": 3.47,
+  "bis": 6.053,
+  "satz": "He had softly and suddenly vanished away – for the Snark was a Boojum, you see."
  },
  "Carroll But The Brain": {
   "kern": "but the brain",
   "aufschrift": "But the Brain",
   "von": 2.856,
-  "bis": 3.92,
+  "bis": 3.88,
   "satz": "If I had but the time and you had but the brain – but much yet remains to be said."
  },
  "Carroll Choose The Sea": {
-  "kern": "choose the sea",
+  "kern": "by all means choose the sea",
   "aufschrift": "Choose the Sea",
-  "von": 9.97,
-  "bis": 11.549,
+  "von": 8.69,
+  "bis": 11.39,
   "satz": "If you like coffee with sand for dregs, a decided hint of salt in your tea, and a fishy taste in the very eggs – by all means choose the Sea."
  },
  "Carroll Conventional Signs": {
-  "kern": "conventional signs",
+  "kern": "they are merely conventional signs",
   "aufschrift": "Conventional Signs",
-  "von": 2.14,
-  "bis": 4.04,
+  "von": 1.122,
+  "bis": 3.79,
   "satz": "And the crew would reply: they are merely conventional signs!"
  },
+ "Carroll Courage Is Perfect": {
+  "kern": "but his courage is perfect",
+  "aufschrift": "Courage is Perfect",
+  "von": 0.0,
+  "bis": 1.65,
+  "satz": "But his courage is perfect! And that, after all, is the thing that one needs with a Snark."
+ },
  "Carroll Didn't Matter": {
-  "kern": "didn't matter",
+  "kern": "coughed and said it didn't matter",
   "aufschrift": "Didn't Matter",
-  "von": 4.147,
-  "bis": 5.506,
+  "von": 2.45,
+  "bis": 5.22,
   "satz": "Smiled in his peculiar manner, coughed and said it didn't matter."
  },
  "Carroll Engaging": {
   "kern": "engaging",
   "aufschrift": "Engaging",
   "von": 4.43,
-  "bis": 5.364,
+  "bis": 5.3,
   "satz": "Five showy girls – but thirty is an age when girls may be engaging, but they somehow don't engage."
  },
  "Carroll Failed Entirely": {
-  "kern": "failed entirely",
+  "kern": "picture failed entirely",
   "aufschrift": "Failed Entirely",
-  "von": 1.02,
-  "bis": 3.028,
+  "von": 0.57,
+  "bis": 2.82,
   "satz": "… picture failed entirely: failed because he moved a little, moved because he couldn't help it."
  },
  "Carroll Forgotten His Name": {
-  "kern": "forgotten his name",
+  "kern": "he had wholly forgotten his name",
   "aufschrift": "Forgotten His Name",
-  "von": 4.52,
-  "bis": 6.073,
+  "von": 3.59,
+  "bis": 5.94,
   "satz": "With three pair of boots – but the worst of it was, he had wholly forgotten his name."
  },
  "Carroll Full Of Blubber": {
-  "kern": "full of blubber",
+  "kern": "it is so full of blubber",
   "aufschrift": "Full of Blubber",
-  "von": 2.56,
-  "bis": 3.699,
+  "von": 1.98,
+  "bis": 3.51,
   "satz": "A fish? A whale's the one for me. It is so full of blubber!"
  },
+ "Carroll Gibber": {
+  "kern": "just try and gibber if you can",
+  "aufschrift": "Gibber",
+  "von": 0.0,
+  "bis": 1.745,
+  "satz": "Just try and gibber if you can! That's something like a job!"
+ },
+ "Carroll Golden Slime": {
+  "kern": "golden slime",
+  "aufschrift": "Golden Slime",
+  "von": 3.472,
+  "bis": 4.53,
+  "satz": "And oil each other's little heads with mutual flattery's golden slime."
+ },
  "Carroll Guilty": {
-  "kern": "guilty",
+  "kern": "the word guilty",
   "aufschrift": "Guilty",
-  "von": 1.21,
-  "bis": 2.091,
+  "von": 0.0,
+  "bis": 1.97,
   "satz": "… the word GUILTY! The jury all groaned, and some of them fainted away."
  },
  "Carroll Have I Slept": {
   "kern": "have i slept",
   "aufschrift": "Have I Slept",
-  "von": 1.368,
-  "bis": 2.538,
+  "von": 1.37,
+  "bis": 2.3,
   "satz": "What's this? I pondered. Have I slept?"
+ },
+ "Carroll Hebrew And Dutch": {
+  "kern": "i said it in hebrew",
+  "aufschrift": "Hebrew and Dutch",
+  "von": 0.0,
+  "bis": 1.4,
+  "satz": "I said it in Hebrew – I said it in Dutch – I said it in German and Greek; but I wholly forgot (and it vexes me much) that English is what you speak!"
+ },
+ "Carroll Jubjub": {
+  "kern": "'tis the note of the jubjub",
+  "aufschrift": "Jubjub",
+  "von": 0.0,
+  "bis": 1.73,
+  "satz": "'Tis the note of the Jubjub! Keep count, I entreat."
  },
  "Carroll Judicious Advice": {
   "kern": "judicious advice",
   "aufschrift": "Judicious Advice",
   "von": 5.886,
-  "bis": 7.414,
+  "bis": 7.18,
   "satz": "They roused him with ice, they roused him with mustard and cress, they roused him with jam and judicious advice."
  },
  "Carroll Little Souls": {
-  "kern": "little souls",
+  "kern": "ye little men of little souls",
   "aufschrift": "Little Souls",
-  "von": 4.01,
-  "bis": 5.238,
+  "von": 2.85,
+  "bis": 5.03,
   "satz": "Blow, blow your trumpets till they crack, ye little men of little souls!"
  },
  "Carroll Mental Squint": {
   "kern": "mental squint",
   "aufschrift": "Mental Squint",
   "von": 7.42,
-  "bis": 8.999,
+  "bis": 8.76,
   "satz": "Don't state the matter plainly, but put it in a hint; and learn to look at all things with a sort of mental squint."
  },
  "Carroll Perfectly True": {
   "kern": "perfectly true",
   "aufschrift": "Perfectly True",
   "von": 6.868,
-  "bis": 8.302,
+  "bis": 8.09,
   "satz": "… by nine hundred and two, then subtract seventeen, and the answer must be exactly and perfectly true."
+ },
+ "Carroll Place For A Snark": {
+  "kern": "just the place for a snark",
+  "aufschrift": "Place for a Snark",
+  "von": 0.0,
+  "bis": 1.71,
+  "satz": "Just the place for a Snark! the Bellman cried, as he landed his crew with care."
  },
  "Carroll Quivering Curds": {
   "kern": "quivering curds",
   "aufschrift": "Quivering Curds",
   "von": 4.87,
-  "bis": 6.815,
+  "bis": 6.59,
   "satz": "And my heart is like nothing so much as a bowl brimming over with quivering curds!"
  },
  "Carroll Saddest Music": {
-  "kern": "saddest music",
+  "kern": "with saddest music",
   "aufschrift": "Saddest Music",
-  "von": 0.084,
+  "von": 0.0,
   "bis": 1.076,
   "satz": "With saddest music all day long she soothed her secret sorrow."
  },
  "Carroll Sailed Backwards": {
-  "kern": "sailed backwards",
+  "kern": "the ship usually sailed backwards",
   "aufschrift": "Sailed Backwards",
-  "von": 3.64,
-  "bis": 5.102,
+  "von": 2.29,
+  "bis": 4.87,
   "satz": "During these bewildering intervals, the ship usually sailed backwards."
  },
  "Carroll Sensation": {
-  "kern": "sensation",
+  "kern": "if that is not sensation",
   "aufschrift": "Sensation",
-  "von": 1.1,
+  "von": 0.0,
   "bis": 1.9,
   "satz": "If that is not sensation, I don't know what it is."
  },
@@ -423,98 +549,105 @@
   "kern": "seventy years",
   "aufschrift": "Seventy Years",
   "von": 4.508,
-  "bis": 6.123,
+  "bis": 5.95,
   "satz": "It had learnt in ten minutes far more than all books would have taught it in seventy years."
  },
  "Carroll Silence Supreme": {
-  "kern": "silence supreme",
+  "kern": "there was silence supreme",
   "aufschrift": "Silence Supreme",
-  "von": 0.26,
-  "bis": 2.362,
+  "von": 0.0,
+  "bis": 2.28,
   "satz": "There was silence supreme! Not a shriek, not a scream."
  },
  "Carroll Smiles And Soap": {
-  "kern": "smiles and soap",
+  "kern": "you may charm it with smiles and soap",
   "aufschrift": "Smiles and Soap",
-  "von": 4.142,
-  "bis": 5.989,
+  "von": 2.89,
+  "bis": 5.81,
   "satz": "You may threaten its life with a railway-share; you may charm it with smiles and soap."
  },
  "Carroll Strangeness": {
-  "kern": "a strangeness",
+  "kern": "there was a strangeness in the room",
   "aufschrift": "Strangeness",
-  "von": 0.3,
-  "bis": 1.156,
+  "von": 0.0,
+  "bis": 1.84,
   "satz": "There was a strangeness in the room, and something white and wavy was standing near me in the gloom."
  },
  "Carroll Striking A Light": {
-  "kern": "striking a light",
+  "kern": "and it's handy for striking a light",
   "aufschrift": "Striking a Light",
-  "von": 5.131,
-  "bis": 6.672,
+  "von": 4.21,
+  "bis": 6.43,
   "satz": "Fetch it home by all means – you may serve it with greens, and it's handy for striking a light."
  },
  "Carroll The Sea": {
   "kern": "the sea",
   "aufschrift": "The Sea",
   "von": 3.965,
-  "bis": 4.929,
+  "bis": 4.7,
   "satz": "But the thing that I hate the most is the thing they call the Sea."
  },
  "Carroll Three Times": {
-  "kern": "three times",
+  "kern": "what i tell you three times is true",
   "aufschrift": "Three Times",
-  "von": 2.11,
-  "bis": 2.88,
+  "von": 1.33,
+  "bis": 3.6,
   "satz": "I have said it thrice: what I tell you three times is true."
  },
  "Carroll Tibbets": {
-  "kern": "tibbets",
+  "kern": "my proper name is tibbets",
   "aufschrift": "Tibbets",
-  "von": 1.9,
-  "bis": 2.652,
+  "von": 1.0,
+  "bis": 2.42,
   "satz": "Why, now? said I. My proper name is Tibbets."
  },
  "Carroll Toasted Cheese": {
-  "kern": "toasted cheese",
+  "kern": "and his enemies toasted cheese",
   "aufschrift": "Toasted Cheese",
-  "von": 4.176,
-  "bis": 5.689,
+  "von": 3.24,
+  "bis": 5.42,
   "satz": "His intimate friends called him Candle-ends, and his enemies Toasted-cheese."
  },
  "Carroll Try All That You Don't": {
-  "kern": "try all that you don't",
+  "kern": "and try all that you don't",
   "aufschrift": "Try All That You Don't",
-  "von": 1.4,
-  "bis": 3.136,
+  "von": 0.95,
+  "bis": 2.91,
   "satz": "Do all that you know, and try all that you don't."
  },
  "Carroll Unpleasant People": {
-  "kern": "unpleasant people",
+  "kern": "for the most unpleasant people",
   "aufschrift": "Unpleasant People",
-  "von": 4.62,
-  "bis": 6.342,
+  "von": 4.06,
+  "bis": 6.16,
   "satz": "Really any one would take us, any one that did not know us, for the most unpleasant people."
+ },
+ "Carroll Utter Inanity": {
+  "kern": "utter inanity proved his insanity",
+  "aufschrift": "Utter Inanity",
+  "von": 0.92,
+  "bis": 3.16,
+  "satz": "… words whose utter inanity proved his insanity, while he rattled a couple of bones."
  },
  "Carroll Vanish Away": {
   "kern": "vanish away",
   "aufschrift": "Vanish Away",
   "von": 2.89,
-  "bis": 4.154,
+  "bis": 4.04,
   "satz": "For then you will softly and suddenly vanish away, and never be met with again!"
  },
  "Carroll Wings": {
-  "kern": "that wings",
+  "kern": "but phantoms often find that wings",
   "aufschrift": "Wings",
-  "von": 1.32,
+  "von": 0.0,
   "bis": 1.896,
   "satz": "But phantoms often find that wings, like many other pleasant things, cost more than they are worth."
  },
  "Carroll Wretched Night": {
-  "kern": "wretched night",
+  "kern": "on such a wretched night",
   "aufschrift": "Wretched Night",
-  "von": 2.76,
-  "bis": 4.157,
+  "von": 1.96,
+  "bis": 3.91,
   "satz": "And did he really walk, said I, on such a wretched night?"
  },
  "Carroll X Squared": {
@@ -525,262 +658,297 @@
   "satz": "X squared plus seven X plus fifty-three equals eleven over three."
  },
  "Chesterton A Drum": {
-  "kern": "a drum",
+  "kern": "a drum with a hole in it is not a drum at all",
   "aufschrift": "A Drum",
   "von": 0.0,
-  "bis": 0.49,
+  "bis": 2.94,
   "satz": "A drum with a hole in it is not a drum at all."
  },
  "Chesterton A Good Murder": {
   "kern": "a good murder",
   "aufschrift": "A Good Murder",
   "von": 2.792,
-  "bis": 3.839,
+  "bis": 3.6,
   "satz": "They entirely spoil the fine domesticity of a good murder."
  },
  "Chesterton A Hundred Arts": {
-  "kern": "a hundred arts",
+  "kern": "a hundred arts and no philosophy",
   "aufschrift": "A Hundred Arts",
   "von": 1.276,
-  "bis": 2.256,
+  "bis": 3.59,
   "satz": "That is why it has a hundred arts and no philosophy."
  },
  "Chesterton A Squeak": {
-  "kern": "a squeak",
+  "kern": "they had come to hear a squeak",
   "aufschrift": "A Squeak",
-  "von": 1.684,
-  "bis": 2.518,
+  "von": 0.75,
+  "bis": 2.2,
   "satz": "In other words, they had come to hear a squeak."
  },
+ "Chesterton A Toy And A Trick": {
+  "kern": "i have admitted that rhyme is a toy and even a trick",
+  "aufschrift": "A Toy and a Trick",
+  "von": 0.0,
+  "bis": 3.15,
+  "satz": "I have admitted that rhyme is a toy and even a trick, of the sort that delights children."
+ },
  "Chesterton Abolishes Something": {
-  "kern": "abolishes something",
+  "kern": "but only abolishes something",
   "aufschrift": "Abolishes Something",
-  "von": 2.604,
-  "bis": 4.412,
+  "von": 2.09,
+  "bis": 4.24,
   "satz": "The artist does not invent anything, but only abolishes something."
  },
+ "Chesterton Beetroots": {
+  "kern": "most admirable of beetroots",
+  "aufschrift": "Beetroots",
+  "von": 0.92,
+  "bis": 3.01,
+  "satz": "I trust, most admirable of beetroots, that you are as well as you look."
+ },
  "Chesterton Coal Owner": {
-  "kern": "a coal owner",
+  "kern": "a canary is not generally a coal owner",
   "aufschrift": "Coal Owner",
-  "von": 1.559,
-  "bis": 2.743,
+  "von": 0.0,
+  "bis": 2.55,
   "satz": "… a canary is not generally a coal-owner."
  },
  "Chesterton Cosmic Conspirators": {
-  "kern": "cosmic conspirators",
+  "kern": "cosmic conspirators who have been let into the joke",
   "aufschrift": "Cosmic Conspirators",
   "von": 1.17,
-  "bis": 2.542,
+  "bis": 4.04,
   "satz": "Men seem to be the only cosmic conspirators who have been let into the joke."
- },
- "Chesterton Defining": {
-  "kern": "defining",
-  "aufschrift": "Defining",
-  "von": 1.8,
-  "bis": 2.723,
-  "satz": "I am not defending but defining."
  },
  "Chesterton Easy To Please": {
   "kern": "easy to please",
   "aufschrift": "Easy to Please",
-  "von": 2.188,
-  "bis": 3.915,
+  "von": 2.22,
+  "bis": 3.66,
   "satz": "George MacDonald said that God was easy to please."
  },
  "Chesterton Enthusiasm For Pigs": {
   "kern": "enthusiasm for pigs",
   "aufschrift": "Enthusiasm for Pigs",
   "von": 1.49,
-  "bis": 3.41,
+  "bis": 3.08,
   "satz": "I have myself a poetical enthusiasm for pigs."
  },
  "Chesterton Extraordinary Visions": {
   "kern": "extraordinary visions",
   "aufschrift": "Extraordinary Visions",
   "von": 3.06,
-  "bis": 5.251,
+  "bis": 5.06,
   "satz": "It is only those who have ordinary views who have extraordinary visions."
  },
  "Chesterton Free Men": {
-  "kern": "free men",
+  "kern": "we shall never feel like free men",
   "aufschrift": "Free Men",
-  "von": 1.14,
+  "von": 0.0,
   "bis": 1.89,
   "satz": "We shall never feel like free men until we assert again our sacred claim to be punished."
  },
  "Chesterton Humorous": {
-  "kern": "humorous",
+  "kern": "that almost everything which has a shape is humorous",
   "aufschrift": "Humorous",
-  "von": 3.15,
-  "bis": 4.152,
+  "von": 1.014,
+  "bis": 3.88,
   "satz": "It is true, I think, that almost everything which has a shape is humorous."
  },
  "Chesterton I Am Heavy": {
-  "kern": "that i am heavy",
+  "kern": "i should be the last to deny that i am heavy",
   "aufschrift": "I Am Heavy",
-  "von": 1.655,
-  "bis": 2.847,
+  "von": 0.0,
+  "bis": 2.59,
   "satz": "I should be the last to deny that I am heavy."
  },
  "Chesterton Like An Eagle": {
-  "kern": "like an eagle",
+  "kern": "like an eagle about to swoop",
   "aufschrift": "Like An Eagle",
   "von": 3.29,
-  "bis": 4.057,
+  "bis": 5.232,
   "satz": "The good mystery story should narrow its circles like an eagle about to swoop."
  },
  "Chesterton Like The Tides": {
-  "kern": "like the tides",
+  "kern": "like the tides of the sea",
   "aufschrift": "Like the Tides",
   "von": 2.324,
-  "bis": 3.08,
+  "bis": 3.69,
   "satz": "All moods of song go forward and backward, like the tides of the sea."
  },
+ "Chesterton Love Makes The World": {
+  "kern": "it's love that makes the world go round",
+  "aufschrift": "Love Makes the World",
+  "von": 1.29,
+  "bis": 3.24,
+  "satz": "It's the old story: it's love that makes the world go round."
+ },
  "Chesterton No Metaphors": {
-  "kern": "no metaphors",
+  "kern": "there are no metaphors in fairy tales",
   "aufschrift": "No Metaphors",
-  "von": 0.27,
-  "bis": 1.475,
+  "von": 0.0,
+  "bis": 2.66,
   "satz": "There are no metaphors in fairy tales."
  },
+ "Chesterton No Way Of Behaving": {
+  "kern": "there is no possible way of behaving",
+  "aufschrift": "No Way of Behaving",
+  "von": 0.0,
+  "bis": 1.92,
+  "satz": "There is no possible way of behaving."
+ },
  "Chesterton Not Been Granted": {
-  "kern": "not been granted",
+  "kern": "it takes them as if they had not been granted",
   "aufschrift": "Not Been Granted",
-  "von": 5.8,
-  "bis": 7.424,
+  "von": 4.48,
+  "bis": 7.19,
   "satz": "The spirit I mean, strictly speaking, does not take things for granted. It takes them as if they had not been granted."
  },
  "Chesterton Order Stars": {
   "kern": "order stars",
   "aufschrift": "Order Stars",
   "von": 3.458,
-  "bis": 4.859,
+  "bis": 4.62,
   "satz": "They will remind us that we can no more order souls than we can order stars."
  },
  "Chesterton Our Blunders": {
-  "kern": "our blunders",
+  "kern": "our blunders as all that",
   "aufschrift": "Our Blunders",
   "von": 2.019,
-  "bis": 2.71,
+  "bis": 3.46,
   "satz": "There is no need to be so much ashamed of our blunders as all that."
  },
+ "Chesterton Paint Before Draw": {
+  "kern": "it learned to paint before it could draw",
+  "aufschrift": "Paint Before Draw",
+  "von": 0.0,
+  "bis": 2.48,
+  "satz": "It learned to paint before it could draw."
+ },
  "Chesterton Pigs Can Fly": {
-  "kern": "pigs can fly",
+  "kern": "who discuss whether pigs can fly",
   "aufschrift": "Pigs Can Fly",
-  "von": 0.83,
-  "bis": 2.156,
+  "von": 0.0,
+  "bis": 2.05,
   "satz": "… who discuss whether pigs can fly? We have no particular proof that pigs ever discuss it."
  },
  "Chesterton Powers Of A Saint": {
-  "kern": "the powers of a saint",
+  "kern": "we imply that he has the powers of a saint",
   "aufschrift": "Powers of a Saint",
-  "von": 3.89,
+  "von": 2.65,
   "bis": 5.589,
   "satz": "When we rebuke a man for being a sinner, we imply that he has the powers of a saint."
  },
  "Chesterton Price Of Humility": {
-  "kern": "price of humility",
+  "kern": "we could purchase hope at the dreadful price of humility",
   "aufschrift": "Price of Humility",
-  "von": 1.61,
-  "bis": 3.112,
+  "von": 0.0,
+  "bis": 2.88,
   "satz": "We could purchase hope at the dreadful price of humility."
  },
  "Chesterton Prodigal Father": {
   "kern": "prodigal father",
   "aufschrift": "Prodigal Father",
-  "von": 1.91,
-  "bis": 3.282,
+  "von": 1.97,
+  "bis": 3.07,
   "satz": "There is such a thing as the prodigal father."
  },
  "Chesterton Proper Use": {
   "kern": "proper use",
   "aufschrift": "Proper Use",
   "von": 3.14,
-  "bis": 4.409,
+  "bis": 4.14,
   "satz": "Everything has its place and proportion and proper use."
  },
  "Chesterton Somewhat Mortal": {
-  "kern": "somewhat mortal",
+  "kern": "a man cannot be somewhat mortal",
   "aufschrift": "Somewhat Mortal",
-  "von": 0.737,
-  "bis": 2.09,
+  "von": 0.0,
+  "bis": 1.96,
   "satz": "A man cannot be somewhat mortal. Nor can he be rather immortal."
  },
  "Chesterton Ten Hats": {
   "kern": "ten hats",
   "aufschrift": "Ten Hats",
   "von": 2.23,
-  "bis": 3.377,
+  "bis": 3.14,
   "satz": "I am highly civilized if I wear ten hats."
  },
  "Chesterton The Nursery": {
   "kern": "the nursery",
   "aufschrift": "The Nursery",
   "von": 2.44,
-  "bis": 3.336,
+  "bis": 3.25,
   "satz": "In the innermost part of all poetry is the nursery."
  },
  "Chesterton Unable To Wander": {
   "kern": "unable to wander",
   "aufschrift": "Unable to Wander",
   "von": 2.25,
-  "bis": 3.576,
+  "bis": 3.46,
   "satz": "The wild theorists of our time are quite unable to wander."
  },
  "Chesterton Verging On Indifference": {
   "kern": "verging on indifference",
   "aufschrift": "Verging on Indifference",
   "von": 3.311,
-  "bis": 5.06,
+  "bis": 4.81,
   "satz": "Individually, I regard the question with a detachment verging on indifference."
  },
+ "Chesterton Whale And Death": {
+  "kern": "we do not know what a whale thinks of death",
+  "aufschrift": "Whale and Death",
+  "von": 0.0,
+  "bis": 2.34,
+  "satz": "We do not know what a whale thinks of death."
+ },
  "Chesterton What He Wants": {
-  "kern": "what he wants",
+  "kern": "how can a man know what he wants",
   "aufschrift": "What He Wants",
-  "von": 1.08,
-  "bis": 2.377,
+  "von": 0.0,
+  "bis": 2.28,
   "satz": "How can a man know what he wants? How can he even want what he wants?"
  },
  "Empedokles Breathe": {
-  "kern": "all breathe",
+  "kern": "and thus does all breathe in and out",
   "aufschrift": "Breathe",
-  "von": 0.77,
-  "bis": 1.41,
+  "von": 0.0,
+  "bis": 2.07,
   "satz": "And thus does all breathe in and out."
  },
  "Empedokles Hear My Words": {
-  "kern": "hear my words",
+  "kern": "but come hear my words",
   "aufschrift": "Hear My Words",
-  "von": 0.76,
-  "bis": 1.92,
+  "von": 0.0,
+  "bis": 1.89,
   "satz": "But come, hear my words, for knowledge gained makes strong thy soul."
  },
  "Empedokles Solitude": {
-  "kern": "solitude",
+  "kern": "exultant in surrounding solitude",
   "aufschrift": "Solitude",
-  "von": 3.53,
-  "bis": 4.397,
+  "von": 2.38,
+  "bis": 4.15,
   "satz": "The sphere on every side the boundless same, exultant in surrounding solitude."
  },
  "Empedokles Strange Place": {
-  "kern": "the strange place",
+  "kern": "beholding the strange place",
   "aufschrift": "Strange Place",
-  "von": 1.767,
-  "bis": 3.027,
+  "von": 1.22,
+  "bis": 2.78,
   "satz": "I wept and wailed, beholding the strange place."
  },
  "Empedokles Will Of Chance": {
-  "kern": "will of chance",
+  "kern": "thus all things think their thought by will of chance",
   "aufschrift": "Will of Chance",
-  "von": 1.9,
-  "bis": 3.194,
+  "von": 0.0,
+  "bis": 2.94,
   "satz": "Thus all things think their thought by will of chance."
  },
  "Feminismus Arranged To Suit Men": {
-  "kern": "arranged to suit men",
+  "kern": "arranged to suit men and to exclude women",
   "aufschrift": "Arranged to Suit Men",
   "von": 1.69,
-  "bis": 3.388,
+  "bis": 4.57,
   "satz": "The whole structure of social life was arranged to suit men and to exclude women."
  },
  "Feminismus Bald Headed": {
@@ -791,339 +959,423 @@
   "satz": "Bald-headed man is different from a long-haired man."
  },
  "Feminismus Benefit Men": {
-  "kern": "benefit men",
+  "kern": "the question asked is will it benefit men",
   "aufschrift": "Benefit Men",
-  "von": 3.391,
-  "bis": 4.295,
+  "von": 1.74,
+  "bis": 4.18,
   "satz": "When a benefit is suggested for men, the question asked is: will it benefit men? When a benefit is suggested for women, the question is: will it benefit men?"
  },
+ "Feminismus Better Not Worse": {
+  "kern": "women are better than men",
+  "aufschrift": "Better, Not Worse",
+  "von": 1.23,
+  "bis": 2.546,
+  "satz": "As a matter of fact, women are better than men, not worse."
+ },
+ "Feminismus Biased Attestation": {
+  "kern": "but such biased attestation",
+  "aufschrift": "Biased Attestation",
+  "von": 2.93,
+  "bis": 5.47,
+  "satz": "Do they? Really? Well, they may – but such biased attestation is not worth consideration."
+ },
+ "Feminismus Champion": {
+  "kern": "euripides is the champion of women's equality",
+  "aufschrift": "Champion",
+  "von": 0.0,
+  "bis": 2.42,
+  "satz": "Euripides is the champion of women's equality."
+ },
  "Feminismus Complementary Halves": {
-  "kern": "complementary halves",
+  "kern": "but rather complementary halves of one organism",
   "aufschrift": "Complementary Halves",
-  "von": 2.99,
-  "bis": 4.221,
+  "von": 2.6,
+  "bis": 5.39,
   "satz": "The man and the woman are not separate and opposite, but rather complementary halves of one organism."
  },
  "Feminismus Divided Whole": {
-  "kern": "a divided whole",
+  "kern": "they are a divided whole",
   "aufschrift": "Divided Whole",
-  "von": 0.17,
+  "von": 0.0,
   "bis": 1.204,
   "satz": "They are a divided whole, and that is why men and women yearn one for the other."
  },
  "Feminismus Do Not Want Pockets": {
   "kern": "do not want pockets",
   "aufschrift": "Do Not Want Pockets",
-  "von": 1.962,
-  "bis": 3.596,
+  "von": 2.01,
+  "bis": 3.49,
   "satz": "Because the great majority of women do not want pockets. If they did, they would have them."
  },
  "Feminismus Domestic Duties": {
-  "kern": "her domestic duties",
+  "kern": "domestic duties to vote",
   "aufschrift": "Domestic Duties",
-  "von": 1.67,
-  "bis": 2.989,
+  "von": 1.82,
+  "bis": 3.6,
   "satz": "Because no woman will leave her domestic duties to vote. Because no woman who may vote will attend to her domestic duties."
  },
  "Feminismus Economic Basis": {
-  "kern": "an economic basis",
+  "kern": "economic basis",
   "aufschrift": "Economic Basis",
-  "von": 3.11,
-  "bis": 4.579,
+  "von": 3.24,
+  "bis": 4.4,
   "satz": "Many estimates of women's inferiority have ultimately an economic basis."
  },
  "Feminismus Enslaved": {
-  "kern": "enslaved",
+  "kern": "enslaved to those who have votes",
   "aufschrift": "Enslaved",
   "von": 6.737,
-  "bis": 7.599,
+  "bis": 8.96,
   "satz": "They who have no voice nor vote in the electing of representatives do not enjoy liberty, but are absolutely enslaved to those who have votes."
  },
+ "Feminismus Equal Not Slave": {
+  "kern": "euripides saw in women the equal and not the slave of men",
+  "aufschrift": "Equal, Not Slave",
+  "von": 0.0,
+  "bis": 3.3,
+  "satz": "Euripides saw in women the equal and not the slave of men."
+ },
  "Feminismus Equal Of Any Poet": {
-  "kern": "the equal of any poet",
+  "kern": "equal of any poet who has lived since her day",
   "aufschrift": "Equal of Any Poet",
-  "von": 0.84,
-  "bis": 2.117,
+  "von": 0.935,
+  "bis": 3.52,
   "satz": "She is at least the equal of any poet who has lived since her day."
  },
  "Feminismus Equal Terms": {
-  "kern": "equal terms",
+  "kern": "men and women met on equal terms",
   "aufschrift": "Equal Terms",
-  "von": 1.042,
-  "bis": 2.125,
+  "von": 0.0,
+  "bis": 2.07,
   "satz": "Men and women met on equal terms and shared responsibilities and privileges."
  },
+ "Feminismus Except A Man": {
+  "kern": "except a man",
+  "aufschrift": "Except a Man",
+  "von": 4.4,
+  "bis": 5.51,
+  "satz": "In fact, his thesis is that no one can know what is womanly except a man."
+ },
  "Feminismus Free Creature": {
-  "kern": "a free creature",
+  "kern": "for a few days at least she became a free creature",
   "aufschrift": "Free Creature",
-  "von": 1.83,
-  "bis": 3.331,
+  "von": 0.0,
+  "bis": 2.94,
   "satz": "For a few days at least she became a free creature."
  },
  "Feminismus Free Human Beings": {
   "kern": "free human beings",
   "aufschrift": "Free Human Beings",
   "von": 1.88,
-  "bis": 3.532,
+  "bis": 3.14,
   "satz": "Spartan women were regarded as free human beings."
  },
  "Feminismus Hand In Hand": {
-  "kern": "hand in hand",
+  "kern": "men and women dancing hand in hand",
   "aufschrift": "Hand in Hand",
-  "von": 1.29,
-  "bis": 2.756,
+  "von": 0.0,
+  "bis": 2.31,
   "satz": "Men and women dancing hand in hand."
  },
  "Feminismus Heart Of Iron": {
-  "kern": "a heart of iron",
+  "kern": "this woman has a heart of iron in her breast",
   "aufschrift": "Heart of Iron",
-  "von": 0.641,
-  "bis": 1.57,
+  "von": 0.0,
+  "bis": 2.3,
   "satz": "This woman has a heart of iron in her breast."
  },
  "Feminismus How To Be A Woman": {
-  "kern": "how to be a woman",
+  "kern": "while he instructs me how to be a woman",
   "aufschrift": "How to Be a Woman",
-  "von": 4.65,
-  "bis": 6.208,
+  "von": 3.14,
+  "bis": 6.02,
   "satz": "… cannot listen – no, I'm only human – while he instructs me how to be a woman."
  },
  "Feminismus In No Way Inferior": {
-  "kern": "in no way inferior",
+  "kern": "in no way inferior to men's",
   "aufschrift": "In No Way Inferior",
   "von": 3.437,
-  "bis": 4.635,
+  "bis": 5.41,
   "satz": "This is one proof among very many that women's nature is in no way inferior to men's."
  },
  "Feminismus Jobs Back": {
-  "kern": "their jobs back",
+  "kern": "as soon as men want their jobs back again",
   "aufschrift": "Jobs Back",
-  "von": 7.08,
-  "bis": 7.953,
+  "von": 5.75,
+  "bis": 8.49,
   "satz": "Will she never be told again that her place is the home? Oh yes, indeed. When? As soon as men want their jobs back again."
  },
  "Feminismus Keep A Secret": {
-  "kern": "keep a secret",
+  "kern": "he pointed out that women could keep a secret far better than men",
   "aufschrift": "Keep a Secret",
-  "von": 1.14,
-  "bis": 1.86,
+  "von": 0.0,
+  "bis": 2.95,
   "satz": "He pointed out that women could keep a secret far better than men."
+ },
+ "Feminismus Law Unaltered": {
+  "kern": "only the law remained unaltered",
+  "aufschrift": "Law Unaltered",
+  "von": 0.0,
+  "bis": 2.17,
+  "satz": "Only the law remained unaltered, that women were the inferior sex."
  },
  "Feminismus Longing To Be Free": {
   "kern": "longing to be free",
   "aufschrift": "Longing to Be Free",
   "von": 3.55,
-  "bis": 5.075,
+  "bis": 4.83,
   "satz": "How can you believe that women are not stirred by this same human longing to be free?"
  },
  "Feminismus Manly Man": {
-  "kern": "manly man",
+  "kern": "because no really manly man",
   "aufschrift": "Manly Man",
-  "von": 0.76,
+  "von": 0.0,
   "bis": 1.559,
   "satz": "Because no really manly man wants to settle any question otherwise than by fighting about it."
  },
  "Feminismus Melt Away": {
-  "kern": "melt away",
+  "kern": "they melt away",
   "aufschrift": "Melt Away",
-  "von": 1.61,
-  "bis": 3.16,
+  "von": 1.4,
+  "bis": 2.89,
   "satz": "Suffrage won – they melt away like the snows of yesteryear."
  },
+ "Feminismus Men Become Women": {
+  "kern": "my men have become women",
+  "aufschrift": "Men Become Women",
+  "von": 0.0,
+  "bis": 1.54,
+  "satz": "My men have become women, and my women have become men."
+ },
  "Feminismus Men Triumph": {
-  "kern": "the men triumph",
+  "kern": "the men triumph and the women suffer",
   "aufschrift": "Men Triumph",
   "von": 0.0,
-  "bis": 1.166,
+  "bis": 2.3,
   "satz": "The men triumph, and the women suffer."
  },
+ "Feminismus Mere Figment": {
+  "kern": "this superiority is a mere figment of your imagination",
+  "aufschrift": "Mere Figment",
+  "von": 6.74,
+  "bis": 9.68,
+  "satz": "You men think yourselves naturally superior to women – braver, more truthful, more unselfish. In reality, this superiority is a mere figment of your imagination."
+ },
  "Feminismus Merely A Thing": {
-  "kern": "merely a thing",
+  "kern": "we are merely a thing that exists",
   "aufschrift": "Merely a Thing",
-  "von": 3.656,
-  "bis": 4.61,
+  "von": 3.17,
+  "bis": 5.41,
   "satz": "… and have understanding, we women are the most miserable. We are merely a thing that exists."
  },
  "Feminismus Moral Strength": {
-  "kern": "moral strength",
+  "kern": "for moral strength is the only thing that matters in history",
   "aufschrift": "Moral Strength",
-  "von": 0.04,
-  "bis": 1.063,
+  "von": 0.0,
+  "bis": 2.95,
   "satz": "For moral strength is the only thing that matters in history."
  },
  "Feminismus No Home": {
-  "kern": "no home",
+  "kern": "i have no home",
   "aufschrift": "No Home",
-  "von": 6.582,
-  "bis": 7.416,
+  "von": 5.95,
+  "bis": 7.31,
   "satz": "I went into a factory to earn my daily bread. Men said: the home is woman's sphere. I have no home, I said."
  },
  "Feminismus Nonsense Talked By Men": {
-  "kern": "the nonsense talked by men",
+  "kern": "nonsense talked by men",
   "aufschrift": "Nonsense Talked by Men",
-  "von": 6.119,
-  "bis": 8.43,
+  "von": 6.31,
+  "bis": 8.22,
   "satz": "No, I don't admit they haven't, said the patient lady then, or they could not sit and listen to the nonsense talked by men."
  },
  "Feminismus Not Inferior": {
-  "kern": "not inferior",
+  "kern": "but they are not inferior",
   "aufschrift": "Not Inferior",
-  "von": 1.766,
-  "bis": 3.301,
+  "von": 1.4,
+  "bis": 2.88,
   "satz": "Women are different from men, but they are not inferior."
  },
  "Feminismus Not The Train": {
   "kern": "not the train",
   "aufschrift": "Not the Train",
-  "von": 2.132,
-  "bis": 3.463,
+  "von": 2.19,
+  "bis": 3.27,
   "satz": "Because woman's place is the home, not the train."
  },
  "Feminismus Pardoned Crook": {
-  "kern": "a pardoned crook",
+  "kern": "they gave a pardoned crook a vote",
   "aufschrift": "Pardoned Crook",
-  "von": 3.78,
-  "bis": 4.74,
+  "von": 3.13,
+  "bis": 5.31,
   "satz": "I went to ask my government if they would set me free. They gave a pardoned crook a vote, but hadn't one for me."
  },
  "Feminismus Patriotic Angels": {
-  "kern": "patriotic angels",
+  "kern": "but it's patriotic angels",
   "aufschrift": "Patriotic Angels",
-  "von": 5.05,
+  "von": 4.63,
   "bis": 6.669,
   "satz": "It's women this and women that, the home's the place for you – but it's patriotic angels when there's outside work to do."
  },
  "Feminismus Pure Intellect": {
-  "kern": "pure intellect",
+  "kern": "pure intellect or by brute force",
   "aufschrift": "Pure Intellect",
   "von": 2.42,
-  "bis": 3.36,
+  "bis": 4.33,
   "satz": "And a nation has never yet succeeded merely by pure intellect or by brute force."
  },
  "Feminismus Quick And Red": {
   "kern": "quick and red",
   "aufschrift": "Quick and Red",
   "von": 7.56,
-  "bis": 8.885,
+  "bis": 8.68,
   "satz": "When men in Congress come to blows at something some one said, I always notice that it shows their blood is quick and red."
  },
+ "Feminismus Sex War": {
+  "kern": "there was an almost open state of sex war",
+  "aufschrift": "Sex War",
+  "von": 2.63,
+  "bis": 4.95,
+  "satz": "For many centuries in Ionia and Athens, there was an almost open state of sex war."
+ },
  "Feminismus So Much Alike": {
-  "kern": "so much alike",
+  "kern": "because men and women are so much alike",
   "aufschrift": "So Much Alike",
-  "von": 0.93,
+  "von": 0.0,
   "bis": 1.895,
   "satz": "Because men and women are so much alike that men with one vote each can represent their own views and ours too."
  },
- "Feminismus The Armory": {
-  "kern": "the armory",
-  "aufschrift": "The Armory",
-  "von": 1.18,
-  "bis": 2.173,
-  "satz": "Because man's place is the armory."
+ "Feminismus Soul Of Sappho": {
+  "kern": "this tender simplicity is the soul of sappho",
+  "aufschrift": "Soul of Sappho",
+  "von": 0.0,
+  "bis": 2.66,
+  "satz": "This tender simplicity is the soul of Sappho."
  },
  "Feminismus The Word Different": {
-  "kern": "the word different",
+  "kern": "but we must not be misled by the word different",
   "aufschrift": "The Word Different",
-  "von": 4.16,
-  "bis": 5.554,
+  "von": 2.37,
+  "bis": 5.23,
   "satz": "Women certainly are different from men, but we must not be misled by the word \"different\"."
  },
  "Feminismus Thinking Animal": {
-  "kern": "a thinking animal",
+  "kern": "little experience of woman as a thinking animal",
   "aufschrift": "Thinking Animal",
-  "von": 1.514,
-  "bis": 2.882,
+  "von": 0.0,
+  "bis": 2.51,
   "satz": "… little experience of woman as a thinking animal."
  },
  "Feminismus Three Times": {
-  "kern": "three times",
+  "kern": "rather would i stand three times",
   "aufschrift": "Three Times",
-  "von": 2.33,
+  "von": 1.34,
   "bis": 3.06,
   "satz": "But men are fools. Rather would I stand three times in the battle line of shields than bear one child."
  },
+ "Feminismus Tyrannies Afar": {
+  "kern": "tyrannies afar",
+  "aufschrift": "Tyrannies Afar",
+  "von": 3.421,
+  "bis": 4.58,
+  "satz": "How can you see so burningly and clear injustices and tyrannies afar?"
+ },
+ "Feminismus What Is Feminism": {
+  "kern": "mother what is feminism",
+  "aufschrift": "What Is Feminism",
+  "von": 0.0,
+  "bis": 1.76,
+  "satz": "Mother, what is feminism? A feminist, my daughter, is any woman now who cares to think about her own affairs as men don't think she oughter."
+ },
  "Heraklit After Death": {
-  "kern": "after death",
+  "kern": "there awaits men after death",
   "aufschrift": "After Death",
-  "von": 0.954,
-  "bis": 1.849,
+  "von": 0.0,
+  "bis": 1.82,
   "satz": "There awaits men after death what they neither hope nor think."
  },
  "Heraklit All Things Are One": {
-  "kern": "that all things are one",
+  "kern": "to confess that all things are one",
   "aufschrift": "All Things Are One",
-  "von": 5.186,
-  "bis": 7.382,
+  "von": 4.41,
+  "bis": 7.05,
   "satz": "It is wise for those who hear, not me, but the universal reason, to confess that all things are one."
  },
  "Heraklit Bad Witnesses": {
-  "kern": "bad witnesses",
+  "kern": "eyes and ears are bad witnesses",
   "aufschrift": "Bad Witnesses",
-  "von": 1.332,
-  "bis": 2.482,
+  "von": 0.0,
+  "bis": 2.48,
   "satz": "Eyes and ears are bad witnesses to men having rude souls."
  },
  "Heraklit Beautiful Harmony": {
   "kern": "beautiful harmony",
   "aufschrift": "Beautiful Harmony",
   "von": 4.21,
-  "bis": 5.844,
+  "bis": 5.5,
   "satz": "The unlike is joined together, and from differences results the most beautiful harmony."
  },
- "Heraklit Beginning And End": {
-  "kern": "the beginning and end",
-  "aufschrift": "Beginning and End",
-  "von": 0.0,
-  "bis": 1.47,
-  "satz": "The beginning and end are common."
- },
- "Heraklit Character": {
-  "kern": "character",
-  "aufschrift": "Character",
-  "von": 0.47,
-  "bis": 1.152,
-  "satz": "A man's character is his demon."
+ "Heraklit Bow And Lyre": {
+  "kern": "as in the case of the bow and of the lyre",
+  "aufschrift": "Bow and Lyre",
+  "von": 2.037,
+  "bis": 4.84,
+  "satz": "It is a harmony of oppositions, as in the case of the bow and of the lyre."
  },
  "Heraklit Child Playing": {
-  "kern": "time is a child",
+  "kern": "time is a child playing draughts",
   "aufschrift": "Time Is a Child",
   "von": 0.0,
-  "bis": 1.22,
+  "bis": 2.49,
   "satz": "Time is a child playing draughts, a child's kingdom."
  },
+ "Heraklit Comes And Goes": {
+  "kern": "it comes and goes",
+  "aufschrift": "Comes and Goes",
+  "von": 1.97,
+  "bis": 3.71,
+  "satz": "It disperses and gathers. It comes and goes."
+ },
  "Heraklit Day And Night": {
-  "kern": "day and night",
+  "kern": "god is day and night",
   "aufschrift": "Day and Night",
-  "von": 0.48,
-  "bis": 1.797,
+  "von": 0.0,
+  "bis": 1.79,
   "satz": "God is day and night, winter and summer, war and peace, plenty and want."
  },
  "Heraklit Death Of Earth": {
-  "kern": "the death of earth",
+  "kern": "fire lives in the death of earth",
   "aufschrift": "Death of Earth",
-  "von": 0.92,
-  "bis": 2.076,
+  "von": 0.0,
+  "bis": 1.97,
   "satz": "Fire lives in the death of earth, air lives in the death of fire, water lives in the death of air."
+ },
+ "Heraklit Dogs Bark": {
+  "kern": "dogs also bark at what they do not know",
+  "aufschrift": "Dogs Bark",
+  "von": 0.0,
+  "bis": 3.03,
+  "satz": "Dogs also bark at what they do not know."
  },
  "Heraklit Ever Living Fire": {
   "kern": "an ever living fire",
   "aufschrift": "Ever-Living Fire",
   "von": 0.0,
-  "bis": 1.515,
+  "bis": 1.46,
   "satz": "An ever living fire, kindled in due measure, and in due measure extinguished."
  },
  "Heraklit Exchanged For Fire": {
-  "kern": "fire",
+  "kern": "all things are exchanged for fire",
   "aufschrift": "Fire",
-  "von": 2.02,
-  "bis": 2.87,
+  "von": 0.0,
+  "bis": 2.6,
   "satz": "All things are exchanged for fire, and fire for all things."
  },
  "Heraklit From All Comes One": {
   "kern": "from all comes one",
   "aufschrift": "From All Comes One",
   "von": 0.0,
-  "bis": 1.359,
+  "bis": 1.27,
   "satz": "From all comes one, and from one all."
  },
  "Heraklit Gold Seekers": {
@@ -1134,325 +1386,339 @@
   "satz": "Gold seekers dig over much earth and find little gold."
  },
  "Heraklit Hidden Harmony": {
-  "kern": "the hidden harmony",
+  "kern": "the hidden harmony is better than the visible",
   "aufschrift": "Hidden Harmony",
   "von": 0.0,
-  "bis": 1.097,
+  "bis": 2.46,
   "satz": "The hidden harmony is better than the visible."
  },
  "Heraklit If You Do Not Hope": {
   "kern": "if you do not hope",
   "aufschrift": "If You Do Not Hope",
   "von": 0.0,
-  "bis": 1.186,
+  "bis": 1.08,
   "satz": "If you do not hope, you will not win that which is not hoped for."
  },
  "Heraklit Immortals Are Mortal": {
-  "kern": "immortals",
+  "kern": "immortals are mortal",
   "aufschrift": "Immortals",
   "von": 0.0,
-  "bis": 0.645,
+  "bis": 1.41,
   "satz": "Immortals are mortal, mortals immortal, living in their death and dying in their life."
  },
  "Heraklit Light At Night": {
-  "kern": "a light at night",
+  "kern": "man as a light at night",
   "aufschrift": "Light at Night",
-  "von": 0.65,
-  "bis": 1.782,
+  "von": 0.0,
+  "bis": 1.74,
   "satz": "Man, as a light at night, is lighted and extinguished."
  },
  "Heraklit Limits Of The Soul": {
-  "kern": "the limits of the soul",
+  "kern": "the limits of the soul you would not find out",
   "aufschrift": "Limits of the Soul",
   "von": 0.0,
-  "bis": 1.281,
+  "bis": 2.61,
   "satz": "The limits of the soul you would not find out, though you should traverse every way."
  },
  "Heraklit Never Sets": {
-  "kern": "never sets",
+  "kern": "how can one escape that which never sets",
   "aufschrift": "Never Sets",
-  "von": 1.9,
-  "bis": 3.144,
+  "von": 0.0,
+  "bis": 2.92,
   "satz": "How can one escape that which never sets?"
  },
  "Heraklit One End": {
-  "kern": "one end",
+  "kern": "we all work together to one end",
   "aufschrift": "One End",
-  "von": 1.26,
-  "bis": 2.245,
+  "von": 0.0,
+  "bis": 2.22,
   "satz": "We all work together to one end. Some consciously and with purpose, others unconsciously."
  },
  "Heraklit One World": {
-  "kern": "one world",
+  "kern": "one world in common",
   "aufschrift": "One World",
   "von": 1.78,
-  "bis": 2.48,
+  "bis": 3.06,
   "satz": "For those who are awake there is one world in common."
  },
  "Heraklit Same River": {
-  "kern": "the same river",
+  "kern": "into the same river you could not step twice",
   "aufschrift": "Same River",
-  "von": 0.24,
-  "bis": 1.19,
+  "von": 0.0,
+  "bis": 2.81,
   "satz": "Into the same river you could not step twice, for other and still other waters are flowing."
  },
- "Heraklit Self Control": {
-  "kern": "self control",
-  "aufschrift": "Self Control",
-  "von": 0.0,
-  "bis": 0.859,
-  "satz": "Self-control is the highest virtue."
- },
- "Heraklit Sickness": {
-  "kern": "sickness",
-  "aufschrift": "Sickness",
-  "von": 0.0,
-  "bis": 0.642,
-  "satz": "Sickness makes health pleasant and good."
- },
- "Heraklit Sun Is New": {
-  "kern": "the sun is new",
-  "aufschrift": "Sun Is New",
-  "von": 0.0,
-  "bis": 1.18,
-  "satz": "The sun is new every day."
- },
  "Heraklit The Bow": {
-  "kern": "the bow",
+  "kern": "the name of the bow is life",
   "aufschrift": "The Bow",
-  "von": 0.59,
-  "bis": 1.066,
+  "von": 0.0,
+  "bis": 1.79,
   "satz": "The name of the bow is life, but its work is death."
  },
  "Heraklit War Is The Father": {
-  "kern": "war is the father",
+  "kern": "war is the father and king of all",
   "aufschrift": "War Is the Father",
   "von": 0.0,
-  "bis": 1.24,
+  "bis": 2.7,
   "satz": "War is the father and king of all."
  },
+ "Heraklit We Are And Are Not": {
+  "kern": "we both are and are not",
+  "aufschrift": "We Are, Are Not",
+  "von": 3.85,
+  "bis": 5.94,
+  "satz": "Into the same river we both step and do not step. We both are and are not."
+ },
  "Hume Above The Clouds": {
-  "kern": "above the clouds",
+  "kern": "sometimes it elevates me above the clouds",
   "aufschrift": "Above the Clouds",
-  "von": 1.481,
+  "von": 0.0,
   "bis": 2.509,
   "satz": "Sometimes it elevates me above the clouds, at other times it depresses me with doubts and fears."
  },
  "Hume Abstract Reasoning": {
-  "kern": "abstract reasoning",
+  "kern": "does it contain any abstract reasoning",
   "aufschrift": "Abstract Reasoning?",
-  "von": 1.27,
+  "von": 0.0,
   "bis": 2.599,
   "satz": "Does it contain any abstract reasoning concerning quantity or number? No."
  },
  "Hume Catch Myself": {
-  "kern": "catch myself",
+  "kern": "i never can catch myself at any time without a perception",
   "aufschrift": "Catch Myself",
-  "von": 0.6,
-  "bis": 1.25,
+  "von": 0.0,
+  "bis": 2.95,
   "satz": "I never can catch myself at any time without a perception."
  },
  "Hume Matter Of Fact": {
-  "kern": "matter of fact",
+  "kern": "matter of fact and existence",
   "aufschrift": "Matter of Fact?",
   "von": 2.8,
-  "bis": 3.854,
+  "bis": 4.79,
   "satz": "Does it contain any experimental reasoning concerning matter of fact and existence? No."
  },
  "Hume Theatre": {
-  "kern": "a kind of theatre",
+  "kern": "the mind is a kind of theatre",
   "aufschrift": "A Kind of Theatre",
-  "von": 0.482,
+  "von": 0.0,
   "bis": 1.391,
   "satz": "The mind is a kind of theatre, where several perceptions successively make their appearance."
  },
  "Hume To The Flames": {
-  "kern": "to the flames",
+  "kern": "commit it then to the flames",
   "aufschrift": "To the Flames",
-  "von": 0.69,
-  "bis": 1.712,
+  "von": 0.0,
+  "bis": 1.64,
   "satz": "Commit it then to the flames: for it can contain nothing but sophistry and illusion."
  },
+ "Hume True Sceptic": {
+  "kern": "a true sceptic",
+  "aufschrift": "True Sceptic",
+  "von": 0.0,
+  "bis": 1.08,
+  "satz": "A true sceptic will be diffident of his philosophical doubts, as well as of his philosophical conviction."
+ },
  "Hypnose Absorbed": {
-  "kern": "absorbed",
+  "kern": "i seemed to be absorbed in this chord",
   "aufschrift": "Absorbed",
-  "von": 0.8,
-  "bis": 1.574,
+  "von": 0.0,
+  "bis": 2.485,
   "satz": "I seemed to be absorbed in this chord. I knew nothing else."
  },
  "Hypnose Beings All About": {
-  "kern": "beings all about",
+  "kern": "beings all about me",
   "aufschrift": "Beings All About",
   "von": 2.06,
-  "bis": 3.39,
+  "bis": 3.67,
   "satz": "I felt in a vague way that there were beings all about me, but could not hear their voices."
  },
  "Hypnose Believe Anything": {
-  "kern": "believe anything",
+  "kern": "believe anything or do anything",
   "aufschrift": "Believe Anything",
   "von": 2.556,
-  "bis": 3.881,
+  "bis": 5.3,
   "satz": "The subjects become hysterical and are ready to believe anything or do anything."
  },
  "Hypnose Expanding": {
   "kern": "expanding",
   "aufschrift": "Expanding",
   "von": 2.65,
-  "bis": 3.727,
+  "bis": 3.51,
   "satz": "Then I had a sensation as though I were expanding."
  },
+ "Hypnose Imaginary Beings": {
+  "kern": "or the faces of imaginary beings",
+  "aufschrift": "Imaginary Beings",
+  "von": 3.69,
+  "bis": 6.19,
+  "satz": "… or some mighty cathedral with its lofty dome, or the faces of imaginary beings, beautiful or demoniacal."
+ },
  "Hypnose Intoxication": {
-  "kern": "intoxication",
+  "kern": "it is a sort of intoxication",
   "aufschrift": "Intoxication",
-  "von": 2.0,
-  "bis": 3.342,
+  "von": 0.77,
+  "bis": 3.15,
   "satz": "In fact, it is a sort of intoxication."
  },
  "Hypnose Mighty Chord": {
-  "kern": "the mighty chord",
+  "kern": "mighty chord",
   "aufschrift": "Mighty Chord",
-  "von": 3.15,
-  "bis": 4.656,
+  "von": 3.246,
+  "bis": 4.43,
   "satz": "The world existed for me only in the tones of the mighty chord."
  },
+ "Hypnose Mighty Fire": {
+  "kern": "it crackled like a mighty fire",
+  "aufschrift": "Mighty Fire",
+  "von": 0.0,
+  "bis": 2.05,
+  "satz": "It crackled like a mighty fire. I was fearfully conscious of myself."
+ },
+ "Hypnose Not Silence": {
+  "kern": "and yet i was not conscious of silence",
+  "aufschrift": "Not Silence",
+  "von": 1.878,
+  "bis": 4.37,
+  "satz": "The sound in my ears died away, and yet I was not conscious of silence."
+ },
  "Hypnose Number 26": {
-  "kern": "the number",
+  "kern": "i kept the number twenty six in my mind",
   "aufschrift": "Number 26",
-  "von": 1.51,
-  "bis": 1.98,
+  "von": 0.96,
+  "bis": 3.63,
   "satz": "I did so. I kept the number twenty-six in my mind."
  },
  "Hypnose Obey Suggestions": {
-  "kern": "obey suggestions",
+  "kern": "i will obey suggestions",
   "aufschrift": "Obey Suggestions",
-  "von": 0.36,
+  "von": 0.0,
   "bis": 2.039,
   "satz": "I will obey suggestions made to me by another."
  },
  "Hypnose Stand Still": {
-  "kern": "stand still",
+  "kern": "my heart seemed to stand still",
   "aufschrift": "Stand Still",
-  "von": 0.895,
-  "bis": 2.05,
+  "von": 0.0,
+  "bis": 1.97,
   "satz": "My heart seemed to stand still. I had ringing in my ears. My hair seemed to rise upon my scalp."
  },
  "Menschlich All Human Beings Alike": {
   "kern": "all human beings alike",
   "aufschrift": "All Human Beings Alike",
   "von": 4.461,
-  "bis": 6.16,
+  "bis": 6.0,
   "satz": "And the greatest of the Hebrew thinkers conceived of this dignity as belonging to all human beings alike."
  },
  "Menschlich Being Different": {
-  "kern": "being different",
+  "kern": "being different from his drawing of the tree",
   "aufschrift": "Being Different",
   "von": 3.73,
-  "bis": 4.62,
+  "bis": 6.3,
   "satz": "… a child does not despise the real tree for being different from his drawing of the tree."
  },
  "Menschlich Equal Rights": {
-  "kern": "the equal rights",
+  "kern": "equal rights of even the humblest before the law",
   "aufschrift": "Equal Rights",
-  "von": 1.87,
-  "bis": 2.729,
+  "von": 1.95,
+  "bis": 4.75,
   "satz": "Upon it rests the principle of the equal rights of even the humblest before the law, the equal right of all to participate in the government."
  },
  "Menschlich Football For Women": {
-  "kern": "football for women",
+  "kern": "and football for women",
   "aufschrift": "Football for Women",
-  "von": 2.4,
-  "bis": 4.145,
+  "von": 2.07,
+  "bis": 3.91,
   "satz": "I think tennis for women normal, and football for women."
  },
  "Menschlich Human Kindness": {
-  "kern": "human kindness",
+  "kern": "moved by pure human kindness",
   "aufschrift": "Human Kindness",
-  "von": 3.121,
-  "bis": 4.551,
+  "von": 2.03,
+  "bis": 4.27,
   "satz": "… for some fellow human being, moved by pure human kindness."
  },
  "Menschlich Indefeasible Worth": {
   "kern": "indefeasible worth",
   "aufschrift": "Indefeasible Worth",
   "von": 4.196,
-  "bis": 5.843,
+  "bis": 5.68,
   "satz": "The fundamental principle of ethics is that every human being possesses indefeasible worth."
  },
  "Menschlich Judge Of Another": {
   "kern": "judge of another",
   "aufschrift": "Judge of Another",
   "von": 4.165,
-  "bis": 5.368,
+  "bis": 5.23,
   "satz": "What human being is fit to exercise this awful office of acting as judge of another?"
  },
  "Menschlich Mantle Of Glory": {
-  "kern": "a mantle of glory",
+  "kern": "a mantle of glory over him",
   "aufschrift": "Mantle of Glory",
-  "von": 1.3,
-  "bis": 2.66,
+  "von": 1.39,
+  "bis": 3.377,
   "satz": "… to cast, as it were, a mantle of glory over him, to take toward every fellow human being the expectant attitude."
  },
  "Menschlich Moral Equal": {
-  "kern": "a moral equal",
+  "kern": "moral equal",
   "aufschrift": "Moral Equal",
-  "von": 3.93,
-  "bis": 5.139,
+  "von": 4.04,
+  "bis": 4.88,
   "satz": "… whom to know more intimately is to learn to respect as a neighbour and a moral equal."
  },
  "Menschlich Responded To The Need": {
   "kern": "responded to the need",
   "aufschrift": "Responded to the Need",
   "von": 3.7,
-  "bis": 5.367,
+  "bis": 5.11,
   "satz": "… but more especially that the Samaritan was a neighbour because he responded to the need."
  },
  "Menschlich Rights Of The Few": {
-  "kern": "the rights of the few",
+  "kern": "rights of the few",
   "aufschrift": "Rights of the Few",
-  "von": 5.749,
-  "bis": 7.091,
+  "von": 5.8,
+  "bis": 6.89,
   "satz": "… the banded arrogance of the many, as it sometimes displays itself in contempt of the rights of the few."
  },
  "Menschlich Self-Evident": {
   "kern": "self evident",
   "aufschrift": "Self-Evident",
   "von": 4.8,
-  "bis": 5.78,
+  "bis": 5.6,
   "satz": "… the astonishing proposition that human equality is self-evident."
  },
  "Menschlich Some Talent": {
-  "kern": "some talent",
+  "kern": "some talent however small",
   "aufschrift": "Some Talent",
   "von": 3.0,
-  "bis": 3.78,
+  "bis": 4.79,
   "satz": "It means equality in the sense that each is the vehicle of some talent, however small."
  },
  "Menschlich Two Legs": {
-  "kern": "two legs",
+  "kern": "nothing can be funnier than having two legs",
   "aufschrift": "Two Legs",
-  "von": 4.72,
-  "bis": 5.599,
+  "von": 2.69,
+  "bis": 5.57,
   "satz": "All men have equally to die. Nothing can be funnier than having two legs, and all men can join equally in the joke."
  },
  "Menschlich Uncommonly Glad": {
-  "kern": "uncommonly glad",
+  "kern": "and i am uncommonly glad of it",
   "aufschrift": "Uncommonly Glad",
-  "von": 3.77,
-  "bis": 4.85,
+  "von": 3.32,
+  "bis": 5.22,
   "satz": "My religion is different from his, and I am uncommonly glad of it."
  },
  "Menschlich Unity": {
-  "kern": "that unity",
+  "kern": "unity between ourselves and others",
   "aufschrift": "Unity",
-  "von": 1.212,
-  "bis": 2.02,
+  "von": 1.52,
+  "bis": 3.71,
   "satz": "… to make actual that unity between ourselves and others."
  },
  "Menschlich Without Pay": {
   "kern": "without pay",
   "aufschrift": "Without Pay",
   "von": 2.485,
-  "bis": 3.613,
+  "bis": 3.4,
   "satz": "… that human beings may not be forced to work without pay."
  },
  "Menschlich Wooden Fences": {
@@ -1463,81 +1729,81 @@
   "satz": "… a wooden womanhood inside the wooden fences of certain trivial and temporary Victorian conventions."
  },
  "Menschlich Worth His Salt": {
-  "kern": "worth his salt",
+  "kern": "no one is worth his salt",
   "aufschrift": "Worth His Salt",
-  "von": 0.59,
-  "bis": 1.692,
+  "von": 0.0,
+  "bis": 1.56,
   "satz": "No one is worth his salt who is not willing to defend his rights against those who would trample on them."
  },
- "Miller A Fad": {
-  "kern": "a fad",
-  "aufschrift": "A Fad",
-  "von": 0.31,
-  "bis": 0.92,
-  "satz": "Oh, it's a fad, nothing more."
- },
  "Miller Afraid Of Mice": {
-  "kern": "afraid of mice",
+  "kern": "my cook is so afraid of mice",
   "aufschrift": "Afraid of Mice",
-  "von": 0.88,
-  "bis": 2.427,
+  "von": 0.0,
+  "bis": 2.16,
   "satz": "My cook is so afraid of mice. Now you'll admit it's very nice to feel your cook's afraid of mice."
  },
  "Miller Beautiful Present": {
-  "kern": "a beautiful present",
+  "kern": "it's making a beautiful present",
   "aufschrift": "Beautiful Present",
-  "von": 0.67,
-  "bis": 2.155,
+  "von": 0.0,
+  "bis": 2.09,
   "satz": "It's making a beautiful present and failing to pay what you owe."
  },
  "Miller Behave As If": {
-  "kern": "behave as if",
+  "kern": "behave as if we were",
   "aufschrift": "Behave as If",
   "von": 3.44,
-  "bis": 4.913,
+  "bis": 5.55,
   "satz": "Because if we are educated we should have to behave as if we were, and we don't want to."
  },
  "Miller Cease To Be": {
-  "kern": "cease to be",
+  "kern": "except to cease to be",
   "aufschrift": "Cease to Be",
-  "von": 2.496,
-  "bis": 3.817,
+  "von": 1.87,
+  "bis": 3.55,
   "satz": "What would be left for us to do – except to cease to be?"
  },
  "Miller Corrupt Politics": {
-  "kern": "corrupt politics",
+  "kern": "because bad women will corrupt politics",
   "aufschrift": "Corrupt Politics",
-  "von": 1.34,
-  "bis": 2.881,
+  "von": 0.0,
+  "bis": 2.8,
   "satz": "Because bad women will corrupt politics. Six: because bad politics will corrupt women."
  },
  "Miller Face Of Nature": {
-  "kern": "the face of nature",
+  "kern": "we must not fly in the face of nature",
   "aufschrift": "Face of Nature",
-  "von": 3.914,
-  "bis": 5.186,
+  "von": 2.73,
+  "bis": 5.1,
   "satz": "Because men are men, and women are women. We must not fly in the face of nature."
  },
- "Miller Hip Hip Hooray": {
-  "kern": "hip hip hooray",
-  "aufschrift": "Hip Hip Hooray",
-  "von": 1.33,
-  "bis": 3.119,
-  "satz": "Her husband's mad – hip hip hooray!"
- },
  "Miller Honestly": {
-  "kern": "honestly",
+  "kern": "now aren't you honestly",
   "aufschrift": "Honestly",
-  "von": 0.58,
-  "bis": 1.41,
+  "von": 0.0,
+  "bis": 1.33,
   "satz": "Now aren't you, honestly? Yes, he said."
  },
  "Miller Income Tax": {
-  "kern": "the income tax",
+  "kern": "my wife dislikes the income tax",
   "aufschrift": "Income Tax",
-  "von": 1.28,
+  "von": 0.0,
   "bis": 2.504,
   "satz": "My wife dislikes the income tax, and so I cannot pay it."
+ },
+ "Miller Just A Chore": {
+  "kern": "just a chore",
+  "aufschrift": "Just a Chore",
+  "von": 3.66,
+  "bis": 4.66,
+  "satz": "But teach our children o'er and o'er that liberty is just a chore."
+ },
+ "Miller Naughty Surd": {
+  "kern": "and shun the naughty surd",
+  "aufschrift": "Naughty Surd",
+  "von": 1.641,
+  "bis": 3.36,
+  "satz": "I will avoid equations, and shun the naughty surd."
  },
  "Miller No One Knows": {
   "kern": "no one knows",
@@ -1547,31 +1813,31 @@
   "satz": "No one knows what we oppose, and we hope they never will."
  },
  "Miller No Poise": {
-  "kern": "no poise",
+  "kern": "that women have no poise",
   "aufschrift": "No Poise",
-  "von": 4.06,
-  "bis": 5.385,
+  "von": 2.67,
+  "bis": 5.14,
   "satz": "It proves, and this seems strange to me, that women have no poise."
  },
  "Miller Pockets": {
-  "kern": "pockets",
+  "kern": "because pockets are not a natural right",
   "aufschrift": "Pockets",
-  "von": 0.38,
-  "bis": 0.84,
+  "von": 0.0,
+  "bis": 2.14,
   "satz": "Because pockets are not a natural right."
  },
  "Miller Reached On Foot": {
   "kern": "reached on foot",
   "aufschrift": "Reached on Foot",
   "von": 4.78,
-  "bis": 6.022,
+  "bis": 5.8,
   "satz": "Because it is unnecessary: there is no point reached by a train that cannot be reached on foot."
  },
  "Miller The Oak Tree": {
-  "kern": "the oak tree",
+  "kern": "it will be best for her to play the oak tree",
   "aufschrift": "The Oak Tree",
-  "von": 1.84,
-  "bis": 2.926,
+  "von": 0.0,
+  "bis": 2.88,
   "satz": "It will be best for her to play the oak tree, not the vine."
  },
  "Miller The Residue": {
@@ -1582,115 +1848,129 @@
   "satz": "And the woman of charm is the residue."
  },
  "Miller Too Emotional": {
-  "kern": "too emotional",
+  "kern": "because men are too emotional to vote",
   "aufschrift": "Too Emotional",
-  "von": 0.53,
-  "bis": 1.291,
+  "von": 0.0,
+  "bis": 1.95,
   "satz": "Because men are too emotional to vote."
  },
  "Miller Very Human Beings": {
-  "kern": "very human beings",
+  "kern": "we are very human beings",
   "aufschrift": "Very Human Beings",
-  "von": 4.41,
-  "bis": 6.204,
+  "von": 4.0,
+  "bis": 6.06,
   "satz": "We are not really senseless, and we are not angels too; we are very human beings, human just as much as you."
  },
  "Miller We Feel": {
-  "kern": "we feel",
+  "kern": "we don't think but we feel",
   "aufschrift": "We Feel",
-  "von": 1.68,
-  "bis": 2.654,
+  "von": 0.49,
+  "bis": 2.4,
   "satz": "No, we don't think, but we feel."
  },
  "Miller You Know What": {
-  "kern": "you know what",
+  "kern": "but we call it you know what",
   "aufschrift": "You Know What",
-  "von": 5.0,
-  "bis": 7.11,
+  "von": 3.29,
+  "bis": 6.02,
   "satz": "No one knows what we oppose, but we call it You-know-what."
  },
  "Nietzsche A Prison": {
-  "kern": "a prison",
+  "kern": "a prison and also a recess",
   "aufschrift": "A Prison",
   "von": 4.47,
-  "bis": 5.24,
+  "bis": 6.65,
   "satz": "Not to cleave to any person, be it even the dearest – every person is a prison and also a recess."
  },
  "Nietzsche Abyss": {
-  "kern": "the abyss",
+  "kern": "the abyss will also gaze into thee",
   "aufschrift": "The Abyss",
-  "von": 2.42,
-  "bis": 3.138,
+  "von": 2.46,
+  "bis": 4.83,
   "satz": "And if thou gaze long into an abyss, the abyss will also gaze into thee."
  },
- "Nietzsche Abyss Is For The Profound": {
-  "kern": "the abyss is for the profound",
-  "aufschrift": "Abyss is for the Profound",
-  "von": 0.0,
-  "bis": 2.052,
-  "satz": "The abyss is for the profound."
+ "Nietzsche Around The Hero": {
+  "kern": "around the hero everything becomes a tragedy",
+  "aufschrift": "Around the Hero",
+  "von": 0.05,
+  "bis": 2.85,
+  "satz": "Around the hero everything becomes a tragedy; around the demigod everything becomes a satyr-play; and around God everything becomes – what? perhaps a world?"
  },
  "Nietzsche Bad Character": {
-  "kern": "bad character",
+  "kern": "a right to bad character",
   "aufschrift": "Bad Character",
-  "von": 2.52,
-  "bis": 3.864,
+  "von": 1.894,
+  "bis": 3.62,
   "satz": "The philosopher has, at length, a right to bad character."
  },
  "Nietzsche Beyond Good And Evil": {
   "kern": "beyond good and evil",
   "aufschrift": "Beyond Good & Evil",
   "von": 3.18,
-  "bis": 5.061,
+  "bis": 4.83,
   "satz": "What is done out of love always takes place beyond good and evil."
  },
  "Nietzsche Cause And Effect": {
-  "kern": "cause and effect",
+  "kern": "why do i believe in cause and effect",
   "aufschrift": "Cause and Effect",
-  "von": 1.1,
-  "bis": 2.418,
+  "von": 0.0,
+  "bis": 2.18,
   "satz": "Why do I believe in cause and effect?"
  },
  "Nietzsche Concealing Oneself": {
   "kern": "concealing oneself",
   "aufschrift": "Concealing Oneself",
   "von": 3.448,
-  "bis": 5.173,
+  "bis": 4.91,
   "satz": "To talk much about oneself may also be a means of concealing oneself."
  },
+ "Nietzsche Conscience": {
+  "kern": "when one trains one's conscience",
+  "aufschrift": "Conscience Bites",
+  "von": 0.0,
+  "bis": 2.02,
+  "satz": "When one trains one's conscience, it kisses one while it bites."
+ },
  "Nietzsche Conserve Oneself": {
-  "kern": "conserve oneself",
+  "kern": "one must know how to conserve oneself",
   "aufschrift": "Conserve Oneself",
-  "von": 1.31,
-  "bis": 3.14,
+  "von": 0.0,
+  "bis": 2.89,
   "satz": "One must know how to conserve oneself."
  },
  "Nietzsche Desires": {
-  "kern": "desires",
+  "kern": "one loves ultimately one's desires",
   "aufschrift": "Desires",
-  "von": 1.92,
-  "bis": 2.856,
+  "von": 0.0,
+  "bis": 2.75,
   "satz": "One loves ultimately one's desires, not the thing desired."
  },
  "Nietzsche Explained": {
-  "kern": "explained",
+  "kern": "the thing that is explained ceases to concern us",
   "aufschrift": "Explained",
-  "von": 0.544,
-  "bis": 1.47,
+  "von": 0.0,
+  "bis": 2.96,
   "satz": "The thing that is explained ceases to concern us."
+ },
+ "Nietzsche Falseness": {
+  "kern": "the falseness",
+  "aufschrift": "Falseness",
+  "von": 0.0,
+  "bis": 0.769,
+  "satz": "The falseness of an opinion is not for us any objection to it."
  },
  "Nietzsche Follies": {
   "kern": "follies",
   "aufschrift": "Follies",
   "von": 3.97,
-  "bis": 4.924,
+  "bis": 4.61,
   "satz": "Our deepest insights must and should appear as follies."
  },
  "Nietzsche Free Spirits": {
-  "kern": "free spirits",
+  "kern": "very free spirits",
   "aufschrift": "Free Spirits",
-  "von": 2.959,
-  "bis": 4.388,
+  "von": 2.25,
+  "bis": 4.12,
   "satz": "Good Europeans and free, very free spirits."
  },
  "Nietzsche Good Is No Longer Good": {
@@ -1701,24 +1981,24 @@
   "satz": "Good is no longer good when one's neighbour takes it into his mouth."
  },
  "Nietzsche Goodness In Craft": {
-  "kern": "goodness in craft",
+  "kern": "there is so much goodness in craft",
   "aufschrift": "Goodness in Craft",
-  "von": 3.16,
-  "bis": 4.913,
+  "von": 2.33,
+  "bis": 4.66,
   "satz": "There is not only deceit behind a mask. There is so much goodness in craft."
  },
  "Nietzsche Great Sentiments": {
-  "kern": "great sentiments",
+  "kern": "great sentiments that makes great men",
   "aufschrift": "Great Sentiments",
   "von": 2.467,
-  "bis": 3.713,
+  "bis": 5.36,
   "satz": "It is not the strength, but the duration of great sentiments that makes great men."
  },
  "Nietzsche Insanity": {
-  "kern": "insanity",
+  "kern": "insanity in individuals is something rare",
   "aufschrift": "Insanity",
   "von": 0.0,
-  "bis": 0.87,
+  "bis": 3.04,
   "satz": "Insanity in individuals is something rare – but in groups, parties, nations and epochs it is the rule."
  },
  "Nietzsche Love Brings To Light": {
@@ -1729,234 +2009,213 @@
   "satz": "Love brings to light the noble and hidden qualities of a lover."
  },
  "Nietzsche Love Every Fate": {
-  "kern": "love every fate",
+  "kern": "i now love every fate",
   "aufschrift": "Love Every Fate",
-  "von": 2.92,
-  "bis": 4.401,
+  "von": 2.51,
+  "bis": 4.32,
   "satz": "Everything now turns out best for me, I now love every fate: who would like to be my fate?"
  },
+ "Nietzsche Loves The Mask": {
+  "kern": "everything that is profound loves the mask",
+  "aufschrift": "Loves the Mask",
+  "von": 0.0,
+  "bis": 2.94,
+  "satz": "Everything that is profound loves the mask. The profoundest things have a hatred even of figure and likeness."
+ },
  "Nietzsche Maturity": {
-  "kern": "a child at play",
+  "kern": "child at play",
   "aufschrift": "Child at Play",
-  "von": 5.944,
-  "bis": 7.579,
+  "von": 6.002,
+  "bis": 7.25,
   "satz": "The maturity of man – that means, to have reacquired the seriousness that one had as a child at play."
  },
  "Nietzsche Mighty Unity": {
-  "kern": "a mighty unity",
+  "kern": "mighty unity",
   "aufschrift": "Mighty Unity",
-  "von": 2.38,
-  "bis": 3.906,
+  "von": 2.43,
+  "bis": 3.72,
   "satz": "… in which everything still lies locked in a mighty unity."
  },
  "Nietzsche Monsters": {
-  "kern": "monsters",
+  "kern": "he who fights with monsters",
   "aufschrift": "Monsters",
-  "von": 1.138,
-  "bis": 2.06,
+  "von": 0.0,
+  "bis": 2.02,
   "satz": "He who fights with monsters should be careful lest he thereby become a monster."
  },
  "Nietzsche Moral Phenomena": {
-  "kern": "moral phenomena",
+  "kern": "there is no such thing as moral phenomena",
   "aufschrift": "Moral Phenomena",
-  "von": 1.39,
-  "bis": 2.546,
+  "von": 0.0,
+  "bis": 2.46,
   "satz": "There is no such thing as moral phenomena, but only a moral interpretation of phenomena."
  },
  "Nietzsche Music": {
-  "kern": "music",
+  "kern": "by means of music",
   "aufschrift": "Music",
-  "von": 0.584,
-  "bis": 1.41,
+  "von": 0.0,
+  "bis": 1.4,
   "satz": "By means of music the very passions enjoy themselves."
  },
- "Nietzsche Mythology": {
-  "kern": "mythology",
-  "aufschrift": "Mythology",
-  "von": 1.45,
-  "bis": 2.506,
-  "satz": "The non-free will is mythology."
- },
- "Nietzsche Needs A Mask": {
-  "kern": "needs a mask",
-  "aufschrift": "Needs a Mask",
-  "von": 1.387,
-  "bis": 2.695,
-  "satz": "Every profound spirit needs a mask."
- },
- "Nietzsche No Arguments": {
-  "kern": "no arguments",
-  "aufschrift": "No Arguments",
-  "von": 1.31,
-  "bis": 2.891,
-  "satz": "Happiness and virtue are no arguments."
- },
  "Nietzsche Own Liberation": {
-  "kern": "own liberation",
+  "kern": "not to cleave to one's own liberation",
   "aufschrift": "Own Liberation",
-  "von": 1.3,
-  "bis": 2.777,
+  "von": 0.0,
+  "bis": 2.51,
   "satz": "Not to cleave to one's own liberation."
  },
  "Nietzsche Own Tests": {
   "kern": "own tests",
   "aufschrift": "Own Tests",
   "von": 2.323,
-  "bis": 3.308,
+  "bis": 3.21,
   "satz": "One must subject oneself to one's own tests that one is destined for independence and command."
  },
  "Nietzsche Pure Air": {
   "kern": "pure air",
   "aufschrift": "Pure Air",
   "von": 3.09,
-  "bis": 4.285,
+  "bis": 4.04,
   "satz": "One should not go into churches if one wishes to breathe pure air."
  },
- "Nietzsche Sail Away": {
-  "kern": "sail away",
-  "aufschrift": "Sail Away",
-  "von": 0.09,
-  "bis": 0.9,
-  "satz": "We sail away right over morality."
+ "Nietzsche Refutable": {
+  "kern": "refutable",
+  "aufschrift": "Refutable",
+  "von": 3.32,
+  "bis": 3.98,
+  "satz": "It is certainly not the least charm of a theory that it is refutable."
  },
  "Nietzsche Signs Of Health": {
-  "kern": "signs of health",
+  "kern": "and love of irony are signs of health",
   "aufschrift": "Signs of Health",
-  "von": 4.88,
-  "bis": 6.107,
+  "von": 3.37,
+  "bis": 6.01,
   "satz": "Objection, evasion, joyous distrust, and love of irony are signs of health; everything absolute belongs to pathology."
  },
  "Nietzsche Strong And Weak": {
-  "kern": "strong and weak",
+  "kern": "strong and weak wills",
   "aufschrift": "Strong and Weak",
   "von": 2.072,
-  "bis": 3.126,
+  "bis": 3.66,
   "satz": "In real life it is only a question of strong and weak wills."
  },
  "Nietzsche The Devil": {
-  "kern": "the devil",
+  "kern": "god is disproved but not the devil",
   "aufschrift": "The Devil",
-  "von": 1.643,
-  "bis": 2.534,
+  "von": 0.0,
+  "bis": 2.28,
   "satz": "God is disproved, but not the devil."
  },
  "Nietzsche The Rule": {
-  "kern": "the rule",
+  "kern": "but the rule is more interesting than the exception",
   "aufschrift": "The Rule",
-  "von": 0.1,
-  "bis": 0.887,
+  "von": 0.0,
+  "bis": 2.93,
   "satz": "But the rule is more interesting than the exception."
  },
  "Nietzsche The Very Few": {
-  "kern": "the very few",
+  "kern": "the very few to be independent",
   "aufschrift": "The Very Few",
   "von": 1.01,
-  "bis": 1.943,
+  "bis": 3.08,
   "satz": "It is the business of the very few to be independent."
  },
  "Nietzsche Ticklish": {
-  "kern": "ticklish",
+  "kern": "there is something ticklish in the truth",
   "aufschrift": "Ticklish",
-  "von": 0.65,
-  "bis": 1.24,
+  "von": 0.0,
+  "bis": 2.21,
   "satz": "There is something ticklish in the truth."
  },
  "Nietzsche Tree Of Knowledge": {
-  "kern": "the tree of knowledge",
+  "kern": "where there is the tree of knowledge",
   "aufschrift": "Tree of Knowledge",
-  "von": 0.51,
+  "von": 0.0,
   "bis": 1.598,
   "satz": "Where there is the tree of knowledge, there is always Paradise."
  },
  "Nietzsche Truth Is A Woman": {
-  "kern": "that truth is a woman",
+  "kern": "supposing that truth is a woman",
   "aufschrift": "Truth is a Woman",
-  "von": 0.65,
-  "bis": 2.259,
+  "von": 0.0,
+  "bis": 2.11,
   "satz": "Supposing that truth is a woman – what then?"
  },
  "Nietzsche Tyrannical Impulse": {
-  "kern": "this tyrannical impulse",
+  "kern": "tyrannical impulse itself",
   "aufschrift": "Tyrannical Impulse",
-  "von": 1.0,
-  "bis": 2.41,
+  "von": 1.24,
+  "bis": 3.05,
   "satz": "Philosophy is this tyrannical impulse itself, the most spiritual will to power."
  },
- "Nietzsche Understood": {
-  "kern": "understood",
-  "aufschrift": "Understood",
-  "von": 0.87,
-  "bis": 1.946,
-  "satz": "It is difficult to be understood."
- },
  "Nietzsche Untruth": {
-  "kern": "untruth",
+  "kern": "untruth as a condition of life",
   "aufschrift": "Untruth",
   "von": 0.842,
-  "bis": 1.56,
+  "bis": 3.17,
   "satz": "To recognise untruth as a condition of life."
  },
  "Nietzsche Will To Power": {
-  "kern": "will to power",
+  "kern": "life itself is will to power",
   "aufschrift": "Will to Power",
-  "von": 5.201,
-  "bis": 6.494,
+  "von": 3.9,
+  "bis": 6.24,
   "satz": "A living thing seeks above all to discharge its strength. Life itself is will to power."
- },
- "Parmenides Borrowed Light": {
-  "kern": "borrowed light",
-  "aufschrift": "Borrowed Light",
-  "von": 1.11,
-  "bis": 2.328,
-  "satz": "Shining by night with borrowed light."
  },
  "Parmenides Continuous One": {
   "kern": "a continuous one",
   "aufschrift": "Continuous One",
   "von": 4.63,
-  "bis": 5.897,
+  "bis": 5.73,
   "satz": "Nor was it ever, nor will it be; for now it is all at once, a continuous one."
  },
  "Parmenides Light And Dark": {
-  "kern": "light and dark",
+  "kern": "everything is full at once of light and dark night",
   "aufschrift": "Light and Dark",
-  "von": 1.55,
-  "bis": 2.391,
+  "von": 0.0,
+  "bis": 2.92,
   "satz": "Everything is full at once of light and dark night."
  },
  "Parmenides Night And Day": {
-  "kern": "night and day",
+  "kern": "there are the gates of the ways of night and day",
   "aufschrift": "Night and Day",
-  "von": 1.71,
-  "bis": 2.88,
+  "von": 0.0,
+  "bis": 2.63,
   "satz": "There are the gates of the ways of night and day."
  },
+ "Parmenides Thought And Being": {
+  "kern": "for it is the same thing that can be thought and that can be",
+  "aufschrift": "Thought and Being",
+  "von": 0.0,
+  "bis": 3.25,
+  "satz": "For it is the same thing that can be thought and that can be."
+ },
  "Pythagoras Harmony And Number": {
-  "kern": "harmony and number",
+  "kern": "and that the whole heavens were harmony and number",
   "aufschrift": "Harmony and Number",
-  "von": 4.833,
-  "bis": 6.252,
+  "von": 3.66,
+  "bis": 6.06,
   "satz": "They assumed that the elements of numbers were the elements of all things, and that the whole heavens were harmony and number."
  },
  "Pythagoras Rhythm And Melody": {
   "kern": "rhythm and melody",
   "aufschrift": "Rhythm and Melody",
   "von": 2.92,
-  "bis": 4.469,
+  "bis": 4.0,
   "satz": "He first proved the motion of the seven stars to be rhythm and melody."
  },
  "Pythagoras Sound And Silence": {
-  "kern": "sound and silence",
+  "kern": "sound and silence lies in their contrast with each other",
   "aufschrift": "Sound and Silence",
   "von": 0.919,
-  "bis": 1.878,
+  "bis": 3.75,
   "satz": "The distinction of sound and silence lies in their contrast with each other."
  },
  "Thales At His Feet": {
-  "kern": "at his feet",
+  "kern": "he does not see what is at his feet",
   "aufschrift": "At His Feet",
-  "von": 4.131,
-  "bis": 5.349,
+  "von": 2.38,
+  "bis": 5.11,
   "satz": "In his zeal for things in the sky, he does not see what is at his feet."
  },
  "Thales God Is The Mind": {
@@ -1967,37 +2226,37 @@
   "satz": "… God is the mind which formed all things from water."
  },
  "Warfield A Mind": {
-  "kern": "a mind",
+  "kern": "a mind to be investigated",
   "aufschrift": "A Mind",
   "von": 1.985,
-  "bis": 2.45,
+  "bis": 3.54,
   "satz": "There could be no psychology where there were not a mind to be investigated."
  },
  "Warfield Appalling Spectacle": {
-  "kern": "appalling spectacle",
+  "kern": "can a more appalling spectacle be imagined",
   "aufschrift": "Appalling Spectacle",
-  "von": 0.44,
-  "bis": 1.601,
+  "von": 0.0,
+  "bis": 2.42,
   "satz": "Can a more appalling spectacle be imagined?"
  },
  "Warfield Bewildered": {
-  "kern": "bewildered",
+  "kern": "i sat bewildered and ashamed",
   "aufschrift": "Bewildered",
-  "von": 0.3,
-  "bis": 0.79,
+  "von": 0.0,
+  "bis": 1.47,
   "satz": "I sat bewildered and ashamed, and went away depressed."
  },
  "Warfield Die Not": {
-  "kern": "die not",
+  "kern": "let me die that i die not",
   "aufschrift": "Die Not",
-  "von": 0.93,
-  "bis": 1.955,
+  "von": 0.0,
+  "bis": 1.7,
   "satz": "Let me die, that I die not."
  },
  "Warfield Digestion": {
-  "kern": "digestion",
+  "kern": "it is by digestion",
   "aufschrift": "Digestion",
-  "von": 0.434,
+  "von": 0.0,
   "bis": 1.14,
   "satz": "It is by digestion that the outer food becomes assimilated with the inner life."
  },
@@ -2005,85 +2264,71 @@
   "kern": "faith in a fact",
   "aufschrift": "Faith in a Fact",
   "von": 3.031,
-  "bis": 4.532,
+  "bis": 4.27,
   "satz": "It can indeed never be necessary to have faith in a fact."
  },
  "Warfield Give Us Life": {
-  "kern": "give us life",
+  "kern": "of course give us life",
   "aufschrift": "Give Us Life",
-  "von": 3.4,
-  "bis": 4.507,
+  "von": 2.67,
+  "bis": 4.26,
   "satz": "If we must choose between knowledge and life, why, of course, give us life!"
  },
  "Warfield Great Harvest": {
-  "kern": "a great harvest",
+  "kern": "it was the beginning of a great harvest",
   "aufschrift": "Great Harvest",
-  "von": 0.94,
-  "bis": 2.144,
+  "von": 0.0,
+  "bis": 1.9,
   "satz": "It was the beginning of a great harvest."
  },
  "Warfield Greatly True": {
-  "kern": "greatly true",
+  "kern": "it is all true greatly true",
   "aufschrift": "Greatly True",
-  "von": 2.407,
-  "bis": 3.453,
+  "von": 1.44,
+  "bis": 3.24,
   "satz": "Yes, yes, our hearts reply. It is all true, greatly true."
  },
- "Warfield In Our Sins": {
-  "kern": "in our sins",
-  "aufschrift": "In Our Sins",
-  "von": 0.619,
-  "bis": 1.82,
-  "satz": "We are yet in our sins."
- },
  "Warfield Other Side Of Death": {
-  "kern": "the other side of death",
+  "kern": "they knew that there was life on the other side of death",
   "aufschrift": "Other Side of Death",
-  "von": 1.13,
-  "bis": 2.543,
+  "von": 0.0,
+  "bis": 2.31,
   "satz": "They knew that there was life on the other side of death."
  },
  "Warfield Prayer Meeting": {
-  "kern": "a prayer meeting",
+  "kern": "i had never been at a prayer meeting in my life",
   "aufschrift": "Prayer Meeting",
-  "von": 0.973,
-  "bis": 1.813,
+  "von": 0.0,
+  "bis": 2.55,
   "satz": "I had never been at a prayer meeting in my life."
  },
  "Warfield Repair Thou It": {
-  "kern": "repair thou it",
+  "kern": "it is fallen into ruins repair thou it",
   "aufschrift": "Repair Thou It",
-  "von": 1.46,
-  "bis": 2.58,
+  "von": 0.0,
+  "bis": 2.3,
   "satz": "It is fallen into ruins: repair thou it."
  },
  "Warfield Steam In It": {
-  "kern": "steam in it",
+  "kern": "provided it has steam in it",
   "aufschrift": "Steam in It",
-  "von": 6.903,
-  "bis": 8.083,
+  "von": 6.0,
+  "bis": 7.84,
   "satz": "Knowledge is a powerful thing, and practical tact is a powerful thing – and so is a locomotive, a powerful thing, provided it has steam in it."
  },
  "Warfield Sucking The Honey": {
-  "kern": "sucking the honey",
+  "kern": "let nothing pass by you without sucking the honey from it",
   "aufschrift": "Sucking the Honey",
-  "von": 1.575,
-  "bis": 2.421,
+  "von": 0.0,
+  "bis": 2.83,
   "satz": "Let nothing pass by you without sucking the honey from it."
  },
  "Warfield The Heart Itself": {
-  "kern": "the heart itself",
+  "kern": "the fault is usually to be found in the heart itself",
   "aufschrift": "The Heart Itself",
-  "von": 1.519,
-  "bis": 2.818,
+  "von": 0.0,
+  "bis": 2.61,
   "satz": "The fault is usually to be found in the heart itself."
- },
- "Xenophanes Compressed Cloud": {
-  "kern": "a compressed cloud",
-  "aufschrift": "Compressed Cloud",
-  "von": 0.767,
-  "bis": 2.474,
-  "satz": "The moon is a compressed cloud."
  },
  "Xenophanes In The Beginning": {
   "kern": "in the beginning",
@@ -2096,7 +2341,7 @@
   "kern": "incomprehensible",
   "aufschrift": "Incomprehensible",
   "von": 2.48,
-  "bis": 3.823,
+  "bis": 3.54,
   "satz": "He was the first to say that all things are incomprehensible."
  },
  "Xenophanes Mind And Thought": {
@@ -2107,17 +2352,24 @@
   "satz": "But without effort he sets in motion all things by mind and thought."
  },
  "Xenophanes Our Wisdom": {
-  "kern": "our wisdom",
+  "kern": "but our wisdom",
   "aufschrift": "Our Wisdom",
-  "von": 0.201,
-  "bis": 1.151,
+  "von": 0.0,
+  "bis": 1.14,
   "satz": "But our wisdom is better than the strength of men or of horses."
  },
+ "Xenophanes Their Gods": {
+  "kern": "their gods black and snub nosed",
+  "aufschrift": "Their Gods",
+  "von": 0.947,
+  "bis": 3.21,
+  "satz": "Ethiopians make their gods black and snub-nosed, Thracians red-haired and with blue eyes."
+ },
  "Zenon Nothing": {
-  "kern": "nothing",
+  "kern": "it is plain that what was added was nothing",
   "aufschrift": "Nothing",
-  "von": 1.714,
-  "bis": 2.387,
+  "von": 0.0,
+  "bis": 2.32,
   "satz": "It is plain that what was added was nothing, and what was taken away was nothing."
  }
 }

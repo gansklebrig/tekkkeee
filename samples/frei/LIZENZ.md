@@ -1173,7 +1173,7 @@ Gebaut von `werkzeug/sprueche_bauen.py`. Alles gemeinfrei (CC0 1.0).
 | pad Alarm | berechnet | `werkzeug/sprueche_bauen.py` |
 ## Philosophie-Lesungen (LibriVox)
 
-**Auf den Kern gekürzt (ab Tekk-Maschine 0.83):** die meisten Sätze klingen auf dem Pad nur noch mit den zwei bis vier Wörtern,
+**Auf den Kern gekürzt (ab Tekk-Maschine 0.83, verfeinert in 0.84):** die meisten Sätze klingen auf dem Pad nur noch mit dem kurzen Teilsatz um die Wörter,
 die auf dem Pad stehen. Geschnitten von `werkzeug/kerne_schneiden.py` (Ausrichtung des Wortlauts mit PocketSphinx), die Stellen
 stehen in `werkzeug/kerne.json`. Die Zeiten in der Tabelle unten beziehen sich auf den ganzen Satz in der Lesung.
 

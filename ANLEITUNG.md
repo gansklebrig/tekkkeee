@@ -1234,12 +1234,12 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
 - **Bank-Menü:** einen Überbegriff antippen = gleich in seine erste Bank; weiter mit ◂ ▸ über den Pads. „Alle Gruppen auf einer
   Seite“ zeigt die Bänke weiter einzeln.
 
-## Pads kurz und gleich laut (ab 0.83)
+## Pads kurz und gleich laut (ab 0.83, Schnitt verfeinert in 0.84)
 
-- **Kurz und knackig:** gut 300 der Lesungs-Sätze klingen jetzt nur noch mit ihrem Kern – den zwei bis vier Wörtern, die auf dem
-  Pad stehen („Above the Clouds“ statt des ganzen Satzes), meist gut eine Sekunde, mit etwas Luft davor und danach und weichen Blenden. So lassen sie sich ins Lied werfen, ohne
-  über den nächsten Teil hinauszulaufen. Rund hundert bleiben absichtlich lang (kurze Sätze, und solche, bei denen die
-  Aufschrift nicht wörtlich im Satz steht).
+- **Kurze Aussagen statt langer Sätze:** jeder Lesungs-Pad ist jetzt der kurze Teilsatz, in dem sein Stichwort steht – eine
+  Aussage, die für sich steht („live as if this hour were thy last“, „it comes and goes“), meist 2–3 Sekunden. Nie mehrere Sätze;
+  ganz kurze Sätze bleiben ganz. Geschnitten wird in der Atempause, Anfang und Ende dort, wo es still ist – ohne Einatmen,
+  ohne Nachgeräusch, mit weichen Blenden. Von 417 Lesungen sind nur noch 24 länger als 3,5 s.
 - **Gleich laut:** jeder Pad wird nach seiner gemessenen, gefühlten Lautheit eingestellt (wie im Rundfunk: Mittel über den ganzen
   Klang, leise Pausen zählen nicht) – nicht mehr nach seiner lautesten Stelle. Sätze, Ansagen, Rufe und Hupen stehen damit
   gleich laut (gemessen: unter 1 dB Streuung) – auch schon in den Dateien selbst (−20 LUFS), also auch beim Vorhören. Auch die Stimm-Effekte machen nicht mehr lauter oder leiser (Chor −2 dB,
