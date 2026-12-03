@@ -1246,3 +1246,20 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
   Radio +1,3 dB ausgeglichen); Einfrieren hält immer eine klingende Stelle fest, nie eine Pause.
 - **Tao ganz entfernt:** auch die elf Tao-Sätze aus den „Menschlich“-Bänken sind weg (jetzt drei Menschlich-Bänke).
 
+## Arrangeur: Variationen passen zueinander, Übergänge sanfter (ab 0.85)
+
+- **Ein Stück, ein Motiv:** Melodie, Akkorde/Stabs und Percussion kommen in allen Variationen aus derselben Figur – Voll 2 ist
+  die Antwort darauf (der erste Takt bleibt, das Ende anders), Voll 3 eine kleine Abwandlung, der Gipfel eine Lage höher,
+  der Aufbau nimmt den ersten Takt zweimal, der Break dehnt die Töne. Vorher kamen dort neu gewürfelte, fremde Linien.
+- **Energie je Teil:** Intro, Break und Outro sind ruhig, Haupt-Teile mittel, Voll-Teile dicht, der Gipfel am dichtesten – je
+  Stil-Familie mit eigenen Grenzen (Downtempo bleibt luftig, Psy darf rollen). Zu viel wird ausgedünnt, nicht gelöscht:
+  erst die Percussion, dann die Stabs, die schwachen Töne zuerst, die Eins jedes Takts bleibt.
+- **Effekte** (Becken, Impacts …) nur noch als Einschlag auf der Eins, wo ein Teil beginnt – nicht mehr alle zwei Takte und nie
+  mitten im Muster (Psy, Psycore und Glitch-Hop behalten ihre Effekt-Schläge im Takt).
+- **Würfeln bei laufender Musik:** der alte Track springt nicht mehr sofort in eine andere Variation. Der Übergang läuft auf
+  der Variation, die gerade spielt; erst danach geht es an die passende Stelle des neuen Lieds.
+- **Musterwechsel** greifen jetzt immer am Ende des laufenden Musters (bei langen Mustern spätestens nach zwei Takten) – nie
+  mitten in die Figur.
+- **Kein Geschrei von selbst:** die geschrienen Ork-Rufe, Growls und Psy-Schreie kommen nicht mehr zufällig in einen Track (auch
+  nicht als Ruf vor dem Drop – da sprechen jetzt immer Ansagen). Als Pads gibt es sie weiter.
+

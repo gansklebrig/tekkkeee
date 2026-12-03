@@ -206,7 +206,11 @@ static void release(int ti, uint32_t off) {
 /* ---- ein Schritt des Musters ---- */
 static void fire_step(int64_t k, uint32_t off) {
     double steplen = 1.0 / E.inc;
-    if (E.queued >= 0 && ((k - E.base) % 16) == 0) { E.cur = E.queued; E.queued = -1; E.base = k; }
+    /* Musterwechsel erst am Ende des laufenden Musters (bei langen Mustern spätestens nach zwei Takten) – nie mitten in die Figur */
+    if (E.queued >= 0) {
+        int pl = E.plen[E.cur] > 0 ? E.plen[E.cur] : 16; if (pl > 32) pl = 32; if (pl % 16) pl = 16;
+        if (((k - E.base) % pl) == 0) { E.cur = E.queued; E.queued = -1; E.base = k; }
+    }
     if (k < E.base) E.base = k - ((k % 16) + 16) % 16;        /* Position sprang zurück (fremde Clock): Musteranfang neu legen */
     if (k - E.base > 1000000) E.base = k - ((k - E.base) % 64);  /* nach sehr langem Lauf: Zähler klein halten */
     int rel = (int)(k - E.base);

@@ -920,9 +920,9 @@ HITECH_SNARES = PSY_SNARES + [f"frei/snare Hitech {i}" for i in range(1, 4)]
 # Effekt-Spur je Psy-Stufe: welche Familien passen (Anfang des Namens). 1 Psytrance · 2 Dark Psy · 3 Hi-Tech · 4 Psycore
 PSY_FAMILIEN = {
     1: ("Zap", "Blubber", "Quetscher", "Tropfen", "Alien", "Glitch", "Gummi", "Laser"),
-    2: ("Zen", "Alien", "Kreisch", "Quetscher", "Glitch", "Tropfen", "Blubber", "Grollen", "Schrei"),      # „Zen …“ = aus dem eigenen Klang-Pack
+    2: ("Zen", "Alien", "Kreisch", "Quetscher", "Glitch", "Tropfen", "Blubber", "Grollen"),      # „Zen …“ = aus dem eigenen Klang-Pack
     3: ("Laser", "Zwitscher", "Morse", "Gummi", "Zap", "Glitch", "Blubber", "Quetscher", "Tropfen"),
-    4: ("Zen", "Grollen", "Schrei", "Kettensäge", "Kreisch", "Alien", "Glitch"),
+    4: ("Zen", "Grollen", "Kettensäge", "Kreisch", "Alien", "Glitch"),
 }
 CORE_FLAECHEN = ("Abgrund", "Dröhnen", "Höhle", "Metall", "Geisterchor", "Haunted", "Dark", "Drone")
 
@@ -990,9 +990,18 @@ def stilecht(stil, rolle, liste):
     return raus or liste
 
 
+# Geschrei kommt nie von selbst in einen Track (die Ork-Rufe, Growls und Schreie bleiben als Pads zum Spaß)
+WUERFEL_NIE = (" Ruf ", " Ausruf ", " Growl ", "Schrei")
+
+
+def ohne_geschrei(liste):
+    return [k for k in liste if not any(w in k + " " for w in WUERFEL_NIE)]
+
+
 def _nimm(r, liste, gruppe=None, zufall=0.0):
     """Einen vorhandenen Klang aus der Liste; mit Wahrscheinlichkeit „zufall“ irgendeinen aus der ganzen Gruppe."""
-    da = set(klang.auswahl(gruppe)) if gruppe else None
+    liste = ohne_geschrei(liste)
+    da = set(ohne_geschrei(klang.auswahl(gruppe))) if gruppe else None
     alle = [k for g_, _ in klang.GRUPPEN for k in klang.auswahl(g_)]
     gut = [k for k in liste if k in alle]
     if gruppe and da and (not gut or r.random() < zufall):
@@ -1170,7 +1179,7 @@ def _ausreisser(projekt, stil):
         if gruppe == "tonal":                          # ein anderes Instrument – aber gestimmt und in der Lage der Melodie
             vorrat = []
             for g_ in AUSREISSER_TONAL:
-                for k in klang.auswahl(g_):
+                for k in ohne_geschrei(klang.auswahl(g_)):
                     m, st = klang.merkmal(k), klang.stimmung(k, grundton)
                     if m and st is not None and 55 <= m["ton"] + st <= 86 and 0.15 <= m.get("lang", 0) <= 3.0:
                         vorrat.append((k, st))
@@ -1179,7 +1188,7 @@ def _ausreisser(projekt, stil):
             k, st = r.choice(vorrat)
             q.update(tune=st, keyref=grundton, folgt=1)
         else:
-            vorrat = [k for k in (klang.auswahl(gruppe) + (klang.auswahl("perc") if gruppe == "fx" else []))
+            vorrat = [k for k in ohne_geschrei(klang.auswahl(gruppe) + (klang.auswahl("perc") if gruppe == "fx" else []))
                       if (klang.merkmal(k) or {}).get("lang", 9) <= (3.0 if gruppe == "fx" else 0.8)]
             if not vorrat:
                 continue
@@ -1485,7 +1494,7 @@ def _klaenge_hiphop(r, projekt, stil, setz):
 
 def _da(praefixe):
     """alle freien Klänge, deren Name mit einem der Anfänge beginnt („snare Staub“ → frei/snare Staub 1 …)"""
-    return geschmack.filtern(["frei/" + n for n in klang.frei_liste() if n.startswith(tuple(praefixe))])
+    return geschmack.filtern(ohne_geschrei(["frei/" + n for n in klang.frei_liste() if n.startswith(tuple(praefixe))]))
 
 
 RUHIG = {
@@ -2080,6 +2089,192 @@ KICK_SUB = {"Tekk": 0.35, "Hardtekk": 0.35, "Techno": 0.1, "Acid": 0.1, "Psy-Bou
 BASS_MEHR = {"tekk": (0.1, 0.05), "techno": (0.0, 0.05), "psy": (0.15, 0.05), "core": (0.15, 0.05), "ruhig": (0.4, 0.0), "welle": (0.1, 0.05), "hiphop": (0.3, 0.0)}
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Arrangeur: dass die Variationen zueinander passen und nicht alles auf einmal spielt
+#   1. Ein Stück, ein Motiv: Melodie (Spur 6), Akkorde/Stabs (7) und Percussion (4) kommen in allen Variationen aus derselben
+#      Figur – als Antwort, Abwandlung, gedehnt, verdichtet oder eine Lage höher – statt aus neu gewürfelten, fremden Linien.
+#   2. Energie je Platz (Intro 1 … Gipfel 4): wie dicht die Melodie sein darf und wie viele Spuren gleichzeitig „beschäftigt“
+#      sein dürfen – je Stil-Familie verschieden. Zu viel wird ausgedünnt (die schwachen Töne zuerst), nicht gelöscht.
+#   3. Effekte (Spur 8) nur als Einschlag auf der Eins, und nur dort, wo ein Teil beginnt – nicht alle zwei Takte ein Becken.
+# Kick, Snare, Hat und Bass bleiben, wie sie sind (die tragen schon).
+# ---------------------------------------------------------------------------------------------------------
+ENERGIE = {0: 1, 1: 2, 2: 3, 3: 1, 4: 2, 5: 2, 6: 3, 7: 3, 8: 4, 9: 2, 10: 2, 11: 1, 12: 3}
+# je Familie: Melodie-Töne je Takt höchstens (Energie 1 … 4) · „beschäftigte“ Spuren (≥ 4 Anschläge je Takt) höchstens ·
+# Percussion-Schläge je Takt höchstens
+ARR = {
+    "tekk":   dict(lead=(4, 8, 12, 16), voll=(1, 2, 2, 3), perc=(2, 3, 4, 5)),
+    "techno": dict(lead=(4, 6, 10, 14), voll=(1, 2, 2, 3), perc=(2, 3, 4, 5)),
+    "psy":    dict(lead=(16, 16, 16, 16), voll=(2, 2, 3, 3), perc=(3, 4, 5, 6)),
+    "core":   dict(lead=(8, 12, 16, 16), voll=(2, 2, 3, 3), perc=(2, 3, 4, 5)),
+    "ruhig":  dict(lead=(3, 5, 7, 9), voll=(1, 2, 2, 3), perc=(2, 3, 3, 4)),
+    "welle":  dict(lead=(8, 12, 16, 16), voll=(1, 2, 2, 3), perc=(2, 2, 3, 4)),
+    "hiphop": dict(lead=(4, 6, 8, 10), voll=(1, 2, 2, 3), perc=(2, 3, 3, 4)),
+}
+# Effekt-Einschlag auf der Eins: wie sicher er je Platz kommt (0 = gar nicht) – Familien, deren Effekt-Spur Teil des Grooves ist
+# (Psy, Psycore: Effekt-Schläge im Takt; Glitch-Hop: Stotter), behalten ihre Spur
+FX_JE_PLATZ = {0: 60, 1: 45, 2: 70, 3: 100, 4: 0, 5: 0, 6: 35, 7: 35, 8: 100, 9: 100, 10: 0, 11: 50, 12: 100}
+
+
+def _ansch(t):
+    return {k: v for k, v in t.items() if v}
+
+
+def _aehnlich(a, b):
+    """Wie sehr zwei Figuren einander gleichen: Anteil gemeinsamer Anschläge (0 … 1)"""
+    a, b = set(a), set(b)
+    return len(a & b) / max(1, len(a | b))
+
+
+def _je_takt(t, L_=L):
+    return max(sum(1 for k in t if k // 16 == tk) for tk in range((L_ + 15) // 16)) if t else 0
+
+
+def _akkordtoene(sk):
+    n = len(SKALEN[sk])
+    return sorted({0, _grad(sk, 2 % n), _grad(sk, 4 % n), 12})
+
+
+def mot_antwort(ref, r, sk):
+    """Frage und Antwort: der erste Takt bleibt, im zweiten enden die letzten zwei, drei Töne anders (auf Akkordtönen)"""
+    neu = {k: list(v) for k, v in ref.items()}
+    zweite = sorted(k for k in neu if k >= 16)
+    toene = _akkordtoene(sk)
+    for k in zweite[-r.choice([2, 2, 3]):]:
+        alt, lage = neu[k][1] % 12, (neu[k][1] // 12) * 12
+        neu[k][1] = lage + r.choice([t % 12 for t in toene if t % 12 != alt] or [0])
+    return neu
+
+
+def mot_abwandlung(ref, r, sk):
+    """Kleine Abwandlung: ein Durchgangston dazu oder ein schwacher Ton weniger – die Figur bleibt erkennbar"""
+    neu = {k: list(v) for k, v in ref.items()}
+    ks = sorted(neu)
+    if len(ks) >= 3 and r.random() < 0.6:
+        luecken = [(a, b) for a, b in zip(ks, ks[1:]) if b - a >= 3]
+        if luecken:
+            a, b = r.choice(luecken)
+            neu[(a + b) // 2] = [max(40, neu[a][0] - 18), neu[a][1], 1, 100, 1, 0, 0]
+            return neu
+    schwach = [k for k in ks[1:] if k % 4] or ks[1:]
+    if schwach:
+        neu.pop(min(schwach, key=lambda k: neu[k][0]), None)
+    return neu
+
+
+def mot_gedehnt(ref):
+    """Für den Break: nur die Töne auf den Schlägen, jeder klingt bis zum nächsten"""
+    ks = [k for k in sorted(ref) if k % 4 == 0] or sorted(ref)[:2]
+    return {k: [ref[k][0], ref[k][1], max(1, min(8, (ks[i + 1] if i + 1 < len(ks) else L) - k)), *ref[k][3:]] for i, k in enumerate(ks)}
+
+
+def mot_hoch(ref, fam):
+    """Für den Gipfel: eine Lage höher (ruhige Stile und Hip-Hop: dieselbe Lage, dafür zwei Töne gewirbelt)"""
+    if fam in ("ruhig", "hiphop"):
+        neu = {k: list(v) for k, v in ref.items()}
+        for k in [k for k in sorted(neu) if k % 4 == 2][:2]:
+            neu[k][4] = 2
+        return neu
+    return {k: [v[0], v[1] + 12, *v[2:]] for k, v in ref.items()}
+
+
+def mot_auftakt(ref):
+    """Für den Aufbau: der erste Takt zweimal – am Ende ein Atemzug Luft vor dem Einschlag"""
+    t1 = {k: list(v) for k, v in ref.items() if k < 16}
+    return {**t1, **{k + 16: list(v) for k, v in t1.items() if k + 16 < L - 2}}
+
+
+def ausduennen(t, hoechstens, L_=L):
+    """Zu viele Anschläge je Takt: zuerst die leisen, die nicht auf einer Achtel liegen – die Eins jedes Takts bleibt"""
+    t = dict(t)
+    for tk in range((L_ + 15) // 16):
+        im = sorted(k for k in t if k // 16 == tk)
+        while len(im) > hoechstens:
+            kand = [k for k in im if k % 16] or im
+            weg = min(kand, key=lambda k: (k % 2 == 0, k % 4 == 0, t[k][0]))
+            t.pop(weg)
+            im.remove(weg)
+    return t
+
+
+def _arrangieren(p, stil, r):
+    fam = bau_familie(stil)
+    arr = ARR.get(fam, ARR["tekk"])
+    sk = p["skala"]
+    mus = p["muster"]
+    d = STILE.get(stil, {})
+
+    def spur(nr, t):
+        return _ansch({k: v for k, v in enumerate(mus[nr]["spuren"][t][:mus[nr]["len"]])})
+
+    def setzen(nr, t, neu):
+        mu = mus[nr]
+        mu["spuren"][t] = [None] * len(mu["spuren"][t])
+        for k, v in neu.items():
+            if 0 <= k < mu["len"]:
+                mu["spuren"][t][k] = list(v)
+    # 1. ein Motiv für die Melodie
+    ref5 = spur(2, 5)
+    if len(ref5) >= 3:
+        plan5 = {6: "antwort", 7: "abwandlung", 8: "hoch", 9: "auftakt", 12: "auftakt", 3: "gedehnt"}
+        if d.get("psy") == 4:                                       # Psycore: Break und Gipfel sind absichtlich eigene Melodien
+            plan5.pop(3)
+            plan5.pop(8)
+        for nr, art in plan5.items():
+            jetzt = spur(nr, 5)
+            if not jetzt or _aehnlich(jetzt, ref5) >= 0.35:
+                continue                                            # fehlt hier mit Absicht oder ist schon verwandt
+            neu = {"antwort": lambda: mot_antwort(ref5, r, sk), "abwandlung": lambda: mot_abwandlung(ref5, r, sk),
+                   "hoch": lambda: mot_hoch(ref5, fam), "auftakt": lambda: mot_auftakt(ref5), "gedehnt": lambda: mot_gedehnt(ref5)}[art]()
+            if nr == 12:
+                neu = {k: [v[0], v[1] + (12 if fam not in ("ruhig", "hiphop") else 0), *v[2:]] for k, v in neu.items()}
+            setzen(nr, 5, neu)
+    # Akkorde/Stabs: die neu gewürfelten Figuren durch Abwandlungen der Haupt-Figur ersetzen
+    ref6 = spur(2, 6)
+    if len(ref6) >= 2 and fam != "welle":
+        for nr in (4, 7, 8, 12):
+            jetzt = spur(nr, 6)
+            if not jetzt or _aehnlich(jetzt, ref6) >= 0.35:
+                continue
+            setzen(nr, 6, stab_luft(ref6) if nr == 4 else (stab_antwort(r, ref6) if nr == 7 else ref6))
+    # Percussion: dieselbe Figur, leicht abgewandelt (statt einer fremden neuen)
+    ref3 = spur(1, 3) or spur(2, 3)
+    if len(ref3) >= 2 and fam not in ("welle",):
+        for nr in (4, 7, 8, 12):
+            jetzt = spur(nr, 3)
+            if not jetzt or _aehnlich(jetzt, ref3) >= 0.35:
+                continue
+            setzen(nr, 3, mot_abwandlung(ref3, r, sk))
+    # 2. Dichte je Energie
+    for nr in range(min(13, len(mus))):
+        e = ENERGIE.get(nr, 2) - 1
+        L_ = mus[nr]["len"]
+        t5 = spur(nr, 5)
+        if _je_takt(t5, L_) > arr["lead"][e]:
+            setzen(nr, 5, ausduennen(t5, arr["lead"][e], L_))
+        t3 = spur(nr, 3)
+        if fam != "welle" and _je_takt(t3, L_) > arr["perc"][e]:
+            setzen(nr, 3, ausduennen(t3, arr["perc"][e], L_))
+        # nicht alles gleichzeitig beschäftigt: erst die Percussion, dann die Stabs ausdünnen
+        besch = [t_ for t_ in (5, 6, 3) if _je_takt(spur(nr, t_), L_) >= 4]
+        while len(besch) > arr["voll"][e]:
+            t_ = 3 if 3 in besch else (6 if 6 in besch else 5)
+            setzen(nr, t_, ausduennen(spur(nr, t_), 2 if t_ != 5 else 3, L_))
+            besch.remove(t_)
+    # 3. Effekte nur als Einschlag auf der Eins, wo ein Teil beginnt
+    if fam not in ("psy", "core") and p.get("hiphop_art") != "Glitch-Hop" and p["spuren"][7]["name"] != "Ruf":
+        for nr in range(min(13, len(mus))):
+            t7 = spur(nr, 7)
+            if not t7:
+                continue
+            w = FX_JE_PLATZ.get(nr, 50)
+            if w <= 0 or 0 not in t7:
+                setzen(nr, 7, {} if w <= 0 else {0: [t7[min(t7)][0], 0, 1, w, 1, 0, 0]})
+            else:
+                v = list(t7[0])
+                v[3] = min(v[3], w)
+                setzen(nr, 7, {0: v})
+
+
 def _platz_fuer_melodie(p, stil):
     """Platz für die Melodie: wo sie spielt, treten die anderen zurück – wie in einem gemischten Track, in dem die Hook vorne steht.
       Stab/Arp (Spur 6): höchstens zwei Anschläge je Takt, nie auf demselben Sechzehntel wie die Melodie (lange Flächen bleiben)
@@ -2178,7 +2373,7 @@ def _groove(p, stil, r):
 # Stimmen: wie oft ein Wurf einen Vocal-Chop als Melodie bekommt und wie oft vor dem Drop gerufen wird (je Familie)
 CHOP_CHANCE = {"tekk": 0.15, "techno": 0.15, "psy": 0.08, "core": 0.05, "hiphop": 0.2, "ruhig": 0.12, "welle": 0.1}
 RUF_CHANCE = {"tekk": 0.3, "techno": 0.15, "psy": 0.25, "core": 0.3, "hiphop": 0.25, "ruhig": 0.0, "welle": 0.05}
-# Was vor dem Drop gesagt wird: gesprochene Ansagen aus dem Fach „pad“ (die geschrienen Ork-Rufe nur noch bei Core und Dark Psy)
+# Was vor dem Drop gesagt wird: gesprochene Ansagen aus dem Fach „pad“ (die geschrienen Ork-Rufe nie – die sind nur noch Pads)
 VOR_DROP = ("Go M", "Go F", "Ready M", "Ready F", "Ready", "Go Go Go M", "Drei Zwei Eins Go M", "Drei Zwei Eins Go F", "Fight", "Begin",
             "Prepare Yourself", "Level Up M", "Level Up F", "Power Up M", "Power Up F", "Hurry Up M", "Final Round M")
 VOR_DROP_SAETZE = ("Neues Zeitalter", "Wieder atmen", "Um Mitternacht", "Klangfarben")
@@ -2206,13 +2401,11 @@ def _stimmen_klaenge(p, stil, r):
     if r.random() < RUF_CHANCE.get(fam, 0.0):
         hart = fam == "core" or STILE.get(stil, {}).get("psy") == 2
         da = set(klang.auswahl("pad"))
-        rufe = [] if hart else [k for k in ("frei/pad Ansage " + n for n in VOR_DROP) if k in da]
+        rufe = [k for k in ("frei/pad Ansage " + n for n in VOR_DROP) if k in da]     # gesprochen – auch bei Core und Dark Psy
         if rufe and fam == "psy":                           # Psy: vor dem Drop darf auch ein Satz oder eine Weisheit stehen
             rufe += sorted(k for k in da if " Weisheit " in k or any(k.endswith(" Satz " + n) for n in VOR_DROP_SAETZE))
-        if not rufe:                                        # Core und Dark Psy (oder ohne das Fach „pad“): die geschrienen Rufe
-            rufe = [k for k in klang.auswahl("stimme") if (" Ruf " in k or (fam == "hiphop" and " Ausruf " in k)) and "Zwei" not in k and "Drei" not in k]
-        if hart:
-            rufe += [k for k in klang.auswahl("stimme") if " Growl " in k]
+        if hart:                                            # (keine geschrienen Ork-Rufe und Growls mehr – die gibt es nur noch als Pads)
+            rufe = [k for k in rufe if " Go" in k or "Fight" in k or "Ready" in k] or rufe
         if rufe:
             k = r.choice(rufe)
             sp[7]["name"], sp[7]["p"] = "Ruf", dict(P_STANDARD)
@@ -2667,6 +2860,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if p["form"] != "Bogen":
         p["kette"], p["kette_n"] = _kette_form(rk, p["form"], sanft=bool(ruhig or hh or stil == "Ambient-Techno"))
     p["kette"], p["kette_n"] = _entschaerfen(random.Random(f"{stil}/{saat}/kette-ruhiger"), p["kette"], p["kette_n"], p["form"], float(p["g"]["bpm"]))
+    _arrangieren(p, stil, random.Random(f"{stil}/{saat}/arrangeur"))
     _platz_fuer_melodie(p, stil)
     folgend = [t_ for t_ in range(NT) if p["spuren"][t_]["p"].get("folgt") == 1]
     for mu in p["muster"]:

@@ -813,6 +813,40 @@ _satt = sum(1 for p_ in _dt if "Satt" in (p_["spuren"][0]["eigen"] + p_["spuren"
 pruef(_satt >= 15, f"Downtempo greift zu den satten Klängen ({_satt}/30)")
 pruef(all(any(p_["muster"][2]["spuren"][4]) for p_ in _dt), "Downtempo: immer ein Bass")
 
+print("Arrangeur (0.85): Variationen aus einem Motiv, Dichte je Energie, Effekte nur auf der Eins")
+_fremd, _dicht, _fx, _n = 0, 0, 0, 0
+for st_ in ("Tekk", "Techno", "Acid", "Downtempo", "Hip-Hop", "Synthwave", "Dubstep", "Psytrance", "Ambient-Techno", "Dub"):
+    for sd_ in range(6):
+        p_ = generator.erzeugen(st_, saat=sd_)
+        fam_ = generator.bau_familie(st_)
+        mus_ = p_["muster"]
+
+        def _sp(nr, t):
+            return {k: v for k, v in enumerate(mus_[nr]["spuren"][t][:mus_[nr]["len"]]) if v}
+        ref_ = _sp(2, 5)
+        if len(ref_) >= 3:
+            for nr in (6, 7):
+                x_ = _sp(nr, 5)
+                if x_:
+                    _n += 1
+                    _fremd += generator._aehnlich(x_, ref_) < 0.3
+        for nr in range(13):
+            e_ = generator.ENERGIE[nr] - 1
+            if generator._je_takt(_sp(nr, 5), mus_[nr]["len"]) > generator.ARR[fam_]["lead"][e_]:
+                _dicht += 1
+            if fam_ not in ("psy", "core") and p_["spuren"][7]["name"] != "Ruf" and any(k for k in _sp(nr, 7)):
+                _fx += 1
+pruef(_n > 20 and _fremd <= _n * 0.15, f"Voll 2 und Voll 3 spielen dieselbe Melodie wie Voll (abgewandelt) – fremd nur {_fremd} von {_n}")
+pruef(_dicht == 0, f"Melodie nie dichter, als die Energie des Platzes erlaubt ({_dicht} zu dicht)")
+pruef(_fx == 0, f"Effekt-Spur: nur ein Einschlag auf der Eins ({_fx} Muster mit Schlägen mitten drin)")
+_s = {k: [100, 0, 1, 100, 1, 0, 0] for k in range(32)}
+pruef(generator._je_takt(generator.ausduennen(_s, 6)) == 6 and 0 in generator.ausduennen(_s, 6) and 16 in generator.ausduennen(_s, 6),
+      "Ausdünnen lässt die Eins jedes Takts stehen")
+
+_ges = [(st_, sd_, sp_.get("eigen")) for st_ in generator.STIL_NAMEN for sd_ in range(8) for sp_ in generator.erzeugen(st_, saat=sd_)["spuren"]
+        if any(w_ in sp_.get("eigen", "") + " " for w_ in generator.WUERFEL_NIE)]
+pruef(not _ges, f"kein Geschrei (Ork-Rufe, Growls, Schreie) von selbst im Track {_ges[:3]}")
+
 if fehler:
     print(f"{len(fehler)} Fehler:", *fehler, sep="\n  ")
     sys.exit(1)

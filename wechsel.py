@@ -918,9 +918,15 @@ def starten(app, alt, art=None, ziel=None):
     neu = app.projekt
     z = app.z
     m = int(z[2]) if z else alt.get("akt", 0)
+    danach = None
     if ziel is not None and 0 <= ziel < M.NPAT and ziel != m and not M.muster_leer(neu["muster"][ziel]):
-        m = ziel                                                # (gleiche Art Abschnitt: der alte Track springt dabei nur in seine Schwester-Variation)
-        app.ton.cmd(c="muster", m=m)
+        # nicht sofort springen (das klang hart: der alte Track sprang mitten im Takt in eine andere Variation) – der Übergang
+        # läuft auf der Variation, die gerade spielt; erst wenn er durch ist, geht es am Ende des Musters zur passenden Stelle
+        if M.muster_leer(neu["muster"][m]):
+            m = ziel
+            app.ton.cmd(c="muster", m=m)
+        else:
+            danach = ziel
     if M.muster_leer(neu["muster"][m]):
         # die gerade spielende Variation gibt es im neuen Track nicht (z. B. eine eigene auf D1–D4): auf eine wechseln, die es
         # in beiden gibt – sonst spielt die Ton-Maschine nach dem Wechsel ein leeres Muster und es bleibt still
@@ -938,7 +944,7 @@ def starten(app, alt, art=None, ziel=None):
             if slot is not None and slot not in app.geladen:
                 app.geladen.add(slot)
                 app.ton.cmd(c="sample", slot=slot, pfad=klang.frei_pfad(neu["spuren"][t]["eigen"][5:]))
-    w = {"art": art, "m": m, "takt": 0, "scharf": bool(z) and int(z[1]) % 16 < 14,   # ganz knapp vor der Eins gewürfelt: erst die übernächste zählt
+    w = {"art": art, "m": m, "danach": danach, "takt": 0, "scharf": bool(z) and int(z[1]) % 16 < 14,   # ganz knapp vor der Eins gewürfelt: erst die übernächste zählt
           "plan": [], "rampen": [], "stumm": set(), "fertig": False,
          "bpm": (float(alt["g"]["bpm"]), float(neu["g"]["bpm"])), "alt_filter": float(alt["g"].get("filter", 0.5)), "zeit": [], "gleiten": True}
     alle = list(range(M.NT))
@@ -1150,7 +1156,10 @@ def fertig(app, sauber=False):
         return live_zurueck(app)                                # Aufbau/Break/Stotter hatte sich der Übergang geliehen
     t_ = app.ton
     z = app.z
-    if z and M.muster_leer(app.projekt["muster"][int(z[2]) % M.NPAT]) and int(z[3]) < 0:
+    if w.get("danach") is not None:                             # jetzt erst an die passende Stelle des Lieds (am Ende des Musters)
+        app.projekt["akt"] = w["danach"]
+        t_.cmd(c="muster", m=w["danach"])
+    elif z and M.muster_leer(app.projekt["muster"][int(z[2]) % M.NPAT]) and int(z[3]) < 0:
         t_.cmd(c="muster", m=app.projekt["akt"])               # Sicherheitsnetz: nie auf einem leeren Muster stehen bleiben
     if w.get("gelichtet"):                                      # ein Übergang hat Muster Ton um Ton aufgebaut: jetzt steht überall alles
         _dichte_senden(app, app.projekt, list(range(M.NT)), 100)
