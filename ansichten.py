@@ -19,7 +19,8 @@ import modell as M
 import pads
 from bild import S
 
-INHALT_B = 690
+INHALT_B = 690                     # Breite der Ansicht links der Regler; mit Tastenspiegel schmaler (SPIEGEL_X)
+VOLL_B, SPIEGEL_X = 690, 590
 
 
 def _r(app, x, y, w, h):
@@ -81,10 +82,17 @@ def zeichnen(app):
         B.text(s, "antippen oder BACK = ausblenden (das Update läuft weiter)", 10, (app.b // 2, app.y0 + S(72)), B.TX2)
         app.zonen.neu(pygame.Rect(0, 0, app.b, app.h), tipp=lambda q: setattr(app, "update_bild_aus", True))
         return
+    global INHALT_B
+    hilfe_art = hilfsanzeige(app)
+    INHALT_B = SPIEGEL_X - 4 if hilfe_art == "spiegel" else VOLL_B
     kopf(app)
     {"raster": raster, "klang": klang_ansicht, "mischer": mischer, "muster": muster}[app.ansicht](app)
     regler(app)
     fuss(app)
+    if hilfe_art == "spiegel":
+        tastenspiegel(app)
+    elif hilfe_art == "wegweiser":
+        wegweiser(app)
     if app.werk[0] < 1.0 and app.ton.bereit:
         r = _r(app, 200, 200, 400, 70)
         B.kasten(s, B.KARTE, r, 10)
@@ -102,6 +110,8 @@ def zeichnen(app):
         app.liste.zeichnen(s)
     if ST.karte_sichtbar(app):
         tastenkarte(app)
+    if hilfe_art == "wegweiser" and app.liste is None and not app.hilfe and not ST.karte_sichtbar(app):
+        erklaer_blase(app)
     if app.toast[0] and time.monotonic() < app.toast[1] and app.liste is None:
         f = B.schrift(15)
         w = min(app.b - S(40), f.size(app.toast[0])[0] + S(36))
@@ -186,10 +196,14 @@ def kopf(app):
 
 def fuss(app):
     s = app.s
-    w = INHALT_B / len(M.ANSICHTEN)
+    w = VOLL_B / len(M.ANSICHTEN)
+    eng = hilfsanzeige(app) == "wegweiser"                     # Wegweiser: oben die Zeile, darunter die Ansichten flacher
     for i, (a, name, taste) in enumerate(M.ANSICHTEN):
-        r = _r(app, i * w + 2, 432, w - 4, 46)
+        r = _r(app, i * w + 2, 456 if eng else 432, w - 4, 22 if eng else 46)
         knopf(app, r, "", tipp=lambda q, a=a: setattr(app, "ansicht", a), aktiv=app.ansicht == a)
+        if eng:
+            B.text(s, f"{name}  ·  {taste}", 12, r.center, B.CHAMP, fett=app.ansicht == a)
+            continue
         B.text(s, name, 17, (r.centerx, r.centery - S(5)), B.CHAMP, fett=app.ansicht == a)
         B.text(s, taste, 9, (r.centerx, r.bottom - S(9)), B.TX2)
     r = _r(app, 694, 432, 104, 46)
@@ -204,8 +218,9 @@ ECHO_DAUER = 1.1
 def regler(app):
     """Die vier Drehregler: Name, Wert, Balken. Ziehen (hoch/runter) dreht, antippen drückt."""
     s = app.s
+    spiegel = hilfsanzeige(app) == "spiegel"                   # mit Tastenspiegel: die vier Regler als 2 × 2 unter dem Spiegel
     for i, (name, wert, anteil, dreh, druck) in enumerate(app.regler()):
-        r = _r(app, 694, 44 + i * 97, 104, 93)
+        r = _r(app, SPIEGEL_X + (i % 2) * 105, 300 + (i // 2) * 66, 101, 62) if spiegel else _r(app, 694, 44 + i * 97, 104, 93)
         B.kasten(s, B.KARTE, r, 8)
         puls = 1.0 - (time.monotonic() - app.regler_puls[i]) / 0.7        # gerade bewegt: der Rand glüht kurz
         if puls > 0:
@@ -213,10 +228,12 @@ def regler(app):
         else:
             B.kasten(s, B.LINIE, r, 8, 1)
         B.text(s, name, 11, (r.centerx, r.y + S(14)), B.TX2, max_b=r.w - S(6))
-        B.text(s, wert, 19 if len(str(wert)) < 8 else 14, (r.centerx, r.y + S(44)), B.GOLD2, fett=True, max_b=r.w - S(6))
+        B.text(s, wert, (15 if spiegel else 19) if len(str(wert)) < 8 else (12 if spiegel else 14), (r.centerx, r.y + S(33 if spiegel else 44)),
+               B.GOLD2, fett=True, max_b=r.w - S(6))
         bx, bw = r.x + S(10), r.w - S(20)
-        pygame.draw.rect(s, B.LINIE, (bx, r.bottom - S(22), bw, S(6)), border_radius=3)
-        pygame.draw.rect(s, B.GOLD, (bx, r.bottom - S(22), int(bw * max(0.0, min(1.0, anteil))), S(6)), border_radius=3)
+        unten = S(10) if spiegel else S(22)
+        pygame.draw.rect(s, B.LINIE, (bx, r.bottom - unten, bw, S(5 if spiegel else 6)), border_radius=3)
+        pygame.draw.rect(s, B.GOLD, (bx, r.bottom - unten, int(bw * max(0.0, min(1.0, anteil))), S(5 if spiegel else 6)), border_radius=3)
         B.text(s, str(i + 1), 9, (r.x + S(9), r.y + S(11)), B.LINIE)
         halt = {"y": 0}
 
@@ -231,7 +248,7 @@ def regler(app):
         app.zonen.neu(r, down=down, drag=drag, tipp=(lambda q, druck=druck: druck()) if druck else None)
         # oben auf das Feld tippen = Liste mit allem, was dieser Regler sein kann (Regler drücken + drehen schaltet dasselbe durch);
         # ein goldener Punkt zeigt: nicht die Grundbelegung
-        kopf_ = pygame.Rect(r.x, r.y, r.w, S(26))
+        kopf_ = pygame.Rect(r.x, r.y, r.w, S(20 if spiegel else 26))
         if app.regler_gewaehlt(i):
             pygame.draw.circle(s, B.GOLD2, (r.right - S(9), r.y + S(10)), S(3))
         else:
@@ -1007,9 +1024,9 @@ def _buehne_c(app):
     """C · Lied im Blick: oben die Lied-Kette über die ganze Breite und was als Nächstes kommt, rechts kleine Pegel."""
     s, p = app.s, app.projekt
     if app.e["lied"] and p.get("kette"):
-        zeitleiste(app, _r(app, 4, 52, 684, 26), beschriften=True)
+        zeitleiste(app, _r(app, 4, 52, INHALT_B - 6, 26), beschriften=True)
     else:
-        r = _r(app, 4, 52, 684, 26)
+        r = _r(app, 4, 52, INHALT_B - 6, 26)
         B.kasten(s, B.KARTE, r, 6)
         B.text(s, "Lied-Kette aus · ZS3 halten + PLAY schaltet sie an (Kette bauen: ZS3 zweimal → Lied)", 11, r.center, B.TX2, max_b=r.w - S(10))
     rk = _r(app, 4, 82, 300, 28)
@@ -1497,3 +1514,118 @@ def tastenkarte(app):
         B.kasten(s, B.misch(B.KARTE2, B.GOLD, 0.25), f, 6)
         B.text(s, f"Regler {i + 1}", 9, (f.centerx, f.y + S(8)), B.TX2)
         B.text(s, name, 12, (f.centerx, f.centery + S(5)), B.GOLD2, max_b=f.w - S(6))
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Hilfs-Anzeigen (Menü → Anzeige): „Wegweiser“ (für live) und „Tastenspiegel“ (zum Lernen). Beide lesen ST.karte() –
+# dieselbe Quelle wie die Tasten-LEDs, also nie falsch.
+HILFS_ARTEN = ("aus", "wegweiser", "spiegel")
+HILFS_NAMEN = {"aus": "aus", "wegweiser": "Wegweiser (für live)", "spiegel": "Tastenspiegel (zum Lernen)"}
+WEG_VORRANG = ("SEL", "PLAY", "LEFT", "RIGHT", "UP", "DOWN", "F1", "ZS3", "PAD", "ALT", "BACK")
+ERKLAER_NACH = 1.0                  # so lange gehalten, dann erklärt die Blase die Taste (nur im Wegweiser)
+ERKLAERUNG = {"BACK": "Eine Ebene zurück. 3 s halten: Hauptmenü (Update, andere Programme, Ausschalten).",
+              "STOP": "Panik: alles still. Schaltet nie das Gerät aus.",
+              "MENU": "Das Menü: Projekt, andere Programme, Einstellungen, Update.",
+              "PLAY": "Start und Stopp.",
+              "F1": "Wirkt, solange du hältst – loslassen und es ist wieder wie vorher.",
+              "F2": "Wirkt, solange du hältst – loslassen und es ist wieder wie vorher.",
+              "F3": "Wirkt, solange du hältst – loslassen und es ist wieder wie vorher.",
+              "F4": "Wirkt, solange du hältst – loslassen und es ist wieder wie vorher."}
+
+
+def hilfsanzeige(app):
+    a = app.e.get("hilfsanzeige", "aus")
+    return a if a in HILFS_ARTEN else "aus"
+
+
+def _hell(rgb):
+    h = max(rgb)
+    return tuple(min(255, int(c * 255 / h)) for c in rgb) if h else B.LINIE
+
+
+def wegweiser_teile(app, k=None):
+    """→ [(taste, beschriftung, farbe)] – die wichtigsten Tasten, die gerade etwas tun (höchstens vier)."""
+    if k is None:
+        k = ST.karte(app)[1]
+    teile = []
+    for t in WEG_VORRANG:
+        label, rgb = k.get(t, ("", ST.AUS))
+        if label and max(rgb) > 0 and not any(label == x[1] for x in teile):
+            teile.append((t, label, _hell(rgb)))
+        if len(teile) == 4:
+            break
+    return teile
+
+
+def wegweiser(app):
+    """Z1 · Unten in Klartext, was die wichtigsten Tasten JETZT tun; eine Taste 1 s halten = erklären."""
+    s = app.s
+    r = _r(app, 2, 432, VOLL_B - 4, 22)
+    B.kasten(s, B.KARTE, r, 6)
+    x = r.x + S(10)
+    teile = wegweiser_teile(app)
+    for i, (t, label, farbe) in enumerate(teile):
+        if i:
+            B.text(s, "|", 12, (x, r.centery), B.LINIE, "links")
+            x += S(12)
+        f = B.schrift(12, fett=True)
+        B.text(s, t, 12, (x, r.centery), farbe, "links", fett=True)
+        x += f.size(t)[0] + S(6)
+        rest = r.right - x - S(130)
+        if rest < S(40):
+            break
+        B.text(s, label, 12, (x, r.centery), B.CHAMP, "links", max_b=min(S(140), rest))
+        x += min(S(140), B.schrift(12).size(label)[0]) + S(10)
+    B.text(s, "Taste 1 s halten = erklären", 10, (r.right - S(8), r.centery), B.TX2, "rechts")
+
+
+def erklaer_blase(app):
+    """Wird eine Taste (keine Ebenen-Taste) länger als 1 s gehalten: eine Blase sagt, was sie tut."""
+    jetzt = time.monotonic()
+    seit = getattr(app, "gedrueckt_seit", {})
+    lange = [(t, jetzt - seit.get(t, jetzt)) for t, an in app.gedrueckt.items() if an and t in ST.ALLE and t not in ST.EBENEN]
+    lange = [x for x in lange if x[1] >= ERKLAER_NACH]
+    if not lange:
+        return
+    t = max(lange, key=lambda x: x[1])[0]
+    label, rgb = ST.karte(app)[1].get(t, ("", ST.AUS))
+    s = app.s
+    r = _r(app, VOLL_B - 290, 150, 270, 96)
+    B.kasten(s, (52, 40, 28), r, 12)
+    B.kasten(s, B.GOLD2, r, 12, 2)
+    B.text(s, f"{t} – {label or 'hier ohne Funktion'}", 14, (r.x + S(14), r.y + S(18)), B.GOLD2, "links", fett=True, max_b=r.w - S(24))
+    zeilen = _umbrechen(ERKLAERUNG.get(t, "Antippen = was draufsteht. Die Tastenkarte (eine Ebenen-Taste halten) zeigt alle Tasten."), 12, r.w - S(28))
+    for i, z in enumerate(zeilen[:3]):
+        B.text(s, z, 12, (r.x + S(14), r.y + S(42) + i * S(17)), B.CHAMP, "links", max_b=r.w - S(24))
+
+
+def _umbrechen(text, groesse, breite):
+    f, zeilen, z = B.schrift(groesse), [], ""
+    for w in text.split():
+        neu = (z + " " + w).strip()
+        if z and f.size(neu)[0] > breite:
+            zeilen.append(z)
+            z = w
+        else:
+            z = neu
+    return zeilen + ([z] if z else [])
+
+
+def tastenspiegel(app):
+    """Z2 · Rechts ein kleines Abbild der 20 Tasten in ihren LED-Farben mit Kurzwort – zum Lernen, wo was liegt."""
+    s = app.s
+    titel, k, _ = ST.karte(app)
+    B.text(s, "Deine Tasten gerade", 11, (app.x0 + S(SPIEGEL_X + 2), app.y0 + S(52)), B.TX2, "links")
+    zb, zh = 52.0, 46.0
+    for zi, reihe in enumerate(ST.RASTER):
+        for si, t in enumerate(reihe):
+            label, rgb = k[t]
+            f = _r(app, SPIEGEL_X + si * zb, 62 + zi * zh, zb - 3, zh - 3)
+            hell = max(rgb) > 0
+            farbe = _hell(rgb)
+            B.kasten(s, B.misch(B.KARTE2, farbe, 0.15 + 0.45 * min(1.0, max(rgb) / 110.0)) if hell else (16, 13, 11), f, 6)
+            if app.gedrueckt.get(t):
+                B.kasten(s, B.CHAMP, f, 6, 2)
+            B.text(s, t, 9, (f.centerx, f.y + S(11)), B.CHAMP if hell else B.LINIE, fett=True, max_b=f.w - S(4))
+            B.text(s, label or "–", 9, (f.centerx, f.y + S(28)), B.CHAMP if hell else B.LINIE, max_b=f.w - S(4))
+    B.text(s, "dunkel = hier ohne Funktion", 9, (app.x0 + S(SPIEGEL_X + 2), app.y0 + S(292)), B.TX2, "links")

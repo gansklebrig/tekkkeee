@@ -480,6 +480,30 @@ tt("BACK")
 app.e["karte_immer"] = True
 foto("21-tastenkarte")
 app.e["karte_immer"] = False
+# Hilfs-Anzeigen: Wegweiser (für live) und Tastenspiegel (zum Lernen) – in jeder Ansicht ohne Absturz, Regler bleiben bedienbar
+import ansichten as _A  # noqa: E402
+for art_ in ("wegweiser", "spiegel"):
+    app.e["hilfsanzeige"] = art_
+    for a_, _, _ in M.ANSICHTEN:
+        app.ansicht = a_
+        runde(2)
+        foto(f"22-{art_}-{a_}")
+    regler_zonen = [z_ for z_ in app.zonen.liste if z_[2]]
+    pruef(len(regler_zonen) >= 4, f"{art_}: die vier Regler sind da und lassen sich ziehen")
+    if art_ == "spiegel":
+        pruef(_A.INHALT_B < _A.VOLL_B, "Tastenspiegel: die Ansicht wird schmaler, nichts liegt darunter")
+app.ansicht = "muster"
+app.e["hilfsanzeige"] = "wegweiser"
+teile_ = _A.wegweiser_teile(app)
+pruef(teile_ and all(t_ in ST.ALLE and l_ for t_, l_, _ in teile_), f"Wegweiser: nennt Tasten, die gerade etwas tun {[t_ for t_, _, _ in teile_]}")
+app.gedrueckt["STOP"] = True
+app.gedrueckt_seit = {"STOP": time.monotonic() - 2}
+runde(1)
+foto("23-wegweiser-erklaert")
+app.gedrueckt["STOP"] = False
+app.e["hilfsanzeige"] = "aus"
+runde(1)
+pruef(_A.INHALT_B == _A.VOLL_B, "aus: Ansicht wieder volle Breite (wie bisher)")
 for a_, _, _ in M.ANSICHTEN:                       # jede Ansicht, jede Ebene: jede Taste hat Beschriftung und Licht
     app.ansicht = a_
     for e_ in [None] + list(ST.EBENEN):

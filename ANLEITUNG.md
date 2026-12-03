@@ -1287,3 +1287,13 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
   Melodie, keine Ansagen, kein Gesang, keine Roboter- oder Telefonstimmen. Sie waren zu oft und nervten.
 - Samples spielst du nur noch **von Hand über die Pads**. Gesummte Vokale („Ah dunkel“ …) dürfen weiter als Fläche
   vorkommen – die klingen wie ein Instrument.
+
+## Hilfs-Anzeigen: Wegweiser und Tastenspiegel (ab 0.89)
+
+Menü → Anzeige → **Hilfs-Anzeige** (drehen). Die bisherige Ansicht bleibt der Normalfall („aus“).
+- **Wegweiser (für live):** Unten steht in einer Zeile, was die wichtigsten Tasten gerade tun (z. B. „SEL Track würfeln ·
+  PLAY Start/Stop · LEFT Muster ←“). Die Ansichts-Knöpfe darunter werden flacher. Hältst du eine Taste 1 s, erklärt eine
+  Blase, was sie tut.
+- **Tastenspiegel (zum Lernen):** Rechts ein Abbild aller 20 Tasten in ihren LED-Farben mit Kurzwort; eine gedrückte Taste
+  ist umrandet. Die vier Regler stehen darunter als 2 × 2, die Ansicht wird etwas schmaler.
+Beides liest dieselbe Quelle wie die Tasten-LEDs – es stimmt also immer mit dem Licht überein.

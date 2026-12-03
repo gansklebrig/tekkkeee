@@ -352,6 +352,10 @@ def _f_los(app, name):
 def taste(app, name, an):
     app.gedrueckt[name] = an
     jetzt = time.monotonic()
+    if an:                                                     # für die Erklär-Blase des Wegweisers (Taste 1 s gehalten)
+        if not hasattr(app, "gedrueckt_seit"):
+            app.gedrueckt_seit = {}
+        app.gedrueckt_seit[name] = jetzt
     if not an and _f_los(app, name):                           # Loslassen geht immer vor: auch im Menü, in der Hilfe, in jeder Ebene
         return
     if an and name == "BACK" and app.update_bild() is not None:  # Update-Bild ausblenden (das Update läuft weiter)
