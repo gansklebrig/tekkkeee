@@ -15,7 +15,7 @@ NSTEP = 64
 NPAT = 16
 # Reihenfolge wie in engine.c
 P = ["vol", "pan", "mute", "dly", "rev", "cut", "res", "drive", "decay", "tune", "sc", "typ", "wave", "envmod",
-     "fdecay", "glide", "okt", "midich", "sample", "fat", "sub", "chord", "rel", "accent", "var", "fx2", "folgt", "keyref", "grund", "tief"]
+     "fdecay", "glide", "okt", "midich", "sample", "fat", "sub", "chord", "rel", "accent", "var", "fx2", "folgt", "keyref", "grund", "tief", "wob"]
 G = ["bpm", "swing", "vol", "dly_time", "dly_fb", "dly_mix", "rev_size", "rev_mix", "rev_damp", "filter", "fres",
      "drive", "sc_time", "in_gain", "in_dly", "in_rev", "clock_src", "clock_out", "stutter", "breakmask", "fill",
      "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec", "solomask", "notes_out",
@@ -74,6 +74,7 @@ def _pz(v):
 
 
 # Regler je Spur: (schlüssel, name, min, max, schritt, anzeige)
+WOBBLE = ["aus", "½", "¼", "⅛", "⅛ Triole", "⅟₁₆", "⅟₁₆ Triole", "⅟₃₂"]
 SPUR_REGLER = {
     "vol": ("Pegel", 0, 1.5, 0.02, _pz), "pan": ("Pan", -1, 1, 0.05, lambda v: "Mitte" if abs(v) < 0.03 else (f"L{int(-v * 100)}" if v < 0 else f"R{int(v * 100)}")),
     "cut": ("Filter", 0, 1, 0.01, _pz), "res": ("Resonanz", 0, 0.97, 0.01, _pz), "drive": ("Zerre", 0, 1, 0.02, _pz),
@@ -86,13 +87,15 @@ SPUR_REGLER = {
     "var": ("Lebendig", 0, 1, 0.05, _pz), "fx2": ("Psy-Effekt", 0, 1, 0.02, _pz),
     "folgt": ("Folgt", 0, 2, 1, lambda v: ["nein", "Akkord + Tonart", "nur Tonart"][int(v)]),
     "midich": ("MIDI-Kanal raus", 0, 16, 1, lambda v: "aus" if v < 1 else str(int(v))),
+    "wob": ("Wobble", 0, 7, 1, lambda v: WOBBLE[int(v)]),
 }
 # Seiten der Klang-Ansicht: je 4 Regler (= die 4 Drehregler)
 SEITEN_SAMPLE = [("Klang", ["tune", "decay", "cut", "drive"]), ("Mix", ["vol", "pan", "sc", "res"]),
                  ("Effekte", ["dly", "rev", "fx2", "accent"]), ("Ton", ["folgt", "var", "tune", "midich"])]
 SEITEN_SYNTH = [("Filter", ["cut", "res", "envmod", "fdecay"]), ("Klang", ["wave", "fat", "sub", "drive"]),
                 ("Verlauf", ["decay", "rel", "glide", "accent"]), ("Ton", ["okt", "tune", "chord", "folgt"]),
-                ("Mix", ["vol", "pan", "sc", "midich"]), ("Effekte", ["dly", "rev", "fx2", "var"])]
+                ("Mix", ["vol", "pan", "sc", "midich"]), ("Effekte", ["dly", "rev", "fx2", "var"]),
+                ("Wobble", ["wob", "cut", "res", "drive"])]
 GLOBAL_REGLER = {
     "bpm": ("Tempo", 60, 240, 1, lambda v: f"{v:.0f}"), "swing": ("Swing", 0, 0.34, 0.01, lambda v: f"{50 + v * 50:.0f} %"),
     "vol": ("Lautstärke", 0, 1.2, 0.02, _pz), "filter": ("Filter", 0, 1, 0.01, lambda v: "offen" if abs(v - 0.5) < 0.025 else (f"TP {int((0.5 - v) * 200)}" if v < 0.5 else f"HP {int((v - 0.5) * 200)}")),
@@ -111,7 +114,7 @@ G_STANDARD = {"bpm": 170, "swing": 0.0, "vol": 0.8, "dly_time": 3, "dly_fb": 0.4
               "kicksub": 0.0, "kleber": 0.6, "leben": 0.0}
 P_STANDARD = {"vol": 0.8, "pan": 0, "mute": 0, "dly": 0, "rev": 0, "cut": 1.0, "res": 0.1, "drive": 0, "decay": 1.0,
               "tune": 0, "sc": 0, "typ": 0, "wave": 0, "envmod": 0.3, "fdecay": 0.3, "glide": 0, "okt": 0, "midich": 0,
-              "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6, "var": 0, "fx2": 0, "folgt": 0, "keyref": 0, "grund": 0, "tief": 0}
+              "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6, "var": 0, "fx2": 0, "folgt": 0, "keyref": 0, "grund": 0, "tief": 0, "wob": 0}
 
 
 def schritt(vel=100, note=0, laenge=1, prob=100, ratch=1, slide=0, versatz=0):

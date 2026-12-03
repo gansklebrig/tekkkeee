@@ -68,10 +68,10 @@ print(f"Pads: {len(pads.BANK_NAMEN)} Bänke vollständig, vor dem Drop {gesproch
 
 # Ausblenden und Lieblinge
 import lieblinge as _lb  # noqa: E402
-_b = pads.belegung("Tao 3")
+_b = pads.belegung("Griechen 3")
 _w = {_b[1]["kennung"]}
-_n = pads.belegung("Tao 3", weg=_w)
-assert _n[1]["kennung"] not in (None, _b[1]["kennung"]) and pads.kategorie(pads.nach_kennung()[_n[1]["kennung"]][0]) == "Tao", "Ausgeblendetes: Ersatz aus derselben Kategorie"
+_n = pads.belegung("Griechen 3", weg=_w)
+assert _n[1]["kennung"] not in (None, _b[1]["kennung"]) and pads.kategorie(pads.nach_kennung()[_n[1]["kennung"]][0]) == "Griechen", "Ausgeblendetes: Ersatz aus derselben Kategorie"
 assert len({e["kennung"] for e in _n}) == 8, "kein Pad doppelt"
 _d = {"pads": {}}
 for _ in range(6):

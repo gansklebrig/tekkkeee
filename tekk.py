@@ -1505,7 +1505,7 @@ class App:
             self.projekt["akt"] = ziel_
         self.alles_senden()
         bau_ = self.projekt.get("bau", "")
-        self.melde(f"Neuer Track: {self.projekt['name']}" + (f" ({self.projekt['hiphop_art']})" if self.projekt.get("hiphop_art") else "") +
+        self.melde(f"Neuer Track: {self.projekt['name']}" + (f" ({self.projekt['hiphop_art']})" if self.projekt.get("hiphop_art") not in (None, "", self.projekt.get("stil")) else "") +
                    f" · {self.projekt.get('art', '')}" + (f" · Bauart {bau_}" if bau_ and bau_ != "Grundform" else "") +
                    (f" · Ausreißer: {', '.join(self.projekt['ausreisser'])}" if self.projekt.get("ausreisser") else "") +
                    (f" · Lied: {self.projekt['form']}" if self.e.get("lied") and self.projekt.get("form") else "") +
@@ -1603,7 +1603,7 @@ class App:
         p = self.projekt
         g = p["g"]
         ausr = set(p.get("ausreisser") or [])
-        z = [{"kopf": True, "text": f"{p.get('name', '')}" + (f" · {p['hiphop_art']}" if p.get("hiphop_art") else "")},
+        z = [{"kopf": True, "text": f"{p.get('name', '')}" + (f" · {p['hiphop_art']}" if p.get("hiphop_art") not in (None, "", p.get("stil")) else "")},
              {"text": "Tempo · Tonart", "wert": lambda: f"{float(g['bpm']):.0f} BPM · {M.tonart_text(p)}"},
              {"text": "Art · Bauart", "wert": lambda: f"{p.get('art', '')} · {p.get('bau', '') or 'Grundform'}"},
              {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"}]
@@ -2808,7 +2808,7 @@ class App:
         self.liste = B.Liste(self, "Ausgeblendete Pads · antippen = zurückholen", z, 0)
 
     def pad_bank_text(self):
-        """„8/27 · Tao“ – Nummer der Bank, wie viele es gibt, Name"""
+        """„8/27 · Griechen“ – Nummer der Bank, wie viele es gibt, Name"""
         namen = self.pad_bank_namen()
         b = self.pad_bank()
         return f"{namen.index(b) + 1}/{len(namen)} · {b}" if b in namen else b
@@ -3071,7 +3071,7 @@ class App:
         self.ansicht, self.mseite = "muster", 4
         self.pads_laden()
 
-    # ---- Bank-Reiter (Bühnen-Layouts A und B): Kategorien wie Tao, Griechen, Trash … ----
+    # ---- Bank-Reiter (Bühnen-Layouts A und B): Kategorien wie Griechen, Nietzsche, Trash … ----
     def pad_kategorien(self):
         """→ [(Name, [Bänke])] – nur Kategorien, die es gibt; eigene Mikro-Bänke als „● Eigene“ hinten"""
         namen = self.pad_bank_namen()
@@ -3148,7 +3148,7 @@ class App:
         self.melde("Bühne: " + dict(self.BUEHNEN_LAYOUTS)[self.buehnen_layout()], 1.5)
 
     def pad_kategorie_liste(self):
-        """Bank-Menü, erste Stufe: die Überbegriffe (Tao, Griechen, Feminismus …) – antippen = deren Bänke zeigen"""
+        """Bank-Menü, erste Stufe: die Überbegriffe (Griechen, Nietzsche, Feminismus …) – antippen = deren Bänke zeigen"""
         kats = self.pad_kategorien()
         hier = pads.kategorie(self.pad_bank())
         z = [{"text": f"{k} · {len(bs)}", "ok": lambda k=k: self.pad_bank_liste(k), **({"farbe": B.GOLD2} if k == hier else {})} for k, bs in kats]
@@ -3163,8 +3163,8 @@ class App:
         self.melde("Pad-Bank " + self.pad_bank_text(), 1.2)
 
     def pad_bank_liste(self, kat=None):
-        """Pad-Bänke wählen, entschlackt: je Gruppe (Tao, Griechen, Carroll …) nur eine Zeile. Antippen: hat die Gruppe nur eine
-        Bank, wird sie geladen – sonst gehen ihre Bänke auf (Tao 1 … Tao 13)."""
+        """Pad-Bänke wählen, entschlackt: je Gruppe (Griechen, Nietzsche, Carroll …) nur eine Zeile. Antippen: hat die Gruppe nur eine
+        Bank, wird sie geladen – sonst gehen ihre Bänke auf (Griechen 1 … Griechen 7)."""
         alle = self.pad_bank_namen()
         namen = (dict(self.pad_kategorien()).get(kat) or alle) if kat else alle
         gruppen = {}
@@ -3182,7 +3182,7 @@ class App:
         self.liste = B.Liste(self, titel, z, sel, spalten=2 if len(z) > 6 else 1)
 
     def pad_gruppe_liste(self, g, bs, kat=None):
-        """die Bänke einer Gruppe (Tao 1 … Tao 13) – antippen = laden"""
+        """die Bänke einer Gruppe (Griechen 1 … Griechen 7) – antippen = laden"""
         z = [{"text": b, "ok": lambda b=b: self._pad_bank_nehmen(b), **({"farbe": B.GOLD2} if b == self.pad_bank() else {})} for b in bs]
         self.liste = B.Liste(self, f"Pad-Bank wählen · {g}", z, bs.index(self.pad_bank()) if self.pad_bank() in bs else 0, spalten=2 if len(z) > 6 else 1)
 

@@ -85,7 +85,7 @@ def info(d, k):
 
 
 def kurz(k):
-    """„frei/pad Lesung Tao Wasser“ → „Tao Wasser“ (fürs Anzeigen)"""
+    """„frei/pad Lesung Hume Gewohnheit“ → „Hume Gewohnheit“ (fürs Anzeigen)"""
     n = k.split("/")[-1]
     for vor in ("pad Lesung ", "pad "):
         if n.startswith(vor):

@@ -795,6 +795,23 @@ _neu = ["kick Linn 1", "snare Linn", "hat CR78 zu", "kick 808 Boom 1", "bass 808
         "snare Boom Bap 1", "hat Trap zu 1", "fx Scratch 1"]
 pruef(all(n_ in klang.frei_liste() for n_ in _neu) and all(klang.merkmal("frei/" + n_) for n_ in _neu), "neue Klänge (Trommel-Maschinen, Hip-Hop, Melodica) da und vermessen")
 
+print("Bassmusik (0.81): Dubstep und Glitch-Hop, Wobble-Bass, Downtempo satter")
+_ds = [generator.erzeugen("Dubstep", saat=s, bau="Grundform") for s in range(20)]
+_gh = [generator.erzeugen("Glitch-Hop", saat=s, bau="Grundform") for s in range(20)]
+pruef(all(p_["hiphop_art"] == "Dubstep" and 138 <= p_["g"]["bpm"] <= 142 and p_["g"]["swing"] == 0 for p_ in _ds), "Dubstep: 138–142 BPM, gerade")
+pruef(all(p_["hiphop_art"] == "Glitch-Hop" and 100 <= p_["g"]["bpm"] <= 112 for p_ in _gh), "Glitch-Hop: 100–112 BPM")
+_voll = [p_["muster"][2]["spuren"] for p_ in _ds]
+pruef(all(sp[1][8] and sp[1][24] and not sp[1][4] for sp in _voll), "Dubstep: halbes Tempo – Snare auf der Drei, nicht auf der Zwei")
+_wob = [p_ for p_ in _ds if p_["spuren"][4]["p"]["typ"] >= 0.5]
+pruef(len(_wob) >= 10 and all("p:4:wob" in p_["muster"][2]["auto"] for p_ in _wob), f"Dubstep: meist Synth-Bass mit Wobble-Automation ({len(_wob)}/20)")
+pruef(any(len(set(p_["muster"][2]["auto"]["p:4:wob"].values())) >= 2 for p_ in _wob), "mindestens ein Wurf wechselt die Wobble-Rate innerhalb des Musters")
+pruef(all(any(x_ and x_[4] >= 3 for x_ in p_["muster"][2]["spuren"][1]) for p_ in _gh), "Glitch-Hop: Snare-Stotter (Wirbel ≥ 3)")
+pruef(modell.auto_ziel("p:4:wob") == ("p", 4, modell.PI["wob"]), "Wobble lässt sich automatisieren (p:4:wob)")
+_dt = [generator.erzeugen("Downtempo", saat=s) for s in range(30)]
+_satt = sum(1 for p_ in _dt if "Satt" in (p_["spuren"][0]["eigen"] + p_["spuren"][1]["eigen"] + p_["spuren"][4]["eigen"] + p_["spuren"][6]["eigen"]))
+pruef(_satt >= 15, f"Downtempo greift zu den satten Klängen ({_satt}/30)")
+pruef(all(any(p_["muster"][2]["spuren"][4]) for p_ in _dt), "Downtempo: immer ein Bass")
+
 if fehler:
     print(f"{len(fehler)} Fehler:", *fehler, sep="\n  ")
     sys.exit(1)

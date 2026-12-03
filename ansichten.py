@@ -679,7 +679,7 @@ def _plus_punkte(app, r, pd):
 
 
 def _kategorie_reiter(app, x, y, w, h):
-    """Reiter über den Pads: Stimmen · Sätze · Tao · Griechen · Nietzsche · Hume · Trash · Effekte · ● Eigene.
+    """Reiter über den Pads: Stimmen · Sätze · Griechen · Nietzsche · Hume · Trash · Effekte · ● Eigene.
     Antippen = in die Kategorie (dorthin, wo man zuletzt war); nochmal = nächste Bank der Kategorie."""
     s = app.s
     alle = app.pad_kategorien()
@@ -744,7 +744,7 @@ def _bank_leiste(app, x, y, w, h, sichtbar=4):
 
 
 def _bank_punkte(app, x, y, w, h):
-    """„Tao 3 von 13“ und je Bank der Kategorie ein Punkt (antippen = diese Bank)"""
+    """„Griechen 3 von 7“ und je Bank der Kategorie ein Punkt (antippen = diese Bank)"""
     s = app.s
     b = app.pad_bank()
     baenke = dict(app.pad_kategorien()).get(pads.kategorie(b)) or [b]

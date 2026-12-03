@@ -91,136 +91,6 @@ BAENKE = {
         ("Nichts ist, wie …", 6, _a("Weisheit Nichts ist wie es scheint"), False),
         ("Bewusstsein", 7, _a("Weisheit Das Bewusstsein tanzt"), False),
     ],
-    "Tao": [
-        ("Der ewige Sinn", 0, _l("Tao Der ewige Sinn"), False),
-        ("Der ewige Name", 1, _l("Tao Der ewige Name"), False),
-        ("Nichtsein", 2, _l("Tao Nichtsein"), False),
-        ("Sein, Nichtsein", 3, _l("Tao Sein und Nichtsein"), False),
-        ("Wie eine Flöte", 4, _l("Tao Wie eine Flöte"), False),
-        ("Geist des Tals", 5, _l("Tao Geist des Tals"), False),
-        ("Der große Ton", 6, _l("Tao Der große Ton"), False),
-        ("Eins, Zwei, Drei", 7, _l("Tao Eins Zwei Drei"), False),
-    ],
-    "Tao 2": [
-        ("Selbst kennen", 0, _l("Tao Wer sich selber kennt"), False),
-        ("Selbst besiegen", 1, _l("Tao Wer sich selber besiegt"), False),
-        ("Das Weiche siegt", 2, _l("Tao Das Weiche siegt"), False),
-        ("Wie das Wasser", 3, _l("Tao Wie das Wasser"), False),
-        ("Tausend Meilen", 4, _l("Tao Tausend Meilen"), False),
-        ("Wahre Worte", 5, _l("Tao Wahre Worte"), False),
-        ("Wer weiß …", 6, _l("Tao Wer weiß redet nicht"), False),
-        ("Ohne aus der Tür", 7, _l("Tao Ohne aus der Tür"), False),
-    ],
-    "Tao 3": [
-        ("Augen blind", 0, _l("Tao Augen blind"), False),
-        ("Ohren taub", 1, _l("Tao Ohren taub"), False),
-        ("Dreißig Speichen", 2, _l("Tao Dreißig Speichen"), False),
-        ("Rückkehr", 3, _l("Tao Rückkehr"), False),
-        ("Das große Bild", 4, _l("Tao Das große Bild"), False),
-        ("Güte, Tiefe", 5, _l("Tao Güte in der Tiefe"), False),
-        ("Kleine Fische", 6, _l("Tao Kleine Fische"), False),
-        ("Der Weise", 7, _l("Tao Der Weise"), False),
-    ],
-    "Tao 4": [
-        ("Wirken ohne Handeln", 0, _l("Tao Wirken ohne Handeln"), False),
-        ("Immer strömend", 1, _l("Tao Immer strömend"), False),
-        ("Opferhunde", 2, _l("Tao Opferhunde"), False),
-        ("Festhalten", 3, _l("Tao Festhalten"), False),
-        ("Werk vollbracht", 4, _l("Tao Werk vollbracht"), False),
-        ("Herzen toll", 5, _l("Tao Herzen toll"), False),
-        ("Schaffe Leere", 6, _l("Tao Schaffe Leere"), False),
-        ("Halb wird ganz", 7, _l("Tao Halb wird ganz"), False),
-    ],
-    "Tao 5": [
-        ("Es gibt ein Ding", 0, _l("Tao Es gibt ein Ding"), False),
-        ("Lernen und Sinn", 1, _l("Tao Lernen und Sinn"), False),
-        ("Weich und schwach", 2, _l("Tao Weich und schwach"), False),
-        ("Mund verschließen", 3, _l("Tao Mund verschließen"), False),
-        ("Gnade", 4, _l("Tao Gnade"), False),
-        ("Ohne Machen", 5, _l("Tao Ohne Machen"), False),
-        ("Das Allerweichste", 6, _l("Tao Das Allerweichste"), False),
-        ("Verliert nichts", 7, _l("Tao Verliert nichts"), False),
-    ],
-    "Tao 6": [
-        ("Einheit", 0, _l("Tao Einheit"), False),
-        ("Er wirkt", 1, _l("Tao Er wirkt"), False),
-        ("Geheimes Leben", 2, _l("Tao Geheimes Leben"), False),
-        ("Seele bilden", 3, _l("Tao Seele bilden"), False),
-        ("Menschen lieben", 4, _l("Tao Menschen lieben"), False),
-        ("Man schaut", 5, _l("Tao Man schaut"), False),
-        ("Gestaltlose Gestalt", 6, _l("Tao Gestaltlose Gestalt"), False),
-        ("Alter Anfang", 7, _l("Tao Alter Anfang"), False),
-    ],
-    "Tao 7": [
-        ("Klarheit", 0, _l("Tao Klarheit"), False),
-        ("Das Ewige", 1, _l("Tao Das Ewige"), False),
-        ("Werft weg das Wissen", 2, _l("Tao Werft weg das Wissen"), False),
-        ("Großes Opfer", 3, _l("Tao Großes Opfer"), False),
-        ("Herz eines Toren", 4, _l("Tao Herz eines Toren"), False),
-        ("Ach so klug", 5, _l("Tao Ach so klug"), False),
-        ("Ich allein", 6, _l("Tao Ich allein"), False),
-        ("Der Same", 7, _l("Tao Der Same"), False),
-    ],
-    "Tao 8": [
-        ("Frei von Sorgen", 0, _l("Tao Frei von Sorgen"), False),
-        ("Wirbelsturm", 1, _l("Tao Wirbelsturm"), False),
-        ("Auf den Zehen", 2, _l("Tao Auf den Zehen"), False),
-        ("Allein steht es", 3, _l("Tao Allein steht es"), False),
-        ("Im Kreis", 4, _l("Tao Im Kreis"), False),
-        ("Mutter der Welt", 5, _l("Tao Mutter der Welt"), False),
-        ("Seinen Namen", 6, _l("Tao Seinen Namen"), False),
-        ("Nach der Erde", 7, _l("Tao Nach der Erde"), False),
-    ],
-    "Tao 9": [
-        ("Nach dem Himmel", 0, _l("Tao Nach dem Himmel"), False),
-        ("Nach dem Sinn", 1, _l("Tao Nach dem Sinn"), False),
-        ("Nach sich selber", 2, _l("Tao Nach sich selber"), False),
-        ("Guter Wanderer", 3, _l("Tao Guter Wanderer"), False),
-        ("Guter Redner", 4, _l("Tao Guter Redner"), False),
-        ("Guter Rechner", 5, _l("Tao Guter Rechner"), False),
-        ("Ewiges Leben", 6, _l("Tao Ewiges Leben"), False),
-        ("Geistiges Ding", 7, _l("Tao Geistiges Ding"), False),
-    ],
-    "Tao 10": [
-        ("Wer sie behandelt", 0, _l("Tao Wer sie behandelt"), False),
-        ("Waffen", 1, _l("Tao Waffen"), False),
-        ("Überströmend", 2, _l("Tao Überströmend"), False),
-        ("Kein Ende", 3, _l("Tao Kein Ende"), False),
-        ("Das Unsichtbare", 4, _l("Tao Das Unsichtbare"), False),
-        ("Sein und Schein", 5, _l("Tao Sein und Schein"), False),
-        ("Das Eine", 6, _l("Tao Das Eine"), False),
-        ("Wurde fest", 7, _l("Tao Wurde fest"), False),
-    ],
-    "Tao 11": [
-        ("Durch das Eine", 0, _l("Tao Durch das Eine"), False),
-        ("Klarer Sinn", 1, _l("Tao Klarer Sinn"), False),
-        ("Höchstes Leben", 2, _l("Tao Höchstes Leben"), False),
-        ("Höchste Reinheit", 3, _l("Tao Höchste Reinheit"), False),
-        ("Keine Ecken", 4, _l("Tao Keine Ecken"), False),
-        ("Nach dem Licht", 5, _l("Tao Nach dem Licht"), False),
-        ("Wie dumm", 6, _l("Tao Wie dumm"), False),
-        ("Wie stumm", 7, _l("Tao Wie stumm"), False),
-    ],
-    "Tao 12": [
-        ("Reinheit und Stille", 0, _l("Tao Reinheit und Stille"), False),
-        ("Kein Genüge", 1, _l("Tao Kein Genüge"), False),
-        ("Weiß doch alles", 2, _l("Tao Weiß doch alles"), False),
-        ("Einen Anfang", 3, _l("Tao Einen Anfang"), False),
-        ("Tiefe Wurzel", 4, _l("Tao Tiefe Wurzel"), False),
-        ("Unten bleiben", 5, _l("Tao Unten bleiben"), False),
-        ("Das Große im Kleinen", 6, _l("Tao Das Große im Kleinen"), False),
-        ("Als Leichtes", 7, _l("Tao Als Leichtes"), False),
-    ],
-    "Tao 13": [
-        ("Als Kleines", 0, _l("Tao Als Kleines"), False),
-        ("Drei Schätze", 1, _l("Tao Drei Schätze"), False),
-        ("Durch Liebe", 2, _l("Tao Durch Liebe"), False),
-        ("Gehen ohne Beine", 3, _l("Tao Gehen ohne Beine"), False),
-        ("Leicht zu verstehen", 4, _l("Tao Leicht zu verstehen"), False),
-        ("Von selbst", 5, _l("Tao Von selbst"), False),
-        ("Gesellen des Lebens", 6, _l("Tao Gesellen des Lebens"), False),
-        ("Gefällt", 7, _l("Tao Gefällt"), False),
-    ],
     "Heraklit": [
         ("Same River", 0, _l("Heraklit Same River"), False),
         ("We Are, Are Not", 1, _l("Heraklit We Are And Are Not"), False),
@@ -942,7 +812,7 @@ _NACH_KENNUNG = None
 
 
 def nach_kennung():
-    """Kennung („frei/pad Lesung Tao Wasser“) → (Bank, Pad-Zeile) – für die Lieblinge-Bank und das Nachrücken"""
+    """Kennung („frei/pad Lesung Hume Gewohnheit“) → (Bank, Pad-Zeile) – für die Lieblinge-Bank und das Nachrücken"""
     global _NACH_KENNUNG
     if _NACH_KENNUNG is None:
         _NACH_KENNUNG = {}
@@ -994,7 +864,6 @@ def belegung(bank, grundton=0, skala=None, stimmen=True, weg=(), lieblinge=()):
 KATEGORIEN = [
     ("Stimmen", ("Stimmen", "Ansagen", "Ansager")),
     ("Sätze", ("Sätze", "Weisheiten")),
-    ("Tao", ("Tao",)),
     ("Griechen", ("Heraklit", "Griechen")),
     ("Nietzsche", ("Nietzsche",)),
     ("Hume", ("Hume",)),
@@ -1024,5 +893,5 @@ def kategorie(bank):
 
 
 def gruppe(bank):
-    """Gruppe einer Bank: „Tao 7“ → „Tao“, „Feminismus 2“ → „Feminismus“ (für die kurzen Bank-Listen)"""
+    """Gruppe einer Bank: „Griechen 7“ → „Griechen“, „Feminismus 2“ → „Feminismus“ (für die kurzen Bank-Listen)"""
     return re.sub(r"\s+\d+$", "", bank)

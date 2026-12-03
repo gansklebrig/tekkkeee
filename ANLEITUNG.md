@@ -1048,7 +1048,6 @@ Zehn neue Pad-Bänke mit echten Lesungen (LibriVox, gemeinfrei) – zum Durchsch
 
 | Bank | Was drin ist |
 |---|---|
-| Tao · Tao 2 · Tao 3 | Laozi, Tao Te King, deutsch (Richard Wilhelm): „Der Sinn, der sich aussprechen lässt, ist nicht der ewige Sinn“, „Der Zwischenraum zwischen Himmel und Erde ist wie eine Flöte“, „Der große Ton hat unhörbaren Laut“, „Eine Reise von tausend Meilen beginnt vor deinen Füßen“ … |
 | Heraklit · Heraklit 2 | englisch: „Into the same river you could not step twice“, „The hidden harmony is better than the visible“, „War is the father and king of all“, „In change is rest“ … |
 | Griechen · Griechen 2 | Pythagoreer („The whole heavens were harmony and number“, „…the motion of the seven stars to be rhythm and melody“), Anaxagoras, Parmenides, Heraklit |
 | Nietzsche · Nietzsche 2 | Jenseits von Gut und Böse, englisch: „He who fights with monsters…“, „…the abyss will also gaze into thee“, „By means of music the very passions enjoy themselves“ … |
@@ -1206,3 +1205,20 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
   stand bisher nach jedem Start „1–4 Aussetzer“ im Protokoll, obwohl noch gar nichts spielte. Jetzt zählt die Anzeige nur
   Aussetzer, während etwas klingt (Muster läuft, Pads oder Eingang). Die stillen stehen gesammelt und selten im
   Protokoll (`ton.log`, Zeile „still: …“), damit man sie trotzdem sieht.
+
+## Dubstep, Glitch-Hop, Downtempo satter, Tao entfernt (ab 0.81)
+
+- **Dubstep** (138–142 BPM): halbes Tempo – Snare auf der Drei, die Kick versetzt dazwischen, Hats mit Triolen-Wirbeln. Der Bass
+  ist meist ein Synth mit **Wobble**: ein Filter im Takt, dessen Rate von Ton zu Ton wechselt (⅛, Triolen, ⅟₁₆ …), manchmal
+  ein Growl- oder Reese-Bass. Dazu dunkle, breite Flächen, Glocken oder lange Töne, Riser, Impacts, Sub-Drops und „Yoi“.
+- **Glitch-Hop** (100–112 BPM): Hip-Hop-Groove, aber zerhackt – Snare-Stotter am Taktende, Hat-Wirbel mit Lücken, Blips als
+  Percussion, ein hüpfender, sprechender Bass mit Oktavsprüngen, Chip-Arpeggios oder Rhodes, Stotter-Effekte.
+- **Wobble** gibt es als neuen Regler je Spur (Synth): 0 = aus, 1 = ½, 2 = ¼, 3 = ⅛, 4 = ⅛-Triole, 5 = ⅟₁₆, 6 = ⅟₁₆-Triole,
+  7 = ⅟₃₂. Er lässt sich aufzeichnen wie jeder Regler.
+- **Downtempo satter:** runde Kicks mit Sub-Schwanz, dicke Schicht-Snares, immer ein Bass (warmer Sample- oder Synth-Bass mit
+  Sub), breite Flächen, weniger Hall und weniger Pumpen, ein Hauch Band-Sättigung. Gemessen gut 3–7 dB voller als vorher.
+- **69 neue Klänge** (alle selbst berechnet, CC0): Dubstep-Kicks, -Snares, -Claps, -Hats, Riser, Impacts, Sub-Drops, Growl-
+  und Reese-Bässe, dunkle Flächen, Glitch-Kicks, -Snares, Bit-Hats, Blips, Stotter, Talk-Bass, Chip-Töne, satte Kicks,
+  Snares, Bässe und Flächen.
+- **Die Tao-Bänke sind entfernt** (alle 107 Sätze aus dem Tao Te King). War eine Tao-Bank gewählt, steht jetzt „Stimmen“ da.
+

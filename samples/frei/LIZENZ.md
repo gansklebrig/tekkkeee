@@ -1175,7 +1175,6 @@ Gebaut von `werkzeug/sprueche_bauen.py`. Alles gemeinfrei (CC0 1.0).
 
 Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`. Alle LibriVox-Aufnahmen sind gemeinfrei (Public Domain, https://librivox.org), ebenso die Übersetzungen (alle vor 1929 erschienen). Echte Aufnahmen, nur zugeschnitten und etwas verdichtet.
 
-- Laozi, Daodejing, deutsch von Richard Wilhelm (1911) – LibriVox „Daodejing (deutsch)“
 - Heraklit, Fragmente, englisch von G. T. W. Patrick (1889) – LibriVox „Ancient Greek Philosopher-Scientists“
 - Anaxagoras, Fragmente, englisch von John Burnet (1892) – LibriVox „Ancient Greek Philosopher-Scientists“
 - Parmenides, Fragmente, englisch von John Burnet (1892) – LibriVox „Ancient Greek Philosopher-Scientists“
@@ -1201,33 +1200,6 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 
 | Klang | Wortlaut | Stelle |
 |---|---|---|
-| pad Lesung Tao Der ewige Sinn | Der Sinn, der sich aussprechen lässt, ist nicht der ewige Sinn. | `daodejing_01_laozi_64kb.mp3` 38.95–45.75 s |
-| pad Lesung Tao Der ewige Name | Der Name, der sich nennen lässt, ist nicht der ewige Name. | `daodejing_01_laozi_64kb.mp3` 46.65–53.20 s |
-| pad Lesung Tao Nichtsein | Nichtsein nenne ich den Anfang von Himmel und Erde. | `daodejing_01_laozi_64kb.mp3` 54.05–59.65 s |
-| pad Lesung Tao Geheimnis | Des Geheimnisses noch tieferes Geheimnis ist das Tor … | `daodejing_01_laozi_64kb.mp3` 100.20–106.75 s |
-| pad Lesung Tao Sein und Nichtsein | Sein und Nichtsein erzeugen einander. | `daodejing_01_laozi_64kb.mp3` 140.40–146.30 s |
-| pad Lesung Tao Wie eine Flöte | Der Zwischenraum zwischen Himmel und Erde ist wie eine Flöte. | `daodejing_01_laozi_64kb.mp3` 365.30–371.20 s |
-| pad Lesung Tao Geist des Tals | Der Geist des Tals stirbt nicht, das heißt das dunkle Weib. | `daodejing_01_laozi_64kb.mp3` 394.90–403.55 s |
-| pad Lesung Tao Der Himmel ist ewig | Der Himmel ist ewig. | `daodejing_01_laozi_64kb.mp3` 422.80–425.30 s |
-| pad Lesung Tao Güte in der Tiefe | Beim Denken zeigt sich die Güte in der Tiefe. | `daodejing_01_laozi_64kb.mp3` 508.20–514.65 s |
-| pad Lesung Tao Güte in der Liebe | Beim Schenken zeigt sich die Güte in der Liebe. | `daodejing_01_laozi_64kb.mp3` 515.95–521.60 s |
-| pad Lesung Tao Dreißig Speichen | Dreißig Speichen umgeben eine Nabe: In ihrem Nichts besteht des Wagens Werk. | `daodejing_01_laozi_64kb.mp3` 702.00–712.75 s |
-| pad Lesung Tao Augen blind | Die fünf Farben machen der Menschen Augen blind. | `daodejing_01_laozi_64kb.mp3` 748.90–755.95 s |
-| pad Lesung Tao Ohren taub | Die fünf Töne machen der Menschen Ohren taub. | `daodejing_01_laozi_64kb.mp3` 756.45–762.40 s |
-| pad Lesung Tao Wer sich selber kennt | Wer andere kennt, ist klug. Wer sich selber kennt, ist weise. | `daodejing_02_laozi_64kb.mp3` 1047.90–1056.10 s |
-| pad Lesung Tao Wer sich selber besiegt | Wer andere besiegt, hat Kraft. Wer sich selber besiegt, ist stark. | `daodejing_02_laozi_64kb.mp3` 1056.90–1065.60 s |
-| pad Lesung Tao Das Weiche siegt | Das Weiche siegt über das Harte. | `daodejing_02_laozi_64kb.mp3` 1270.70–1274.45 s |
-| pad Lesung Tao Rückkehr | Rückkehr ist die Bewegung des Sinns. Schwachheit ist die Wirkung des Sinns. | `daodejing_03_laozi_64kb.mp3` 38.70–47.60 s |
-| pad Lesung Tao Der große Ton | Der große Ton hat unhörbaren Laut. | `daodejing_03_laozi_64kb.mp3` 165.10–170.50 s |
-| pad Lesung Tao Das große Bild | Das große Bild hat keine Form. | `daodejing_03_laozi_64kb.mp3` 171.00–175.30 s |
-| pad Lesung Tao Eins Zwei Drei | Der Sinn erzeugt die Eins. Die Eins erzeugt die Zwei. Die Zwei erzeugt die Drei. Die Drei erzeugt alle Dinge. | `daodejing_03_laozi_64kb.mp3` 195.10–211.30 s |
-| pad Lesung Tao Ohne aus der Tür | Ohne aus der Tür zu gehen, kennt man die Welt. | `daodejing_03_laozi_64kb.mp3` 489.80–495.30 s |
-| pad Lesung Tao Wer weiß redet nicht | Der Wissende redet nicht. Der Redende weiß nicht. | `daodejing_03_laozi_64kb.mp3` 1170.25–1177.10 s |
-| pad Lesung Tao Kleine Fische | Ein großes Land muss man leiten, wie man kleine Fischlein brät. | `daodejing_03_laozi_64kb.mp3` 1540.15–1548.00 s |
-| pad Lesung Tao Tausend Meilen | Eine Reise von tausend Meilen beginnt vor deinen Füßen. | `daodejing_04_laozi_64kb.mp3` 286.80–294.35 s |
-| pad Lesung Tao Wie das Wasser | Auf der ganzen Welt gibt es nichts Weicheres und Schwächeres als das Wasser. | `daodejing_04_laozi_64kb.mp3` 1317.65–1326.60 s |
-| pad Lesung Tao Wahre Worte | Wahre Worte sind nicht schön, schöne Worte sind nicht wahr. | `daodejing_04_laozi_64kb.mp3` 1523.95–1531.65 s |
-| pad Lesung Tao Der Weise | Der Weise ist nicht gelehrt, der Gelehrte ist nicht weise. | `daodejing_04_laozi_64kb.mp3` 1540.20–1547.90 s |
 | pad Lesung Heraklit Same River | Into the same river you could not step twice, for other and still other waters are flowing. | `agps_05_heraclitus_64kb.mp3` 457.30–464.00 s |
 | pad Lesung Heraklit We Are And Are Not | Into the same river we both step and do not step. We both are and are not. | `agps_05_heraclitus_64kb.mp3` 737.50–743.80 s |
 | pad Lesung Heraklit Exchanged For Fire | All things are exchanged for fire, and fire for all things. | `agps_05_heraclitus_64kb.mp3` 304.80–309.80 s |
@@ -1288,86 +1260,6 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 | pad Lesung Hume Above The Clouds | Sometimes it elevates me above the clouds, at other times it depresses me with doubts and fears. | `davidhume_02_orr_64kb.mp3` 1690.50–1696.15 s |
 | pad Lesung Hume True Sceptic | A true sceptic will be diffident of his philosophical doubts, as well as of his philosophical conviction. | `davidhume_05_orr_64kb.mp3` 1177.55–1184.00 s |
 | pad Lesung Hume Inflamed Imagination | Having now time and leisure to cool my inflamed imagination … | `davidhume_02_orr_64kb.mp3` 1126.25–1130.55 s |
-| pad Lesung Tao Wirken ohne Handeln | Also auch der Berufene: Er verweilt im Wirken ohne Handeln. | `daodejing_01_laozi_64kb.mp3` 175.80–184.20 s |
-| pad Lesung Tao Immer strömend | Der Sinn ist immer strömend, aber er läuft in seinem Wirken doch nie über. | `daodejing_01_laozi_64kb.mp3` 297.85–306.25 s |
-| pad Lesung Tao Opferhunde | Himmel und Erde sind nicht gütig, ihnen sind die Menschen wie stroherne Opferhunde. | `daodejing_01_laozi_64kb.mp3` 344.45–354.30 s |
-| pad Lesung Tao Festhalten | Etwas festhalten wollen und dabei es überfüllen: das lohnt der Mühe nicht. | `daodejing_01_laozi_64kb.mp3` 561.30–570.65 s |
-| pad Lesung Tao Werk vollbracht | Ist das Werk vollbracht, dann sich zurückziehen: das ist des Himmels Sinn. | `daodejing_01_laozi_64kb.mp3` 604.10–613.75 s |
-| pad Lesung Tao Herzen toll | Rennen und Jagen machen der Menschen Herzen toll. | `daodejing_01_laozi_64kb.mp3` 770.55–775.80 s |
-| pad Lesung Tao Schaffe Leere | Schaffe Leere bis zum Höchsten, wahre die Stille … | `daodejing_01_laozi_64kb.mp3` 1121.00–1127.90 s |
-| pad Lesung Tao Halb wird ganz | Was halb ist, wird ganz werden. Was krumm ist, wird gerade werden. | `daodejing_02_laozi_64kb.mp3` 40.10–47.95 s |
-| pad Lesung Tao Es gibt ein Ding | Es gibt ein Ding, das ist unterschiedslos vollendet. | `daodejing_02_laozi_64kb.mp3` 322.00–327.85 s |
-| pad Lesung Tao Lernen und Sinn | Wer das Lernen übt, vermehrt täglich. Wer den Sinn übt, vermindert täglich. | `daodejing_03_laozi_64kb.mp3` 536.70–547.45 s |
-| pad Lesung Tao Weich und schwach | Der Mensch, wenn er ins Leben tritt, ist weich und schwach, und wenn er stirbt, so ist er hart und stark. | `daodejing_04_laozi_64kb.mp3` 1160.70–1173.10 s |
-| pad Lesung Tao Mund verschließen | Wer seinen Mund schließt und seine Pforten zumacht … | `daodejing_03_laozi_64kb.mp3` 827.45–832.90 s |
-| pad Lesung Tao Gnade | Gnade ist beschämend wie ein Schreck. | `daodejing_01_laozi_64kb.mp3` 800.50–804.20 s |
-| pad Lesung Tao Ohne Machen | Der Sinn ist ewig ohne Machen, und nichts bleibt ungemacht. | `daodejing_02_laozi_64kb.mp3` 1300.25–1308.20 s |
-| pad Lesung Tao Das Allerweichste | Das Allerweichste auf Erden überholt das Allerhärteste auf Erden. | `daodejing_03_laozi_64kb.mp3` 278.75–287.00 s |
-| pad Lesung Tao Verliert nichts | Er hält nicht fest, so verliert er nichts. | `daodejing_04_laozi_64kb.mp3` 314.70–319.95 s |
-| pad Lesung Tao Einheit | In seiner Einheit heißt es das Geheimnis. | `daodejing_01_laozi_64kb.mp3` 94.25–99.40 s |
-| pad Lesung Tao Er wirkt | Er wirkt und behält nicht. | `daodejing_01_laozi_64kb.mp3` 202.98–206.59 s |
-| pad Lesung Tao Geheimes Leben | Das ist geheimes Leben. | `daodejing_01_laozi_64kb.mp3` 696.45–699.77 s |
-| pad Lesung Tao Seele bilden | Kannst du deine Seele bilden, dass sie das Eine umfängt? | `daodejing_01_laozi_64kb.mp3` 616.26–622.40 s |
-| pad Lesung Tao Menschen lieben | Kannst du die Menschen lieben und den Staat lenken? | `daodejing_01_laozi_64kb.mp3` 648.29–653.95 s |
-| pad Lesung Tao Man schaut | Man schaut nach ihm und sieht es nicht. | `daodejing_01_laozi_64kb.mp3` 890.18–894.37 s |
-| pad Lesung Tao Gestaltlose Gestalt | Das heißt die gestaltlose Gestalt. | `daodejing_01_laozi_64kb.mp3` 949.15–954.21 s |
-| pad Lesung Tao Alter Anfang | So kann man den alten Anfang wissen. | `daodejing_01_laozi_64kb.mp3` 990.57–995.52 s |
-| pad Lesung Tao Klarheit | Das Erkennen der Ewigkeit heißt Klarheit. | `daodejing_01_laozi_64kb.mp3` 1166.60–1171.20 s |
-| pad Lesung Tao Das Ewige | Kennt man das Ewige, so wird man duldsam. | `daodejing_01_laozi_64kb.mp3` 1181.03–1187.14 s |
-| pad Lesung Tao Werft weg das Wissen | Tut ab die Heiligkeit, werft weg das Wissen. | `daodejing_01_laozi_64kb.mp3` 1304.52–1310.34 s |
-| pad Lesung Tao Großes Opfer | Alle Menschen sind so strahlend, als ginge es zum großen Opfer. | `daodejing_01_laozi_64kb.mp3` 1414.63–1422.14 s |
-| pad Lesung Tao Herz eines Toren | Ich habe das Herz eines Toren. | `daodejing_01_laozi_64kb.mp3` 1454.89–1458.82 s |
-| pad Lesung Tao Ach so klug | Die Weltmenschen sind klug, ach so klug. | `daodejing_01_laozi_64kb.mp3` 1472.16–1477.38 s |
-| pad Lesung Tao Ich allein | Ich allein bin anders als die Menschen. | `daodejing_01_laozi_64kb.mp3` 1501.54–1505.63 s |
-| pad Lesung Tao Der Same | Dieser Same ist ganz wahr. | `daodejing_01_laozi_64kb.mp3` 1550.40–1554.27 s |
-| pad Lesung Tao Frei von Sorgen | So werdet ihr frei von Sorgen. | `daodejing_01_laozi_64kb.mp3` 1380.64–1384.00 s |
-| pad Lesung Tao Wirbelsturm | Ein Wirbelsturm dauert keinen Morgen lang. | `daodejing_02_laozi_64kb.mp3` 148.20–153.06 s |
-| pad Lesung Tao Auf den Zehen | Wer auf den Zehen steht, steht nicht fest. | `daodejing_02_laozi_64kb.mp3` 259.24–263.84 s |
-| pad Lesung Tao Allein steht es | Allein steht es und ändert sich nicht. | `daodejing_02_laozi_64kb.mp3` 338.69–343.16 s |
-| pad Lesung Tao Im Kreis | Im Kreis läuft es und gefährdet sich nicht. | `daodejing_02_laozi_64kb.mp3` 344.01–348.90 s |
-| pad Lesung Tao Mutter der Welt | Man kann es nennen die Mutter der Welt. | `daodejing_02_laozi_64kb.mp3` 349.47–354.30 s |
-| pad Lesung Tao Seinen Namen | Ich weiß nicht seinen Namen. | `daodejing_02_laozi_64kb.mp3` 354.89–358.08 s |
-| pad Lesung Tao Nach der Erde | Der Mensch richtet sich nach der Erde. | `daodejing_02_laozi_64kb.mp3` 405.77–409.51 s |
-| pad Lesung Tao Nach dem Himmel | Die Erde richtet sich nach dem Himmel. | `daodejing_02_laozi_64kb.mp3` 410.09–413.70 s |
-| pad Lesung Tao Nach dem Sinn | Der Himmel richtet sich nach dem Sinn. | `daodejing_02_laozi_64kb.mp3` 414.37–417.88 s |
-| pad Lesung Tao Nach sich selber | Der Sinn richtet sich nach sich selber. | `daodejing_02_laozi_64kb.mp3` 418.44–423.23 s |
-| pad Lesung Tao Guter Wanderer | Ein guter Wanderer lässt keine Spur zurück. | `daodejing_02_laozi_64kb.mp3` 483.91–488.64 s |
-| pad Lesung Tao Guter Redner | Ein guter Redner braucht nichts zu widerlegen. | `daodejing_02_laozi_64kb.mp3` 489.32–494.21 s |
-| pad Lesung Tao Guter Rechner | Ein guter Rechner braucht keine Rechenstäbchen. | `daodejing_02_laozi_64kb.mp3` 494.76–500.58 s |
-| pad Lesung Tao Ewiges Leben | So verlässt ihn nicht das ewige Leben. | `daodejing_02_laozi_64kb.mp3` 600.74–605.44 s |
-| pad Lesung Tao Geistiges Ding | Die Welt ist ein geistiges Ding. | `daodejing_02_laozi_64kb.mp3` 698.66–701.79 s |
-| pad Lesung Tao Wer sie behandelt | Wer sie behandelt, verdirbt sie. | `daodejing_02_laozi_64kb.mp3` 705.63–709.44 s |
-| pad Lesung Tao Waffen | Waffen sind unheilvolle Geräte. | `daodejing_02_laozi_64kb.mp3` 820.45–824.32 s |
-| pad Lesung Tao Überströmend | Der große Sinn ist überströmend. | `daodejing_02_laozi_64kb.mp3` 1091.43–1095.62 s |
-| pad Lesung Tao Kein Ende | Du handelst nach ihm und findest kein Ende. | `daodejing_02_laozi_64kb.mp3` 1217.73–1222.59 s |
-| pad Lesung Tao Das Unsichtbare | Das heißt Klarheit über das Unsichtbare. | `daodejing_02_laozi_64kb.mp3` 1265.45–1269.96 s |
-| pad Lesung Tao Sein und Schein | Er wohnt im Sein und nicht im Schein. | `daodejing_02_laozi_64kb.mp3` 1474.50–1478.85 s |
-| pad Lesung Tao Das Eine | Der Himmel erlangte das Eine und wurde rein. | `daodejing_02_laozi_64kb.mp3` 1494.28–1499.46 s |
-| pad Lesung Tao Wurde fest | Die Erde erlangte das Eine und wurde fest. | `daodejing_02_laozi_64kb.mp3` 1500.32–1505.85 s |
-| pad Lesung Tao Durch das Eine | Alles ist durch das Eine bewirkt. | `daodejing_02_laozi_64kb.mp3` 1536.42–1541.05 s |
-| pad Lesung Tao Klarer Sinn | Der klare Sinn erscheint dunkel. | `daodejing_03_laozi_64kb.mp3` 110.12–113.80 s |
-| pad Lesung Tao Höchstes Leben | Das höchste Leben erscheint als Tal. | `daodejing_03_laozi_64kb.mp3` 121.57–125.44 s |
-| pad Lesung Tao Höchste Reinheit | Die höchste Reinheit erscheint als Schmach. | `daodejing_03_laozi_64kb.mp3` 130.88–136.07 s |
-| pad Lesung Tao Keine Ecken | Das große Geviert hat keine Ecken. | `daodejing_03_laozi_64kb.mp3` 154.21–158.43 s |
-| pad Lesung Tao Nach dem Licht | Alle Dinge haben im Rücken das Dunkle und streben nach dem Licht. | `daodejing_03_laozi_64kb.mp3` 212.10–219.39 s |
-| pad Lesung Tao Wie dumm | Große Begabung muss wie dumm erscheinen. | `daodejing_03_laozi_64kb.mp3` 404.61–409.76 s |
-| pad Lesung Tao Wie stumm | Große Beredsamkeit muss wie stumm erscheinen. | `daodejing_03_laozi_64kb.mp3` 410.57–416.20 s |
-| pad Lesung Tao Reinheit und Stille | Reinheit und Stille sind der Welt Richtmaß. | `daodejing_03_laozi_64kb.mp3` 425.60–431.71 s |
-| pad Lesung Tao Kein Genüge | Es gibt kein größeres Übel, als kein Genüge kennen. | `daodejing_03_laozi_64kb.mp3` 462.53–468.54 s |
-| pad Lesung Tao Weiß doch alles | Darum braucht der Berufene nicht zu gehen und weiß doch alles. | `daodejing_03_laozi_64kb.mp3` 512.22–520.29 s |
-| pad Lesung Tao Einen Anfang | Die Welt hat einen Anfang, das ist die Mutter der Welt. | `daodejing_03_laozi_64kb.mp3` 803.69–809.89 s |
-| pad Lesung Tao Tiefe Wurzel | Das ist der Sinn der tiefen Wurzel. | `daodejing_03_laozi_64kb.mp3` 1525.29–1529.19 s |
-| pad Lesung Tao Unten bleiben | Aber das Große muss unten bleiben. | `daodejing_03_laozi_64kb.mp3` 1697.35–1700.86 s |
-| pad Lesung Tao Das Große im Kleinen | Er sieht das Große im Kleinen, das Viele im Wenigen. | `daodejing_04_laozi_64kb.mp3` 151.20–157.73 s |
-| pad Lesung Tao Als Leichtes | Alles Schwere auf Erden beginnt stets als Leichtes. | `daodejing_04_laozi_64kb.mp3` 175.43–181.47 s |
-| pad Lesung Tao Als Kleines | Alles Große auf Erden beginnt stets als Kleines. | `daodejing_04_laozi_64kb.mp3` 182.15–187.87 s |
-| pad Lesung Tao Drei Schätze | Ich habe drei Schätze. | `daodejing_04_laozi_64kb.mp3` 584.45–586.72 s |
-| pad Lesung Tao Durch Liebe | Durch Liebe kann man mutig sein. | `daodejing_04_laozi_64kb.mp3` 607.97–612.16 s |
-| pad Lesung Tao Gehen ohne Beine | Das heißt: gehen ohne Beine. | `daodejing_04_laozi_64kb.mp3` 749.19–752.10 s |
-| pad Lesung Tao Leicht zu verstehen | Meine Worte sind sehr leicht zu verstehen, sehr leicht auszuführen. | `daodejing_04_laozi_64kb.mp3` 795.39–803.14 s |
-| pad Lesung Tao Von selbst | Und es kommt doch alles von selbst. | `daodejing_04_laozi_64kb.mp3` 1004.97–1008.77 s |
-| pad Lesung Tao Gesellen des Lebens | Die Weichen und Schwachen sind Gesellen des Lebens. | `daodejing_04_laozi_64kb.mp3` 1196.16–1201.12 s |
-| pad Lesung Tao Gefällt | Sind die Bäume stark, so werden sie gefällt. | `daodejing_04_laozi_64kb.mp3` 1209.03–1213.44 s |
 | pad Lesung Heraklit Bad Witnesses | Eyes and ears are bad witnesses to men having rude souls. | `agps_05_heraclitus_64kb.mp3` 116.84–121.47 s |
 | pad Lesung Heraklit If You Do Not Hope | If you do not hope, you will not win that which is not hoped for. | `agps_05_heraclitus_64kb.mp3` 151.08–155.17 s |
 | pad Lesung Heraklit Neither Plainly | Neither speaks plainly nor conceals. | `agps_05_heraclitus_64kb.mp3` 181.80–184.45 s |
@@ -1807,3 +1699,8 @@ Gebaut von `werkzeug/trash_bauen.py`. Echte Aufnahmen, CC0 1.0: rhasspy, dataset
 | pad Trash Kein Bezugspunkt | `de_rhasspy-1841` – „Allerdings fehlt hier ein klar definierter Bezugspunkt.“ |
 | pad Trash Teufelskreis | `de_rhasspy-2151` – „Dennoch bedeutet die Haushaltsunterstützung das Ende eines Teufelskreises.“ |
 | pad Trash Canyons | `de_rhasspy-1728` – „Im Laufe der Jahrtausende entstanden dabei Canyons.“ |
+## Selbst berechnet: Dubstep, Glitch-Hop und die satte Bank
+
+Diese Klänge hat `werkzeug/bass_bauen.py` errechnet (Sinus, Sägezahn, FM, Rauschen, Filter, Hall, Bit-Reduktion) – keine fremden Aufnahmen. Sie stehen ebenfalls unter CC0.
+
+kick Dubstep 1, kick Dubstep 2, kick Dubstep 3, kick Dubstep 4, snare Dubstep 1, snare Dubstep 2, snare Dubstep 3, snare Dubstep 4, snare Dubstep Clap 1, snare Dubstep Clap 2, hat Dubstep zu 1, hat Dubstep zu 2, hat Dubstep zu 3, hat Dubstep offen 1, hat Dubstep offen 2, fx Riser 1, fx Riser 2, fx Riser 3, fx Impact 1, fx Impact 2, fx Impact 3, fx Sub Drop 1, fx Sub Drop 2, bass Growl 1, bass Growl 2, bass Growl 3, bass Growl 4, bass Reese 1, bass Reese 2, atmo Dubstep Fläche 1, atmo Dubstep Fläche 2, fx Yoi 1, fx Yoi 2, kick Glitch 1, kick Glitch 2, kick Glitch 3, snare Glitch 1, snare Glitch 2, snare Glitch 3, snare Glitch 4, hat Glitch zu 1, hat Glitch zu 2, hat Glitch zu 3, perc Glitch Blip 1, perc Glitch Blip 2, perc Glitch Blip 3, perc Glitch Blip 4, perc Glitch Blip 5, perc Glitch Blip 6, fx Glitch Stotter 1, fx Glitch Stotter 2, fx Glitch Stotter 3, bass Glitch Talk 1, bass Glitch Talk 2, ton Chip 1, ton Chip 2, kick Satt 1, kick Satt 2, kick Satt 3, kick Satt 4, snare Satt 1, snare Satt 2, snare Satt 3, snare Satt 4, bass Satt 1, bass Satt 2, atmo Satt Fläche 1, atmo Satt Fläche 2, atmo Satt Fläche 3

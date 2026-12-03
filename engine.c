@@ -21,7 +21,7 @@
 #define PI 3.14159265358979f
 
 enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUNE, P_SC, P_TYPE, P_WAVE, P_ENVMOD,
-       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, P_VAR, P_FX2, P_FOLGT, P_KEYREF, P_GRUND, P_TIEF, NP };
+       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, P_VAR, P_FX2, P_FOLGT, P_KEYREF, P_GRUND, P_TIEF, P_WOB, NP };
 enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
        G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
        G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT,
@@ -46,6 +46,7 @@ typedef struct {
     float peak, lastmidi; int midinote;
     /* Klang-Feinschliff: Hochpass gegen Matsch unter Melodie und Fläche, Sub-Schicht unter Sample-Bässen, Glättung nach der Zerre */
     Svf hf; float subf, subph, subenv, zlp;
+    double wph;                                              /* Wobble: Phase des Filter-LFOs (in Perioden) */
 } Trk;
 
 static struct {
@@ -182,7 +183,7 @@ static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_ab
         if (!(slide && t->gate && t->active)) {
             if (t->p[P_GLIDE] < 0.01f || !t->active) t->freq = f;
             t->acc = vel >= 110 ? t->p[P_ACCENT] : 0;
-            t->fenv = 1.0f + 0.5f * t->acc; t->stage = 0;
+            t->fenv = 1.0f + 0.5f * t->acc; t->stage = 0; t->wph = 0;   /* neuer Anschlag: der Wobble beginnt offen */
             if (!t->active) { t->aenv = 0; }
         }
         t->gate = 1; t->active = 1; t->vel = 0.35f + 0.65f * v; t->serial++;
@@ -515,7 +516,16 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             for (int i = 0; i < n; i++) {
                 if (t->fcount-- <= 0) {
                     t->fcount = 15;
-                    t->cut_s += (clampf(t->p[P_CUT] + (ti >= 4 ? 0.07f * E.g[G_LEBEN] * leben_welle(ti, 0) : 0.0f), 0.02f, 1.0f) - t->cut_s) * 0.12f;
+                    float cz = clampf(t->p[P_CUT] + (ti >= 4 ? 0.07f * E.g[G_LEBEN] * leben_welle(ti, 0) : 0.0f), 0.02f, 1.0f);
+                    int wb = (int)(t->p[P_WOB] + 0.5f);
+                    if (wb > 0) {                            /* Wobble: Filter-LFO im Takt (½ … ⅟₃₂, auch Triolen) – der Dubstep-Bass */
+                        static const double PER[8] = {1, 8, 4, 2, 4.0 / 3.0, 1, 2.0 / 3.0, 0.5};
+                        t->wph += 16.0 * E.inc / PER[wb & 7]; if (t->wph >= 1e6) t->wph = 0;
+                        float lfo = 0.5f + 0.5f * cosf(2 * PI * (float)(t->wph - floor(t->wph)));
+                        cz = clampf(cz * (0.1f + 0.9f * lfo), 0.02f, 1.0f);
+                        t->cut_s += (cz - t->cut_s) * 0.5f;  /* schneller folgen, sonst verschmiert der LFO */
+                    } else
+                    t->cut_s += (cz - t->cut_s) * 0.12f;
                     svf_set(t->cut_s + t->p[P_ENVMOD] * t->fenv * (0.55f + 0.25f * t->acc), t->p[P_RES] + 0.12f * t->acc, &t->g, &t->k);
                 }
                 t->freq += (t->ftarget - t->freq) * glc;
@@ -881,7 +891,7 @@ void tm_set_p(int t, int id, float v) {
     switch (id) {
         case P_VOL: b = 2; break; case P_PAN: a = -1; break; case P_TUNE: a = -48; b = 48; break; case P_OCT: a = -4; b = 4; break;
         case P_WAVE: b = 2; break; case P_CHORD: b = 7; break; case P_MIDICH: b = 16; break; case P_SAMPLE: a = -1; b = NSAMP - 1; break;
-        case P_KEYREF: b = 11; break; case P_FOLGT: b = 2; break; case P_GRUND: b = 127; break; case P_TIEF: b = 400; break; default: break;
+        case P_KEYREF: b = 11; break; case P_FOLGT: b = 2; break; case P_GRUND: b = 127; break; case P_TIEF: b = 400; break; case P_WOB: b = 7; break; default: break;
     }
     E.t[t].p[id] = clampf(v, a, b);
     if (id == P_SAMPLE) E.t[t].nlage = 0;                    /* neuer Klang: seine Lagen kommen gleich hinterher (oder gar nicht) */
