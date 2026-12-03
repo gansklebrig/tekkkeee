@@ -16,11 +16,21 @@ body { display: grid; grid-template: "kopf" var(--kopf) "mitte" 1fr "leiste" var
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 
 /* ---- Start ---- */
-#start { position: fixed; inset: 0; z-index: 50; background: var(--grund); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
-.start-name { font-size: 30px; font-weight: 700; color: var(--gold); letter-spacing: .02em; }
-.start-balken { width: min(70vw, 320px); height: 8px; border-radius: 4px; background: var(--karte2); overflow: hidden; }
-.start-balken i { display: block; height: 100%; width: 3%; background: var(--glut); transition: width .3s; }
-#start-text { color: var(--leise); max-width: 86vw; text-align: center; }
+#start { position: fixed; inset: 0; z-index: 50; background: var(--grund); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.start-name { font-size: 30px; font-weight: 700; color: var(--hell); letter-spacing: .02em; }
+.start-unter { color: var(--leise); font-size: 13px; margin-top: -6px; }
+#start-gans { width: 100vw; height: min(58vh, 78vw); display: block; }
+.start-zeile { display: flex; align-items: center; gap: 10px; }
+.start-balken { position: relative; width: min(66vw, 360px); height: 14px; border-radius: 7px; background: var(--karte2); border: 1px solid var(--linie); overflow: hidden; }
+.start-balken i { position: relative; display: block; height: 100%; width: 0; border-radius: 7px; overflow: hidden;
+  background: linear-gradient(90deg, var(--glut), var(--gold)); }
+.start-balken i::before { content: ""; position: absolute; left: 3px; right: 3px; top: 3px; height: 3px; border-radius: 2px; background: var(--hell); opacity: .55; }
+.start-balken i::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 240, 200, .55), transparent); animation: glanz 1.6s linear infinite; }
+@keyframes glanz { to { left: 110%; } }
+#start-prozent { color: var(--hell); min-width: 44px; font-variant-numeric: tabular-nums; }
+#start-text { color: var(--text); max-width: 86vw; text-align: center; min-height: 2.5em; }
 
 /* ---- Kopf ---- */
 #kopf { grid-area: kopf; display: flex; gap: 4px; padding: 5px 5px; align-items: stretch; border-bottom: 1px solid var(--linie); background: var(--karte); min-width: 0; }

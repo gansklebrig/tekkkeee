@@ -230,3 +230,9 @@ Gelöschtes lässt sich zurückholen.
 - Würfel und Klang-Kern der Zynthian-Version 0.85: die Variationen eines Lieds kommen aus einem Motiv, die Dichte richtet sich
   nach dem Teil, Effekte nur als Einschlag auf der Eins; beim Würfeln springt der alte Track nicht mehr sofort in eine andere
   Variation, Musterwechsel greifen am Ende des Musters; kein Geschrei mehr von selbst im Track.
+
+## Neu in 1.37
+
+- **Neues Ladebild:** dieselbe tanzende Gans wie beim Update am Zynthian – zwischen zwei Lautsprecher-Türmen, mit Lichtkegeln und
+  Tanzfläche. Der Balken bleibt nie stehen: zwischen zwei echten Schritten kriecht er langsam weiter, ein Glanz läuft durch,
+  die Prozentzahl zählt mit.

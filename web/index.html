@@ -17,9 +17,12 @@
 <body>
 <div id="start">
   <div class="start-name">Tekk-Maschine</div>
-  <div class="start-balken"><i id="start-stand"></i></div>
+  <div class="start-unter">Die Gans tanzt, bis alles bereit ist</div>
+  <canvas id="start-gans" aria-hidden="true"></canvas>
+  <div class="start-zeile"><div class="start-balken"><i id="start-stand"></i></div><b id="start-prozent">0 %</b></div>
   <div id="start-text">startet …</div>
 </div>
+<script src="gans.js"></script>
 <header id="kopf">
   <button id="spiel" data-a="spiel" aria-label="Start oder Stop"><i></i></button>
   <button id="tempo" class="zwei" data-a="tempoBlatt"><b>–</b><small>BPM</small></button>

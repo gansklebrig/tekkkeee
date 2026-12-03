@@ -1100,8 +1100,8 @@ $("#datei").addEventListener("change", (e) => {
 
 // ------------------------------------------------------------------------------------------------ Start
 starten((text, anteil) => {
-  $("#start-text").textContent = text + " …";
-  $("#start-stand").style.width = Math.round(anteil * 100) + "%";
+  if (window.gansFortschritt) window.gansFortschritt(text, anteil);           // Gans und Balken zeichnet gans.js
+  else { $("#start-text").textContent = text + " …"; $("#start-stand").style.width = Math.round(anteil * 100) + "%"; }
 }).then(() => {
   zeichnen();
   $("#start").remove();
@@ -1111,6 +1111,7 @@ starten((text, anteil) => {
   if (u) window.tekkUpdate(u);
 }).catch((e) => {
   console.error(e);
+  $("#start-text").dataset.fehler = "1";
   $("#start-text").textContent = "Die Tekk-Maschine startet nicht: " + (e && e.message || e) + " – hilft meist: im Play Store „Android System WebView“ (und Chrome) aktualisieren.";
   window.tekkFehler = String(e && e.stack || e);
 });

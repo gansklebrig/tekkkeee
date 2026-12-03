@@ -1,0 +1,180 @@
+/* Ladebild der App – dieselbe tanzende Gans wie im Update-Bild der Tekk-Maschine am Zynthian (gans.py): Zylinder, Sonnenbrille,
+   Goldkette, zwei Lautsprecher-Türme, Lichtkegel, Tanzfläche, aufsteigende Noten. Alles gezeichnet, keine Bilddatei.
+   Dazu ein Fortschrittsbalken, der nie stehen bleibt: zwischen zwei echten Schritten kriecht er langsam weiter (nie über das,
+   was als Nächstes wirklich kommt), und ein Glanz läuft durch. */
+(function () {
+  const BG = [11, 9, 8], KARTE2 = [34, 27, 21], LINIE = [58, 46, 36];
+  const GOLD = [232, 176, 74], GOLD2 = [255, 217, 138], GLUT = [242, 163, 58], ROSA = [255, 96, 150], VIOLETT = [176, 74, 208], ORANGE = [255, 144, 0];
+  const FEDER = [246, 241, 230], FEDER2 = [226, 217, 200], FEDER3 = [203, 192, 172], SCHNABEL = [255, 150, 30], SCHNABEL2 = [214, 110, 16];
+  const rgb = (c, a) => a == null ? `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})` : `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+  let g;
+
+  function poly(pts, farbe, rand, breite) {
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.closePath();
+    if (farbe) { g.fillStyle = rgb(farbe); g.fill(); }
+    if (rand) { g.strokeStyle = rgb(rand); g.lineWidth = breite || 1; g.stroke(); }
+  }
+  function kreis(x, y, r, farbe, rand, breite) {
+    g.beginPath(); g.arc(x, y, Math.max(0.5, r), 0, Math.PI * 2);
+    if (farbe) { g.fillStyle = rgb(farbe); g.fill(); }
+    if (rand) { g.strokeStyle = rgb(rand); g.lineWidth = breite || 1; g.stroke(); }
+  }
+  function linie(a, b, farbe, breite) { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.strokeStyle = rgb(farbe); g.lineWidth = breite; g.lineCap = "round"; g.stroke(); }
+  function ellipse(farbe, m, a, b, w) { g.beginPath(); g.ellipse(m[0], m[1], a, b, w || 0, 0, Math.PI * 2); g.fillStyle = rgb(farbe); g.fill(); }
+  function dreh(pts, m, w) { const c = Math.cos(w), s = Math.sin(w); return pts.map(([x, y]) => [m[0] + x * c - y * s, m[1] + x * s + y * c]); }
+  function rund(x, y, w, h, r, farbe, rand, breite) {
+    g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h);
+    if (farbe) { g.fillStyle = rgb(farbe); g.fill(); }
+    if (rand) { g.strokeStyle = rgb(rand); g.lineWidth = breite || 1; g.stroke(); }
+  }
+
+  function box(x, puls, zeit, seite) {
+    const r = { x, y: 150, w: 132, h: 268 }, cx = x + 66;
+    rund(x + 5, 156, 132, 268, 10, [18, 14, 11]);
+    rund(x, 150, 132, 268, 10, KARTE2, GOLD, 2);
+    [[r.y + 196, 50], [r.y + 92, 38]].forEach(([cy, rad], i) => {
+      const hub = puls * (i === 0 ? 5 : 3);
+      kreis(cx, cy, rad + 6, [14, 11, 9], LINIE, 2);
+      kreis(cx, cy, rad + hub, [46, 37, 29]);
+      kreis(cx, cy, rad * 0.62 + hub, null, [70, 56, 42], 2);
+      kreis(cx, cy, rad * 0.3 + hub * 0.6, i === 0 ? GOLD : GLUT);
+      kreis(cx - rad * 0.1, cy - rad * 0.1, Math.max(2, rad * 0.09), GOLD2);
+    });
+    kreis(cx, r.y + 28, 13, [14, 11, 9]);
+    kreis(cx, r.y + 28, 6 + puls * 2, ROSA);
+    for (const sx of [x + 12, x + 120]) for (const sy of [r.y + 12, r.y + 256]) kreis(sx, sy, 3, LINIE);
+    for (let k = 0; k < 3; k++) {                                   // Schall-Ringe zur Bühnenmitte hin
+      const ph = (zeit * 0.9 + k / 3) % 1, rad = 60 + ph * 120, hell = Math.max(0, 1 - ph) * (0.5 + 0.5 * puls);
+      const mx = seite < 0 ? x + 138 : x - 6, my = r.y + 196;
+      g.beginPath();
+      if (seite < 0) g.arc(mx, my, rad, -0.7, 0.7); else g.arc(mx, my, rad, Math.PI - 0.7, Math.PI + 0.7);
+      g.strokeStyle = rgb(mix(BG, GOLD, hell * 0.75)); g.lineWidth = 3; g.stroke();
+    }
+  }
+
+  function fluegel(schulter, winkel, laenge, offen, hinten) {
+    const [f1, f2, f3] = hinten ? [FEDER3, [184, 172, 152], [160, 148, 128]] : [FEDER, FEDER2, FEDER3];
+    const rand = hinten ? [150, 138, 118] : [178, 166, 146];
+    const c = Math.cos(winkel), si = Math.sin(winkel);
+    let qx = si, qy = -c;
+    if (qy < 0) { qx = -qx; qy = -qy; }
+    const p = (u, v) => [schulter[0] + c * u + qx * v, schulter[1] + si * u + qy * v];
+    const breit = 1 + 0.5 * offen;
+    for (let k = 6; k >= 0; k--) {
+      const u0 = laenge * (0.30 + 0.10 * k), lang = laenge * (0.30 + 0.045 * k) * (1 + 0.25 * offen), basis = p(u0, 4 * breit);
+      const ab = (0.95 - 0.13 * k) * (0.55 + 0.45 * offen);
+      const rx = c * Math.cos(ab) + qx * Math.sin(ab), ry = si * Math.cos(ab) + qy * Math.sin(ab);
+      const spitze = [basis[0] + rx * lang, basis[1] + ry * lang];
+      ellipse(k % 2 ? f3 : f2, [(basis[0] + spitze[0]) / 2, (basis[1] + spitze[1]) / 2], lang / 2 + 3, 7, Math.atan2(ry, rx));
+      linie(basis, spitze, rand, 1);
+    }
+    poly([p(0, -11), p(laenge * 0.25, -14), p(laenge * 0.55, -12), p(laenge * 0.86, -5), p(laenge, 2), p(laenge * 0.86, 10 * breit),
+      p(laenge * 0.70, 17 * breit), p(laenge * 0.52, 22 * breit), p(laenge * 0.34, 24 * breit), p(laenge * 0.16, 20 * breit), p(0, 12)], f1, rand, 1);
+    for (let k = 0; k < 4; k++) { const a = p(laenge * (0.14 + 0.17 * k), 4); ellipse(f2, [a[0] + qx * 6, a[1] + qy * 6], 12, 6, winkel + 0.5 * (qy > 0 ? 1 : -1)); }
+    g.beginPath(); [p(laenge * 0.08, 6), p(laenge * 0.35, 10), p(laenge * 0.62, 9), p(laenge * 0.85, 4)].forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]));
+    g.strokeStyle = rgb(rand); g.lineWidth = 1; g.stroke();
+    kreis(schulter[0], schulter[1] + 1, 13, f1);
+  }
+
+  function gans(zeit, puls, phase) {
+    const wiegen = Math.sin(phase * 2 * Math.PI), cx = 400 + 10 * wiegen, cy = 300 - 9 * puls, boden = 414;
+    ellipse([20, 16, 13], [400 + 6 * wiegen, boden + 6], 92 - 8 * puls, 11);
+    for (const seite of [-1, 1]) {                                  // Beine: eines stampft, eines hebt sich – rosa Plateau-Sohlen
+      const heben = Math.max(0, seite * wiegen) * 22, huefte = [cx + seite * 22, cy + 52];
+      const knie = [huefte[0] + seite * 8 + 6 * wiegen, huefte[1] + 26 - heben * 0.4], fuss = [400 + seite * 34 + 4 * wiegen, boden - heben];
+      linie(huefte, knie, SCHNABEL2, 9); linie(knie, fuss, SCHNABEL, 8);
+      poly([[fuss[0] - 6, fuss[1] - 4], [fuss[0] + 30, fuss[1] + 4], [fuss[0] + 16, fuss[1] + 7], [fuss[0] + 24, fuss[1] + 12], [fuss[0] + 6, fuss[1] + 9], [fuss[0] - 8, fuss[1] + 12]], SCHNABEL);
+      rund(fuss[0] - 10, fuss[1] + 10, 42, 6, 3, ROSA);
+    }
+    const neig = 0.10 * wiegen, hubV = Math.pow(Math.max(0, wiegen), 0.7), hubH = Math.pow(Math.max(0, -wiegen), 0.7);
+    const schulter = [cx + 18 + 3 * wiegen, cy - 22];
+    fluegel([schulter[0] + 10, schulter[1] - 6], Math.PI + 0.15 + 1.2 * hubH + 0.12 * puls, 104, hubH, true);
+    const wackel = 0.25 * puls * (wiegen > 0 ? 1 : -1);
+    [0.55, 0.30, 0.05].forEach((w, k) => { const a = Math.PI + 0.35 + w + neig + wackel; ellipse([FEDER3, FEDER2, FEDER][k], [cx - 66 + 22 * Math.cos(a), cy - 2 + k * 6 + 22 * Math.sin(a)], 30, 9, a); });
+    ellipse(FEDER3, [cx + 2, cy + 12], 84, 60, neig); ellipse(FEDER, [cx, cy + 4], 84, 58, neig); ellipse(FEDER2, [cx - 6, cy + 28], 62, 30, neig);
+    fluegel(schulter, Math.PI - 0.12 + 1.3 * hubV + 0.12 * puls, 112, hubV, false);
+    const kopf = [cx + 66 - 16 * wiegen, cy - 122 + 10 * puls], hf = [cx + 46, cy - 34], hm = [cx + 86 + 8 * wiegen, cy - 76], pk = [];
+    for (let i = 0; i < 15; i++) { const u = i / 14; pk.push([(1 - u) ** 2 * hf[0] + 2 * (1 - u) * u * hm[0] + u * u * kopf[0], (1 - u) ** 2 * hf[1] + 2 * (1 - u) * u * hm[1] + u * u * kopf[1], 24 - 9 * u]); }
+    for (const [x, y, r] of pk) kreis(x + 2, y + 2, r, FEDER3);
+    for (const [x, y, r] of pk) kreis(x, y, r, FEDER);
+    const kt = pk[2];                                               // Goldkette mit Anhänger
+    for (let k = 0; k < 9; k++) { const w = Math.PI * (0.1 + 0.8 * k / 8); kreis(kt[0] - 26 * Math.cos(w) + 2, kt[1] + 6 + 20 * Math.sin(w) + 3 * puls, 4, k % 2 ? GOLD : GOLD2); }
+    const anh = [kt[0] + 2 + 4 * wiegen, kt[1] + 34 + 5 * puls];
+    kreis(anh[0], anh[1], 11, GOLD, [120, 84, 20], 2);
+    g.fillStyle = rgb([60, 40, 8]); g.font = "bold 13px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("T", anh[0], anh[1] + 1);
+    kreis(kopf[0] + 2, kopf[1] + 2, 25, FEDER3); kreis(kopf[0], kopf[1], 25, FEDER);
+    const auf = 5 + 9 * puls;                                       // der Schnabel schnattert mit
+    poly([[kopf[0] + 17, kopf[1] - 8], [kopf[0] + 62, kopf[1] - 1 - auf * 0.3], [kopf[0] + 18, kopf[1] + 5]], SCHNABEL);
+    poly([[kopf[0] + 16, kopf[1] + 6], [kopf[0] + 52, kopf[1] + 4 + auf], [kopf[0] + 14, kopf[1] + 14]], SCHNABEL2);
+    kreis(kopf[0] + 34, kopf[1] - 4, 2, [120, 60, 8]);
+    rund(kopf[0] - 12, kopf[1] - 14, 34, 17, 7, [22, 17, 14], GOLD, 2);  // Sonnenbrille
+    linie([kopf[0] - 6, kopf[1] - 9], [kopf[0] + 3, kopf[1] - 10], ROSA, 2);
+    linie([kopf[0] - 12, kopf[1] - 8], [kopf[0] - 24, kopf[1] - 5], GOLD, 2);
+    const hutW = -0.22 - 0.08 * wiegen, hmp = [kopf[0] - 4, kopf[1] - 24 - 3 * puls];   // Zylinder, schief aufgesetzt
+    poly(dreh([[-27, 0], [27, 0], [27, -5], [-27, -5]], hmp, hutW), [92, 36, 112]);
+    poly(dreh([[-17, -5], [17, -5], [19, -37], [-19, -37]], hmp, hutW), VIOLETT);
+    poly(dreh([[-17, -5], [17, -5], [17.5, -12], [-17.5, -12]], hmp, hutW), GOLD);
+    poly(dreh([[15, -12], [26, -40], [34, -46], [30, -34], [20, -10]], hmp, hutW + 0.1 * Math.sin(zeit * 6)), ROSA);
+  }
+
+  function buehne(zeit) {
+    const viertel = zeit * 124 / 60, puls = Math.exp(-5 * (viertel % 1)), phase = (viertel % 2) / 2;
+    g.fillStyle = rgb(BG); g.fillRect(-400, 0, 1600, 480);
+    [ROSA, GOLD, VIOLETT, ORANGE].forEach((f, i) => {               // Lichtkegel von oben, langsam schwenkend
+      const qx = 130 + i * 180, w = Math.sin(zeit * (0.5 + 0.13 * i) + i * 1.7) * 0.45, zx = qx + Math.sin(w) * 520;
+      g.beginPath(); g.moveTo(qx, -20); g.lineTo(zx - 70, 480); g.lineTo(zx + 70, 480); g.closePath();
+      g.fillStyle = rgb(f, (16 + 14 * puls) / 255); g.fill();
+    });
+    g.fillStyle = rgb([17, 14, 11]); g.fillRect(-400, 418, 1600, 62);
+    linie([-400, 418], [1200, 418], LINIE, 2);
+    for (let i = 0; i < 9; i++) {                                   // Tanzflächen-Kacheln, die im Takt aufleuchten
+      const an = ((viertel | 0) + i) % 3 === 0, farbe = an ? [GOLD, ROSA, VIOLETT][i % 3].map((c) => c * (0.25 + 0.2 * puls)) : [22, 18, 14];
+      poly([[238 + i * 36, 420], [270 + i * 36, 420], [262 + i * 40 - 16, 436], [226 + i * 40 - 16, 436]], farbe);
+    }
+    box(34, puls, zeit, -1); box(800 - 34 - 132, puls, zeit, 1);
+    gans(zeit, puls, phase);
+    for (let i = 0; i < 10; i++) {                                  // Noten und Glitzer steigen auf
+      const ph = (zeit * (0.16 + 0.02 * (i % 4)) + i * 0.37) % 1, x = 210 + (i * 97) % 380 + 14 * Math.sin(zeit * 2 + i), y = 400 - ph * 300;
+      const f = mix(BG, [GOLD2, ROSA, GLUT][i % 3], 1 - ph);
+      if (i % 2) poly([[x, y - 5], [x + 4, y], [x, y + 5], [x - 4, y]], f);
+      else { kreis(x, y, 4, f); linie([x + 3, y], [x + 3, y - 13], f, 2); linie([x + 3, y - 13], [x + 9, y - 10], f, 2); }
+    }
+  }
+
+  /* Fortschritt, der nie steht: echt gemeldete Schritte springen sofort, dazwischen kriecht er auf das nächste Ziel zu –
+     immer langsamer (so wie beim Zynthian-Update), aber nie ganz bis hin */
+  const stand = { echt: 0, zeig: 0, text: "startet", seit: 0 };
+  window.gansFortschritt = (text, anteil) => {
+    if (anteil > stand.echt) { stand.echt = anteil; stand.seit = performance.now(); }
+    stand.text = text;
+  };
+
+  function lauf(t) {
+    const fl = document.getElementById("start-gans");
+    if (!fl || !fl.isConnected) return;
+    const dpr = window.devicePixelRatio || 1, w = fl.clientWidth, h = fl.clientHeight;
+    if (fl.width !== Math.round(w * dpr) || fl.height !== Math.round(h * dpr)) { fl.width = Math.round(w * dpr); fl.height = Math.round(h * dpr); }
+    g = fl.getContext("2d");
+    const sk = Math.min(w / 560, h / 480);                          // im Hochformat dürfen die Türme am Rand angeschnitten sein
+    g.setTransform(dpr * sk, 0, 0, dpr * sk, dpr * (w / 2 - 400 * sk), dpr * (h - 480 * sk) / 2);
+    buehne(t / 1000);
+    // Balken: ein Stück vor dem echten Stand liegt das Ziel – dorthin kriecht er, je länger es dauert, desto langsamer
+    const ziel = Math.min(0.985, stand.echt + (1 - stand.echt) * 0.45);
+    const dt = Math.min(0.1, (t - (lauf.t || t)) / 1000); lauf.t = t;
+    stand.zeig = Math.max(stand.echt, stand.zeig + (ziel - stand.zeig) * dt * 0.22);
+    const b = document.getElementById("start-stand");
+    if (b) b.style.width = (stand.zeig * 100).toFixed(1) + "%";
+    const pz = document.getElementById("start-prozent");
+    if (pz) pz.textContent = Math.floor(stand.zeig * 100) + " %";
+    const tx = document.getElementById("start-text");
+    if (tx && !tx.dataset.fehler) {
+      const punkte = ".".repeat(1 + ((t / 400) | 0) % 3);           // die Punkte laufen – es lebt
+      tx.textContent = stand.text + " " + punkte;
+    }
+    requestAnimationFrame(lauf);
+  }
+  requestAnimationFrame(lauf);
+})();
