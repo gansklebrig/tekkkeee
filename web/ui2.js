@@ -239,6 +239,49 @@ function wurfkarte() {
   }
   blatt(h, "wurfkarte");
 }
+/* ---- Start-Seite: oben groß, was läuft und was als Nächstes kommt; in der Mitte EIN Hauptknopf (würfeln);
+   darunter vier Wege zu den anderen Seiten. Leere Zustände sagen selbst, was zu tun ist. ---- */
+const SEITEN_NAMEN = { start: "Start", raster: "Raster", klang: "Klang", mischer: "Mischer", live: "Spielen" };
+function startStand() {
+  const p = T.p, lauf = T.spielt && T.lauf >= 0 ? T.lauf : p.akt, k = p.kette || [], n = p.kette_n || [];
+  const name = (i) => ((p.titel || [])[i] || I().muster_namen[i]);
+  let naechst = "";
+  if (T.e.lied && k.length) {
+    const kp = T.z ? T.z[41] | 0 : -1;
+    if (kp >= 0 && kp + 1 < k.length) naechst = name(k[kp + 1]);
+  }
+  const wartet = T.z ? T.z[3] | 0 : -1;
+  if (wartet >= 0) naechst = name(wartet);
+  return { lauf, teil: `${I().muster_namen[lauf]} „${name(lauf)}“`, naechst };
+}
+function startHTML() {
+  const p = T.p, st = startStand();
+  const leer = !p.muster.some((m) => !musterLeer(m));
+  return `<div class="start-seite">
+    <div class="start-kopf"><div class="leise klein-gross">${T.spielt ? "LÄUFT GERADE" : "BEREIT"}</div>
+      <div class="start-name">${esc(p.datei || p.name || "Neuer Track")}</div>
+      <div class="leise">${esc(T.e.stil || "")} · ${esc(tonartText())} · ${Math.round(p.g.bpm)} BPM · Teil ${esc(st.teil)}</div>
+      <div class="start-balken"><i id="start-teil"></i></div>
+      <div class="leise" id="start-naechst">${st.naechst ? "als Nächstes: " + esc(st.naechst) : (T.spielt ? "" : "▶ oben links startet die Musik")}</div></div>
+    <button class="start-haupt" data-a="wuerfeln"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>
+      ${leer ? "Ersten Track würfeln" : "Neuen Track würfeln"}</button>
+    <div class="leise" style="text-align:center;margin:6px 0 12px">${leer ? "Noch nichts da – der Würfel baut dir einen ganzen Track im Stil oben rechts." :
+      "Gefällt er dir? Dann tippe einen Teil an oder spiele Pads. ↶ holt den vorigen Wurf zurück."}</div>
+    <div class="start-wege">
+      <button data-a="ansicht" data-v="live"><b>Spielen</b><small>Teile, Pads, Flächen</small></button>
+      <button data-a="wurfBlatt"><b>Stil &amp; Tempo</b><small>${esc(T.e.stil || "")} · ${esc(wurfBpmText())}</small></button>
+      <button data-a="ansicht" data-v="klang"><b>Klang</b><small>Spuren und Regler</small></button>
+      <button data-a="menue"><b>Gespeichert</b><small>${projektListe().length} Tracks · Menü</small></button>
+    </div></div>`;
+}
+function startTakt(z) {
+  const b = $("#start-teil");
+  if (!b) return;
+  const len = Math.max(16, (M() || {}).len || 16);
+  b.style.width = (T.spielt ? Math.min(100, ((T.pos | 0) % len) / len * 100) : 0).toFixed(1) + "%";
+  const st = startStand(), n = $("#start-naechst");
+  if (n && st.naechst && n.dataset.v !== st.naechst) { n.dataset.v = st.naechst; n.textContent = "als Nächstes: " + st.naechst; }
+}
 function liveHTML() {
   /* Eine Seite zum Spielen: Muster wechseln, Filterfeld, Flächen und die vier Summen-Regler zugleich im Griff –
      ohne zu blättern. Darunter, zugeklappt, alles Seltenere von beiden früheren Seiten. */
@@ -412,6 +455,8 @@ function menue() {
   h += `<div class="liste"><button data-a="padAusgeblendet" class="leise">Ausgeblendete Pads (${padWeg().length}) · Pad 2 s halten = bewerten</button></div>`;
   h += klapp("menue:teilen", "Bewertungen hochladen", teilenHTML, teilenKurz());
   h += klapp("menue:werk", "Fertige Tracks", () => `<div class="reihe">` + I().werk.map((n) => `<button class="chip" data-a="werk" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`, I().werk.length + " Stück");
+  h += `<div class="reihe" style="margin-top:8px"><span class="leise">App startet mit:</span>` + Object.entries(SEITEN_NAMEN).map(([k, n]) =>
+    `<button class="chip klein${(T.e.start_seite || "start") === k ? " an" : ""}" data-a="startSeite" data-v="${k}">${n}</button>`).join("") + `</div>`;
   h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
     <button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button>
     <button class="chip gruen${T.e.folgen ? " an" : ""}" data-a="folgen">Raster folgt dem Takt</button></div>`);
@@ -621,7 +666,7 @@ function zeichnen() {
   T.seite = grenze(T.seite, 0, ((M().len - 1) / 16) | 0);
   T.cur = grenze(T.cur, 0, laenge() - 1);
   mitte.className = (a === "raster" || a === "mischer" ? "fest " : "") + (breit() ? "breit" : "schmal");
-  mitte.innerHTML = { raster: rasterHTML, klang: klangHTML, mischer: mischerHTML, live: liveHTML }[a]();
+  mitte.innerHTML = { start: startHTML, raster: rasterHTML, klang: klangHTML, mischer: mischerHTML, live: liveHTML }[a]();
   mitte.scrollTop = s;
   pegelRef = [];
   if (a === "raster") rasterBinden();
@@ -653,6 +698,7 @@ window.takt = function (z) {                       // rund 37-mal je Sekunde: nu
   } else if (T.ansicht === "mischer") mischerTakt(z);
   else if (T.ansicht === "klang") spurenTakt(z);
   else if (T.ansicht === "live") { musterTakt(z); zeitleisteTakt(z); }
+  else if (T.ansicht === "start") startTakt(z);
   g.spielt = T.spielt;
 };
 
@@ -777,7 +823,8 @@ const A = {
   },
   ketteSpringen(el) { const i = +el.dataset.v, m = (T.p.kette || [])[i]; if (m != null) { musterWahl(m); ton({ c: "kette", an: T.e.lied, liste: T.p.kette, n: T.p.kette_n || [], pos: i, rest: (T.p.kette_n || [])[i] || 1 }); } },
   vonVorn() { T.ketteHalt = null; ton({ c: "play", an: 1, pos: 0 }); melde("Lied von vorn", 1.5); },
-  ansicht(el) { T.ansicht = el.dataset.v; $("#mitte").scrollTop = 0; zeichnen(); $("#mitte").scrollTop = 0; },
+  ansicht(el) { blattZu(); T.ansicht = el.dataset.v; $("#mitte").scrollTop = 0; zeichnen(); $("#mitte").scrollTop = 0; },
+  startSeite(el) { T.e.start_seite = el.dataset.v; lagern("tekk.e", T.e); melde(`Die App startet ab jetzt mit „${SEITEN_NAMEN[el.dataset.v]}“`, 2); menue(); },
   wuerfeln,
   wurfBlatt, tempoBlatt, menue, bauenBlatt, schrittBlatt, blattZu,
   rueckgaengig() { if (zurueck()) { melde("Zurückgenommen", 1.5); blattNeu(); } else melde("Nichts zum Zurücknehmen", 1.5); },

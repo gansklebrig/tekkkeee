@@ -33,6 +33,8 @@ function lagern(key, wert) { try { localStorage.setItem(key, JSON.stringify(wert
 // ------------------------------------------------------------------------------------------------ Start
 async function starten(melden) {
   T.e = Object.assign(T.e, lager("tekk.e", {}));
+  // Mit welcher Seite die App startet (Menü → „Startseite“); ohne Angabe die Start-Seite
+  T.ansicht = ["start", "raster", "klang", "mischer", "live"].includes(T.e.start_seite) ? T.e.start_seite : "start";
   melden("Klänge", 0.05);
   T.klaenge = await (await fetch("klaenge.json")).json();
   T.web = !window.Android && /^https?:$/.test(location.protocol);       // als Web-App im Browser (iPhone, iPad, Rechner) statt in der Android-Hülle

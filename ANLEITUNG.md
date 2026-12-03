@@ -237,6 +237,13 @@ Gelöschtes lässt sich zurückholen.
   Tanzfläche. Der Balken bleibt nie stehen: zwischen zwei echten Schritten kriecht er langsam weiter, ein Glanz läuft durch,
   die Prozentzahl zählt mit.
 
+## Neu in 1.41
+
+- **Start-Seite:** oben groß, was läuft (Name, Stil, Tonart, Tempo, Teil, was als Nächstes kommt), in der Mitte ein
+  Hauptknopf „Neuen Track würfeln“, darunter vier Wege: Spielen, Stil & Tempo, Klang, Gespeichert. Leere Zustände
+  sagen selbst, was zu tun ist. In der Leiste unten ganz links: „Start“.
+- **Mit welcher Seite die App startet:** Menü (☰) → „App startet mit: Start · Raster · Klang · Mischer · Spielen“.
+
 ## Neu in 1.40
 
 - Gewürfelte Tracks bringen keine Gesangs- und Sprechsamples mehr von selbst mit (Rufe, Vocal-Chops, Ansagen) –

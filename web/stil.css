@@ -293,3 +293,16 @@ label.leise { display: block; margin-top: 6px; }
 #blatt .bankwahl .chip.offen { border-color: var(--gold); }
 #blatt .bankwahl .nummern { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 6px; }
 #blatt .bankwahl .nummern .chip { padding: 10px 0; min-width: 44px; text-align: center; font-size: 15px; }
+
+/* Start-Seite */
+.start-seite { padding: 14px; display: flex; flex-direction: column; gap: 8px; max-width: 640px; margin: 0 auto; }
+.start-kopf { display: flex; flex-direction: column; gap: 4px; padding-bottom: 12px; border-bottom: 1px solid var(--linie); }
+.klein-gross { font-size: 12px; letter-spacing: .06em; }
+.start-name { font-size: 26px; font-weight: bold; }
+.start-balken { height: 8px; border-radius: 4px; background: var(--karte2); overflow: hidden; margin-top: 6px; }
+.start-balken i { display: block; height: 100%; width: 0; background: var(--gruen); transition: width .1s linear; }
+.start-haupt { min-height: 88px; border-radius: 18px; border: 0; background: var(--gold); color: #1a1208; font-size: 21px; font-weight: bold;
+  display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 10px; }
+.start-wege { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.start-wege button { min-height: 74px; border-radius: 14px; text-align: left; padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; }
+.start-wege small { color: var(--leise); font-size: 12px; }

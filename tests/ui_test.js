@@ -49,10 +49,21 @@ async function ablauf(p, name) {
   pruefe(await T(p, "T.rate") === 48000, "falsche Rate");
   pruefe(await T(p, "T.info.stile.length") >= 15, "es fehlen Stile");
   pruefe(await T(p, "T.klaenge.frei.length") > 1000, "es fehlen Klänge");
+  // Start-Seite: die App beginnt dort (einstellbar); ein Hauptknopf, vier Wege
+  pruefe(await T(p, "T.ansicht") === "start", "Die App startet nicht mit der Start-Seite");
+  pruefe(await p.locator("#mitte .start-haupt").count() === 1 && await p.locator("#mitte .start-wege button").count() === 4, "Start-Seite: Hauptknopf oder Wege fehlen");
+  await p.screenshot({ path: `${fotos}/${name}-00-start.png` });
+  await tipp(p, '#mitte .start-wege [data-v="live"]');
+  pruefe(await T(p, "T.ansicht") === "live", "Start-Seite: „Spielen“ führt nicht zur Spielen-Seite");
+  await tipp(p, "#mehr");
+  await tipp(p, '#blatt [data-a="startSeite"][data-v="raster"]');
+  pruefe(await T(p, "T.e.start_seite === 'raster' && JSON.parse(localStorage.getItem('tekk.e')).start_seite === 'raster'"), "Startseite lässt sich nicht einstellen");
+  await p.evaluate(() => { T.e.start_seite = "start"; lagern("tekk.e", T.e); blattZu(); });
+  await ansicht(p, "raster");
   await p.screenshot({ path: `${fotos}/${name}-01-raster.png` });
 
   // ---- aufgeräumt: im Normalfall ist nur das Nötige zu sehen, der Rest liegt in zugeklappten Bereichen ----
-  const grenzen = { raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 39 };   // live: + Pad-Bank ◂ ▸, Bank-Name (öffnet das Bank-Menü) und der Stimm-Effekt-Knopf „FX“ (gewünscht: Bänke direkt an den Pads durchschalten)
+  const grenzen = { start: 8, raster: hoch ? 22 : 20, klang: 22, mischer: 36, live: 39 };   // live: + Pad-Bank ◂ ▸, Bank-Name (öffnet das Bank-Menü) und der Stimm-Effekt-Knopf „FX“ (gewünscht: Bänke direkt an den Pads durchschalten)
   for (const a of Object.keys(grenzen)) {
     await ansicht(p, a);
     const n = await p.locator("#mitte [data-a]:visible, #mitte .rg:visible").count();
@@ -74,7 +85,7 @@ async function ablauf(p, name) {
   });
   pruefe(passt2.n === 16 + 1 + 8 + 1 + 4 && passt2.unten <= 0, `Live (Feld): nicht alles auf einen Blick (${passt2.n} Teile, ${Math.round(passt2.unten)} px zu tief)`);
   await p.evaluate(() => { T.e.live_pads = true; zeichnen(); });
-  pruefe(await p.locator("#leiste button").count() === 4, "Es gibt noch eine eigene Muster-Seite");
+  pruefe(await p.locator("#leiste button").count() === 5, "Es gibt noch eine eigene Muster-Seite (Leiste: Start, Raster, Klang, Mischer, Spielen)");
   await tipp(p, '#mitte [data-a="klapp"] >> nth=0');
   pruefe(await p.locator("#mitte .klapp.auf").count() === 1, "Ein zugeklappter Bereich geht nicht auf");
   await tipp(p, '#mitte .klapp.auf [data-a="klapp"]');
