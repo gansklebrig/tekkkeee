@@ -237,6 +237,11 @@ Gelöschtes lässt sich zurückholen.
   Tanzfläche. Der Balken bleibt nie stehen: zwischen zwei echten Schritten kriecht er langsam weiter, ein Glanz läuft durch,
   die Prozentzahl zählt mit.
 
+## Neu in 1.40
+
+- Gewürfelte Tracks bringen keine Gesangs- und Sprechsamples mehr von selbst mit (Rufe, Vocal-Chops, Ansagen) –
+  die spielst du nur noch von Hand über die Pads. Sonst klingt alles wie bisher (Kern 0.88).
+
 ## Neu in 1.39
 
 - **Tempo-Ziel bis 280 BPM**, und der Wurf wird für das Ziel gerechnet: schneller = luftiger (weniger Sechzehntel, keine Wirbel,
