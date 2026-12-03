@@ -224,3 +224,9 @@ Gelöschtes lässt sich zurückholen.
 - **Bank wählen:** einen Überbegriff antippen = gleich in seine erste Bank, weiter mit ◂ ▸ über den Pads.
 - **Pads kurz und gleich laut:** die Lesungen sind kurze Teilsätze (meist 2–3 s), alle Pads stehen auf gleicher Lautheit.
 - **Tao entfernt.**
+
+## Neu in 1.36
+
+- Würfel und Klang-Kern der Zynthian-Version 0.85: die Variationen eines Lieds kommen aus einem Motiv, die Dichte richtet sich
+  nach dem Teil, Effekte nur als Einschlag auf der Eins; beim Würfeln springt der alte Track nicht mehr sofort in eine andere
+  Variation, Musterwechsel greifen am Ende des Musters; kein Geschrei mehr von selbst im Track.
