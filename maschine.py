@@ -236,7 +236,9 @@ class Maschine:
         self.rate = 48000
         self.block = 256
         self.backend = 0
-        self.aussetzer = 0
+        self.aussetzer = 0                 # hörbare Aussetzer (es spielte etwas) – die zählen und stehen im Bild
+        self.aussetzer_still = 0           # während Stille (z. B. beim Start, beim Verbinden der Anschlüsse) – nur fürs Protokoll
+        self.hoerbar = False
         self.last = 0.0
         self.laeuft = True
         self.zaehler = 0
@@ -276,6 +278,7 @@ class Maschine:
     def _zustand_schreiben(self):
         self.zaehler += 1
         z = self.kern.zustand()
+        self.hoerbar = bool(z[0] > 0.5 or z[62] > 0.5)          # spielt oder Pads/Eingang klingen (wie tekk.klingt())
         if self.auto or self.auto_soll:
             self._auto(z)
         if z[19] > 0:                                           # live eingespielte Noten → Oberfläche trägt sie ein
@@ -342,17 +345,38 @@ class Maschine:
 
     spitze = 0.0
     aussetzer_gemeldet = 0
+    still_gemeldet = 0
+    wache_stand = 0
     eng_zeit = 0.0
+
+    def _an_wache(self, n):
+        """Hörbare Aussetzer auch der ZynSimple-Wache melden (eine Zeile je Aussetzer) – deren Zählung aus dem
+        JACK-Protokoll blieb auf dem Gerät immer 0. Nie blockierend, Fehler egal."""
+        try:
+            with open(os.environ.get("ZS_AUSSETZER", "/run/zynsimple-aussetzer"), "a", encoding="utf-8") as f:
+                f.write("tekk-maschine: hörbarer Aussetzer\n" * min(n, 50))
+        except OSError:
+            pass
 
     def lage_pruefen(self):
         """alle paar Sekunden aus dem Hauptfaden: wurde es eng (Block zu lang, Aussetzer), kommt das ins Protokoll"""
         s, self.spitze = self.spitze, 0.0
         neu = self.aussetzer - self.aussetzer_gemeldet
+        still = self.aussetzer_still - self.still_gemeldet
+        if self.aussetzer > self.wache_stand:
+            self._an_wache(self.aussetzer - self.wache_stand)
+            self.wache_stand = self.aussetzer
         if (s > 0.8 or neu > 0) and time.monotonic() - self.eng_zeit > 20.0:
             self.eng_zeit = time.monotonic()
             self.aussetzer_gemeldet = self.aussetzer
+            self.still_gemeldet = self.aussetzer_still
             notiz(f"eng: längster Block {s * 100:.0f} % der Zeit, {neu} neue Aussetzer (gesamt {self.aussetzer}), Last {self.last * 100:.0f} %, "
-                  f"Befehle wartend {len(self.kern.q)}")
+                  f"Befehle wartend {len(self.kern.q)}" + (f" · dazu {still} in der Stille" if still else ""))
+        elif still >= 5 and time.monotonic() - self.eng_zeit > 300.0:
+            # Stille-Aussetzer (Start, Anschlüsse verbinden) hört niemand – nur selten zusammengefasst ins Protokoll
+            self.eng_zeit = time.monotonic()
+            self.still_gemeldet = self.aussetzer_still
+            notiz(f"still: {still} Aussetzer, während nichts klang (gesamt {self.aussetzer_still}) – nicht hörbar")
 
     def melden(self, text):
         try:
@@ -440,7 +464,12 @@ class Maschine:
 
         @c.set_xrun_callback
         def xrun(delay):
-            self.aussetzer += 1
+            # JACK meldet jeden Aussetzer im ganzen Ton-Server – auch die beim Umstecken von Anschlüssen direkt nach dem
+            # Start (bis 0.79 stand deshalb nach jedem Start „1–4 Aussetzer“ im Protokoll, obwohl noch nichts spielte).
+            if self.hoerbar:
+                self.aussetzer += 1
+            else:
+                self.aussetzer_still += 1
 
         @c.set_shutdown_callback
         def weg(status, grund):

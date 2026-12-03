@@ -1199,3 +1199,10 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
 ## Die Gans tanzt schöner (ab 0.79)
 
 - Im Update-Bild sitzen die Flügel jetzt an der Schulter und zeigen nach hinten. Im Takt reißt die Gans abwechselnd einen Flügel hoch und fächert die Schwungfedern auf; der Schwanz wackelt auf dem Schlag.
+
+## Aussetzer zählen nur, wenn man sie hört (ab 0.80)
+
+- JACK meldet jeden Aussetzer im ganzen Ton-Server, auch die beim Verbinden der Anschlüsse direkt nach dem Start. Darum
+  stand bisher nach jedem Start „1–4 Aussetzer“ im Protokoll, obwohl noch gar nichts spielte. Jetzt zählt die Anzeige nur
+  Aussetzer, während etwas klingt (Muster läuft, Pads oder Eingang). Die stillen stehen gesammelt und selten im
+  Protokoll (`ton.log`, Zeile „still: …“), damit man sie trotzdem sieht.
