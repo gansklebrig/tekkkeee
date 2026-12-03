@@ -442,8 +442,22 @@ pruef(10 * np.log10(band(x_, 40, 250) / band(roh[0], 40, 250)) < -12 and 10 * np
       "Radio: Tiefen und Höhen sind weg (nur das schmale Band bleibt)")
 pruef(schwerpunkt(pad_lauf(3, 0)[:int(0.5 * RATE)]) < 0.85 * schwerpunkt(roh[0][:int(0.5 * RATE)]) and schwerpunkt(pad_lauf(4, 0)[:int(0.5 * RATE)]) > 1.15 * schwerpunkt(roh[0][:int(0.5 * RATE)]), "Tief klingt tiefer, Hoch höher")
 x_ = pad_lauf(7, 1)
-pruef(rms(x_) > 1.15 * rms(roh[1]), "Chor mitten im Satz: Stimmen kommen dazu")
+pruef(0.7 < rms(x_) / max(1e-6, rms(roh[1])) < 1.35 and rms(x_ - roh[1]) > 0.3 * rms(roh[1]),
+      f"Chor mitten im Satz: Stimmen kommen dazu – voller, nicht lauter ({rms(x_) / max(1e-6, rms(roh[1])):.2f}×)")
 m.befehl({"c": "pad_fx", "art": 0, "st": 0.5})
+# alle Pads gleich laut: gemessene Lautheit (werkzeug/lautheit_messen.py) statt lautester Stelle
+sys.path.insert(0, os.path.join(os.path.dirname(HIER), "werkzeug"))
+from lautheit_messen import lufs  # noqa: E402
+import pads  # noqa: E402
+m.befehl({"c": "pad_send", "echo": 0, "hall": 0})
+_l = []
+for e in [e for b in ("Hume", "Nietzsche 2", "Ansagen", "Trash 3", "Sätze") for e in pads.belegung(b) if e["kennung"]][:20]:
+    m.befehl({"c": "pad_stop"})
+    rechnen(m, 0.3)
+    m.befehl({"c": "pad", "slot": e["slot"], "rate": e["rate"], "gain": e["gain"] * 0.5, "q": 0})
+    _l.append(lufs(rechnen(m, 2.5).mean(axis=1)))
+pruef(np.std(_l) < 1.5 and max(_l) - min(_l) < 5.0, f"Pads gleich laut: 20 Sätze, Ansagen, Rufe streuen {np.std(_l):.1f} dB (größter Abstand {max(_l) - min(_l):.1f} dB)")
+m.befehl({"c": "pad_send", "echo": 0.3, "hall": 0.25})
 
 if fehler:
     print(f"{len(fehler)} Fehler:", *fehler, sep="\n  ")

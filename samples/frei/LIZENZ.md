@@ -1173,6 +1173,11 @@ Gebaut von `werkzeug/sprueche_bauen.py`. Alles gemeinfrei (CC0 1.0).
 | pad Alarm | berechnet | `werkzeug/sprueche_bauen.py` |
 ## Philosophie-Lesungen (LibriVox)
 
+**Auf den Kern gekürzt (ab Tekk-Maschine 0.83):** die meisten Sätze klingen auf dem Pad nur noch mit den zwei bis vier Wörtern,
+die auf dem Pad stehen. Geschnitten von `werkzeug/kerne_schneiden.py` (Ausrichtung des Wortlauts mit PocketSphinx), die Stellen
+stehen in `werkzeug/kerne.json`. Die Zeiten in der Tabelle unten beziehen sich auf den ganzen Satz in der Lesung.
+
+
 Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`. Alle LibriVox-Aufnahmen sind gemeinfrei (Public Domain, https://librivox.org), ebenso die Übersetzungen (alle vor 1929 erschienen). Echte Aufnahmen, nur zugeschnitten und etwas verdichtet.
 
 - Heraklit, Fragmente, englisch von G. T. W. Patrick (1889) – LibriVox „Ancient Greek Philosopher-Scientists“
@@ -1564,17 +1569,6 @@ Gebaut von `werkzeug/lesungen_bauen.py` nach dem Rezept `werkzeug/lesungen.json`
 | pad Lesung Feminismus Melt Away | Suffrage won – they melt away like the snows of yesteryear. | `arewomenpeople_61_duermiller_64kb.mp3` 71.71–77.76 s |
 | pad Lesung Feminismus Enslaved | They who have no voice nor vote in the electing of representatives do not enjoy liberty, but are absolutely enslaved to those who have votes. | `arewomenpeople_64_duermiller_64kb.mp3` 6.71–15.67 s |
 | pad Lesung Feminismus What Men Believe | Yes, that's the sort of thing that men believed. | `arewomenpeople_22_duermiller_64kb.mp3` 56.54–60.16 s |
-| pad Lesung Menschlich Dunkles Weib | Das Tor des dunklen Weibs, das heißt die Wurzel von Himmel und Erde. | `daodejing_01_laozi_64kb.mp3` 404.35–412.51 s |
-| pad Lesung Menschlich Mannheit Und Weibheit | Wer seine Mannheit kennt und seine Weibheit wahrt, der ist die Schlucht der Welt. | `daodejing_02_laozi_64kb.mp3` 589.69–599.83 s |
-| pad Lesung Menschlich Das Weiche Siegt | Das Weiche siegt über das Harte, das Schwache siegt über das Starke. | `daodejing_02_laozi_64kb.mp3` 1270.78–1280.51 s |
-| pad Lesung Menschlich Durch Stille | Das Weibliche siegt immer durch seine Stille über das Männliche. | `daodejing_03_laozi_64kb.mp3` 1617.00–1624.93 s |
-| pad Lesung Menschlich Wasser | Auf der ganzen Welt gibt es nichts Weicheres und Schwächeres als das Wasser. | `daodejing_04_laozi_64kb.mp3` 1317.76–1326.53 s |
-| pad Lesung Menschlich Weiß Jedermann | Dass das Schwache das Starke besiegt, dass das Weiche das Harte besiegt, weiß jedermann auf Erden. | `daodejing_04_laozi_64kb.mp3` 1342.59–1354.02 s |
-| pad Lesung Menschlich Keine Verworfenen | Darum gibt es für ihn keine verworfenen Menschen. | `daodejing_02_laozi_64kb.mp3` 529.53–535.29 s |
-| pad Lesung Menschlich Stoff Für Die Guten | So sind die guten Menschen die Lehrer der nicht Guten, und die nicht guten Menschen sind der Stoff für die Guten. | `daodejing_02_laozi_64kb.mp3` 552.80–565.44 s |
-| pad Lesung Menschlich Warum Wegwerfen | Aber die nicht Guten unter den Menschen, warum sollte man die wegwerfen? | `daodejing_04_laozi_64kb.mp3` 63.20–72.06 s |
-| pad Lesung Menschlich Menschen Retten | Der Berufene versteht es immer gut, die Menschen zu retten. | `daodejing_02_laozi_64kb.mp3` 522.46–528.79 s |
-| pad Lesung Menschlich Menschenmord | Wer sich des Menschenmordes freut, kann nicht sein Ziel erreichen in der Welt. | `daodejing_02_laozi_64kb.mp3` 890.14–899.55 s |
 | pad Lesung Menschlich Indefeasible Worth | The fundamental principle of ethics is that every human being possesses indefeasible worth. | `essentialsofspirituality_2_adler_64kb.mp3` 223.16–228.76 s |
 | pad Lesung Menschlich Equal Rights | Upon it rests the principle of the equal rights of even the humblest before the law, the equal right of all to participate in the government. | `essentialsofspirituality_2_adler_64kb.mp3` 271.83–279.58 s |
 | pad Lesung Menschlich Without Pay | … that human beings may not be forced to work without pay. | `essentialsofspirituality_2_adler_64kb.mp3` 325.37–328.73 s |

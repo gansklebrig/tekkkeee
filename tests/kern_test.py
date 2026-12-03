@@ -79,7 +79,8 @@ berechnet = {x.strip() for teil in lizenz.split("## Selbst berechnet")[1:] for a
 pruef(all(f"| {n} |" in lizenz or n in berechnet for n in frei), "jeder freie Klang steht mit Quelle in LIZENZ.md")
 for n in frei:
     x = klang.wav_lesen(klang.frei_pfad(n), RATE)
-    if not (np.isfinite(x).all() and 0.3 < np.max(np.abs(x)) <= 1.0 and len(x) > 400):
+    unten = 0.03 if n.startswith("pad ") else 0.3                 # Pads stehen auf gleicher Lautheit (−20 LUFS), nicht auf voller Spitze
+    if not (np.isfinite(x).all() and unten < np.max(np.abs(x)) <= 1.0 and len(x) > 400):
         pruef(False, f"freier Klang {n} ist kaputt")
 for g, _ in klang.GRUPPEN:
     pruef(len(klang.auswahl(g)) >= 8, f"Gruppe {g}: {len(klang.auswahl(g))} Klänge")

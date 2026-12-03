@@ -347,6 +347,7 @@ static PVoice *pad_start(int slot, float rate, float gain) {
 static void pad_chor_dazu(PVoice *q) {
     int maske = (int)E.g[G_SCALE], terz = (maske > 0 && (maske >> 3 & 1)) ? 3 : 4;
     float mix = 0.35f + 0.55f * pad_fx_st;
+    q->gain *= 0.8f; mix *= 0.8f;                                        /* der Chor wird voller, nicht lauter (−2 dB) */
     float r[3] = { exp2f(terz / 12.0f) * 1.003f, exp2f(7 / 12.0f) * 0.997f, 0.5f };
     int n = pad_fx_st > 0.6f ? 3 : 2;                                    /* stark: eine Oktave tiefer dazu */
     PVoice basis = *q;
@@ -400,7 +401,16 @@ static void pad_stimme(PVoice *s, float *bus, int n) {
             if (s->dir > 0 ? s->pos >= len - 2 : s->pos <= 0) { s->on = 0; break; }
             x = pad_lesen(d, len, s->pos);
             s->pos += r * s->dir;
-            if (s->fr == 1 && (s->fr_t -= 1) <= 0) { s->fr = 2; s->fr_g0 = s->pos; s->fr_ph = 0; }
+            if (s->fr == 1 && (s->fr_t -= 1) <= 0) {                     /* einfrieren: die lauteste Stelle der nächsten 0,25 s – nie eine Pause */
+                s->fr = 2; s->fr_ph = 0;
+                int w = (int)(0.02 * E.sr), schritt = (int)(0.005 * E.sr); double beste = -1; s->fr_g0 = s->pos;
+                for (int o = 0; o <= (int)(0.25 * E.sr); o += schritt) {
+                    int a0 = (int)s->pos + (s->dir > 0 ? o : -o - w);
+                    if (a0 < 0 || a0 + w >= len - 2) break;
+                    double e = 0; for (int k = 0; k < w; k += 4) e += fabsf(d[a0 + k]);
+                    if (e > beste) { beste = e; s->fr_g0 = a0; }
+                }
+            }
             if (s->st_n > 0 && (s->st_t += 1) >= s->st_len) {            /* Stotter: zurück an den Anfang des Stücks */
                 s->st_t = 0; s->st_n--; s->pos = s->st_anf; s->ein = 0;
             }
@@ -672,7 +682,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                     svf_lp(&pad_rf[2], h, g1, k1, &h2);                        /* … zweimal */
                     float y = pad_weich(h2 * dr) / dr * 2.2f;                  /* angezerrt, dünnes Band lauter – die Obertöne der Zerre … */
                     y = svf_lp(&pad_rf[1], y, g2, k2, 0);                      /* … schneidet der Tiefpass gleich wieder weg (zweimal) */
-                    bus[i] = svf_lp(&pad_rf[3], y, g2, k2, 0);
+                    bus[i] = 1.16f * svf_lp(&pad_rf[3], y, g2, k2, 0);       /* (+1,3 dB: so laut wie ohne Effekt) */
                 }
             }
             for (int i = 0; i < n; i++) {

@@ -432,44 +432,34 @@ BAENKE = {
         ("Three Times", 7, _l("Feminismus Three Times"), False),
     ],
     "Menschlich": [
-        ("Das dunkle Weib", 0, _l("Menschlich Dunkles Weib"), False),
-        ("Mannheit und Weibheit", 1, _l("Menschlich Mannheit Und Weibheit"), False),
-        ("Das Weiche siegt", 2, _l("Menschlich Das Weiche Siegt"), False),
-        ("Durch Stille", 3, _l("Menschlich Durch Stille"), False),
-        ("Wasser", 4, _l("Menschlich Wasser"), False),
-        ("Weiß jedermann", 5, _l("Menschlich Weiß Jedermann"), False),
-        ("Keine Verworfenen", 6, _l("Menschlich Keine Verworfenen"), False),
-        ("Stoff für die Guten", 7, _l("Menschlich Stoff Für Die Guten"), False),
+        ("Indefeasible Worth", 0, _l("Menschlich Indefeasible Worth"), False),
+        ("Equal Rights", 1, _l("Menschlich Equal Rights"), False),
+        ("Without Pay", 2, _l("Menschlich Without Pay"), False),
+        ("Judge of Another", 3, _l("Menschlich Judge Of Another"), False),
+        ("All Human Beings Alike", 4, _l("Menschlich All Human Beings Alike"), False),
+        ("Self-Evident", 5, _l("Menschlich Self-Evident"), False),
+        ("Some Talent", 6, _l("Menschlich Some Talent"), False),
+        ("Before we Observe It", 7, _l("Menschlich Before We Observe It"), False),
     ],
     "Menschlich 2": [
-        ("Warum wegwerfen?", 0, _l("Menschlich Warum Wegwerfen"), False),
-        ("Menschen retten", 1, _l("Menschlich Menschen Retten"), False),
-        ("Menschenmord", 2, _l("Menschlich Menschenmord"), False),
-        ("Indefeasible Worth", 3, _l("Menschlich Indefeasible Worth"), False),
-        ("Equal Rights", 4, _l("Menschlich Equal Rights"), False),
-        ("Without Pay", 5, _l("Menschlich Without Pay"), False),
-        ("Judge of Another", 6, _l("Menschlich Judge Of Another"), False),
-        ("All Human Beings Alike", 7, _l("Menschlich All Human Beings Alike"), False),
+        ("Mantle of Glory", 0, _l("Menschlich Mantle Of Glory"), False),
+        ("Responded to the Need", 1, _l("Menschlich Responded To The Need"), False),
+        ("Moral Equal", 2, _l("Menschlich Moral Equal"), False),
+        ("Unity", 3, _l("Menschlich Unity"), False),
+        ("Worth His Salt", 4, _l("Menschlich Worth His Salt"), False),
+        ("Rights of the Few", 5, _l("Menschlich Rights Of The Few"), False),
+        ("Human Kindness", 6, _l("Menschlich Human Kindness"), False),
+        ("Women Will Go On", 7, _l("Menschlich Women Will Go On"), False),
     ],
     "Menschlich 3": [
-        ("Self-Evident", 0, _l("Menschlich Self-Evident"), False),
-        ("Some Talent", 1, _l("Menschlich Some Talent"), False),
-        ("Before we Observe It", 2, _l("Menschlich Before We Observe It"), False),
-        ("Mantle of Glory", 3, _l("Menschlich Mantle Of Glory"), False),
-        ("Responded to the Need", 4, _l("Menschlich Responded To The Need"), False),
-        ("Moral Equal", 5, _l("Menschlich Moral Equal"), False),
-        ("Unity", 6, _l("Menschlich Unity"), False),
-        ("Worth His Salt", 7, _l("Menschlich Worth His Salt"), False),
-    ],
-    "Menschlich 4": [
-        ("Rights of the Few", 0, _l("Menschlich Rights Of The Few"), False),
-        ("Human Kindness", 1, _l("Menschlich Human Kindness"), False),
-        ("Women Will Go On", 2, _l("Menschlich Women Will Go On"), False),
-        ("Two Legs", 3, _l("Menschlich Two Legs"), False),
-        ("Being Different", 4, _l("Menschlich Being Different"), False),
-        ("Uncommonly Glad", 5, _l("Menschlich Uncommonly Glad"), False),
-        ("Wooden Fences", 6, _l("Menschlich Wooden Fences"), False),
-        ("Football for Women", 7, _l("Menschlich Football For Women"), False),
+        ("Two Legs", 0, _l("Menschlich Two Legs"), False),
+        ("Being Different", 1, _l("Menschlich Being Different"), False),
+        ("Uncommonly Glad", 2, _l("Menschlich Uncommonly Glad"), False),
+        ("Wooden Fences", 3, _l("Menschlich Wooden Fences"), False),
+        ("Football for Women", 4, _l("Menschlich Football For Women"), False),
+        ("My Neighbour", 5, _l("Adler My Neighbour"), False),
+        ("Human Shape", 6, _l("Adler Human Shape"), False),
+        ("Change Places", 7, _l("Adler Change Places"), False),
     ],
     "Chesterton": [
         ("Unable to Wander", 0, _l("Chesterton Unable To Wander"), False),
@@ -757,6 +747,7 @@ BANK_NAMEN = list(BAENKE)
 
 SPRACHE_WEIT = 1.0                                       # Gesprochenes wird höchstens so viele Halbtöne verschoben (6 % schneller/langsamer)
 PAD_DB = -2.0                                            # so laut steht ein Pad bei 100 %: 2 dB unter einer typischen Kick
+PAD_LUFS = -18.7                                         # … gemessen als Lautheit (werkzeug/lautheit_messen.py): darauf kommt jeder Pad
 PEGEL_STUFEN = (0.5, 0.7, 1.0, 1.4, 2.0, 2.8)             # Pad-Pegel (1,0 = 100 %)
 SEND_STUFEN = (0.0, 0.15, 0.3, 0.5, 0.75, 1.0)           # Pad-Echo und Pad-Hall
 
@@ -803,7 +794,9 @@ def _eintrag(name, farbe, anfaenge, gestimmt, grundton, skala, stimmen):
         if st is not None:
             e["rate"], e["st"] = round(2.0 ** (st / 12.0), 5), st
         m = klang.merkmal(k)                                    # Pads stehen vorn: knapp unter der Kick, nicht so leise wie eine Begleitspur
-        if m:
+        if m and m.get("lufs") is not None:                     # gemessene Lautheit (wie im Rundfunk): alle Pads gleich laut
+            e["gain"] = round(max(0.15, min(4.0, 10 ** ((PAD_LUFS - m["lufs"]) / 20.0))), 3)
+        elif m:
             e["gain"] = round(max(0.3, min(2.5, 10 ** ((klang.KICK_BEZUG + PAD_DB - m["laut"]) / 20.0))), 3)
     return e
 

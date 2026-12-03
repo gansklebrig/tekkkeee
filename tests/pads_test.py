@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """Pads: jede Bank hat acht vorhandene Klänge, die Bank lässt sich vor und zurück schalten, und vor dem Drop wird (außer bei Core und
 Dark Psy) gesprochen statt geschrien."""
+import math
 import os
 import random
 import sys
@@ -21,8 +22,10 @@ for bank in pads.BANK_NAMEN:
         assert os.path.exists(klang.frei_pfad(e["kennung"][5:])), e["kennung"]
         assert klang.merkmal(e["kennung"]), ("nicht vermessen", e["kennung"])
         assert len(e["name"]) <= 26, e["name"]
-        assert 0.3 <= e["gain"] <= 2.5, (e["name"], e["gain"])
-    assert sum(e["gain"] for e in bel) / 8 > 0.4, ("Bank zu leise", bank)
+        assert 0.15 <= e["gain"] <= 4.0, (e["name"], e["gain"])
+        m_ = klang.merkmal(e["kennung"])                    # gleich laut: gemessene Lautheit + Pad-Pegel liegt überall auf dem Ziel
+        if m_.get("lufs") is not None and 0.15 < e["gain"] < 4.0:
+            assert abs(m_["lufs"] + 20 * math.log10(e["gain"]) - pads.PAD_LUFS) < 0.1, ("nicht gleich laut", bank, e["name"])
 # zur Tonart stimmen: Gesprochenes höchstens einen Halbton, Hupen auf Grundton oder Quinte, abschaltbar
 for grund in range(12):
     for skala in modell.SKALEN:

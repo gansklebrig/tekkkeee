@@ -1234,3 +1234,15 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
 - **Bank-Menü:** einen Überbegriff antippen = gleich in seine erste Bank; weiter mit ◂ ▸ über den Pads. „Alle Gruppen auf einer
   Seite“ zeigt die Bänke weiter einzeln.
 
+## Pads kurz und gleich laut (ab 0.83)
+
+- **Kurz und knackig:** gut 300 der Lesungs-Sätze klingen jetzt nur noch mit ihrem Kern – den zwei bis vier Wörtern, die auf dem
+  Pad stehen („Above the Clouds“ statt des ganzen Satzes), meist gut eine Sekunde, mit etwas Luft davor und danach und weichen Blenden. So lassen sie sich ins Lied werfen, ohne
+  über den nächsten Teil hinauszulaufen. Rund hundert bleiben absichtlich lang (kurze Sätze, und solche, bei denen die
+  Aufschrift nicht wörtlich im Satz steht).
+- **Gleich laut:** jeder Pad wird nach seiner gemessenen, gefühlten Lautheit eingestellt (wie im Rundfunk: Mittel über den ganzen
+  Klang, leise Pausen zählen nicht) – nicht mehr nach seiner lautesten Stelle. Sätze, Ansagen, Rufe und Hupen stehen damit
+  gleich laut (gemessen: unter 1 dB Streuung) – auch schon in den Dateien selbst (−20 LUFS), also auch beim Vorhören. Auch die Stimm-Effekte machen nicht mehr lauter oder leiser (Chor −2 dB,
+  Radio +1,3 dB ausgeglichen); Einfrieren hält immer eine klingende Stelle fest, nie eine Pause.
+- **Tao ganz entfernt:** auch die elf Tao-Sätze aus den „Menschlich“-Bänken sind weg (jetzt drei Menschlich-Bänke).
+
