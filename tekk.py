@@ -506,6 +506,7 @@ class App:
         self.updater = akt.Updater()
         self.laeuft = True
         self.gedrueckt = {}
+        self.rollen = None                 # Schnellrollen in Listen (▲/▼ gehalten, siehe steuerung.rollen_takt)
         try:
             self.projekt = M.laden(AKTUELL)
         except (OSError, ValueError, KeyError, TypeError):
@@ -3501,6 +3502,7 @@ class App:
             self.geschmack_geaendert = 0.0
             self.geschmack_senden()
         self.pad_halten_pruefen()                               # Pad (oder REC + Nummer) 2 s gehalten → Bewertungsfeld
+        ST.rollen_takt(self)                                    # ▲/▼ in Listen gehalten: immer schneller rollen
         if self.halte_an:
             self.halte_lauf()
         if time.monotonic() > self.pack_schau:                  # kamen (über die Zentrale, vom Rechner) neue Pack-Klänge? Dann ohne Neustart ins Regal

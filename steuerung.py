@@ -31,6 +31,9 @@ ALLE = [t for reihe in RASTER for t in reihe]
 ANSICHT_TASTE = {t: a for a, _, t in M.ANSICHTEN}
 TIPP_SEK = 0.45                    # kürzer gehalten = angetippt
 KARTE_NACH = 0.22                  # so lange gehalten, dann erscheint die Tastenkarte
+# ▲/▼ in Listen gedrückt halten = immer schneller rollen: (ab so vielen Sekunden gehalten, Einträge je Sekunde)
+ROLL_STUFEN = ((0.4, 9.0), (1.5, 18.0), (3.0, 55.0), (5.0, 180.0))
+ROLL_HOECHSTENS = 40               # nie mehr Schritte in einem Takt (falls das Bild einmal stockte)
 
 AUS = (0, 0, 0)
 MATT = (10, 6, 2)
@@ -349,9 +352,60 @@ def _f_los(app, name):
     return True
 
 
+def roll_tempo(dauer):
+    """Wie viele Einträge je Sekunde, wenn ▲/▼ so lange gehalten wird (0 = noch nicht wiederholen)."""
+    tempo = 0.0
+    for ab, je_s in ROLL_STUFEN:
+        if dauer >= ab:
+            tempo = je_s
+    return tempo
+
+
+def rollen_takt(app, jetzt=None):
+    """Aus dem Hauptschleifen-Takt: solange ▲/▼ in einer Liste gehalten wird, in Stufen immer schneller weiterrollen.
+    Nicht blockierend, ohne eigenen Faden; die Zahl der Schritte richtet sich nach der vergangenen Zeit, nicht nach der
+    Bildrate. Am Listenende bleibt die Wahl stehen (kein Umbruch beim Schnellrollen)."""
+    r = getattr(app, "rollen", None)
+    if r is None:
+        return 0
+    if app.liste is not r["liste"] or not app.gedrueckt.get(r["taste"]) or app.halt or app.hilfe:
+        app.rollen = None
+        return 0
+    jetzt = time.monotonic() if jetzt is None else jetzt
+    app.eingabe_zeit = jetzt                                   # volle Bildrate, solange gerollt wird
+    vorher, r["zeit"] = r["zeit"], jetzt
+    tempo = roll_tempo(jetzt - r["seit"])
+    if tempo <= 0:
+        return 0
+    ab = max(vorher, r["seit"] + ROLL_STUFEN[0][0])
+    r["rest"] += tempo * max(0.0, jetzt - ab)
+    n = int(r["rest"])
+    r["rest"] -= n
+    d = -1 if r["taste"] == "UP" else 1
+    gemacht = 0
+    for _ in range(min(n, ROLL_HOECHSTENS)):
+        if not _roll_schritt(app.liste, d):
+            r["rest"] = 0.0                                    # am Rand: stehenbleiben
+            break
+        gemacht += 1
+    return gemacht
+
+
+def _roll_schritt(liste, d):
+    """Ein Eintrag weiter, ohne über den Rand zu springen. False = am Ende angekommen."""
+    if hasattr(liste, "rollen"):
+        return liste.rollen(d)
+    vor = getattr(liste, "wahl", None)
+    liste.nav("hoch" if d < 0 else "runter")
+    return getattr(liste, "wahl", None) != vor
+
+
 def taste(app, name, an):
     app.gedrueckt[name] = an
     jetzt = time.monotonic()
+    r = getattr(app, "rollen", None)                           # Schnellrollen: Loslassen oder jede andere Taste hält sofort an
+    if r is not None and (name != r["taste"] or not an):
+        app.rollen = None
     if an:                                                     # für die Erklär-Blase des Wegweisers (Taste 1 s gehalten)
         if not hasattr(app, "gedrueckt_seit"):
             app.gedrueckt_seit = {}
@@ -406,6 +460,8 @@ def taste(app, name, an):
         if an:
             if nav:
                 app.liste.nav(nav)
+                if name in ("UP", "DOWN") and app.liste is not None:   # gedrückt halten = immer schneller rollen (rollen_takt)
+                    app.rollen = {"taste": name, "seit": jetzt, "zeit": jetzt, "rest": 0.0, "liste": app.liste}
             elif name == "MENU":
                 app.liste = None
             elif name.startswith("DREH"):

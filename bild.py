@@ -217,6 +217,17 @@ class Liste:
                 for _ in range(abs(n[1])):
                     self.nav("runter" if n[1] > 0 else "hoch")
 
+    def rollen(self, d):
+        """Beim Schnellrollen (▲/▼ gehalten): einen Eintrag weiter, Überschriften überspringen, nie über den Rand.
+        False = am Ende, die Wahl bleibt stehen."""
+        i = self.wahl + d
+        while 0 <= i < len(self.zeilen):
+            if not self.zeilen[i].get("kopf"):
+                self.wahl = i
+                return True
+            i += d
+        return False
+
     def zeichnen(self, s):
         app = self.app
         dunkel = pygame.Surface((app.b, app.h), pygame.SRCALPHA)
@@ -352,6 +363,15 @@ class Regal:
                 self.wahl = max(0, min(len(es) - 1, self.wahl + (seite if d > 0 else -seite)))
             else:
                 self._nimm(max(0, min(len(es) - 1, self.wahl + (1 if d > 0 else -1))))
+
+    def rollen(self, d):
+        """Schnellrollen im Regal: eine Reihe weiter, am Rand stehenbleiben."""
+        es = self.faecher[self.fach][1]
+        neu = max(0, min(len(es) - 1, self.wahl + d * self.SPALTEN))
+        if neu == self.wahl:
+            return False
+        self.wahl = neu
+        return True
 
     def zeichnen(self, s):
         app = self.app

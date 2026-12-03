@@ -271,6 +271,71 @@ for _ in range(12):
 foto("10-menue-takt")
 tt("BACK")
 pruef(app.liste is None, "BACK schließt das Menü")
+
+print("▲/▼ in Listen gedrückt halten = immer schneller rollen")
+_zeilen_t = [{"text": "Kopf", "kopf": True}] + [{"text": f"Eintrag {i}", "ok": lambda: None} for i in range(3000)]
+app.liste = bild.Liste(app, "Lange Test-Liste", _zeilen_t)
+pruef(app.liste.wahl == 1, "die Wahl beginnt beim ersten Eintrag (nicht auf der Überschrift)")
+tt("DOWN")
+pruef(app.liste.wahl == 2 and app.rollen is None, "kurz getippt = genau ein Eintrag, danach rollt nichts weiter")
+app.taste("DOWN", True)
+_t0 = app.rollen["seit"]
+_w = app.liste.wahl
+ST.rollen_takt(app, _t0 + 0.35)
+pruef(app.liste.wahl == _w == 3, "gehalten: erst ein Schritt, vor 0,4 s keine Wiederholung")
+
+
+def _rolle_bis(ende, takt=0.055, ab=None):
+    """Den Hauptschleifen-Takt mit gedachter Zeit durchspielen; gibt die Zahl der Schritte zurück"""
+    t, n = ab, 0
+    while t < ende - 1e-9:
+        t = min(ende, t + takt)
+        n += ST.rollen_takt(app, _t0 + t)
+    return n
+
+
+_n1 = _rolle_bis(1.5, ab=0.35)
+_n2 = _rolle_bis(3.0, ab=1.5)
+_n3 = _rolle_bis(5.0, ab=3.0)
+_n4 = _rolle_bis(6.0, ab=5.0)
+pruef(8 <= _n1 <= 11 and 25 <= _n2 <= 29 and 105 <= _n3 <= 116 and 170 <= _n4 <= 182 and _n1 < _n2 < _n3 < _n4,
+      f"halten beschleunigt in Stufen: ~9/s · ~18/s · ~55/s · ~180/s (gemessen {_n1} · {_n2} · {_n3} · {_n4})")
+_w = app.liste.wahl
+app.taste("DOWN", False)
+ST.rollen_takt(app, _t0 + 7.0)
+pruef(app.rollen is None and app.liste.wahl == _w, "loslassen hält sofort an")
+app.taste("UP", True)
+_t0 = app.rollen["seit"]
+_rolle_bis(2.0, ab=0.0)
+_w = app.liste.wahl
+app.taste("ALT", True)
+ST.rollen_takt(app, _t0 + 4.0)
+pruef(app.rollen is None and app.liste.wahl == _w, "eine andere Taste hält das Rollen ebenfalls sofort an")
+app.taste("ALT", False)
+app.taste("UP", False)
+app.halt = None
+app.liste.wahl = 2990
+app.taste("DOWN", True)
+_t0 = app.rollen["seit"]
+_rolle_bis(8.0, ab=0.0)
+pruef(app.liste.wahl == 3000, "am Listenende bleibt die Wahl stehen – kein Sprung an den Anfang")
+app.taste("DOWN", False)
+app.liste.wahl = 5
+app.taste("UP", True)
+_t0 = app.rollen["seit"]
+_rolle_bis(8.0, ab=0.0)
+pruef(app.liste.wahl == 1, "nach oben ebenso: stehen am ersten Eintrag, die Überschrift wird übersprungen")
+app.taste("UP", False)
+app.liste = None
+tt("MENU")
+app.taste("DOWN", True)
+_t0 = app.rollen["seit"]
+_rolle_bis(8.0, ab=0.0)
+_letzt = max(i for i, z_ in enumerate(app.liste.zeilen) if not z_.get("kopf"))
+pruef(app.liste.wahl == _letzt, "im echten Menü: gehalten bis zum letzten Eintrag, dort stehenbleiben")
+app.taste("DOWN", False)
+runde()
+app.liste = None
 app.stil_liste()
 foto("11-stil")
 pruef(app.liste.spalten == 2, "Stil-Wahl ist zweispaltig")

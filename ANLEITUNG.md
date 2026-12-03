@@ -1297,3 +1297,14 @@ Menü → Anzeige → **Hilfs-Anzeige** (drehen). Die bisherige Ansicht bleibt d
 - **Tastenspiegel (zum Lernen):** Rechts ein Abbild aller 20 Tasten in ihren LED-Farben mit Kurzwort; eine gedrückte Taste
   ist umrandet. Die vier Regler stehen darunter als 2 × 2, die Ansicht wird etwas schmaler.
 Beides liest dieselbe Quelle wie die Tasten-LEDs – es stimmt also immer mit dem Licht überein.
+
+## Listen schnell durchrollen (ab 0.90)
+
+In jeder Liste – Menü, Laden, Klang-Regal, Pad-Bänke, Stil-Wahl, Set-Liste und alle anderen – kannst du **▲/▼ gedrückt
+halten**, um immer schneller zu rollen:
+- kurz getippt = ein Eintrag weiter (wie bisher);
+- ab 0,4 s gehalten etwa 9 Einträge je Sekunde, ab 1,5 s etwa 18, ab 3 s etwa 55, ab 5 s etwa 180.
+- **Loslassen hält sofort an**, jede andere Taste ebenso.
+- Am Anfang und am Ende der Liste bleibt die Wahl stehen – beim Schnellrollen springt sie nicht auf die andere Seite.
+  (Einzeln getippt geht es am Ende wie bisher wieder nach oben.)
+Die Drehregler und alle Ansichten außerhalb von Listen bleiben, wie sie waren.
