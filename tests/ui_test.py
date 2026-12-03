@@ -118,6 +118,27 @@ for _ in range(100):                                   # auf langsamen Rechnern 
 pruef(app.spielt() and app.z[1] > 0, f"läuft (Schritt {app.z[1]:.0f}, Muster {M.MUSTER_NAMEN[int(app.z[2])]})")
 foto("2-raster-tekk")
 
+print("Tempo-Ziel beim Würfeln")
+app.e["wurf_bpm"] = 0
+app.wuerfeln("Dubstep")
+pruef(138 <= app.projekt["g"]["bpm"] <= 142, "frei: Dubstep kommt in seinem Tempo")
+app.e["wurf_bpm"] = 124
+app.wuerfeln("Dubstep")
+pruef(app.projekt["g"]["bpm"] == 124, "Ziel 124: der Wurf kommt in 124 BPM")
+_vor = app.projekt["g"]["bpm"]
+app.e["wurf_bpm"] = -1
+app.wuerfeln("Downtempo")
+pruef(app.projekt["g"]["bpm"] == _vor, "„bleibt wie jetzt“: das Tempo bleibt")
+app.wurf_bpm_umschalten()
+pruef(app.wurf_bpm() == 0, "antippen: wieder frei")
+app.wurf_bpm_umschalten()
+pruef(app.wurf_bpm() == 124, "nochmal: zurück zum festen Ziel")
+app.wurf_bpm_dreh(1)
+pruef(app.wurf_bpm() == 125 and "125" in app.wurf_bpm_text(), "drehen stellt das Ziel ein")
+app.e["wurf_bpm"] = 0
+app.wuerfeln("Tekk")
+runde(3, 0.02)
+
 print("Raster: Variationen festhalten, folgen, kopieren")
 import steuerung as ST  # noqa: E402
 

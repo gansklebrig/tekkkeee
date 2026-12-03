@@ -1263,3 +1263,9 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
 - **Kein Geschrei von selbst:** die geschrienen Ork-Rufe, Growls und Psy-Schreie kommen nicht mehr zufällig in einen Track (auch
   nicht als Ruf vor dem Drop – da sprechen jetzt immer Ansagen). Als Pads gibt es sie weiter.
 
+
+## Tempo-Ziel beim Würfeln (ab 0.86)
+
+- Im Stil-Menü (ganz unten) und im Menü unter „Tempo beim Würfeln“: **frei** (jeder Stil würfelt sein eigenes Tempo, wie
+  bisher) · **bleibt wie jetzt** (der neue Track übernimmt das laufende Tempo) · **fest** 60–200 BPM (drehen stellt ein).
+  Antippen schaltet zwischen frei und dem zuletzt gewählten festen Ziel um. Praktisch, wenn die Band ein Tempo hat.

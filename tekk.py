@@ -1463,6 +1463,41 @@ class App:
         return f"{M.NOTEN[m % 12]}{m // 12 - 1 + int(self.projekt['spuren'][self.spur if t is None else t]['p']['okt'])}"
 
     # ------------------------------------------------------------------ Projekt
+    # ---- Tempo-Ziel beim Würfeln: frei (je nach Stil) · bleibt wie jetzt · fest (60–200 BPM)
+    WURF_BPM = [0, -1] + list(range(60, 201))
+
+    def wurf_bpm(self):
+        try:
+            v = int(self.e.get("wurf_bpm", 0))
+        except (TypeError, ValueError):
+            v = 0
+        return v if v in self.WURF_BPM else 0
+
+    def wurf_bpm_ziel(self, alt=None):
+        v = self.wurf_bpm()
+        if v == -1:
+            return float((alt or self.projekt)["g"]["bpm"])
+        return float(v) if v > 0 else None
+
+    def wurf_bpm_text(self):
+        v = self.wurf_bpm()
+        return "frei (je nach Stil)" if v == 0 else ("bleibt wie jetzt" if v == -1 else f"{v} BPM")
+
+    def wurf_bpm_dreh(self, d):
+        i = self.WURF_BPM.index(self.wurf_bpm())
+        v = self.WURF_BPM[max(0, min(len(self.WURF_BPM) - 1, i + (1 if d > 0 else -1) * (1 if abs(d) < 3 else 5)))]
+        if v > 0:
+            self.e["wurf_bpm_fest"] = v
+        self.e["wurf_bpm"] = v
+        json_speichern(EINST, self.e)
+        self.melde("Tempo beim Würfeln: " + self.wurf_bpm_text(), 1.2)
+
+    def wurf_bpm_umschalten(self):
+        v = self.wurf_bpm()
+        self.e["wurf_bpm"] = 0 if v else int(self.e.get("wurf_bpm_fest") or round(float(self.projekt["g"]["bpm"])))
+        json_speichern(EINST, self.e)
+        self.melde("Tempo beim Würfeln: " + self.wurf_bpm_text(), 1.2)
+
     def wuerfeln(self, stil=None):
         self.merken()
         self.duenn = 0                                         # der neue Track kommt vollständig
@@ -1482,6 +1517,9 @@ class App:
         kette_alt, pos_alt = list(alt.get("kette") or []), self.kette_pos
         m_jetzt = int(self.z[2]) % M.NPAT if (self.z and war) else alt.get("akt", 0)
         self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_)
+        ziel_bpm = self.wurf_bpm_ziel(alt)
+        if ziel_bpm:                                        # Tempo-Ziel: der neue Track kommt in diesem Tempo (sonst frei je nach Stil)
+            self.projekt["g"]["bpm"] = ziel_bpm
         self.festhalten = self.kopie = None
         if fest:
             generator.festhalten(self.projekt, alt, fest)
@@ -2099,6 +2137,7 @@ class App:
         z += [{"text": "Eingang direkt hören", "wert": janein("ein_monitor"), "dreh": schalter("ein_monitor")},
               {"text": "Tonart beim Würfeln", "wert": lambda: "wandert (nur in verwandte Tonarten)" if e.get("tonart_wandert", True) else "bleibt, wie sie ist",
                "dreh": lambda d=0: (e.__setitem__("tonart_wandert", not e.get("tonart_wandert", True)), json_speichern(EINST, e))},
+              {"text": "Tempo beim Würfeln (drehen; antippen: frei ⇄ Ziel)", "wert": self.wurf_bpm_text, "dreh": self.wurf_bpm_dreh, "ok": self.wurf_bpm_umschalten},
               {"text": "Übergang beim Würfeln", "wert": lambda: "sofort umschalten" if not e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(e.get("ueb_art")) or "jedes Mal anders"),
                "ok": self.uebergang_liste},
               {"kopf": True, "text": "Pads und Effekt-Würfe"},
@@ -2267,6 +2306,7 @@ class App:
             self.liste = None
         z = [{"text": n, "wert": lambda n=n: f"{generator.STILE[n]['bpm'][0]}–{generator.STILE[n]['bpm'][1]} BPM", "ok": lambda n=n: nimm(n)}
              for n in generator.STIL_NAMEN]
+        z.append({"text": "Tempo-Ziel (drehen)", "wert": self.wurf_bpm_text, "dreh": self.wurf_bpm_dreh, "ok": self.wurf_bpm_umschalten})
         self.liste = B.Liste(self, "Stil für den Würfel", z, generator.STIL_NAMEN.index(self.stil()), spalten=2)
 
     def programm(self, cmd, name):
