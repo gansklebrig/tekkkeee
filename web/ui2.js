@@ -371,6 +371,15 @@ function wurfBlatt() {
     <div class="reihe" style="margin-bottom:6px"><span class="leise">Dieser Wurf:</span>
     <button class="chip gruen${wurfUrteil() === true ? " an" : ""}" data-a="wurfUrteil" data-v="1">+ passt</button>
     <button class="chip rot${wurfUrteil() === false ? " an" : ""}" data-a="wurfUrteil" data-v="0">– nein, neu würfeln</button></div>`;
+  const wb = wurfBpm(), bpmFest = T.e.wurf_bpm_fest || Math.round(T.p.g.bpm);
+  h += klapp("w:bpm", "Tempo-Ziel", () => `<div class="reihe">
+    <button class="chip${wb === 0 ? " an" : ""}" data-a="wurfBpm" data-v="0">frei</button>
+    <button class="chip${wb === -1 ? " an" : ""}" data-a="wurfBpm" data-v="-1">wie jetzt</button>
+    <button class="chip${wb > 0 ? " an" : ""}" data-a="wurfBpm" data-v="${bpmFest}">${bpmFest} BPM</button></div>
+    <div class="reihe eng" style="margin-top:6px"><button class="platz" data-a="wurfBpmSchritt" data-v="-5">−5</button><button class="platz" data-a="wurfBpmSchritt" data-v="-1">−1</button>
+    <button class="platz" data-a="wurfBpmSchritt" data-v="1">+1</button><button class="platz" data-a="wurfBpmSchritt" data-v="5">+5</button></div>
+    <div class="leise" style="margin-top:4px">Frei: jeder Stil würfelt sein eigenes Tempo. Mit Ziel kommt jeder Wurf in diesem Tempo – praktisch, wenn die Band ein Tempo hat.</div>`,
+    wurfBpmText());
   h += klapp("w:art", "Art", () => `<div class="reihe">` + I().arten.map((s) => `<button class="chip${s === T.e.art ? " an" : ""}" data-a="art" data-v="${esc(s)}">${esc(s)}</button>`).join("") + `</div>
     <div class="leise" style="margin-top:6px">${esc(I().arten_text[T.e.art] || "")}</div>`, T.e.art);
   h += klapp("w:fest", "Spuren festhalten", () => `<div class="reihe">` +
@@ -669,6 +678,10 @@ function musterWahl(m) {
 }
 function wurfUrteil() { const u = T.wurfUrteil; return u && u.marke === T.p.name + "|" + T.p.saat ? u.gut : null; }
 let wurfLaeuft = false;
+/* Tempo beim Würfeln: 0 = frei (je nach Stil) · -1 = bleibt wie jetzt · sonst fest 60–200 BPM */
+function wurfBpm() { const v = T.e.wurf_bpm | 0; return v === -1 || (v >= 60 && v <= 200) ? v : 0; }
+function wurfBpmZiel(alt) { const v = wurfBpm(); return v === -1 ? (alt && alt.g ? +alt.g.bpm : null) : (v > 0 ? v : null); }
+function wurfBpmText() { const v = wurfBpm(); return v === 0 ? "frei (je nach Stil)" : v === -1 ? "bleibt wie jetzt" : v + " BPM"; }
 async function wuerfeln() {
   if (wurfLaeuft) return;
   wurfLaeuft = true;
@@ -677,6 +690,8 @@ async function wuerfeln() {
     const war = T.spielt, alt = T.p;
     $("#wurf").classList.remove("dreht"); void $("#wurf").offsetWidth; $("#wurf").classList.add("dreht");
     T.p = py("wuerfeln", T.p, T.e.stil, T.e.art);
+    const zielBpm = wurfBpmZiel(alt);
+    if (zielBpm) T.p.g.bpm = zielBpm;                  // Tempo-Ziel: der neue Track kommt in diesem Tempo (sonst frei je nach Stil)
     T.cur = 0; T.seite = 0; T.figurNr = {}; T.figurName = {};
     liveAus();
     const weich = war && T.e.im_takt && T.e.weich !== false;
@@ -741,6 +756,11 @@ const A = {
   },
   wurfStaerke(el) { T.e.wurf_echo = +el.dataset.v; geaendert(); zeichnen(); },
   stimmFxBlatt() { stimmFxBlatt(); },
+  wurfBpm(el) { const v = +el.dataset.v | 0; T.e.wurf_bpm = v; if (v > 0) T.e.wurf_bpm_fest = v; geaendert(); wurfBlatt(); },
+  wurfBpmSchritt(el) {
+    const v = Math.max(60, Math.min(200, (T.e.wurf_bpm_fest || Math.round(T.p.g.bpm)) + (+el.dataset.v | 0)));
+    T.e.wurf_bpm_fest = v; T.e.wurf_bpm = v; geaendert(); wurfBlatt();
+  },
   stimmFxWahl(el) { T.e.stimm_fx_wahl = +el.dataset.v || 1; T.e.stimm_fx_an = true; padSend(); geaendert(); zeichnen(); if (T.blatt === "stimmfx") stimmFxBlatt(); },
   stimmFxStWahl(el) { T.e.stimm_fx_st = +el.dataset.v; padSend(); geaendert(); zeichnen(); if (T.blatt === "stimmfx") stimmFxBlatt(); },
   stimmFxAn() { stimmFx(); T.e.stimm_fx_an = !T.e.stimm_fx_an; padSend(); geaendert(); zeichnen(); if (T.blatt === "stimmfx") stimmFxBlatt(); },

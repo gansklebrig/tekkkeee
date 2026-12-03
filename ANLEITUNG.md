@@ -236,3 +236,7 @@ Gelöschtes lässt sich zurückholen.
 - **Neues Ladebild:** dieselbe tanzende Gans wie beim Update am Zynthian – zwischen zwei Lautsprecher-Türmen, mit Lichtkegeln und
   Tanzfläche. Der Balken bleibt nie stehen: zwischen zwei echten Schritten kriecht er langsam weiter, ein Glanz läuft durch,
   die Prozentzahl zählt mit.
+
+## Neu in 1.38
+
+- **Tempo-Ziel beim Würfeln** (Würfel-Blatt → „Tempo-Ziel“): frei (jeder Stil sein Tempo) · wie jetzt · fest, mit −5 −1 +1 +5.

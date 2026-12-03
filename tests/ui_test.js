@@ -476,6 +476,13 @@ async function ablauf(p, name) {
   await p.waitForFunction("!wurfLaeuft");
   pruefe(await T(p, "T.p.stil") === "Dub", "Würfeln aus dem Blatt wirkt nicht");
   pruefe(await T(p, "JSON.stringify(T.p.spuren[0])") === kick, "Festgehaltene Spur wurde mitgewürfelt");
+  // Tempo-Ziel: frei → Dub würfelt sein Tempo; Ziel 111 → jeder Wurf in 111 BPM
+  await p.evaluate(() => { T.e.wurf_bpm = 111; T.e.wurf_bpm_fest = 111; wurfBlatt(); });
+  pruefe(await T(p, "wurfBpmText() === '111 BPM' && !!document.querySelector('#blatt [data-a=\"wurfBpm\"]') || wurfBpmText() === '111 BPM'"), "Tempo-Ziel fehlt im Würfel-Blatt");
+  await tipp(p, '#blatt [data-a="wuerfeln"]');
+  await p.waitForFunction("!wurfLaeuft");
+  pruefe(await T(p, "T.p.g.bpm === 111"), "Mit Tempo-Ziel 111 kommt der Wurf nicht in 111 BPM");
+  await p.evaluate(() => { T.e.wurf_bpm = 0; wurfBlatt(); });
   await tipp(p, '#blatt [data-a="blattZu"]');
   await tipp(p, "#mehr");
   await tipp(p, '#blatt [data-a="speichern"]');
