@@ -2275,6 +2275,113 @@ def _arrangieren(p, stil, r):
                 setzen(nr, 7, {0: v})
 
 
+# ---- Tempo-Ziel: derselbe Stil, für ein anderes Tempo neu gerechnet ----
+# Etwa alle 12 BPM Abstand zum eigenen Tempo des Stils eine Stufe. Schneller = luftiger: weniger Sechzehntel in Hats, Bass und
+# Melodie, keine Wirbel, kein Swing, Akkorde wechseln seltener, Kick-Schwanz kürzer, weniger Hall. Die Melodie behält dabei ihr
+# Achtel-Gerüst (das, was man mitsummt) und ihre Töne klingen länger, damit sie trotz weniger Anschlägen eine Linie bleibt.
+# Langsamer = mehr Bewegung: leise Zwischen-Hats, etwas Swing, längere Töne, Akkorde wechseln öfter.
+TEMPO_SCHRITT = 12
+
+
+def tempo_stufe(bpm, natur):
+    return int(round((float(bpm) - float(natur)) / TEMPO_SCHRITT))
+
+
+def _legato(t, L_, bis=4):
+    """Töne bis kurz vor den nächsten Anschlag klingen lassen (höchstens „bis“ Schritte)"""
+    ks = sorted(t)
+    for i, k in enumerate(ks):
+        luecke = (ks[i + 1] if i + 1 < len(ks) else L_) - k
+        t[k][2] = max(t[k][2], min(bis, luecke))
+    return t
+
+
+def _tempo_anpassen(p, stil, natur, r):
+    st = tempo_stufe(p["g"]["bpm"], natur)
+    p["tempo_stufe"] = st
+    if st == 0:
+        return
+    g = p["g"]
+    if st > 0:
+        g["swing"] = round(g["swing"] * max(0.0, 1 - 0.25 * st), 3)
+        g["rev_size"] = round(max(0.3, g["rev_size"] * (1 - 0.03 * st)), 3)
+        if st >= 4 and p.get("akkorde"):
+            p["akkorde"]["schritte"] = 32                              # bei hohem Tempo hält ein Akkord zwei Takte
+        if st >= 5:
+            sp0 = p["spuren"][0]["p"]
+            sp0["decay"] = round(sp0.get("decay", 1.0) * max(0.55, 1 - 0.06 * (st - 4)), 3)
+    else:
+        g["swing"] = round(min(0.22, g["swing"] + 0.02 * -st), 3)
+        g["rev_size"] = round(min(0.98, g["rev_size"] * (1 + 0.03 * -st)), 3)
+        if st <= -4 and p.get("akkorde") and p["akkorde"].get("schritte", 16) == 32:
+            p["akkorde"]["schritte"] = 16
+    for mu in p["muster"]:
+        L_ = mu["len"]
+        for t_ in range(NT):
+            zeile = mu["spuren"][t_]
+            t = {k: list(zeile[k]) for k in range(L_) if zeile[k]}
+            if not t:
+                continue
+            t = _tempo_spur(t_, t, st, L_, r)
+            for k in range(L_):
+                zeile[k] = t.get(k)
+
+
+def _tempo_spur(t_, t, st, L_, r):
+    if st > 0:
+        for s in t.values():                                           # Wirbel werden bei hohem Tempo zum Maschinengewehr
+            s[4] = min(s[4], 2 if st < 4 else 1)
+        if t_ == 0:
+            if st >= 4:
+                t = {k: s for k, s in t.items() if k % 2 == 0}
+            if st >= 7:
+                t = {k: s for k, s in t.items() if k % 4 == 0} or t
+        elif t_ == 1:
+            t = {k: s for k, s in t.items() if not (s[0] < 60 + 6 * min(st, 4) and k % 4)}   # Geister-Schläge raus
+            if st >= 5:
+                t = {k: s for k, s in t.items() if k % 2 == 0} or t
+        elif t_ == 2:
+            t = ausduennen(t, max(4, 16 - 2 * st), L_)
+            if st >= 6:
+                off = {k: s for k, s in t.items() if k % 4 == 2}
+                t = off if len(off) >= 2 else t
+        elif t_ == 3:
+            t = ausduennen(t, max(2, 8 - st), L_)
+        elif t_ == 4:
+            t = ausduennen(t, max(4, int(14 - 1.5 * st)), L_)
+            if st >= 6:
+                t = {k: s for k, s in t.items() if k % 2 == 0} or t
+        elif t_ in (5, 6):
+            t = ausduennen(t, max(3, 12 - st), L_)
+            if st >= 6:                                                # auf Achtel ziehen statt streichen: Tonfolge und Hook bleiben
+                acht = {k: v for k, v in t.items() if k % 2 == 0}
+                for k in sorted(k for k in t if k % 2):
+                    frei = [z for z in (k - 1, k + 1, k - 3, k + 3) if 0 <= z < L_ and z % 2 == 0 and z not in acht]
+                    if frei:
+                        acht[frei[0]] = t[k]
+                t = acht or t
+            t = _legato(t, L_, 2 + min(4, st // 2))
+        elif t_ == 7 and st >= 3:
+            erst = min(t)
+            t = {erst: t[erst]}
+        return t
+    tief = -st                                                         # langsamer als der Stil
+    if t_ == 2 and tief >= 2:
+        for tk in range((L_ + 15) // 16):
+            im = [k for k in t if k // 16 == tk]
+            if len(im) <= 8:
+                for k in range(tk * 16 + 1, min(L_, tk * 16 + 16), 2):
+                    if k not in t and r.random() < min(0.75, 0.2 * tief):
+                        t[k] = schritt(vel=r.choice([38, 46, 54]), prob=r.choice([60, 80, 100]))
+        if tief >= 3 and t:
+            k = r.choice(sorted(t))
+            t[k][4] = max(t[k][4], 2)                                  # ein kleiner Hat-Wirbel bringt Leben in langsame Takte
+    elif t_ in (4, 5, 6) and tief >= 2:
+        t = _legato(t, L_, 2 + min(4, tief // 2))
+    return t
+
+
+
 def _platz_fuer_melodie(p, stil):
     """Platz für die Melodie: wo sie spielt, treten die anderen zurück – wie in einem gemischten Track, in dem die Hook vorne steht.
       Stab/Arp (Spur 6): höchstens zwei Anschläge je Takt, nie auf demselben Sechzehntel wie die Melodie (lange Flächen bleiben)
@@ -2531,7 +2638,7 @@ def _feinschliff(p, stil):
         bass["sc"] = 0.45                                        # der Bass macht der Kick Platz: kurz, nur am Anschlag
 
 
-def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None):
+def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None, bpm=None):
     if stil not in STILE:
         stil = "Tekk"
     if art not in ARTEN or art == "Gemischt":
@@ -2562,6 +2669,9 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         if art == "Verträumt":
             tempo = (tempo[0], (tempo[0] + tempo[1]) // 2)
         p["g"].update(bpm=rh.randint(*tempo), swing=round(rh.uniform(*sw), 3))
+    natur = float(p["g"]["bpm"])                       # das Tempo, das der Stil selbst gewürfelt hätte
+    if bpm:                                            # Tempo-Ziel: ab hier wird für dieses Tempo gerechnet (Liedlänge, Dichte, Akkordwechsel)
+        p["g"]["bpm"] = max(40, min(300, int(round(float(bpm)))))
     if alt:                                            # Eingang und MIDI-Kanäle gehören zum Aufbau, nicht zum Track
         for k in ("in_gain", "in_dly", "in_rev", "in_tune", "vol"):
             p["g"][k] = alt["g"].get(k, p["g"][k])
@@ -2862,6 +2972,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p["kette"], p["kette_n"] = _entschaerfen(random.Random(f"{stil}/{saat}/kette-ruhiger"), p["kette"], p["kette_n"], p["form"], float(p["g"]["bpm"]))
     _arrangieren(p, stil, random.Random(f"{stil}/{saat}/arrangeur"))
     _platz_fuer_melodie(p, stil)
+    if bpm:
+        _tempo_anpassen(p, stil, natur, random.Random(f"{stil}/{saat}/tempo"))
     folgend = [t_ for t_ in range(NT) if p["spuren"][t_]["p"].get("folgt") == 1]
     for mu in p["muster"]:
         an_akkorden_teilen(mu["spuren"], mu["len"], p.get("akkorde") or {}, folgend)

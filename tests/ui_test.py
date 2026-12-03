@@ -135,6 +135,11 @@ app.wurf_bpm_umschalten()
 pruef(app.wurf_bpm() == 124, "nochmal: zurück zum festen Ziel")
 app.wurf_bpm_dreh(1)
 pruef(app.wurf_bpm() == 125 and "125" in app.wurf_bpm_text(), "drehen stellt das Ziel ein")
+app.e["wurf_bpm"] = 280
+pruef(app.wurf_bpm() == 280, "Ziel geht bis 280 BPM")
+app.wuerfeln("Hardtekk")
+pruef(app.projekt["g"]["bpm"] == 280 and app.projekt.get("tempo_stufe", 0) > 0, "Wurf mit 280 BPM: für das Tempo gerechnet")
+app.e["wurf_bpm"] = 125
 app.e["wurf_bpm"] = 0
 app.wuerfeln("Tekk")
 runde(3, 0.02)

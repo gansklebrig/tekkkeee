@@ -52,22 +52,16 @@ assert len(klang.auswahl("pad")) >= 100 and all(klang.merkmal(k) for k in klang.
 # Würfel: der Ruf vor dem Drop
 gesprochen = geschrien = 0
 for stil in generator.STILE:
-    fam = generator.bau_familie(stil)
-    hart = fam == "core" or generator.STILE[stil].get("psy") == 2
     for saat in range(40):
         p = modell.neues_projekt()
         generator._stimmen_klaenge(p, stil, random.Random(f"{stil}/{saat}"))
         if not p["_ruf"]:
             continue
         k = p["spuren"][7]["eigen"]
-        if hart:
-            assert k.startswith("frei/stimme "), (stil, k)
-            geschrien += 1
-        else:
-            assert k.startswith("frei/pad "), (stil, k)
-            gesprochen += 1
+        assert k.startswith("frei/pad "), (stil, k)             # seit 0.85 auch in Core/Dark Psy: Ansagen statt Geschrei
+        gesprochen += 1
 assert gesprochen > 20, gesprochen
-print(f"Pads: {len(pads.BANK_NAMEN)} Bänke vollständig, vor dem Drop {gesprochen}-mal gesprochen, {geschrien}-mal geschrien (nur Core/Dark Psy)")
+print(f"Pads: {len(pads.BANK_NAMEN)} Bänke vollständig, vor dem Drop {gesprochen}-mal gesprochen, nie geschrien")
 
 # Ausblenden und Lieblinge
 import lieblinge as _lb  # noqa: E402

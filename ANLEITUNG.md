@@ -1267,5 +1267,16 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
 ## Tempo-Ziel beim Würfeln (ab 0.86)
 
 - Im Stil-Menü (ganz unten) und im Menü unter „Tempo beim Würfeln“: **frei** (jeder Stil würfelt sein eigenes Tempo, wie
-  bisher) · **bleibt wie jetzt** (der neue Track übernimmt das laufende Tempo) · **fest** 60–200 BPM (drehen stellt ein).
+  bisher) · **bleibt wie jetzt** (der neue Track übernimmt das laufende Tempo) · **fest** 60–280 BPM (drehen stellt ein).
   Antippen schaltet zwischen frei und dem zuletzt gewählten festen Ziel um. Praktisch, wenn die Band ein Tempo hat.
+
+
+## Würfeln fürs Tempo-Ziel (ab 0.87)
+
+- Mit Tempo-Ziel wird der Track **für dieses Tempo gerechnet**, nicht nur schneller oder langsamer abgespielt. Etwa alle 12 BPM
+  Abstand zum eigenen Tempo des Stils ändert sich der Aufbau eine Stufe:
+  - **schneller:** weniger Sechzehntel in Hats, Bass und Melodie, keine Wirbel, kein Swing, die Kick wird kürzer, weniger Hall,
+    Akkorde halten zwei Takte. Die Melodie behält ihr Achtel-Gerüst und klingt länger – sie bleibt mitsummbar.
+  - **langsamer:** leise Zwischen-Hats, etwas mehr Swing, ein kleiner Hat-Wirbel, längere Bass- und Melodietöne, Akkorde
+    wechseln öfter.
+- Das Ziel geht jetzt bis **280 BPM** – z. B. Hardtekk, Psycore oder Hi-Tech als Party-Brett.

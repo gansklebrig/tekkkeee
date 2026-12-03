@@ -1463,8 +1463,8 @@ class App:
         return f"{M.NOTEN[m % 12]}{m // 12 - 1 + int(self.projekt['spuren'][self.spur if t is None else t]['p']['okt'])}"
 
     # ------------------------------------------------------------------ Projekt
-    # ---- Tempo-Ziel beim Würfeln: frei (je nach Stil) · bleibt wie jetzt · fest (60–200 BPM)
-    WURF_BPM = [0, -1] + list(range(60, 201))
+    # ---- Tempo-Ziel beim Würfeln: frei (je nach Stil) · bleibt wie jetzt · fest (60–280 BPM)
+    WURF_BPM = [0, -1] + list(range(60, 281))
 
     def wurf_bpm(self):
         try:
@@ -1516,10 +1516,8 @@ class App:
         self.wurf_davor = json.dumps(M._packen(alt))          # für „zurück zum letzten Wurf“ (ZS3 + ALT)
         kette_alt, pos_alt = list(alt.get("kette") or []), self.kette_pos
         m_jetzt = int(self.z[2]) % M.NPAT if (self.z and war) else alt.get("akt", 0)
-        self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_)
-        ziel_bpm = self.wurf_bpm_ziel(alt)
-        if ziel_bpm:                                        # Tempo-Ziel: der neue Track kommt in diesem Tempo (sonst frei je nach Stil)
-            self.projekt["g"]["bpm"] = ziel_bpm
+        ziel_bpm = self.wurf_bpm_ziel(alt)                  # Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
+        self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_, bpm=ziel_bpm)
         self.festhalten = self.kopie = None
         if fest:
             generator.festhalten(self.projekt, alt, fest)

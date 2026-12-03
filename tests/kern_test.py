@@ -847,6 +847,49 @@ _ges = [(st_, sd_, sp_.get("eigen")) for st_ in generator.STIL_NAMEN for sd_ in 
         if any(w_ in sp_.get("eigen", "") + " " for w_ in generator.WUERFEL_NIE)]
 pruef(not _ges, f"kein Geschrei (Ork-Rufe, Growls, Schreie) von selbst im Track {_ges[:3]}")
 
+print("Tempo-Ziel (0.87): jeder Stil wird für das gewünschte Tempo neu gerechnet")
+
+
+def _anschlaege(p_, spuren_):
+    return sum(1 for mu_ in p_["muster"] for t_ in spuren_ for s_ in mu_["spuren"][t_][:mu_["len"]] if s_)
+
+
+_kaputt, _voller, _stumm, _wirbel = [], [], [], 0
+for st_ in generator.STIL_NAMEN:
+    for sd_ in range(2):
+        eigen_ = generator.erzeugen(st_, saat=sd_)
+        for z_ in (60, 140, 280):
+            try:
+                p_ = generator.erzeugen(st_, saat=sd_, bpm=z_)
+            except Exception as e_:
+                _kaputt.append(f"{st_}/{sd_}/{z_}: {e_}")
+                continue
+            if p_["g"]["bpm"] != z_:
+                _kaputt.append(f"{st_}/{sd_}/{z_}: Tempo {p_['g']['bpm']}")
+            stufe_ = generator.tempo_stufe(z_, eigen_["g"]["bpm"])
+            if stufe_ >= 3 and _anschlaege(p_, (2, 3, 4, 5, 6)) > _anschlaege(eigen_, (2, 3, 4, 5, 6)):
+                _voller.append(f"{st_}/{sd_}/{z_}")
+            if stufe_ >= 2 and any(s_[4] > 2 for mu_ in p_["muster"] for t_ in range(8) for s_ in mu_["spuren"][t_] if s_):
+                _wirbel += 1
+            for nr_, mu_ in enumerate(eigen_["muster"]):            # wo eine Melodie war, bleibt eine (mindestens drei Töne)
+                for t_ in (5, 6):
+                    vor_ = sum(1 for s_ in mu_["spuren"][t_][:mu_["len"]] if s_)
+                    nach_ = sum(1 for s_ in p_["muster"][nr_]["spuren"][t_][:mu_["len"]] if s_)
+                    if vor_ >= 3 and nach_ < 2:
+                        _stumm.append(f"{st_}/{sd_}/{z_}/M{nr_}/S{t_}")
+pruef(not _kaputt, f"alle Stile würfeln bei 60–280 BPM {_kaputt[:3]}")
+pruef(not _voller, f"deutlich schneller = luftiger, nie voller {_voller[:3]}")
+pruef(_wirbel == 0, "bei hohem Tempo keine Dreifach-Wirbel")
+pruef(not _stumm, f"die Melodie bleibt eine Melodie (nie ganz ausgedünnt) {_stumm[:3]}")
+_a = generator.erzeugen("Techno", saat=4)
+_b = generator.erzeugen("Techno", saat=4, bpm=_a["g"]["bpm"] - 40)
+pruef(_anschlaege(_b, (2,)) >= _anschlaege(_a, (2,)) and _b["g"]["swing"] > _a["g"]["swing"], "langsamer: mehr leise Hats und etwas Swing")
+_c = generator.erzeugen("Hardtekk", saat=2, bpm=280)
+pruef(_c["akkorde"]["schritte"] == 32 and _c["spuren"][0]["p"]["decay"] < generator.erzeugen("Hardtekk", saat=2)["spuren"][0]["p"]["decay"],
+      "280 BPM: Akkorde halten zwei Takte, die Kick wird kürzer")
+pruef(generator.erzeugen("Acid", saat=9, bpm=150) == generator.erzeugen("Acid", saat=9, bpm=150), "derselbe Wurf mit demselben Ziel klingt gleich")
+
+
 if fehler:
     print(f"{len(fehler)} Fehler:", *fehler, sep="\n  ")
     sys.exit(1)
