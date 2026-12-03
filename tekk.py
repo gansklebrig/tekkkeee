@@ -425,6 +425,7 @@ class App:
         self.festhalten = None             # Raster: festgehaltene Variation (wird bearbeitet, während woanders gespielt wird) – None = folgt dem Takt
         self.kopie = None                  # Raster: Kopieren läuft – {"quelle", "ziele", "nur_spur"}
         self.chip_druck = None             # Raster: gerade gedrückter Variations-Chip (Nummer, Zeit) – für langes Drücken
+        self.fx_druck = None               # Bühne: seit wann der FX-Knopf gedrückt ist (halten = Einstellungen)
         self.rmodus = "schritt"            # Regler im Raster: „schritt“ (Ton, Anschlag …) oder „spur“ (Figur, Dichte …)
         self.figur_nr = {}
         self.figur_name = {}
@@ -2883,7 +2884,24 @@ class App:
     STIMM_FX = ["aus", "Radio", "Rückwärts", "Tief (Dämon)", "Hoch (Kind)", "Stotter", "Einfrieren", "Chor", "Wortsalat"]
     STIMM_FX_FARBE = [B.TX2, B.ORANGE, B.ROSA, B.ROT, B.GELB, B.ROSA, B.GOLD2, B.VIOLETT, B.GRUEN]
 
-    def stimm_fx(self):
+    def stimm_fx_liste(self):
+        """FX-Knopf gehalten: welcher Effekt (antippen = dieser, an) und wie stark (drehen)"""
+        z = [{"kopf": True, "text": "Effekt – antippen schaltet ihn an"}]
+        for k in range(1, len(self.STIMM_FX)):
+            z.append({"text": self.STIMM_FX[k], "wert": (lambda k=k: "● an" if self.stimm_fx() == k else ("zuletzt" if self.stimm_fx(zuletzt=True) == k and not self.stimm_fx() else "")),
+                      "ok": lambda k=k: self.stimm_fx_setzen(k)})
+        z.append({"kopf": True, "text": "Stärke"})
+        z.append({"text": "Stärke (drehen)", "wert": lambda: f"{self.stimm_fx_st() * 100:.0f} %", "dreh": lambda d: self.stimm_fx_st_dreh(d),
+                  "ok": lambda: self.stimm_fx_st_dreh(wert=0.5)})
+        z.append({"text": "Effekt aus", "wert": lambda: "" if self.stimm_fx() else "● aus", "ok": lambda: self.stimm_fx_setzen(0)})
+        self.liste = B.Liste(self, "Stimm-Effekt auf den Pads", z)
+
+    def stimm_fx(self, zuletzt=False):
+        if zuletzt:
+            try:
+                return max(1, min(len(self.STIMM_FX) - 1, int(self.e.get("stimm_fx", 0) or self.e.get("stimm_fx_zuletzt", 1) or 1)))
+            except (TypeError, ValueError):
+                return 1
         try:
             return max(0, min(len(self.STIMM_FX) - 1, int(self.e.get("stimm_fx", 0))))
         except (TypeError, ValueError):
@@ -2895,8 +2913,8 @@ class App:
         except (TypeError, ValueError):
             return 0.5
 
-    def stimm_fx_name(self, kurz=False):
-        n = self.STIMM_FX[self.stimm_fx()]
+    def stimm_fx_name(self, kurz=False, zuletzt=False):
+        n = self.STIMM_FX[self.stimm_fx(zuletzt=zuletzt)]
         return n.split(" (")[0] if kurz else n
 
     def stimm_fx_dreh(self, d, rund=True):
@@ -3148,10 +3166,12 @@ class App:
         self.melde("Bühne: " + dict(self.BUEHNEN_LAYOUTS)[self.buehnen_layout()], 1.5)
 
     def pad_kategorie_liste(self):
-        """Bank-Menü, erste Stufe: die Überbegriffe (Griechen, Nietzsche, Feminismus …) – antippen = deren Bänke zeigen"""
+        """Bank-Menü: die Überbegriffe (Griechen, Nietzsche, Feminismus …) – antippen = gleich in die erste Bank davon
+        (weiterschalten mit ◂ ▸ über den Pads); „Alle Gruppen“ zeigt die Bänke einzeln"""
         kats = self.pad_kategorien()
         hier = pads.kategorie(self.pad_bank())
-        z = [{"text": f"{k} · {len(bs)}", "ok": lambda k=k: self.pad_bank_liste(k), **({"farbe": B.GOLD2} if k == hier else {})} for k, bs in kats]
+        z = [{"text": f"{k} · {len(bs)}", "ok": lambda bs=bs: self._pad_bank_nehmen(bs[0]), **({"farbe": B.GOLD2} if k == hier else {})}
+             for k, bs in kats if bs]
         z.append({"text": "Alle Gruppen auf einer Seite", "ok": lambda: self.pad_bank_liste()})
         self.liste = B.Liste(self, "Pad-Bank wählen · Überbegriff", z, next((i for i, (k, _) in enumerate(kats) if k == hier), 0), spalten=2)
 

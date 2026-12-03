@@ -36,6 +36,24 @@ def knopf(app, rect, label, tipp=None, aktiv=False, farbe=B.GOLD, groesse=15, do
         app.zonen.neu(rect, down=down, up=up, tipp=tipp)
 
 
+def stimm_fx_knopf(app, rect, label, fx, groesse):
+    """Stimm-Effekt: antippen = an/aus (der zuletzt gewählte) · halten = Einstellungen (welcher Effekt, wie stark)"""
+    d = app.fx_druck
+    if d is not None and time.monotonic() - d > 0.55:
+        app.fx_druck = None
+        if app.zonen.aktiv is not None:
+            app.stimm_fx_liste()
+
+    def runter(q):
+        app.fx_druck = time.monotonic()
+
+    def hoch(q):
+        if app.fx_druck is not None:                  # kurz: an/aus
+            app.fx_druck = None
+            app._stimm_fx_aus()
+    knopf(app, rect, label, aktiv=bool(fx), farbe=app.STIMM_FX_FARBE[fx or app.stimm_fx(zuletzt=True)], groesse=groesse, down=runter, up=hoch)
+
+
 def zeichnen(app):
     s = app.s
     app.y0 = (app.h - S(480)) // 2
@@ -573,8 +591,7 @@ def _buehne_klassisch(app):
     _bank_leiste(app, 312, 266, 376, 30)                        # Bank-Leiste: ◂ vier Kategorien ▸
     fx = app.stimm_fx()                                         # darunter: Stimm-Effekt (antippen = nächster; REC + Regler 1/2), Pegel, Mikro
     rf = _r(app, 312, 300, 170, 22)
-    knopf(app, rf, ("FX " + app.stimm_fx_name()) if fx else "FX aus", tipp=lambda q: app.stimm_fx_dreh(1), aktiv=bool(fx),
-          farbe=app.STIMM_FX_FARBE[fx], groesse=11)
+    stimm_fx_knopf(app, rf, ("FX " + app.stimm_fx_name()) if fx else ("FX " + app.stimm_fx_name(zuletzt=True) + " aus"), fx, 11)
     if fx:                                                      # die Stärke als feiner Strich unten im Knopf
         B.kasten(s, app.STIMM_FX_FARBE[fx], (rf.x + S(6), rf.bottom - S(3), max(1, int((rf.w - S(12)) * app.stimm_fx_st())), S(2)), 0)
     knopf(app, _r(app, 486, 300, 96, 22), f"Pegel {int(round(app.pad_wert('pad_laut') * 100))} %", tipp=lambda q: app.pad_pegel_weiter(), groesse=11)
@@ -767,8 +784,7 @@ def _pad_unterzeile(app, x, y, w, h, fx_knopf=True):
     if fx_knopf:
         fx = app.stimm_fx()
         rf = _r(app, xx, y, 112, h)
-        knopf(app, rf, ("FX " + app.stimm_fx_name(True)) if fx else "FX aus", tipp=lambda q: app.stimm_fx_dreh(1), aktiv=bool(fx),
-              farbe=app.STIMM_FX_FARBE[fx], groesse=12)
+        stimm_fx_knopf(app, rf, ("FX " + app.stimm_fx_name(True)) if fx else "FX aus", fx, 12)
         if fx:
             B.kasten(s, app.STIMM_FX_FARBE[fx], (rf.x + S(6), rf.bottom - S(4), max(1, int((rf.w - S(12)) * app.stimm_fx_st())), S(2)), 0)
         xx += 116

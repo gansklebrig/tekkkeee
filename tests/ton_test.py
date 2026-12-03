@@ -396,6 +396,55 @@ for i, (von, nach, art, mu) in enumerate([("Psycore", "Psycore", "fluss", 2), ("
     pruef(sauber and spitze <= 1.0001 and still_sek <= 3.0 and dauer < 60, f"{von} → {nach} ({kind}, {dauer:.0f} s): längste Stille {still_sek:.1f} s, Spitze {spitze:.2f}")
 
 print()
+print("9. Stimm-Effekte auf den Pads: jeder verändert hörbar, auch mitten im Satz, und klingt nach seinem Namen")
+m = neue_maschine()
+m.befehl({"c": "play", "an": 0})
+satz = next(n for n in klang.frei_liste() if n.startswith("pad Lesung Hume"))
+slot_s = klang.frei_slot(satz)
+
+
+def pad_lauf(fx, wann):
+    """Satz anspielen; Effekt fx vorher (wann=0) oder nach 0,4 s (wann=1) einschalten → 1,2 s Ton ab dem Umschalten"""
+    m.befehl({"c": "pad_fx", "art": 0, "st": 0.6})
+    m.befehl({"c": "pad_stop"})
+    rechnen(m, 0.3)
+    if wann == 0:
+        m.befehl({"c": "pad_fx", "art": fx, "st": 0.6})
+    m.befehl({"c": "pad", "slot": slot_s, "rate": 1.0, "gain": 0.3, "q": 0})
+    rechnen(m, 0.4) if wann else None
+    if wann:
+        m.befehl({"c": "pad_fx", "art": fx, "st": 0.6})
+    return rechnen(m, 1.2).mean(axis=1)
+
+
+def band(x, lo, hi):
+    S_ = np.abs(np.fft.rfft(x)) ** 2
+    f_ = np.fft.rfftfreq(len(x), 1 / RATE)
+    return float(S_[(f_ >= lo) & (f_ < hi)].sum()) + 1e-12
+
+
+def schwerpunkt(x):
+    S_ = np.abs(np.fft.rfft(x)) ** 2                          # nach Leistung gewichtet: die Stimme zählt, nicht das Rauschen
+    f_ = np.fft.rfftfreq(len(x), 1 / RATE)
+    return float((S_ * f_).sum() / (S_.sum() + 1e-12))
+
+
+roh = {w: pad_lauf(0, w) for w in (0, 1)}
+namen_ = ["aus", "Radio", "Rückwärts", "Tief", "Hoch", "Stotter", "Einfrieren", "Chor", "Wortsalat"]
+for fx in range(1, 9):
+    for w in (0, 1):
+        x_ = pad_lauf(fx, w)
+        anders = rms(x_ - roh[w]) / max(1e-6, rms(roh[w]))
+        pruef(np.isfinite(x_).all() and float(np.abs(x_).max()) <= 1.0001 and anders > 0.25,
+              f"{namen_[fx]} {'von Anfang an' if w == 0 else 'mitten im Satz eingeschaltet'}: hörbar anders ({anders:.2f})")
+x_ = pad_lauf(1, 0)
+pruef(10 * np.log10(band(x_, 40, 250) / band(roh[0], 40, 250)) < -12 and 10 * np.log10(band(x_, 5000, 16000) / band(roh[0], 5000, 16000)) < -12,
+      "Radio: Tiefen und Höhen sind weg (nur das schmale Band bleibt)")
+pruef(schwerpunkt(pad_lauf(3, 0)[:int(0.5 * RATE)]) < 0.85 * schwerpunkt(roh[0][:int(0.5 * RATE)]) and schwerpunkt(pad_lauf(4, 0)[:int(0.5 * RATE)]) > 1.15 * schwerpunkt(roh[0][:int(0.5 * RATE)]), "Tief klingt tiefer, Hoch höher")
+x_ = pad_lauf(7, 1)
+pruef(rms(x_) > 1.15 * rms(roh[1]), "Chor mitten im Satz: Stimmen kommen dazu")
+m.befehl({"c": "pad_fx", "art": 0, "st": 0.5})
+
 if fehler:
     print(f"{len(fehler)} Fehler:", *fehler, sep="\n  ")
     sys.exit(1)

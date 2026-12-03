@@ -283,21 +283,48 @@ static void fire_step(int64_t k, uint32_t off) {
 enum { PFX_AUS, PFX_RADIO, PFX_RUECK, PFX_TIEF, PFX_HOCH, PFX_STOTTER, PFX_FREEZE, PFX_CHOR, PFX_SALAT, PFX_N };
 typedef struct {
     double pos; float rate, gain, fade, ein; int on, slot, dir;
-    int st_n; double st_t, st_len;            /* Stotter: Wiederholungen übrig, Zeit im Stück, Stücklänge (Ausgaberahmen) */
+    int st_n; double st_t, st_len, st_anf;    /* Stotter: Wiederholungen übrig, Zeit im Stück, Stücklänge (Ausgaberahmen), Stückanfang */
+    int chor;                                 /* 1 = eine Chor-Stimme (Terz/Quinte zu einer anderen) */
     int fr; double fr_t, fr_g0, fr_ph;         /* Einfrieren: 0 nein · 1 wartet · 2 steht; Wartezeit, Korn-Anfang, Phase */
     double sa_t, lauf;                        /* Wortsalat: Zeit bis zum nächsten Sprung · Laufzeit insgesamt */
 } PVoice;
 static PVoice padv[NPADV];
 static struct { int slot, on; float rate, gain; int64_t step; } padq[NPADQ];
-static int pad_fx = 0; static float pad_fx_st = 0.5f, pad_tief_s = 1.0f; static Svf pad_rf[2];
+static int pad_fx = 0; static float pad_fx_st = 0.5f, pad_tief_s = 1.0f; static Svf pad_rf[4];
+static double pad_stepl(void) { return E.inc > 1e-9 ? 1.0 / E.inc : E.sr * 0.125; }
+static PVoice *pad_start(int slot, float rate, float gain);
+static void pad_chor_dazu(PVoice *v);
+/* Effekt wechseln: wirkt sofort – auch auf Sätze, die gerade laufen (vorher erst beim nächsten Anschlag) */
 void tm_pad_fx(int art, float staerke) {
     if (art < 0 || art >= PFX_N) art = 0;
-    if (pad_fx == PFX_FREEZE && art != PFX_FREEZE)                       /* Einfrieren aus: was steht, läuft weiter */
-        for (int i = 0; i < NPADV; i++) padv[i].fr = 0;
-    pad_fx = art; pad_fx_st = clampf(staerke, 0, 1);
+    int alt = pad_fx;
+    pad_fx_st = clampf(staerke, 0, 1);
+    if (art == alt) return;
+    for (int i = 0; i < NPADV; i++) {                                    /* was der alte Effekt angerichtet hat, lösen */
+        PVoice *v = &padv[i];
+        if (!v->on) continue;
+        if (alt == PFX_FREEZE) v->fr = 0;                                /* Einfrieren aus: was steht, läuft weiter */
+        if (alt == PFX_STOTTER) v->st_n = 0;
+        if (alt == PFX_SALAT) v->sa_t = 0;
+        if (alt == PFX_RUECK && v->dir < 0) v->dir = 1;
+        if (alt == PFX_CHOR && v->chor && v->fade <= 0) v->fade = 1.0f;
+    }
+    pad_fx = art;
+    int n0 = NPADV;
+    for (int i = 0; i < n0; i++) {                                       /* und den neuen gleich anwenden */
+        PVoice *v = &padv[i];
+        if (!v->on || v->fade > 0 || v->chor) continue;
+        int len = E.slen[v->slot];
+        if (art == PFX_RUECK) { v->dir = -1; if (v->pos > len - 2) v->pos = len - 2; }
+        if (art == PFX_STOTTER) {                                        /* das gerade klingende Stück wiederholen */
+            v->st_n = 2 + (int)(pad_fx_st * 6); v->st_len = pad_stepl() * (pad_fx_st > 0.75f ? 0.5 : 1.0); v->st_t = 0; v->st_anf = v->pos;
+        }
+        if (art == PFX_FREEZE) { v->fr = 1; v->fr_t = 1; }
+        if (art == PFX_SALAT) v->sa_t = pad_stepl() * 0.5;
+        if (art == PFX_CHOR) pad_chor_dazu(v);
+    }
 }
-static double pad_stepl(void) { return E.inc > 1e-9 ? 1.0 / E.inc : E.sr * 0.125; }
-static void pad_start(int slot, float rate, float gain) {
+static PVoice *pad_start(int slot, float rate, float gain) {
     int w = 0; float leise = 1e9f;
     for (int i = 0; i < NPADV; i++) { if (!padv[i].on) { w = i; break; } if (padv[i].gain < leise) { leise = padv[i].gain; w = i; } }
     if (pad_fx != PFX_CHOR)
@@ -310,20 +337,29 @@ static void pad_start(int slot, float rate, float gain) {
     int len = E.slen[slot];
     if (pad_fx == PFX_RUECK) { v->dir = -1; v->pos = len - 2; v->ein = 0; }
     if (pad_fx == PFX_STOTTER) {                                        /* 2–8 Wiederholungen eines Sechzehntels (stark: Zweiunddreißigstel) */
-        v->st_n = 2 + (int)(pad_fx_st * 6); v->st_len = pad_stepl() * (pad_fx_st > 0.75f ? 0.5 : 1.0);
+        v->st_n = 2 + (int)(pad_fx_st * 6); v->st_len = pad_stepl() * (pad_fx_st > 0.75f ? 0.5 : 1.0); v->st_anf = v->pos;
     }
     if (pad_fx == PFX_FREEZE) { v->fr = 1; v->fr_t = 0.25 * E.sr; }
     if (pad_fx == PFX_SALAT) v->sa_t = pad_stepl() * 2;
+    return v;
+}
+/* Chor: zu einer laufenden Stimme Terz (aus der Tonleiter: klein oder groß) und Quinte dazu – an derselben Stelle im Satz */
+static void pad_chor_dazu(PVoice *q) {
+    int maske = (int)E.g[G_SCALE], terz = (maske > 0 && (maske >> 3 & 1)) ? 3 : 4;
+    float mix = 0.35f + 0.55f * pad_fx_st;
+    float r[3] = { exp2f(terz / 12.0f) * 1.003f, exp2f(7 / 12.0f) * 0.997f, 0.5f };
+    int n = pad_fx_st > 0.6f ? 3 : 2;                                    /* stark: eine Oktave tiefer dazu */
+    PVoice basis = *q;
+    for (int k = 0; k < n; k++) {
+        PVoice *v = pad_start(basis.slot, basis.rate * r[k], basis.gain * mix * (k == 2 ? 0.8f : 1.0f));
+        if (v == q) continue;                                            /* alle Stimmen belegt und gerade diese verdrängt: lieber ohne */
+        v->chor = 1; v->pos = basis.pos; v->dir = basis.dir; v->ein = basis.lauf > 0 ? 0 : 1.0f;
+        v->st_n = 0; v->fr = 0; v->sa_t = 0;
+    }
 }
 static void pad_ausloesen(int slot, float rate, float gain) {
-    pad_start(slot, rate, gain);
-    if (pad_fx == PFX_CHOR) {                                            /* Terz (aus der Tonleiter: klein oder groß) und Quinte dazu */
-        int maske = (int)E.g[G_SCALE], terz = (maske > 0 && (maske >> 3 & 1)) ? 3 : 4;
-        float mix = 0.35f + 0.55f * pad_fx_st;
-        pad_start(slot, rate * exp2f(terz / 12.0f) * 1.003f, gain * mix);
-        pad_start(slot, rate * exp2f(7 / 12.0f) * 0.997f, gain * mix);
-        if (pad_fx_st > 0.6f) pad_start(slot, rate * 0.5f, gain * mix * 0.8f);   /* stark: eine Oktave tiefer dazu */
-    }
+    PVoice *v = pad_start(slot, rate, gain);
+    if (pad_fx == PFX_CHOR) pad_chor_dazu(v);
 }
 void tm_pad(int slot, float rate, float gain, int quant) {
     if (slot < 0 || slot >= NSAMP || !E.smp[slot] || E.slen[slot] < 2) return;
@@ -366,7 +402,7 @@ static void pad_stimme(PVoice *s, float *bus, int n) {
             s->pos += r * s->dir;
             if (s->fr == 1 && (s->fr_t -= 1) <= 0) { s->fr = 2; s->fr_g0 = s->pos; s->fr_ph = 0; }
             if (s->st_n > 0 && (s->st_t += 1) >= s->st_len) {            /* Stotter: zurück an den Anfang des Stücks */
-                s->st_t = 0; s->st_n--; s->pos = s->dir > 0 ? 0 : len - 2; s->ein = 0;
+                s->st_t = 0; s->st_n--; s->pos = s->st_anf; s->ein = 0;
             }
             if (s->sa_t > 0 && (s->sa_t -= 1) <= 0) {                     /* Wortsalat: auf die nächste Achtel woanders hinspringen */
                 s->sa_t = stl * 2;
@@ -626,14 +662,17 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             memset(bus, 0, sizeof(float) * n);
             for (int v = 0; v < NPADV; v++) if (padv[v].on) pad_stimme(&padv[v], bus, n);
             if (pad_fx == PFX_RADIO) {                                  /* Radio: 450–2800 Hz, etwas angezerrt */
-                float g1, k1, g2, k2, h;
-                svf_set(0.47f, 0.25f, &g1, &k1); svf_set(0.85f, 0.2f, &g2, &k2);
-                float mix = 0.5f + 0.5f * pad_fx_st, dr = 1.5f + 4.0f * pad_fx_st;
+                /* Radio/Telefon: nur das Band 450–2800 Hz (enger, je stärker), steil (je zwei Filter), mit Resonanz-Buckel und Zerre */
+                float g1, k1, g2, k2, h, h2;
+                float tief_hz = 380.0f + 320.0f * pad_fx_st, hoch_hz = 3400.0f - 1400.0f * pad_fx_st;
+                svf_set(log2f(tief_hz / 30.0f) / 9.5f, 0.35f, &g1, &k1); svf_set(log2f(hoch_hz / 30.0f) / 9.5f, 0.45f, &g2, &k2);
+                float dr = 2.0f + 6.0f * pad_fx_st;
                 for (int i = 0; i < n; i++) {
-                    svf_lp(&pad_rf[0], bus[i], g1, k1, &h);
-                    float y = svf_lp(&pad_rf[1], h, g2, k2, 0);
-                    y = pad_weich(y * dr) / dr * 1.8f;            /* leise Stellen ×1,8 (das Band ist dünner), laute begrenzt */
-                    bus[i] = bus[i] * (1 - mix) + y * mix;
+                    svf_lp(&pad_rf[0], bus[i], g1, k1, &h);                    /* Hochpass … */
+                    svf_lp(&pad_rf[2], h, g1, k1, &h2);                        /* … zweimal */
+                    float y = pad_weich(h2 * dr) / dr * 2.2f;                  /* angezerrt, dünnes Band lauter – die Obertöne der Zerre … */
+                    y = svf_lp(&pad_rf[1], y, g2, k2, 0);                      /* … schneidet der Tiefpass gleich wieder weg (zweimal) */
+                    bus[i] = svf_lp(&pad_rf[3], y, g2, k2, 0);
                 }
             }
             for (int i = 0; i < n; i++) {

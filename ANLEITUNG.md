@@ -1222,3 +1222,15 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
   Snares, Bässe und Flächen.
 - **Die Tao-Bänke sind entfernt** (alle 107 Sätze aus dem Tao Te King). War eine Tao-Bank gewählt, steht jetzt „Stimmen“ da.
 
+## Stimm-Effekte überarbeitet, FX-Knopf an/aus, Bank-Menü direkt (ab 0.82)
+
+- **Die Stimm-Effekte wirken jetzt sofort** – auch auf einen Satz, der gerade läuft (vorher erst beim nächsten Anschlag; deshalb
+  schien manchmal gar nichts zu passieren). Rückwärts dreht den laufenden Satz um, Stotter wiederholt das Stück, das gerade
+  klingt, Einfrieren hält die Stelle fest, Chor setzt Terz und Quinte an derselben Stelle dazu, Wortsalat springt los.
+- **Radio** klingt jetzt wirklich nach Radio/Telefon: nur das Band um 450–2800 Hz (je stärker, desto enger), steil gefiltert,
+  angezerrt – Tiefen und Höhen sind weg (vorher ließ es fast alles durch).
+- **FX-Knopf auf der Bühne:** antippen = Effekt an/aus (der zuletzt gewählte) · halten = Einstellungen: Effekt wählen (antippen
+  schaltet ihn gleich an), Stärke drehen, aus.
+- **Bank-Menü:** einen Überbegriff antippen = gleich in seine erste Bank; weiter mit ◂ ▸ über den Pads. „Alle Gruppen auf einer
+  Seite“ zeigt die Bänke weiter einzeln.
+
