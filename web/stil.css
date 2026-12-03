@@ -29,6 +29,8 @@ body { display: grid; grid-template: "kopf" var(--kopf) "mitte" 1fr "leiste" var
 .start-balken i::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -40%;
   background: linear-gradient(90deg, transparent, rgba(255, 240, 200, .55), transparent); animation: glanz 1.6s linear infinite; }
 @keyframes glanz { to { left: 110%; } }
+#start.werk #start-gans { height: min(72vh, 96vw); }          /* Bühne, Balken und Text zeichnet der eigene Faden */
+#start.werk .start-zeile, #start.werk #start-text { display: none; }
 #start-prozent { color: var(--hell); min-width: 44px; font-variant-numeric: tabular-nums; }
 #start-text { color: var(--text); max-width: 86vw; text-align: center; min-height: 2.5em; }
 

@@ -237,6 +237,13 @@ Gelöschtes lässt sich zurückholen.
   Tanzfläche. Der Balken bleibt nie stehen: zwischen zwei echten Schritten kriecht er langsam weiter, ein Glanz läuft durch,
   die Prozentzahl zählt mit.
 
+## Neu in 1.39
+
+- **Tempo-Ziel bis 280 BPM**, und der Wurf wird für das Ziel gerechnet: schneller = luftiger (weniger Sechzehntel, keine Wirbel,
+  längere Melodietöne), langsamer = mehr Bewegung (leise Zwischen-Hats, etwas Swing). Etwa alle 12 BPM eine Stufe.
+- **Ladebild läuft flüssig weiter**, auch wenn die App beim Laden gerade schwer beschäftigt ist: Gans, Balken und Text zeichnet
+  ein eigener Faden.
+
 ## Neu in 1.38
 
 - **Tempo-Ziel beim Würfeln** (Würfel-Blatt → „Tempo-Ziel“): frei (jeder Stil sein Tempo) · wie jetzt · fest, mit −5 −1 +1 +5.

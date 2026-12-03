@@ -678,8 +678,8 @@ function musterWahl(m) {
 }
 function wurfUrteil() { const u = T.wurfUrteil; return u && u.marke === T.p.name + "|" + T.p.saat ? u.gut : null; }
 let wurfLaeuft = false;
-/* Tempo beim Würfeln: 0 = frei (je nach Stil) · -1 = bleibt wie jetzt · sonst fest 60–200 BPM */
-function wurfBpm() { const v = T.e.wurf_bpm | 0; return v === -1 || (v >= 60 && v <= 200) ? v : 0; }
+/* Tempo beim Würfeln: 0 = frei (je nach Stil) · -1 = bleibt wie jetzt · sonst fest 60–280 BPM */
+function wurfBpm() { const v = T.e.wurf_bpm | 0; return v === -1 || (v >= 60 && v <= 280) ? v : 0; }
 function wurfBpmZiel(alt) { const v = wurfBpm(); return v === -1 ? (alt && alt.g ? +alt.g.bpm : null) : (v > 0 ? v : null); }
 function wurfBpmText() { const v = wurfBpm(); return v === 0 ? "frei (je nach Stil)" : v === -1 ? "bleibt wie jetzt" : v + " BPM"; }
 async function wuerfeln() {
@@ -689,9 +689,8 @@ async function wuerfeln() {
     merken();
     const war = T.spielt, alt = T.p;
     $("#wurf").classList.remove("dreht"); void $("#wurf").offsetWidth; $("#wurf").classList.add("dreht");
-    T.p = py("wuerfeln", T.p, T.e.stil, T.e.art);
-    const zielBpm = wurfBpmZiel(alt);
-    if (zielBpm) T.p.g.bpm = zielBpm;                  // Tempo-Ziel: der neue Track kommt in diesem Tempo (sonst frei je nach Stil)
+    const zielBpm = wurfBpmZiel(alt);                 // Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
+    T.p = py("wuerfeln", T.p, T.e.stil, T.e.art, zielBpm || 0);
     T.cur = 0; T.seite = 0; T.figurNr = {}; T.figurName = {};
     liveAus();
     const weich = war && T.e.im_takt && T.e.weich !== false;
@@ -758,7 +757,7 @@ const A = {
   stimmFxBlatt() { stimmFxBlatt(); },
   wurfBpm(el) { const v = +el.dataset.v | 0; T.e.wurf_bpm = v; if (v > 0) T.e.wurf_bpm_fest = v; geaendert(); wurfBlatt(); },
   wurfBpmSchritt(el) {
-    const v = Math.max(60, Math.min(200, (T.e.wurf_bpm_fest || Math.round(T.p.g.bpm)) + (+el.dataset.v | 0)));
+    const v = Math.max(60, Math.min(280, (T.e.wurf_bpm_fest || Math.round(T.p.g.bpm)) + (+el.dataset.v | 0)));
     T.e.wurf_bpm_fest = v; T.e.wurf_bpm = v; geaendert(); wurfBlatt();
   },
   stimmFxWahl(el) { T.e.stimm_fx_wahl = +el.dataset.v || 1; T.e.stimm_fx_an = true; padSend(); geaendert(); zeichnen(); if (T.blatt === "stimmfx") stimmFxBlatt(); },
@@ -1132,6 +1131,7 @@ starten((text, anteil) => {
 }).catch((e) => {
   console.error(e);
   $("#start-text").dataset.fehler = "1";
+  if (window.gansFehler) window.gansFehler();
   $("#start-text").textContent = "Die Tekk-Maschine startet nicht: " + (e && e.message || e) + " – hilft meist: im Play Store „Android System WebView“ (und Chrome) aktualisieren.";
   window.tekkFehler = String(e && e.stack || e);
 });

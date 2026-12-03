@@ -68,10 +68,11 @@ def neu():
     return M.neues_projekt()
 
 
-def wuerfeln(alt, stil, art):
+def wuerfeln(alt, stil, art, bpm=0):
     """Ein kompletter neuer Track. Festgehaltene Spuren bleiben; hängt eine tonale dabei, bleibt auch die Tonleiter."""
     fest = [x for x in (alt or {}).get("fest", []) if 0 <= x < M.NT]
-    p = generator.erzeugen(stil, projekt=alt, art=art, skala=alt.get("skala") if (alt and any(x in (4, 5, 6) for x in fest)) else None)
+    p = generator.erzeugen(stil, projekt=alt, art=art, skala=alt.get("skala") if (alt and any(x in (4, 5, 6) for x in fest)) else None,
+                            bpm=float(bpm) if bpm else None)
     if fest:
         generator.festhalten(p, alt, fest)
     return p

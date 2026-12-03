@@ -145,35 +145,114 @@
   }
 
   /* Fortschritt, der nie steht: echt gemeldete Schritte springen sofort, dazwischen kriecht er auf das nächste Ziel zu –
-     immer langsamer (so wie beim Zynthian-Update), aber nie ganz bis hin */
-  const stand = { echt: 0, zeig: 0, text: "startet", seit: 0 };
+     immer langsamer (so wie beim Zynthian-Update), aber nie ganz bis hin.
+     Wichtig: Während Python und die Klänge laden, ist der Haupt-Faden der Seite oft sekundenlang belegt – dort stünde alles still.
+     Darum läuft die Bühne samt Balken, Prozent und Text in einem eigenen Faden (Worker mit OffscreenCanvas); die Seite schickt ihm
+     nur die echten Schritte. Kann das Gerät das nicht, zeichnet die Seite selbst wie bisher. */
+  const stand = { echt: 0, zeig: 0, text: "startet", fehler: false, t: 0 };
+  const FUSS = 130;                                                  // Platz unter der Bühne für Balken und Text (nur im eigenen Faden)
+
+  function balken(t) {
+    const ziel = Math.min(0.985, stand.echt + (1 - stand.echt) * 0.45);
+    const dt = Math.min(0.1, (t - (stand.t || t)) / 1000); stand.t = t;
+    stand.zeig = Math.max(stand.echt, stand.zeig + (ziel - stand.zeig) * dt * 0.22);
+  }
+
+  function fuss(t) {                                                 // Balken, Prozent und Text, unter die Bühne gezeichnet
+    const x = 190, y = 500, w = 360, h = 16;
+    rund(x, y, w, h, 8, KARTE2, LINIE, 1.5);
+    const bw = Math.max(h, w * stand.zeig);
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(x, y, bw, h, 8) : g.rect(x, y, bw, h); g.clip();
+    const lg = g.createLinearGradient(x, 0, x + w, 0); lg.addColorStop(0, rgb(GLUT)); lg.addColorStop(1, rgb(GOLD2));
+    g.fillStyle = lg; g.fillRect(x, y, bw, h);
+    const gx = x - 140 + ((t / 1600) % 1) * (w + 280);               // der Glanz läuft durch
+    const gl = g.createLinearGradient(gx, 0, gx + 140, 0);
+    gl.addColorStop(0, "rgba(255,240,200,0)"); gl.addColorStop(0.5, "rgba(255,240,200,0.55)"); gl.addColorStop(1, "rgba(255,240,200,0)");
+    g.fillStyle = gl; g.fillRect(x, y, bw, h);
+    g.fillStyle = "rgba(255,217,138,0.5)"; g.fillRect(x + 4, y + 4, bw - 8, 3);
+    g.restore();
+    g.font = "bold 20px sans-serif"; g.textBaseline = "middle"; g.textAlign = "left"; g.fillStyle = rgb(GOLD2);
+    g.fillText(Math.floor(stand.zeig * 100) + " %", x + w + 14, y + h / 2 + 1);
+    if (!stand.fehler) {
+      g.font = "19px sans-serif"; g.textAlign = "center"; g.fillStyle = "rgb(243,233,216)";
+      g.fillText(stand.text + " " + ".".repeat(1 + ((t / 400) | 0) % 3), 400, y + 56);
+    }
+  }
+
+  function bild(t, w, h, dpr, mitFuss) {
+    const hoehe = 480 + (mitFuss ? FUSS : 0);
+    const sk = Math.min(w / 560, h / hoehe);                         // im Hochformat dürfen die Türme am Rand angeschnitten sein
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = rgb(BG); g.fillRect(0, 0, w * dpr, h * dpr);
+    g.setTransform(dpr * sk, 0, 0, dpr * sk, dpr * (w / 2 - 400 * sk), dpr * (h - hoehe * sk) / 2);
+    g.save(); g.beginPath(); g.rect(-400, -100, 1600, 580); g.clip(); buehne(t / 1000); g.restore();
+    balken(t);
+    if (mitFuss) fuss(t);
+  }
+
+  // ---- im eigenen Faden ----
+  if (typeof window === "undefined") {
+    let fl = null, gr = { w: 1, h: 1, dpr: 1 }, an = true, bilder = 0;
+    self.onmessage = (ev) => {
+      const m = ev.data || {};
+      if (m.leinwand) { fl = m.leinwand; g = fl.getContext("2d"); }
+      if (m.groesse) { gr = m.groesse; if (fl) { fl.width = Math.max(1, Math.round(gr.w * gr.dpr)); fl.height = Math.max(1, Math.round(gr.h * gr.dpr)); } }
+      if (m.anteil != null && m.anteil > stand.echt) stand.echt = m.anteil;
+      if (m.text != null) stand.text = m.text;
+      if (m.fehler) stand.fehler = true;
+      if (m.ende) an = false;
+      if (m.frage) self.postMessage({ bilder });                     // für die Tests: wie viele Bilder gezeichnet wurden
+    };
+    const t0 = performance.now();
+    const schritt = () => {                                          // eigener Takt (rAF gibt es nicht in jedem Worker)
+      if (!an) return;
+      if (fl) { try { bild(performance.now() - t0, gr.w, gr.h, gr.dpr, true); bilder++; } catch (e) { /* weiterzeichnen */ } }
+      setTimeout(schritt, 33);
+    };
+    schritt();
+    return;
+  }
+
+  // ---- auf der Seite ----
+  const fl = document.getElementById("start-gans");
+  let werk = null;
+  try {
+    if (fl && fl.transferControlToOffscreen && typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined") {
+      werk = new Worker("gans.js");
+      const off = fl.transferControlToOffscreen();
+      werk.postMessage({ leinwand: off }, [off]);
+      document.getElementById("start").classList.add("werk");
+    }
+  } catch (e) { werk = null; }
+  const groesse = () => { if (werk && fl.isConnected) werk.postMessage({ groesse: { w: fl.clientWidth, h: fl.clientHeight, dpr: window.devicePixelRatio || 1 } }); };
   window.gansFortschritt = (text, anteil) => {
-    if (anteil > stand.echt) { stand.echt = anteil; stand.seit = performance.now(); }
+    if (anteil > stand.echt) stand.echt = anteil;
     stand.text = text;
+    if (werk) werk.postMessage({ text, anteil });
   };
+  window.gansFehler = () => {                                         // die Fehlermeldung steht wieder als Text unter der Gans
+    stand.fehler = true;
+    if (werk) werk.postMessage({ fehler: true });
+    const st = document.getElementById("start"); if (st) st.classList.remove("werk");
+  };
+  window.gansWerk = werk;
+  if (werk) {
+    groesse(); window.addEventListener("resize", groesse);
+    const wache = setInterval(() => { if (!fl.isConnected || !document.getElementById("start") || document.getElementById("start").hidden) { werk.postMessage({ ende: true }); clearInterval(wache); setTimeout(() => werk.terminate(), 200); } }, 1000);
+    return;
+  }
 
   function lauf(t) {
-    const fl = document.getElementById("start-gans");
     if (!fl || !fl.isConnected) return;
     const dpr = window.devicePixelRatio || 1, w = fl.clientWidth, h = fl.clientHeight;
     if (fl.width !== Math.round(w * dpr) || fl.height !== Math.round(h * dpr)) { fl.width = Math.round(w * dpr); fl.height = Math.round(h * dpr); }
     g = fl.getContext("2d");
-    const sk = Math.min(w / 560, h / 480);                          // im Hochformat dürfen die Türme am Rand angeschnitten sein
-    g.setTransform(dpr * sk, 0, 0, dpr * sk, dpr * (w / 2 - 400 * sk), dpr * (h - 480 * sk) / 2);
-    buehne(t / 1000);
-    // Balken: ein Stück vor dem echten Stand liegt das Ziel – dorthin kriecht er, je länger es dauert, desto langsamer
-    const ziel = Math.min(0.985, stand.echt + (1 - stand.echt) * 0.45);
-    const dt = Math.min(0.1, (t - (lauf.t || t)) / 1000); lauf.t = t;
-    stand.zeig = Math.max(stand.echt, stand.zeig + (ziel - stand.zeig) * dt * 0.22);
+    bild(t, w, h, dpr, false);
     const b = document.getElementById("start-stand");
     if (b) b.style.width = (stand.zeig * 100).toFixed(1) + "%";
     const pz = document.getElementById("start-prozent");
     if (pz) pz.textContent = Math.floor(stand.zeig * 100) + " %";
     const tx = document.getElementById("start-text");
-    if (tx && !tx.dataset.fehler) {
-      const punkte = ".".repeat(1 + ((t / 400) | 0) % 3);           // die Punkte laufen – es lebt
-      tx.textContent = stand.text + " " + punkte;
-    }
+    if (tx && !tx.dataset.fehler) tx.textContent = stand.text + " " + ".".repeat(1 + ((t / 400) | 0) % 3);
     requestAnimationFrame(lauf);
   }
   requestAnimationFrame(lauf);

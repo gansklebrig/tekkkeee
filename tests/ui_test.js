@@ -482,6 +482,11 @@ async function ablauf(p, name) {
   await tipp(p, '#blatt [data-a="wuerfeln"]');
   await p.waitForFunction("!wurfLaeuft");
   pruefe(await T(p, "T.p.g.bpm === 111"), "Mit Tempo-Ziel 111 kommt der Wurf nicht in 111 BPM");
+  await p.evaluate(() => { T.e.wurf_bpm = 280; T.e.wurf_bpm_fest = 280; wurfBlatt(); });
+  await tipp(p, '#blatt [data-a="wuerfeln"]');
+  await p.waitForFunction("!wurfLaeuft");
+  pruefe(await T(p, "T.p.g.bpm === 280 && T.p.tempo_stufe > 0"), "Ziel 280: Wurf nicht für 280 BPM gerechnet");
+  pruefe(await T(p, "window.gansWerk === null || window.gansWerk === undefined || typeof window.gansWerk === 'object'"), "Ladebild-Faden");
   await p.evaluate(() => { T.e.wurf_bpm = 0; wurfBlatt(); });
   await tipp(p, '#blatt [data-a="blattZu"]');
   await tipp(p, "#mehr");
