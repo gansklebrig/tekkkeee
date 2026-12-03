@@ -107,23 +107,26 @@ function padWert(k) { const v = T.e[k]; return v == null || !(v >= 0) ? PAD_VORE
 // Stimm-Effekte – wirken nur auf die Pads (wie am Zynthian: REC halten + Regler 1/2)
 const STIMM_FX = [["aus", "#a69a8a"], ["Radio", "#ff9000"], ["Rückwärts", "#ff6096"], ["Tief", "#e5484d"], ["Hoch", "#f5d90a"], ["Stotter", "#ff6096"],
   ["Einfrieren", "#ffd98a"], ["Chor", "#b04ad0"], ["Wortsalat", "#3dd68c"]];
-/* „FX“ über den Pads: wirkt nur, solange man draufdrückt (oder „rastet ein“ ist an). Welcher Effekt: der kleine ▾ daneben. */
+/* „FX“ über den Pads: antippen = Effekt an/aus · halten = Einstellungen (welcher Effekt, wie stark) */
 function stimmFxWahlNr() {
   if (T.e.stimm_fx_wahl == null) { T.e.stimm_fx_wahl = (T.e.stimm_fx | 0) > 0 ? T.e.stimm_fx | 0 : 1; T.e.stimm_fx = 0; }   // (bis 1.33: FX schaltete durch)
   const v = T.e.stimm_fx_wahl | 0; return v >= 1 && v < STIMM_FX.length ? v : 1;
 }
-function stimmFx() { return T.e.stimm_fx_fest || T.fxGedrueckt != null ? stimmFxWahlNr() : 0; }
+function stimmFx() {
+  if (T.e.stimm_fx_an == null) { T.e.stimm_fx_an = !!T.e.stimm_fx_fest; delete T.e.stimm_fx_fest; }   // (bis 1.34: nur solange gedrückt / rastet ein)
+  return T.e.stimm_fx_an ? stimmFxWahlNr() : 0;
+}
 function stimmFxBlatt() {
   const w = stimmFxWahlNr();
   blatt(`<div class="blatt-kopf"><b>Stimm-Effekt für die Pads</b><button data-a="blattZu">Fertig</button></div>
-    <p class="leise">„FX“ gedrückt halten = Effekt an, loslassen = aus.</p>
+    <p class="leise">„FX“ antippen = Effekt an oder aus · halten = hierher. Einen Effekt antippen schaltet ihn gleich an.</p>
     <div class="reihe">` + STIMM_FX.slice(1).map(([n, f], i) => `<button class="chip${w === i + 1 ? " an" : ""}" style="${w === i + 1 ? `border-color:${f};color:${f}` : ""}" data-a="stimmFxWahl" data-v="${i + 1}">${n}</button>`).join("") + `</div>
     <h3>Stärke</h3><div class="reihe">` + [0.1, 0.3, 0.5, 0.7, 0.9, 1].map((v) => `<button class="chip${Math.abs(stimmFxSt() - v) < 0.03 ? " an" : ""}" data-a="stimmFxStWahl" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>
-    <h3>Verhalten</h3><div class="reihe"><button class="chip gruen${T.e.stimm_fx_fest ? " an" : ""}" data-a="stimmFxFest">${T.e.stimm_fx_fest ? "Rastet ein – bleibt an" : "Nur solange gedrückt"}</button></div>`, "stimmfx");
+    <div class="reihe" style="margin-top:12px"><button class="chip gruen${T.e.stimm_fx_an ? " an" : ""}" data-a="stimmFxAn">${T.e.stimm_fx_an ? "Effekt ist an – antippen = aus" : "Effekt ist aus – antippen = an"}</button></div>`, "stimmfx");
 }
 function fxChipZeigen() {                          // ohne alles neu zu zeichnen (der Finger liegt noch drauf)
   const el = document.querySelector("#mitte .padkopf .fxchip");
-  if (el) el.classList.toggle("an", !!stimmFx());
+  if (el) { el.classList.toggle("an", !!stimmFx()); el.classList.toggle("fest", !!stimmFx()); }
 }
 function stimmFxSt() { const v = T.e.stimm_fx_st; return v == null || !(v >= 0) ? 0.5 : Math.min(1, +v); }
 function padSend() { ton({ c: "pad_send", echo: padWert("pad_echo"), hall: padWert("pad_hall") }); ton({ c: "pad_fx", art: stimmFx(), st: stimmFxSt() }); }
@@ -192,9 +195,8 @@ function padsHTML() {
   return `<div class="padkopf"><button class="chip klein" data-a="padBankSchritt" data-v="-1" aria-label="vorige Bank">◂</button>` +
     `<button class="padname" data-a="padBankBlatt" aria-label="Bank wählen"><small>Bank</small>&nbsp;${nr + 1}&nbsp;·&nbsp;${esc(padBank())} <small>von ${baenke.length} ▾</small></button>` +
     `<button class="chip klein" data-a="padBankSchritt" data-v="1" aria-label="nächste Bank">▸</button>` +
-    `<button class="chip klein fxchip${stimmFx() ? " an" : ""}${T.e.stimm_fx_fest ? " fest" : ""}" style="--k:${STIMM_FX[stimmFxWahlNr()][1]}" data-fx="1" aria-label="Stimm-Effekt">FX ${STIMM_FX[stimmFxWahlNr()][0]}` +
-    `<i style="width:${Math.round(stimmFxSt() * 100)}%"></i></button>` +
-    `<button class="chip klein fxwahl" data-a="stimmFxBlatt" aria-label="Stimm-Effekt wählen">▾</button></div><div class="padfeld">` +
+    `<button class="chip klein fxchip${stimmFx() ? " an fest" : ""}" style="--k:${STIMM_FX[stimmFxWahlNr()][1]}" data-fx="1" aria-label="Stimm-Effekt: antippen an/aus, halten = Einstellungen">FX ${STIMM_FX[stimmFxWahlNr()][0]}` +
+    `<i style="width:${Math.round(stimmFxSt() * 100)}%"></i></button></div><div class="padfeld">` +
     padBelegung().map((pd, i) => `<button class="pk${pd.kennung ? "" : " leer"}" style="--k:${FARBEN[pd.farbe]}" data-pad="${i}"><small>${i + 1}</small>${padZeichen(pd)}<b>${esc(pd.name)}</b></button>`).join("") + `</div>`;
 }
 const STUFE = { 0: 1, 11: 1, 3: 1, 10: 2, 1: 2, 4: 2, 5: 2, 9: 3, 12: 3, 2: 3, 6: 3, 7: 3, 8: 4 };
@@ -253,10 +255,10 @@ function liveHTML() {
     `</div>` + [["pad_laut", "Pad-Pegel", [0.5, 0.7, 1, 1.4, 2, 2.8]], ["pad_echo", "Pad-Echo", [0, 0.15, 0.3, 0.5, 0.75, 1]], ["pad_hall", "Pad-Hall", [0, 0.15, 0.3, 0.5, 0.75, 1]]].map(([k, n, st]) =>
       `<div class="reihe" style="margin-top:6px"><span class="leise">${n}:</span>` + st.map((v) => `<button class="chip klein${Math.abs(padWert(k) - v) < 0.03 ? " an" : ""}" data-a="padWertWahl" data-k="${k}" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>`).join("") + `
     <div class="reihe" style="margin-top:6px"><span class="leise">Stimm-Effekt:</span>` + STIMM_FX.slice(1).map(([n], i) => `<button class="chip klein${stimmFxWahlNr() === i + 1 ? " an" : ""}" data-a="stimmFxWahl" data-v="${i + 1}">${n}</button>`).join("") +
-      `<button class="chip klein gruen${T.e.stimm_fx_fest ? " an" : ""}" data-a="stimmFxFest">${T.e.stimm_fx_fest ? "rastet ein" : "nur gedrückt"}</button></div>
+      `<button class="chip klein gruen${T.e.stimm_fx_an ? " an" : ""}" data-a="stimmFxAn">${T.e.stimm_fx_an ? "an" : "aus"}</button></div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Stärke:</span>` + [0.1, 0.3, 0.5, 0.7, 0.9, 1].map((v) => `<button class="chip klein${Math.abs(stimmFxSt() - v) < 0.03 ? " an" : ""}" data-a="stimmFxStWahl" data-v="${v}">${Math.round(v * 100)} %</button>`).join("") + `</div>
     <div class="reihe" style="margin-top:6px"><button class="chip klein${T.e.pad_stimmen !== false ? " an" : ""}" data-a="padStimmen">${T.e.pad_stimmen !== false ? "Pads folgen der Tonart" : "Pads: nicht gestimmt"}</button></div>
-    <div class="leise" style="margin:6px 0">Ein Pad feuert seinen Klang auf die nächste Achtel – Ansagen, Sätze, Weisheiten, Hupen, Effekte. Die Bank schaltest du mit ◂ ▸ direkt über den Pads. Pad-Echo und Pad-Hall: wie viel von jedem Pad ins Echo und in den Hall geht. Gestimmte Pads klingen in der Tonart des Tracks. Stimm-Effekte wirken nur auf die Pads: Radio, Rückwärts, Tief (Dämon), Hoch (Kind), Stotter im Takt, Einfrieren (ein Ton bleibt stehen, bis du ein anderes Pad drückst oder ■), Chor in der Tonart, Wortsalat. „FX“ über den Pads gedrückt halten = Effekt an, loslassen = aus; ▾ daneben wählt den Effekt und die Stärke.</div><div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
+    <div class="leise" style="margin:6px 0">Ein Pad feuert seinen Klang auf die nächste Achtel – Ansagen, Sätze, Weisheiten, Hupen, Effekte. Die Bank schaltest du mit ◂ ▸ direkt über den Pads. Pad-Echo und Pad-Hall: wie viel von jedem Pad ins Echo und in den Hall geht. Gestimmte Pads klingen in der Tonart des Tracks. Stimm-Effekte wirken nur auf die Pads: Radio, Rückwärts, Tief (Dämon), Hoch (Kind), Stotter im Takt, Einfrieren (ein Ton bleibt stehen, bis du ein anderes Pad drückst oder ■), Chor in der Tonart, Wortsalat. „FX“ über den Pads antippen = Effekt an oder aus; halten = Effekt und Stärke wählen. Der Effekt wirkt sofort – auch auf einen Satz, der gerade läuft.</div><div class="reihe"><button class="chip klein${T.e.halten ? " an" : ""}" data-a="halten">${T.e.halten ? "Flächen rasten ein" : "Flächen: nur solange gedrückt"}</button></div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Feld nach oben:</span>` +
     XY_ZIELE.map(([k, n]) => `<button class="chip klein${T.e.xy === k ? " an" : ""}" data-a="xyZiel" data-v="${k}">${n}</button>`).join("") + `</div>
     <div class="reihe" style="margin-top:6px"><span class="leise">Stotter:</span>` +
@@ -712,7 +714,11 @@ const A = {
     ton({ c: "play", an: 1, pos });
   },
   padBankBlatt() { T.padKat = null; T.padGruppe = null; padBankBlatt(); },
-  padKatWahl(el) { T.padKat = el.dataset.v; T.padGruppe = null; padBankBlatt(); },
+  padKatWahl(el) {                                   // Überbegriff antippen: gleich in die erste Bank – weiter mit ◂ ▸ über den Pads
+    const k = el.dataset.v, bs = (padKategorien().find(([n]) => n === k) || [k, []])[1];
+    if (!bs.length) return;
+    T.e.pad_bank = bs[0]; T.padKat = null; T.padGruppe = null; geaendert(); blattZu(); zeichnen();
+  },
   padGruppeWahl(el) { T.padGruppe = T.padGruppe === el.dataset.v ? null : el.dataset.v; padBankBlatt(); },
   padBankLaden(el) { T.e.pad_bank = el.dataset.v; T.padKat = null; T.padGruppe = null; geaendert(); blattZu(); zeichnen(); },
   padBewerten(el) {
@@ -735,9 +741,9 @@ const A = {
   },
   wurfStaerke(el) { T.e.wurf_echo = +el.dataset.v; geaendert(); zeichnen(); },
   stimmFxBlatt() { stimmFxBlatt(); },
-  stimmFxWahl(el) { T.e.stimm_fx_wahl = +el.dataset.v || 1; padSend(); geaendert(); zeichnen(); if (T.blatt === "stimmfx") stimmFxBlatt(); },
+  stimmFxWahl(el) { T.e.stimm_fx_wahl = +el.dataset.v || 1; T.e.stimm_fx_an = true; padSend(); geaendert(); zeichnen(); if (T.blatt === "stimmfx") stimmFxBlatt(); },
   stimmFxStWahl(el) { T.e.stimm_fx_st = +el.dataset.v; padSend(); geaendert(); zeichnen(); if (T.blatt === "stimmfx") stimmFxBlatt(); },
-  stimmFxFest() { T.e.stimm_fx_fest = !T.e.stimm_fx_fest; padSend(); geaendert(); zeichnen(); if (T.blatt === "stimmfx") stimmFxBlatt(); },
+  stimmFxAn() { stimmFx(); T.e.stimm_fx_an = !T.e.stimm_fx_an; padSend(); geaendert(); zeichnen(); if (T.blatt === "stimmfx") stimmFxBlatt(); },
   padStimmen() { T.e.pad_stimmen = T.e.pad_stimmen === false; geaendert(); zeichnen(); },
   padWertWahl(el) { T.e[el.dataset.k] = +el.dataset.v; padSend(); geaendert(); zeichnen(); },
   livePads() { T.e.live_pads = T.e.live_pads === false; geaendert(); zeichnen(); },
@@ -985,8 +991,8 @@ function aktion(el, e) {
 document.addEventListener("pointerdown", (e) => {
   if (!T.p) return;
   const fx = e.target.closest("[data-fx]");
-  if (fx) {                                        // FX: an, solange der Finger drauf ist
-    T.fxGedrueckt = e.pointerId; padSend(); fxChipZeigen();
+  if (fx) {                                        // FX: antippen = an/aus (beim Loslassen) · 0,5 s halten = Einstellungen
+    T.fxDruck = { id: e.pointerId, uhr: setTimeout(() => { T.fxDruck = null; stimmFxBlatt(); }, 500) };
     return;
   }
   const pd = e.target.closest("[data-pad]");
@@ -1042,7 +1048,10 @@ document.addEventListener("pointermove", (e) => {
   if (r.nach) r.nach();
 });
 function fingerWeg(e) {
-  if (T.fxGedrueckt != null && T.fxGedrueckt === e.pointerId) { T.fxGedrueckt = null; padSend(); fxChipZeigen(); }
+  if (T.fxDruck && T.fxDruck.id === e.pointerId) {           // kurz getippt: an/aus
+    clearTimeout(T.fxDruck.uhr); T.fxDruck = null;
+    if (e.type !== "pointercancel") { stimmFx(); T.e.stimm_fx_an = !T.e.stimm_fx_an; padSend(); geaendert(); fxChipZeigen(); }
+  }
   if (padHalt.id === e.pointerId) { clearTimeout(padHalt.uhr); padHalt.id = null; }
   if (gehalten.has(e.pointerId)) { liveSetzen(gehalten.get(e.pointerId), false); gehalten.delete(e.pointerId); }
   if (mal && e.pointerId === mal.id) return malEnde(e);

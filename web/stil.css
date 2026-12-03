@@ -243,7 +243,6 @@ label.leise { display: block; margin-top: 6px; }
 .padkopf .fxchip { touch-action: none; }
 .padkopf .fxchip.an { border-color: var(--k); color: #18130f; background: var(--k); }
 .padkopf .fxchip.fest:not(.an) { border-color: var(--k); }
-.padkopf .fxwahl { min-width: 30px; padding: 0 6px; color: var(--leise); }
 .padkopf .fxchip i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--k); opacity: .6; }
 .padkopf .padname { flex: 1; font-weight: 600; color: var(--gold, #e8b04a); display: flex; align-items: center; justify-content: center; }
 .padkopf .padname small { color: var(--leise); font-weight: 400; margin-left: 6px; }

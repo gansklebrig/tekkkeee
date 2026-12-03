@@ -215,3 +215,12 @@ Der Stand wird laufend gesichert; nach dem Schließen geht es dort weiter. „Sp
 (die Namen vergibt die App). „Als Datei sichern“ schreibt eine `.json`-Datei im Format der Tekk-Maschine des Zynthian –
 dort in den Ordner `tekkmaschine/projekte` gelegt, lässt sie sich laden; umgekehrt genauso mit „Datei laden“.
 Gelöschtes lässt sich zurückholen.
+
+## Neu in 1.35
+
+- **Dubstep und Glitch-Hop** als neue Stile (mit Wobble-Bass), **Downtempo satter** – Würfel und Klang-Kern der Zynthian-Version 0.84.
+- **FX über den Pads:** antippen = Effekt an/aus · halten = Effekt und Stärke wählen. Die Effekte wirken sofort, auch auf einen Satz,
+  der gerade läuft; Radio klingt jetzt wirklich nach Radio.
+- **Bank wählen:** einen Überbegriff antippen = gleich in seine erste Bank, weiter mit ◂ ▸ über den Pads.
+- **Pads kurz und gleich laut:** die Lesungen sind kurze Teilsätze (meist 2–3 s), alle Pads stehen auf gleicher Lautheit.
+- **Tao entfernt.**
