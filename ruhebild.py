@@ -53,8 +53,9 @@ def _mix(a, b, t):
 
 
 # Die Gans und die Waldtiere (Lage in Skizzen-Maßen)
-GANS_HOEHE = 64.0                                # so hoch ist die sitzende Gans (mit Zylinder)
-GANS_SITZ = (322.0, 196.0)                       # sitzt am rechten Ufer, vor den Boxen
+GANS_HOEHE = 64.0                                # so hoch ist die tanzende Gans (mit Zylinder)
+GANS_SITZ_HOEHE = 82.0                           # die sitzende Gans ist etwas größer (näher am Betrachter)
+GANS_SITZ = (296.0, 199.0)                       # sitzt direkt am rechten Teichufer, die Schuhe knapp am Wasserrand
 GANS_TANZ = (190.0, 194.0)                       # tanzt in der Mitte vor dem Riesen
 TANZ_BILDER = 16                                 # Tanz-Bildchen für zwei Schläge
 # (Name, x, Fußhöhe, Größe, kommt von x, setzt ein ab Party-Anteil)
@@ -188,7 +189,7 @@ class Ruhebild:
         self.frosch_blinzeln = 3.0
         self.ente_spur = []
         self.ente_gespritzt = self.frosch_gespritzt = None
-        # die Gans: sitzt gemütlich am rechten Ufer (raucht, wenn gewünscht) – in der Party tanzt sie in der Mitte
+        # die Gans: sitzt gemütlich direkt am rechten Teichufer (raucht, wenn gewünscht) – in der Party tanzt sie in der Mitte
         self.joint = True                      # Einstellung „Gans: mit Joint · ohne“ (setzt die App)
         self.gans_pose, self.gans_pose_bis = 0, 6.0
         self.rauch = []                        # Rauchkringel: [x, y, geboren, groesse, drift] in Bildpunkten
@@ -634,14 +635,14 @@ class Ruhebild:
     def _bauen(self, key):
         return self._bild(key, lambda: {"sitz": self._bau_sitz, "tanz": self._bau_tanz, "tier": self._bau_tier, "kegel": self._bau_kegel}[key[0]](*key[1:]))
 
-    def _gans_mass(self):
-        return GANS_HOEHE * self.ky / gans.SITZ_RECHTECK.h          # Bildpunkte je Punkt der 800×480-Gans
+    def _gans_mass(self, hoehe=GANS_HOEHE):
+        return hoehe * self.ky / gans.SITZ_RECHTECK.h               # Bildpunkte je Punkt der 800×480-Gans
 
     def _bau_sitz(self, pose, blinzeln, joint):
         f = pygame.Surface((800, 480), pygame.SRCALPHA)
         a = gans.sitzend(f, pose, blinzeln, joint)
         r = gans.SITZ_RECHTECK
-        m = self._gans_mass()
+        m = self._gans_mass(GANS_SITZ_HOEHE)
         b = pygame.transform.flip(pygame.transform.smoothscale(f.subsurface(r), (max(1, int(r.w * m)), max(1, int(r.h * m)))), True, False)
 
         def ort(p):                                              # Punkt der großen Gans → Punkt im (gespiegelten) Bildchen
@@ -711,6 +712,11 @@ class Ruhebild:
             y -= self.L(3) * abs(math.sin(math.pi * self.viertel))  # hüpft hinüber
         i = int((self.viertel % 2.0) / 2.0 * TANZ_BILDER) % TANZ_BILDER
         b, (ax, ay) = self._bild(("tanz", i), lambda: self._bau_tanz(i))
+        if weg < 1:                                               # vorn am Ufer ist sie größer: unterwegs passend wachsen/schrumpfen
+            f = 1.0 + (GANS_SITZ_HOEHE / GANS_HOEHE - 1.0) * (1.0 - weg)
+            if f > 1.01:
+                b = pygame.transform.smoothscale(b, (int(b.get_width() * f), int(b.get_height() * f)))
+                ax, ay = ax * f, ay * f
         if weg < 1 and self.party_richtung > 0:                   # auf dem Weg zur Mitte schaut sie nach links
             b = pygame.transform.flip(b, True, False)
             ax = b.get_width() - ax

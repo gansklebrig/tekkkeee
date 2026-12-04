@@ -1453,3 +1453,12 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
   („Einstieg bis 90 % spät (4× nach der Blockmitte)“). Ist der Einstieg spät, der Block selbst aber kurz, liegt die
   Ursache eines Aussetzers *vor* der Tekk-Maschine (anderes Programm, System, Karte, WLAN) – nicht in ihrem Klang-Kern.
   Der „längste Block“ gilt jetzt für die ganze Zeit seit der letzten Zeile (vorher nur die letzten 5 s).
+
+## Neu in Version 1.0: Die Gans sitzt näher am Teich
+
+- **Die Gans im Ruhebild ist etwas größer (gut ein Viertel) und sitzt jetzt direkt am rechten Teichufer**, ein Stück
+  weiter zur Mitte, die Plateau-Schuhe knapp am Wasserrand. Die Ente schwimmt vorn an ihr vorbei. Kopfhaltungen,
+  Blinzeln, Rauchkringel und der Joint (Menü → Anzeige → „Gans im Ruhebild“: mit Joint · ohne) bleiben wie gehabt.
+- **Party:** Sie hüpft wie bisher zur Mitte vor den Riesen und wird dabei passend kleiner (sie steht dort weiter
+  hinten); hört die Musik auf, hüpft sie zurück, wächst wieder und setzt sich an ihren neuen Platz am Ufer.
+- Der violette Hut der Gans ist eine Spur wärmer (mehr Pflaume als Lila) – damit nichts ins Bläuliche geht.
