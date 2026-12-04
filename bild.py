@@ -105,6 +105,25 @@ def symbol(ziel, art, mitte, r, farbe):
         pygame.draw.polygon(ziel, farbe, [(x + r * 0.5, y - r), (x + r * 0.5, y + r), (x - r * 0.7, y)])
     elif art == "pfeil_r":
         pygame.draw.polygon(ziel, farbe, [(x - r * 0.5, y - r), (x - r * 0.5, y + r), (x + r * 0.7, y)])
+    elif art == "schloss":
+        pygame.draw.rect(ziel, farbe, (x - r * 0.7, y - r * 0.1, r * 1.4, r * 1.1), border_radius=max(1, int(r * 0.2)))
+        pygame.draw.arc(ziel, farbe, (x - r * 0.45, y - r * 0.95, r * 0.9, r * 1.4), 0, 3.15, max(1, int(r * 0.22)))
+    elif art == "auge":
+        pygame.draw.ellipse(ziel, farbe, (x - r, y - r * 0.55, 2 * r, r * 1.1), max(1, int(r * 0.16)))
+        pygame.draw.circle(ziel, farbe, (int(x), int(y)), max(2, int(r * 0.32)))
+    elif art == "auge_zu":
+        symbol(ziel, "auge", mitte, r, farbe)
+        pygame.draw.line(ziel, farbe, (x - r, y + r * 0.8), (x + r, y - r * 0.8), max(2, int(r * 0.2)))
+
+
+def wlan_balken(ziel, mitte, r, staerke, farbe, aus=LINIE):
+    """Vier Signal-Balken (0–100 %); leere Balken in der matten Farbe."""
+    x, y = mitte
+    n = 0 if staerke <= 0 else (1 if staerke < 30 else (2 if staerke < 55 else (3 if staerke < 75 else 4)))
+    b = max(2, int(r * 0.38))
+    for i in range(4):
+        h = r * (0.5 + 0.5 * i)
+        pygame.draw.rect(ziel, farbe if i < n else aus, (int(x - r + i * (b + max(1, b // 2))), int(y + r - h), b, int(h)), border_radius=1)
 
 
 class Zonen:
@@ -172,12 +191,14 @@ class Zonen:
 class Liste:
     """Eine Liste über dem Bild: Menü, Einstellungen, Auswahl. Keine Verschachtelung – alles in einer Ebene.
 
-    Zeile = dict(text, wert=fn→str, ok=fn, dreh=fn(±1), kopf=True, hinweis=str, farbe)"""
+    Zeile = dict(text, wert=fn→str, ok=fn, dreh=fn(±1), kopf=True, hinweis=str, farbe, groesse=Schriftgröße,
+                 malen=fn(ziel, rect, aktiv) – zeichnet den Inhalt der Zeile selbst (z. B. WLAN-Balken))
+    vorher=fn: BACK und „Zurück“ gehen dorthin (eine Ebene höher) statt die Liste zu schließen."""
 
     H = 42
 
-    def __init__(self, app, titel, zeilen, wahl=None, bleibt=False, spalten=1):
-        self.app, self.titel, self.zeilen, self.bleibt = app, titel, zeilen, bleibt
+    def __init__(self, app, titel, zeilen, wahl=None, bleibt=False, spalten=1, vorher=None):
+        self.app, self.titel, self.zeilen, self.bleibt, self.vorher = app, titel, zeilen, bleibt, vorher
         self.spalten = max(1, int(spalten))                 # 2 = kurze Auswahl in zwei Spalten, damit alles auf eine Seite passt
         self.wahl = wahl if wahl is not None else next((i for i, z in enumerate(zeilen) if not z.get("kopf")), 0)
         self.oben = 0
@@ -209,13 +230,19 @@ class Liste:
             elif z.get("dreh"):
                 z["dreh"](1)
         elif n == "zurueck":
-            self.app.liste = None
+            self.zurueck()
         elif isinstance(n, tuple):
             if z.get("dreh"):
                 z["dreh"](n[1])
             else:
                 for _ in range(abs(n[1])):
                     self.nav("runter" if n[1] > 0 else "hoch")
+
+    def zurueck(self):
+        if self.vorher:
+            self.vorher()
+        else:
+            self.app.liste = None
 
     def rollen(self, d):
         """Beim Schnellrollen (▲/▼ gehalten): einen Eintrag weiter, Überschriften überspringen, nie über den Rand.
@@ -241,7 +268,7 @@ class Liste:
         kasten(s, KARTE2, zu, 8)
         text(s, "Zurück", 15, zu.center, CHAMP)
         app.zonen.neu(pygame.Rect(0, 0, app.b, app.h), tipp=lambda p: None)
-        app.zonen.neu(zu, tipp=lambda p: setattr(app, "liste", None))
+        app.zonen.neu(zu, tipp=lambda p: self.zurueck())
         if self.spalten > 1:
             return self._spalten_zeichnen(s, rahmen)
         n = self._sichtbar()
@@ -270,8 +297,11 @@ class Liste:
             kasten(s, KARTE2 if not aktiv else misch(KARTE2, GOLD, 0.28), r, 7)
             if aktiv:
                 kasten(s, GOLD, r, 7, 2)
-            text(s, z["text"], 16, (r.x + S(14), r.centery), z.get("farbe", CHAMP), "links", max_b=r.w * 0.6)
-            if z.get("wert"):
+            if z.get("malen"):
+                z["malen"](s, r, aktiv)
+            else:
+                text(s, z["text"], z.get("groesse", 16), (r.x + S(14), r.centery), z.get("farbe", CHAMP), "links", max_b=r.w * 0.6)
+            if z.get("wert") and not z.get("malen"):
                 w = z["wert"]()
                 if z.get("dreh"):
                     symbol(s, "pfeil_l", (r.right - S(206), r.centery), S(7), TX2)

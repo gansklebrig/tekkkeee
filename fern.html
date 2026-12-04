@@ -34,6 +34,20 @@
 <div class="zeile"><span>Filter</span><input type="range" id="filter" min="0" max="1" step="0.01"></div>
 <div class="zeile"><span>Lautstärke</span><input type="range" id="vol" min="0" max="1.2" step="0.01"></div>
 <h2>Neuer Track</h2><div class="zeile"><select id="stil"></select><button id="wuerfeln" class="an" style="flex:1">Würfeln</button></div>
+<details id="wlan" style="margin-top:22px"><summary style="font-size:15px;color:var(--gold);padding:10px 2px;cursor:pointer">📶 WLAN – Netz wählen, Passwort mit der Handy-Tastatur</summary>
+<div id="wlan_stand" style="margin:6px 2px;color:var(--tx2)">…</div>
+<div id="wlan_ip" style="font-size:26px;font-weight:700;color:var(--gold2);margin:4px 2px"></div>
+<div id="wlan_erg" style="min-height:20px;margin:6px 2px;font-weight:600"></div>
+<button id="wlan_suchen" style="width:100%">↻ Suchen</button>
+<div class="raster" id="wlan_netze" style="margin-top:8px"></div>
+<div id="wlan_pw" style="display:none;margin-top:10px">
+  <div style="color:var(--tx2);font-size:14px;margin-bottom:6px">Passwort für <b id="wlan_pw_name" style="color:var(--gold2)"></b></div>
+  <div class="zeile"><input id="wlan_pw_feld" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;font:inherit;font-size:18px;color:var(--tx);background:var(--karte2);border:1px solid var(--linie);border-radius:10px;padding:12px 10px">
+  <button id="wlan_auge" style="width:56px">👁</button></div>
+  <button id="wlan_los" class="gruen" style="width:100%;font-weight:700">✓ Verbinden</button>
+</div>
+<p class="klein" style="margin:10px 2px">Nach dem Wechsel ist die Tekk-Maschine nur noch im neuen Netz erreichbar – eventuell unter einer neuen Adresse (steht am Gerät: MENU → Gerät → WLAN und Netzwerk). Klappt es nicht, geht sie von selbst zurück ins vorige Netz.</p>
+</details>
 <script>
 const $ = id => document.getElementById(id);
 const LIVE = { fill:'Fill', build:'Aufbau', stutter:'Stotter', break:'Break', drums:'Drums weg', melodie:'Melodie weg' };
@@ -74,4 +88,46 @@ $('wuerfeln').onclick = () => tun('wuerfeln'); $('stil').onchange = e => tun('st
 document.querySelectorAll('[data-bpm]').forEach(b => b.onclick = () => tun('bpm', +b.dataset.bpm));
 for (const k of ['filter', 'vol']) { const e = $(k); e.oninput = () => { fass[k] = true; tun(k, +e.value); }; e.onchange = () => { fass[k] = false; }; }
 setInterval(holen, 400); holen();
+// ---- WLAN ----
+let wlanWahl = null, wlanUhr = null;
+const ART = { offen:'offen', wpa:'🔒', wpa3:'🔒', firma:'geht hier nicht', wep:'geht hier nicht' };
+function balken(p) { const n = p <= 0 ? 0 : p < 30 ? 1 : p < 55 ? 2 : p < 75 ? 3 : 4; return '▂▄▆█'.slice(0, n) + '<span style="color:#3a2e24">' + '▂▄▆█'.slice(n) + '</span>'; }
+function wlanZeigen(d) {
+  const w = d.wlan, k = d.kabel;
+  $('wlan_stand').textContent = d.da === false ? (d.fehler || 'WLAN-Verwaltung fehlt auf diesem Gerät')
+    : w ? (w.hotspot ? 'Eigener Hotspot „' + w.ssid + '“' : 'Verbunden mit „' + w.ssid + '“ · Signal ' + w.signal + ' %') : k ? 'Verbunden über Kabel' : (d.da === null ? 'schaut …' : 'Nicht verbunden');
+  $('wlan_ip').textContent = d.ip ? 'IP ' + d.ip : '';
+  const e = d.ergebnis;
+  $('wlan_erg').textContent = d.arbeit === 'verbindet' ? 'verbindet mit „' + d.ziel + '“ …' : d.arbeit === 'sucht' ? 'sucht …' : (e && e.vor < 60 ? e.text : '');
+  $('wlan_erg').style.color = d.arbeit ? 'var(--gold)' : (e && e.ok ? 'var(--gruen)' : 'var(--rot)');
+  $('wlan_netze').innerHTML = '';
+  d.netze.forEach(n => {
+    const b = document.createElement('button');
+    b.style.textAlign = 'left';
+    b.innerHTML = balken(n.staerke) + ' ' + n.ssid.replace(/[<>&]/g, '') + '<span class="klein">' + n.staerke + ' % · ' +
+      (n.verbunden ? '● verbunden' : n.bekannt ? '✓ gespeichert' : ART[n.art] || '') + '</span>';
+    if (n.verbunden) b.className = 'gruen'; else if (wlanWahl === n.ssid) b.className = 'an';
+    b.onclick = () => {
+      if (n.verbunden || n.art === 'firma' || n.art === 'wep') return;
+      if (n.bekannt || n.art === 'offen') { $('wlan_pw').style.display = 'none'; wlanWahl = null; return tun('wlan_verbinden', n.ssid); }
+      wlanWahl = n.ssid; $('wlan_pw_name').textContent = n.ssid; $('wlan_pw').style.display = ''; $('wlan_pw_feld').focus();
+    };
+    $('wlan_netze').appendChild(b);
+  });
+}
+async function wlanHolen() {
+  try { const r = await fetch('/api/wlan'); wlanZeigen(await r.json()); } catch (e) { $('wlan_stand').textContent = 'keine Verbindung zur Tekk-Maschine (anderes Netz?)'; }
+}
+$('wlan').addEventListener('toggle', () => {
+  clearInterval(wlanUhr);
+  if ($('wlan').open) { tun('wlan_suchen'); wlanHolen(); wlanUhr = setInterval(wlanHolen, 1500); }
+});
+$('wlan_suchen').onclick = () => tun('wlan_suchen');
+$('wlan_auge').onclick = () => { const f = $('wlan_pw_feld'); f.type = f.type === 'password' ? 'text' : 'password'; };
+$('wlan_los').onclick = () => {
+  const pw = $('wlan_pw_feld').value;
+  if (!wlanWahl) return;
+  if (pw.length < 8 || pw.length > 63) { $('wlan_erg').textContent = 'Das Passwort braucht 8 bis 63 Zeichen'; $('wlan_erg').style.color = 'var(--rot)'; return; }
+  tun('wlan_verbinden', wlanWahl, { pw }); $('wlan_pw_feld').value = ''; $('wlan_pw').style.display = 'none'; wlanWahl = null;
+};
 </script><p style="text-align:center;margin:18px 0"><a href="/protokoll" style="color:#b9a27a">Protokoll (für die Fehlersuche)</a></p></body></html>

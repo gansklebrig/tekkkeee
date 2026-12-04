@@ -41,6 +41,8 @@ import mikro  # noqa: E402
 import pads  # noqa: E402
 import pack  # noqa: E402
 import modell as M  # noqa: E402
+import netz  # noqa: E402
+import netzwahl  # noqa: E402
 import presets as PR  # noqa: E402
 import steuerung as ST  # noqa: E402
 import stick  # noqa: E402
@@ -507,6 +509,8 @@ class App:
         self.laeuft = True
         self.gedrueckt = {}
         self.rollen = None                 # Schnellrollen in Listen (▲/▼ gehalten, siehe steuerung.rollen_takt)
+        self.netz = netz.Verwalter(protokoll)   # WLAN: aller nmcli-Kram in einem Hintergrund-Faden (netz.py, netzwahl.py)
+        self.netz_spaeter = None
         try:
             self.projekt = M.laden(AKTUELL)
         except (OSError, ValueError, KeyError, TypeError):
@@ -2169,6 +2173,7 @@ class App:
               {"text": "Beim Start nach Updates suchen", "wert": janein("update_check"), "dreh": schalter("update_check", False)},
               {"text": "Alte Update-Dateien aufräumen", "wert": self.aufraeum_text, "ok": self.aufraeumen},
               {"kopf": True, "text": "Gerät"},
+              netzwahl.menue_zeile(self),
               {"text": "Protokoll (was dem Ton zuletzt passiert ist)", "ok": self.protokoll_liste},
               {"text": "Fehlerberichte an GitHub (antippen = Test senden)", "wert": self.bericht_text, "ok": self.bericht_test},
               {"text": "Bewertungen mitsenden – hilft, den Würfel zu verbessern (antippen = jetzt senden)", "wert": janein("bewertungen_senden"), "dreh": schalter("bewertungen_senden", False),
@@ -3614,6 +3619,7 @@ class App:
             self.auto_fill = soll
             if not self.gedrueckt.get("F1"):
                 self.live_setzen("fill", soll)
+        netzwahl.spaeter_pruefen(self)                         # WLAN: vorgemerkte Verbindung starten, sobald der Netz-Faden frei ist
         while self.fern_q:
             try:
                 fern.ausfuehren(self, self.fern_q.popleft())

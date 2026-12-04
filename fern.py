@@ -5,7 +5,8 @@ verlinkt. Start/Stop, Muster wechseln, Spuren stumm, Szenen, Übergang, Würfeln
 
 Der Server läuft in einem eigenen Faden und fasst die Maschine nie selbst an: Befehle landen in einer Schlange, die
 die Oberfläche bei jedem Bild abarbeitet; der Stand wird viermal je Sekunde von der Oberfläche bereitgelegt.
-Es gibt keine Befehle, die Dateien oder das System berühren.
+Es gibt keine Befehle, die Dateien oder das System berühren – außer dem WLAN-Wechsel (Seite „WLAN“: Netz wählen,
+Passwort mit der Handy-Tastatur), der wie am Gerät über netz.Verwalter im Hintergrund läuft.
 """
 import json
 import os
@@ -14,6 +15,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import generator
 import modell as M
+import netzwahl
 
 PORT = int(os.environ.get("TM_FERN_PORT", "8085"))
 _server = None
@@ -57,6 +59,8 @@ def ausfuehren(app, b):
         app.live_setzen(v, bool(b.get("an")))
     elif c == "kette":
         app.kette_schalten()
+    elif c in ("wlan_suchen", "wlan_verbinden"):              # WLAN: Netz wählen, Passwort mit der Handy-Tastatur
+        netzwahl.vom_handy(app, c, b)
     elif c == "laut":
         app.sz_speichern = False
         for t in range(M.NT):
@@ -91,6 +95,8 @@ def starten(app):
                     return self._raus(500, "text/plain", b"fern.html fehlt")
             if weg == "/protokoll":                              # für die Fehlersuche: am Handy öffnen, kopieren, schicken
                 return self._raus(200, "text/plain; charset=utf-8", app.protokoll_text(120).encode("utf-8"))
+            if weg == "/api/wlan":                               # nur lesen – Passwörter kommen hier nie vor
+                return self._raus(200, "application/json", json.dumps(app.netz.fuer_handy(), ensure_ascii=False).encode("utf-8"))
             if weg == "/api/stand":
                 return self._raus(200, "application/json", json.dumps(app.fern_stand, ensure_ascii=False).encode("utf-8"))
             self._raus(404, "text/plain", b"nicht gefunden")

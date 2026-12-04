@@ -131,7 +131,8 @@ Delay, Hall und Pump-Zeit als Schieber.
 
 Im selben WLAN `http://<Adresse des Zynthian>:8085` öffnen (die Zynthian-Zentrale verlinkt dorthin, solange die
 Tekk-Maschine läuft): Start/Stop, Übergang, Tempo, Muster, Spuren stumm, Szenen, Live-Effekte zum Festhalten, Filter,
-Lautstärke, Würfeln. Die Seite kann nichts am System ändern.
+Lautstärke, Würfeln. Ganz unten: **WLAN** – Netz wählen und das Passwort mit der Handy-Tastatur eingeben (siehe
+„WLAN und Netzwerk“). Sonst kann die Seite nichts am System ändern.
 
 ## Regler-Bewegungen aufzeichnen
 
@@ -1308,3 +1309,29 @@ halten**, um immer schneller zu rollen:
 - Am Anfang und am Ende der Liste bleibt die Wahl stehen – beim Schnellrollen springt sie nicht auf die andere Seite.
   (Einzeln getippt geht es am Ende wie bisher wieder nach oben.)
 Die Drehregler und alle Ansichten außerhalb von Listen bleiben, wie sie waren.
+
+## WLAN und Netzwerk (ab 0.91)
+
+Weil die Tekk-Maschine im Vollbild statt der Zynthian-Oberfläche läuft, gibt es das WLAN jetzt hier:
+**MENU → Gerät → WLAN und Netzwerk**. Die Zeile zeigt das aktuelle Netz, das Signal und die IP-Adresse.
+Antippen öffnet die WLAN-Liste (BACK = zurück ins Menü):
+- oben: **verbunden mit …** und groß die **IP-Adresse** (am Handy geht `zynthian.local` oft nicht – nimm die Zahl);
+- **↻ Suchen**, darunter die Netze in der Nähe: Signal-Balken, Schloss = Passwort nötig, **✓ gespeichert**, **● verbunden**.
+  Gespeicherte stehen oben, dann nach Signal.
+- Gespeichertes oder offenes Netz antippen = verbinden. Neues Netz mit Schloss = Passwort eingeben.
+
+**Passwort ohne Tastatur:** Regler 1 wählt das Zeichen, Regler 2 (oder ▲/▼) den Zeichensatz (a–z, A–Z, 0–9,
+Sonderzeichen), **SEL** oder Regler drücken hängt es an, **←** löscht, **→** verbindet (leuchtet grün, sobald 8 Zeichen
+da sind). Regler 2 drücken oder das Auge zeigt/verbirgt das Passwort. Alles geht auch per Touch.
+
+**Leichter am Handy:** Fernbedienung öffnen (`http://<IP>:8085`) → ganz unten **WLAN** → Netz wählen und das Passwort
+mit der Handy-Tastatur eingeben. Das geht, wenn das Handy schon im selben Netz ist oder im Hotspot des Zynthian.
+
+Gut zu wissen:
+- Während verbunden wird, steht „verbindet …“ da; danach „verbunden ✓ IP …“ oder „Passwort falsch“ / „Netz nicht
+  erreichbar“. Musik und Bedienung laufen dabei weiter.
+- Klappt es nicht, geht der Zynthian von selbst zurück ins vorige Netz. Das gerade genutzte Netz wird nie gelöscht.
+- Ein erfolgreich verbundenes Netz verbindet sich künftig von selbst, mit höchster Priorität, und gibt nach
+  Fehlversuchen nicht auf.
+- Passwörter landen nie im Protokoll. Firmen-Netze mit Anmeldung (802.1X) und alte WEP-Netze gehen nicht.
+- Nach einem Wechsel ist die Fernbedienung nur noch im neuen Netz erreichbar, eventuell unter neuer Adresse.

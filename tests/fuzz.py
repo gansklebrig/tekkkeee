@@ -17,6 +17,13 @@ os.environ["TM_KEIN_JACK_SUCHEN"] = "1"
 os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
                   TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
                   TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE="800x480", TM_KEINE_FERN="1", TM_KEINE_BERICHTE="1")
+# WLAN mit nachgestellter nmcli (Liste, Zeichenwahl, Verbinden – auch mit falschem Passwort)
+os.environ.update(TM_NMCLI=os.path.join(HIER, "nmcli_attrappe.py"), NMCLI_ZUSTAND=TMP + "/nmcli.json", TM_NETZ_ZEIT="2", TM_NETZ_PUFFER="1")
+with open(TMP + "/nmcli.json", "w", encoding="utf-8") as f:
+    f.write('{"geraete": [{"dev": "wlan0", "typ": "wifi", "ip": "192.168.1.9"}], "funk": [{"ssid": "Heim", "signal": 70, "sicherheit": "WPA2", '
+            '"passwort": "12345678"}, {"ssid": "Neu", "signal": 50, "sicherheit": "WPA2", "passwort": "abcdefgh"}, {"ssid": "Offen", "signal": 30, '
+            '"sicherheit": ""}], "profile": [{"name": "Heim", "uuid": "11111111-1111-1111-1111-111111111111", "ssid": "Heim", "psk": "12345678", '
+            '"auto": true, "prio": 1}], "aktiv": "11111111-1111-1111-1111-111111111111"}')
 ANZAHL = int(sys.argv[1]) if len(sys.argv) > 1 else 6000
 SAAT = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 
@@ -27,6 +34,7 @@ import aktualisieren  # noqa: E402
 import ansichten  # noqa: E402
 import klang  # noqa: E402
 import modell as M  # noqa: E402
+import netzwahl  # noqa: E402
 import stick  # noqa: E402
 import tekk  # noqa: E402
 
@@ -93,7 +101,7 @@ def tun(i):
         verlauf.append(f"meldung {m!r}")
         melder.sendto(m.encode(), TMP + "/ui.sock")
     else:
-        was = r.choice(["wuerfeln", "werk", "leer", "zurueck", "auto", "hilfe", "lang", "kaputt"])
+        was = r.choice(["wuerfeln", "werk", "leer", "zurueck", "auto", "hilfe", "lang", "kaputt", "wlan", "passwort"])
         verlauf.append(f"aktion {was}")
         if was == "wuerfeln":
             app.wuerfeln(r.choice(tekk.generator.STIL_NAMEN))
@@ -113,6 +121,14 @@ def tun(i):
         elif was == "lang":
             app.muster_laenge(r.choice([-1, 1, 1]))
             app.spur_laenge(r.choice([-20, -3, 5, 40]))
+        elif was == "wlan":
+            netzwahl.liste_oeffnen(app, suchen=r.random() < 0.5)
+        elif was == "passwort":                         # Zeichenwahl mit einem Zufallspasswort, oft gleich verbinden
+            app.liste = netzwahl.Zeichenwahl(app, r.choice(["Neu", "Heim", "Weg"]), "WPA2")
+            for _ in range(r.randint(0, 12)):
+                app.liste.anhaengen(r.randint(0, 9))
+            if r.random() < 0.5:
+                app.liste.verbinden()
         elif was == "kaputt":                           # verbogene Zustände, wie sie nach einem Absturz in einer Datei stehen könnten
             app.cur, app.seite, app.kseite = r.randint(0, 80), r.randint(0, 9), r.randint(0, 9)
             app.akk_wahl, app.ket_wahl, app.mseite = r.randint(0, 20), r.randint(0, 40), r.randint(0, 3)

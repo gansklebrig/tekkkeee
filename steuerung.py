@@ -91,6 +91,26 @@ def karte(app):
     return titel, k, regler
 
 
+def _karte_zeichen(app, k, schlag, spielt):
+    """Passwort-Zeichenwahl (WLAN): Regler wählen, SEL hängt an, ← löscht, → verbindet (grün, sobald 8 Zeichen da sind).
+    PLAY, STOP, F1–F4 und die Listen-Ebenen bleiben wie in jeder Liste."""
+    z = app.liste
+    bereit = z.bereit()
+    k.update(UP=("Zeichensatz", GOLD), DOWN=("Zeichensatz", GOLD), SEL=("Zeichen anhängen", GOLD), LEFT=("löschen", ORANGE if z.laenge else dunkler(ORANGE, 0.25)),
+             RIGHT=("Verbinden", GRUEN if bereit else dunkler(GRUEN, 0.15)), BACK=("zurück zur WLAN-Liste", ROT), MENU=("schließen", dunkler(GOLD, 0.4)),
+             PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)))
+    h = app.halt if app.halt in LISTEN_EBENEN else None
+    for f_ in ("F1", "F2", "F3", "F4"):
+        k[f_] = _f_karte(app, ("ALT+" if h == "ALT" else ("Muster:" if app.ansicht == "muster" else "")) + f_)
+    k.update(ALT=("halten: zweiter Satz F1–F4", WEISS if h == "ALT" else dunkler(VIOLETT, 0.25)), MIXER=("halten: Spuren stumm", WEISS if h == "MIXER" else MATT),
+             ZS3=("halten: Muster wechseln", WEISS if h == "ZS3" else MATT), TEMPO=("halten: Szenen", WEISS if h == "TEMPO" else MATT))
+    if h == "ALT":
+        k.update(LEFT=("Muster zurück", GOLD), RIGHT=("Muster weiter", GOLD), UP=("", AUS), DOWN=("", AUS), SEL=("", AUS), BACK=("", AUS))
+    elif h:
+        _nummern(app, h, k)
+    return "Passwort" + (f" · {h} gehalten" if h else ""), k, ["Zeichen · drücken: anhängen", "Zeichensatz · drücken: Auge", "drücken: anhängen", "drücken: anhängen"]
+
+
 def _karte(app):
     """→ (titel, {taste: (beschriftung, (r, g, b))}, [vier Regler-Beschriftungen])"""
     z = app.z
@@ -103,6 +123,8 @@ def _karte(app):
         for t in ALLE:
             k[t] = ("schließen", MATT)
         return "Kurzanleitung", k, ["", "", "", ""]
+    if app.liste is not None and getattr(app.liste, "karten_art", None) == "zeichen":
+        return _karte_zeichen(app, k, schlag, spielt)
     if app.liste is not None:
         regal = isinstance(app.liste, B.Regal)
         zweisp = getattr(app.liste, "spalten", 1) > 1
@@ -115,10 +137,14 @@ def _karte(app):
             k[f_] = _f_karte(app, ("ALT+" if h == "ALT" else ("Muster:" if app.ansicht == "muster" else "")) + f_)
         k.update(ALT=("halten: zweiter Satz F1–F4", WEISS if h == "ALT" else dunkler(VIOLETT, 0.25)), MIXER=("halten: Spuren stumm", WEISS if h == "MIXER" else MATT),
                  ZS3=("halten: Muster wechseln", WEISS if h == "ZS3" else MATT), TEMPO=("halten: Szenen", WEISS if h == "TEMPO" else MATT))
+        if getattr(app.liste, "karten_art", None) == "wlan":          # WLAN-Liste: nur ▲ ▼ SEL BACK (nichts zum Drehen)
+            k.update(LEFT=("", AUS), RIGHT=("", AUS), SEL=("verbinden / suchen", GRUEN))
         if h == "ALT":
             k.update(LEFT=("Muster zurück", GOLD), RIGHT=("Muster weiter", GOLD), UP=("", AUS), DOWN=("", AUS), SEL=("", AUS), BACK=("", AUS))
         elif h:
             _nummern(app, h, k)
+        if getattr(app.liste, "karten_art", None) == "wlan":
+            return "WLAN" + (f" · {h} gehalten" if h else ""), k, ["blättern"] * 4
         return ("Klang-Regal" if regal else "Liste") + (f" · {h} gehalten" if h else ""), k, (["Fach", "Klang für Klang", "Klang für Klang", "blättern"] if regal else ["Wert / blättern"] * 4)
     e = ebene(app)
     if e == "ALT":
@@ -465,7 +491,11 @@ def taste(app, name, an):
             elif name == "MENU":
                 app.liste = None
             elif name.startswith("DREH"):
-                app.liste.nav("ok")
+                druck = getattr(app.liste, "druck", None)        # eigene Belegung je Regler (z. B. Passwort-Zeichenwahl)
+                if druck and name[4:].isdigit():
+                    druck(int(name[4:]) - 1)
+                else:
+                    app.liste.nav("ok")
         return
     # ---- Drehregler drücken: wirkt beim Loslassen – wurde dazwischen gedreht, hat das die Belegung weitergeschaltet ----
     if name.startswith("DREH") and name[4:].isdigit() and 1 <= int(name[4:]) <= 4 and not app.halt:

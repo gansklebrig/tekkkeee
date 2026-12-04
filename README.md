@@ -27,6 +27,7 @@ im Vollbild, ohne Rechner.
 - MIDI-Clock als Master oder Slave, Noten rein (spielen, aufnehmen) und raus (Kanal je Spur)
 - Audio-Eingang (Handpan, Mikrofon, Instrument) mit Hall und Delay, Mitschnitt als WAV
 - Tonart frei wählbar – alle Melodien ziehen mit
+- WLAN am Gerät: Netze suchen, verbinden, IP-Adresse groß; Passwort per Drehregler-Zeichenwahl oder bequem am Handy (Fernbedienung)
 - Verlinkt mit Mischpult (ZynSimple), DJ-Pult, Barden Beats und Bard Hero; Updates von GitHub mit einem Tipp
 
 ## Installieren (per SSH auf dem Zynthian, mit Internet)
