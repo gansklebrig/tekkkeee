@@ -306,3 +306,7 @@ label.leise { display: block; margin-top: 6px; }
 .start-wege { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .start-wege button { min-height: 74px; border-radius: 14px; text-align: left; padding: 10px 14px; display: flex; flex-direction: column; gap: 3px; }
 .start-wege small { color: var(--leise); font-size: 12px; }
+
+/* ---- Ruhebild „Teich mit Soundsystem“ (ruhe.js) ---- */
+#ruhe { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; display: block; background: var(--grund); touch-action: none; }
+#ruhe[hidden] { display: none; }

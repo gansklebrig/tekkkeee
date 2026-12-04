@@ -657,6 +657,81 @@ async function zufallstest(p, name, n) {
 }
 const grenze = (v, a, b) => Math.max(a, Math.min(b, v));
 
+/* Ruhebild „Teich mit Soundsystem“ (ruhe.js): erscheint nach der eingestellten Zeit, zeichnet mit und ohne Musik (Bildschirmfotos),
+   misst die Zeichenzeit, kein Blau, die erste Berührung holt nur zurück, Einstellung im Menü, Zufall ohne Sackgasse. */
+async function ruhebild(p, name) {
+  console.log(`— ${name}: Ruhebild`);
+  const einschlafen = () => p.evaluate(() => { window.TEKK_RUHE_TEST = true; tekkRuhe.letzteEingabe = performance.now() - 1e6; tekkRuhe.pruefen(); return tekkRuhe.an; });
+  await p.evaluate(() => { while (window.tekkZurueck()); });
+  pruefe(await T(p, "(() => { const v = T.e.ruhebild; delete T.e.ruhebild; const ok = tekkRuhe.text() === '45 s' && tekkRuhe.sek() === 0; T.e.ruhebild = 20; return ok; })()"), "Ruhebild: Standard ist nicht 45 s");
+  pruefe(await T(p, "tekkRuhe.letzteEingabe = performance.now() - 1e6, tekkRuhe.pruefen(), !tekkRuhe.an"), "Ruhebild: in automatischen Tests nur auf Wunsch");
+  if (!(await T(p, "T.spielt"))) await tipp(p, "#spiel");
+  await warte(p, 600);
+  pruefe(await einschlafen(), "Ruhebild erscheint nicht nach der Zeit ohne Berührung");
+  await warte(p, 1500);
+  pruefe(await T(p, "!document.getElementById('ruhe').hidden && document.getElementById('ruhe').width > 100"), "Ruhebild ist nicht zu sehen");
+  pruefe(await T(p, "tekkRuhe.bild.pegel > 0.05"), "Ruhebild hört die Musik nicht (Pegel aus dem Web-Ton)");
+  await p.screenshot({ path: `${fotos}/${name}-11-ruhebild-musik.png` });
+  const mess = await p.evaluate(() => {
+    const c = document.getElementById("ruhe"), g = c.getContext("2d"), rb = tekkRuhe.bild;
+    const t0 = performance.now();
+    for (let i = 0; i < 30; i++) rb.zeichnen(g, c.width, c.height, performance.now() / 1000 + i * 0.1, T.z);
+    const ms = (performance.now() - t0) / 30;
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let blau = 0;
+    for (let i = 0; i < d.length; i += 16) if (d[i + 2] > d[i] + 12 && d[i + 2] > d[i + 1] + 12) blau++;
+    return { ms, blau: blau / (d.length / 16) };
+  });
+  pruefe(mess.ms < 40, `Ruhebild: ${mess.ms.toFixed(1)} ms je Bild (Grenze 40 ms)`);
+  console.log(`  Ruhebild: ${mess.ms.toFixed(1)} ms je Bild, Blau-Anteil ${mess.blau}`);
+  pruefe(mess.blau < 0.0005, "Ruhebild enthält Blau");
+  // erste Berührung: genau auf den Start/Stop-Knopf – darf nur wecken
+  const knopf = await mitte(p, "#spiel");
+  const vor = await T(p, "JSON.stringify([T.spielt, T.ansicht, !!T.blatt])");
+  await p.mouse.click(knopf.x, knopf.y);
+  await warte(p, 400);
+  pruefe(await T(p, "!tekkRuhe.an && document.getElementById('ruhe').hidden"), "Ruhebild: die erste Berührung holt nicht zurück");
+  pruefe(await T(p, "JSON.stringify([T.spielt, T.ansicht, !!T.blatt])") === vor, "Ruhebild: die erste Berührung hat etwas ausgelöst");
+  await p.touchscreen.tap(knopf.x, knopf.y);
+  await warte(p, 300);
+  pruefe(await T(p, "T.spielt") === false, "nach dem Wecken wirkt der Knopf wieder");
+  await warte(p, 400);
+  await einschlafen();
+  await p.touchscreen.tap(knopf.x, knopf.y);
+  await warte(p, 300);
+  pruefe(await T(p, "!tekkRuhe.an && T.spielt === false"), "Ruhebild: Fingertipp weckt nicht oder löst etwas aus");
+  await einschlafen();
+  await warte(p, 1200);
+  await p.screenshot({ path: `${fotos}/${name}-12-ruhebild-still.png` });
+  await p.mouse.click(30, 30);
+  await warte(p, 200);
+  // Einstellung im Menü
+  await tipp(p, "#mehr");
+  pruefe(await p.locator('#blatt [data-a="ruheNach"]').count() === 5, "Menü: „Ruhebild nach“ fehlt");
+  await tipp(p, '#blatt [data-a="ruheNach"][data-v="0"]');
+  pruefe(await T(p, "T.e.ruhebild === 0 && JSON.parse(localStorage.getItem('tekk.e')).ruhebild === 0"), "Ruhebild „nie“ wird nicht gespeichert");
+  await p.evaluate(() => { while (window.tekkZurueck()); });
+  pruefe(!(await einschlafen()), "Ruhebild „nie“: es kommt trotzdem");
+  await tipp(p, "#mehr");
+  await tipp(p, '#blatt [data-a="ruheNach"][data-v="90"]');
+  pruefe(await T(p, "tekkRuhe.text() === '1½ min'"), "Ruhebild 1½ min lässt sich nicht wählen");
+  await p.evaluate(() => { while (window.tekkZurueck()); });
+  // Zufall: kommt und geht, nie eine Sackgasse
+  let sack = 0;
+  const g = p.viewportSize();
+  for (let i = 0; i < 25; i++) {
+    await einschlafen();
+    const x = 5 + zufall() * (g.width - 10), y = 5 + zufall() * (g.height - 10);
+    const w = zufall();
+    if (w < 0.5) await p.touchscreen.tap(x, y); else if (w < 0.8) await p.mouse.click(x, y); else await ziehen(p, { x, y }, { x: x / 2, y: y / 2 }, 3);
+    await warte(p, 60);
+    if (await T(p, "tekkRuhe.an")) sack++;
+    await p.evaluate(() => { while (window.tekkZurueck()); });
+  }
+  pruefe(sack === 0, `Ruhebild: ${sack} Sackgassen im Zufall`);
+  await p.evaluate(() => { T.e.ruhebild = 45; lagern("tekk.e", T.e); window.TEKK_RUHE_TEST = false; });
+}
+
 (async () => {
   const browser = await pw.chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"] });
   try {
@@ -664,6 +739,7 @@ const grenze = (v, a, b) => Math.max(a, Math.min(b, v));
       const p = await seite(browser, name, b, h);
       await ablauf(p, name);
       await zufallstest(p, name, zufallN);
+      await ruhebild(p, name);
       await p.context().close();
     }
   } catch (e) {

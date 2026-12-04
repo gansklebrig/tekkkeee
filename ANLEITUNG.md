@@ -237,6 +237,17 @@ Gelöschtes lässt sich zurückholen.
   Tanzfläche. Der Balken bleibt nie stehen: zwischen zwei echten Schritten kriecht er langsam weiter, ein Glanz läuft durch,
   die Prozentzahl zählt mit.
 
+## Neu in 1.42
+
+- **Ruhebild „Teich mit Soundsystem“** – dasselbe Bild wie an der Tekk-Maschine am Zynthian: Nach einer Weile ohne Berührung
+  zeigt die App eine Nacht am Teich mit einer Boxenwand (riesiger Sub mit Discokugel in der Mitte, ringsum verschieden hohe
+  Stapel – bei jedem Start ein wenig anders), Lichterkette, Kerze mit Falter, Efeu und Schilf; vorn schwimmt die Ente, am Rand
+  sitzt ein Frosch, Glühwürmchen schweben.
+- Ohne Musik schläft das Soundsystem; mit Musik bewegt sich alles nach der echten Lautstärke der App: leise = die Membranen
+  zucken nur, laut = sie pumpen im Takt, das Wasser kräuselt sich, die Lichterkette pulsiert.
+- **Die erste Berührung holt nur die App zurück** und löst nichts aus – die Musik läuft ungestört weiter.
+- Einstellen: Menü (☰) → „Ruhebild nach: nie · 20 s · 45 s · 1½ min · 3 min“ (Standard 45 s). Hoch und quer.
+
 ## Neu in 1.41
 
 - **Start-Seite:** oben groß, was läuft (Name, Stil, Tonart, Tempo, Teil, was als Nächstes kommt), in der Mitte ein

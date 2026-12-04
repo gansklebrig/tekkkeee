@@ -17,6 +17,7 @@ Bau auch in der App.
 - Muster: Kopie, Variation, Lied-Kette, Übergang, Tonart, Akkordfolge, Auto-Fill
 - Live: Filterfeld, Fill, Aufbau, Stotter, Break, Drums weg, Melodie weg, Echo-Wurf, Springen
 - Projekte speichern und als Datei sichern – im selben Format wie am Zynthian (hin und her tauschbar)
+- Ruhebild „Teich mit Soundsystem“ nach einer Weile ohne Berührung (wie am Zynthian; nie · 20 s · 45 s · 1½ min · 3 min)
 - läuft ohne Internet, hoch und quer
 
 Noch nicht in der Handy-Version: MIDI (Clock, Noten), Audio-Eingang, Mitschnitt, eigene WAV-Klänge, Aufzeichnen von
