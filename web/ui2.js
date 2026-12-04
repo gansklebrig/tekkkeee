@@ -183,7 +183,7 @@ function padSpielen(i) {
   const e = padBewE(pd.kennung, pd.name);                 // zählen – sagt mehr über den Geschmack als jede Beschreibung
   e.n = (e.n | 0) + 1; const d = new Date(); e.zuletzt = d.toISOString().slice(0, 10);
   if (Date.now() - (T.padBewGesichert || 0) > 20000) { padBewSichern(); if (!tagebuchMerken.uhr) bewertungenBald(); }
-  klangLaden(pd.slot).then(() => { padSend(); ton({ c: "pad", slot: pd.slot, rate: pd.rate, gain: pd.gain * padWert("pad_laut"), q: T.spielt ? 1 : 0 }); });
+  klangLaden(pd.slot).then(() => { padSend(); ton({ c: "pad", slot: pd.slot, rate: pd.rate, gain: pd.gain * padWert("pad_laut"), radio: pd.radio == null ? 1 : pd.radio, q: T.spielt ? 1 : 0 }); });
 }
 function padZeichen(pd) {
   const e = pd.kennung && padBew().pads[pd.kennung];

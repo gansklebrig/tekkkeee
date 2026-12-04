@@ -283,3 +283,11 @@ Gelöschtes lässt sich zurückholen.
 - **🦆 Ruhebild jetzt zeigen** im Menü (☰): zeigt es sofort – läuft Musik, gleich als Party.
 - Wie immer: die erste Berührung holt nur die App zurück und löst nichts aus.
 
+
+## Neu in 1.44
+
+- **Melodien singen** (Kern 0.96, wie an der Tekk-Maschine): die Melodien der echten Instrumente laufen meist in Schritten,
+  mit Akkordtönen auf den Schlägen und einem Rhythmus-Haken, der im zweiten Takt wiederkehrt – Frage und Antwort.
+  Psycore trägt mit langen Tönen, nur der Gipfel rast. Akkordfolgen je Genre (Psy mit der kleinen Sekunde, Synthwave
+  i–VI–III–VII, Downtempo dorisch i–IV).
+- **Radio-Effekt gleich laut** wie ohne (Kern 0.93), tiefe Stimmen werden im Radio ausgeglichen.

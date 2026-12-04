@@ -224,8 +224,10 @@ class TekkTon extends AudioWorkletProcessor {
       if (k.an && b.pos != null && b.pos >= 0 && b.pos < k.liste.length) { k.pos = b.pos | 0; k.rest = Math.max(1, b.rest | 0 || 1); k.scharf = false; }   // (neu gewürfelt: hier geht das Lied weiter)
     } else if (c === "autofill") this.autofill = b.n | 0;
     else if (c === "akzente") this.akzente = !!b.an;
-    else if (c === "pad") x.tm_pad(b.slot | 0, +b.rate || 1, b.gain == null ? 0.8 : +b.gain, b.q ? 1 : 0);
-    else if (c === "pad_stop") x.tm_pad_stop();
+    else if (c === "pad") {
+      if (b.radio != null && x.tm_pad_radio) x.tm_pad_radio(+b.radio);   // Radio-Ausgleich dieses Klangs (Kern ab 0.93)
+      x.tm_pad(b.slot | 0, +b.rate || 1, b.gain == null ? 0.8 : +b.gain, b.q ? 1 : 0);
+    } else if (c === "pad_stop") x.tm_pad_stop();
     else if (c === "pad_fx") x.tm_pad_fx(b.art | 0, b.st == null ? 0.5 : +b.st);
     else if (c === "pad_send") x.tm_pad_send(b.echo == null ? 0.3 : +b.echo, b.hall == null ? 0.25 : +b.hall);
     else if (c === "sprung") {
