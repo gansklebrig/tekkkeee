@@ -458,7 +458,12 @@ function menue() {
   h += `<div class="reihe" style="margin-top:8px"><span class="leise">App startet mit:</span>` + Object.entries(SEITEN_NAMEN).map(([k, n]) =>
     `<button class="chip klein${(T.e.start_seite || "start") === k ? " an" : ""}" data-a="startSeite" data-v="${k}">${n}</button>`).join("") + `</div>`;
   if (window.tekkRuhe) h += `<div class="reihe" style="margin-top:8px"><span class="leise">Ruhebild nach:</span>` + tekkRuhe.STUFEN.map((s) =>
-    `<button class="chip klein${tekkRuhe.text() === tekkRuhe.NAMEN[s] ? " an" : ""}" data-a="ruheNach" data-v="${s}">${tekkRuhe.NAMEN[s]}</button>`).join("") + `</div>`;
+    `<button class="chip klein${tekkRuhe.text() === tekkRuhe.NAMEN[s] ? " an" : ""}" data-a="ruheNach" data-v="${s}">${tekkRuhe.NAMEN[s]}</button>`).join("") + `</div>` +
+    `<div class="reihe"><span class="leise">Party-Ruhebild nach (nur mit Musik):</span>` + tekkRuhe.PARTY_STUFEN.map((s) =>
+    `<button class="chip klein${tekkRuhe.partySek() === s ? " an" : ""}" data-a="partyNach" data-v="${s}">${tekkRuhe.PARTY_NAMEN[s]}</button>`).join("") + `</div>` +
+    `<div class="reihe"><span class="leise">Gans:</span>` + [[1, "mit Joint"], [0, "ohne"]].map(([v, n]) =>
+    `<button class="chip klein${tekkRuhe.joint() === !!v ? " an" : ""}" data-a="gansJoint" data-v="${v}">${n}</button>`).join("") +
+    `<button class="chip" data-a="ruheJetzt">🦆 Ruhebild jetzt zeigen</button></div>`;
   h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
     <button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button>
     <button class="chip gruen${T.e.folgen ? " an" : ""}" data-a="folgen">Raster folgt dem Takt</button></div>`);
@@ -826,6 +831,9 @@ const A = {
   ketteSpringen(el) { const i = +el.dataset.v, m = (T.p.kette || [])[i]; if (m != null) { musterWahl(m); ton({ c: "kette", an: T.e.lied, liste: T.p.kette, n: T.p.kette_n || [], pos: i, rest: (T.p.kette_n || [])[i] || 1 }); } },
   vonVorn() { T.ketteHalt = null; ton({ c: "play", an: 1, pos: 0 }); melde("Lied von vorn", 1.5); },
   ansicht(el) { blattZu(); T.ansicht = el.dataset.v; $("#mitte").scrollTop = 0; zeichnen(); $("#mitte").scrollTop = 0; },
+  partyNach(el) { T.e.party_ruhebild = +el.dataset.v; lagern("tekk.e", T.e); melde(+el.dataset.v ? `Party-Ruhebild nach ${tekkRuhe.PARTY_NAMEN[+el.dataset.v]} ohne Berührung (nur mit Musik)` : "Keine Party im Ruhebild", 2); menue(); },
+  gansJoint(el) { T.e.gans_joint = el.dataset.v === "1"; lagern("tekk.e", T.e); menue(); },
+  ruheJetzt() { tekkRuhe.jetzt(); },
   ruheNach(el) { T.e.ruhebild = +el.dataset.v; lagern("tekk.e", T.e); melde(+el.dataset.v ? `Ruhebild nach ${tekkRuhe.NAMEN[+el.dataset.v]} ohne Berührung` : "Kein Ruhebild", 2); menue(); },
   startSeite(el) { T.e.start_seite = el.dataset.v; lagern("tekk.e", T.e); melde(`Die App startet ab jetzt mit „${SEITEN_NAMEN[el.dataset.v]}“`, 2); menue(); },
   wuerfeln,

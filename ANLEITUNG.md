@@ -270,3 +270,16 @@ Gelöschtes lässt sich zurückholen.
 ## Neu in 1.38
 
 - **Tempo-Ziel beim Würfeln** (Würfel-Blatt → „Tempo-Ziel“): frei (jeder Stil sein Tempo) · wie jetzt · fest, mit −5 −1 +1 +5.
+
+## Neu in 1.43
+
+- **Die Gans im Ruhebild** (wie an der Tekk-Maschine 0.94): Die Gans aus dem Ladebild sitzt gemütlich am rechten Ufer,
+  zurückgelehnt, mit Plateau-Schuhen und der Sonnenbrille auf dem Zylinder. Sie schaut herum, blinzelt und raucht einen
+  kleinen Joint (die Glut leuchtet, ab und zu ein Zug und ein paar Rauchkringel). Menü (☰) → „Gans: mit Joint · ohne“.
+- **Party:** Läuft lange Musik, ohne dass du das Handy berührst, wird das Ruhebild zur Party: die Boxenwand schallert und
+  wackelt, Discokugel und Lichterkette drehen auf, zwei Lichtkegel schwenken, die Gans tanzt in der Mitte, Fuchs, Hase,
+  Igel, Eichhörnchen und eine Eule tanzen mit, der Frosch hüpft im Takt. Hört die Musik auf, wird es wieder ruhig.
+  Menü (☰) → „Party-Ruhebild nach: nie · 2 min · 5 min · 10 min · 20 min“ (Standard 5 min, zählt nur mit Musik).
+- **🦆 Ruhebild jetzt zeigen** im Menü (☰): zeigt es sofort – läuft Musik, gleich als Party.
+- Wie immer: die erste Berührung holt nur die App zurück und löst nichts aus.
+

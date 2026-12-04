@@ -5,7 +5,11 @@
    Gras, Schilf, Efeu; vorn die Ente aus dem Mischpult, ein Frosch, Glühwürmchen, Seerosen, eine Bernstein-Lampe.
    Ohne Musik schläft das Soundsystem, mit Musik richtet sich alles nach der echten Lautstärke des Web-Tons (Summen-Spitze z[13]/z[14])
    und dem Takt (z[1], z[4]). Sparsam: Hintergrund einmal vorgezeichnet, etwa 10 Bilder je Sekunde.
-   Die erste Berührung holt nur die App zurück und löst nichts aus; die Musik läuft ungestört weiter. Kein Blau. */
+   Die erste Berührung holt nur die App zurück und löst nichts aus; die Musik läuft ungestört weiter. Kein Blau.
+   Seit 1.43 (wie Tekk-Maschine 0.94): am rechten Ufer sitzt die Gans aus dem Ladebild, schaut herum, blinzelt und raucht
+   (☰ → „Gans: mit Joint · ohne“). Läuft lange Musik ohne Berührung (☰ → „Party-Ruhebild nach“: nie · 2 · 5 · 10 · 20 min),
+   wird es zur Party: die Boxenwand schallert, die Gans tanzt in der Mitte, Fuchs, Hase, Igel, Eichhörnchen, Eule und Frosch
+   tanzen mit. Gans und Tiere sind fertige Bildchen (tiere.js, gans.js), die nur verschoben werden; höchstens 12 Bilder/s. */
 (function () {
   "use strict";
   const SB = 380, SH = 250, BODEN = 171;
@@ -17,6 +21,13 @@
   const FROSCH = [77, 138, 58], FROSCH2 = [59, 106, 44], MOND = [232, 214, 168];
   const ENTE = [232, 220, 188], ENTE2 = [214, 199, 159], SCHNABEL = [231, 154, 58], SEEROSE = [231, 163, 180], SEEROSE_MITTE = [240, 208, 112];
   const KETTE = [GOLD, ROSA, ORANGE, GELB, GRUEN];
+  // die Gans und die Waldtiere (in Skizzen-Maßen)
+  const GANS_HOEHE = 64, GANS_SITZ = [322, 196], GANS_TANZ = [190, 194], TANZ_BILDER = 16;
+  const TIER_PLAETZE = [["fuchs", 100, 190, 30, -30, 0], ["hase", 136, 189, 32, -30, 0.18], ["igel", 246, 190, 17, 410, 0.08],
+    ["eichhoernchen", 280, 190, 27, 410, 0.26], ["eule", 0, 0, 22, 0, 0.3]];
+  const TIER_HOEHE = { fuchs: 110, hase: 130, igel: 68, eichhoernchen: 96, eule: 92 };     // Höhe des Tiers auf seiner 120×140-Leinwand
+  const KEGEL = [[70, [255, 190, 90]], [310, [255, 96, 150]]];
+  const RAUCH = [178, 168, 152];
   const rgb = (c, a) => a == null ? `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})` : `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
   const mix = (a, b, t) => { t = Math.max(0, Math.min(1, t)); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
   const sin = Math.sin, cos = Math.cos, PI = Math.PI;
@@ -79,11 +90,14 @@
       this.noten = []; this.notenSchlag = -1; this.spritzer = []; this.spur = [];
       this.enteTauch = 0; this.enteTauchNaechst = 14 + r.uni(0, 12); this.enteGespritzt = null;
       this.froschSprung = null; this.froschNaechst = 35 + r.uni(0, 30); this.froschGespritzt = null;
+      this.joint = true; this.gansPose = 0; this.gansPoseBis = 6; this.rauch = []; this.rauchNaechst = 0; this.ausgeatmet = -1;
+      this.partySoll = false; this.partyF = 0; this.partyRichtung = 0; this.viertel = 0; this.bildZeit = null;
+      this.bilder = new Map(); this.zeiten = []; this.versatz = [];
       this.key = "";
       this.rezept(r);
     }
     rezept(r) {
-      this.kisten = []; this.treiber = []; this.spitzen = [];
+      this.kisten = []; this.treiber = []; this.spitzen = []; this.treiberStapel = [];
       for (const st of this.stapel) {
         let y = BODEN;
         for (const t of st.teile) {
@@ -97,6 +111,7 @@
           else if (art === "mhm") { const rr = h / 2 - 3; this.treiber.push([xx + rr + 4, cy, rr, "mid"], [xx + ww - rr - 4, cy, rr, "mid"]); }
           y -= 1.5;
         }
+        while (this.treiberStapel.length < this.treiber.length) this.treiberStapel.push(this.spitzen.length);
         this.spitzen.push([st.x + st.w / 2, y + 1.5]);
       }
       this.rieseI = this.stapel.indexOf(RIESE);
@@ -160,12 +175,17 @@
       leuchten(g, MOND, mx, my, this.L(17), 0.22);
       kreis(g, mx, my, this.L(8), MOND);
       kreis(g, mx + this.L(4), my - this.L(2), this.L(6.5), HIMMEL);
+      const leer = this.leer = document.createElement("canvas");               // Party: Himmel ohne Boxen (zum Wackeln)
+      leer.width = W; leer.height = H;
+      const gl = leer.getContext("2d");
+      gl.drawImage(hinten, 0, 0);
       for (const [art, x, y, w, h] of this.kisten) this.kiste(g, art, x, y, w, h);
       for (const [cx, cy, r, art] of this.treiber) this.membran(g, cx, cy, r, 0, art, true);
       g.strokeStyle = rgb([90, 74, 54]); g.lineWidth = Math.max(1, this.L(0.8));
+      gl.strokeStyle = g.strokeStyle; gl.lineWidth = g.lineWidth;
       for (const [x1, y1, mx_, my_, x2, y2] of this.boegen) {
-        g.beginPath(); const a = this.P(x1, y1), m = this.P(mx_, my_), b = this.P(x2, y2);
-        g.moveTo(a[0], a[1]); g.quadraticCurveTo(m[0], m[1], b[0], b[1]); g.stroke();
+        const a = this.P(x1, y1), m = this.P(mx_, my_), b = this.P(x2, y2);
+        for (const c of [g, gl]) { c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(m[0], m[1], b[0], b[1]); c.stroke(); }
       }
       const [kx, ky] = this.kugel;
       linie(g, this.P(kx, ky), this.P(kx, ky - 6), [90, 74, 54], Math.max(1, this.L(0.8)));
@@ -195,6 +215,12 @@
       v.beginPath(); v.ellipse(tx, ty, rx * 0.64, ry * 0.54, 0, 0, 2 * PI); v.strokeStyle = rgb(WASSER_LINIE); v.lineWidth = 1; v.stroke();
       this.teich = [tx, ty, rx, ry];
       for (const x of [6, 44, 70, 320, 342, 376]) this.oval(v, [34, 27, 21], x, 244, 9, 4);
+      this.stapelRect = this.stapel.map((st, i) => {
+        const a = this.P(st.x - 1, this.spitzen[i][1] - 24), b = this.P(st.x + st.w + 1, BODEN + 0.5);
+        return [Math.max(0, Math.floor(a[0])), Math.max(0, Math.floor(a[1])), Math.ceil(b[0] - Math.max(0, a[0])), Math.ceil(b[1] - Math.max(0, a[1]))];
+      });
+      this.versatz = this.stapel.map(() => [0, 0]);
+      this.bilder = new Map(); this.vorratListe = null;
       this.key = W + "x" + H;
     }
     oval(g, farbe, x, y, a, b, rand) {
@@ -215,8 +241,10 @@
         linie(g, this.P(hx + hw * 0.4, y + h - 2.5), this.P(hx + hw * 0.6, y + h - 2.5), [70, 52, 26], Math.max(1, this.L(0.6)));
       }
     }
-    membran(g, cx, cy, r, hub, art, ruhe) {
-      const [x, y] = this.P(cx, cy), R = this.L(r);
+    membran(g, cx, cy, r, hub, art, ruhe, d) {
+      let [x, y] = this.P(cx, cy);
+      const R = this.L(r);
+      if (d) { x += d[0]; y += d[1]; }
       if (ruhe) kreis(g, x, y, R, SCHWARZ, RAND, Math.max(1, this.L(0.6)));
       else kreis(g, x, y, Math.max(1, R - this.L(0.7)), SCHWARZ);
       const ring = R * 0.66 * (1 + 0.16 * hub), kappe = Math.max(1.5, R * 0.27 * (1 + 0.3 * hub));
@@ -289,8 +317,10 @@
         const pos = (st + Math.min(1, (jetzt - this.schrittZeit) * bpm * 4 / 60)) / 4;
         puls = (1 - (pos % 1)) ** 2.2;
         schlag = Math.floor(pos) + (z[18] | 0) * 4;
+        this.viertel = schlag + (pos % 1);
       } else {
         this.schritt = -1;
+        this.viertel = (jetzt - this.t0) * 2;
         if (this.pegel > 0.05) puls = 0.5 + 0.5 * sin(jetzt * 5);
       }
       return [this.pegel, puls * this.pegel, schlag, spielt];
@@ -298,23 +328,41 @@
 
     // ---------------------------------------------------------------- je Bild
     zeichnen(g, W, H, jetzt, z) {
+      const tm = performance.now();
       if (this.key !== W + "x" + H) this.aufbauen(W, H);
-      const t = jetzt - this.t0;
+      const t = jetzt - this.t0, dt = this.bildZeit == null ? 0.1 : Math.max(0, Math.min(0.5, jetzt - this.bildZeit));
+      this.bildZeit = jetzt;
       const [pegel, puls, schlag, spielt] = this.hoeren(z, jetzt);
       this.puls = puls;
       const musik = pegel > 0.03;
+      const alt = this.partyF;
+      this.partyF = this.partySoll && spielt ? Math.min(1, alt + dt / 1.8) : Math.max(0, alt - dt / 2.6);
+      this.partyRichtung = Math.sign(this.partyF - alt);
+      const pf = this.partyF;
+      this.vorrat();
       g.globalCompositeOperation = "source-over";
       g.drawImage(this.hinten, 0, 0);
+      if (pf > 0) {                                   // Party: nur die Stapel neu auflegen, die gerade wackeln
+        this.wackeln(pf);
+        this.stapelRect.forEach(([x, y, w, h], i) => {
+          const [dx, dy] = this.versatz[i];
+          if (dx || dy) { g.drawImage(this.leer, x, y, w, h, x, y, w, h); g.drawImage(this.hinten, x, y, w, h, x + dx, y + dy, w, h); }
+        });
+      } else this.versatz = this.stapel.map(() => [0, 0]);
       this.sterneMalen(g, t);
-      if (musik) { this.membranen(g, puls, pegel); this.kugelLicht(g, t, puls, pegel); }
+      if (musik) { this.membranen(g, puls, pegel, pf); this.kugelLicht(g, t, puls, pegel, pf); }
       this.kugelMalen(g, t, musik);
-      this.lichterkette(g, t, puls, pegel, musik);
+      this.lichterkette(g, t, puls, pegel, musik, pf);
       this.kerzeMalen(g, t);
-      const lp = this.P(this.lampe[0], this.lampe[1]);
+      const lp = this.P(this.lampe[0], this.lampe[1]), dl = this.versatz[this.rieseI];
+      lp[0] += dl[0]; lp[1] += dl[1];
       leuchten(g, [255, 150, 30], lp[0], lp[1], this.L(5), 0.55 + 0.15 * sin(t * 1.3));
       kreis(g, lp[0], lp[1], Math.max(1, this.L(1.8)), mix([120, 60, 10], [255, 170, 60], 0.6 + 0.3 * sin(t * 1.3)));
+      if (pf > 0.35) this.kegel(g, t, pf);
       g.drawImage(this.vorn, 0, 0);
+      if (pf > 0) this.tiere(g, pf);
       this.halmeMalen(g, t, pegel);
+      this.gans(g, t, jetzt, pf);
       this.wasser(g, t, puls, pegel, musik);
       this.blaetterMalen(g, t);
       this.spritzerMalen(g, jetzt);
@@ -322,18 +370,160 @@
       this.frosch(g, t, jetzt, puls, musik);
       this.schilf(g, t);
       this.notenMalen(g, jetzt, schlag, spielt, pegel);
+      this.rauchMalen(g, jetzt);
       this.gluehwuermchen(g, t, pegel);
+      this.zeiten.push(performance.now() - tm);
+      if (this.zeiten.length > 50) this.zeiten.shift();
+    }
+    party() { return this.partyF > 0; }
+    takt() { const ph = ((this.viertel % 1) + 1) % 1; return [ph, Math.exp(-5 * ph)]; }
+    wackeln(pf) {
+      const p = this.takt()[1], n = Math.floor(this.viertel);
+      this.versatz = this.stapel.map((_, i) => {
+        if (i === this.rieseI) return [0, -Math.round(this.L(1) * p * pf)];
+        const sg = (i + n) % 2 ? 1 : -1;
+        return [Math.round(this.L(0.9) * p * pf * sg), -Math.round(this.L(0.7) * p * pf * ((i + n) % 2))];
+      });
+    }
+    // ---------------------------------------------------------------- fertige Bildchen (je Bild höchstens eines neu)
+    bild(key, bauen) { let b = this.bilder.get(key); if (!b) { b = bauen(); this.bilder.set(key, b); } return b; }
+    vorrat() {
+      if (!window.tekkGans || !window.tekkTiere) return;
+      if (!this.vorratListe || this.vorratJoint !== this.joint) {
+        this.vorratJoint = this.joint;
+        const l = [];
+        for (let p = 0; p < tekkGans.POSEN; p++) for (const bl of [false, true]) l.push(["sitz", p, bl, this.joint]);
+        for (let i = 0; i < TANZ_BILDER; i++) l.push(["tanz", i]);
+        for (const [n] of TIER_PLAETZE) for (const ne of [-1, 1]) for (const ho of [0, 1]) l.push(["tier", n, ne, ho]);
+        this.vorratListe = l;
+      }
+      for (const k of this.vorratListe) { const key = k.join(":"); if (!this.bilder.has(key)) { this.bauen(k); return; } }
+    }
+    bauen(k) { return this.bild(k.join(":"), () => k[0] === "sitz" ? this.bauSitz(k[1], k[2], k[3]) : k[0] === "tanz" ? this.bauTanz(k[1]) : this.bauTier(k[1], k[2], k[3])); }
+    gansMass() { return GANS_HOEHE * this.k / tekkGans.SITZ.h; }
+    bauSitz(pose, blinzeln, joint) {
+      const r = tekkGans.SITZ, m = this.gansMass(), c = document.createElement("canvas");
+      c.width = Math.ceil(r.w * m); c.height = Math.ceil(r.h * m);
+      const x = c.getContext("2d");
+      x.setTransform(-m, 0, 0, m, c.width + r.x * m, -r.y * m);       // gespiegelt: sie schaut zur Mitte
+      const a = tekkGans.sitz(x, pose, blinzeln, joint);
+      const ort = (q) => q ? [c.width - (q[0] - r.x) * m, (q[1] - r.y) * m] : null;
+      return { c, anker: ort([400, r.boden]), glut: ort(a.glut), mund: ort(a.mund) };
+    }
+    bauTanz(i) {
+      const r = tekkGans.TANZ, m = this.gansMass(), c = document.createElement("canvas"), ph = (i + 0.5) / TANZ_BILDER;
+      c.width = Math.ceil(r.w * m); c.height = Math.ceil(r.h * m);
+      const x = c.getContext("2d");
+      x.setTransform(m, 0, 0, m, -r.x * m, -r.y * m);
+      tekkGans.tanz(x, i * 0.37, Math.exp(-5 * ((ph * 2) % 1)), ph);
+      return { c, anker: [(400 - r.x) * m, (r.boden - r.y) * m] };
+    }
+    bauTier(name, neigung, hoch) {
+      const hoehe = TIER_PLAETZE.find((t) => t[0] === name)[3], m = hoehe * this.k / TIER_HOEHE[name], [lw, lh] = tekkTiere.LEINWAND;
+      const c = document.createElement("canvas");
+      c.width = Math.ceil(lw * m); c.height = Math.ceil(lh * m);
+      const x = c.getContext("2d");
+      x.setTransform(m, 0, 0, m, 0, 0);
+      tekkTiere.malen(x, name, neigung, hoch);
+      return { c, anker: [tekkTiere.FUSS[0] * m, tekkTiere.FUSS[1] * m] };
+    }
+    kegel(g, t, pf) {                                  // zwei Lichtkegel von oben (Gold, Rosa), schwenken langsam
+      const p = this.takt()[1];
+      g.globalCompositeOperation = "lighter";
+      KEGEL.forEach(([qx, farbe], k) => {
+        const w = (-0.42 + 0.84 * (0.5 + 0.5 * sin(t * (0.45 + 0.12 * k) + k * 2.1))), q = this.P(qx, -8), lang = this.L(205), br = this.L(30);
+        const m = [q[0] + sin(w) * lang, q[1] + cos(w) * lang], ex = cos(w), ey = -sin(w);
+        for (const [b, a] of [[1, 0.05], [0.7, 0.05], [0.42, 0.06]]) {
+          g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(m[0] - ex * br * b, m[1] - ey * br * b); g.lineTo(m[0] + ex * br * b, m[1] + ey * br * b); g.closePath();
+          g.fillStyle = rgb(farbe, a * (pf > 0.8 && p > 0.5 ? 2 : 1) * pf); g.fill();
+        }
+      });
+      g.globalCompositeOperation = "source-over";
+    }
+    // ---------------------------------------------------------------- die Gans
+    gans(g, t, jetzt, pf) {
+      if (!window.tekkGans) return;
+      const sitz = this.P(Math.min(GANS_SITZ[0], (this.W - this.x0) / this.k - 34), GANS_SITZ[1]);   // hoch: nicht über den Rand
+      if (pf <= 0) { this.gansRuhig(g, t, jetzt, sitz); return; }
+      const mitte = this.P(GANS_TANZ[0], GANS_TANZ[1]);
+      let weg = Math.min(1, pf * 1.5); weg = weg * weg * (3 - 2 * weg);
+      const x = sitz[0] + (mitte[0] - sitz[0]) * weg;
+      let y = sitz[1] + (mitte[1] - sitz[1]) * weg;
+      if (weg > 0 && weg < 1) y -= this.L(3) * Math.abs(sin(PI * this.viertel));
+      const i = Math.floor(((this.viertel % 2 + 2) % 2) / 2 * TANZ_BILDER) % TANZ_BILDER;
+      const b = this.bauen(["tanz", i]);
+      if (weg < 1 && this.partyRichtung > 0) {           // auf dem Weg zur Mitte schaut sie nach links
+        g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(b.c, -b.anker[0], y - b.anker[1]); g.restore();
+      } else g.drawImage(b.c, x - b.anker[0], y - b.anker[1]);
+    }
+    gansRuhig(g, t, jetzt, sitz) {
+      const zug = this.joint ? t % 17 : 99;
+      if (t > this.gansPoseBis) { this.gansPose = this.r.wahl([0, 0, 0, 1, 1, 2, 2, 3]); this.gansPoseBis = t + this.r.uni(4, 9); }
+      const pose = zug > 9 && zug < 12.5 ? 0 : this.gansPose, blinzeln = (t % 4.3) < 0.16 && pose !== 3;
+      const b = this.bauen(["sitz", pose, blinzeln, this.joint]);
+      const x0 = sitz[0] - b.anker[0], y0 = sitz[1] - b.anker[1];
+      g.drawImage(b.c, x0, y0);
+      if (!this.joint || !b.glut) return;
+      const gx = x0 + b.glut[0], gy = y0 + b.glut[1];
+      const zieht = zug > 9.6 && zug < 11 ? Math.max(0, sin((zug - 9.6) / 1.4 * PI)) : 0, h = Math.min(1, 0.7 + 0.15 * sin(t * 3.1) + 0.3 * zieht);
+      leuchten(g, [255, 110, 20], gx, gy, this.L(3.2 + 2.4 * zieht), h);
+      kreis(g, gx, gy, Math.max(1.5, this.L(0.9)), mix([200, 60, 20], [255, 220, 120], h - 0.3 + 0.3 * zieht));
+      if (jetzt > this.rauchNaechst && this.rauch.length < 14) { this.rauchNaechst = jetzt + 0.5; this.rauch.push([gx, gy - this.L(0.8), jetzt, 0.5, this.r.uni(-1, 1)]); }
+      const runde = Math.floor(t / 17);
+      if (zug > 11.8 && this.ausgeatmet !== runde && b.mund) {
+        this.ausgeatmet = runde;
+        const mx = x0 + b.mund[0], my = y0 + b.mund[1];
+        for (let k = 0; k < 3; k++) this.rauch.push([mx - this.L(2) * k, my - this.L(1) * k, jetzt + 0.35 * k, 1, this.r.uni(-1, 1)]);
+      }
+    }
+    rauchMalen(g, jetzt) {
+      this.rauch = this.rauch.filter(([x, y, geb, gr, drift]) => {
+        const alter = jetzt - geb;
+        if (alter > 4) return false;
+        if (alter < 0) return true;
+        const f = alter / 4, rx = x + drift * this.L(3) * alter + this.L(1.5) * sin(alter * 1.7 + drift * 3), ry = y - this.L(4.5) * alter;
+        const r = Math.max(1.5, this.L((0.9 + 2.6 * f) * (gr >= 1 ? 1.6 : 1))), a = (1 - f) * (gr >= 1 ? 0.75 : 0.55);
+        g.beginPath(); g.arc(rx, ry, r, 0, 2 * PI);
+        if (gr >= 1) { g.strokeStyle = rgb(RAUCH, a); g.lineWidth = Math.max(1, r / 3); g.stroke(); }
+        else { g.fillStyle = rgb(RAUCH, a * 0.6); g.fill(); }
+        return true;
+      });
+    }
+    // ---------------------------------------------------------------- die Waldtiere tanzen mit
+    tiere(g, pf) {
+      if (!window.tekkTiere) return;
+      const [ph] = this.takt(), neigung = Math.floor(this.viertel) % 2 ? 1 : -1, hoch = ph < 0.28 ? 0 : 1;
+      const sprung = this.L(2.6) * sin(PI * Math.min(1, Math.max(0, (ph - 0.25) / 0.75)));
+      for (const [name, x, y, , von, spaet] of TIER_PLAETZE) {
+        let f = Math.max(0, Math.min(1, (pf - spaet) / (1 - spaet)));
+        if (f <= 0) continue;
+        f = f * f * (3 - 2 * f);
+        let px, py, hop = sprung;
+        if (name === "eule") {                           // die Eule landet oben auf dem äußersten Stapel rechts
+          let ei = this.spitzen.length - 1;
+          if (this.P(this.spitzen[ei][0] + 10, 0)[0] > this.W) ei = this.rieseI + 1;        // hoch: der äußere Stapel ist abgeschnitten
+          const [sx, sy] = this.spitzen[ei], d = this.versatz[ei], z = this.P(sx, sy), st = this.P(400, -20);
+          px = st[0] + (z[0] - st[0]) * f + d[0]; py = st[1] + (z[1] - st[1]) * f + d[1] - this.L(6) * sin(PI * f); hop = 0;
+        } else { const z = this.P(x, y), st = this.P(von, y); px = st[0] + (z[0] - st[0]) * f; py = z[1]; }
+        const b = this.bauen(["tier", name, neigung, hoch]);
+        g.drawImage(b.c, px - b.anker[0], py - b.anker[1] - hop);
+      }
     }
     sterneMalen(g, t) {
       for (const [x, y, r, d, ph] of this.sterne) { const p = this.P(x, y); kreis(g, p[0], p[1], Math.max(0.8, this.L(r)), mix(HIMMEL, MOND, 0.25 + 0.65 * (0.5 + 0.5 * sin(t * 2 * PI / d + ph)))); }
       for (const [x, y, r, d, ph] of this.extraSterne) kreis(g, x, y, Math.max(0.8, this.L(r)), mix(HIMMEL, MOND, 0.25 + 0.65 * (0.5 + 0.5 * sin(t * 2 * PI / d + ph))));
     }
-    membranen(g, puls, pegel) {
+    membranen(g, puls, pegel, pf) {
       const st = { riese: 1, sub: 0.8, mid: 0.35, line: 0.25 };
-      for (const [cx, cy, r, art] of this.treiber) this.membran(g, cx, cy, r, puls * st[art] * (0.35 + 0.65 * pegel), art, false);
+      if (pf > 0) puls = Math.max(puls, this.takt()[1] * pf);
+      this.treiber.forEach(([cx, cy, r, art], i) => this.membran(g, cx, cy, r, puls * st[art] * (0.35 + 0.65 * pegel) * (1 + 1.3 * pf), art, false, this.versatz[this.treiberStapel[i]]));
+      if (pf > 0.2) {                                    // Party: der Riese schickt Druckringe
+        const [cx, cy, r] = this.treiber.find((d) => d[3] === "riese"), [ph] = this.takt(), [x, y] = this.P(cx, cy);
+        kreis(g, x, y, this.L(r) * (1.02 + 0.5 * ph), null, mix(KAB, GOLD, 0.55 * (1 - ph) * pf), Math.max(1, this.L(0.8)));
+      }
     }
     kugelMalen(g, t, musik) {
-      const [kx, ky] = this.kugel, [x, y] = this.P(kx, ky - 10), R = this.L(4.5);
+      const [kx, ky] = this.kugel, d = this.versatz[this.rieseI] || [0, 0], p0 = this.P(kx, ky - 10), x = p0[0] + d[0], y = p0[1] + d[1], R = this.L(4.5);
       kreis(g, x, y, R, [166, 154, 138]);
       const dreh = t * (musik ? 1.6 : 0.25);
       for (let i = 0; i < 6; i++) {
@@ -342,24 +532,27 @@
       }
       kreis(g, x, y, R, null, [90, 74, 54], 1);
     }
-    kugelLicht(g, t, puls, pegel) {
-      const farben = [GOLD2, ROSA, CHAMP, GLUT];
-      for (let i = 0; i < 6; i++) {
-        const a = t * 0.35 + i * 1.047, x = 190 + cos(a) * (70 + 40 * sin(i * 1.7)), y = 92 + sin(a * 1.3 + i) * 34, p = this.P(x, y);
-        leuchten(g, farben[i % 4], p[0], p[1], this.L(5.5), 0.3 + 0.6 * puls + 0.2 * pegel);
+    kugelLicht(g, t, puls, pegel, pf) {
+      const farben = [GOLD2, ROSA, CHAMP, GLUT], n = 6 + Math.round(12 * (pf || 0));
+      if (pf > 0) puls = Math.max(puls, this.takt()[1] * pf);
+      for (let i = 0; i < n; i++) {
+        const a = t * (0.35 + 0.25 * (pf || 0)) + i * (i < 6 ? 1.047 : 0.83);
+        const x = 190 + cos(a) * (70 + 40 * sin(i * 1.7) + (i >= 6 ? 60 : 0)), y = 92 + sin(a * 1.3 + i) * (i < 6 ? 34 : 70), p = this.P(x, y);
+        leuchten(g, farben[i % 4], p[0], p[1], this.L(5.5 + 1.5 * (pf || 0)), 0.3 + 0.6 * puls + 0.2 * pegel);
         kreis(g, p[0], p[1], Math.max(1, this.L(0.8)), mix(KAB, farben[i % 4], 0.3 + 0.5 * puls));
       }
     }
-    lichterkette(g, t, puls, pegel, musik) {
+    lichterkette(g, t, puls, pegel, musik, pf) {
+      const n = Math.floor(this.viertel), p2 = this.takt()[1];
       this.lampen.forEach(([x, y, farbe, ph], i) => {
-        const h = musik ? 0.35 + 0.65 * (i % 2 === 0 ? puls : puls * 0.7 + 0.3 * pegel) : 0.5 + 0.1 * sin(t * 0.6 + ph);
+        const h = pf > 0.3 ? 0.3 + 0.7 * ((i + n) % 3 === 0 ? 1 : 0.35) * (0.45 + 0.55 * p2) : musik ? 0.35 + 0.65 * (i % 2 === 0 ? puls : puls * 0.7 + 0.3 * pegel) : 0.5 + 0.1 * sin(t * 0.6 + ph);
         const p = this.P(x, y);
         leuchten(g, farbe, p[0], p[1], this.L(4.5), h * 0.7);
         kreis(g, p[0], p[1], Math.max(1, this.L(1.7)), mix(HIMMEL, farbe, 0.35 + 0.65 * h));
       });
     }
     kerzeMalen(g, t) {
-      const [kx, ky] = this.kerze, fl = 1 + 0.12 * sin(t * 9.1) + 0.08 * sin(t * 13.7 + 1), neig = 0.6 * sin(t * 2.3);
+      const dk = this.versatz[this.stapel.length - 2] || [0, 0], kx = this.kerze[0] + dk[0] / this.k, ky = this.kerze[1] + dk[1] / this.k, fl = 1 + 0.12 * sin(t * 9.1) + 0.08 * sin(t * 13.7 + 1), neig = 0.6 * sin(t * 2.3);
       const lp = this.P(kx, ky - 11);
       leuchten(g, [255, 150, 40], lp[0], lp[1], this.L(7), 0.45 * fl);
       poly(g, [this.P(kx + neig, ky - 9 - 5 * fl), this.P(kx + 1.8, ky - 11), this.P(kx, ky - 9), this.P(kx - 1.8, ky - 11)], ORANGE);
@@ -449,6 +642,7 @@
     }
     frosch(g, t, jetzt, puls, musik) {
       let fx = 58, fy = 206, imWasser = false;
+      if (this.partyF > 0 && this.froschSprung == null) fy -= 5 * this.partyF * sin(PI * this.takt()[0]);   // Party: hüpft im Takt
       if (t > this.froschNaechst && this.froschSprung == null) this.froschSprung = t;
       if (this.froschSprung != null) {
         const st = t - this.froschSprung, zx = 82, zy = 214;
@@ -543,9 +737,32 @@
   // ---------------------------------------------------------------- Ablauf in der App
   const STUFEN = [0, 20, 45, 90, 180];
   const NAMEN = { 0: "nie", 20: "20 s", 45: "45 s", 90: "1½ min", 180: "3 min" };
+  const PARTY_STUFEN = [0, 120, 300, 600, 1200];
+  const PARTY_NAMEN = { 0: "nie", 120: "2 min", 300: "5 min", 600: "10 min", 1200: "20 min" };
   const R = window.tekkRuhe = {
-    an: false, bild: null, letzteEingabe: performance.now(), geschluckt: new Set(), klickBis: 0, uhr: 0, canvas: null,
-    STUFEN, NAMEN,
+    an: false, bild: null, letzteEingabe: performance.now(), geschluckt: new Set(), klickBis: 0, uhr: 0, canvas: null, sofort: false,
+    STUFEN, NAMEN, PARTY_STUFEN, PARTY_NAMEN,
+    partySek() {
+      const e = typeof T !== "undefined" && T.e ? T.e.party_ruhebild : undefined, v = e == null ? 300 : +e;
+      return PARTY_STUFEN.includes(v) ? v : 300;
+    },
+    partyText() { return PARTY_NAMEN[R.partySek()]; },
+    joint() { return !(typeof T !== "undefined" && T.e && T.e.gans_joint === false); },
+    spielt() { return typeof T !== "undefined" && !!(T.z && T.z[0] > 0.5); },
+    /* Party nur mit Musik: nach der eingestellten Zeit ohne Berührung – oder gleich, wenn es mit „Ruhebild jetzt zeigen“ kam */
+    party() {
+      if (!R.spielt()) return false;
+      if (R.sofort) return true;
+      const s = R.partySek();
+      if (!s || (navigator.webdriver && !window.TEKK_RUHE_TEST)) return false;
+      return (performance.now() - R.letzteEingabe) / 1000 >= s;
+    },
+    /* ☰ → „Ruhebild jetzt zeigen“: läuft Musik, gleich die Party, sonst ruhig (und danach wie gewohnt je nach Musik) */
+    jetzt() {
+      if (typeof window.tekkZurueck === "function") { let n = 0; while (window.tekkZurueck() && n++ < 20); }
+      R.sofort = true;
+      R.zeigen();
+    },
     sek() {
       if (navigator.webdriver && !window.TEKK_RUHE_TEST) return 0;          // in den automatischen Tests nur auf Wunsch
       const e = typeof T !== "undefined" && T.e ? T.e.ruhebild : undefined;
@@ -554,7 +771,7 @@
     },
     text() { const e = typeof T !== "undefined" && T.e ? T.e.ruhebild : undefined; return NAMEN[e == null ? 45 : e] || "45 s"; },
     pruefen() {
-      if (R.an) return;
+      if (R.an) { if (R.bild) { R.bild.joint = R.joint(); R.bild.partySoll = R.party(); } return; }
       const s = R.sek();
       if (!s || !window.tekkBereit || document.hidden || R.geschluckt.size) return;
       if (document.getElementById("start")) return;
@@ -569,6 +786,7 @@
         document.body.appendChild(c);
       }
       if (!R.bild) R.bild = new Ruhebild();
+      R.bild.joint = R.joint(); R.bild.partySoll = R.party();
       R.an = true;
       R.canvas.hidden = false;
       R.groesse();
@@ -587,11 +805,13 @@
         R.groesse();
         const g = R.canvas.getContext("2d");
         try { R.bild.zeichnen(g, R.canvas.width, R.canvas.height, performance.now() / 1000, typeof T !== "undefined" && T.z); } catch (f) { console.warn("Ruhebild:", f); }
-        R.uhr = setTimeout(R.lauf, 100);
+        R.uhr = setTimeout(R.lauf, R.bild.party() ? 83 : 100);   // ruhig 10, Party 12 Bilder je Sekunde
       });
     },
     wecken() {
       R.an = false;
+      R.sofort = false;
+      if (R.bild) { R.bild.partySoll = false; R.bild.partyF = 0; }   // beim nächsten Mal beginnt es wieder ruhig
       clearTimeout(R.uhr);
       if (R.canvas) R.canvas.hidden = true;
       R.letzteEingabe = performance.now();

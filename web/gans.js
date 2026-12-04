@@ -144,6 +144,71 @@
     }
   }
 
+  /* Die Gans im Ruhebild (wie gans.sitzend am Zynthian): sitzt gemütlich, zurückgelehnt, Beine mit Plateau-Schuhen ausgestreckt,
+     Sonnenbrille auf den Zylinder geschoben; vier Kopf-Haltungen, Blinzeln, wahlweise ein kleiner Joint im Schnabelwinkel.
+     → { glut, mund } in den Maßen der 800×480-Bühne (glut = null ohne Joint). */
+  const KOPF_POSEN = [[[466, 208], 1, 0.0, 0.45], [[452, 200], 1, -0.42, 0.35], [[446, 210], -1, 0.08, 0.45], [[472, 220], 1, 0.22, 0.7]];
+  const JOINT = [238, 228, 204], JOINT2 = [206, 170, 118];
+  function amKopf(m, dx, dy, richtung, w) { const c = Math.cos(w), s = Math.sin(w); return [m[0] + richtung * (dx * c - dy * s), m[1] + dx * s + dy * c]; }
+  function sitzend(pose, blinzeln, joint) {
+    const [mitte, richtung, neig, lid] = KOPF_POSEN[pose % KOPF_POSEN.length], cx = 384, cy = 340;
+    ellipse([20, 16, 13], [410, 404], 120, 12);
+    [0.55, 0.30, 0.05].forEach((w, k) => { const a = Math.PI + 0.15 + w; ellipse([FEDER3, FEDER2, FEDER][k], [cx - 74 + 22 * Math.cos(a), cy + 22 + k * 6 + 22 * Math.sin(a)], 30, 9, a); });
+    [[[436, 384], [520, 392]], [[424, 372], [512, 374]]].forEach(([h, f], i) => {
+      linie(h, f, i ? SCHNABEL : SCHNABEL2, 10);
+      const [fx, fy] = f;
+      poly([[fx - 4, fy + 4], [fx + 4, fy - 30], [fx + 12, fy - 20], [fx + 16, fy - 32], [fx + 18, fy - 14], [fx + 10, fy + 6]], SCHNABEL);
+      poly([[fx - 4, fy + 4], [fx + 4, fy - 30], [fx + 6, fy - 2]], SCHNABEL2);
+      rund(fx + 14, fy - 32, 7, 40, 3, ROSA);
+    });
+    ellipse(FEDER3, [cx + 3, cy + 14], 88, 56, -0.30); ellipse(FEDER, [cx, cy + 6], 88, 54, -0.30); ellipse(FEDER2, [cx + 6, cy + 30], 64, 26, -0.30);
+    fluegel([cx + 4, cy - 14], Math.PI - 0.32, 104, 0, false);
+    const hf = [cx + 54, cy - 30], bg = [cx + 92 - (richtung < 0 ? 10 : 0), cy - 82], pk = [];
+    for (let i = 0; i < 15; i++) { const u = i / 14; pk.push([(1 - u) ** 2 * hf[0] + 2 * (1 - u) * u * bg[0] + u * u * mitte[0], (1 - u) ** 2 * hf[1] + 2 * (1 - u) * u * bg[1] + u * u * mitte[1], 25 - 9 * u]); }
+    for (const [x, y, r] of pk) kreis(x + 2, y + 2, r, FEDER3);
+    for (const [x, y, r] of pk) kreis(x, y, r, FEDER);
+    const kt = pk[2];
+    for (let k = 0; k < 9; k++) { const w = Math.PI * (0.1 + 0.8 * k / 8); kreis(kt[0] - 26 * Math.cos(w) + 2, kt[1] + 6 + 20 * Math.sin(w), 4, k % 2 ? GOLD : GOLD2); }
+    kreis(kt[0] + 2, kt[1] + 33, 10, GOLD, [120, 84, 20], 2);
+    kreis(mitte[0] + 2, mitte[1] + 2, 25, FEDER3); kreis(mitte[0], mitte[1], 25, FEDER);
+    const K = (dx, dy) => amKopf(mitte, dx, dy, richtung, neig);
+    poly([K(14, 5), K(46, 5), K(13, 12)], SCHNABEL2);
+    poly([K(15, -7), K(56, 0), K(16, 5)], SCHNABEL);
+    const nl = K(32, -3); kreis(nl[0], nl[1], 2, [120, 60, 8]);
+    const bk = K(4, 9); ellipse([236, 160, 150], bk, 7, 4);
+    const [ax, ay] = K(6, -6);
+    if (blinzeln) { g.beginPath(); g.ellipse(ax, ay - 1, 7, 5, 0, 0.3, Math.PI - 0.3); g.strokeStyle = rgb([60, 46, 36]); g.lineWidth = 3; g.stroke(); }
+    else {
+      kreis(ax, ay, 7, [250, 246, 236]); kreis(ax + richtung * 1.5, ay + 1, 5, [34, 24, 18]); kreis(ax + richtung * 3, ay - 1, 2, [255, 255, 250]);
+      const h = 14 * lid;
+      if (h > 0) { g.fillStyle = rgb(FEDER2); g.fillRect(ax - 8, ay - 8, 16, h); linie([ax - 7, ay - 8 + h], [ax + 7, ay - 8 + h], [150, 132, 112], 2); }
+    }
+    const hutW = neig - 0.30 * richtung, hm = K(-6, -24);
+    poly(dreh([[-27, 0], [27, 0], [27, -5], [-27, -5]], hm, hutW), [92, 36, 112]);
+    poly(dreh([[-17, -5], [17, -5], [19, -37], [-19, -37]], hm, hutW), VIOLETT);
+    poly(dreh([[-17, -5], [17, -5], [17.5, -12], [-17.5, -12]], hm, hutW), GOLD);
+    poly(dreh([[15, -12], [26, -40], [34, -46], [30, -34], [20, -10]], hm, hutW), ROSA);
+    poly(dreh([[-16, -14], [18, -14], [18, -2], [-16, -2]], hm, hutW), [22, 17, 14], GOLD, 2);
+    const gl = dreh([[-10, -10], [-2, -11]], hm, hutW); linie(gl[0], gl[1], ROSA, 2);
+    const aus = { glut: null, mund: K(30, 6) };
+    if (joint) {
+      const wurzel = K(28, 6), spitze = K(28 + 34 * Math.cos(0.38), 6 + 34 * Math.sin(0.38)), w = neig + 0.38;
+      const qx = -Math.sin(w) * richtung, qy = Math.cos(w), dx = (spitze[0] - wurzel[0]) / 34, dy = (spitze[1] - wurzel[1]) / 34;
+      poly([[wurzel[0] - qx * 2.5, wurzel[1] - qy * 2.5], [spitze[0] - qx * 3.5, spitze[1] - qy * 3.5], [spitze[0] + qx * 3.5, spitze[1] + qy * 3.5], [wurzel[0] + qx * 2.5, wurzel[1] + qy * 2.5]], JOINT);
+      linie(wurzel, [wurzel[0] + dx * 8, wurzel[1] + dy * 8], JOINT2, 6);
+      kreis(spitze[0], spitze[1], 4, [120, 100, 80]);
+      aus.glut = spitze;
+    }
+    return aus;
+  }
+  // für das Ruhebild (ruhe.js): auf einen fremden Zeichen-Zusammenhang malen, in den Maßen der 800×480-Bühne
+  const wurzel = typeof window !== "undefined" ? window : self;
+  wurzel.tekkGans = {
+    SITZ: { x: 262, y: 112, w: 312, h: 306, boden: 404 }, TANZ: { x: 250, y: 76, w: 320, h: 370, boden: 430 }, POSEN: KOPF_POSEN.length, JOINT,
+    sitz(ctx, pose, blinzeln, joint) { const alt = g; g = ctx; try { return sitzend(pose, blinzeln, joint); } finally { g = alt; } },
+    tanz(ctx, zeit, puls, phase) { const alt = g; g = ctx; try { gans(zeit, puls, phase); } finally { g = alt; } },
+  };
+
   /* Fortschritt, der nie steht: echt gemeldete Schritte springen sofort, dazwischen kriecht er auf das nächste Ziel zu –
      immer langsamer (so wie beim Zynthian-Update), aber nie ganz bis hin.
      Wichtig: Während Python und die Klänge laden, ist der Haupt-Faden der Seite oft sekundenlang belegt – dort stünde alles still.

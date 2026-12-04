@@ -95,6 +95,7 @@ jobs:
           sleep 1
           node tests/ui_test.js http://127.0.0.1:8123/index.html /tmp/tekk-fotos 600 7
           node tests/finger_test.js http://127.0.0.1:8123/index.html
+          node tests/ruhe_party_test.js http://127.0.0.1:8123/index.html /tmp/tekk-fotos
 
       - name: Web-App bauen und prüfen (iPhone, iPad, Browser – mit FLAC-Klängen für Safari ohne Opus und Offline-Helfer)
         run: |
