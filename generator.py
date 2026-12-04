@@ -2767,6 +2767,8 @@ def _antwort(p, stil, r):
     der Bass mit einem Durchgang zum nächsten Ton. Nie auf einem Melodie-Anschlag, höchstens eine Antwort je Takt, leiser als
     die Melodie. Dub und Dub-Techno: der Skank bleibt der Puls (dort antwortet nur der Bass)."""
     fam = bau_familie(stil)
+    if p.get("art") == "Minimal":                                # Minimal bleibt minimal
+        return
     sk = SKALEN.get(p.get("skala"), SKALEN["Moll"])
     skank = STILE.get(stil, {}).get("ruhig", 0) >= 2
     for nr, mu in enumerate(p["muster"][:13]):
@@ -2814,7 +2816,10 @@ def _antwort(p, stil, r):
             grund_ = naechster % 12
             stufen = sorted({(g_ - grund_) % 12 for g_ in sk})
             unter = max((st for st in stufen if st != 0), default=10) - 12      # ein Leiterton unter dem Ziel: der Durchgang
-            n = naechster + unter if r.random() < 0.6 else _in_lage(motiv[-1], naechster)
+            if fam in ("tekk", "techno", "psy", "core"):             # Techno-Bässe bleiben auf dem Grundton: die Antwort ist der Oktav-Sprung
+                n = 12 if naechster % 12 == 0 and r.random() < 0.7 else naechster
+            else:
+                n = naechster + unter if r.random() < 0.6 else _in_lage(motiv[-1], naechster)
             vel = int(min(105, max(60, 0.8 * sum(s_[0] for _, s_ in bass) / len(bass))))
             sp[4][k] = list(schritt(vel=vel, note=n, laenge=1 if fam in ("psy", "core", "tekk", "techno") else 2))
             takte.add(start // 16)
@@ -2865,7 +2870,7 @@ def _anschlag(p, stil, r):
     fam = bau_familie(stil)
     art = p.get("hiphop_art")
     geister = {"ruhig": 2, "hiphop": 2, "tekk": 1, "techno": 1, "welle": 1}.get(fam, 0)
-    if art == "Trap":
+    if art == "Trap" or p.get("art") == "Minimal":
         geister = 0
     for mu in p["muster"][:13]:
         L_ = mu["len"]
