@@ -254,3 +254,124 @@ def zeichnen(s, zeit, anteil, text, titel="Update", schlag=None, musik=False):
     pygame.draw.rect(s, LINIE, balken, 1, border_radius=7)
     _text(s, f"{int(max(0.0, min(1.0, anteil)) * 100)} %", 14, (balken.right + 14, balken.centery), GOLD2, fett=True, anker="links")
     _text(s, (text or "…")[:70], 13, (B // 2, 470), CHAMP)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Die Gans im Ruhebild: sitzt gemütlich, lehnt sich zurück, die Beine mit den Plateau-Schuhen ausgestreckt, die Sonnenbrille
+# auf den Zylinder geschoben – schaut in der Gegend herum, blinzelt, und raucht (abschaltbar) einen kleinen Joint.
+# Gezeichnet in denselben Maßen wie die tanzende Gans (800×480-Fläche); das Ruhebild macht daraus kleine fertige Bildchen.
+# ---------------------------------------------------------------------------------------------------------
+SITZ_RECHTECK = pygame.Rect(262, 112, 312, 306)                 # dort sitzt sie auf der 800×480-Fläche (zum Ausschneiden)
+SITZ_BODEN = 404                                                # … und da ist der Boden unter ihr
+TANZ_RECHTECK = pygame.Rect(250, 76, 320, 370)                  # dort tanzt sie (zeichnen → _gans)
+TANZ_BODEN = 430
+KOPF_POSEN = (                                                  # (Kopf-Mitte, Blickrichtung ±1, Neigung, Lid 0…1)
+    ((466, 208), 1, 0.0, 0.45),                                 # 0: geradeaus, entspannt
+    ((452, 200), 1, -0.42, 0.35),                               # 1: schaut nach oben (zum Mond)
+    ((446, 210), -1, 0.08, 0.45),                               # 2: schaut über die Schulter zurück
+    ((472, 220), 1, 0.22, 0.7),                                 # 3: döst ein bisschen
+)
+JOINT, JOINT2 = (238, 228, 204), (206, 170, 118)
+
+
+def _r(mitte, dx, dy, richtung, winkel):
+    """Punkt am Kopf: dx nach vorn (in Blickrichtung), dy nach unten – gedreht um die Neigung"""
+    c, si = math.cos(winkel), math.sin(winkel)
+    x, y = dx * c - dy * si, dx * si + dy * c
+    return (mitte[0] + richtung * x, mitte[1] + y)
+
+
+def _sitz_beine(s):
+    # ausgestreckt nach vorn, eines über dem anderen, die Plateau-Sohlen zeigen nach vorn
+    for i, (huefte, fuss) in enumerate((((436, 384), (520, 392)), ((424, 372), (512, 374)))):
+        pygame.draw.line(s, SCHNABEL2 if i == 0 else SCHNABEL, huefte, fuss, 10)
+        fx, fy = fuss
+        pygame.draw.polygon(s, SCHNABEL, [(fx - 4, fy + 4), (fx + 4, fy - 30), (fx + 12, fy - 20), (fx + 16, fy - 32), (fx + 18, fy - 14), (fx + 10, fy + 6)])
+        pygame.draw.polygon(s, SCHNABEL2, [(fx - 4, fy + 4), (fx + 4, fy - 30), (fx + 6, fy - 2)])
+        pygame.draw.rect(s, ROSA, (fx + 14, fy - 32, 7, 40), border_radius=3)
+
+
+def sitzend(s, kopf=0, blinzeln=False, joint=True):
+    """Malt die sitzende Gans. → {"glut": Spitze des Joints, "mund": Schnabelwinkel} (None ohne Joint) in Flächen-Maßen."""
+    mitte, richtung, neig, lid = KOPF_POSEN[kopf % len(KOPF_POSEN)]
+    cx, cy = 384, 340
+    _ellipse(s, (20, 16, 13), (410, 404), 120, 12)
+    # Schwanz hinten unten
+    for k, w in enumerate((0.55, 0.30, 0.05)):
+        a = math.pi + 0.15 + w
+        _ellipse(s, (FEDER3, FEDER2, FEDER)[k], (cx - 74 + 22 * math.cos(a), cy + 22 + k * 6 + 22 * math.sin(a)), 30, 9, a)
+    _sitz_beine(s)
+    # Rumpf, zurückgelehnt
+    _ellipse(s, FEDER3, (cx + 3, cy + 14), 88, 56, -0.30)
+    _ellipse(s, FEDER, (cx, cy + 6), 88, 54, -0.30)
+    _ellipse(s, FEDER2, (cx + 6, cy + 30), 64, 26, -0.30)
+    # der Flügel liegt bequem angelegt
+    _fluegel(s, (cx + 4, cy - 14), math.pi - 0.32, 104, 0.0)
+    # Hals: weich nach oben zum Kopf
+    fuss_hals = (cx + 54, cy - 30)
+    bogen = (cx + 92 - 10 * (richtung < 0), cy - 82)
+    punkte = []
+    for i in range(15):
+        u = i / 14.0
+        x = (1 - u) ** 2 * fuss_hals[0] + 2 * (1 - u) * u * bogen[0] + u ** 2 * mitte[0]
+        y = (1 - u) ** 2 * fuss_hals[1] + 2 * (1 - u) * u * bogen[1] + u ** 2 * mitte[1]
+        punkte.append((x, y, 25 - 9 * u))
+    for x, y, rad in punkte:
+        pygame.draw.circle(s, FEDER3, (int(x + 2), int(y + 2)), int(rad))
+    for x, y, rad in punkte:
+        pygame.draw.circle(s, FEDER, (int(x), int(y)), int(rad))
+    # Goldkette
+    kette = punkte[2]
+    for k in range(9):
+        w = math.pi * (0.1 + 0.8 * k / 8)
+        pygame.draw.circle(s, GOLD if k % 2 else GOLD2, (int(kette[0] - 26 * math.cos(w) + 2), int(kette[1] + 6 + 20 * math.sin(w))), 4)
+    anh = (int(kette[0] + 2), int(kette[1] + 33))
+    pygame.draw.circle(s, GOLD, anh, 10)
+    pygame.draw.circle(s, (120, 84, 20), anh, 10, 2)
+    # Kopf
+    pygame.draw.circle(s, FEDER3, (int(mitte[0] + 2), int(mitte[1] + 2)), 25)
+    pygame.draw.circle(s, FEDER, (int(mitte[0]), int(mitte[1])), 25)
+    ob = [_r(mitte, *p, richtung, neig) for p in ((15, -7), (56, 0), (16, 5))]
+    un = [_r(mitte, *p, richtung, neig) for p in ((14, 5), (46, 5), (13, 12))]
+    pygame.draw.polygon(s, SCHNABEL2, un)
+    pygame.draw.polygon(s, SCHNABEL, ob)
+    pygame.draw.circle(s, (120, 60, 8), [int(v) for v in _r(mitte, 32, -3, richtung, neig)], 2)
+    # Bäckchen und Auge (halb geschlossen = tiefenentspannt; beim Blinzeln ganz zu)
+    bx, by = _r(mitte, 4, 9, richtung, neig)
+    _ellipse(s, (236, 160, 150), (bx, by), 7, 4)
+    ax, ay = _r(mitte, 6, -6, richtung, neig)
+    if blinzeln:
+        pygame.draw.arc(s, (60, 46, 36), pygame.Rect(int(ax - 7), int(ay - 6), 14, 10), math.pi + 0.3, 2 * math.pi - 0.3, 3)
+    else:
+        pygame.draw.circle(s, (250, 246, 236), (int(ax), int(ay)), 7)
+        pygame.draw.circle(s, (34, 24, 18), (int(ax + richtung * 1.5), int(ay + 1)), 5)
+        pygame.draw.circle(s, (255, 255, 250), (int(ax + richtung * 3), int(ay - 1)), 2)
+        hoehe = int(14 * lid)                                    # Lid von oben
+        if hoehe > 0:
+            pygame.draw.rect(s, FEDER2, pygame.Rect(int(ax - 8), int(ay - 8), 16, hoehe))
+            pygame.draw.line(s, (150, 132, 112), (int(ax - 7), int(ay - 8 + hoehe)), (int(ax + 7), int(ay - 8 + hoehe)), 2)
+    # Zylinder, nach hinten geschoben – die Sonnenbrille sitzt oben am Hutband
+    hut_w = neig - 0.30 * richtung
+    hm = _r(mitte, -6, -24, richtung, neig)
+    pygame.draw.polygon(s, (92, 36, 112), _dreh([(-27, 0), (27, 0), (27, -5), (-27, -5)], hm, hut_w))
+    pygame.draw.polygon(s, VIOLETT, _dreh([(-17, -5), (17, -5), (19, -37), (-19, -37)], hm, hut_w))
+    pygame.draw.polygon(s, GOLD, _dreh([(-17, -5), (17, -5), (17.5, -12), (-17.5, -12)], hm, hut_w))
+    pygame.draw.polygon(s, ROSA, _dreh([(15, -12), (26, -40), (34, -46), (30, -34), (20, -10)], hm, hut_w))
+    brille = _dreh([(-16, -14), (18, -14), (18, -2), (-16, -2)], hm, hut_w)
+    pygame.draw.polygon(s, (22, 17, 14), brille)
+    pygame.draw.polygon(s, GOLD, brille, 2)
+    pygame.draw.line(s, ROSA, *_dreh([(-10, -10), (-2, -11)], hm, hut_w), 2)
+    aus = {"glut": None, "mund": _r(mitte, 30, 6, richtung, neig)}
+    if joint:                                                    # kleiner Joint im Schnabelwinkel, hängt lässig nach unten
+        wurzel = _r(mitte, 28, 6, richtung, neig)
+        w = neig + 0.38
+        spitze = _r(mitte, 28 + 34 * math.cos(0.38), 6 + 34 * math.sin(0.38), richtung, neig)
+        qx, qy = -math.sin(w) * richtung, math.cos(w)
+        dx_, dy_ = (spitze[0] - wurzel[0]) / 34, (spitze[1] - wurzel[1]) / 34
+        pygame.draw.polygon(s, JOINT, [(wurzel[0] - qx * 2.5, wurzel[1] - qy * 2.5), (spitze[0] - qx * 3.5, spitze[1] - qy * 3.5),
+                                       (spitze[0] + qx * 3.5, spitze[1] + qy * 3.5), (wurzel[0] + qx * 2.5, wurzel[1] + qy * 2.5)])
+        filt = (wurzel[0] + dx_ * 8, wurzel[1] + dy_ * 8)
+        pygame.draw.line(s, JOINT2, wurzel, filt, 6)
+        pygame.draw.circle(s, (120, 100, 80), (int(spitze[0]), int(spitze[1])), 4)
+        aus["glut"] = spitze
+    return aus

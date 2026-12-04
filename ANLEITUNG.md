@@ -1362,3 +1362,34 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
   eine tiefe Männerstimme ist im Radio nicht mehr 10 dB leiser.
 - Damit sind die Tests wieder grün und alle Verbesserungen seit 0.83 (Arrangeur, Tempo-Ziel, keine Rufe von selbst, WLAN,
   Ruhebild …) kommen jetzt auch im Update-Kanal „Stabil“ an.
+
+## Neu in Version 0.94: Die Gans im Ruhebild – und die Party
+
+- **Die Gans sitzt am Teich.** Die herausgeputzte Gans aus dem Update-Bild (Zylinder, Goldkette, Plateau-Schuhe) sitzt
+  im Ruhebild gemütlich am rechten Ufer, zurückgelehnt, die Beine ausgestreckt, die Sonnenbrille auf den Hut geschoben.
+  Sie schaut in der Gegend herum (geradeaus, hinauf zum Mond, über die Schulter, döst ein bisschen) und blinzelt.
+  Dazu raucht sie einen kleinen Joint: die Spitze glimmt, ab und zu nimmt sie einen Zug (die Glut leuchtet auf) und atmet
+  ein paar Rauchkringel aus. **Menü → Anzeige → „Gans im Ruhebild“: mit Joint · ohne** (Standard: mit) – z. B. vor Publikum.
+- **Party:** Wurde lange nichts gedrückt *und* läuft Musik, wird das Ruhebild zur Party: die ganze Boxenwand schallert –
+  die Membranen pumpen kräftig im Takt, die Stapel wackeln leicht, der Riese schickt Druckringe, die Discokugel wirft
+  viele Lichtpunkte bis aufs Wasser, die Lichterkette läuft im Takt, zwei Lichtkegel (Gold und Rosa) schwenken. Die Gans
+  steht auf, hüpft in die Mitte und tanzt ihren Tanz aus dem Update-Bild. Fuchs und Hase kommen von links, Igel und
+  Eichhörnchen von rechts und tanzen mit, eine Eule landet oben auf der äußersten Box und schlägt mit den Flügeln, der Frosch
+  hüpft im Takt. Alles im Takt der Maschine und nach der echten Lautstärke.
+- **Hört die Musik auf,** beruhigt sich die Szene in ein paar Sekunden: die Tiere gehen, die Gans setzt sich wieder hin
+  (und raucht weiter). Startet die Musik wieder, geht die Party wieder los.
+- **Einstellen:** Menü → Anzeige → **„Party-Ruhebild nach“: nie · 2 min · 5 min · 10 min · 20 min** (Zeit ohne Eingabe,
+  zählt nur, wenn Musik läuft; Standard 5 min). „Ruhebild nach“ bleibt wie bisher.
+- **Ruhebild jetzt zeigen:** Menü → Anzeige → „Ruhebild jetzt zeigen“ zeigt es sofort. Läuft Musik, kommt gleich die
+  Party, sonst das ruhige Bild (das danach wie gewohnt je nach Musik wechselt). Dasselbe gibt es als Hotkey: Menü →
+  „Halte-Tasten F1–F4 belegen“ → „Ruhebild zeigen“ – es kommt beim Loslassen der Taste.
+- **Zurück:** wie immer – die erste Taste, Reglerdrehung oder Berührung holt nur das Pult zurück und löst nichts aus,
+  auch aus der Party. Beim nächsten Mal beginnt das Ruhebild wieder ruhig.
+- **Tastenlicht in der Party:** ein kräftiges Lauflicht, genau im Takt – jeder Schlag eine Reihe weiter und eine Farbe
+  weiter (Gold, Orange, Rosa, Rot, Gelb), auf dem Schlag blitzt die Reihe auf, auf der Eins alle kurz. Kein Blau.
+- **Leistung:** Gans und Tiere sind fertige kleine Bildchen (je Haltung eines), die im ruhigen Bild nach und nach
+  vorbereitet und dann nur noch verschoben werden; in der Party werden nur die Stapel neu aufgelegt, die gerade wackeln.
+  Höchstens 12 Bilder je Sekunde, im Faden der Oberfläche – der Ton-Kern ist ein eigener Prozess und merkt nichts.
+  Gemessen am Testrechner: etwa 2 ms je Bild (800×480) und 3 ms (1280×720); ein Ton-Test mit echtem Kern an JACK
+  (`tests/ruhebild_ton_test.py`) zählt die Aussetzer ohne, mit ruhigem und mit Party-Ruhebild.
+

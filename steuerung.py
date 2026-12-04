@@ -119,6 +119,9 @@ def _karte(app):
         import ruhebild
         rb = app.ruhebild
         puls = rb.puls_jetzt() if hasattr(rb, "puls_jetzt") else 0.0
+        if getattr(rb, "party_f", 0.0) > 0.3:                     # Party: kräftiges Lauflicht genau im Takt
+            licht = ruhebild.tasten_licht_party(RASTER, rb.viertel, max(0.5, rb.pegel))
+            return "Party-Ruhebild · jede Taste holt das Pult zurück", {t: ("zurück zum Pult", licht.get(t, MATT)) for t in ALLE}, ["", "", "", ""]
         licht = ruhebild.tasten_licht(RASTER, time.monotonic() - rb.t0, puls, rb.pegel)
         return "Ruhebild · jede Taste holt das Pult zurück", {t: ("zurück zum Pult", licht.get(t, MATT)) for t in ALLE}, ["", "", "", ""]
     schlag = bool(z and z[0] > 0.5 and int(z[1]) % 4 == 0)
@@ -278,7 +281,7 @@ def _muster_schritt(app, d):
 
 F_FARBE = {"fill": ORANGE, "build": GELB, "stutter": ROSA, "break": ROT, "drums": VIOLETT, "melodie": VIOLETT, "wurf": ROSA, "hall": GOLD,
            "sprung": GELB, "tauch": ORANGE, "roll": ROSA, "boden": ROT, "tops": VIOLETT, "bass": VIOLETT, "kick": ROT, "steig": ORANGE,
-           "hoch": GELB, "zerre": ROT, "strudel": GRUEN, "bremse": GOLD}
+           "hoch": GELB, "zerre": ROT, "strudel": GRUEN, "bremse": GOLD, "ruhe": GOLD}
 
 
 def _f_karte(app, platz):
@@ -288,6 +291,8 @@ def _f_karte(app, platz):
     name = app.F_EFFEKTE[key].split(" (")[0]
     if key == "stutter":
         name += " " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1]
+    if key == "ruhe":
+        return (name, dunkler(F_FARBE[key], 0.3))
     return (name + " (halten)", F_FARBE[key] if app.f_aktiv(key) else dunkler(F_FARBE[key], 0.3))
 
 

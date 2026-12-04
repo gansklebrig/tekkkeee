@@ -28,7 +28,7 @@ im Vollbild, ohne Rechner.
 - Audio-Eingang (Handpan, Mikrofon, Instrument) mit Hall und Delay, Mitschnitt als WAV
 - Tonart frei wählbar – alle Melodien ziehen mit
 - WLAN am Gerät: Netze suchen, verbinden, IP-Adresse groß; Passwort per Drehregler-Zeichenwahl oder bequem am Handy (Fernbedienung)
-- Ruhebild „Teich mit Soundsystem“ nach einer Weile ohne Eingabe (nie · 20 s · 45 s · 1½ min · 3 min): Boxenwand mit riesigem Sub, die Ente aus dem Mischpult, Frosch und Glühwürmchen – bewegt sich nach der echten Lautstärke
+- Ruhebild „Teich mit Soundsystem“ nach einer Weile ohne Eingabe (nie · 20 s · 45 s · 1½ min · 3 min): Boxenwand mit riesigem Sub, die Ente aus dem Mischpult, Frosch und Glühwürmchen – bewegt sich nach der echten Lautstärke; die Gans sitzt am Ufer und schaut herum (wahlweise mit Joint), und läuft lange Musik ohne Eingabe, wird es zur Party (nie · 2 · 5 · 10 · 20 min): die Gans tanzt mit Fuchs, Hase, Igel, Eichhörnchen, Eule und Frosch – „Ruhebild jetzt zeigen“ im Menü und als Hotkey
 - Verlinkt mit Mischpult (ZynSimple), DJ-Pult, Barden Beats und Bard Hero; Updates von GitHub mit einem Tipp
 
 ## Installieren (per SSH auf dem Zynthian, mit Internet)

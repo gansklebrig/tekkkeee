@@ -65,7 +65,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -517,6 +517,8 @@ class App:
         self.ruhe_schluck = set()          # Tasten, deren Druck das Ruhebild beendet hat: auch ihr Loslassen tut nichts
         self.ruhe_finger = set()           # dasselbe für Finger und Maus
         self.ruhe_dreh_bis = 0.0           # nach dem Wecken per Drehregler: die restlichen Rasten kurz schlucken
+        self.ruhe_wunsch = 0.0             # „Ruhebild jetzt zeigen“ (Menü oder Hotkey): kommt, sobald nichts mehr gehalten wird
+        self.ruhe_sofort = False           # … dann darf die Party gleich kommen, wenn Musik läuft
         try:
             self.projekt = M.laden(AKTUELL)
         except (OSError, ValueError, KeyError, TypeError):
@@ -971,11 +973,16 @@ class App:
     F_EFFEKTE = {"fill": "Fill", "build": "Aufbau", "stutter": "Stotter", "roll": "Wirbel (wird schneller)", "break": "Break", "drums": "Drums weg",
                  "melodie": "Melodie weg", "boden": "Nur Kick und Bass", "tops": "Becken weg", "bass": "Bass weg", "kick": "Kick weg",
                  "wurf": "Echo-Wurf", "hall": "Hall-Wurf", "sprung": "Springen", "tauch": "Tauchen (Filter zu)", "steig": "Steigen (wird dünn)",
-                 "hoch": "Oktave hoch", "zerre": "Zerre", "strudel": "Strudel (Psy-Effekt voll)", "bremse": "Bandbremse", "": "nichts"}
+                 "hoch": "Oktave hoch", "zerre": "Zerre", "strudel": "Strudel (Psy-Effekt voll)", "bremse": "Bandbremse",
+                 "ruhe": "Ruhebild zeigen (beim Loslassen; mit Musik gleich Party)", "": "nichts"}
     ZEIT_EFFEKTE = ("roll", "steig", "hoch", "zerre", "strudel", "bremse")
 
     def effekt(self, key, an):
         """Einen Halte-Effekt ein- oder ausschalten – die eine Stelle für Tasten, Finger und „alles loslassen“."""
+        if key == "ruhe":                                       # Hotkey „Ruhebild zeigen“: kommt beim Loslassen
+            if not an:
+                self.ruhe_zeigen()
+            return
         if key in self.ZEIT_EFFEKTE:
             return self.halte_effekt(key, an)
         {"wurf": self.echo_wurf, "sprung": self.springen, "hall": self.hall_wurf, "tauch": self.tauchen}.get(key, lambda an_: self.live_setzen(key, an_))(an)
@@ -1042,6 +1049,8 @@ class App:
             return bool(self.live[key])
         if key in self.ZEIT_EFFEKTE:
             return key in self.halte_an
+        if key == "ruhe":
+            return False
         return bool({"wurf": self.wurf, "hall": self.hallwurf, "sprung": self.sprung, "tauch": self.tauch}.get(key))
 
     def f_liste(self):
@@ -2168,7 +2177,10 @@ class App:
               {"text": "Hilfs-Anzeige (drehen): Wegweiser = unten steht, was die Tasten gerade tun · Tastenspiegel = alle 20 Tasten rechts im Bild",
                "wert": lambda: {"aus": "aus", "wegweiser": "Wegweiser (für live)", "spiegel": "Tastenspiegel (zum Lernen)"}.get(e.get("hilfsanzeige"), "aus"),
                "dreh": wahl("hilfsanzeige", ["aus", "wegweiser", "spiegel"], False)},
+              {"text": "Ruhebild jetzt zeigen (läuft Musik: gleich die Party; die erste Eingabe holt nur zurück)", "ok": self.ruhe_zeigen},
               {"text": "Ruhebild nach (Teich mit Soundsystem; die erste Eingabe holt nur zurück)", "wert": self.ruhe_text, "dreh": self.ruhe_dreh},
+              {"text": "Party-Ruhebild nach (nur wenn Musik läuft: die Gans tanzt mit den Waldtieren)", "wert": self.party_text, "dreh": self.party_dreh},
+              {"text": "Gans im Ruhebild", "wert": lambda: "mit Joint" if e.get("gans_joint", True) else "ohne", "dreh": self.joint_dreh, "ok": self.joint_dreh},
               {"text": "Tastenkarte immer zeigen (was jede Taste gerade tut)", "wert": janein("karte_immer"), "dreh": schalter("karte_immer", False)},
               {"text": "Tasten-Echo (kurz zeigen, was ein Druck gerade auslöst)", "wert": janein("druck_echo"), "dreh": schalter("druck_echo", False)},
               {"text": "Raster läuft bei langen Mustern mit", "wert": janein("folgen"), "dreh": schalter("folgen", False)},
@@ -2771,14 +2783,67 @@ class App:
         self.e["ruhebild"] = st[(i + (1 if d >= 0 else -1)) % len(st)]
         json_speichern(EINST, self.e)
 
+    PARTY_STUFEN = [0, 120, 300, 600, 1200]
+
+    def party_sek(self):
+        """Nach so vielen Sekunden ohne Eingabe wird das Ruhebild zur Party – nur, solange Musik läuft (0 = nie)."""
+        try:
+            return max(0, int(self.e.get("party_ruhebild", 300)))
+        except (TypeError, ValueError):
+            return 300
+
+    def party_text(self):
+        sek = self.e.get("party_ruhebild", 300)
+        return {0: "nie", 120: "2 min", 300: "5 min", 600: "10 min", 1200: "20 min"}.get(sek, f"{sek} s")
+
+    def party_dreh(self, d=1):
+        st = self.PARTY_STUFEN
+        jetzt_ = self.e.get("party_ruhebild", 300)
+        i = st.index(jetzt_) if jetzt_ in st else 2
+        self.e["party_ruhebild"] = st[(i + (1 if d >= 0 else -1)) % len(st)]
+        json_speichern(EINST, self.e)
+
+    def joint_dreh(self, d=1):
+        self.e["gans_joint"] = not self.e.get("gans_joint", True)
+        json_speichern(EINST, self.e)
+
+    def ruhe_zeigen(self):
+        """Menü „Ruhebild jetzt zeigen“ oder der Hotkey: das Ruhebild kommt, sobald nichts mehr gehalten wird
+        (also nach dem Loslassen der Taste bzw. des Fingers) – läuft Musik, gleich als Party."""
+        self.liste, self.hilfe = None, False
+        self.ruhe_wunsch = time.monotonic()
+
+    def ruhe_party(self, jetzt):
+        """Soll das Ruhebild gerade Party machen? Nur mit Musik – nach der eingestellten Zeit ohne Eingabe (oder sofort,
+        wenn es mit „Ruhebild jetzt zeigen“ kam)."""
+        if not self.spielt():
+            return False
+        if self.ruhe_sofort:
+            return True
+        sek = self.party_sek()
+        if not sek or (os.environ.get("SDL_VIDEODRIVER") == "dummy" and not os.environ.get("TM_RUHEBILD_TEST")):
+            return False
+        return jetzt - self.eingabe_zeit >= sek
+
+    def ruhe_party_an(self):
+        return bool(self.ruhe_an and self.ruhebild is not None and self.ruhebild.party())
+
     def ruhe_pruefen(self, jetzt):
         """Aus dem Hauptschleifen-Takt: Ruhebild ein (nach der eingestellten Zeit ohne Eingabe) oder aus (es kam eine Eingabe)."""
         if self.ruhe_an:
             if self.eingabe_zeit > self.ruhe_seit or self.update_bild() is not None:
-                self.ruhe_an = False
+                self.ruhe_wecken()
+                return
+            self.ruhebild.joint = bool(self.e.get("gans_joint", True))
+            self.ruhebild.party_soll = self.ruhe_party(jetzt)
             return
+        wunsch = self.ruhe_wunsch and jetzt - self.ruhe_wunsch < 6.0
+        if not wunsch:
+            self.ruhe_wunsch = 0.0
         sek = self.ruhe_sek()
-        if not sek or jetzt - self.eingabe_zeit < sek or self.update_bild() is not None:
+        if not wunsch and (not sek or jetzt - self.eingabe_zeit < sek):
+            return
+        if self.update_bild() is not None:
             return
         if not self.ton.bereit or self.werk[0] < 1.0:             # Aufbau-Anzeigen bleiben sichtbar
             return
@@ -2787,11 +2852,20 @@ class App:
         if self.ruhebild is None:
             import ruhebild
             self.ruhebild = ruhebild.Ruhebild()
-        self.ruhe_an, self.ruhe_seit = True, jetzt
+        self.ruhe_sofort = bool(wunsch)
+        self.ruhe_wunsch = 0.0
+        self.liste, self.hilfe = (None, False) if wunsch else (self.liste, self.hilfe)
+        self.ruhe_an, self.ruhe_seit = True, max(jetzt, self.eingabe_zeit)
+        self.ruhebild.joint = bool(self.e.get("gans_joint", True))
+        self.ruhebild.party_soll = self.ruhe_party(jetzt)
 
     def ruhe_wecken(self):
-        """Die erste Eingabe holt nur das Pult zurück und löst nichts aus. Die Musik läuft ungestört weiter."""
+        """Die erste Eingabe holt nur das Pult zurück und löst nichts aus (auch nicht aus der Party). Die Musik läuft weiter."""
         self.ruhe_an = False
+        self.ruhe_sofort = False
+        self.ruhe_wunsch = 0.0
+        if self.ruhebild is not None:                              # beim nächsten Mal beginnt es wieder ruhig
+            self.ruhebild.party_soll, self.ruhebild.party_f = False, 0.0
         self.eingabe_zeit = time.monotonic()
 
     def taste(self, name, an):
@@ -3815,7 +3889,7 @@ class App:
             # volle Bildrate nur, wenn etwas passiert: es läuft Musik, jemand bedient, eine Meldung steht da
             jetzt = time.monotonic()
             wach = self.spielt() or jetzt - self.eingabe_zeit < 3.0 or jetzt < self.toast[1] or self.werk[0] < 1.0 or self.zonen.aktiv is not None
-            self.uhr.tick(10 if self.ruhe_an else (30 if wach else 8))   # Ruhebild: sparsam, etwa 10 Bilder je Sekunde
+            self.uhr.tick((12 if self.ruhe_party_an() else 10) if self.ruhe_an else (30 if wach else 8))   # Ruhebild: sparsam, 10 (Party 12) Bilder je Sekunde
         self.ende()
 
     def ende(self):
