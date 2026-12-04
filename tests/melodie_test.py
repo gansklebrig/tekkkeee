@@ -85,6 +85,50 @@ for stil in g.STIL_NAMEN:
     if dicht_core:
         pruef(max(dicht_core) <= 1, f"Psycore: höchstens eine Variation mit dichter Melodie (höchstens {max(dicht_core)})")
 
+# 3. (0.98) Frage und Antwort, satteres Downtempo, Anschlag mit Leben – gemessen gegen denselben Wurf ohne diese Schritte
+_echt = (g._antwort, g._satt, g._anschlag)
+
+
+def ohne(stil, saat):
+    g._antwort = g._satt = g._anschlag = lambda *a: None
+    try:
+        return g.erzeugen(stil, saat=saat)
+    finally:
+        g._antwort, g._satt, g._anschlag = _echt
+
+
+for stil in ("Downtempo", "Synthwave", "Tekk", "Hip-Hop", "Dub", "Psycore"):
+    dazu, auf_mel, luecken_mit, geist, still_mehr = 0, 0, 0, 0, 0
+    for s in range(1, N + 1):
+        a, b = ohne(stil, s * 101), g.erzeugen(stil, saat=s * 101)
+        for nr in range(13):
+            ma, mb = a["muster"][nr], b["muster"][nr]
+            for t_ in (4, 6):
+                for k in range(mb["len"]):
+                    if mb["spuren"][t_][k] and not ma["spuren"][t_][k]:
+                        dazu += 1
+                        auf_mel += bool(mb["spuren"][5][k])
+            geist += sum(1 for k in range(mb["len"]) if mb["spuren"][2][k] and not ma["spuren"][2][k] and mb["spuren"][2][k][0] < 50)
+            still_mehr += sum(1 for k in range(mb["len"]) if mb["spuren"][5][k]) - sum(1 for k in range(ma["len"]) if ma["spuren"][5][k])
+    pruef(auf_mel == 0, f"{stil}: Antworten fallen nie auf einen Melodie-Anschlag ({dazu} Antwort-Töne)")
+    pruef(still_mehr == 0, f"{stil}: die Melodie selbst bleibt unverändert")
+    if stil != "Psycore":
+        pruef(dazu >= N, f"{stil}: Bass/Arp antworten in den Pausen der Melodie (im Mittel {dazu / N:.1f} Töne je Wurf)")
+    if stil in ("Downtempo", "Hip-Hop", "Tekk", "Dub"):
+        pruef(geist >= 2 * N, f"{stil}: leise Ghost-Notes zwischen den Hi-Hats (im Mittel {geist / N:.1f} je Wurf)")
+    if stil == "Psycore":
+        pruef(geist == 0 and dazu <= 3 * N, f"Psycore: bleibt luftig – keine Ghost-Hats, kaum Antworten ({dazu} in {N} Würfen)")
+
+schicht, flaeche_lang, bass_l = 0, [], ([], [])
+for s in range(1, N + 1):
+    a, b = ohne("Downtempo", s * 101), g.erzeugen("Downtempo", saat=s * 101)
+    schicht += b["spuren"][7]["name"] == "Schicht" and abs(b["spuren"][7]["p"]["pan"] + b["spuren"][6]["p"]["pan"]) < 0.2 * abs(b["spuren"][7]["p"]["pan"]) + 0.01
+    for x, i in ((a, 0), (b, 1)):
+        bass_l[i].extend(st[2] for mu in x["muster"][:13] for st in mu["spuren"][4][:mu["len"]] if st)
+pruef(schicht == N, f"Downtempo: zweite Flächen-Schicht auf der anderen Seite ({schicht} von {N})")
+pruef(statistics.mean(bass_l[1]) >= statistics.mean(bass_l[0]) + 0.5,
+      f"Downtempo: der Bass klingt länger und wärmer (im Mittel {statistics.mean(bass_l[0]):.1f} → {statistics.mean(bass_l[1]):.1f} Schritte)")
+
 if fehler:
     print(f"Melodien: {len(fehler)} Fehler")
     sys.exit(1)

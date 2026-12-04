@@ -1421,3 +1421,18 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
   Dur-Dominante zurück; Synthwave/Darkwave nehmen i–VI–III–VII und Verwandte (in Dur I–V–vi–IV); Downtempo in Dorisch i–IV,
   sonst weite Wege wie i–VI–iv–v.
 - Acid-Linien springen etwas seltener wild – meist geht es zum näheren Ton.
+
+## Neu in Version 0.98: Frage und Antwort, satteres Downtempo, Anschlag mit Leben
+
+- **Frage und Antwort:** Wo die Melodie Luft holt (mindestens ein Viertel Pause), antwortet eine zweite Stimme – das
+  Arpeggio oder der Stab mit den letzten Melodietönen rückwärts, leiser; oder der Bass mit einem Durchgangston zum
+  nächsten Akkord. Nie auf einem Melodieton, höchstens eine Antwort je Takt, manchmal bleibt die Pause bewusst leer.
+  Dub und Dub-Techno: der Skank bleibt der Puls, dort antwortet nur der Bass. Psycore bleibt luftig, der Gipfel bekommt nichts dazu.
+- **Downtempo satter:** eine zweite Flächen-Schicht (derselbe Klang eine Oktave höher, leiser, auf der anderen Seite des
+  Panoramas, unten ausgedünnt) macht das Bild breit, ohne den Bass zuzudecken. Die Fläche liegt bis zum nächsten Akkord,
+  der Bass klingt länger und etwas dunkler – wärmer. Intro, Riddim und Outro bleiben schlank. (Die FX-Spur trägt bei
+  Downtempo jetzt diese Schicht.)
+- **Anschlag mit Leben – ohne Swing:** leise Ghost-Notes zwischen den Hi-Hats (nicht bei Psy, Psycore und Trap), bei
+  Downtempo, Dub und Hip-Hop eine leise Snare nach dem Backbeat, die Eins jedes Takts minimal kräftiger, stur gleich
+  laute Achtel-Hats (Synthwave/Darkwave) im Wechsel betont, vor jedem Musterende ein kleiner Schub in den Hats.
+  Das Swing-Verhalten ist unverändert.

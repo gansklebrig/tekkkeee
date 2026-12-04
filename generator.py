@@ -2722,6 +2722,181 @@ def _feinschliff(p, stil):
         bass["sc"] = 0.45                                        # der Bass macht der Kick Platz: kurz, nur am Anschlag
 
 
+# ---------------------------------------------------------------------------------------------------------
+# 0.98: Frage und Antwort zwischen den Stimmen, satteres Downtempo, Anschlag mit Leben
+# ---------------------------------------------------------------------------------------------------------
+def _melodie_luecken(mu, mindest=4):
+    """Pausen der Melodie (Spur 5): Folgen freier Schritte (weder Anschlag noch klingender Ton), mindestens „mindest“ lang
+    → [(von, bis_ausschliesslich, die letzten Melodietöne davor)]"""
+    L_ = mu["len"]
+    sp = mu["spuren"][5]
+    belegt = [False] * L_
+    toene = []
+    for k in range(L_):
+        s_ = sp[k]
+        if s_:
+            toene.append((k, s_[1]))
+            for j in range(k, min(L_, k + max(1, int(s_[2])))):
+                belegt[j] = True
+    erg, k = [], 0
+    while k < L_:
+        if belegt[k]:
+            k += 1
+            continue
+        j = k
+        while j < L_ and not belegt[j]:
+            j += 1
+        if j - k >= mindest:
+            erg.append((k, j, [n for kk, n in toene if kk < k][-3:]))
+        k = j
+    return erg
+
+
+def _in_lage(n, mitte):
+    """Ton n um Oktaven so verschieben, dass er nahe „mitte“ liegt"""
+    while n - mitte > 6:
+        n -= 12
+    while mitte - n > 6:
+        n += 12
+    return n
+
+
+def _antwort(p, stil, r):
+    """Frage und Antwort: wo die Melodie Luft holt (mindestens ein Viertel Pause), antwortet eine zweite Stimme mit einer kurzen
+    Figur aus den letzten Melodietönen – das Arpeggio/der Stab (Spur 6), wenn er in dieser Variation kurze Töne spielt, sonst
+    der Bass mit einem Durchgang zum nächsten Ton. Nie auf einem Melodie-Anschlag, höchstens eine Antwort je Takt, leiser als
+    die Melodie. Dub und Dub-Techno: der Skank bleibt der Puls (dort antwortet nur der Bass)."""
+    fam = bau_familie(stil)
+    sk = SKALEN.get(p.get("skala"), SKALEN["Moll"])
+    skank = STILE.get(stil, {}).get("ruhig", 0) >= 2
+    for nr, mu in enumerate(p["muster"][:13]):
+        L_ = mu["len"]
+        sp = mu["spuren"]
+        if sum(1 for s_ in sp[5][:L_] if s_) < 3:
+            continue
+        if fam == "core" and nr == 8:                            # Psycore: der Gipfel rast schon – nicht noch mehr hineinpacken
+            continue
+        s6 = [(k, s_) for k, s_ in enumerate(sp[6][:L_]) if s_]
+        kurz6 = bool(s6) and not skank and all(s_[2] <= 4 for _, s_ in s6)
+        bass = [(k, s_) for k, s_ in enumerate(sp[4][:L_]) if s_]
+        takte = set()
+        for von, bis, motiv in _melodie_luecken(mu):
+            if not motiv or r.random() < 0.15:                   # (manchmal bleibt die Pause einfach eine Pause)
+                continue
+            start = von + 1 + (von + 1) % 2                      # erst einen Atemzug lassen, dann auf ein Achtel
+            if start // 16 in takte or start >= bis - 1:
+                continue
+            if kurz6:
+                mitte = sum(s_[1] for _, s_ in s6) / len(s6)
+                figur = [_in_lage(n, mitte) for n in reversed(motiv)][:3]     # die Frage rückwärts: die Antwort geht zurück
+                vel = int(min(110, max(55, 0.85 * sum(s_[0] for _, s_ in s6) / len(s6))))
+                gesetzt = 0
+                for i, n in enumerate(figur):
+                    k = start + 2 * i
+                    if k >= bis - 1 or sp[6][k] or sp[5][k]:
+                        break
+                    sp[6][k] = list(schritt(vel=vel - 6 * i, note=n, laenge=2 if i < len(figur) - 1 else 3))
+                    gesetzt += 1
+                if gesetzt:
+                    takte.add(start // 16)
+                continue
+            if not bass:
+                continue
+            klingt = [False] * L_                                # wo der Bass schon klingt, bleibt er, wie er ist
+            for k, s_ in bass:
+                for j in range(k, min(L_, k + max(1, int(s_[2])))):
+                    klingt[j] = True
+            frei = [k for k in range(start, bis - 1) if not klingt[k] and not sp[5][k]]
+            if not frei:
+                continue
+            k = frei[-1] if fam in ("psy", "core") else frei[0]
+            naechster = next((s_[1] for kk, s_ in bass if kk > k), bass[0][1][1])
+            grund_ = naechster % 12
+            stufen = sorted({(g_ - grund_) % 12 for g_ in sk})
+            unter = max((st for st in stufen if st != 0), default=10) - 12      # ein Leiterton unter dem Ziel: der Durchgang
+            n = naechster + unter if r.random() < 0.6 else _in_lage(motiv[-1], naechster)
+            vel = int(min(105, max(60, 0.8 * sum(s_[0] for _, s_ in bass) / len(bass))))
+            sp[4][k] = list(schritt(vel=vel, note=n, laenge=1 if fam in ("psy", "core", "tekk", "techno") else 2))
+            takte.add(start // 16)
+
+
+def _satt(p, stil, r):
+    """Downtempo satter und breiter, ohne zu matschen:
+      – eine zweite Flächen-Schicht (Spur 7) aus demselben Klang eine Oktave höher, auf der anderen Seite des Panoramas, leiser und
+        unten ausgedünnt (der Feinschliff schneidet den Tiefbass weg) – die Fläche steht breit, ohne den Bass zuzudecken
+      – die Fläche klingt bis zum nächsten Akkord (kein Loch im Teppich)
+      – der Bass etwas dunkler und länger gehalten: wärmer"""
+    if stil != "Downtempo":
+        return
+    sp = p["spuren"]
+    fl = sp[6]
+    if fl["p"].get("typ", 0) < 0.5 and not fl.get("eigen") and "Handpan" in str(fl.get("name", "")):
+        return
+    q = dict(fl["p"])
+    pan6 = float(q.get("pan", 0.12)) or 0.12
+    q.update(pan=round(-max(0.3, abs(pan6) * 2.5) * (1 if pan6 < 0 else -1), 2), vol=round(float(q.get("vol", 0.7)) * 0.5, 3),
+             rev=round(min(0.9, float(q.get("rev", 0.3)) + 0.15), 2), dly=0.0, mute=0)
+    fl["p"]["pan"] = round(-q["pan"] * 0.8, 2)                      # die beiden Schichten stehen links und rechts
+    sp[7] = {k_: (json.loads(json.dumps(v_)) if isinstance(v_, (dict, list)) else v_) for k_, v_ in fl.items()}
+    sp[7]["name"], sp[7]["p"] = "Schicht", q
+    hoch = 12 if r.random() < 0.7 else 7
+    for nr, mu in enumerate(p["muster"][:13]):
+        L_ = mu["len"]
+        t6 = {k: s_ for k, s_ in enumerate(mu["spuren"][6][:L_]) if s_}
+        if t6 and max(s_[2] for s_ in t6.values()) >= 6:           # nur wo die Fläche wirklich liegt (nicht bei kurzen Akkorden)
+            _legato(t6, L_, bis=16)
+        neu = [None] * len(mu["spuren"][7])
+        if t6 and nr not in (0, 10, 11):                             # Intro, Riddim und Outro bleiben schlank
+            neu[0] = list(schritt(vel=74, note=hoch, laenge=L_))
+        mu["spuren"][7] = neu
+        b = {k: s_ for k, s_ in enumerate(mu["spuren"][4][:L_]) if s_}
+        if b:
+            _legato(b, L_, bis=4)
+    bq = sp[4]["p"]
+    bq["cut"] = round(min(float(bq.get("cut", 1.0)), 0.3 if bq.get("typ", 0) >= 0.5 else 0.7), 2)
+    if bq.get("typ", 0) >= 0.5:
+        bq["fat"] = round(min(0.5, float(bq.get("fat", 0)) + 0.1), 2)
+
+
+def _anschlag(p, stil, r):
+    """Anschlag mit Leben (ohne Swing): Ghost-Notes zwischen den Hi-Hats, eine leise Vorschlag-Snare nach dem Backbeat
+    (Ruhige und Hip-Hop), leichte Akzente (die Eins etwas kräftiger, die Achtel-Hats im Wechsel) und vor dem Musterende ein
+    kleiner Schub. Psy und Psycore bleiben Maschine – dort nur der Schub."""
+    fam = bau_familie(stil)
+    art = p.get("hiphop_art")
+    geister = {"ruhig": 2, "hiphop": 2, "tekk": 1, "techno": 1, "welle": 1}.get(fam, 0)
+    if art == "Trap":
+        geister = 0
+    for mu in p["muster"][:13]:
+        L_ = mu["len"]
+        sp = mu["spuren"]
+        hats = [k for k in range(L_) if sp[2][k]]
+        if len(hats) >= 6 and len({sp[2][k][0] for k in hats}) == 1:       # stur gleich laut (Wellen): Achtel im Wechsel
+            for k in hats:
+                sp[2][k][0] = max(30, min(127, sp[2][k][0] - (10 if k % 8 == 6 else 0) - (4 if k % 2 else 0)))
+        if geister and len(hats) >= 4:
+            for takt in range(0, L_, 16):
+                frei = [k for k in range(takt + 1, min(L_, takt + 16), 2) if not sp[2][k] and not sp[0][k]]
+                r.shuffle(frei)
+                for k in frei[:geister]:
+                    if r.random() < 0.75:
+                        sp[2][k] = list(schritt(vel=r.randint(34, 46), prob=r.choice([70, 85, 100])))
+        if fam in ("ruhig", "hiphop") and art != "Trap":
+            schl = [k for k in range(L_) if sp[1][k] and sp[1][k][0] >= 80]
+            for takt in range(0, L_, 16):
+                im = [k for k in schl if takt <= k < takt + 16 and k + 3 < L_ and not sp[1][k + 3] and not sp[0][k + 3]]
+                if im and r.random() < 0.6:
+                    k = r.choice(im) + 3
+                    sp[1][k] = list(schritt(vel=r.randint(30, 40), prob=80))
+        if fam not in ("psy", "core"):
+            for k in range(0, L_, 16):
+                if sp[0][k]:
+                    sp[0][k][0] = min(127, sp[0][k][0] + 4)
+        for k in range(max(0, L_ - 4), L_):                              # Schub ins nächste Muster
+            if sp[2][k]:
+                sp[2][k][0] = min(127, sp[2][k][0] + 5)
+
+
 def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None, bpm=None):
     if stil not in STILE:
         stil = "Tekk"
@@ -3075,6 +3250,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p["kette"], p["kette_n"] = _entschaerfen(random.Random(f"{stil}/{saat}/kette-ruhiger"), p["kette"], p["kette_n"], p["form"], float(p["g"]["bpm"]))
     _arrangieren(p, stil, random.Random(f"{stil}/{saat}/arrangeur"))
     _platz_fuer_melodie(p, stil)
+    _antwort(p, stil, random.Random(f"{stil}/{saat}/antwort"))
+    _satt(p, stil, random.Random(f"{stil}/{saat}/satt"))
     if bpm:
         _tempo_anpassen(p, stil, natur, random.Random(f"{stil}/{saat}/tempo"))
     folgend = [t_ for t_ in range(NT) if p["spuren"][t_]["p"].get("folgt") == 1]
@@ -3083,6 +3260,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     _feinschliff(p, stil)
     _dub_wurf(p, stil, random.Random(f"{stil}/{saat}/dubwurf"))
     _groove(p, stil, random.Random(f"{stil}/{saat}/groove"))
+    _anschlag(p, stil, random.Random(f"{stil}/{saat}/anschlag"))
     _wobble(p, saat)
     _ruf_setzen(p)
     p["akt"] = 1
