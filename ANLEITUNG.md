@@ -1404,3 +1404,17 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
   Regler drücken tippt sie, ← löscht, → verbindet, Regler 2 drücken = Auge, BACK = zurück zur WLAN-Liste. Die Tasten
   leuchten passend (Tastenkarte), PLAY, STOP und F1–F4 wirken weiter.
 
+## Melodien singen, Psycore trägt (ab 0.96)
+
+- **Melodien der echten Instrumente** (Downtempo, Dub, Hip-Hop und jeder Wurf mit „Instrumente“ oder „Orchester“): sie laufen
+  jetzt meist in Schritten statt wild zu springen, auf den Schlägen 1 und 3 stehen Akkordtöne, und ein **Rhythmus-Haken mit
+  Synkopen** kehrt im zweiten Takt wieder. Der erste Takt fragt (endet offen), der zweite antwortet – mal mit gleichem Anfang
+  und Schluss auf dem Grundton, mal als Sequenz eine Stufe tiefer, mal als Echo mit Pause. Mitsummbar statt zufällig.
+- **Psycore:** die tragende Melodie wiederholt ihren Rhythmus im zweiten Takt und kommt dort zur Ruhe – sie bleibt im Ohr.
+  Nur noch der **Gipfel** darf rasen, alle anderen Teile tragen mit langen Tönen (die Bauart „Lauf“ gibt es dort nicht mehr,
+  dafür öfter „Erzähler“). Auch der zweite Hauptteil bekommt die Melodie in langen Tönen; düster und leer bleiben nur der
+  erste Hauptteil und „Kick & Bass“.
+- **Akkordfolgen je Genre:** Psy in Phrygisch/Hijaz reibt mit der kleinen Sekunde (bII), in harmonisch Moll zieht die
+  Dur-Dominante zurück; Synthwave/Darkwave nehmen i–VI–III–VII und Verwandte (in Dur I–V–vi–IV); Downtempo in Dorisch i–IV,
+  sonst weite Wege wie i–VI–iv–v.
+- Acid-Linien springen etwas seltener wild – meist geht es zum näheren Ton.
