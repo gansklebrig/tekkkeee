@@ -62,6 +62,8 @@ jobs:
         run: python3 tests/auftritt_test.py
       - name: WLAN am Gerät (nachgestellte nmcli – Suchen, Verbinden, falsches Passwort, Zeitüberschreitung, Rückfall, Oberfläche wartet nie)
         run: TM_FOTOS=/tmp/tm-fotos python3 tests/netz_test.py
+      - name: Bluetooth am Gerät (nachgestellte bluetooth.py von ZynSimple – Suchen, Verbinden, Trennen, Vergessen, Einrichten, Zeitgrenze, Oberfläche wartet nie)
+        run: TM_FOTOS=/tmp/tm-fotos python3 tests/bluetooth_test.py
       - name: Installation testen
         run: |
           TM_KEIN_DIENST=1 TM_DIR=/tmp/tm-install bash install.sh

@@ -24,6 +24,12 @@ with open(TMP + "/nmcli.json", "w", encoding="utf-8") as f:
             '"passwort": "12345678"}, {"ssid": "Neu", "signal": 50, "sicherheit": "WPA2", "passwort": "abcdefgh"}, {"ssid": "Offen", "signal": 30, '
             '"sicherheit": ""}], "profile": [{"name": "Heim", "uuid": "11111111-1111-1111-1111-111111111111", "ssid": "Heim", "psk": "12345678", '
             '"auto": true, "prio": 1}], "aktiv": "11111111-1111-1111-1111-111111111111"}')
+# Bluetooth mit nachgestellter bluetooth.py von ZynSimple (Seite, Suchen, Verbinden, Vergessen)
+os.environ.update(TM_BLUETOOTH=os.path.join(HIER, "bluetooth_attrappe.py"), BT_ZUSTAND=TMP + "/bt.json")
+with open(TMP + "/bt.json", "w", encoding="utf-8") as f:
+    f.write('{"eingerichtet": false, "an": false, "ziel": "", "name": "", "geraete": [{"mac": "AA:BB:CC:00:11:22", "name": "Box", '
+            '"gekoppelt": true, "verbunden": false, "audio": true}], "gefunden": [{"mac": "AA:BB:CC:33:44:55", "name": "Anlage", '
+            '"gekoppelt": false, "verbunden": false, "audio": true}]}')
 ANZAHL = int(sys.argv[1]) if len(sys.argv) > 1 else 6000
 SAAT = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 
@@ -34,6 +40,7 @@ import aktualisieren  # noqa: E402
 import ansichten  # noqa: E402
 import klang  # noqa: E402
 import modell as M  # noqa: E402
+import bluetoothwahl  # noqa: E402
 import netzwahl  # noqa: E402
 import stick  # noqa: E402
 import tekk  # noqa: E402
@@ -101,7 +108,7 @@ def tun(i):
         verlauf.append(f"meldung {m!r}")
         melder.sendto(m.encode(), TMP + "/ui.sock")
     else:
-        was = r.choice(["wuerfeln", "werk", "leer", "zurueck", "auto", "hilfe", "lang", "kaputt", "wlan", "passwort"])
+        was = r.choice(["wuerfeln", "werk", "leer", "zurueck", "auto", "hilfe", "lang", "kaputt", "wlan", "passwort", "bluetooth"])
         verlauf.append(f"aktion {was}")
         if was == "wuerfeln":
             app.wuerfeln(r.choice(tekk.generator.STIL_NAMEN))
@@ -123,6 +130,8 @@ def tun(i):
             app.spur_laenge(r.choice([-20, -3, 5, 40]))
         elif was == "wlan":
             netzwahl.liste_oeffnen(app, suchen=r.random() < 0.5)
+        elif was == "bluetooth":                        # Bluetooth-Seite öffnen; die Zufallstasten tippen dort weiter
+            bluetoothwahl.liste_oeffnen(app)
         elif was == "passwort":                         # Passwort-Tastatur: wahllos Tasten (auch ⇧, 123, #+=, ⌫), oft gleich verbinden
             app.liste = netzwahl.Tastatur(app, r.choice(["Neu", "Heim", "Weg"]), "WPA2")
             for _ in range(r.randint(0, 14)):

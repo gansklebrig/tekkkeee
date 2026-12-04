@@ -149,12 +149,18 @@ def _karte(app):
                  ZS3=("halten: Muster wechseln", WEISS if h == "ZS3" else MATT), TEMPO=("halten: Szenen", WEISS if h == "TEMPO" else MATT))
         if getattr(app.liste, "karten_art", None) == "wlan":          # WLAN-Liste: nur ▲ ▼ SEL BACK (nichts zum Drehen)
             k.update(LEFT=("", AUS), RIGHT=("", AUS), SEL=("verbinden / suchen", GRUEN))
+        if getattr(app.liste, "karten_art", None) == "bluetooth":     # Bluetooth-Seite: ▲ ▼ SEL BACK; SEL wird matt, solange etwas läuft
+            bt = getattr(app, "bt", None)
+            k.update(LEFT=("", AUS), RIGHT=("", AUS),
+                     SEL=("verbinden / suchen", dunkler(GRUEN, 0.3) if bt is not None and bt.beschaeftigt() and bt.arbeit != "schaut" else GRUEN))
         if h == "ALT":
             k.update(LEFT=("Muster zurück", GOLD), RIGHT=("Muster weiter", GOLD), UP=("", AUS), DOWN=("", AUS), SEL=("", AUS), BACK=("", AUS))
         elif h:
             _nummern(app, h, k)
         if getattr(app.liste, "karten_art", None) == "wlan":
             return "WLAN" + (f" · {h} gehalten" if h else ""), k, ["blättern"] * 4
+        if getattr(app.liste, "karten_art", None) == "bluetooth":
+            return "Bluetooth" + (f" · {h} gehalten" if h else ""), k, ["blättern"] * 4
         return ("Klang-Regal" if regal else "Liste") + (f" · {h} gehalten" if h else ""), k, (["Fach", "Klang für Klang", "Klang für Klang", "blättern"] if regal else ["Wert / blättern"] * 4)
     e = ebene(app)
     if e == "ALT":

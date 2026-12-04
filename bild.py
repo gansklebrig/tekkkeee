@@ -3,6 +3,8 @@
 Tekk-Maschine – Zeichen-Werkzeug: Farben (warm, ohne Blau – wie Mischpult und Bard Hero), Schrift, Knöpfe, Symbole,
 Berührungs-Zonen und die Listen-Ansicht für Menü und Einstellungen.
 """
+import math
+
 import pygame
 
 BG = (11, 9, 8)
@@ -114,6 +116,24 @@ def symbol(ziel, art, mitte, r, farbe):
     elif art == "auge_zu":
         symbol(ziel, "auge", mitte, r, farbe)
         pygame.draw.line(ziel, farbe, (x - r, y + r * 0.8), (x + r, y - r * 0.8), max(2, int(r * 0.2)))
+    elif art == "kopfhoerer":                                   # Bluetooth (die Schrift hat kein 🎧)
+        d = max(2, int(r * 0.2))
+        pygame.draw.arc(ziel, farbe, (x - r * 0.9, y - r, r * 1.8, r * 1.8), 0, 3.15, d)
+        pygame.draw.rect(ziel, farbe, (x - r, y - r * 0.05, r * 0.5, r * 0.95), border_radius=max(1, int(r * 0.2)))
+        pygame.draw.rect(ziel, farbe, (x + r * 0.5, y - r * 0.05, r * 0.5, r * 0.95), border_radius=max(1, int(r * 0.2)))
+    elif art == "lupe":
+        d = max(2, int(r * 0.22))
+        pygame.draw.circle(ziel, farbe, (int(x - r * 0.2), int(y - r * 0.2)), int(r * 0.6), d)
+        pygame.draw.line(ziel, farbe, (x + r * 0.22, y + r * 0.22), (x + r * 0.9, y + r * 0.9), d + 1)
+    elif art == "zahnrad":
+        for i in range(8):
+            w = i * math.pi / 4
+            pygame.draw.line(ziel, farbe, (x + math.cos(w) * r * 0.5, y + math.sin(w) * r * 0.5), (x + math.cos(w) * r, y + math.sin(w) * r), max(2, int(r * 0.3)))
+        pygame.draw.circle(ziel, farbe, (int(x), int(y)), int(r * 0.62), max(2, int(r * 0.25)))
+    elif art == "kreuz":
+        d = max(2, int(r * 0.22))
+        pygame.draw.line(ziel, farbe, (x - r * 0.7, y - r * 0.7), (x + r * 0.7, y + r * 0.7), d)
+        pygame.draw.line(ziel, farbe, (x - r * 0.7, y + r * 0.7), (x + r * 0.7, y - r * 0.7), d)
 
 
 def wlan_balken(ziel, mitte, r, staerke, farbe, aus=LINIE):

@@ -43,6 +43,7 @@ import pack  # noqa: E402
 import modell as M  # noqa: E402
 import netz  # noqa: E402
 import netzwahl  # noqa: E402
+import bluetoothwahl  # noqa: E402
 import presets as PR  # noqa: E402
 import steuerung as ST  # noqa: E402
 import stick  # noqa: E402
@@ -551,6 +552,7 @@ class App:
         self.gedrueckt = {}
         self.rollen = None                 # Schnellrollen in Listen (▲/▼ gehalten, siehe steuerung.rollen_takt)
         self.netz = netz.Verwalter(protokoll)   # WLAN: aller nmcli-Kram in einem Hintergrund-Faden (netz.py, netzwahl.py)
+        self.bt = bluetoothwahl.Verwalter(protokoll)   # Bluetooth: ZynSimples bluetooth.py, immer im Hintergrund-Faden (bluetoothwahl.py)
         self.netz_spaeter = None
         self.ruhe_an = False               # Ruhebild „Teich mit Soundsystem“ ist zu sehen (ruhebild.py)
         self.ruhe_seit = 0.0
@@ -2234,6 +2236,7 @@ class App:
               {"text": "Alte Update-Dateien aufräumen", "wert": self.aufraeum_text, "ok": self.aufraeumen},
               {"kopf": True, "text": "Gerät"},
               netzwahl.menue_zeile(self),
+              bluetoothwahl.menue_zeile(self),
               {"text": "Protokoll (was dem Ton zuletzt passiert ist)", "ok": self.protokoll_liste},
               {"text": "Fehlerberichte an GitHub (antippen = Test senden)", "wert": self.bericht_text, "ok": self.bericht_test},
               {"text": "Bewertungen mitsenden – hilft, den Würfel zu verbessern (antippen = jetzt senden)", "wert": janein("bewertungen_senden"), "dreh": schalter("bewertungen_senden", False),

@@ -1466,3 +1466,27 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
 ## Neu in Version 1.01: G wie Gans
 
 - Der Goldanhänger der tanzenden Gans (Update-Bild und Party im Ruhebild) trägt jetzt ein großes **G** statt des T – und auch die sitzende Gans im Ruhebild hat jetzt ihr G am Anhänger.
+
+## Neu in Version 1.02: Bluetooth
+
+- **Musik zusätzlich über Bluetooth** – an einen Bluetooth-Lautsprecher, eine Anlage oder Kopfhörer. Menü → **Gerät** →
+  **🎧 Bluetooth** (direkt unter „WLAN und Netzwerk“); der Wert in der Zeile zeigt, ob die Musik gerade auch dort läuft.
+  Die eigentliche Arbeit macht ZynSimple (ab Version 10.0): alles, was an den Kabelausgang geht, kommt zusätzlich aufs
+  Bluetooth-Gerät – auch in allen anderen Programmen. Ist ZynSimple älter, steht dort „Bluetooth: braucht ZynSimple 10.0“
+  und die Zeile tut nichts (erst das Mischpult aktualisieren).
+- **Die Bluetooth-Seite:** oben der Stand (Gerät, verbunden, Musik über Bluetooth an/aus), dann
+  - **🔍 Geräte suchen** – sucht gut 8 s nach Geräten in der Nähe (Gerät vorher einschalten und in den Kopplungs-Modus
+    bringen, meist die Bluetooth-Taste lange drücken),
+  - **▶ Musik auch über Bluetooth** (verbindet mit dem zuletzt gewählten Gerät) bzw. **■ Trennen** (Musik nur noch über
+    den Kabelausgang; das Gerät bleibt gemerkt),
+  - **⚙ Bluetooth-Ton einrichten** – nur, solange die nötigen Pakete fehlen; einmalig, braucht Internet und ein paar
+    Minuten, die Musik läuft dabei weiter. Im Auftritts-Modus wird nichts installiert, der Eintrag fehlt dann.
+  - darunter die **Geräte**: antippen = koppeln und verbinden, danach geht die Musik auch dorthin. Gekoppelte Geräte
+    stehen weiter unten noch einmal unter „vergessen“ – das braucht **zweimal Tippen** („Nochmal tippen = vergessen“).
+- **Achtung Verzögerung:** Bluetooth hinkt etwa 0,2 s hinterher – zum Hören und für die Anlage gut, **zum Live-Spielen
+  den Kabelausgang nehmen**.
+- Alles läuft im Hintergrund mit Zeitgrenze (Suchen ~15 s, Verbinden bis 70 s, Einrichten bis 20 min); die Seite zeigt
+  „sucht …“ bzw. „verbindet …“, die Oberfläche und der Ton warten nie. Während eines Dauertests ist Bluetooth gesperrt
+  (wie das WLAN).
+- **Tasten:** ▲ ▼ wählen, SEL tippt an (matt, solange etwas läuft), BACK zurück ins Menü auf die Bluetooth-Zeile,
+  ← → sind aus. PLAY, STOP, F1–F4 und die Ebenen bleiben wie in jeder Liste in der Hand.
