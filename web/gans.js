@@ -104,7 +104,7 @@
     for (let k = 0; k < 9; k++) { const w = Math.PI * (0.1 + 0.8 * k / 8); kreis(kt[0] - 26 * Math.cos(w) + 2, kt[1] + 6 + 20 * Math.sin(w) + 3 * puls, 4, k % 2 ? GOLD : GOLD2); }
     const anh = [kt[0] + 2 + 4 * wiegen, kt[1] + 34 + 5 * puls];
     kreis(anh[0], anh[1], 11, GOLD, [120, 84, 20], 2);
-    g.fillStyle = rgb([60, 40, 8]); g.font = "bold 13px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("T", anh[0], anh[1] + 1);
+    g.save(); g.fillStyle = rgb([60, 40, 8]); g.font = "bold 13px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("G", anh[0], anh[1] + 1); g.restore();
     kreis(kopf[0] + 2, kopf[1] + 2, 25, FEDER3); kreis(kopf[0], kopf[1], 25, FEDER);
     const auf = 5 + 9 * puls;                                       // der Schnabel schnattert mit
     poly([[kopf[0] + 17, kopf[1] - 8], [kopf[0] + 62, kopf[1] - 1 - auf * 0.3], [kopf[0] + 18, kopf[1] + 5]], SCHNABEL);
@@ -170,6 +170,7 @@
     const kt = pk[2];
     for (let k = 0; k < 9; k++) { const w = Math.PI * (0.1 + 0.8 * k / 8); kreis(kt[0] - 26 * Math.cos(w) + 2, kt[1] + 6 + 20 * Math.sin(w), 4, k % 2 ? GOLD : GOLD2); }
     kreis(kt[0] + 2, kt[1] + 33, 10, GOLD, [120, 84, 20], 2);
+    g.save(); g.fillStyle = rgb([60, 40, 8]); g.font = "bold 12px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("G", kt[0] + 2, kt[1] + 34); g.restore();
     kreis(mitte[0] + 2, mitte[1] + 2, 25, FEDER3); kreis(mitte[0], mitte[1], 25, FEDER);
     const K = (dx, dy) => amKopf(mitte, dx, dy, richtung, neig);
     poly([K(14, 5), K(46, 5), K(13, 12)], SCHNABEL2);

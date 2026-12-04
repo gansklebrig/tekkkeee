@@ -307,3 +307,8 @@ Gelöschtes lässt sich zurückholen.
   Teichufer, ein Stück weiter zur Mitte, die Plateau-Schuhe knapp am Wasserrand; die Ente schwimmt vorn vorbei.
   In der Party hüpft sie zur Mitte und wird dabei passend kleiner, danach wächst sie wieder und setzt sich ans Ufer.
   Der Hut ist eine Spur wärmer violett.
+
+## Neu in 1.47
+
+- **G wie Gans:** Der Goldanhänger der Gans trägt jetzt ein großes G (wie Tekk-Maschine 1.01) – bei der tanzenden Gans
+  statt des T, und auch die sitzende Gans im Ruhebild hat ihr G bekommen.
