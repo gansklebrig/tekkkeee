@@ -2834,9 +2834,9 @@ def _satt(p, stil, r):
         return
     q = dict(fl["p"])
     pan6 = float(q.get("pan", 0.12)) or 0.12
-    q.update(pan=round(-max(0.3, abs(pan6) * 2.5) * (1 if pan6 < 0 else -1), 2), vol=round(float(q.get("vol", 0.7)) * 0.5, 3),
+    q.update(pan=0.55 if pan6 < 0 else -0.55, vol=round(float(q.get("vol", 0.7)) * 0.5, 3),
              rev=round(min(0.9, float(q.get("rev", 0.3)) + 0.15), 2), dly=0.0, mute=0)
-    fl["p"]["pan"] = round(-q["pan"] * 0.8, 2)                      # die beiden Schichten stehen links und rechts
+    fl["p"]["pan"] = round(-q["pan"] * 0.75, 2)                     # die beiden Schichten stehen links und rechts
     sp[7] = {k_: (json.loads(json.dumps(v_)) if isinstance(v_, (dict, list)) else v_) for k_, v_ in fl.items()}
     sp[7]["name"], sp[7]["p"] = "Schicht", q
     hoch = 12 if r.random() < 0.7 else 7

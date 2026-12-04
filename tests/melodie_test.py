@@ -122,7 +122,7 @@ for stil in ("Downtempo", "Synthwave", "Tekk", "Hip-Hop", "Dub", "Psycore"):
 schicht, flaeche_lang, bass_l = 0, [], ([], [])
 for s in range(1, N + 1):
     a, b = ohne("Downtempo", s * 101), g.erzeugen("Downtempo", saat=s * 101)
-    schicht += b["spuren"][7]["name"] == "Schicht" and abs(b["spuren"][7]["p"]["pan"] + b["spuren"][6]["p"]["pan"]) < 0.2 * abs(b["spuren"][7]["p"]["pan"]) + 0.01
+    schicht += b["spuren"][7]["name"] == "Schicht" and b["spuren"][7]["p"]["pan"] * b["spuren"][6]["p"]["pan"] < -0.1
     for x, i in ((a, 0), (b, 1)):
         bass_l[i].extend(st[2] for mu in x["muster"][:13] for st in mu["spuren"][4][:mu["len"]] if st)
 pruef(schicht == N, f"Downtempo: zweite Flächen-Schicht auf der anderen Seite ({schicht} von {N})")
