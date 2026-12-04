@@ -291,3 +291,12 @@ Gelöschtes lässt sich zurückholen.
   Psycore trägt mit langen Tönen, nur der Gipfel rast. Akkordfolgen je Genre (Psy mit der kleinen Sekunde, Synthwave
   i–VI–III–VII, Downtempo dorisch i–IV).
 - **Radio-Effekt gleich laut** wie ohne (Kern 0.93), tiefe Stimmen werden im Radio ausgeglichen.
+
+## Neu in 1.45
+
+- **Frage und Antwort** (Kern 0.98, wie an der Tekk-Maschine): wo die Melodie Luft holt, antwortet das Arpeggio oder der
+  Bass mit einer kurzen Figur – nie auf einem Melodieton, höchstens einmal je Takt. Psycore bleibt luftig.
+- **Downtempo satter:** eine zweite Flächen-Schicht eine Oktave höher auf der anderen Seite, die Fläche liegt bis zum
+  nächsten Akkord, der Bass klingt länger und wärmer.
+- **Anschlag mit Leben, ohne Swing:** leise Ghost-Notes zwischen den Hi-Hats, eine leise Snare nach dem Backbeat
+  (Downtempo, Dub, Hip-Hop), leichte Akzente und ein kleiner Schub vor jedem Musterende.
