@@ -1352,3 +1352,13 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
 - **Einstellen:** Menü → Anzeige → „Ruhebild nach“ (drehen): nie · 20 s · 45 s · 1½ min · 3 min. Standard 45 s – wie im Mischpult.
 - Das Bild ist sparsam gebaut (Hintergrund einmal vorgezeichnet, etwa 10 Bilder je Sekunde) und darf auch im
   Auftritts-Modus laufen. Am Beamer (1280×720) wird es mitskaliert.
+
+## Radio-Effekt gleich laut (ab 0.93)
+
+- Der Stimm-Effekt **Radio** ist jetzt so laut wie der Satz ohne Effekt – egal wie stark der Effekt steht und wie laut der
+  Satz eingepegelt ist. Vorher war er bei den seit 0.83 gleich laut gemachten Pads bis zu 8 dB lauter.
+- Die Zerre im Radio klingt immer gleich (sie hängt nicht mehr davon ab, wie laut der Satz ist).
+- **Tiefe Stimmen** verlieren im schmalen Radio-Band viel mehr als helle; das wird je Pad gemessen und ausgeglichen –
+  eine tiefe Männerstimme ist im Radio nicht mehr 10 dB leiser.
+- Damit sind die Tests wieder grün und alle Verbesserungen seit 0.83 (Arrangeur, Tempo-Ziel, keine Rufe von selbst, WLAN,
+  Ruhebild …) kommen jetzt auch im Update-Kanal „Stabil“ an.

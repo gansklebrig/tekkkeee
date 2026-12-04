@@ -798,6 +798,8 @@ def _eintrag(name, farbe, anfaenge, gestimmt, grundton, skala, stimmen):
             e["gain"] = round(max(0.15, min(4.0, 10 ** ((PAD_LUFS - m["lufs"]) / 20.0))), 3)
         elif m:
             e["gain"] = round(max(0.3, min(2.5, 10 ** ((klang.KICK_BEZUG + PAD_DB - m["laut"]) / 20.0))), 3)
+        if m and m.get("radio") is not None:                    # Stimm-Effekt Radio: tiefe Stimmen verlieren im Band mehr – so viel nachheben
+            e["radio"] = round(max(0.25, min(4.0, 10 ** (-m["radio"] / 20.0))), 3)
     return e
 
 

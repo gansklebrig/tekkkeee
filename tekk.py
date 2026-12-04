@@ -2957,7 +2957,8 @@ class App:
             return
         pd = bel[i]
         self._pad_laden(pd)                                     # (ein Klang, der noch nicht im Speicher ist: erst laden, er kommt dann gleich)
-        self.ton.cmd(c="pad", slot=pd["slot"], rate=pd["rate"], gain=pd["gain"] * self.pad_wert("pad_laut"), q=1 if self.spielt() else 0)
+        self.ton.cmd(c="pad", slot=pd["slot"], rate=pd["rate"], gain=pd["gain"] * self.pad_wert("pad_laut"),
+                     radio=pd.get("radio", 1.0), q=1 if self.spielt() else 0)
         self.pad_blitz[i] = time.monotonic()
         lieblinge.gespielt(self.bew(), pd["kennung"], pd["name"])   # zählen – sagt mehr über den Geschmack als jede Beschreibung
         self.geschmack_geaendert = time.monotonic()

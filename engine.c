@@ -291,12 +291,15 @@ typedef struct {
     int chor;                                 /* 1 = eine Chor-Stimme (Terz/Quinte zu einer anderen) */
     int fr; double fr_t, fr_g0, fr_ph;         /* Einfrieren: 0 nein · 1 wartet · 2 steht; Wartezeit, Korn-Anfang, Phase */
     double sa_t, lauf;                        /* Wortsalat: Zeit bis zum nächsten Sprung · Laufzeit insgesamt */
+    float radio, rg;                          /* Radio: Ausgleich für diesen Klang (tiefe Stimmen verlieren im Band mehr) · gleitender Wert */
 } PVoice;
 static PVoice padv[NPADV];
-static struct { int slot, on; float rate, gain; int64_t step; } padq[NPADQ];
+static struct { int slot, on; float rate, gain, radio; int64_t step; } padq[NPADQ];
+static float pad_radio_naechst = 1.0f;                  /* Radio-Ausgleich für den nächsten Anschlag (tm_pad_radio vor tm_pad) */
 static int pad_fx = 0; static float pad_fx_st = 0.5f, pad_tief_s = 1.0f; static Svf pad_rf[4];
+static float pad_r_ein = 1e-6f, pad_r_g = 1.0f;                       /* Radio: Lautheit des Satzes (gleitend), Vorverstärkung der Zerre */
 static double pad_stepl(void) { return E.inc > 1e-9 ? 1.0 / E.inc : E.sr * 0.125; }
-static PVoice *pad_start(int slot, float rate, float gain);
+static PVoice *pad_start(int slot, float rate, float gain, float radio);
 static void pad_chor_dazu(PVoice *v);
 /* Effekt wechseln: wirkt sofort – auch auf Sätze, die gerade laufen (vorher erst beim nächsten Anschlag) */
 void tm_pad_fx(int art, float staerke) {
@@ -328,7 +331,7 @@ void tm_pad_fx(int art, float staerke) {
         if (art == PFX_CHOR) pad_chor_dazu(v);
     }
 }
-static PVoice *pad_start(int slot, float rate, float gain) {
+static PVoice *pad_start(int slot, float rate, float gain, float radio) {
     int w = 0; float leise = 1e9f;
     for (int i = 0; i < NPADV; i++) { if (!padv[i].on) { w = i; break; } if (padv[i].gain < leise) { leise = padv[i].gain; w = i; } }
     if (pad_fx != PFX_CHOR)
@@ -337,7 +340,8 @@ static PVoice *pad_start(int slot, float rate, float gain) {
         for (int i = 0; i < NPADV; i++) if (padv[i].on && padv[i].fr == 2 && padv[i].fade <= 0) padv[i].fade = 1.0f;   /* derselbe Klang nochmal: der alte blendet aus */
     PVoice *v = &padv[w];
     memset(v, 0, sizeof(*v));
-    v->on = 1; v->slot = slot; v->rate = rate; v->gain = gain; v->dir = 1; v->ein = 1.0f;
+    v->on = 1; v->slot = slot; v->rate = rate; v->gain = gain; v->dir = 1; v->ein = 1.0f; v->radio = radio;
+    v->rg = pad_fx == PFX_RADIO ? radio : 1.0f;
     int len = E.slen[slot];
     if (pad_fx == PFX_RUECK) { v->dir = -1; v->pos = len - 2; v->ein = 0; }
     if (pad_fx == PFX_STOTTER) {                                        /* 2–8 Wiederholungen eines Sechzehntels (stark: Zweiunddreißigstel) */
@@ -356,29 +360,34 @@ static void pad_chor_dazu(PVoice *q) {
     int n = pad_fx_st > 0.6f ? 3 : 2;                                    /* stark: eine Oktave tiefer dazu */
     PVoice basis = *q;
     for (int k = 0; k < n; k++) {
-        PVoice *v = pad_start(basis.slot, basis.rate * r[k], basis.gain * mix * (k == 2 ? 0.8f : 1.0f));
+        PVoice *v = pad_start(basis.slot, basis.rate * r[k], basis.gain * mix * (k == 2 ? 0.8f : 1.0f), basis.radio);
         if (v == q) continue;                                            /* alle Stimmen belegt und gerade diese verdrängt: lieber ohne */
         v->chor = 1; v->pos = basis.pos; v->dir = basis.dir; v->ein = basis.lauf > 0 ? 0 : 1.0f;
         v->st_n = 0; v->fr = 0; v->sa_t = 0;
     }
 }
-static void pad_ausloesen(int slot, float rate, float gain) {
-    PVoice *v = pad_start(slot, rate, gain);
+static void pad_ausloesen(int slot, float rate, float gain, float radio) {
+    PVoice *v = pad_start(slot, rate, gain, radio);
     if (pad_fx == PFX_CHOR) pad_chor_dazu(v);
 }
 void tm_pad(int slot, float rate, float gain, int quant) {
     if (slot < 0 || slot >= NSAMP || !E.smp[slot] || E.slen[slot] < 2) return;
     rate = clampf(rate, 0.25f, 4.0f); gain = clampf(gain, 0, 4.0f);
-    if (!quant || !E.playing) { pad_ausloesen(slot, rate, gain); return; }
+    float radio = pad_radio_naechst; pad_radio_naechst = 1.0f;
+    if (!quant || !E.playing) { pad_ausloesen(slot, rate, gain, radio); return; }
     int64_t s = E.next_step; if ((s - E.base) & 1) s++;
-    for (int i = 0; i < NPADQ; i++) if (!padq[i].on) { padq[i].on = 1; padq[i].slot = slot; padq[i].rate = rate; padq[i].gain = gain; padq[i].step = s; return; }
+    for (int i = 0; i < NPADQ; i++) if (!padq[i].on) { padq[i].on = 1; padq[i].slot = slot; padq[i].rate = rate; padq[i].gain = gain; padq[i].radio = radio; padq[i].step = s; return; }
 }
 static float pad_ds = 0.3f, pad_rs = 0.25f;                 /* wie viel der Pads ins Echo und in den Hall geht */
+void tm_pad_radio(float k) { pad_radio_naechst = clampf(k, 0.25f, 4.0f); }   /* vor tm_pad: so viel lauter/leiser in den Radio-Effekt */
 void tm_pad_send(float echo, float hall) { pad_ds = clampf(echo, 0, 1.0f); pad_rs = clampf(hall, 0, 1.0f); }
 void tm_pad_stop(void) { for (int i = 0; i < NPADV; i++) if (padv[i].on) padv[i].fade = 1.0f; for (int i = 0; i < NPADQ; i++) padq[i].on = 0; }
 static void pad_faellig(int64_t schritt) {
-    for (int i = 0; i < NPADQ; i++) if (padq[i].on && padq[i].step <= schritt) { padq[i].on = 0; pad_ausloesen(padq[i].slot, padq[i].rate, padq[i].gain); }
+    for (int i = 0; i < NPADQ; i++) if (padq[i].on && padq[i].step <= schritt) { padq[i].on = 0; pad_ausloesen(padq[i].slot, padq[i].rate, padq[i].gain, padq[i].radio); }
 }
+#define PAD_RADIO_LAUT 1.19f                                         /* das schmale Band so laut wie der Satz ohne Effekt (gemessen in LUFS) … */
+#define PAD_RADIO_ST 0.41f                                           /* … stärker = schmaler und mehr Zerre, also mehr nachheben */
+#define PAD_RADIO_ST2 0.74f
 static inline float pad_weich(float x) { x = clampf(x, -3, 3); return x * (27 + x * x) / (27 + 9 * x * x); }   /* wie tanh */
 static inline float pad_lesen(const float *d, int len, double p) {
     if (p < 0) p = 0;
@@ -425,7 +434,8 @@ static void pad_stimme(PVoice *s, float *bus, int n) {
             }
         }
         if (s->ein < 1.0f) { s->ein += 1.0f / (0.004f * E.sr); if (s->ein > 1.0f) s->ein = 1.0f; x *= s->ein; }
-        x *= s->gain;
+        s->rg += ((pad_fx == PFX_RADIO ? s->radio : 1.0f) - s->rg) * 0.002f;
+        x *= s->gain * s->rg;
         if (s->fade > 0) { x *= s->fade; s->fade -= 1.0f / (0.03f * E.sr); if (s->fade <= 0) { s->on = 0; break; } }
         bus[i] += x;
         s->lauf += 1;
@@ -681,12 +691,21 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                 float tief_hz = 380.0f + 320.0f * pad_fx_st, hoch_hz = 3400.0f - 1400.0f * pad_fx_st;
                 svf_set(log2f(tief_hz / 30.0f) / 9.5f, 0.35f, &g1, &k1); svf_set(log2f(hoch_hz / 30.0f) / 9.5f, 0.45f, &g2, &k2);
                 float dr = 2.0f + 6.0f * pad_fx_st;
+                /* Lautheit angleichen: die Zerre bekommt immer gleich viel (egal wie laut der Satz liegt), danach wird um genau
+                   so viel zurückgeregelt und das verlorene Band nachgehoben (je Stärke gemessen, werkzeug/lautheit_messen.py) –
+                   so ist Radio etwa so laut wie ohne Effekt, statt bei leise eingepegelten Sätzen bis zu 8 dB lauter */
+                const float a_e = 1.0f / (0.3f * sr);
+                float aus_g = PAD_RADIO_LAUT * (1.0f + pad_fx_st * (PAD_RADIO_ST + PAD_RADIO_ST2 * pad_fx_st));
                 for (int i = 0; i < n; i++) {
-                    svf_lp(&pad_rf[0], bus[i], g1, k1, &h);                    /* Hochpass … */
+                    float x0 = bus[i];
+                    pad_r_ein += (x0 * x0 - pad_r_ein) * a_e;
+                    svf_lp(&pad_rf[0], x0, g1, k1, &h);                        /* Hochpass … */
                     svf_lp(&pad_rf[2], h, g1, k1, &h2);                        /* … zweimal */
-                    float y = pad_weich(h2 * dr) / dr * 2.2f;                  /* angezerrt, dünnes Band lauter – die Obertöne der Zerre … */
+                    float vor = 0.1f / sqrtf(pad_r_ein + 1e-8f); vor = vor > 20.0f ? 20.0f : vor < 0.25f ? 0.25f : vor;
+                    pad_r_g += (vor - pad_r_g) * 0.002f;                       /* gleitet, damit die Regelung nicht selbst knackt */
+                    float y = pad_weich(h2 * pad_r_g * dr) / (dr * pad_r_g);   /* angezerrt – die Obertöne der Zerre … */
                     y = svf_lp(&pad_rf[1], y, g2, k2, 0);                      /* … schneidet der Tiefpass gleich wieder weg (zweimal) */
-                    bus[i] = 1.16f * svf_lp(&pad_rf[3], y, g2, k2, 0);       /* (+1,3 dB: so laut wie ohne Effekt) */
+                    bus[i] = aus_g * svf_lp(&pad_rf[3], y, g2, k2, 0);
                 }
             }
             for (int i = 0; i < n; i++) {
@@ -1001,7 +1020,7 @@ static void heilen(void) {
     }
     memset(E.fl, 0, sizeof(E.fl)); memset(E.ap_x, 0, sizeof(E.ap_x)); memset(E.ap_y, 0, sizeof(E.ap_y));
     E.gx[0] = E.gx[1] = E.gy[0] = E.gy[1] = 0;
-    memset(padv, 0, sizeof(padv)); memset(padq, 0, sizeof(padq)); pad_fx = 0; pad_fx_st = 0.5f; pad_tief_s = 1.0f; memset(pad_rf, 0, sizeof(pad_rf));
+    memset(padv, 0, sizeof(padv)); memset(padq, 0, sizeof(padq)); pad_fx = 0; pad_fx_st = 0.5f; pad_tief_s = 1.0f; memset(pad_rf, 0, sizeof(pad_rf)); pad_r_ein = 1e-6f; pad_r_g = 1.0f;
     E.fx_fb = E.fx_halt = 0; E.ks_on = 0; E.kgr = 0; E.kdet = 0; E.kmit = -20.0f; E.lim = 1; E.sc = 0; E.metro = 0; E.noise_lp = 0; E.fk_s = 0.5f; E.vol_s = E.g[G_VOL]; E.drive_s = 0; E.build = 0;
     for (int i = 0; i < NT; i++) {
         Trk *t = &E.t[i]; t->f.ic1 = t->f.ic2 = 0; t->active = 0; t->gate = 0; t->aenv = t->fenv = 0; t->sv[0].on = t->sv[1].on = 0;

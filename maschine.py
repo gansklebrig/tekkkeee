@@ -132,6 +132,7 @@ class Kern:
         L.tm_trigger.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
         L.tm_pad.argtypes = [ctypes.c_int, ctypes.c_float, ctypes.c_float, ctypes.c_int]
         L.tm_pad_fx.argtypes = [ctypes.c_int, ctypes.c_float]
+        L.tm_pad_radio.argtypes = [ctypes.c_float]
         L.tm_pad_stop.argtypes = []
         L.tm_pad_send.argtypes = [ctypes.c_float, ctypes.c_float]
         L.tm_set_lagen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
@@ -866,6 +867,8 @@ class Maschine:
         elif c == "los":
             k.befehl(L.tm_release, int(b["t"]))
         elif c == "pad":
+            if "radio" in b:                                    # Radio-Ausgleich dieses Klangs (gilt nur für diesen Anschlag)
+                k.befehl(L.tm_pad_radio, float(b["radio"]))
             k.befehl(L.tm_pad, int(b["slot"]), float(b.get("rate", 1.0)), float(b.get("gain", 0.8)), int(b.get("q", 1)))
         elif c == "pad_stop":
             k.befehl(L.tm_pad_stop)
