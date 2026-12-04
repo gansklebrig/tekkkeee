@@ -73,9 +73,9 @@ jobs:
           path: /tmp/tm-fotos
 
   stabil:
-    # grün auf main → diese Version bekommen jetzt auch alle im Update-Kanal „Stabil“
+    # grün auf main → diese Version bekommen jetzt auch alle im Update-Kanal „Stabil“ (auch bei Hand-Anstoß, falls GitHub einen Push verschluckt)
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
