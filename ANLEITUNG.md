@@ -1335,3 +1335,20 @@ Gut zu wissen:
   Fehlversuchen nicht auf.
 - Passwörter landen nie im Protokoll. Firmen-Netze mit Anmeldung (802.1X) und alte WEP-Netze gehen nicht.
 - Nach einem Wechsel ist die Fernbedienung nur noch im neuen Netz erreichbar, eventuell unter neuer Adresse.
+## Neu in Version 0.92: Ruhebild „Teich mit Soundsystem“
+
+Bleibt die Maschine eine Weile unberührt, zeigt sie eine Nacht am Teich: hinter dem Wasser eine Boxenwand über die ganze
+Breite – in der Mitte ein riesiger Sub mit Topteil und Discokugel, ringsum verschieden hohe Stapel (bei jedem Start ein
+wenig anders zusammengestellt), eingewachsen in Gras, Schilf und Efeu, mit Lichterkette, Topfpflanze, Kerze mit Falter und
+ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein Frosch, Glühwürmchen schweben.
+- **Ohne Musik** schläft das Soundsystem (nur die kleine Bernstein-Lampe glimmt); Sterne funkeln, die Kerze flackert, der
+  Frosch blinzelt und hüpft selten ins Wasser, die Ente taucht ab und zu den Kopf ein.
+- **Mit Musik** richtet sich alles nach der echten Lautstärke: leise Musik lässt die Membranen nur zucken, laute pumpt sie
+  im Takt; das Wasser kräuselt sich, die Lichterkette pulsiert, die Discokugel wirft Lichtpunkte, ab und zu treibt eine
+  kleine Note zum Teich. Nie wild – es bleibt ein Ruhebild.
+- **Tastenlicht:** ein weiches Licht wandert über die Tasten, die Nachbarn glimmen mit; bei Musik pulsiert es dezent im Takt.
+- **Zurück:** die erste Taste, Reglerdrehung oder Berührung holt nur das Pult zurück und löst nichts aus (auch PLAY oder
+  STOP nicht). Die Musik läuft dabei ungestört weiter.
+- **Einstellen:** Menü → Anzeige → „Ruhebild nach“ (drehen): nie · 20 s · 45 s · 1½ min · 3 min. Standard 45 s – wie im Mischpult.
+- Das Bild ist sparsam gebaut (Hintergrund einmal vorgezeichnet, etwa 10 Bilder je Sekunde) und darf auch im
+  Auftritts-Modus laufen. Am Beamer (1280×720) wird es mitskaliert.

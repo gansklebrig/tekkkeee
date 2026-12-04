@@ -114,6 +114,13 @@ def _karte_zeichen(app, k, schlag, spielt):
 def _karte(app):
     """→ (titel, {taste: (beschriftung, (r, g, b))}, [vier Regler-Beschriftungen])"""
     z = app.z
+    if getattr(app, "ruhe_an", False) and getattr(app, "ruhebild", None) is not None:
+        # Ruhebild: ein weiches Licht wandert über die Tasten, bei Musik pulsiert es dezent im Takt; jede Taste weckt nur
+        import ruhebild
+        rb = app.ruhebild
+        puls = rb.puls_jetzt() if hasattr(rb, "puls_jetzt") else 0.0
+        licht = ruhebild.tasten_licht(RASTER, time.monotonic() - rb.t0, puls, rb.pegel)
+        return "Ruhebild · jede Taste holt das Pult zurück", {t: ("zurück zum Pult", licht.get(t, MATT)) for t in ALLE}, ["", "", "", ""]
     schlag = bool(z and z[0] > 0.5 and int(z[1]) % 4 == 0)
     spielt = app.spielt()
     p = app.projekt

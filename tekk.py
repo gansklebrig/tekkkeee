@@ -65,7 +65,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus"}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -511,6 +511,12 @@ class App:
         self.rollen = None                 # Schnellrollen in Listen (▲/▼ gehalten, siehe steuerung.rollen_takt)
         self.netz = netz.Verwalter(protokoll)   # WLAN: aller nmcli-Kram in einem Hintergrund-Faden (netz.py, netzwahl.py)
         self.netz_spaeter = None
+        self.ruhe_an = False               # Ruhebild „Teich mit Soundsystem“ ist zu sehen (ruhebild.py)
+        self.ruhe_seit = 0.0
+        self.ruhebild = None               # wird beim ersten Mal gebaut – die Seitenstapel sind bei jedem Start neu gewürfelt
+        self.ruhe_schluck = set()          # Tasten, deren Druck das Ruhebild beendet hat: auch ihr Loslassen tut nichts
+        self.ruhe_finger = set()           # dasselbe für Finger und Maus
+        self.ruhe_dreh_bis = 0.0           # nach dem Wecken per Drehregler: die restlichen Rasten kurz schlucken
         try:
             self.projekt = M.laden(AKTUELL)
         except (OSError, ValueError, KeyError, TypeError):
@@ -2162,6 +2168,7 @@ class App:
               {"text": "Hilfs-Anzeige (drehen): Wegweiser = unten steht, was die Tasten gerade tun · Tastenspiegel = alle 20 Tasten rechts im Bild",
                "wert": lambda: {"aus": "aus", "wegweiser": "Wegweiser (für live)", "spiegel": "Tastenspiegel (zum Lernen)"}.get(e.get("hilfsanzeige"), "aus"),
                "dreh": wahl("hilfsanzeige", ["aus", "wegweiser", "spiegel"], False)},
+              {"text": "Ruhebild nach (Teich mit Soundsystem; die erste Eingabe holt nur zurück)", "wert": self.ruhe_text, "dreh": self.ruhe_dreh},
               {"text": "Tastenkarte immer zeigen (was jede Taste gerade tut)", "wert": janein("karte_immer"), "dreh": schalter("karte_immer", False)},
               {"text": "Tasten-Echo (kurz zeigen, was ein Druck gerade auslöst)", "wert": janein("druck_echo"), "dreh": schalter("druck_echo", False)},
               {"text": "Raster läuft bei langen Mustern mit", "wert": janein("folgen"), "dreh": schalter("folgen", False)},
@@ -2741,8 +2748,64 @@ class App:
                 self._regler_aus_fach("m", "hall"), self._regler_aus_fach("m", "duenn")]
 
     # ------------------------------------------------------------------ Eingaben
+    # ------------------------------------------------------------------ Ruhebild
+    RUHE_STUFEN = [0, 20, 45, 90, 180]
+
+    def ruhe_sek(self):
+        """Nach so vielen Sekunden ohne Eingabe kommt das Ruhebild (0 = nie). Ohne Bildschirm (Tests) nur auf Wunsch."""
+        if os.environ.get("SDL_VIDEODRIVER") == "dummy" and not os.environ.get("TM_RUHEBILD_TEST"):
+            return 0
+        try:
+            return max(0, int(self.e.get("ruhebild", 45)))
+        except (TypeError, ValueError):
+            return 45
+
+    def ruhe_text(self):
+        sek = self.e.get("ruhebild", 45)
+        return {0: "nie", 20: "20 s", 45: "45 s", 90: "1½ min", 180: "3 min"}.get(sek, f"{sek} s")
+
+    def ruhe_dreh(self, d=1):
+        st = self.RUHE_STUFEN
+        jetzt_ = self.e.get("ruhebild", 45)
+        i = st.index(jetzt_) if jetzt_ in st else 2
+        self.e["ruhebild"] = st[(i + (1 if d >= 0 else -1)) % len(st)]
+        json_speichern(EINST, self.e)
+
+    def ruhe_pruefen(self, jetzt):
+        """Aus dem Hauptschleifen-Takt: Ruhebild ein (nach der eingestellten Zeit ohne Eingabe) oder aus (es kam eine Eingabe)."""
+        if self.ruhe_an:
+            if self.eingabe_zeit > self.ruhe_seit or self.update_bild() is not None:
+                self.ruhe_an = False
+            return
+        sek = self.ruhe_sek()
+        if not sek or jetzt - self.eingabe_zeit < sek or self.update_bild() is not None:
+            return
+        if not self.ton.bereit or self.werk[0] < 1.0:             # Aufbau-Anzeigen bleiben sichtbar
+            return
+        if any(self.gedrueckt.values()) or self.halt or self.f_haelt or self.zonen.aktiv is not None or self.ruhe_finger:
+            return                                                  # es wird gerade etwas gehalten: nie dazwischen
+        if self.ruhebild is None:
+            import ruhebild
+            self.ruhebild = ruhebild.Ruhebild()
+        self.ruhe_an, self.ruhe_seit = True, jetzt
+
+    def ruhe_wecken(self):
+        """Die erste Eingabe holt nur das Pult zurück und löst nichts aus. Die Musik läuft ungestört weiter."""
+        self.ruhe_an = False
+        self.eingabe_zeit = time.monotonic()
+
     def taste(self, name, an):
         """Zynthian-Taste (oder ihr Ersatz auf der Tastatur) – die ganze Logik steht in steuerung.py"""
+        if name in self.ruhe_schluck or (name == "BACK_LANG" and "BACK" in self.ruhe_schluck):
+            if not an and name != "BACK_LANG":                    # das Loslassen der Weck-Taste gehört noch zum Wecken
+                self.ruhe_schluck.discard(name)
+            self.eingabe_zeit = time.monotonic()
+            return
+        if self.ruhe_an:
+            self.ruhe_wecken()
+            if an:
+                self.ruhe_schluck.add(name)
+            return
         self.eingabe_zeit = time.monotonic()
         if an and self.e.get("druck_echo", True):              # kurz und leise zeigen, was diese Taste hier gerade tut
             try:
@@ -3393,6 +3456,11 @@ class App:
         self.ton.cmd(c="g", k="solomask", v=self.solo_maske)
 
     def dreh(self, nr, d):
+        if self.ruhe_an or time.monotonic() < self.ruhe_dreh_bis:   # weckt nur (die übrigen Rasten derselben Bewegung auch)
+            if self.ruhe_an:
+                self.ruhe_dreh_bis = time.monotonic() + 0.4
+            self.ruhe_wecken()
+            return
         self.eingabe_zeit = time.monotonic()
         if 0 <= nr < 4:
             self.regler_puls[nr] = time.monotonic()            # sein Feld rechts leuchtet kurz auf
@@ -3450,6 +3518,8 @@ class App:
         for ev in pygame.event.get():
             if ev.type == pygame.QUIT:
                 self.laeuft = False
+            elif ev.type == pygame.KEYDOWN and self.ruhe_an and ev.key not in self.TASTATUR:
+                self.ruhe_wecken()
             elif ev.type == pygame.KEYDOWN:
                 if ev.key == pygame.K_ESCAPE:
                     if self.liste or self.hilfe:
@@ -3469,7 +3539,13 @@ class App:
                 bw, bh = self.s.get_size()
                 pos = (int(ev.x * bw), int(ev.y * bh))
                 f = ("f", getattr(ev, "finger_id", 0))
-                if ev.type == pygame.FINGERDOWN:
+                if ev.type == pygame.FINGERDOWN and self.ruhe_an:
+                    self.ruhe_wecken()                          # die erste Berührung weckt nur
+                    self.ruhe_finger.add(f)
+                elif f in self.ruhe_finger:
+                    if ev.type == pygame.FINGERUP:
+                        self.ruhe_finger.discard(f)
+                elif ev.type == pygame.FINGERDOWN:
                     if self.hilfe:
                         self.hilfe = False
                     else:
@@ -3480,6 +3556,12 @@ class App:
                     self.zonen.los(pos, f)
             elif ev.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION, pygame.MOUSEBUTTONUP) and getattr(ev, "touch", False) and getattr(self, "finger_da", False):
                 pass                                            # kommt vom Finger – der ist oben schon behandelt
+            elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1 and self.ruhe_an:
+                self.ruhe_wecken()                              # der erste Klick weckt nur
+                self.ruhe_finger.add("maus")
+            elif ev.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONUP) and "maus" in self.ruhe_finger:
+                if ev.type == pygame.MOUSEBUTTONUP:
+                    self.ruhe_finger.discard("maus")
             elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
                 self.eingabe_zeit = time.monotonic()
                 if self.hilfe:
@@ -3491,6 +3573,8 @@ class App:
                 self.zonen.zieh(ev.pos)
             elif ev.type == pygame.MOUSEBUTTONUP and ev.button == 1:
                 self.zonen.los(ev.pos)
+            elif ev.type == pygame.MOUSEWHEEL and self.ruhe_an:
+                self.ruhe_wecken()
             elif ev.type == pygame.MOUSEWHEEL:
                 if self.liste:
                     self.liste.nav("hoch" if ev.y > 0 else "runter")
@@ -3507,6 +3591,7 @@ class App:
             self.geschmack_geaendert = 0.0
             self.geschmack_senden()
         self.pad_halten_pruefen()                               # Pad (oder REC + Nummer) 2 s gehalten → Bewertungsfeld
+        self.ruhe_pruefen(jetzt)                                # Ruhebild nach der eingestellten Zeit ohne Eingabe
         ST.rollen_takt(self)                                    # ▲/▼ in Listen gehalten: immer schneller rollen
         if self.halte_an:
             self.halte_lauf()
@@ -3729,7 +3814,7 @@ class App:
             # volle Bildrate nur, wenn etwas passiert: es läuft Musik, jemand bedient, eine Meldung steht da
             jetzt = time.monotonic()
             wach = self.spielt() or jetzt - self.eingabe_zeit < 3.0 or jetzt < self.toast[1] or self.werk[0] < 1.0 or self.zonen.aktiv is not None
-            self.uhr.tick(30 if wach else 8)
+            self.uhr.tick(10 if self.ruhe_an else (30 if wach else 8))   # Ruhebild: sparsam, etwa 10 Bilder je Sekunde
         self.ende()
 
     def ende(self):

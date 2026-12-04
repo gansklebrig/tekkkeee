@@ -82,6 +82,9 @@ def zeichnen(app):
         B.text(s, "antippen oder BACK = ausblenden (das Update läuft weiter)", 10, (app.b // 2, app.y0 + S(72)), B.TX2)
         app.zonen.neu(pygame.Rect(0, 0, app.b, app.h), tipp=lambda q: setattr(app, "update_bild_aus", True))
         return
+    if app.ruhe_an and app.ruhebild is not None:                # Ruhebild „Teich mit Soundsystem“ – Berührungen wecken nur (tekk.py)
+        app.ruhebild.zeichnen(s, time.monotonic(), app.z)
+        return
     global INHALT_B
     hilfe_art = hilfsanzeige(app)
     INHALT_B = SPIEGEL_X - 4 if hilfe_art == "spiegel" else VOLL_B

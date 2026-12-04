@@ -28,6 +28,7 @@ im Vollbild, ohne Rechner.
 - Audio-Eingang (Handpan, Mikrofon, Instrument) mit Hall und Delay, Mitschnitt als WAV
 - Tonart frei wählbar – alle Melodien ziehen mit
 - WLAN am Gerät: Netze suchen, verbinden, IP-Adresse groß; Passwort per Drehregler-Zeichenwahl oder bequem am Handy (Fernbedienung)
+- Ruhebild „Teich mit Soundsystem“ nach einer Weile ohne Eingabe (nie · 20 s · 45 s · 1½ min · 3 min): Boxenwand mit riesigem Sub, die Ente aus dem Mischpult, Frosch und Glühwürmchen – bewegt sich nach der echten Lautstärke
 - Verlinkt mit Mischpult (ZynSimple), DJ-Pult, Barden Beats und Bard Hero; Updates von GitHub mit einem Tipp
 
 ## Installieren (per SSH auf dem Zynthian, mit Internet)
