@@ -37,7 +37,29 @@ def fern_adresse(app):
 # ---------------------------------------------------------------------------------------------------------
 # Die Zeile im Menü
 # ---------------------------------------------------------------------------------------------------------
+_lan = {"zeit": -9.0, "st": {"da": False, "kabel": False, "ip": "", "mbit": 0}}
+
+
+def lan(app=None):
+    """LAN-Stand (nur /sys, wartet nie) – höchstens 1 s alt, damit das Zeichnen je Bild nichts kostet."""
+    if time.monotonic() - _lan["zeit"] >= 1.0:
+        _lan["zeit"] = time.monotonic()
+        try:
+            _lan["st"] = netz.lan_stand()
+        except Exception:
+            pass
+    return _lan["st"]
+
+
 def kurz_text(app):
+    t = _kurz_wlan(app)
+    ls = lan(app)
+    if ls.get("ip"):
+        return f"LAN {ls['ip']} · {t}" if t != "nicht verbunden" else f"LAN {ls['ip']}"
+    return t
+
+
+def _kurz_wlan(app):
     v = _verwalter(app)
     st = v.stand
     if v.arbeit == "verbindet":
@@ -143,7 +165,9 @@ class WlanListe(B.Liste):
         app, v = self.app, _verwalter(self.app)
         st = v.stand
         alt = self.zeilen[self.wahl].get("kennung") if self.zeilen and 0 <= self.wahl < len(self.zeilen) else None
-        z = []
+        ls = lan(app)
+        self._lan = (ls.get("kabel"), ls.get("ip"))
+        z = [{"text": netz.lan_text(ls), "farbe": B.GRUEN if ls.get("ip") else (B.GOLD if ls.get("kabel") else B.TX2), "kennung": "lan"}]
         w, k = st.get("wlan"), st.get("kabel")
         if st.get("da") is None:
             z.append({"text": "schaut, wie der Zynthian verbunden ist …", "farbe": B.TX2, "kennung": "stand"})
@@ -218,7 +242,8 @@ class WlanListe(B.Liste):
         if time.monotonic() - self._schau > NEU_SCHAUEN and not v.beschaeftigt():
             self._schau = time.monotonic()
             v.auffrischen()
-        if v.nr != self._nr:
+        ls = lan(self.app)
+        if v.nr != self._nr or (ls.get("kabel"), ls.get("ip")) != getattr(self, "_lan", None):   # auch: Kabel gesteckt/gezogen
             self._bauen()
         super().zeichnen(s)
 

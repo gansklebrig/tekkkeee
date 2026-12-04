@@ -19,7 +19,10 @@ os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP
                   TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
                   TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE="800x480", TM_KEINE_FERN="1", TM_KEINE_BERICHTE="1",
                   TM_NMCLI=os.path.join(HIER, "nmcli_attrappe.py"), NMCLI_ZUSTAND=ZUSTAND, TM_NETZ_ZEIT="2", TM_NETZ_PUFFER="1.5",
-                  ZS_AUFTRITT=TMP + "/auftritt", ZS_DT_MARKE=TMP + "/dt.laeuft", ZS_DT_STOPP=TMP + "/dt.stopp")
+                  TM_SYS_NET=TMP + "/net", ZS_AUFTRITT=TMP + "/auftritt", ZS_DT_MARKE=TMP + "/dt.laeuft", ZS_DT_STOPP=TMP + "/dt.stopp")
+
+os.makedirs(TMP + "/net/eth0")                                   # LAN-Anschluss nachgebaut: zuerst ohne Kabel
+open(TMP + "/net/eth0/carrier", "w").write("0\n")
 
 PW_HEIM, PW_NEU = "heimgeheim1", "Tanz!Gans#2026"
 GRUND = {"geraete": [{"dev": "wlan0", "typ": "wifi", "ip": "192.168.178.42"}, {"dev": "eth0", "typ": "ethernet", "ip": "10.0.0.5"}],
@@ -208,8 +211,22 @@ pruef(licht("UP")[1] != ST.AUS and licht("DOWN")[1] != ST.AUS and licht("SEL")[1
 pruef(licht("LEFT")[1] == ST.AUS and licht("RIGHT")[1] == ST.AUS, "Licht: ← → aus (nichts zum Drehen)")
 pruef(warten(lambda: not app.netz.beschaeftigt() and any(z.get("kennung") == "netz:Proberaum" for z in app.liste.zeilen)), "Netze in der Nähe erscheinen")
 kenn = [z.get("kennung") for z in app.liste.zeilen]
-pruef(kenn[:2] == ["stand", "ip"] and "suchen" in kenn and kenn.index("suchen") < kenn.index("netz:Heimnetz"), "Aufbau: verbunden mit …, IP, ↻ Suchen, dann die Netze")
-ipz = app.liste.zeilen[1]
+pruef(kenn[:3] == ["lan", "stand", "ip"] and "suchen" in kenn and kenn.index("suchen") < kenn.index("netz:Heimnetz"),
+      "Aufbau: LAN, verbunden mit …, IP, ↻ Suchen, dann die Netze")
+pruef(app.liste.zeilen[0]["text"] == "LAN: kein Kabel", f"oben: LAN ohne Kabel ({app.liste.zeilen[0]['text']})")
+for _n, _w in (("carrier", "1"), ("speed", "1000"), ("ip4", "10.0.0.5")):           # Kabel einstecken
+    os.makedirs(TMP + "/net/eth0", exist_ok=True)
+    open(TMP + "/net/eth0/" + _n, "w").write(_w + "\n")
+netzwahl._lan["zeit"] = -9.0
+runde()
+pruef(app.liste.zeilen[0]["text"] == "LAN: verbunden · IP 10.0.0.5 · 1000 Mbit/s", f"Kabel gesteckt: Zeile von selbst neu ({app.liste.zeilen[0]['text']})")
+pruef(netzwahl.kurz_text(app).startswith("LAN 10.0.0.5 · Heimnetz"), f"Menü-Wert mit LAN ({netzwahl.kurz_text(app)})")
+open(TMP + "/net/eth0/carrier", "w").write("0\n")
+netzwahl._lan["zeit"] = -9.0
+runde()
+pruef(app.liste.zeilen[0]["text"] == "LAN: kein Kabel" and "LAN" not in netzwahl.kurz_text(app), "Kabel gezogen: kein Kabel")
+kenn = [z.get("kennung") for z in app.liste.zeilen]
+ipz = app.liste.zeilen[2]
 pruef("192.168.178.42" in ipz["text"] and ipz.get("groesse", 16) > 16, "IP-Adresse groß")
 foto = os.environ.get("TM_FOTOS")
 if foto:

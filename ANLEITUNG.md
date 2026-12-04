@@ -1315,7 +1315,10 @@ Die Drehregler und alle Ansichten außerhalb von Listen bleiben, wie sie waren.
 Weil die Tekk-Maschine im Vollbild statt der Zynthian-Oberfläche läuft, gibt es das WLAN jetzt hier:
 **MENU → Gerät → WLAN und Netzwerk**. Die Zeile zeigt das aktuelle Netz, das Signal und die IP-Adresse.
 Antippen öffnet die WLAN-Liste (BACK = zurück ins Menü):
-- oben: **verbunden mit …** und groß die **IP-Adresse** (am Handy geht `zynthian.local` oft nicht – nimm die Zahl);
+- ganz oben **LAN** (ab 0.97): „LAN: verbunden · IP … · Mbit/s“ oder „kein Kabel“ – ändert sich von selbst, sobald ein
+  Netzwerkkabel steckt oder gezogen wird; die Menü-Zeile zeigt dann vorn „LAN <IP>“. Eingerichtet wird das LAN von
+  ZynSimple (verbindet von selbst, LAN vor WLAN, das WLAN bleibt verbunden);
+- darunter: **verbunden mit …** und groß die **IP-Adresse** (am Handy geht `zynthian.local` oft nicht – nimm die Zahl);
 - **↻ Suchen**, darunter die Netze in der Nähe: Signal-Balken, Schloss = Passwort nötig, **✓ gespeichert**, **● verbunden**.
   Gespeicherte stehen oben, dann nach Signal.
 - Gespeichertes oder offenes Netz antippen = verbinden. Neues Netz mit Schloss = Passwort eingeben.
