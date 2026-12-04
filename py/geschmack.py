@@ -1,0 +1,198 @@
+# -*- coding: utf-8 -*-
+"""Daumen hoch / Daumen runter für Klänge: was du „raus“ schickst, nimmt der Würfel nie wieder; was du „gut“ nennst,
+kommt öfter. Liegt in <daten>/geschmack.json und überlebt jedes Update."""
+import json
+import os
+import threading
+import time
+
+DATEN = os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine")
+_stand = None
+_sperre = threading.Lock()
+
+
+def _pfad():
+    return os.path.join(os.environ.get("TM_DATEN", DATEN), "geschmack.json")
+
+
+def laden(neu=False):
+    global _stand
+    if _stand is None or neu:
+        try:
+            with open(_pfad(), encoding="utf-8") as f:
+                d = json.load(f)
+            _stand = {"gut": {str(k): int(v) for k, v in dict(d.get("gut", {})).items()}, "raus": [str(k) for k in d.get("raus", [])],
+                      "punkte": {str(k): float(v) for k, v in dict(d.get("punkte", {})).items()},
+                      "arten": {str(k): float(v) for k, v in dict(d.get("arten", {})).items()},
+                      "einst": {str(k): dict(v) for k, v in dict(d.get("einst", {})).items() if isinstance(v, dict)},
+                      "wuerfe": {str(k): int(v) for k, v in dict(d.get("wuerfe", {"gut": 0, "schlecht": 0})).items()}}
+        except (OSError, ValueError, TypeError, AttributeError):
+            _stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "einst": {}, "wuerfe": {"gut": 0, "schlecht": 0}}
+    return _stand
+
+
+def _sichern():
+    text = json.dumps(laden(), ensure_ascii=False, indent=1)
+
+    def tun():                                                  # nie im Faden der Oberfläche auf die Karte warten
+        with _sperre:
+            try:
+                os.makedirs(os.path.dirname(_pfad()), exist_ok=True)
+                with open(_pfad() + ".neu", "w", encoding="utf-8") as f:
+                    f.write(text)
+                os.replace(_pfad() + ".neu", _pfad())
+            except OSError:
+                pass
+    threading.Thread(target=tun, daemon=True).start()
+
+
+def urteil(kennung):
+    """„gut“, „raus“ oder „“"""
+    s = laden()
+    return "raus" if kennung in s["raus"] else ("gut" if s["gut"].get(kennung) else "")
+
+
+# Was zu „so wie er jetzt eingestellt ist“ gehört – Tonhöhe und Lautstärke werden als Abweichung vom automatisch Gestimmten /
+# Gepegelten gemerkt, damit es in jeder Tonart stimmt
+EINST_REGLER = ("decay", "cut", "res", "drive", "rev", "dly", "pan", "accent", "var", "fx2", "sc")
+
+
+def einstellung_merken(kennung, spur, p, tune_auto=0.0, vol_auto=None):
+    """Zum „gut“ gehören die Einstellungen von jetzt: beim nächsten Wurf bekommt der Klang auf dieser Spur genau sie wieder."""
+    s = laden()
+    e = {k: round(float(p[k]), 4) for k in EINST_REGLER if k in p}
+    e["tune_d"] = round(float(p.get("tune", 0.0)) - float(tune_auto or 0.0), 3)
+    if vol_auto:
+        e["vol_f"] = round(max(0.25, min(4.0, float(p.get("vol", vol_auto)) / float(vol_auto))), 3)
+    elif "vol" in p:
+        e["vol"] = round(float(p["vol"]), 3)
+    s.setdefault("einst", {})[kennung] = {"spur": int(spur), "p": e}
+
+
+def einstellung(kennung, spur):
+    """Die gemerkten Einstellungen dieses Klangs für diese Spur – oder None."""
+    e = laden().get("einst", {}).get(kennung)
+    return e["p"] if e and e.get("spur") == spur and isinstance(e.get("p"), dict) else None
+
+
+def gut(kennung):
+    s = laden()
+    if kennung in s["raus"]:
+        s["raus"].remove(kennung)
+    s["gut"][kennung] = min(5, s["gut"].get(kennung, 0) + 1)
+    _sichern()
+
+
+def raus(kennung):
+    s = laden()
+    s["gut"].pop(kennung, None)
+    if kennung not in s["raus"]:
+        s["raus"].append(kennung)
+    _sichern()
+
+
+def neutral(kennung):
+    s = laden()
+    s.get("einst", {}).pop(kennung, None)
+    s["gut"].pop(kennung, None)
+    if kennung in s["raus"]:
+        s["raus"].remove(kennung)
+    _sichern()
+
+
+def wurf(klaenge, stil, art, gut_):
+    """Ein ganzer Wurf wird bewertet: jeder Klang darin bekommt einen kleinen Plus- oder Minuspunkt (kein Bann – vielleicht
+    passte nur die Mischung nicht), und die Verbindung Stil + Würfel-Art ebenso. Viele Bewertungen ergeben ein Bild."""
+    s = laden()
+    d = 1.0 if gut_ else -1.0
+    for k in set(klaenge):
+        s["punkte"][k] = max(-4.0, min(4.0, s["punkte"].get(k, 0.0) + d))
+        if abs(s["punkte"][k]) < 0.01:
+            del s["punkte"][k]
+    key = f"{stil}/{art}"
+    s["arten"][key] = max(-5.0, min(5.0, s["arten"].get(key, 0.0) + d))
+    s["wuerfe"]["gut" if gut_ else "schlecht"] = s["wuerfe"].get("gut" if gut_ else "schlecht", 0) + 1
+    _sichern()
+
+
+def art_gewicht(stil, art):
+    """Faktor für die Auslosung der Würfel-Art bei „Gemischt“: 0,3 (oft daneben) … 3 (oft gut)."""
+    p = laden()["arten"].get(f"{stil}/{art}", 0.0)
+    return max(0.3, min(3.0, 1.0 + 0.4 * p)) if p >= 0 else max(0.3, 1.0 / (1.0 - 0.45 * p))
+
+
+def filtern(liste):
+    """Für den Würfel: Verbanntes raus (außer es bliebe nichts übrig), Gutes mehrfach – so wird es öfter gezogen.
+    Punkte aus bewerteten Würfen verschieben die Chancen sanft (¼- bis 3-fach)."""
+    s = laden()
+    if not s["raus"] and not s["gut"] and not s["punkte"]:
+        return list(liste)
+    raus_ = set(s["raus"])
+    bleibt = [k for k in liste if k not in raus_]
+    if not bleibt:
+        return list(liste)
+    aus = []
+    for k in bleibt:
+        p = s["punkte"].get(k, 0.0)
+        faktor = (1.0 + 0.5 * p) if p >= 0 else 1.0 / (1.0 - 0.75 * p)          # +4 → ×3 · −4 → ×¼
+        aus += [k] * max(1, int(round(4 * faktor * (1 + 2 * min(3, s["gut"].get(k, 0))))))
+    return aus
+
+
+# ---- Tagebuch der Bewertungen: was wurde wann wie bewertet – mit allem Drumherum (Stil, Art, Tempo, Tonart, Klänge) ----
+# Es liegt neben geschmack.json und geht (wenn eingeschaltet) als Bericht ins private Diagnose-Repository: daran lässt sich
+# ablesen, welche Mischungen gefallen – und der Würfel je Stil danach ausrichten.
+def tagebuch_datei():
+    return os.path.join(os.environ.get("TM_DATEN", DATEN), "geschmack_tagebuch.jsonl")
+
+
+def eintrag(was, projekt, spur=None, kennung=None, mehr=None):
+    """Eine Zeile fürs Tagebuch: was bewertet wurde und alles Drumherum (Stil, Art, Bauart, Liedform, Tempo, Tonart, Klänge)."""
+    p = projekt
+    e = {"zeit": time.strftime("%Y-%m-%d %H:%M:%S"), "was": was, "stil": p.get("stil", ""), "art": p.get("art", ""), "bau": p.get("bau", ""),
+         "form": p.get("form", ""), "saat": p.get("saat"), "spielart": p.get("hiphop_art", ""), "ausreisser": list(p.get("ausreisser") or []),
+         "bpm": round(float(p["g"].get("bpm", 0))), "grundton": int(p.get("grundton", 0)) % 12, "skala": p.get("skala", ""),
+         "muster": p.get("titel", [""] * 16)[int(p.get("akt", 0)) % 16] if p.get("titel") else int(p.get("akt", 0)),
+         "klaenge": [(sp.get("eigen") or ("synth" if sp["p"].get("typ", 0) >= 0.5 else f"werk/{int(sp['p'].get('sample', 0))}")) for sp in p["spuren"]]}
+    if spur is not None:
+        sp = p["spuren"][spur]
+        e.update(spur=spur, kennung=kennung, einstellung={k: round(float(sp["p"].get(k, 0)), 3) for k in ("vol", "tune", "decay", "cut", "res", "dly", "rev", "drive")})
+    if mehr:
+        e.update(mehr)
+    return e
+
+
+def notieren(was, projekt, spur=None, kennung=None, mehr=None):
+    """was: „wurf gut“, „wurf schlecht“, „klang gut“, „klang raus“, „klang neutral“, „übergang gut“, „übergang schlecht“"""
+    try:
+        zeile = json.dumps(eintrag(was, projekt, spur, kennung, mehr), ensure_ascii=False) + "\n"
+
+        def tun():
+            try:
+                with open(tagebuch_datei(), "a", encoding="utf-8") as f:
+                    f.write(zeile)
+            except OSError:
+                pass
+        threading.Thread(target=tun, daemon=True).start()
+    except Exception:
+        pass
+
+
+def tagebuch_neu(seit_zeile):
+    """→ (Zeilen ab seit_zeile, Gesamtzahl)"""
+    try:
+        with open(tagebuch_datei(), encoding="utf-8") as f:
+            z = f.read().splitlines()
+        return z[seit_zeile:], len(z)
+    except OSError:
+        return [], 0
+
+
+def bericht_text(seit_zeile=0):
+    """Für das Diagnose-Repository: der ganze Stand in Kurzform und die neuen Tagebuch-Zeilen."""
+    s = laden()
+    neu, gesamt = tagebuch_neu(seit_zeile)
+    teile = ["Bewertungen der Tekk-Maschine (gut/raus je Klang, Punkte aus bewerteten Würfen, Stil+Art)", "",
+             "--- Stand (geschmack.json) ---", json.dumps({k: s.get(k) for k in ("gut", "raus", "punkte", "arten", "wuerfe", "einst")}, ensure_ascii=False, indent=0, sort_keys=True), "",
+             f"--- Tagebuch: {len(neu)} neue Einträge (von {gesamt}) ---"] + neu
+    return "\n".join(teile), gesamt
