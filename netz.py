@@ -409,18 +409,34 @@ class Verwalter:
         self.stand_zeit = time.monotonic()
         self.nr += 1
 
-    def auffrischen(self):
-        """Nur den Stand (welches Netz, welche IP) holen – leicht, für Menü und Liste."""
+    def auffrischen(self, hoechstens_alle=0.0):
+        """Nur den Stand (welches Netz, welche IP) holen – leicht (kein Scan, kein Verbinden), für Menü und Liste.
+        hoechstens_alle: ist der gemerkte Stand jünger, passiert gar nichts (Menü öffnen = kein nmcli-Aufruf)."""
+        if hoechstens_alle and self.stand_zeit and time.monotonic() - self.stand_zeit < hoechstens_alle:
+            return False
         return self._starten("schaut", "", self._stand_holen)
 
-    def suchen(self):
+    def verbunden(self):
+        """Besteht gerade eine Verbindung (WLAN oder LAN)? Nur aus dem gemerkten Stand und /sys – kein nmcli."""
+        st = self.stand
+        if st.get("wlan") or st.get("kabel"):
+            return True
+        try:
+            return bool(lan_stand().get("ip"))
+        except Exception:
+            return False
+
+    def suchen(self, neu=True):
+        """Netze in der Nähe holen. neu=True: der Funk sucht wirklich (WLAN-Scan – kostet auf dem Pi Ton-Zeit,
+        nur auf ausdrücklichen Wunsch: ↻ Suchen, Handy „Suchen“, oder wenn keine Verbindung besteht).
+        neu=False: nur die Liste, die NetworkManager ohnehin schon kennt (kein Scan)."""
         def lauf():
             self._stand_holen()
             if not self.stand.get("da"):
                 self.naehe, self.such_fehler = [], self.stand.get("grund", "")
                 return
             try:
-                naehe = in_der_naehe(True)
+                naehe = in_der_naehe(neu)
                 self.such_fehler = ""
             except Fehler as e:
                 naehe, self.such_fehler = [], str(e)

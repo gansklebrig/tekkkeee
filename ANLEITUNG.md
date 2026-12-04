@@ -1436,3 +1436,20 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
   Downtempo, Dub und Hip-Hop eine leise Snare nach dem Backbeat, die Eins jedes Takts minimal kräftiger, stur gleich
   laute Achtel-Hats (Synthwave/Darkwave) im Wechsel betont, vor jedem Musterende ein kleiner Schub in den Hats.
   Das Swing-Verhalten ist unverändert.
+
+## Neu in Version 0.99: Ruhe fürs WLAN, sanfteres Speichern, genauere Ton-Fehlersuche
+
+- **Solange eine Verbindung besteht (WLAN oder LAN), sucht nichts von selbst nach anderen Netzen und verbindet nichts
+  von selbst.** Die WLAN-Seite zeigt beim Öffnen die Netze, die das Gerät schon kennt; der Funk sucht wirklich nur auf
+  **↻ Suchen** (oder „Suchen“ am Handy) – oder wenn gar keine Verbindung besteht. Ein WLAN-Scan kann auf dem Pi
+  (WLAN-Chip am selben Bus wie die Karte) Ton-Aussetzer machen. Der Wert „WLAN und Netzwerk“ im Menü fragt den
+  Netzwerk-Dienst höchstens einmal pro Minute, sonst gilt der gemerkte Stand.
+- **Speichern sanfter:** der Zwischenstand (`aktuell.json`) wird weiter alle paar Sekunden geschrieben, aber nur noch
+  höchstens alle 30 s auf die Karte *gezwungen* (das dauerte auf der vollen Karte 2–6 s und hielt alle anderen
+  Schreibzugriffe mit auf). Dazwischen schreibt der Kernel ihn von selbst binnen ~30 s. Beim Beenden, vor einem
+  Programmwechsel und vor einem Update wird der letzte Stand immer sofort sicher gespeichert. Der Schreib-Faden läuft
+  mit der niedrigsten Platten-Priorität.
+- **Ton-Fehlersuche:** die „eng“-Zeile in `ton.log` sagt jetzt auch, wie spät der Ton-Rückruf drankam
+  („Einstieg bis 90 % spät (4× nach der Blockmitte)“). Ist der Einstieg spät, der Block selbst aber kurz, liegt die
+  Ursache eines Aussetzers *vor* der Tekk-Maschine (anderes Programm, System, Karte, WLAN) – nicht in ihrem Klang-Kern.
+  Der „längste Block“ gilt jetzt für die ganze Zeit seit der letzten Zeile (vorher nur die letzten 5 s).

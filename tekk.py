@@ -138,7 +138,25 @@ _schreib_ruhe.set()
 schreib_stand = {"laengste": 0.0, "fehler": ""}
 
 
+SYNC_ABSTAND = float(os.environ.get("TM_SYNC_ABSTAND", "30"))   # fsync je Datei höchstens so oft (Sekunden)
+_sync_letzt = {}                  # pfad → Zeit des letzten fsync
+
+
+def _leise_schreiben():
+    """Dieser Faden schreibt mit der niedrigsten Platten-Priorität (best-effort 7, wie „ionice -c2 -n7“) – seine
+    Schreibstaus sollen nichts anderes auf der Karte aufhalten. Klappt das nicht (kein Linux), egal."""
+    try:
+        import ctypes
+        import platform
+        nr = {"aarch64": 30, "armv7l": 314, "armv6l": 314, "x86_64": 251}.get(platform.machine())
+        if nr:
+            ctypes.CDLL(None, use_errno=True).syscall(nr, 1, threading.get_native_id(), (2 << 13) | 7)
+    except Exception:
+        pass
+
+
 def _schreiber():
+    _leise_schreiben()
     while True:
         _schreib_da.wait()
         with _schreib_sperre:
@@ -153,9 +171,14 @@ def _schreiber():
             os.makedirs(os.path.dirname(pfad), exist_ok=True)
             with open(pfad + ".neu", "w", encoding="utf-8") as f:
                 f.write(text)
-                if sync:
+                # fsync wartet, bis die Karte alles hat – auf einer vollen SD-Karte 2–6 s, und es zieht die ganze
+                # Schreib-Warteschlange mit. Der Zwischenstand ändert sich beim Spielen alle paar Sekunden: höchstens alle
+                # SYNC_ABSTAND Sekunden erzwingen; dazwischen bringt ihn der Kernel ohnehin binnen ~30 s auf die Karte
+                # (und os.replace sorgt auf ext4 dafür, dass nie eine halbe Datei liegt).
+                if sync and time.monotonic() - _sync_letzt.get(pfad, -1e9) >= SYNC_ABSTAND:
                     f.flush()
                     os.fsync(f.fileno())
+                    _sync_letzt[pfad] = time.monotonic()
             os.replace(pfad + ".neu", pfad)
         except OSError as e:
             schreib_stand["fehler"] = str(e)
@@ -2356,6 +2379,7 @@ class App:
     def programm(self, cmd, name):
         if self.dauertest_sperrt("Programmwechsel"):
             return
+        _sync_letzt.clear()                                     # vor dem Wechsel: sicher auf die Karte
         self.sichern()
         self.melde(f"{name} …", 6)
         if not os.path.exists(cmd[0]):
@@ -2425,6 +2449,7 @@ class App:
             return False
         st = self.update["stand"]
         if isinstance(st, dict) and st.get("verfuegbar") and not self.updater.stand["aktiv"]:
+            _sync_letzt.clear()
             self.sichern()
             self.updater.starten(st["neueste"], st["bereit"][0] if st.get("bereit") else None)
             return True
@@ -3911,6 +3936,7 @@ class App:
         self.ende()
 
     def ende(self):
+        _sync_letzt.clear()                                     # beim Beenden: der letzte Stand wird sicher auf die Karte gezwungen
         self.sichern()
         json_speichern(EINST, self.e)
         if getattr(self, "_bew", None) is not None:

@@ -364,6 +364,88 @@ fern.ausfuehren(app, {"c": "wlan_verbinden", "v": 7})
 fern.ausfuehren(app, {"c": "wlan_verbinden", "v": "X", "pw": ["a"]})
 pruef(True, "Fernbedienung: unsinnige Befehle werden still verworfen")
 
+# Verbunden: nichts sucht oder verbindet von selbst (ein WLAN-Scan bringt auf dem Pi Ton-Aussetzer).
+# 10 Minuten nachgestellte Laufzeit, das Menü geht alle 5 s auf und zu, die WLAN-Seite bleibt zu.
+zustand(schlaf=0.0)
+app.liste = None
+warten(lambda: not app.netz.beschaeftigt())
+
+
+class _Uhr:                                                       # nachgestellte Zeit für netz.py und netzwahl.py
+    versatz = 0.0
+
+    def __getattr__(self, n):
+        return getattr(time, n)
+
+    def monotonic(self):
+        return time.monotonic() + self.versatz
+
+
+uhr = _Uhr()
+netz.time, netzwahl.time = uhr, uhr
+z_ = lesen()
+z_["aufrufe"] = []
+with open(ZUSTAND, "w", encoding="utf-8") as f:
+    json.dump(z_, f)
+
+
+def aufrufe():
+    return lesen().get("aufrufe", [])
+
+
+def scans(a):
+    return [x for x in a if "wifi" in x and "--rescan" in x and x[x.index("--rescan") + 1] != "no"]
+
+
+def verbindet(a):
+    return [x for x in a if ("con" in x and "up" in x) or ("connect" in x) or ("con" in x and "add" in x)]
+
+
+for _ in range(120):
+    uhr.versatz += 5.0
+    app.menue()
+    runde()
+    app.liste = None
+    runde()
+    warten(lambda: not app.netz.beschaeftigt(), 3)
+a_ = aufrufe()
+pruef(not scans(a_) and not verbindet(a_), f"verbunden, WLAN-Seite zu, 10 min mit Menü auf/zu: 0 Scans, 0 Verbinden ({len(scans(a_))} / {len(verbindet(a_))})")
+st_ = [x for x in a_ if "status" in x]
+pruef(len(st_) <= 12, f"der Menü-Wert fragt nmcli höchstens jede Minute ({len(st_)}× „dev status“ in 10 min)")
+pruef(not [x for x in a_ if "wifi" in x and "--rescan" not in x], "kein „dev wifi list“ ohne „--rescan no“ (das sucht sonst je nach Alter selbst)")
+# WLAN-Seite öffnen, während verbunden: gezeigt wird, was NetworkManager kennt – kein Scan
+netzwahl.liste_oeffnen(app)
+warten(lambda: not app.netz.beschaeftigt())
+for _ in range(10):                                               # 2,5 min offen: frischt nur den Stand auf
+    uhr.versatz += 15.0
+    runde()
+    warten(lambda: not app.netz.beschaeftigt(), 3)
+a_ = aufrufe()
+pruef(not scans(a_) and not verbindet(a_) and any(z.get("kennung") == "netz:Proberaum" for z in app.liste.zeilen),
+      f"WLAN-Seite offen und verbunden: Liste da, trotzdem 0 Scans ({len(scans(a_))}), 0 Verbinden")
+# ↻ Suchen von Hand: dann (und nur dann) sucht der Funk
+k_ = next(j for j, z in enumerate(app.liste.zeilen) if z.get("kennung") == "suchen")
+app.liste.wahl = k_
+tt("SEL")
+warten(lambda: not app.netz.beschaeftigt())
+pruef(len(scans(aufrufe())) == 1, "↻ Suchen von Hand: genau ein Scan")
+# keine Verbindung (WLAN und LAN weg): beim Öffnen wird gesucht
+z_ = lesen()
+z_["aktiv"] = None
+for g in z_["geraete"]:
+    g["verbunden"] = False
+z_["aufrufe"] = []
+with open(ZUSTAND, "w", encoding="utf-8") as f:
+    json.dump(z_, f)
+app.netz.stand = {"da": True, "wlan": None, "kabel": None, "ip": ""}
+app.liste = None
+netzwahl.liste_oeffnen(app)
+warten(lambda: not app.netz.beschaeftigt())
+pruef(len(scans(aufrufe())) == 1 and not verbindet(aufrufe()), "ohne Verbindung: Öffnen der WLAN-Seite sucht (aber verbindet nicht von selbst)")
+netz.time, netzwahl.time = time, time
+app.liste = None
+zustand(schlaf=0.0)
+
 # Dauertest: WLAN gesperrt
 open(os.environ["ZS_DT_MARKE"], "w").close()
 tekk._dt[0] = 0.0

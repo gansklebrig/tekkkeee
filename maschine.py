@@ -345,6 +345,9 @@ class Maschine:
             self._setz(ziel, ist)
 
     spitze = 0.0
+    spitze_fenster = 0.0                # höchster Block seit der letzten „eng“-Zeile (nicht nur der letzten 5 s)
+    einstieg_spitze = 0.0               # spätester Einstieg in den Rückruf (Anteil des Blocks), seit der letzten Zeile
+    einstieg_spaet = 0                  # wie oft der Rückruf erst nach der Hälfte des Blocks drankam
     aussetzer_gemeldet = 0
     still_gemeldet = 0
     wache_stand = 0
@@ -362,6 +365,7 @@ class Maschine:
     def lage_pruefen(self):
         """alle paar Sekunden aus dem Hauptfaden: wurde es eng (Block zu lang, Aussetzer), kommt das ins Protokoll"""
         s, self.spitze = self.spitze, 0.0
+        self.spitze_fenster = max(self.spitze_fenster, s)
         neu = self.aussetzer - self.aussetzer_gemeldet
         still = self.aussetzer_still - self.still_gemeldet
         if self.aussetzer > self.wache_stand:
@@ -371,8 +375,11 @@ class Maschine:
             self.eng_zeit = time.monotonic()
             self.aussetzer_gemeldet = self.aussetzer
             self.still_gemeldet = self.aussetzer_still
-            notiz(f"eng: längster Block {s * 100:.0f} % der Zeit, {neu} neue Aussetzer (gesamt {self.aussetzer}), Last {self.last * 100:.0f} %, "
-                  f"Befehle wartend {len(self.kern.q)}" + (f" · dazu {still} in der Stille" if still else ""))
+            e_, n_ = self.einstieg_spitze, self.einstieg_spaet
+            notiz(f"eng: längster Block {max(s, self.spitze_fenster) * 100:.0f} % der Zeit, {neu} neue Aussetzer (gesamt {self.aussetzer}), Last {self.last * 100:.0f} %, "
+                  f"Befehle wartend {len(self.kern.q)} · Einstieg bis {e_ * 100:.0f} % spät ({n_}× nach der Blockmitte)"
+                  + (f" · dazu {still} in der Stille" if still else ""))
+            self.spitze_fenster, self.einstieg_spitze, self.einstieg_spaet = 0.0, 0.0, 0
         elif still >= 5 and time.monotonic() - self.eng_zeit > 300.0:
             # Stille-Aussetzer (Start, Anschlüsse verbinden) hört niemand – nur selten zusammengefasst ins Protokoll
             self.eng_zeit = time.monotonic()
@@ -430,6 +437,13 @@ class Maschine:
         @c.set_process_callback
         def process(frames):
             try:
+                # Wie spät kommt der Rückruf dran? (Proben seit Beginn des JACK-Zyklus.) Ist der Einstieg spät, der Block
+                # selbst aber kurz, liegt die Ursache eines Aussetzers VOR unserem Code (anderes Programm, System, Karte).
+                sp = c.frames_since_cycle_start / frames
+                if sp > self.einstieg_spitze:
+                    self.einstieg_spitze = sp
+                if sp > 0.5:
+                    self.einstieg_spaet += 1
                 lauf(frames)
             except Exception as e:                         # nie den Ton-Faden sterben lassen
                 self.rueckruf_fehler += 1

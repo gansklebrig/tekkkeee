@@ -18,6 +18,7 @@ import netz
 from bild import S
 
 NEU_SCHAUEN = 15.0                  # so oft frischt die offene WLAN-Liste den Stand auf (Sekunden)
+MENUE_STAND_SEK = 60.0              # der WLAN-Wert im Menü fragt nmcli höchstens so oft (sonst gilt der gemerkte Stand)
 ERGEBNIS_SEK = 30.0                 # so lange steht das Ergebnis des letzten Verbindens oben in der Liste
 PW_MAX = 63
 
@@ -80,7 +81,7 @@ def _kurz_wlan(app):
 
 def menue_zeile(app):
     """Die Zeile „WLAN“ für den Abschnitt „Gerät“ im Menü (aktuelles Netz + Signal als Wert)."""
-    _verwalter(app).auffrischen()                                # leicht und im Hintergrund – der Wert stimmt gleich danach
+    _verwalter(app).auffrischen(MENUE_STAND_SEK)                 # leicht, im Hintergrund, höchstens alle 60 s – kein Scan, kein Verbinden
 
     def malen(s, r, aktiv):
         w = _verwalter(app).stand.get("wlan") or {}
@@ -107,7 +108,10 @@ def liste_oeffnen(app, suchen=True):
         return
     v = _verwalter(app)
     if suchen:
-        v.suchen()
+        # Besteht eine Verbindung (WLAN oder LAN), sucht der Funk NICHT von selbst nach anderen Netzen: ein WLAN-Scan
+        # bringt auf dem Pi (WLAN-Chip am SDIO-Bus) Ton-Aussetzer. Gezeigt wird die Liste, die NetworkManager schon kennt;
+        # wirklich gesucht wird nur auf ↻ Suchen (oder ohne jede Verbindung).
+        v.suchen(neu=not v.verbunden())
     app.liste = WlanListe(app)
 
 
