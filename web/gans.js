@@ -4,7 +4,7 @@
    was als Nächstes wirklich kommt), und ein Glanz läuft durch. */
 (function () {
   const BG = [11, 9, 8], KARTE2 = [34, 27, 21], LINIE = [58, 46, 36];
-  const GOLD = [232, 176, 74], GOLD2 = [255, 217, 138], GLUT = [242, 163, 58], ROSA = [255, 96, 150], VIOLETT = [176, 74, 208], ORANGE = [255, 144, 0];
+  const GOLD = [232, 176, 74], GOLD2 = [255, 217, 138], GLUT = [242, 163, 58], ROSA = [255, 96, 150], VIOLETT = [198, 74, 204], ORANGE = [255, 144, 0];
   const FEDER = [246, 241, 230], FEDER2 = [226, 217, 200], FEDER3 = [203, 192, 172], SCHNABEL = [255, 150, 30], SCHNABEL2 = [214, 110, 16];
   const rgb = (c, a) => a == null ? `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})` : `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];

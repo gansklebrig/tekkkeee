@@ -300,3 +300,10 @@ Gelöschtes lässt sich zurückholen.
   nächsten Akkord, der Bass klingt länger und wärmer.
 - **Anschlag mit Leben, ohne Swing:** leise Ghost-Notes zwischen den Hi-Hats, eine leise Snare nach dem Backbeat
   (Downtempo, Dub, Hip-Hop), leichte Akzente und ein kleiner Schub vor jedem Musterende.
+
+## Neu in 1.46
+
+- **Die Gans im Ruhebild sitzt näher am Teich** (wie Tekk-Maschine 1.0): gut ein Viertel größer, direkt am rechten
+  Teichufer, ein Stück weiter zur Mitte, die Plateau-Schuhe knapp am Wasserrand; die Ente schwimmt vorn vorbei.
+  In der Party hüpft sie zur Mitte und wird dabei passend kleiner, danach wächst sie wieder und setzt sich ans Ufer.
+  Der Hut ist eine Spur wärmer violett.

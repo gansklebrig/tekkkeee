@@ -6,7 +6,7 @@
    Ohne Musik schläft das Soundsystem, mit Musik richtet sich alles nach der echten Lautstärke des Web-Tons (Summen-Spitze z[13]/z[14])
    und dem Takt (z[1], z[4]). Sparsam: Hintergrund einmal vorgezeichnet, etwa 10 Bilder je Sekunde.
    Die erste Berührung holt nur die App zurück und löst nichts aus; die Musik läuft ungestört weiter. Kein Blau.
-   Seit 1.43 (wie Tekk-Maschine 0.94): am rechten Ufer sitzt die Gans aus dem Ladebild, schaut herum, blinzelt und raucht
+   Seit 1.43 (wie Tekk-Maschine 0.94, ab 1.46 größer und direkt am Wasser): am rechten Teichufer sitzt die Gans aus dem Ladebild, schaut herum, blinzelt und raucht
    (☰ → „Gans: mit Joint · ohne“). Läuft lange Musik ohne Berührung (☰ → „Party-Ruhebild nach“: nie · 2 · 5 · 10 · 20 min),
    wird es zur Party: die Boxenwand schallert, die Gans tanzt in der Mitte, Fuchs, Hase, Igel, Eichhörnchen, Eule und Frosch
    tanzen mit. Gans und Tiere sind fertige Bildchen (tiere.js, gans.js), die nur verschoben werden; höchstens 12 Bilder/s. */
@@ -22,7 +22,8 @@
   const ENTE = [232, 220, 188], ENTE2 = [214, 199, 159], SCHNABEL = [231, 154, 58], SEEROSE = [231, 163, 180], SEEROSE_MITTE = [240, 208, 112];
   const KETTE = [GOLD, ROSA, ORANGE, GELB, GRUEN];
   // die Gans und die Waldtiere (in Skizzen-Maßen)
-  const GANS_HOEHE = 64, GANS_SITZ = [322, 196], GANS_TANZ = [190, 194], TANZ_BILDER = 16;
+  // sitzend etwas größer (näher am Betrachter), direkt am rechten Teichufer, die Schuhe knapp am Wasserrand
+  const GANS_HOEHE = 64, GANS_SITZ_HOEHE = 82, GANS_SITZ = [296, 199], GANS_TANZ = [190, 194], TANZ_BILDER = 16;
   const TIER_PLAETZE = [["fuchs", 100, 190, 30, -30, 0], ["hase", 136, 189, 32, -30, 0.18], ["igel", 246, 190, 17, 410, 0.08],
     ["eichhoernchen", 280, 190, 27, 410, 0.26], ["eule", 0, 0, 22, 0, 0.3]];
   const TIER_HOEHE = { fuchs: 110, hase: 130, igel: 68, eichhoernchen: 96, eule: 92 };     // Höhe des Tiers auf seiner 120×140-Leinwand
@@ -400,9 +401,9 @@
       for (const k of this.vorratListe) { const key = k.join(":"); if (!this.bilder.has(key)) { this.bauen(k); return; } }
     }
     bauen(k) { return this.bild(k.join(":"), () => k[0] === "sitz" ? this.bauSitz(k[1], k[2], k[3]) : k[0] === "tanz" ? this.bauTanz(k[1]) : this.bauTier(k[1], k[2], k[3])); }
-    gansMass() { return GANS_HOEHE * this.k / tekkGans.SITZ.h; }
+    gansMass(hoehe = GANS_HOEHE) { return hoehe * this.k / tekkGans.SITZ.h; }
     bauSitz(pose, blinzeln, joint) {
-      const r = tekkGans.SITZ, m = this.gansMass(), c = document.createElement("canvas");
+      const r = tekkGans.SITZ, m = this.gansMass(GANS_SITZ_HOEHE), c = document.createElement("canvas");
       c.width = Math.ceil(r.w * m); c.height = Math.ceil(r.h * m);
       const x = c.getContext("2d");
       x.setTransform(-m, 0, 0, m, c.width + r.x * m, -r.y * m);       // gespiegelt: sie schaut zur Mitte
@@ -443,7 +444,7 @@
     // ---------------------------------------------------------------- die Gans
     gans(g, t, jetzt, pf) {
       if (!window.tekkGans) return;
-      const sitz = this.P(Math.min(GANS_SITZ[0], (this.W - this.x0) / this.k - 34), GANS_SITZ[1]);   // hoch: nicht über den Rand
+      const sitz = this.P(Math.min(GANS_SITZ[0], (this.W - this.x0) / this.k - 44), GANS_SITZ[1]);   // hoch: nicht über den Rand
       if (pf <= 0) { this.gansRuhig(g, t, jetzt, sitz); return; }
       const mitte = this.P(GANS_TANZ[0], GANS_TANZ[1]);
       let weg = Math.min(1, pf * 1.5); weg = weg * weg * (3 - 2 * weg);
@@ -452,9 +453,11 @@
       if (weg > 0 && weg < 1) y -= this.L(3) * Math.abs(sin(PI * this.viertel));
       const i = Math.floor(((this.viertel % 2 + 2) % 2) / 2 * TANZ_BILDER) % TANZ_BILDER;
       const b = this.bauen(["tanz", i]);
+      const f = weg < 1 ? 1 + (GANS_SITZ_HOEHE / GANS_HOEHE - 1) * (1 - weg) : 1;   // vorn am Ufer ist sie größer
+      const bw = b.c.width * f, bh = b.c.height * f, ax = b.anker[0] * f, ay = b.anker[1] * f;
       if (weg < 1 && this.partyRichtung > 0) {           // auf dem Weg zur Mitte schaut sie nach links
-        g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(b.c, -b.anker[0], y - b.anker[1]); g.restore();
-      } else g.drawImage(b.c, x - b.anker[0], y - b.anker[1]);
+        g.save(); g.translate(x, 0); g.scale(-1, 1); g.drawImage(b.c, -ax, y - ay, bw, bh); g.restore();
+      } else g.drawImage(b.c, x - ax, y - ay, bw, bh);
     }
     gansRuhig(g, t, jetzt, sitz) {
       const zug = this.joint ? t % 17 : 99;
