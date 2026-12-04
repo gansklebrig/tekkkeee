@@ -127,5 +127,12 @@ open(MARKE, "w").close()
 os.utime(MARKE, (time.time() - 200, time.time() - 200))
 frisch()
 pruef(not tekk.dauertest_laeuft(), "eine liegen gebliebene, alte Marke sperrt nichts")
+# alte oder kaputte einstellungen.json: fehlende Schlüssel und falsche Typen bekommen die Voreinstellung
+_ep = os.path.join(tempfile.mkdtemp(), "e.json")
+for inhalt, erwart in (("5", 45), ('{"ruhebild": [1]}', 45), ('{"ruhebild": null}', 45), ('{"ruhebild": 90}', 90), ("{kaputt", 45)):
+    with open(_ep, "w") as f:
+        f.write(inhalt)
+    _e = tekk.json_laden(_ep, tekk.STANDARD)
+    pruef(_e["ruhebild"] == erwart and _e["gans_joint"] is True, f"einstellungen.json {inhalt[:20]!r} → Ruhebild {erwart}")
 print("Auftritts-Test:", "alles in Ordnung" if not fehler else f"{len(fehler)} FEHLER")
 os._exit(1 if fehler else 0)

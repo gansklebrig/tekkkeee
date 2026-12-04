@@ -99,13 +99,31 @@ def version():
 
 
 def json_laden(pfad, standard):
+    """Gespeicherte Werte über die Voreinstellungen legen. Fehlt ein Schlüssel (ältere Datei), gilt die Voreinstellung;
+    hat ein Wert einen falschen Typ (kaputte oder von Hand bearbeitete Datei), ebenso – sonst stürzt später das Menü."""
     e = json.loads(json.dumps(standard))
     try:
         with open(pfad, encoding="utf-8") as f:
-            e.update(json.load(f))
+            neu = json.load(f)
     except (OSError, ValueError):
-        pass
+        return e
+    if not isinstance(neu, dict):
+        return e
+    for k, v in neu.items():
+        if k in standard and not _typ_passt(standard[k], v):
+            continue
+        e[k] = v
     return e
+
+
+def _typ_passt(vor, v):
+    if isinstance(vor, bool):
+        return isinstance(v, (bool, int))
+    if isinstance(vor, (int, float)):
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    if vor is None:
+        return True
+    return isinstance(v, type(vor))
 
 
 # ---- Schreiben auf die SD-Karte: NIE im Faden der Oberfläche ----
