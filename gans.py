@@ -181,7 +181,7 @@ def _gans(s, zeit, puls, phase):
     anh = (int(kette[0] + 2 + 4 * wiegen), int(kette[1] + 34 + 5 * puls))
     pygame.draw.circle(s, GOLD, anh, 11)
     pygame.draw.circle(s, (120, 84, 20), anh, 11, 2)
-    _text(s, "T", 12, anh, (60, 40, 8), fett=True)
+    _text(s, "G", 12, anh, (60, 40, 8), fett=True)
     # Kopf
     pygame.draw.circle(s, FEDER3, (int(kopf[0] + 2), int(kopf[1] + 2)), 25)
     pygame.draw.circle(s, FEDER, (int(kopf[0]), int(kopf[1])), 25)
@@ -328,6 +328,7 @@ def sitzend(s, kopf=0, blinzeln=False, joint=True):
     anh = (int(kette[0] + 2), int(kette[1] + 33))
     pygame.draw.circle(s, GOLD, anh, 10)
     pygame.draw.circle(s, (120, 84, 20), anh, 10, 2)
+    _text(s, "G", 11, anh, (60, 40, 8), fett=True)
     # Kopf
     pygame.draw.circle(s, FEDER3, (int(mitte[0] + 2), int(mitte[1] + 2)), 25)
     pygame.draw.circle(s, FEDER, (int(mitte[0]), int(mitte[1])), 25)

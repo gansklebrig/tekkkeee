@@ -1462,3 +1462,7 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
 - **Party:** Sie hüpft wie bisher zur Mitte vor den Riesen und wird dabei passend kleiner (sie steht dort weiter
   hinten); hört die Musik auf, hüpft sie zurück, wächst wieder und setzt sich an ihren neuen Platz am Ufer.
 - Der violette Hut der Gans ist eine Spur wärmer (mehr Pflaume als Lila) – damit nichts ins Bläuliche geht.
+
+## Neu in Version 1.01: G wie Gans
+
+- Der Goldanhänger der tanzenden Gans (Update-Bild und Party im Ruhebild) trägt jetzt ein großes **G** statt des T – und auch die sitzende Gans im Ruhebild hat jetzt ihr G am Anhänger.
