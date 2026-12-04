@@ -17,7 +17,7 @@ os.environ["TM_KEIN_JACK_SUCHEN"] = "1"
 os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
                   TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
                   TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE="800x480", TM_KEINE_FERN="1", TM_KEINE_BERICHTE="1")
-# WLAN mit nachgestellter nmcli (Liste, Zeichenwahl, Verbinden – auch mit falschem Passwort)
+# WLAN mit nachgestellter nmcli (Liste, Passwort-Tastatur, Verbinden – auch mit falschem Passwort)
 os.environ.update(TM_NMCLI=os.path.join(HIER, "nmcli_attrappe.py"), NMCLI_ZUSTAND=TMP + "/nmcli.json", TM_NETZ_ZEIT="2", TM_NETZ_PUFFER="1")
 with open(TMP + "/nmcli.json", "w", encoding="utf-8") as f:
     f.write('{"geraete": [{"dev": "wlan0", "typ": "wifi", "ip": "192.168.1.9"}], "funk": [{"ssid": "Heim", "signal": 70, "sicherheit": "WPA2", '
@@ -123,10 +123,13 @@ def tun(i):
             app.spur_laenge(r.choice([-20, -3, 5, 40]))
         elif was == "wlan":
             netzwahl.liste_oeffnen(app, suchen=r.random() < 0.5)
-        elif was == "passwort":                         # Zeichenwahl mit einem Zufallspasswort, oft gleich verbinden
-            app.liste = netzwahl.Zeichenwahl(app, r.choice(["Neu", "Heim", "Weg"]), "WPA2")
-            for _ in range(r.randint(0, 12)):
-                app.liste.anhaengen(r.randint(0, 9))
+        elif was == "passwort":                         # Passwort-Tastatur: wahllos Tasten (auch ⇧, 123, #+=, ⌫), oft gleich verbinden
+            app.liste = netzwahl.Tastatur(app, r.choice(["Neu", "Heim", "Weg"]), "WPA2")
+            for _ in range(r.randint(0, 14)):
+                reihe = r.choice(app.liste.reihen())
+                name = r.choice(reihe)[0]
+                if name not in ("Verbinden",):
+                    app.liste.taste(name)
             if r.random() < 0.5:
                 app.liste.verbinden()
         elif was == "kaputt":                           # verbogene Zustände, wie sie nach einem Absturz in einer Datei stehen könnten

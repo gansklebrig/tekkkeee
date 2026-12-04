@@ -1320,9 +1320,10 @@ Antippen öffnet die WLAN-Liste (BACK = zurück ins Menü):
   Gespeicherte stehen oben, dann nach Signal.
 - Gespeichertes oder offenes Netz antippen = verbinden. Neues Netz mit Schloss = Passwort eingeben.
 
-**Passwort ohne Tastatur:** Regler 1 wählt das Zeichen, Regler 2 (oder ▲/▼) den Zeichensatz (a–z, A–Z, 0–9,
-Sonderzeichen), **SEL** oder Regler drücken hängt es an, **←** löscht, **→** verbindet (leuchtet grün, sobald 8 Zeichen
-da sind). Regler 2 drücken oder das Auge zeigt/verbirgt das Passwort. Alles geht auch per Touch.
+**Passwort:** es geht eine Bildschirm-Tastatur auf (QWERTZ, ab 0.95) – einfach mit dem Finger tippen. **⇧** = nächster
+Buchstabe groß (zweimal schnell = Feststellen), **123** und **#+=** = Ziffern und Sonderzeichen, **⌫** löscht,
+**✓ Verbinden** wird grün, sobald 8 Zeichen da sind; das Auge zeigt/verbirgt das Passwort. Ohne Finger: Regler 1 wählt
+die Taste, Regler 2 (oder ▲/▼) die Reihe, **SEL** oder Regler drücken tippt sie, **←** löscht, **→** verbindet.
 
 **Leichter am Handy:** Fernbedienung öffnen (`http://<IP>:8085`) → ganz unten **WLAN** → Netz wählen und das Passwort
 mit der Handy-Tastatur eingeben. Das geht, wenn das Handy schon im selben Netz ist oder im Hotspot des Zynthian.
@@ -1392,4 +1393,14 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
   Höchstens 12 Bilder je Sekunde, im Faden der Oberfläche – der Ton-Kern ist ein eigener Prozess und merkt nichts.
   Gemessen am Testrechner: etwa 2 ms je Bild (800×480) und 3 ms (1280×720); ein Ton-Test mit echtem Kern an JACK
   (`tests/ruhebild_ton_test.py`) zählt die Aussetzer ohne, mit ruhigem und mit Party-Ruhebild.
+
+## Neu in Version 0.95: Bildschirm-Tastatur fürs WLAN-Passwort
+
+- Statt der Zeichenwahl mit den Drehreglern geht beim Passwort eine **Bildschirm-Tastatur** auf: QWERTZ, fingergroße
+  Tasten (gut 7 × 7 mm am Display, am Beamer mitskaliert), **⇧** (einmal = nächster Buchstabe groß, zweimal schnell =
+  Feststellen), **123** und **#+=** für Ziffern und alle Sonderzeichen, die ein WLAN-Passwort haben darf, **⌫**,
+  **Leertaste**, **✓ Verbinden** (grün ab 8 Zeichen) und das Auge. Die getippte Taste springt kurz hoch, wie am Handy.
+- Die Drehregler bleiben als Zusatz: Regler 1 wählt die Taste (goldener Rand), Regler 2 oder ▲/▼ die Reihe, SEL oder
+  Regler drücken tippt sie, ← löscht, → verbindet, Regler 2 drücken = Auge, BACK = zurück zur WLAN-Liste. Die Tasten
+  leuchten passend (Tastenkarte), PLAY, STOP und F1–F4 wirken weiter.
 

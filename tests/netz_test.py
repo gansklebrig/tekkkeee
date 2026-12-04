@@ -3,7 +3,7 @@
 """WLAN am Gerät (netz.py, netzwahl.py) mit einer nachgestellten nmcli (tests/nmcli_attrappe.py):
 Stand und IP, Suchen, Verbinden (neu mit Passwort, gespeichert, offen), falsches Passwort, Netz weg, Zeitüberschreitung,
 Rückfall aufs vorige Netz, nie das aktive Netz löschen, Passwort nie im Protokoll – und die Oberfläche wartet nie:
-Menü-Zeile, WLAN-Liste, Zeichenwahl, Tastenlicht, Fernbedienung.   python3 tests/netz_test.py"""
+Menü-Zeile, WLAN-Liste, Bildschirm-Tastatur, Tastenlicht, Fernbedienung.   python3 tests/netz_test.py"""
 import json
 import os
 import sys
@@ -216,30 +216,80 @@ if foto:
     os.makedirs(foto, exist_ok=True)
     pygame.image.save(app.s, os.path.join(foto, "wlan-liste.png"))
 
-# geschütztes neues Netz → Zeichenwahl
+# geschütztes neues Netz → Bildschirm-Tastatur
 app.liste.wahl = kenn.index("netz:Proberaum")
 tt("SEL")
 zw = app.liste
-pruef(isinstance(zw, netzwahl.Zeichenwahl) and zw.ssid == "Proberaum", "geschütztes Netz: Passwort-Zeichenwahl öffnet")
+pruef(isinstance(zw, netzwahl.Tastatur) and zw.ssid == "Proberaum", "geschütztes Netz: die Bildschirm-Tastatur geht auf")
 runde()
 pruef(licht("RIGHT")[1] != ST.GRUEN, "Verbinden-Taste noch nicht grün (Passwort zu kurz)")
-pruef(licht("LEFT")[0] == "löschen" and licht("SEL")[0] == "Zeichen anhängen" and licht("BACK")[1] == ST.ROT, "Licht der Zeichenwahl: SEL, ←, BACK")
+pruef(licht("LEFT")[0] == "löschen" and licht("SEL")[0] == "Taste tippen" and licht("BACK")[1] == ST.ROT, "Licht der Tastatur: SEL, ←, BACK")
 pruef(licht("PLAY")[0] == "Start/Stop" and licht("STOP")[0] == "Stop", "PLAY und STOP bleiben in der Hand")
+mass = min(r.w for r in zw.tasten_orte.values()), min(r.h for r in zw.tasten_orte.values())
+pruef(mass[0] >= 50 * app.b / 800 and mass[1] >= 60 * app.b / 800, f"fingergroße Tasten ({mass[0]}×{mass[1]} Punkte)")
+
+
+def finger(name):
+    """eine Taste der Bildschirm-Tastatur mit dem Finger (Maus) antippen"""
+    runde()
+    ort = next(r for (ri, si), r in zw.tasten_orte.items() if zw.reihen()[ri][si][0] == name)
+    for art in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEBUTTONUP):
+        pygame.event.post(pygame.event.Event(art, button=1, pos=ort.center))
+    runde()
 
 
 def tippe(text):
+    """per Finger: Lage (123, #+=, abc) und ⇧ umschalten wie ein Mensch"""
     for c in text:
-        si = next(k for k, (_, vorrat) in enumerate(netzwahl.SAETZE) if c in vorrat)
-        while zw.satz != si:
-            app.dreh(1, 1)                                   # Regler 2: Zeichensatz
-        ziel = netzwahl.SAETZE[si][1].index(c)
-        app.dreh(0, ziel - zw.zeichen)                       # Regler 1: Zeichen
+        ziel = next(lg for lg in ("abc", "123", "#+=") if c == " " or any(n == c or n == c.lower() for reihe in netzwahl.LAGEN[lg] for n, _ in reihe))
+        while zw.lage != ziel:
+            weg = [n for reihe in zw.reihen() for n, _ in reihe if n in ("abc", "123", "#+=")]
+            finger(ziel if ziel in weg else "123")
+        if c.isalpha() and c.isupper() != bool(zw.gross):
+            finger("⇧")
+        finger("Leertaste" if c == " " else (c.lower() if c.isalpha() else c))
+
+
+def drehtippe(text):
+    """nur mit Drehreglern und SEL: Regler 1 sucht die Taste, Regler 2 die Reihe"""
+    for c in text:
+        name = c.lower() if c.isalpha() else c
+        while True:
+            lage_namen = [n for reihe in zw.reihen() for n, _ in reihe]
+            if name in lage_namen:
+                break
+            ziel = next((lg for lg in ("abc", "123", "#+=") if lg in lage_namen and name in [n for reihe in netzwahl.LAGEN[lg] for n, _ in reihe]),
+                        "123" if "123" in lage_namen else "#+=")
+            while zw.gewaehlt() != ziel:
+                app.dreh(0, 1)
+            tt("SEL")
+        if c.isalpha() and c.isupper() != bool(zw.gross):
+            while zw.gewaehlt() != "⇧":
+                app.dreh(0, 1)
+            tt("SEL")
+        n = 0
+        while zw.gewaehlt() != name and n < 60:
+            app.dreh(0, 1)
+            n += 1
         tt("SEL")
 
 
 tippe("Tanz!Gans#2026x")
+foto and pygame.image.save(app.s, os.path.join(foto, "wlan-tastatur.png"))
 tt("LEFT")
-pruef(zw._pw == PW_NEU, "Drehregler + SEL tippen das Passwort, ← löscht")
+pruef(zw._pw == PW_NEU, f"Finger tippen das Passwort (⇧, 123, #+=), ← löscht ({len(zw._pw)} Zeichen)")
+zw._pw = ""
+drehtippe("Tanz!Gans#2026x")
+finger("⌫")
+pruef(zw._pw == PW_NEU, "Drehregler + SEL tippen dasselbe, ⌫ löscht")
+zw.lage, zw.gross = "abc", 0
+finger("⇧")
+finger("⇧")
+finger("q")
+finger("w")
+pruef(zw._pw.endswith("QW") and zw.gross == 2, "⇧ zweimal schnell = Feststellen")
+finger("⇧")
+zw._pw = PW_NEU
 runde()
 pruef(licht("RIGHT")[1] == ST.GRUEN and licht("RIGHT")[0] == "Verbinden", "Verbinden-Taste grün")
 app.taste("DREH2", True)
@@ -253,7 +303,7 @@ tt("BACK")
 pruef(app.liste is not None and app.liste.zeilen[app.liste.wahl].get("kennung") == "wlan", "nochmal BACK: zurück ins Menü, auf der WLAN-Zeile")
 app.liste = None
 
-# falsches Passwort über die Zeichenwahl: Oberfläche läuft weiter, Ergebnis wird angezeigt, Rückfall
+# falsches Passwort über die Tastatur: Oberfläche läuft weiter, Ergebnis wird angezeigt, Rückfall
 netzwahl.liste_oeffnen(app)
 warten(lambda: not app.netz.beschaeftigt())
 n = next(n for n in app.netz.naehe if n["ssid"] == "Proberaum")
@@ -270,7 +320,7 @@ while app.netz.beschaeftigt() and time.monotonic() - t0 < 20:
     bilder += 1
 runde(2)
 pruef(bilder >= 5, f"die Oberfläche zeichnet weiter, während verbunden wird ({bilder} Bilder)")
-pruef(app.liste is zw and "Passwort falsch" in zw.meldung[0], f"falsches Passwort: Meldung in der Zeichenwahl ({zw.meldung[0]})")
+pruef(app.liste is zw and "Passwort falsch" in zw.meldung[0], f"falsches Passwort: Meldung in der Tastatur ({zw.meldung[0]})")
 pruef(lesen()["aktiv"] == HEIM, "zurück aufs Heimnetz")
 foto and pygame.image.save(app.s, os.path.join(foto, "wlan-passwort.png"))
 

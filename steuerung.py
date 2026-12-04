@@ -92,11 +92,11 @@ def karte(app):
 
 
 def _karte_zeichen(app, k, schlag, spielt):
-    """Passwort-Zeichenwahl (WLAN): Regler wählen, SEL hängt an, ← löscht, → verbindet (grün, sobald 8 Zeichen da sind).
-    PLAY, STOP, F1–F4 und die Listen-Ebenen bleiben wie in jeder Liste."""
+    """Passwort-Tastatur (WLAN): Finger tippen; dazu Regler 1 = Taste wählen, Regler 2 / ▲▼ = Reihe, SEL tippt die gewählte
+    Taste, ← löscht, → verbindet (grün, sobald 8 Zeichen da sind). PLAY, STOP, F1–F4 und die Listen-Ebenen bleiben wie in jeder Liste."""
     z = app.liste
     bereit = z.bereit()
-    k.update(UP=("Zeichensatz", GOLD), DOWN=("Zeichensatz", GOLD), SEL=("Zeichen anhängen", GOLD), LEFT=("löschen", ORANGE if z.laenge else dunkler(ORANGE, 0.25)),
+    k.update(UP=("Reihe hoch", GOLD), DOWN=("Reihe runter", GOLD), SEL=("Taste tippen", GOLD), LEFT=("löschen", ORANGE if z.laenge else dunkler(ORANGE, 0.25)),
              RIGHT=("Verbinden", GRUEN if bereit else dunkler(GRUEN, 0.15)), BACK=("zurück zur WLAN-Liste", ROT), MENU=("schließen", dunkler(GOLD, 0.4)),
              PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)))
     h = app.halt if app.halt in LISTEN_EBENEN else None
@@ -108,7 +108,7 @@ def _karte_zeichen(app, k, schlag, spielt):
         k.update(LEFT=("Muster zurück", GOLD), RIGHT=("Muster weiter", GOLD), UP=("", AUS), DOWN=("", AUS), SEL=("", AUS), BACK=("", AUS))
     elif h:
         _nummern(app, h, k)
-    return "Passwort" + (f" · {h} gehalten" if h else ""), k, ["Zeichen · drücken: anhängen", "Zeichensatz · drücken: Auge", "drücken: anhängen", "drücken: anhängen"]
+    return "Passwort" + (f" · {h} gehalten" if h else ""), k, ["Taste wählen · drücken: tippen", "Reihe · drücken: Auge", "drücken: tippen", "drücken: tippen"]
 
 
 def _karte(app):
@@ -503,7 +503,7 @@ def taste(app, name, an):
             elif name == "MENU":
                 app.liste = None
             elif name.startswith("DREH"):
-                druck = getattr(app.liste, "druck", None)        # eigene Belegung je Regler (z. B. Passwort-Zeichenwahl)
+                druck = getattr(app.liste, "druck", None)        # eigene Belegung je Regler (z. B. Passwort-Tastatur)
                 if druck and name[4:].isdigit():
                     druck(int(name[4:]) - 1)
                 else:
