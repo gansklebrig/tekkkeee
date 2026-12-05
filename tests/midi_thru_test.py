@@ -52,6 +52,15 @@ def zerlegen(daten):
     return raus, ""
 
 
+def warten_bis(bed, zeit=3.0):
+    """Der Lese-Faden setzt „zuletzt weitergeleitet“ und den Byte-Zähler erst, nachdem geschrieben ist – die Bytes können
+    also schon beim Test sein, bevor die Anzeige-Werte stehen (in der CI so geschehen). Kurz darauf warten."""
+    ende = time.time() + zeit
+    while time.time() < ende and not bed():
+        time.sleep(0.01)
+    return bed()
+
+
 def lesen_bis(sock, n_bytes, zeit=3.0):
     sock.settimeout(0.2)
     d = b""
@@ -96,6 +105,7 @@ threading.Thread(target=m._din_lesen, args=(m.din_fd,), daemon=True).start()
 threading.Thread(target=m._din_schreiben, args=(m.din_fd,), daemon=True).start()
 geraet.sendall(roh)
 d = lesen_bis(geraet, sum(len(x) for x in soll))
+warten_bis(lambda: m.thru_letzt is not None and m.din_bytes >= sum(len(x) for x in soll))
 teile, grund = zerlegen(d)
 pruef(teile == soll, f"am DIN-Ausgang genau die Kanal-Nachrichten, ohne Clock/SysEx/Active Sensing ({d.hex()}) {grund}")
 pruef(m.thru_letzt is not None and maschine.nachricht_text(m.thru_letzt[0]) == "C4 los", "„zuletzt weitergeleitet“ steht für die Anzeige bereit")
@@ -350,6 +360,7 @@ g5.sendall(bytes([0x90, 57, 100, 59, 100,            # Kanal 1, Running Status
 soll5 = [bytes([0x94, 57, 100]), bytes([0x94, 59, 100]), bytes([0xB4, 1, 64]), bytes([0xE4, 0, 80]), bytes([0x84, 57, 0]), bytes([0x84, 59, 0])]
 d = lesen_bis(g5, 18)
 dauer = time.time() - t0
+warten_bis(lambda: m5.thru_letzt is not None and m5.thru_letzt[0][0] & 0xF0 == 0x80)
 teile, grund = zerlegen(d)
 pruef(teile == soll5, f"nur Kanal 1, umgeschrieben auf Kanal 5, jede Nachricht mit Statusbyte ({d.hex()}) {grund}")
 pruef(dauer < 0.5, f"ohne spürbare Verzögerung ({dauer * 1000:.0f} ms in der Attrappe)")
