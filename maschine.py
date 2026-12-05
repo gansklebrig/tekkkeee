@@ -295,6 +295,34 @@ def baud_setzen(fd, baud):
         return False
 
 
+def tty_benutzer(pfad, ich=None):
+    """Welche anderen Programme haben die Schnittstelle offen? (z. B. ttymidi) – zwei Leser an einer seriellen Buchse teilen
+    sich die Bytes zufällig auf: Noten kämen zerstückelt an, und was hinausgeht, mischt sich. → Liste von Programmnamen"""
+    ich = os.getpid() if ich is None else ich
+    try:
+        ziel = os.path.realpath(pfad)
+    except OSError:
+        return []
+    namen = []
+    try:
+        pids = [p for p in os.listdir("/proc") if p.isdigit() and int(p) != ich]
+    except OSError:
+        return []
+    for pid in pids:
+        try:
+            for fd in os.listdir(f"/proc/{pid}/fd"):
+                try:
+                    if os.readlink(f"/proc/{pid}/fd/{fd}") == ziel:
+                        with open(f"/proc/{pid}/comm", encoding="utf-8", errors="replace") as f:
+                            namen.append(f.read().strip() or pid)
+                        break
+                except OSError:
+                    continue
+        except OSError:
+            continue
+    return sorted(set(namen))
+
+
 class Ziel:
     """ein MIDI-Ausgang (Gerät) mit eigenem JACK-Anschluss: so bekommt jedes Gerät genau das, was zu ihm darf"""
     __slots__ = ("port", "anzeige", "schluessel", "din", "da")
@@ -345,6 +373,11 @@ class Maschine:
         self.din_fd = None
         self.din_status = ""
         self.din_baud = ""                         # welche Baudrate an der DIN-Buchse gilt (fürs Menü und Protokoll)
+        self.din_geschrieben = None                # Uhrzeit: zuletzt etwas an den DIN-Ausgang geschrieben (direkt oder über JACK)
+        self.din_bytes = 0                         # so viele Bytes gingen seit dem Start an den DIN-Ausgang
+        self.din_fehler = ""                       # letzter Schreib-/Lesefehler an der Buchse
+        self.din_belegt_zeit = 0.0
+        self.din_gen = 0                           # zählt jedes Öffnen: alte Fäden enden, auch wenn das neue fd dieselbe Nummer hat
         self.din_sperre = threading.Lock()         # Thru (Lese-Faden) und eigene Nachrichten (Schreib-Faden) nie mitten in einer Nachricht mischen
         self.thru = True                           # MIDI-Thru: Kanal-Nachrichten der Eingänge gehen an die Ausgänge weiter
         self.thru_letzt = None                     # (bytes, Uhrzeit) – zuletzt weitergeleitet (für die Anzeige)
@@ -495,7 +528,7 @@ class Maschine:
 
     def _sicher_voreinstellen(self):
         """Bis die Oberfläche ihre Einstellungen schickt: gespielte Noten lösen keinen Klang aus, und die Maschine schickt
-        keine Noten nach außen (so geschah es auf der Bühne: die Handpan spielte die gewählte Spur, der Synth alle Spuren)."""
+        keine Noten nach außen (auf der Bühne spielte die Handpan wahllos und laut die gewählte Spur)."""
         try:
             self.kern.lib.tm_set_g(GI["notes_out"], 0.0)
             self.kern.lib.tm_set_g(GI["midi_track"], -1.0)
@@ -607,6 +640,9 @@ class Maschine:
                 for off, d in ev:
                     try:
                         z.port.write_midi_event(off, d)
+                        if z.din:
+                            self.din_geschrieben = time.time()
+                            self.din_bytes += len(d)
                     except Exception:
                         pass
             if self.din_fd is not None:
@@ -858,46 +894,88 @@ class Maschine:
         return ist_din_name(namen) or any(q[2] for q in list(self.quellen.values())) or any(z.din and z.da for z in list(self.ziele.values()))
 
     def _din_pruefen(self):
-        if self.din_fd is not None or not os.path.exists(DIN) or self._din_in_jack():
-            if self._din_in_jack():
-                self.din_status = "über JACK"
+        if self.din_fd is not None or not os.path.exists(DIN):
             return
-        baud = os.environ.get("TM_DIN_BAUD") or "38400"
+        if self._din_in_jack():
+            self.din_status = "über JACK"
+            return
+        if time.monotonic() - self.din_belegt_zeit < 10.0:        # belegt: nur alle 10 s wieder nachsehen
+            return
+        andere = tty_benutzer(DIN)
+        if andere:
+            self.din_belegt_zeit = time.monotonic()
+            if self.din_status != "belegt":
+                notiz(f"DIN-Buchse {DIN} ist belegt von {', '.join(andere)} – nicht direkt geöffnet (zwei Leser zerstückeln die Noten)")
+            self.din_status, self.din_fehler = "belegt", "von " + ", ".join(andere)
+            return
+        overlay = False
         try:
             with open("/boot/firmware/config.txt", encoding="utf-8", errors="replace") as f:
-                if "midi-uart" not in f.read():
-                    baud = os.environ.get("TM_DIN_BAUD") or "31250"
+                overlay = "midi-uart" in f.read()
         except OSError:
             pass
+        baud = os.environ.get("TM_DIN_BAUD") or ("38400" if overlay else "31250")
         try:
+            # stty kennt 31250 nicht (bis 1.04 fiel es dann still auf 38400 zurück – das stimmt nur mit dem Overlay „midi-uart“,
+            # ohne kam am Synth nur Kauderwelsch an). Erst roh stellen, dann die echte Rate über termios2 setzen.
             if subprocess.call(["stty", "-F", DIN, baud, "raw", "-echo"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) != 0:
                 subprocess.call(["stty", "-F", DIN, "38400", "raw", "-echo"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             fd = os.open(DIN, os.O_RDWR | os.O_NOCTTY)
-            if baud == "31250" and not os.environ.get("TM_DIN_BAUD"):
-                # stty kennt 31250 nicht und fiel bis 1.03 still auf 38400 zurück – das stimmt nur mit dem Overlay „midi-uart“
-                self.din_baud = "31250 Baud" if baud_setzen(fd, 31250) else "38400 Baud (31250 ließ sich nicht setzen)"
+            os.set_blocking(fd, True)
+            if baud == "31250":
+                self.din_baud = "31250 Baud" if baud_setzen(fd, 31250) else "38400 Baud – 31250 ließ sich nicht setzen!"
             else:
-                self.din_baud = baud + " Baud" + (" (Overlay midi-uart: entspricht 31250)" if baud == "38400" else "")
-            notiz(f"DIN-Buchse direkt: {self.din_baud}")
+                self.din_baud = baud + " Baud" + (" (Overlay midi-uart: an der Buchse 31250)" if overlay and baud == "38400" else "")
+            self.din_gen += 1
             self.din_fd = fd
-            self.din_status = "direkt"
-            threading.Thread(target=self._din_lesen, daemon=True).start()
-            threading.Thread(target=self._din_schreiben, daemon=True).start()
+            self.din_status, self.din_fehler = "direkt", ""
+            threading.Thread(target=self._din_lesen, args=(fd, self.din_gen), daemon=True).start()
+            threading.Thread(target=self._din_schreiben, args=(fd, self.din_gen), daemon=True).start()
             log("DIN-Buchse direkt geöffnet")
+            notiz(f"DIN-Buchse direkt geöffnet: {DIN}, {self.din_baud}")
         except OSError as e:
             self.din_status = "belegt" if e.errno == 16 else "geht nicht"
+            self.din_fehler = str(e)
 
-    def _din_lesen(self):
+    def din_schliessen(self, fd, grund):
+        """Fehler an der Buchse: schließen und protokollieren – die Geräte-Suche öffnet sie nach 2 s neu (früher blieb der
+        Schreib-Faden nach einem Fehler einfach stehen, und es ging nie wieder etwas hinaus)."""
+        if self.din_fd != fd:
+            return
+        self.din_gen += 1
+        self.din_fd = None
+        self.din_status, self.din_fehler = "geht nicht", grund
+        notiz(f"DIN-Buchse: {grund} – wird neu geöffnet")
+        try:
+            os.close(fd)
+        except OSError:
+            pass
+
+    def _din_lesen(self, fd, gen=None):
         """liest die DIN-Buchse. MIDI-Thru gleich hier: Kanal-Nachrichten gehen sofort zurück an den Ausgang der Buchse
         (kein Umweg über den Ton-Faden, also keine Block-Verzögerung) – immer als ganze Nachricht mit Statusbyte."""
         leser = MidiLeser()
-        while self.laeuft and self.din_fd is not None:
+        gen = self.din_gen if gen is None else gen
+        while self.laeuft and self.din_fd == fd and self.din_gen == gen:
             try:
-                d = os.read(self.din_fd, 64)
-            except OSError:
+                import select                                   # mit Zeitgrenze: so endet der Faden auch, wenn die Buchse neu geöffnet wurde
+                if not select.select([fd], [], [], 0.5)[0]:
+                    continue
+                if self.din_gen != gen:
+                    break
+                d = os.read(fd, 64)
+            except (ValueError, InterruptedError):
+                break
+            except BlockingIOError:
+                time.sleep(0.002)
+                continue
+            except OSError as e:
+                if self.din_gen == gen:
+                    self.din_schliessen(fd, f"Lesefehler: {e}")
                 break
             if not d:
-                break
+                time.sleep(0.05)                                # Ende der Datei (keine echte Buchse) – nicht im Kreis drehen
+                continue
             if "MIDI-Buchse" in self.ein_aus:
                 continue
             weiter = []
@@ -908,30 +986,42 @@ class Maschine:
                         self.noten_von["din-buchse"] = time.monotonic()
                     weiter.append(m)
             if weiter and self.thru and "MIDI-Buchse" not in self.aus_aus:
-                self.din_senden(b"".join(weiter))
-                self.thru_letzt = (weiter[-1], time.time())
+                if self.din_senden(b"".join(weiter)):
+                    self.thru_letzt = (weiter[-1], time.time())
 
     def din_senden(self, d):
-        """ganze Nachrichten an die DIN-Buchse; die Sperre hält Thru und eigene Nachrichten auseinander"""
+        """ganze Nachrichten an die DIN-Buchse; die Sperre hält Thru und eigene Nachrichten auseinander.
+        Schreibt alles (auch wenn das System nur einen Teil auf einmal nimmt); ein Fehler wird nie verschluckt."""
         fd = self.din_fd
         if fd is None:
             return False
         with self.din_sperre:
             try:
-                while d:
-                    n = os.write(fd, d)
-                    d = d[n:]
-            except OSError:
+                rest = memoryview(d)
+                while rest:
+                    try:
+                        n = os.write(fd, rest)
+                    except BlockingIOError:                     # Puffer voll (sollte blockierend nie kommen): kurz warten
+                        time.sleep(0.001)
+                        continue
+                    rest = rest[n:]
+            except OSError as e:
+                self.din_schliessen(fd, f"Schreibfehler: {e}")
                 return False
+        self.din_geschrieben = time.time()
+        self.din_bytes += len(d)
         return True
 
-    def _din_schreiben(self):
-        while self.laeuft and self.din_fd is not None:
-            d = self.roh_aus.get()
-            if "MIDI-Buchse" in self.aus_aus:
+    def _din_schreiben(self, fd, gen=None):
+        gen = self.din_gen if gen is None else gen
+        while self.laeuft and self.din_fd == fd and self.din_gen == gen:
+            try:
+                d = self.roh_aus.get(timeout=1.0)
+            except queue.Empty:
                 continue
-            if not self.din_senden(d):
-                break
+            if "MIDI-Buchse" in self.aus_aus or self.din_gen != gen:
+                continue
+            self.din_senden(d)
 
     # ---- ohne JACK: stumm weiterlaufen (PC, Tests) ----
     def stumm_starten(self):
@@ -965,7 +1055,8 @@ class Maschine:
             ein.append("MIDI-Buchse")
             aus.append("MIDI-Buchse")
         tl = self.thru_letzt
-        return {"ein": ein, "aus": aus, "ein_aus": sorted(self.ein_aus), "aus_aus": sorted(self.aus_aus), "din": self.din_status, "din_baud": self.din_baud,
+        return {"ein": ein, "aus": aus, "ein_aus": sorted(self.ein_aus), "aus_aus": sorted(self.aus_aus), "din": self.din_status, "din_baud": self.din_baud, "din_fehler": self.din_fehler,
+                "din_geschrieben": self.din_geschrieben, "din_bytes": self.din_bytes,
                 "usbmikro": self.usb.zustand() if self.usb is not None else [],
                 "thru": self.thru, "thru_letzt": [nachricht_text(tl[0]), tl[1]] if tl else None,
                 "spieler": sorted(self.spieler)}

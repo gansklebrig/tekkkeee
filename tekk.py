@@ -125,8 +125,8 @@ def version():
 
 
 def midi_umstellen(e):
-    """Einmalig (1.04): ältere Einstellungen auf den sicheren MIDI-Stand bringen. Auf der Bühne spielte die Handpan die gewählte
-    Spur und der Synth an der DIN-Buchse bekam alle Spuren der Maschine. Jetzt: gespielte Noten nur mithören, keine Noten der
+    """Einmalig (1.04): ältere Einstellungen auf den sicheren MIDI-Stand bringen. Auf der Bühne spielte die Handpan wahllos und
+    laut die gewählte Spur. Jetzt: gespielte Noten nur mithören, keine Noten der
     Maschine nach außen. Danach gilt, was eingestellt wird. → True, wenn umgestellt wurde (dann speichern)."""
     if e.get("midi_v2"):
         return False
@@ -1664,11 +1664,29 @@ class App:
         return f"an · zuletzt weitergeleitet: {tl[0]} vor {vor} s" if vor < 3600 else f"an · zuletzt weitergeleitet: {tl[0]} vor über einer Stunde"
 
     def din_text(self):
-        d = self.geraete.get("din", "")
-        if d == "direkt" and self.geraete.get("din_baud"):
-            return "DIN-Buchse direkt · " + self.geraete["din_baud"]
-        return {"direkt": "DIN-Buchse direkt", "über JACK": "über JACK", "belegt": "DIN-Buchse belegt (ein anderes Programm hat sie)",
-                "geht nicht": "DIN-Buchse lässt sich nicht öffnen"}.get(d, "nicht gefunden")
+        g = self.geraete
+        d = g.get("din", "")
+        if d == "direkt":
+            t = "DIN-Buchse direkt" + (" · " + g["din_baud"] if g.get("din_baud") else "")
+        elif d == "über JACK":
+            t = "über JACK"
+        elif d == "belegt":
+            return "DIN-Buchse belegt " + (g.get("din_fehler") or "(ein anderes Programm hat sie)")
+        elif d == "geht nicht":
+            return "DIN-Buchse geht nicht: " + (g.get("din_fehler") or "lässt sich nicht öffnen")
+        else:
+            return "nicht gefunden"
+        return t + " · " + self.din_aus_text()
+
+    def din_aus_text(self):
+        z = self.geraete.get("din_geschrieben")
+        if not z:
+            return "an den DIN-Ausgang noch nichts geschrieben"
+        try:
+            vor = max(0, int(time.time() - float(z)))
+        except (TypeError, ValueError):
+            return ""
+        return f"zuletzt an DIN-Ausgang geschrieben vor {vor} s" if vor < 3600 else "an den DIN-Ausgang seit über einer Stunde nichts"
 
     # ---- Mithören: gespielte Noten (Handpan …) → Tonart ----
     def gehoert_text(self):
@@ -2226,13 +2244,14 @@ class App:
               {"text": "Takt nach außen senden (Clock, Start, Stop)", "wert": janein("clock_senden"), "dreh": schalter("clock_senden")},
               {"text": "MIDI-Thru: was an den Eingängen ankommt, geht an die Ausgänge weiter", "wert": janein("midi_thru"), "dreh": schalter("midi_thru")},
               {"text": "MIDI-Thru", "wert": self.thru_text},
-              {"text": "DIN-Eingang", "wert": self.din_text},
+              {"text": "DIN-Buchse", "wert": self.din_text},
               {"text": "Noten der Maschine nach außen senden (alle Spuren, Kanal je Spur im Klang)", "wert": janein("noten_senden"), "dreh": schalter("noten_senden")},
               {"text": "MIDI-Kanal für gespielte Noten", "wert": lambda: "alle" if not e["midi_kanal"] else str(e["midi_kanal"]),
                "dreh": lambda d: (e.__setitem__("midi_kanal", (e["midi_kanal"] + d) % 17), json_speichern(EINST, e), self.einst_senden())},
               {"text": "Metronom", "wert": janein("metronom"), "dreh": schalter("metronom")},
               {"kopf": True, "text": "Mitspielen: Handpan oder Tastatur per MIDI"},
               {"text": "MIDI-Thru", "wert": self.thru_text},
+              {"text": "DIN-Buchse", "wert": self.din_text},
               {"text": "Gehört", "wert": self.gehoert_text},
               {"text": "Tonart daraus", "wert": self.tonart_text, "ok": self.tonart_aus_gehoert},
               {"text": "Tonart folgt von selbst dem, was gespielt wird", "wert": janein("tonart_folgt"), "dreh": schalter("tonart_folgt", False)},

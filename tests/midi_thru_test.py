@@ -92,14 +92,16 @@ m = maschine.Maschine()
 geraet, buchse = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)    # „geraet“: Handpan/Synth-Seite, „buchse“: das fd der Maschine
 m.din_fd = buchse.fileno()
 m.din_status = "direkt"
-threading.Thread(target=m._din_lesen, daemon=True).start()
-threading.Thread(target=m._din_schreiben, daemon=True).start()
+threading.Thread(target=m._din_lesen, args=(m.din_fd,), daemon=True).start()
+threading.Thread(target=m._din_schreiben, args=(m.din_fd,), daemon=True).start()
 geraet.sendall(roh)
 d = lesen_bis(geraet, sum(len(x) for x in soll))
 teile, grund = zerlegen(d)
 pruef(teile == soll, f"am DIN-Ausgang genau die Kanal-Nachrichten, ohne Clock/SysEx/Active Sensing ({d.hex()}) {grund}")
 pruef(m.thru_letzt is not None and maschine.nachricht_text(m.thru_letzt[0]) == "C4 los", "„zuletzt weitergeleitet“ steht für die Anzeige bereit")
 pruef(len(m.roh_ein) >= len(soll), "dieselben Noten gehen auch an die Maschine (Gehört, Tonart)")
+pruef(m.din_geschrieben and time.time() - m.din_geschrieben < 5 and m.din_bytes == sum(len(x) for x in soll),
+      f"„zuletzt an DIN-Ausgang geschrieben“ und Byte-Zähler stimmen ({m.din_bytes} Bytes)")
 m.roh_ein.clear()
 st = m.geraete()
 pruef(st.get("din") == "direkt" and st.get("thru") is True and st.get("thru_letzt") and st["thru_letzt"][0] == "C4 los",
@@ -152,6 +154,49 @@ pruef(lesen_bis(geraet, 1, 0.6) == b"", "Ausgang „MIDI-Buchse“ abgeschaltet:
 m.aus_aus = set()
 m.laeuft = False
 geraet.close()
+
+# ---------- 2b. echtes serielles Gerät (Pseudo-Terminal): Thru und eigene Noten kommen nachweislich am fd an ----------
+print("Pseudo-Terminal als DIN-Buchse (wie /dev/ttyAMA0, über den ganzen Weg: öffnen, roh stellen, Baudrate, lesen, schreiben)")
+import pty  # noqa: E402
+import termios  # noqa: E402
+haupt, neben = pty.openpty()
+os.environ.pop("TM_KEIN_DIN", None)
+maschine.DIN = os.ttyname(neben)
+mp = maschine.Maschine()
+mp._din_pruefen()
+pruef(mp.din_status == "direkt" and mp.din_fd is not None, f"Pseudo-Terminal direkt geöffnet ({mp.din_status} {mp.din_fehler}) · {mp.din_baud}")
+pruef(mp.din_baud.startswith("31250") or mp.din_baud.startswith("38400 Baud (Overlay"), "Baudrate steht fest und wird angezeigt: " + mp.din_baud)
+attr = termios.tcgetattr(neben)
+pruef(not attr[3] & (termios.ICANON | termios.ECHO), "roh gestellt (kein Zeilenpuffer, kein Echo)")
+os.write(haupt, bytes([0x90, 57, 100, 59, 100, 0xF8, 0x80, 57, 0]))
+d = b""
+ende = time.time() + 3
+while len(d) < 9 and time.time() < ende:
+    try:
+        os.set_blocking(haupt, False)
+        d += os.read(haupt, 64)
+    except BlockingIOError:
+        time.sleep(0.02)
+pruef(d == bytes([0x90, 57, 100, 0x90, 59, 100, 0x80, 57, 0]), f"Thru kommt am Ausgang der Buchse an ({d.hex()})")
+mp.roh_aus.put_nowait(bytes([0xB2, 74, 30]))
+d = b""
+ende = time.time() + 3
+while len(d) < 3 and time.time() < ende:
+    try:
+        d += os.read(haupt, 64)
+    except BlockingIOError:
+        time.sleep(0.02)
+pruef(d == bytes([0xB2, 74, 30]), f"eigene Nachrichten der Maschine kommen am Ausgang der Buchse an ({d.hex()})")
+pruef(mp.geraete().get("din_geschrieben") is not None and mp.geraete().get("din_baud"), "Geräteliste fürs Menü: Baudrate und „zuletzt geschrieben“")
+fd_alt = mp.din_fd
+mp.din_schliessen(fd_alt, "Probe")
+pruef(mp.din_fd is None and mp.din_status == "geht nicht", "nach einem Fehler wird die Buchse geschlossen …")
+mp._din_pruefen()
+pruef(mp.din_fd is not None and mp.din_status == "direkt", "… und beim nächsten Nachsehen wieder geöffnet")
+benutzer = maschine.tty_benutzer(maschine.DIN, ich=-1)
+pruef(bool(benutzer), f"wer die Buchse offen hat, wird erkannt ({', '.join(benutzer)})")
+mp.laeuft = False
+os.environ["TM_KEIN_DIN"] = "1"
 
 print("31250 Baud an der DIN-Buchse (stty kennt das nicht)")
 try:

@@ -1505,9 +1505,8 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
 
 ## Neu in Version 1.04: Handpan und MIDI-Thru
 
-Bei einer Vorführung spielte die Handpan an der DIN-Buchse wahllos Klänge der Maschine, alles war viel zu laut, und beim
-Synth am DIN-Ausgang (Streichfett) kam nicht das an, was gespielt wurde, sondern die Spuren der Tekk-Maschine. Das ist jetzt
-anders:
+Bei einer Vorführung lösten die Töne der Handpan an der DIN-Buchse wahllos und viel zu laut die gerade gewählte Spur der
+Maschine aus, und beim Synth am DIN-Ausgang (Streichfett) kam gar nichts an – Thru gab es nicht. Das ist jetzt anders:
 
 - **Handpan nur mithören.** Gespielte Noten (Handpan, Keytar …) lösen keinen Klang der Maschine mehr aus. „Gehört“ zeigt
   die Töne weiter, „Tonart daraus“ und „Tonart folgt von selbst“ funktionieren wie bisher. Wer doch wieder mit der Handpan
@@ -1518,8 +1517,8 @@ anders:
   eingestellt). Nie zurück an das Gerät, von dem es kam, und nie an ein Gerät, das selbst Noten spielt – so entstehen keine
   Schleifen. An der DIN-Buchse geht es gleich beim Lesen wieder hinaus, ohne Umweg über den Ton – so kurz wie möglich.
   Abschalten: Menü → Takt und MIDI → „MIDI-Thru“.
-- **Die Tekk-Maschine schickt keine Spuren mehr nach außen.** „Noten der Maschine nach außen senden“ ist jetzt
-  aus. Beim ersten Start von 1.04 wird das einmal umgestellt (dazu „nur mithören“); danach gilt, was man einstellt.
+- **Die Tekk-Maschine schickt ihre Spuren nicht nach außen** (sonst landen sie zwischen den Handpan-Tönen auf dem Synth).
+  „Noten der Maschine nach außen senden“ ist jetzt aus. Beim ersten Start von 1.04 wird das einmal umgestellt (dazu „nur mithören“); danach gilt, was man einstellt.
   Schaltet man es wieder ein, gehen die Spur-Noten trotzdem nie an ein USB-Gerät, das selbst Noten spielt (Handpan, Keytar,
   Controller – zählt, wenn in den letzten 5 Minuten Noten von dort kamen). Der Takt nach außen (Clock) bleibt, wie er war.
 - **Vor dem Auftritt nachsehen (2 Sekunden):** Menü → „Takt und MIDI“ oder „Mitspielen“. Die Zeile „MIDI-Thru“ zeigt
@@ -1531,3 +1530,23 @@ anders:
 - Beim Start der Ton-Maschine gilt bis zum Eintreffen der Einstellungen ebenfalls: nur mithören, keine Noten nach außen.
 - Running Status (Statusbyte nur einmal, wie es viele Geräte senden) wird richtig gelesen; was weitergeht, hat immer ein
   vollständiges Statusbyte, und Weitergeleitetes und eigene Nachrichten mischen sich nie mitten in einer Nachricht.
+
+## Neu in Version 1.05: Was geht wirklich an die DIN-Buchse hinaus?
+
+Am Streichfett kam auf der Bühne über die DIN-Buchse gar nichts an. Gründe, die im Code gefunden und behoben sind:
+
+- **Falsche Baudrate.** Ohne das Overlay „midi-uart“ braucht die Buchse 31250 Baud. `stty` kennt diese Zahl nicht, und bis
+  1.04 fiel die Maschine dann still auf 38400 Baud zurück – der Synth bekam nur Kauderwelsch. Jetzt wird 31250 direkt
+  gesetzt (termios2); mit dem Overlay bleibt es bei 38400 (das Overlay macht daraus 31250 an der Buchse).
+- **Ein Schreibfehler hielt den Ausgang für immer an.** Ging das Schreiben einmal schief, blieb der Schreib-Faden stehen,
+  und bis zum Neustart ging nichts mehr hinaus. Jetzt wird die Buchse geschlossen, der Grund protokolliert und nach 2 s
+  neu geöffnet.
+- **Zwei Programme an einer Buchse.** Hat ein anderes Programm (z. B. ttymidi) die Buchse offen, teilen sich beide die
+  Bytes zufällig – Noten kämen zerstückelt an. Die Maschine öffnet sie dann nicht selbst und zeigt, wer sie hat.
+- Die Spuren der Maschine hatten außerdem keinen MIDI-Kanal (Spur → Ton → „MIDI-Kanal raus“ steht von Haus aus auf „aus“) –
+  auch deshalb ging von ihr nichts hinaus. Für die Handpan am Synth ist das egal: das macht jetzt MIDI-Thru.
+
+**Im Menü sehen (Takt und MIDI oder Mitspielen), Zeile „DIN-Buchse“:**
+„DIN-Buchse direkt · 31250 Baud · zuletzt an DIN-Ausgang geschrieben vor 2 s“ – nach einem Handpan-Schlag muss dort eine
+kleine Zahl stehen. „an den DIN-Ausgang noch nichts geschrieben“ heißt: es kam nichts an oder Thru ist aus. „belegt von …“
+nennt das Programm, das die Buchse festhält; „über JACK“ heißt, ein anderes Programm (ttymidi) liest sie für alle.
