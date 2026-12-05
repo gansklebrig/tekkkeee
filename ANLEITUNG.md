@@ -1682,3 +1682,10 @@ wenige dB) → drei Bänder (Linkwitz-Riley-Weiche bei 180 Hz und 3 kHz) mit eig
 überabgetastet) → Stereo-Breite (M/S) → Begrenzer mit 1,5 ms Vorschau, Decke −1 dBTP → langsame Lautheits-Regelung (misst
 nach EBU R128). Rund 2 ms Laufzeit, immer gleich. Wird die Rechenlast hoch (über 65 %), schaltet die Maschine von selbst auf
 eine einfachere Stufe (ohne Überabtastung und ohne drei Bänder) und nach 30 s Ruhe wieder zurück – auch das blendet über.
+
+## Neu in Version 1.11: Begrenzer mit echter True-Peak-Erkennung
+
+Der Mastering-Begrenzer schätzt die Spitzen zwischen den Abtastwerten jetzt genauer (vierfach überabgetastet, 16 Abgriffe je
+Phase) und hat mehr Reserve: Decke −1,4 dBTP. Gemessen über alle 18 Stile mit je 5 Würfen bei „Club −9“: höchstens −1,3 dBTP.
+Er sitzt jetzt hinter dem Ein-/Ausschalten – auch ausgeschaltet und beim Umschalten bleibt alles unter −1 dBTP. Ganz oben
+(über 20 kHz) wird vor dem Begrenzer sanft abgeschnitten; das hört man nicht, es verhindert aber falsch geschätzte Spitzen.

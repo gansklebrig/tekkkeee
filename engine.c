@@ -529,9 +529,10 @@ float tm_in_tune_halbton(void) { return AT.halbton; }
      gegen Matsch, Luft) → Kleber (RMS-Bus-Kompressor 2 : 1) → drei Bänder (Linkwitz-Riley 4. Ordnung bei 180 Hz und 3 kHz) mit
      eigener Dynamik und Bass-Obertönen → Band/Röhre (2-fach überabgetastet; bei Last als Polynom ohne Überabtastung)
      → Stereo-Breite (M/S, Breite nur über 200 Hz, unter 120 Hz mono) → Begrenzer mit 1,5 ms Vorschau, Decke −1 dBTP
-     (Zwischenwerte vierfach geschätzt).
+     (True-Peak: Zwischenwerte vierfach überabgetastet, Polyphasen-FIR mit 16 Abgriffen je Phase).
    Alles echtzeitfest: kein Speicher im Rückruf, keine Sperren, Regelwerte nur alle 16 Werte neu, winzige Zahlen werden genullt.
    Ein- und Ausschalten blendet über (80 ms); die Laufzeit (≈ 2 ms) bleibt dabei immer gleich – kein Sprung, kein Knacks.
+   Der Begrenzer sitzt hinter dem Überblenden: auch ausgeschaltet und beim Umschalten bleibt alles unter −1 dBTP (Decke −1,4).
    Profil-Werte gleiten (rund 3 s): ein Stilwechsel morpht den Klang, er springt nie. */
 enum { MA_AN, MA_ZIEL, MA_WAERME, MA_BREITE, MA_TIEF, MA_MITTE, MA_LUFT, MA_KLEBER, MA_MEHRBAND, MA_SAETT, MA_OBERTON,
        MA_DUCK, MA_MONO, MA_PBREITE, MA_STUFE, MA_N };
@@ -565,6 +566,7 @@ static inline float zu_db(float x) { return 20.0f * lg10(x + 1e-12f); }
 #define MS_OSD 15                                    /* Laufzeit des Überabtastens in Werten der normalen Rate */
 #define MS_LMAX 256                                  /* größte Vorschau des Begrenzers */
 #define MS_VMAX 512                                  /* Verzögerung für den unbearbeiteten Weg */
+#define MS_TPN 16                                    /* Zwischenwert-Schätzung: 16 Abgriffe je Phase (Polyphasen-FIR, 4-fach) */
 #define MS_KT 16                                     /* Regelwerte alle 16 Werte */
 static struct {
     float ziel[MA_N], ist[MA_N]; int aktiv; float mix, stufe;
@@ -585,7 +587,7 @@ static struct {
     /* Breite */
     Bq w200; BqZ wz[5]; Bq w120; float breite;
     /* Begrenzer */
-    float tp[3][8]; float lx[2][8]; int L; float ldl[2][MS_LMAX + 8]; int lw; float hq_v[MS_LMAX + 2]; long long hq_i[MS_LMAX + 2]; int hq_a, hq_e; long long lpos;
+    float tp[3][MS_TPN]; float tp_summe; Bq nyq; BqZ nyqz[2]; float lx[2][MS_TPN]; int L; float ldl[2][MS_LMAX + 8]; int lw; float hq_v[MS_LMAX + 2]; long long hq_i[MS_LMAX + 2]; int hq_a, hq_e; long long lpos;
     float box[MS_LMAX]; double box_s; int box_i; float lenv, lrel, decke, l_gr_max, spitze;
     /* unbearbeiteter Weg (gleich lang verzögert) */
     float vd[2][MS_VMAX]; int vw, vlat;
@@ -622,18 +624,24 @@ static void ms_init(double sr) {
       for (int i = 0; i < MS_OS; i++) { int k = 2 * i - 15; float x = (float)k, w = 0.42f + 0.5f * cosf(PI * x / 16.0f) + 0.08f * cosf(2 * PI * x / 16.0f);
         MS.hb[i] = sinf(PI * x / 2) / (PI * x) * w; sum += MS.hb[i]; }
       for (int i = 0; i < MS_OS; i++) MS.hb[i] *= 0.5f / sum; }
-    /* vierfache Zwischenwerte (je 8 Abgriffe, gefenstertes sinc) für die Spitzen-Schätzung des Begrenzers */
+    /* echte True-Peak-Erkennung: vierfach überabgetastet mit einem Polyphasen-FIR (je Phase 16 Abgriffe, gefenstertes sinc,
+       Blackman über ±8,5 Werte) – die drei Zwischenwerte zwischen x[7] und x[8]. tp_summe = Σ|h| der ungünstigsten Phase:
+       liegt das Fenster darunter sicher unter der Decke, braucht es die Zwischenwerte gar nicht (spart Rechenzeit). */
+    MS.tp_summe = 1.0f;
+    MS.nyq = bq_entwurf(0, 20000, 0.70710678f, 0, s);      /* vor dem Begrenzer: nichts dicht an der Nyquist-Grenze – dort wären die Zwischenwerte am größten und am schwersten zu schätzen */
     for (int p = 0; p < 3; p++) {
-        float fr = 0.25f * (p + 1), sum = 0;
-        for (int j = 0; j < 8; j++) { float t = fr - (float)(j - 3), w = 0.5f + 0.5f * cosf(PI * t / 4.5f);
+        float fr = 0.25f * (p + 1), sum = 0, betrag = 0;
+        for (int j = 0; j < MS_TPN; j++) { float t = fr - (float)(j - 7), u = t / 8.5f;
+            float w = 0.42f + 0.5f * cosf(PI * u) + 0.08f * cosf(2 * PI * u);
             MS.tp[p][j] = (fabsf(t) < 1e-6f ? 1.0f : sinf(PI * t) / (PI * t)) * w; sum += MS.tp[p][j]; }
-        for (int j = 0; j < 8; j++) MS.tp[p][j] /= sum;
+        for (int j = 0; j < MS_TPN; j++) { MS.tp[p][j] /= sum; betrag += fabsf(MS.tp[p][j]); }
+        if (betrag > MS.tp_summe) MS.tp_summe = betrag;
     }
     MS.L = (int)(s * 0.0015f + 0.5f); if (MS.L < 8) MS.L = 8; if (MS.L > MS_LMAX) MS.L = MS_LMAX;
-    MS.lrel = 1.0f - expf(-1.0f / (s * 0.08f)); MS.lenv = 1; MS.decke = 0.87f;           /* −1,2 dBFS: etwas Luft unter −1 dBTP */
+    MS.lrel = 1.0f - expf(-1.0f / (s * 0.08f)); MS.lenv = 1; MS.decke = 0.85f;           /* −1,4 dBTP: 0,4 dB Reserve unter −1 dBTP (Messfilter, MP3, Wandler) */
     for (int i = 0; i < MS.L; i++) MS.box[i] = 1.0f;
     MS.box_s = MS.L;
-    MS.vlat = MS_OSD + MS.L + 3;
+    MS.vlat = MS_OSD;                                         /* der unbearbeitete Weg wartet auf die Sättigung, dann gemeinsam in den Begrenzer */
     ms_leeren();
 }
 /* Zustand aller Filter löschen (nach einem kaputten Wert oder vor dem Wiederanlauf) – Einstellungen bleiben */
@@ -653,7 +661,7 @@ static void ms_leeren(void) {
     memset(MS.eq, 0, sizeof(MS.eq)); memset(MS.xz, 0, sizeof(MS.xz)); memset(MS.obz, 0, sizeof(MS.obz)); memset(MS.wz, 0, sizeof(MS.wz));
     memset(MS.osx, 0, sizeof(MS.osx)); memset(MS.ose, 0, sizeof(MS.ose)); memset(MS.oso, 0, sizeof(MS.oso));
     memset(MS.dcx, 0, sizeof(MS.dcx)); memset(MS.dcy, 0, sizeof(MS.dcy)); memset(MS.lx, 0, sizeof(MS.lx)); memset(MS.ldl, 0, sizeof(MS.ldl));
-    memset(MS.vd, 0, sizeof(MS.vd)); MS.kl_det = MS.kl_gr = 0; MS.kenv = 0;
+    memset(MS.vd, 0, sizeof(MS.vd)); memset(MS.nyqz, 0, sizeof(MS.nyqz)); MS.kl_det = MS.kl_gr = 0; MS.kenv = 0;
     for (int b = 0; b < 3; b++) { MS.bdet[b] = 0; MS.bgr[b] = 0; MS.bg[b] = 1; MS.bgs[b] = 0; MS.bmit[b] = -40; }
     MS.hq_a = MS.hq_e = 0; MS.lpos = 0; for (int i = 0; i < MS.L; i++) MS.box[i] = 1.0f;
     MS.box_s = MS.L; MS.box_i = 0; MS.lenv = 1; MS.kl_g = 1; MS.kl_gs = 0;
@@ -748,6 +756,7 @@ static void ms_regeln(void) {
     bq_null(&MS.eq[0][0]); bq_null(&MS.eq[1][0]); for (int c = 0; c < 2; c++) for (int j = 0; j < 4; j++) bq_null(&MS.eq[c][j]);
     for (int c = 0; c < 2; c++) { for (int j = 0; j < 9; j++) bq_null(&MS.xz[c][j]); bq_null(&MS.obz[c]); for (int j = 0; j < 2; j++) { bq_null(&MS.kein[c][j]); bq_null(&MS.kaus[c][j]); } }
     for (int j = 0; j < 5; j++) bq_null(&MS.wz[j]);
+    bq_null(&MS.nyqz[0]); bq_null(&MS.nyqz[1]);
     if (MS.kl_det < 1e-20f) MS.kl_det = 0;
     for (int b = 0; b < 3; b++) if (MS.bdet[b] < 1e-20f) MS.bdet[b] = 0;
 }
@@ -781,24 +790,27 @@ static void ms_block_fertig(void) {
     MS.g_schritt = (ziel - MS.g_lin) / MS.blen;
 }
 
-/* Begrenzer mit Vorschau: Spitze (mit vierfach geschätzten Zwischenwerten) → nötige Verstärkung → Minimum über L halten →
+/* Begrenzer mit Vorschau: True-Peak (vierfach überabgetastete Zwischenwerte) → nötige Verstärkung → Minimum über L halten →
    Release → gleitender Mittelwert über L. So ist die Verstärkung an jeder Spitze schon unten, wenn sie ankommt, und ändert
-   sich nur weich. Laufzeit L + 3 Werte. */
+   sich nur weich. Laufzeit L + 7 Werte. */
 static inline void ms_begrenzen(float *l, float *r) {
     int L = MS.L;
-    for (int c = 0; c < 2; c++) { float *x = MS.lx[c]; for (int i = 0; i < 7; i++) x[i] = x[i + 1]; x[7] = c ? *r : *l; }   /* (ohne memmove: die Handy-Fassung kennt es nicht) */
-    float p = 0;
-    for (int c = 0; c < 2; c++) {
+    *l = bq(&MS.nyq, &MS.nyqz[0], *l); *r = bq(&MS.nyq, &MS.nyqz[1], *r);
+    for (int c = 0; c < 2; c++) { float *x = MS.lx[c]; for (int i = 0; i < MS_TPN - 1; i++) x[i] = x[i + 1]; x[MS_TPN - 1] = c ? *r : *l; }   /* (ohne memmove: die Handy-Fassung kennt es nicht) */
+    float p = 0, fmax = 0;
+    for (int c = 0; c < 2; c++) for (int j = 0; j < MS_TPN; j++) { float a = fabsf(MS.lx[c][j]); if (a > fmax) fmax = a; }
+    if (fmax * MS.tp_summe <= MS.decke) p = fabsf(MS.lx[0][7]) > fabsf(MS.lx[1][7]) ? fabsf(MS.lx[0][7]) : fabsf(MS.lx[1][7]);   /* kann nirgends über die Decke */
+    else for (int c = 0; c < 2; c++) {
         const float *x = MS.lx[c];
-        float a = fabsf(x[3]); if (a > p) p = a;
-        a = fabsf(x[4]); if (a > p) p = a;
+        float a = fabsf(x[7]); if (a > p) p = a;
+        a = fabsf(x[8]); if (a > p) p = a;
         for (int q = 0; q < 3; q++) {
             const float *h = MS.tp[q];
-            float v = h[0] * x[0] + h[1] * x[1] + h[2] * x[2] + h[3] * x[3] + h[4] * x[4] + h[5] * x[5] + h[6] * x[6] + h[7] * x[7];
+            float v = 0; for (int j = 0; j < MS_TPN; j++) v += h[j] * x[j];
             v = fabsf(v); if (v > p) p = v;
         }
     }
-    /* Zwischenwert zwischen x[3] und x[4] – die nötige Verstärkung gilt für beide Nachbarn */
+    /* Zwischenwerte zwischen x[7] und x[8] – die nötige Verstärkung gilt für beide Nachbarn */
     float g = p > MS.decke ? MS.decke / p : 1.0f;
     /* Minimum der letzten L Werte: Warteschlange, vorn steht immer das kleinste (größere davor fliegen beim Anhängen raus) */
     long long pos = MS.lpos++;
@@ -811,9 +823,9 @@ static inline void ms_begrenzen(float *l, float *r) {
     MS.box_s += env - MS.box[MS.box_i]; MS.box[MS.box_i] = env; if (++MS.box_i >= L) MS.box_i = 0;
     if ((pos & 4095) == 0) { double s = 0; for (int i = 0; i < L; i++) s += MS.box[i]; MS.box_s = s; }
     float gg = (float)(MS.box_s / L); if (gg > 1) gg = 1;
-    /* verzögertes Signal: x[3] ist 4 Werte alt, dazu L − 1 */
+    /* verzögertes Signal: x[7] ist 8 Werte alt, dazu L − 1 */
     int w = MS.lw, rd = (w - (L - 1) + MS_LMAX + 8) % (MS_LMAX + 8);
-    MS.ldl[0][w] = MS.lx[0][3]; MS.ldl[1][w] = MS.lx[1][3]; MS.lw = (w + 1) % (MS_LMAX + 8);
+    MS.ldl[0][w] = MS.lx[0][7]; MS.ldl[1][w] = MS.lx[1][7]; MS.lw = (w + 1) % (MS_LMAX + 8);
     float yl = MS.ldl[0][rd] * gg, yr = MS.ldl[1][rd] * gg;
     float gr = -zu_db(gg); if (gr > MS.l_gr_max) MS.l_gr_max = gr;
     *l = clampf(yl, -MS.decke, MS.decke); *r = clampf(yr, -MS.decke, MS.decke);
@@ -895,7 +907,6 @@ static inline void ms_kette(float *pl, float *pr) {
         si += (MS.breite - 1.0f) * bq(&MS.w200, &MS.wz[4], si);
         l = mi + si; r = mi - si;
     }
-    ms_begrenzen(&l, &r);
     *pl = l; *pr = r;
 }
 
@@ -921,6 +932,8 @@ static inline void ms_wert(float ein_l, float ein_r, float *l, float *r) {
         ms_kette(&wl, &wr);
         tl += MS.mix * (wl - tl); tr += MS.mix * (wr - tr);
     }
+    /* Begrenzer (True-Peak, Vorschau) hinter dem Überblenden: auch der unbearbeitete Weg und jedes Umschalten bleiben unter −1 dBTP */
+    ms_begrenzen(&tl, &tr);
     *l = tl; *r = tr;
     {   /* Lautheit und Spitze am Ausgang */
         float a = bq(&MS.k2, &MS.kaus[0][1], bq(&MS.k1, &MS.kaus[0][0], tl)), b = bq(&MS.k2, &MS.kaus[1][1], bq(&MS.k1, &MS.kaus[1][0], tr));

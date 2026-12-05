@@ -200,6 +200,15 @@ for laut, ziel in (("zuhause", -14.0), ("club", -9.0)):
     L = lufs_integriert(x[RATE * 12:])
     pruef(abs(L - ziel) <= 1.0 and true_peak_db(x) <= -1.0, f"{laut}: {L:.2f} LUFS (Ziel {ziel:.0f} ±1), {true_peak_db(x):.2f} dBTP")
 
+print("Club −9 über mehrere Stile und Saaten: nie über −1 dBTP (Reserve: Decke −1,4 dBTP)")
+_tp = []
+for stil, saat in (("Tekk", 8), ("Techno", 5), ("Glitch-Hop", 11), ("Psy-Bounce", 5), ("Hardtekk", 11), ("Dubstep", 23)):
+    m = neue_maschine()
+    track(m, stil, saat)
+    master(m, dict(EINST, master_laut="club"), stil)
+    _tp.append((true_peak_db(rechnen(m, 15)), stil, saat))
+pruef(max(_tp)[0] <= -1.0, "höchster True-Peak " + " · ".join(f"{s_} {sa_}: {v_:.2f}" for v_, s_, sa_ in sorted(_tp, reverse=True)[:3]))
+
 print("Ein-/Ausschalten knackfrei, Stilwechsel morpht")
 
 
