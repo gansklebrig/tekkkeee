@@ -26,7 +26,8 @@ function pruefe(ok, text) { geprueft++; if (!ok) { fehler.push(text); console.lo
   };
   await p.tap("#spiel"); await p.waitForTimeout(400);
   await p.tap('#leiste [data-v="live"]'); await p.waitForTimeout(300);
-  await p.evaluate(() => { T.e.live_pads = false; zeichnen(); }); await p.waitForTimeout(100);
+  // (Mastering aus: seine Lautheits-Regelung gleicht den leiseren, dumpferen Klang absichtlich aus – hier zählt nur der Filter)
+  await p.evaluate(() => { T.e.live_pads = false; T.e.master_an = false; masterSenden(); zeichnen(); }); await p.waitForTimeout(100);
   await p.evaluate(() => { window.__log = []; const alt = window.ton; window.ton = (x) => { window.__log.push(JSON.stringify(x)); return alt(x); }; });
   const xy = await box("#xy"), f1 = await box("#mitte [data-h]", 0), f2 = await box("#mitte [data-h]", 2);
 
