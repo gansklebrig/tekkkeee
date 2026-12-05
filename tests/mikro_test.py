@@ -78,6 +78,48 @@ pruef(korb and os.path.isdir(korb) and bank not in [n for n, _ in mikro.baenke(T
 pruef(mikro.zurueckholen(TMP, korb) and bank in [n for n, _ in mikro.baenke(TMP)], "Rückgängig holt sie zurück")
 pruef(all(e["kennung"] is None for e in mikro.belegung(TMP, "● gibt es nicht")), "unbekannte Bank: acht leere Pads, kein Absturz")
 
+
+# ---------- 1.08: Aufnahme → Schnitt → Pad → Bank ----------
+print("Schnitt und eigene Bänke (1.08)")
+pruef(mikro.VORHOER_PLATZ == 4672 and mikro.VORHOER_PLATZ >= mikro.MIKRO_AB + mikro.BANK_PLAETZE * 8, "eigener Vorhör-Platz hinter den Bank-Plätzen")
+import re  # noqa: E402
+with open(os.path.join(os.path.dirname(HIER), "engine.c"), encoding="utf-8") as f_:
+    nsamp = int(re.search(r"#define NSAMP (\d+)", f_.read()).group(1))
+pruef(mikro.VORHOER_PLATZ < nsamp, f"… und den gibt es im Kern (NSAMP {nsamp})")
+von, bis = mikro.stille_grenzen(aufnahme)
+pruef(0.9 * R < von < 1.3 * R and bis < len(aufnahme) - 0.85 * R, f"Stille vorn und hinten erkannt ({von / R:.2f} s – {bis / R:.2f} s)")
+pruef(mikro.stille_grenzen(np.zeros(R)) == (0, R), "reine Stille: nichts abgeschnitten, kein Absturz")
+dauer_ton = 0.3 * np.sin(np.arange(R) * 0.05)
+pruef(mikro.stille_grenzen(dauer_ton) == (0, R), "gleichmäßiger Dauerton: nichts abgeschnitten, kein Absturz (Zufallstest fand das)")
+s_ = mikro.schnitt_signal(aufnahme, von, bis)
+pruef(s_ is not None and abs(len(s_) - (bis - von)) <= 1 and 0.85 < np.abs(s_).max() < 0.9, "Schnitt: genau der gewählte Teil, auf −1 dBFS")
+pruef(abs(s_[0]) < 1e-3 and abs(s_[-1]) < 1e-3, "weich ein- und ausgeblendet (kein Knacken)")
+pruef(mikro.schnitt_signal(aufnahme, 100, 200) is None and mikro.schnitt_signal(np.zeros(R), 0, R) is None, "zu kurz oder still → nichts")
+
+leer = mikro.neue_bank(TMP)
+pruef(leer.startswith(mikro.VORSILBE) and leer in [n for n, _ in mikro.baenke(TMP)], f"neue leere Bank „{leer}“ (Name gewürfelt)")
+pruef(mikro.pads_der_bank(TMP, leer) == [None] * 8, "… acht freie Pads")
+b_, p_ = mikro.schnitt_ablegen(TMP, aufnahme, von, bis, leer, 2)
+pruef(b_ == leer and p_ == 2, f"Schnitt liegt auf Pad 3 der eigenen Bank ({b_}, Pad {p_ + 1})")
+bel = mikro.belegung(TMP, leer)
+pruef(bel[2]["kennung"] and os.path.isfile(bel[2]["pfad"]) and bel[2]["pfad"].startswith(TMP), "… als WAV im Daten-Ordner, nie im Programm-Ordner")
+pruef(0.3 <= bel[2]["gain"] <= 2.5 and "laut" in mikro._info_lesen(mikro.bank_ordner(TMP, leer))["pads"][2], "… gemessen und gleich laut eingestellt wie die anderen Pads")
+b2, p2 = mikro.schnitt_ablegen(TMP, aufnahme, von, (von + bis) // 2, leer, None)
+pruef(b2 == leer and p2 == 0, "ohne Pad-Wahl: das nächste freie (Pad 1)")
+korb_vorher = len(os.listdir(os.path.join(TMP, "papierkorb")))
+mikro.schnitt_ablegen(TMP, aufnahme, von, bis, leer, 2)
+pruef(len(os.listdir(os.path.join(TMP, "papierkorb"))) == korb_vorher + 1, "Pad überschrieben: das alte liegt im Papierkorb")
+b3, p3 = mikro.schnitt_ablegen(TMP, aufnahme, von, bis, None, None)
+pruef(b3 and b3 != leer and p3 == 0, f"„neue Bank“ legt eine an ({b3})")
+neu = mikro.umbenennen(TMP, leer)
+namen = [n for n, _ in mikro.baenke(TMP)]
+pruef(neu and neu != leer and neu in namen and leer not in namen, f"umbenennen: {leer} → {neu}")
+pruef(mikro.belegung(TMP, neu)[2]["kennung"] is not None, "… die Pads bleiben drauf")
+pruef(mikro.umbenennen(TMP, "● gibt es nicht") is None, "unbekannte Bank umbenennen: nichts passiert")
+pruef(all(mikro.wuerfel_name({mikro.VORSILBE + "Rostige Säge"}) != "Rostige Säge" for _ in range(50)), "Würfel-Namen doppeln sich nie")
+korb = mikro.loeschen(TMP, neu)
+pruef(korb and os.path.dirname(korb) == os.path.join(TMP, "papierkorb"), "löschen: in den Ordner papierkorb")
+
 if fehler:
     print(f"Mikro-Test: {len(fehler)} Fehler")
     sys.exit(1)

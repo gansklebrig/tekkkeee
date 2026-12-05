@@ -580,9 +580,12 @@ class Maschine:
                 self.rec_q.put_nowait(np.stack([aus_l, aus_r], axis=1))
             except queue.Full:
                 pass
-        if self.mik_q is not None and ein_l is not None:      # Mikro-Aufnahme für die Pads: der rohe Eingang, mono
+        if self.mik_q is not None:                              # Aufnahme für die Pads, mono: der rohe Eingang oder der Gesamt-Ausgang
             try:
-                self.mik_q.put_nowait((ein_l + (ein_r if ein_r is not None else ein_l)) * 0.5)
+                if self.mik_quelle == "ausgang":
+                    self.mik_q.put_nowait((aus_l + aus_r) * 0.5)
+                elif ein_l is not None:
+                    self.mik_q.put_nowait((ein_l + (ein_r if ein_r is not None else ein_l)) * 0.5)
             except queue.Full:
                 pass
         self.block_nr += 1                                      # Zustand für die Anzeige: gut 40-mal je Sekunde genügt
@@ -1117,15 +1120,17 @@ class Maschine:
     # ---- Samples ----
     def _lader(self):
         while True:
-            slot, pfad, trig = self.lade_q.get()
-            self.sample_laden(slot, pfad, trig)
+            slot, pfad, trig, pad = self.lade_q.get()
+            self.sample_laden(slot, pfad, trig, pad)
             time.sleep(0.002)
 
-    def sample_laden(self, slot, pfad, trig=None):
+    def sample_laden(self, slot, pfad, trig=None, pad=None):
         try:
             self.kern.sample_setzen(int(slot), klang.wav_lesen(pfad, self.rate, max_sek=61))
             if trig is not None:                                # gleich anspielen (Vorhören beim Durchstöbern)
                 self.kern.befehl(self.kern.lib.tm_trigger, int(trig), 0, 110)
+            if pad is not None:                                 # als Pad anspielen, sobald geladen (Vorhören im Schnitt)
+                self.kern.befehl(self.kern.lib.tm_pad, int(slot), 1.0, float(pad), 0)
         except Exception as e:
             log("Sample:", pfad, e)
             self.melden(f"F Klang „{os.path.basename(pfad)}“ lässt sich nicht laden")
@@ -1176,9 +1181,11 @@ class Maschine:
 
     # ---- Mikro-Aufnahme für die Pads (höchstens 60 s; fertig = Meldung „M <pfad>“, die Oberfläche zerteilt sie) ----
     mik_q = None
+    mik_quelle = "mikro"
 
-    def mikro(self, an):
+    def mikro(self, an, quelle="mikro"):
         if an and self.mik_q is None:
+            self.mik_quelle = "ausgang" if quelle == "ausgang" else "mikro"
             ordner = os.path.join(DATEN, "samples", "mikro", "roh")
             os.makedirs(ordner, exist_ok=True)
             pfad = os.path.join(ordner, time.strftime("%Y-%m-%d %H.%M.%S.wav"))
@@ -1252,7 +1259,7 @@ class Maschine:
         elif c == "pad_send":
             k.befehl(L.tm_pad_send, float(b.get("echo", 0.3)), float(b.get("hall", 0.25)))
         elif c == "sample":
-            self.lade_q.put((b["slot"], b["pfad"], b.get("trig")))
+            self.lade_q.put((b["slot"], b["pfad"], b.get("trig"), b.get("pad")))
         elif c == "lagen":
             def zahl(x, std=0.0):
                 try:
@@ -1267,7 +1274,7 @@ class Maschine:
         elif c == "mitschnitt":
             self.mitschnitt(bool(b["an"]))
         elif c == "mikro":
-            self.mikro(bool(b["an"]))
+            self.mikro(bool(b["an"]), b.get("quelle", "mikro"))
         elif c == "usbmikro":
             if self.usb is None:
                 self.usb_wunsch = b                             # die Wache startet gleich – dann gilt das

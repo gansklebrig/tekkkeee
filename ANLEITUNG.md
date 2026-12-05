@@ -1582,3 +1582,52 @@ Alle MIDI-Kanäle stehen im Menü (MENU) im Abschnitt **„Takt und MIDI“** �
 **Beispiel – Handpan auf Kanal 1, Streichfett hört auf Kanal 5:** MENU → „Takt und MIDI“ → „MIDI-Thru: Kanal rein“ auf
 „Kanal 1“ (oder „alle“ lassen), „MIDI-Thru: Kanal raus“ auf „Kanal 5“. Nach einem Schlag auf die Handpan steht in der
 Zeile „MIDI-Thru“: „(Kanal 1 → 5)“.
+
+## Neu in Version 1.08: Mikro-Gain, Autotune zum Zuschalten, Aufnahmen selbst schneiden, eigene Pad-Bänke
+
+Alles steht im MENU – Abschnitte **„Mikro auf die Pads“** und **„Eingang (Handpan, Mikrofon, Instrument)“**.
+
+**Mikro-Gain** (wie in Barden Beats): für den Fall, dass vor dem Zynthian schon ein Lautstärkeregler sitzt (Mischer,
+Interface) und das Mikro zu leise ankommt.
+- MENU → Eingang → **„Mikro-Gain“**: −12 … +30 dB in 1-dB-Schritten (schnell gedreht 3 dB), Voreinstellung 0 dB. Gilt
+  sofort und bleibt nach dem Neustart.
+- Er sitzt gleich am Eingang, **vor allem anderen**: vor Autotune, Hall, Echo und dem Regler „Eingang“ (der bleibt die
+  Lautstärke im Mix).
+- Darunter **„Pegel am Eingang“**: Balken grün bis −12 dB, gelb bis −3 dB, rot darüber. Er zeigt den Pegel nach dem Gain –
+  auch, wenn „Eingang“ zugedreht ist (so lässt sich einpegeln, ohne dass etwas zu hören ist).
+- **Übersteuert** es, steht beim Gain „übersteuert!“, und oben kommt höchstens alle 8 s ein Hinweis: mit Gain über 0 dB
+  „Mikro-Gain runter“, bei 0 dB „schon vor dem Zynthian zu laut – am Mischer/Interface leiser“. Über −1 dB wird weich
+  begrenzt, damit auch +30 dB nie hart verzerren oder knallen.
+- Aufnahmen für die Pads nehmen weiter den unveränderten Eingang (sie werden ohnehin auf gleiche Lautheit gebracht).
+
+**Autotune zum Zuschalten:** MENU → Eingang → **„Autotune“** an/aus (antippen oder drehen). „An“ holt die zuletzt benutzte
+Stärke zurück; die Stärke selbst ist die Zeile „Stimme stimmen“ darunter (bis gut 40 % weich und natürlich, 100 % hart =
+Roboter). Korrigiert wird auf **Tonart und Leiter des Tracks** – folgt die Tonart der Handpan („Tonart folgt von selbst“),
+folgt die Korrektur mit. Das läuft im Klang-Kern in Echtzeit (Tonhöhe per YIN, Verschiebung mit zwei überblendeten
+Lese-Köpfen, rund 16 ms Verzögerung) – das gab es als „Stimme stimmen“ schon seit 0.67, neu ist der Schalter und der Hotkey.
+- **Hotkey:** MENU → Anzeige → „Halte-Tasten F1–F4 belegen“ → **„Autotune hart (Robot, solange gehalten)“**: Taste halten =
+  100 %, loslassen = wie vorher.
+- Geprüft im Test: ein Sinus mit 445 Hz kommt in A-Moll als 440 Hz heraus.
+
+**Aufnehmen und selbst schneiden:**
+- Aufnehmen wie bisher: **● Aufnehmen** im MENU oder auf der Bühne, **REC halten + PLAY** – oder neu als Hotkey
+  **„Mikro aufnehmen (solange gehalten)“** auf F1–F4: halten = aufnehmen, loslassen = fertig.
+- **„Aufnehmen von“**: Mikro / Eingang (wie bisher) oder **Gesamt-Ausgang** (was die Maschine gerade spielt).
+- **„Aufnahme auf die Pads“** hat eine dritte Art: **„selbst schneiden“**. Dann geht nach der Aufnahme der **Schnitt** auf.
+  Egal, welche Art eingestellt ist: **„Letzte Aufnahme schneiden ▸“** öffnet die letzte Aufnahme jederzeit im Schnitt.
+- **Der Schnitt:** oben das Wellenbild (grün = Anfang, rot = Ende; antippen oder ziehen setzt die nähere Marke). Die Stille
+  vorn und hinten ist schon weg. Die Drehregler sind hier fest belegt: **Regler 1 = Anfang**, **Regler 2 = Ende** (10 ms je
+  Raste, schnell gedreht 50 ms), **Regler 3 = Pad** (1–8; „frei“ oder „ersetzt …“), **Regler 4 = Bank** (eigene Bänke oder
+  „+ neue Bank“). Zeilen: **▶ Vorhören**, **Stille vorn und hinten abschneiden**, **✓ Auf das Pad legen**, „Zerteilen wie
+  bisher“, „Verwerfen“. BACK = zurück ohne Speichern.
+- Gespeichert wird als WAV im Daten-Ordner (`samples/mikro/…`, nie im Programm-Ordner), Brummen und Trittschall gefiltert,
+  weich ein- und ausgeblendet und gemessen wie alle Pad-Klänge – so steht der neue Pad gleich laut wie die anderen und
+  folgt der Tonart. Lag auf dem Pad schon etwas, wandert das in den Ordner `papierkorb`.
+
+**Eigene Pad-Bänke:**
+- **„Neue leere Bank anlegen“** – den Namen würfelt die Maschine („Rostige Säge“, „Rauchige Stimme“ …), keine Texteingabe.
+- Ist eine eigene Bank gewählt: **„Bank … umbenennen“** gibt ihr einen neuen Würfel-Namen (die Pads bleiben drauf), und
+  **„Bank … löschen“** braucht **nochmal tippen** (innerhalb von 4 s) – sie wandert in den Papierkorb,
+  „Gelöschte Aufnahme-Bank zurückholen“ holt sie wieder.
+- Eigene Bänke stehen bei den Pad-Bänken wie die mitgelieferten (● vorn, Reiter „● Eigene“). Updates fassen sie nie an.
+- Während des Dauertests sind Speichern, Anlegen, Umbenennen und Löschen gesperrt.

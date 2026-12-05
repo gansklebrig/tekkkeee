@@ -19,7 +19,7 @@ P = ["vol", "pan", "mute", "dly", "rev", "cut", "res", "drive", "decay", "tune",
 G = ["bpm", "swing", "vol", "dly_time", "dly_fb", "dly_mix", "rev_size", "rev_mix", "rev_damp", "filter", "fres",
      "drive", "sc_time", "in_gain", "in_dly", "in_rev", "clock_src", "clock_out", "stutter", "breakmask", "fill",
      "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec", "solomask", "notes_out",
-     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "kicksub", "kleber", "leben", "in_tune"]
+     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "kicksub", "kleber", "leben", "in_tune", "in_vor"]
 PI = {n: i for i, n in enumerate(P)}
 GI = {n: i for i, n in enumerate(G)}
 SCHRITT = struct.Struct("<BBbBBBb")

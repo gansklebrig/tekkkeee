@@ -216,6 +216,10 @@ class Liste:
     vorher=fn: BACK und „Zurück“ gehen dorthin (eine Ebene höher) statt die Liste zu schließen."""
 
     H = 42
+    KOPF_H = 0                                              # Höhe eines eigenen Kopfbereichs über den Zeilen (z. B. Wellenbild im Schnitt)
+
+    def kopf_malen(self, s, rect):
+        """eigener Kopfbereich (nur, wenn KOPF_H > 0)"""
 
     def __init__(self, app, titel, zeilen, wahl=None, bleibt=False, spalten=1, vorher=None):
         self.app, self.titel, self.zeilen, self.bleibt, self.vorher = app, titel, zeilen, bleibt, vorher
@@ -225,7 +229,7 @@ class Liste:
         self.zieh_y = None
 
     def _sichtbar(self):
-        return max(3, int((self.app.h - S(56 + 12)) // S(self.H)))
+        return max(3, int((self.app.h - S(56 + 12 + self.KOPF_H)) // S(self.H)))
 
     def nav(self, n):
         z = self.zeilen[self.wahl] if self.zeilen else {}
@@ -298,6 +302,9 @@ class Liste:
             self.oben = self.wahl - n + 1
         self.oben = max(0, min(self.oben, max(0, len(self.zeilen) - n)))
         y = rahmen.y + S(50)
+        if self.KOPF_H:
+            self.kopf_malen(s, pygame.Rect(rahmen.x + S(10), y, rahmen.w - S(20), S(self.KOPF_H - 6)))
+            y += S(self.KOPF_H)
 
         def ziehen(p):
             if self.zieh_y is not None and abs(p[1] - self.zieh_y) > S(self.H):

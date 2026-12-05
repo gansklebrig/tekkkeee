@@ -2,10 +2,11 @@
 # -*- coding: utf-8 -*-
 """Mikro-Aufnahmen für die Pads: jede Aufnahme wird zugeschnitten, laut gemacht und auf eine eigene Pad-Bank gelegt.
 
-Zwei Arten (Einstellung „Aufnahme auf die Pads“):
+Drei Arten (Einstellung „Aufnahme auf die Pads“):
   zerteilt – jede Aufnahme bekommt eine neue Bank: Pad 1 = die ganze Aufnahme, Pad 2–8 = sieben Stücke, geschnitten an den
              Pausen (zu wenige Pausen: an den leisesten Stellen, also meist zwischen Silben)
   sammeln  – jede Aufnahme landet ganz auf dem nächsten freien Pad der Sammel-Bank; sind alle acht voll, beginnt eine neue
+  schneiden – (ab 1.08) nach der Aufnahme geht der Schnitt auf: Anfang und Ende wählen, vorhören, auf ein Pad einer eigenen Bank legen
 
 Ablage: <daten>/samples/mikro/<Nr> <Name>/  mit  1.wav … 8.wav  und  info.json  (Namen, Messwerte). Gelöschte Bänke wandern
 nach <daten>/papierkorb. Nichts hier braucht den Ton-Faden; das Zerteilen dauert auch bei 60 s Aufnahme nur Sekundenbruchteile.
@@ -25,9 +26,12 @@ MIKRO_AB = klang.EIGENE_AB + klang.EIGENE_PLAETZE          # Sample-Plätze 4416
 BANK_PLAETZE = 32
 VORSILBE = "● "                                            # so erkennt man die eigenen Bänke in der Bank-Liste
 MAX_SEK = 60.0
-ARTEN = ("zerteilt", "sammeln")
+ARTEN = ("zerteilt", "sammeln", "schneiden")
+VORHOER_PLATZ = MIKRO_AB + BANK_PLAETZE * 8                # 4672: eigener Platz zum Vorhören im Schnitt (engine.c: NSAMP 4680)
 _ADJ = ["Rauchige", "Helle", "Flüsternde", "Rufende", "Tiefe", "Wilde", "Leise", "Freche", "Warme", "Raue", "Weise", "Wache"]
 _NOMEN = ["Stimme", "Lunge", "Kehle", "Echo", "Silbe", "Zunge", "Rede", "Flüster", "Botschaft", "Formel", "Predigt", "Losung"]
+_ADJ2 = ["Rostige", "Gläserne", "Hölzerne", "Wilde", "Krumme", "Dampfende", "Brummende", "Leise", "Wache", "Glühende", "Raue", "Lose"]
+_NOMEN2 = ["Säge", "Glocke", "Trommel", "Kiste", "Pfeife", "Kanne", "Feder", "Schelle", "Kurbel", "Dose", "Leiter", "Mühle"]
 
 
 def ordner(daten):
@@ -71,20 +75,26 @@ def bank_ordner(daten, bank):
     return None
 
 
+def wuerfel_name(vorhanden, nr=0, r=None):
+    """Bank-Name, den die App selbst vergibt („Rauchige Stimme“, „Rostige Säge“) – nie einer, den es schon gibt"""
+    r = r or random.Random()
+
+    def eins():
+        return f"{r.choice(_ADJ)} {r.choice(_NOMEN)}" if r.random() < 0.5 else f"{r.choice(_ADJ2)} {r.choice(_NOMEN2)}"
+    for _ in range(200):
+        name = eins()
+        if VORSILBE + name not in vorhanden:
+            return name
+    return f"Aufnahme {nr}"
+
+
 def _neue_bank(daten, art):
     o = ordner(daten)
     os.makedirs(o, exist_ok=True)
     da = baenke(daten)
     namen = {n for n, _ in da}
     nr = 1 + max([int(os.path.basename(p)[:4]) for _, p in da] or [0])
-    r = random.Random()
-    name = f"{r.choice(_ADJ)} {r.choice(_NOMEN)}"
-    for _ in range(100):
-        if VORSILBE + name not in namen:
-            break
-        name = f"{r.choice(_ADJ)} {r.choice(_NOMEN)}"
-    else:
-        name = f"Aufnahme {nr}"
+    name = wuerfel_name(namen, nr)
     pfad = os.path.join(o, f"{nr:04d} {name}")
     os.makedirs(pfad, exist_ok=True)
     info = {"name": name, "art": art, "erstellt": time.strftime("%Y-%m-%d %H:%M"), "pads": [None] * 8}
@@ -281,3 +291,126 @@ def zurueckholen(daten, korb_pfad):
         return False
     shutil.move(korb_pfad, ziel)
     return True
+
+
+# ---- ab 1.08: eigene Bänke anlegen und umbenennen, Aufnahmen selbst schneiden ----
+def neue_bank(daten):
+    """leere eigene Bank (acht freie Pads) → Bank-Name „● …“"""
+    _, info = _neue_bank(daten, "eigen")
+    return VORSILBE + info["name"]
+
+
+def umbenennen(daten, bank):
+    """neuer Würfel-Name; die Nummer vorn bleibt (so bleiben Reihenfolge und Speicherplätze gleich). → neuer Bank-Name oder None"""
+    pfad = bank_ordner(daten, bank)
+    info = _info_lesen(pfad) if pfad else None
+    if not info:
+        return None
+    nr = os.path.basename(pfad)[:4]
+    name = wuerfel_name({n for n, _ in baenke(daten)}, int(nr))
+    ziel = os.path.join(os.path.dirname(pfad), f"{nr} {name}")
+    if os.path.exists(ziel):
+        return None
+    os.rename(pfad, ziel)
+    info["name"] = name
+    _info_schreiben(ziel, info)
+    return VORSILBE + name
+
+
+def pads_der_bank(daten, bank):
+    """[Name oder None] × 8 – was auf den Pads einer eigenen Bank liegt"""
+    pfad = bank_ordner(daten, bank)
+    info = _info_lesen(pfad) if pfad else None
+    raus = [None] * 8
+    for i, p in enumerate((info or {}).get("pads", [])[:8]):
+        if p:
+            raus[i] = p.get("name") or f"Pad {i + 1}"
+    return raus
+
+
+def letzte_pfad(daten):
+    """die letzte rohe Aufnahme – bleibt liegen, damit man sie später noch schneiden kann"""
+    return os.path.join(ordner(daten), "roh", "letzte.wav")
+
+
+def stille_grenzen(x, schwelle_db=-38.0):
+    """(von, bis) in Abtastwerten: Stille (auch Rauschen, Brummen) vorn und hinten weg, 30 ms Vorlauf, 120 ms Ausklang.
+    Nichts zu hören → (0, len)"""
+    x = np.asarray(x, dtype=np.float64)
+    n = max(2, int(RATE / 70.0))
+    if len(x) > 4 * n:
+        x = x - _gleitend(_gleitend(x, n), n)               # Brumm und Trittschall zählen nicht als „hier ist etwas“
+    f = RATE // 100
+    h = _huelle(x, f)
+    if not len(h) or h.max() < 1e-4:
+        return 0, len(x)
+    an = np.nonzero(h > max(h.max() * 10 ** (schwelle_db / 20), np.percentile(h, 10) * 2.5))[0]
+    if not len(an):                                         # gleichmäßig laut (Dauerton, Rauschen): nichts abschneiden
+        return 0, len(x)
+    return max(0, (int(an[0]) - 3) * f), min(len(x), (int(an[-1]) + 12) * f)
+
+
+def schnitt_signal(x, von, bis):
+    """Brumm/Trittschall weg, ausschneiden, weich ein- und ausblenden, auf −1 dBFS Spitze. → Signal oder None (zu kurz/still)"""
+    x = np.asarray(x, dtype=np.float64)
+    von, bis = max(0, int(von)), min(len(x), int(bis))
+    if bis - von < int(RATE * 0.03):
+        return None
+    rand = int(RATE / 35.0)                                 # etwas Umgebung mitnehmen, damit das Filter am Rand nicht schwingt
+    a, b = max(0, von - rand), min(len(x), bis + rand)
+    s = x[a:b]
+    n = max(2, int(RATE / 70.0))
+    if len(s) > 4 * n:
+        s = s - _gleitend(_gleitend(s, n), n)
+    s = s[von - a:von - a + (bis - von)].copy()
+    spitze = float(np.abs(s).max())
+    if spitze < 1e-4:
+        return None
+    s *= 0.89 / spitze
+    k = min(len(s) // 4, int(0.005 * RATE))
+    if k > 1:
+        s[:k] *= np.linspace(0, 1, k)
+        s[-k:] *= np.linspace(1, 0, k) ** 2
+    return s
+
+
+def schnitt_ablegen(daten, x, von, bis, bank=None, pad=None):
+    """Den Schnitt als WAV auf ein Pad legen. bank None (oder unbekannt) = neue Bank; pad None = nächstes freies (sonst 1).
+    Was auf dem Pad lag, wandert in den Papierkorb. Gleich laut wie die anderen Pads: gemessen (Lautheit, Tonhöhe) wie diese,
+    den Pegel stellt die Belegung danach ein. → (Bank-Name, Pad 0–7) oder (None, None)"""
+    s = schnitt_signal(x, von, bis)
+    if s is None:
+        return None, None
+    s = s[:int(MAX_SEK * RATE)]
+    pfad = bank_ordner(daten, bank) if bank else None
+    info = _info_lesen(pfad) if pfad else None
+    if info is None:
+        pfad, info = _neue_bank(daten, "eigen")
+    while len(info["pads"]) < 8:
+        info["pads"].append(None)
+    if pad is None or not 0 <= int(pad) < 8:
+        pad = info["pads"].index(None) if None in info["pads"][:8] else 0
+    pad = int(pad)
+    alt = info["pads"][pad]
+    datei = f"{pad + 1}.wav"
+    if alt and os.path.isfile(os.path.join(pfad, alt.get("datei", datei))):
+        korb = os.path.join(daten, "papierkorb")
+        os.makedirs(korb, exist_ok=True)
+        shutil.move(os.path.join(pfad, alt.get("datei", datei)),
+                    os.path.join(korb, "pad " + time.strftime("%Y%m%d-%H%M%S ") + os.path.basename(pfad) + f" {pad + 1}.wav"))
+    klang.wav_schreiben(os.path.join(pfad, datei), s, RATE)
+    info["pads"][pad] = dict(_messen(s), datei=datei, name=f"Schnitt {pad + 1}")
+    _info_schreiben(pfad, info)
+    return VORSILBE + info["name"], pad
+
+
+def huelle_bild(x, spalten):
+    """für das Wellenbild: je Spalte die größte Auslenkung (0–1)"""
+    x = np.abs(np.asarray(x, dtype=np.float32))
+    spalten = max(1, int(spalten))
+    if len(x) < spalten:
+        return np.pad(x, (0, spalten - len(x)))
+    n = len(x) // spalten
+    h = x[:n * spalten].reshape(spalten, n).max(axis=1)
+    m = float(h.max()) or 1.0
+    return h / m

@@ -1117,6 +1117,123 @@ if _rein and _raus and _gesp:
     app.einst_senden()
 app.liste = None
 
+print("Mikro-Gain, Pegel, Autotune (1.08)")
+app.menue()
+_z = {z_["text"]: z_ for z_ in app.liste.zeilen if not z_.get("kopf")}
+_gain = next((z_ for t_, z_ in _z.items() if t_.startswith("Mikro-Gain")), None)
+_pegel = next((z_ for t_, z_ in _z.items() if t_.startswith("Pegel am Eingang")), None)
+_auto = next((z_ for t_, z_ in _z.items() if t_.startswith("Autotune")), None)
+pruef(_gain and _pegel and _auto, "Menü → Eingang: Mikro-Gain, Pegel am Eingang, Autotune")
+if _gain and _pegel and _auto:
+    app.e["mikro_gain_db"] = 0
+    gesendet_g = []
+    _cmd_g = app.ton.cmd
+    app.ton.cmd = lambda **k: (gesendet_g.append(k), _cmd_g(**k))[1]
+    for _ in range(12):
+        _gain["dreh"](1)
+    pruef(app.e["mikro_gain_db"] == 12 and _gain["wert"]().startswith("+12 dB"), f"Gain gedreht: {_gain['wert']()}")
+    pruef(any(k.get("k") == "in_vor" and abs(k.get("v") - 3.98107) < 1e-3 for k in gesendet_g), "sofort an den Kern (Faktor 3,98)")
+    for _ in range(80):
+        _gain["dreh"](3)
+    pruef(app.e["mikro_gain_db"] == 30, "oben bei +30 dB Schluss")
+    app.pegel_zu_laut = time.monotonic()
+    app.pegel_spitze = 1.4
+    pruef("übersteuert" in _gain["wert"](), "Übersteuerung steht beim Gain")
+    app.liste.wahl = app.liste.zeilen.index(_pegel)
+    app.liste.oben = max(0, app.liste.wahl - 3)
+    foto("30c-menue-mikro-gain")
+    app.e["mikro_gain_db"] = 0
+    app.einst_senden()
+    app.projekt["g"]["in_tune"] = 0.0
+    _auto["ok"]()
+    pruef(app.projekt["g"]["in_tune"] > 0 and _auto["wert"]().startswith("an"), f"Autotune an ({_auto['wert']()})")
+    pruef(any(k.get("k") == "in_tune" and k.get("v") > 0 for k in gesendet_g), "… an den Kern geschickt")
+    _auto["ok"]()
+    pruef(app.projekt["g"]["in_tune"] == 0 and _auto["wert"]() == "aus", "… und wieder aus")
+    app.ton.cmd = _cmd_g
+app.liste = None
+app.e.setdefault("f_tasten", {})["F1"] = "autotune"
+app.taste("F1", True)
+runde()
+pruef(app.autotune_halt is not None and ST.karte(app)[1]["F1"][0].startswith("Autotune hart"), "Hotkey F1 = Autotune hart: hält, Taste leuchtet")
+app.taste("F1", False)
+runde()
+pruef(app.autotune_halt is None, "… loslassen = wie vorher")
+app.e["f_tasten"].pop("F1", None)
+
+print("Aufnahme → Schnitt → Pad → eigene Bank (1.08)")
+_letzte = tekk.mikro.letzte_pfad(tekk.DATEN)
+os.makedirs(os.path.dirname(_letzte), exist_ok=True)
+_R = tekk.mikro.RATE
+_ton = np.concatenate([np.zeros(_R // 2), 0.4 * np.sin(2 * np.pi * 330 * np.arange(_R) / _R), np.zeros(_R // 2)])
+tekk.klang.wav_schreiben(_letzte, _ton, _R)
+app.letzte_schneiden()
+for _ in range(60):
+    runde(1, 0.05)
+    if isinstance(app.liste, tekk.schnitt.Schnitt):
+        break
+pruef(isinstance(app.liste, tekk.schnitt.Schnitt), "„Letzte Aufnahme schneiden“ öffnet den Schnitt")
+if isinstance(app.liste, tekk.schnitt.Schnitt):
+    sch = app.liste
+    pruef(0.4 * _R < sch.von < 0.55 * _R and 1.45 * _R < sch.bis < 1.7 * _R, f"Stille schon abgeschnitten ({sch.von / _R:.2f} – {sch.bis / _R:.2f} s)")
+    titel_, k_, regler_ = ST.karte(app)
+    pruef(regler_ == ["Anfang", "Ende", "Pad", "Bank"] and k_["SEL"][1] != ST.AUS and k_["BACK"][1] != ST.AUS, "Tastenlicht/Tastenkarte: Regler Anfang · Ende · Pad · Bank")
+    v0 = sch.von
+    app.dreh(0, 3)
+    pruef(sch.von > v0 and sch.wahl == 0, "Regler 1 schiebt den Anfang (egal welche Zeile gewählt ist)")
+    app.dreh(1, -2)
+    pruef(sch.bis < 1.7 * _R and sch.wahl == 1, "Regler 2 schiebt das Ende")
+    app.dreh(2, 2)
+    pruef(sch.pad == 2, f"Regler 3 wählt das Pad ({sch._pad_text()})")
+    pruef(sch.bank == tekk.schnitt.NEUE_BANK, "ohne eigene Bank: „neue Bank“")
+    foto("31-schnitt")
+    vorh = []
+    _cmd_v = app.ton.cmd
+    app.ton.cmd = lambda **k: (vorh.append(k), _cmd_v(**k))[1]
+    sch.vorhoeren()
+    for _ in range(40):
+        runde(1, 0.05)
+        if any(k.get("c") == "sample" and k.get("slot") == tekk.mikro.VORHOER_PLATZ for k in vorh):
+            break
+    app.ton.cmd = _cmd_v
+    pruef(any(k.get("c") == "sample" and k.get("slot") == tekk.mikro.VORHOER_PLATZ and k.get("pad") for k in vorh), "Vorhören: eigener Platz, spielt nach dem Laden")
+    next(z_ for z_ in sch.zeilen if z_["text"].startswith("✓"))["ok"]()
+    pruef(app.liste is None, "Auf das Pad legen: Fenster zu, gespeichert wird im Hintergrund")
+    for _ in range(80):
+        runde(1, 0.05)
+        if app.e["pad_bank"].startswith(tekk.mikro.VORSILBE):
+            break
+    _bank = app.e["pad_bank"]
+    pruef(_bank.startswith(tekk.mikro.VORSILBE) and tekk.mikro.pads_der_bank(tekk.DATEN, _bank)[2], f"liegt auf Pad 3 der neuen Bank {_bank}")
+    runde(3)
+    pruef(app.pad_belegung()[2]["kennung"] is not None, "… und die Bühne spielt es (Pad-Belegung)")
+    app.eigene_bank_umbenennen()
+    for _ in range(40):
+        runde(1, 0.05)
+        if app.e["pad_bank"] != _bank:
+            break
+    pruef(app.e["pad_bank"] != _bank and app.e["pad_bank"].startswith(tekk.mikro.VORSILBE), f"umbenannt: {_bank} → {app.e['pad_bank']}")
+    _bank = app.e["pad_bank"]
+    app.eigene_bank_loeschen_tippen()
+    pruef(_bank in [n_ for n_, _ in tekk.mikro.baenke(tekk.DATEN)] and app.loesch_text().startswith("nochmal"), "einmal tippen löscht nicht – „nochmal tippen“")
+    app.eigene_bank_loeschen_tippen()
+    pruef(_bank not in [n_ for n_, _ in tekk.mikro.baenke(tekk.DATEN)], "nochmal tippen: Bank im Papierkorb")
+    app.mikro_bank_zurueck()
+    pruef(_bank in [n_ for n_, _ in tekk.mikro.baenke(tekk.DATEN)], "… und zurückgeholt")
+    app.eigene_bank_neu()
+    for _ in range(40):
+        runde(1, 0.05)
+        if app.e["pad_bank"] != _bank:
+            break
+    pruef(app.e["pad_bank"] != _bank and tekk.mikro.pads_der_bank(tekk.DATEN, app.e["pad_bank"]) == [None] * 8, f"neue leere Bank {app.e['pad_bank']}")
+    app.menue()
+    pruef(any(z_.get("text", "").startswith("Letzte Aufnahme schneiden") for z_ in app.liste.zeilen) and
+          any(z_.get("text", "").startswith("Neue leere Bank") for z_ in app.liste.zeilen) and
+          any(z_.get("text", "").endswith("umbenennen (neuer Würfel-Name)") for z_ in app.liste.zeilen), "alles im Menü auffindbar (Abschnitt Mikro auf die Pads)")
+    app.liste = None
+app.e["pad_bank"] = "Stimmen"
+app.__dict__.pop("pad_geladen", None)                  # (Löschen hat schon „Stimmen“ geladen – der Bühnen-Test unten prüft das Laden selbst)
+
 print("Zurück zum letzten Wurf")
 app.liste = None
 app.e["wuerfel_ueb"] = False

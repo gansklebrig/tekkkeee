@@ -12,6 +12,7 @@ Die vier Drehregler stehen rechts im Bild und zeigen immer, was sie gerade tun (
 import collections
 import faulthandler
 import json
+import math
 import os
 import shutil
 import socket
@@ -38,6 +39,7 @@ import lieblinge  # noqa: E402
 import klang  # noqa: E402
 import numpy as np  # noqa: E402
 import mikro  # noqa: E402
+import schnitt  # noqa: E402
 import pads  # noqa: E402
 import pack  # noqa: E402
 import modell as M  # noqa: E402
@@ -91,7 +93,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -287,6 +289,32 @@ def protokoll_text(zeilen=60):
         except OSError:
             raus.append(f"--- {name}: leer ---")
     return "\n".join(raus)
+
+
+GAIN_MIN, GAIN_MAX = -12, 30                    # Mikro-Gain in dB
+
+
+def gain_db(v):
+    """Einstellung → Mikro-Gain in dB, ganzzahlig, −12 … +30; Unsinn → 0"""
+    try:
+        v = int(round(float(v)))
+    except (TypeError, ValueError, OverflowError):
+        return 0
+    return max(GAIN_MIN, min(GAIN_MAX, v))
+
+
+def gain_faktor(v):
+    """dB → Faktor für den Kern (0 dB = 1, +6 dB ≈ 2, +30 dB ≈ 31,6)"""
+    return round(10 ** (gain_db(v) / 20.0), 5)
+
+
+def pegel_db(spitze):
+    """Spitze (0–1, linear) → dBFS für die Anzeige; Stille → −60"""
+    try:
+        spitze = float(spitze)
+    except (TypeError, ValueError):
+        return -60.0
+    return max(-60.0, 20 * math.log10(spitze)) if spitze > 1e-3 else -60.0
 
 
 def kanal_zahl(v):
@@ -753,6 +781,7 @@ class App:
         t.cmd(c="g", k="notes_out", v=1 if e["noten_senden"] else 0)
         t.cmd(c="g", k="metro", v=1 if e["metronom"] else 0)
         t.cmd(c="g", k="in_mon", v=1 if e["ein_monitor"] else 0)
+        t.cmd(c="g", k="in_vor", v=gain_faktor(e.get("mikro_gain_db", 0)))
         t.cmd(c="g", k="midi_ch", v=e["midi_kanal"])
         t.cmd(c="g", k="midi_track", v=-1 if e.get("midi_stumm") else self.spur)
         t.cmd(c="g", k="rec", v=1 if self.rec else 0)
@@ -1071,7 +1100,8 @@ class App:
                  "melodie": "Melodie weg", "boden": "Nur Kick und Bass", "tops": "Becken weg", "bass": "Bass weg", "kick": "Kick weg",
                  "wurf": "Echo-Wurf", "hall": "Hall-Wurf", "sprung": "Springen", "tauch": "Tauchen (Filter zu)", "steig": "Steigen (wird dünn)",
                  "hoch": "Oktave hoch", "zerre": "Zerre", "strudel": "Strudel (Psy-Effekt voll)", "bremse": "Bandbremse",
-                 "ruhe": "Ruhebild zeigen (beim Loslassen; mit Musik gleich Party)", "": "nichts"}
+                 "ruhe": "Ruhebild zeigen (beim Loslassen; mit Musik gleich Party)",
+                 "autotune": "Autotune hart (Robot, solange gehalten)", "mikrorec": "Mikro aufnehmen (solange gehalten)", "": "nichts"}
     ZEIT_EFFEKTE = ("roll", "steig", "hoch", "zerre", "strudel", "bremse")
 
     def effekt(self, key, an):
@@ -1082,6 +1112,10 @@ class App:
             return
         if key in self.ZEIT_EFFEKTE:
             return self.halte_effekt(key, an)
+        if key == "autotune":
+            return self.autotune_hart(an)
+        if key == "mikrorec":
+            return self.mikro_halten(an)
         {"wurf": self.echo_wurf, "sprung": self.springen, "hall": self.hall_wurf, "tauch": self.tauchen}.get(key, lambda an_: self.live_setzen(key, an_))(an)
 
     def halte_effekt(self, key, an):
@@ -1148,6 +1182,10 @@ class App:
             return key in self.halte_an
         if key == "ruhe":
             return False
+        if key == "autotune":
+            return self.autotune_halt is not None
+        if key == "mikrorec":
+            return bool(self.mikro_an)
         return bool({"wurf": self.wurf, "hall": self.hallwurf, "sprung": self.sprung, "tauch": self.tauch}.get(key))
 
     def f_liste(self):
@@ -2295,13 +2333,23 @@ class App:
         z += [{"kopf": True, "text": "Mikro auf die Pads"},
               {"text": "■ Aufnahme beenden" if self.mikro_an else "● Aufnehmen (auch REC halten + PLAY)", "ok": lambda: (self.mikro_umschalten(), setattr(self, "liste", None)),
                "farbe": B.ROT},
-              {"text": "Aufnahme auf die Pads", "wert": lambda: "zerteilt: neue Bank, Pad 1 ganz, 2–8 Stücke" if self.mikro_art() == "zerteilt" else "sammeln: je Aufnahme ein Pad",
-               "dreh": lambda d=0: (e.__setitem__("mikro_art", "sammeln" if self.mikro_art() == "zerteilt" else "zerteilt"), json_speichern(EINST, e))}]
-        if self.pad_bank() not in pads.BAENKE:
-            z.append({"text": f"Aufnahme-Bank {self.pad_bank()} löschen", "wert": lambda: "→ Papierkorb", "ok": self.mikro_bank_loeschen})
+              {"text": "Aufnahme auf die Pads", "wert": lambda: {"zerteilt": "zerteilt: neue Bank, Pad 1 ganz, 2–8 Stücke", "sammeln": "sammeln: je Aufnahme ein Pad",
+                                                                 "schneiden": "selbst schneiden: Anfang/Ende, auf ein Pad"}[self.mikro_art()],
+               "dreh": lambda d=1: (e.__setitem__("mikro_art", mikro.ARTEN[(mikro.ARTEN.index(self.mikro_art()) + (1 if d >= 0 else -1)) % len(mikro.ARTEN)]),
+                                    json_speichern(EINST, e))},
+              {"text": "Aufnehmen von", "wert": lambda: "Gesamt-Ausgang (was die Maschine spielt)" if self.aufnahme_quelle() == "ausgang" else "Mikro / Eingang",
+               "dreh": lambda d=0: (e.__setitem__("aufnahme_quelle", "mikro" if self.aufnahme_quelle() == "ausgang" else "ausgang"), json_speichern(EINST, e))},
+              {"text": "Letzte Aufnahme schneiden ▸ (Anfang, Ende, Vorhören, auf ein Pad)", "ok": self.letzte_schneiden},
+              {"text": "Neue leere Bank anlegen (Name würfelt die Maschine)", "ok": self.eigene_bank_neu}]
+        if self.pad_bank() not in pads.BAENKE and self.pad_bank() != pads.LIEBLINGE:
+            z.append({"text": f"Bank {self.pad_bank()} umbenennen (neuer Würfel-Name)", "ok": self.eigene_bank_umbenennen})
+            z.append({"text": f"Bank {self.pad_bank()} löschen", "wert": self.loesch_text, "ok": self.eigene_bank_loeschen_tippen, "farbe": B.ROT})
         if getattr(self, "mikro_rueck", None):
             z.append({"text": "Gelöschte Aufnahme-Bank zurückholen", "ok": self.mikro_bank_zurueck})
-        z += [{"kopf": True, "text": "Eingang (Handpan, Mikrofon, Instrument)"}]
+        z += [{"kopf": True, "text": "Eingang (Handpan, Mikrofon, Instrument)"},
+              {"text": "Mikro-Gain (gleich am Eingang, vor allem anderen)", "wert": self.gain_text, "dreh": self.gain_dreh},
+              {"text": "Pegel am Eingang", "malen": self.pegel_malen},
+              {"text": "Autotune (Stimme stimmen, auf Tonart und Leiter)", "wert": self.autotune_text, "dreh": self.autotune_schalten, "ok": self.autotune_schalten}]
         for key in ("in_gain", "in_tune", "in_rev", "in_dly"):
             z.append({"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)})
         z += [{"text": "Eingang direkt hören", "wert": janein("ein_monitor"), "dreh": schalter("ein_monitor")},
@@ -3363,12 +3411,17 @@ class App:
         if not self.mikro_an and self.dauertest_sperrt("Mikro-Aufnahme"):
             return
         self.mikro_an = not self.mikro_an
-        self.ton.cmd(c="mikro", an=self.mikro_an)
+        quelle = self.aufnahme_quelle()
+        self.ton.cmd(c="mikro", an=self.mikro_an, quelle=quelle)
         if self.mikro_an:
             self.mikro_seit = time.monotonic()
-            self.melde("● Aufnahme läuft – sprich oder sing ins Mikro · nochmal = fertig (höchstens 60 s)", 4)
+            self.melde("● Aufnahme läuft – " + ("vom Gesamt-Ausgang" if quelle == "ausgang" else "sprich oder sing ins Mikro") +
+                       " · nochmal = fertig (höchstens 60 s)", 4)
         else:
-            self.melde("Aufnahme fertig – wird zerteilt …", 3)
+            self.melde("Aufnahme fertig – " + ("gleich kommt der Schnitt …" if self.mikro_art() == "schneiden" else "wird zerteilt …"), 3)
+
+    def aufnahme_quelle(self):
+        return "ausgang" if self.e.get("aufnahme_quelle") == "ausgang" else "mikro"
 
     def mikro_art(self):
         a = self.e.get("mikro_art", "zerteilt")
@@ -3379,16 +3432,24 @@ class App:
         self.mikro_an = False
 
         def lauf():
+            x = None
             try:
                 x = klang.wav_lesen(pfad, klang.RATE, max_sek=61)
+                os.replace(pfad, mikro.letzte_pfad(DATEN))          # bleibt liegen: „Letzte Aufnahme schneiden“ (ersetzt die vorige)
+            except Exception as e:
+                self.melde(f"Aufnahme ging schief: {e}", 6)
+                try:
+                    os.remove(pfad)
+                except OSError:
+                    pass
+                return
+            if self.mikro_art() == "schneiden":
+                return self._schnitt_bauen(x)
+            try:
                 bank, n = mikro.ablegen(DATEN, x, self.mikro_art())
             except Exception as e:
                 bank, n = None, 0
                 self.melde(f"Aufnahme ging schief: {e}", 6)
-            try:
-                os.remove(pfad)
-            except OSError:
-                pass
             if not bank:
                 self.melde("Nichts zu hören – hängt das Mikro am Eingang? (Menü → Eingang)", 6)
                 return
@@ -3401,7 +3462,201 @@ class App:
                        else f"Aufnahme liegt in {bank}", 5)
         threading.Thread(target=lauf, daemon=True).start()
 
+    # ---- Mikro-Gain, Pegel, Autotune (ab 1.08) ----
+    pegel_spitze = 0.0                                      # Spitze am Eingang nach dem Gain (0–1), fällt langsam ab
+    pegel_zu_laut = 0.0                                     # Uhrzeit: zuletzt übersteuert
+    pegel_gewarnt = 0.0
+
+    def pegel_lesen(self, jetzt):
+        """je Bild: Spitze nach dem Mikro-Gain (Zustand 41) – Anzeige und Übersteuerungs-Warnung (höchstens alle 8 s)"""
+        z = self.z
+        sp = float(z[41]) if z is not None and len(z) > 41 else 0.0
+        self.pegel_spitze = max(sp, self.pegel_spitze * 0.85)
+        if sp >= 0.98:
+            self.pegel_zu_laut = jetzt
+            if jetzt - self.pegel_gewarnt > 8.0 and self.projekt["g"].get("in_gain", 0) > 0.001:
+                self.pegel_gewarnt = jetzt
+                db = gain_db(self.e.get("mikro_gain_db", 0))
+                self.melde("Mikro übersteuert – " + (f"Mikro-Gain runter (jetzt {db:+d} dB, MENU → Eingang)" if db > 0
+                                                       else "schon vor dem Zynthian zu laut: am Mischer/Interface oder Mikro leiser"), 4)
+
+    def gain_text(self):
+        db = gain_db(self.e.get("mikro_gain_db", 0))
+        return ("0 dB (unverändert)" if db == 0 else f"{db:+d} dB") + (" · übersteuert!" if time.monotonic() - self.pegel_zu_laut < 2.0 else "")
+
+    def gain_dreh(self, d=1):
+        e = self.e
+        e["mikro_gain_db"] = gain_db(gain_db(e.get("mikro_gain_db", 0)) + (1 if d > 0 else -1) * max(1, min(3, abs(int(d)))))
+        json_speichern(EINST, e)
+        self.ton.cmd(c="g", k="in_vor", v=gain_faktor(e["mikro_gain_db"]))
+
+    def pegel_malen(self, s, r, aktiv):
+        """Pegelbalken: grün bis −12 dBFS, gelb bis −3, rot darüber; rot blinkend „übersteuert“"""
+        B.text(s, "Pegel am Eingang (nach dem Gain)", 16, (r.x + B.S(14), r.centery), B.CHAMP, "links", max_b=r.w * 0.45)
+        db = pegel_db(self.pegel_spitze)
+        balken = pygame.Rect(r.right - B.S(260), r.centery - B.S(7), B.S(170), B.S(14))
+        B.kasten(s, B.BG, balken, 4)
+        anteil = (db + 60.0) / 60.0
+        if anteil > 0:
+            w = int(balken.w * min(1.0, anteil))
+            farbe = B.ROT if db > -3 else (B.GELB if db > -12 else B.GRUEN)
+            B.kasten(s, farbe, pygame.Rect(balken.x, balken.y, w, balken.h), 4)
+        for marke in (-12, -3):
+            x_ = balken.x + int(balken.w * (marke + 60) / 60)
+            pygame.draw.line(s, B.LINIE, (x_, balken.y), (x_, balken.bottom))
+        zu_laut = time.monotonic() - self.pegel_zu_laut < 2.0
+        B.text(s, "übersteuert" if zu_laut else ("still" if db <= -59 else f"{db:.0f} dB"), 13, (r.right - B.S(14), r.centery),
+               B.ROT if zu_laut else B.TX2, "rechts")
+
+    def autotune_text(self):
+        st = float(self.projekt["g"].get("in_tune", 0) or 0)
+        if st <= 0.001:
+            return "aus"
+        return f"an · {st * 100:.0f} % " + ("(hart/Robot)" if st >= 0.95 else "(weich)" if st < 0.45 else "")
+
+    def autotune_schalten(self, d=0):
+        """an ⇄ aus; „an“ holt die zuletzt benutzte Stärke zurück (Stärke selbst: Zeile „Stimme stimmen“)"""
+        g = self.projekt["g"]
+        if float(g.get("in_tune", 0) or 0) > 0.001:
+            self.e["in_tune_zuletzt"] = float(g["in_tune"])
+            json_speichern(EINST, self.e)
+            self.glob_aendern("in_tune", wert=0.0)
+            self.melde("Autotune aus", 1.2)
+        else:
+            self.glob_aendern("in_tune", wert=max(0.05, min(1.0, float(self.e.get("in_tune_zuletzt", 0.6) or 0.6))))
+            self.melde(f"Autotune an – {self.autotune_text()[5:]} · folgt Tonart und Leiter des Tracks", 2)
+
+    autotune_halt = None
+
+    def autotune_hart(self, an):
+        """Hotkey „Autotune hart“: solange gehalten 100 % (Robot), loslassen = wie vorher"""
+        g = self.projekt["g"]
+        if an and self.autotune_halt is None:
+            self.autotune_halt = float(g.get("in_tune", 0) or 0)
+            self.ton.cmd(c="g", k="in_tune", v=1.0)
+        elif not an and self.autotune_halt is not None:
+            self.ton.cmd(c="g", k="in_tune", v=float(g.get("in_tune", self.autotune_halt) or 0))
+            self.autotune_halt = None
+
+    def mikro_halten(self, an):
+        """Hotkey „Mikro aufnehmen“: halten = aufnehmen, loslassen = fertig"""
+        if bool(an) != self.mikro_an:
+            self.mikro_umschalten()
+
+    # ---- Schnitt (ab 1.08): Aufnahme selbst zuschneiden, auf ein Pad einer eigenen Bank legen ----
+    schnitt_neu = None
+
+    def _schnitt_bauen(self, x):
+        """im Hintergrund-Faden: das Fenster bauen (liest die Bänke); das nächste Bild zeigt es"""
+        try:
+            self.schnitt_neu = schnitt.Schnitt(self, x, DATEN)
+        except Exception as e:
+            self.melde(f"Schnitt geht nicht: {e}", 5)
+
+    def letzte_schneiden(self):
+        pfad = mikro.letzte_pfad(DATEN)
+        self.liste = None
+
+        def lauf():
+            try:
+                x = klang.wav_lesen(pfad, klang.RATE, max_sek=61)
+            except Exception:
+                return self.melde("Noch keine Aufnahme da – erst aufnehmen (● Aufnehmen oder REC halten + PLAY)", 4)
+            self._schnitt_bauen(x)
+        threading.Thread(target=lauf, daemon=True).start()
+        self.melde("Schnitt wird geöffnet …", 1.5)
+
+    def _eigene_neu(self, bank=None):
+        """nach einer Änderung an den eigenen Bänken (aus einem Faden): Liste neu lesen, Klänge im nächsten Bild laden"""
+        self._mikro_baenke = None
+        self._mikro_stand = getattr(self, "_mikro_stand", 0) + 1
+        if bank:
+            self.e["pad_bank"] = bank
+            json_speichern(EINST, self.e)
+        self.mikro_neu = True
+
+    def schnitt_speichern(self, x, von, bis, bank, pad):
+        if self.dauertest_sperrt("Speichern"):
+            return
+        self.liste = None
+        self.ton.cmd(c="pad_stop")
+
+        def lauf():
+            try:
+                name, nr = mikro.schnitt_ablegen(DATEN, x, von, bis, bank, pad)
+            except Exception as e:
+                return self.melde(f"Speichern ging schief: {e}", 6)
+            if not name:
+                return self.melde("Zu kurz oder nichts zu hören – nichts gespeichert", 4)
+            self._eigene_neu(name)
+            self.melde(f"Liegt auf Pad {nr + 1} in {name}", 4)
+        threading.Thread(target=lauf, daemon=True).start()
+        self.melde("Wird auf das Pad gelegt …", 2)
+
+    def schnitt_zerteilen(self, x):
+        if self.dauertest_sperrt("Speichern"):
+            return
+        self.liste = None
+
+        def lauf():
+            try:
+                bank, n = mikro.ablegen(DATEN, x, "zerteilt")
+            except Exception as e:
+                return self.melde(f"Zerteilen ging schief: {e}", 6)
+            if not bank:
+                return self.melde("Nichts zu hören – nichts gespeichert", 4)
+            self._eigene_neu(bank)
+            self.melde(f"Neue Bank {bank}: {n} Pad{'s' if n != 1 else ''}", 4)
+        threading.Thread(target=lauf, daemon=True).start()
+
+    def eigene_bank_neu(self):
+        if self.dauertest_sperrt("Bank anlegen"):
+            return
+
+        def lauf():
+            try:
+                bank = mikro.neue_bank(DATEN)
+            except OSError as e:
+                return self.melde(f"Geht nicht: {e}", 5)
+            self._eigene_neu(bank)
+            self.melde(f"Neue leere Bank {bank} – Aufnahmen kommen im Schnitt darauf („In Bank“)", 5)
+        threading.Thread(target=lauf, daemon=True).start()
+
+    def eigene_bank_umbenennen(self):
+        if self.dauertest_sperrt("Umbenennen"):
+            return
+        alt = self.pad_bank()
+
+        def lauf():
+            try:
+                neu = mikro.umbenennen(DATEN, alt)
+            except OSError as e:
+                return self.melde(f"Geht nicht: {e}", 5)
+            if not neu:
+                return
+            self._eigene_neu(neu)
+            self.melde(f"{alt} heißt jetzt {neu}", 3)
+        threading.Thread(target=lauf, daemon=True).start()
+
+    loesch_frage = (None, 0.0)
+
+    def eigene_bank_loeschen_tippen(self):
+        """Löschen nur mit „Nochmal tippen“ (innerhalb von 4 s) – kein Rückfrage-Fenster"""
+        bank = self.pad_bank()
+        if self.loesch_frage[0] == bank and time.monotonic() - self.loesch_frage[1] < 4.0:
+            self.loesch_frage = (None, 0.0)
+            return self.mikro_bank_loeschen()
+        self.loesch_frage = (bank, time.monotonic())
+        self.melde(f"Nochmal tippen = {bank} in den Papierkorb", 4)
+
+    def loesch_text(self):
+        if self.loesch_frage[0] == self.pad_bank() and time.monotonic() - self.loesch_frage[1] < 4.0:
+            return "nochmal tippen = löschen"
+        return "→ Papierkorb"
+
     def mikro_bank_loeschen(self):
+        if self.dauertest_sperrt("Löschen"):
+            return
         bank = self.pad_bank()
         korb = mikro.loeschen(DATEN, bank)
         if not korb:
@@ -3827,6 +4082,9 @@ class App:
         self.cur = max(0, min(self.laenge() - 1, self.cur))
         self.seite = max(0, min((self.muster["len"] - 1) // 16, self.seite))
         self.z = self.ton.lesen()
+        self.pegel_lesen(jetzt)
+        if self.schnitt_neu is not None:                    # der Schnitt ist fertig gebaut (Hintergrund-Faden): zeigen
+            self.liste, self.schnitt_neu = self.schnitt_neu, None
         if self.geschmack_geaendert and jetzt - self.geschmack_geaendert > 600:
             self.geschmack_geaendert = 0.0
             self.geschmack_senden()

@@ -157,6 +157,8 @@ def _karte(app):
             k.update(LEFT=("Muster zurück", GOLD), RIGHT=("Muster weiter", GOLD), UP=("", AUS), DOWN=("", AUS), SEL=("", AUS), BACK=("", AUS))
         elif h:
             _nummern(app, h, k)
+        if getattr(app.liste, "karten_art", None) == "schnitt":       # Schnitt: Regler fest Anfang · Ende · Pad · Bank
+            return "Schnitt" + (f" · {h} gehalten" if h else ""), k, ["Anfang", "Ende", "Pad", "Bank"]
         if getattr(app.liste, "karten_art", None) == "wlan":
             return "WLAN" + (f" · {h} gehalten" if h else ""), k, ["blättern"] * 4
         if getattr(app.liste, "karten_art", None) == "bluetooth":
@@ -287,7 +289,7 @@ def _muster_schritt(app, d):
 
 F_FARBE = {"fill": ORANGE, "build": GELB, "stutter": ROSA, "break": ROT, "drums": VIOLETT, "melodie": VIOLETT, "wurf": ROSA, "hall": GOLD,
            "sprung": GELB, "tauch": ORANGE, "roll": ROSA, "boden": ROT, "tops": VIOLETT, "bass": VIOLETT, "kick": ROT, "steig": ORANGE,
-           "hoch": GELB, "zerre": ROT, "strudel": GRUEN, "bremse": GOLD, "ruhe": GOLD}
+           "hoch": GELB, "zerre": ROT, "strudel": GRUEN, "bremse": GOLD, "ruhe": GOLD, "autotune": ORANGE, "mikrorec": ROT}
 
 
 def _f_karte(app, platz):

@@ -15,7 +15,7 @@
 #define NT 8
 #define NSTEP 64
 #define NPAT 16
-#define NSAMP 4672                                    /* 0–4095 mitgeliefert, 4096–4415 eigene, 4416–4671 Mikro-Aufnahmen */
+#define NSAMP 4680                                    /* 0–4095 mitgeliefert, 4096–4415 eigene, 4416–4671 Mikro-Aufnahmen, 4672 Vorhören (Schnitt) */
 #define NPEND 160
 #define CH 256
 #define PI 3.14159265358979f
@@ -25,7 +25,7 @@ enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUN
 enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
        G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
        G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT,
-       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, G_KICKSUB, G_KLEBER, G_LEBEN, G_IN_TUNE, NG };
+       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, G_KICKSUB, G_KLEBER, G_LEBEN, G_IN_TUNE, G_IN_VOR, NG };
 
 typedef struct { uint8_t flags, vel; int8_t note; uint8_t len, prob, ratch; int8_t mt; } Step;   /* flags: 1 an, 2 slide · mt: Versatz in % eines Schritts */
 typedef struct { uint32_t off; uint8_t len, d[3]; } MEv;
@@ -66,7 +66,7 @@ static struct {
     float gx[2], gy[2];                                       /* Gleichanteil-Sperre am Ausgang (letzter Ein- und Ausgangswert je Seite) */
     float *st[2]; int stn, stw, st_on, st_len, st_pos, st_start;
     float metro; double metro_ph; float metro_f;
-    float mpeak[2], inpeak; uint32_t trigmask;
+    float mpeak[2], inpeak, vorpeak; uint32_t trigmask;
     float rec[4][4]; int nrec;
     MEv *mo; int nmo, maxmo;
     float noise_lp; int pm; float limmin;
@@ -522,6 +522,14 @@ static float at_schritt(float x, float staerke) {
 }
 float tm_in_tune_halbton(void) { return AT.halbton; }
 
+/* weiche Grenze für den Mikro-Gain: bis 0,9 unverändert, darüber sanft gegen 1,0 */
+static inline float weich_grenze(float x) {
+    float a = fabsf(x);
+    if (a <= 0.9f) return x;
+    float y = 0.9f + 0.1f * tanhf((a - 0.9f) * 10.0f);
+    return x < 0 ? -y : y;
+}
+
 static void render(int n, int off, const float *inL, const float *inR, float *oL, float *oR) {
     static float b[CH], sd[CH], sr_[CH], sx[CH];
     float sr = E.sr;
@@ -715,10 +723,23 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         }
     }
     /* Eingang (Handpan, Mikrofon, anderes Instrument) */
+    /* Mikro-Gain („in_vor“, −12 … +30 dB): gleich am Eingang, vor allem anderen (Autotune, Hall, Echo, Pegel „Eingang“).
+       Für den Fall, dass vor dem Zynthian schon ein Regler sitzt und zu wenig ankommt. Die Spitze danach geht an die Anzeige
+       (auch wenn der Eingang zugedreht ist); über 0,9 wird weich begrenzt, damit +30 dB nie hart verzerren oder knallen. */
+    if (inL) {
+        float vg = E.g[G_IN_VOR], vp = E.vorpeak;
+        for (int i = 0; i < n; i++) {
+            float a = fabsf(inL[off + i]) * vg, b2 = inR ? fabsf(inR[off + i]) * vg : a;
+            if (a > vp) vp = a;
+            if (b2 > vp) vp = b2;
+        }
+        E.vorpeak = vp;
+    }
     if (inL && E.g[G_IN_GAIN] > 0.001f) {
         float ig = E.g[G_IN_GAIN], mon = E.g[G_IN_MON], idl = E.g[G_IN_DLY], irv = E.g[G_IN_REV]; float tune = E.g[G_IN_TUNE];
+        float vg = E.g[G_IN_VOR];
         for (int i = 0; i < n; i++) {
-            float l = inL[off + i] * ig, r = (inR ? inR[off + i] : inL[off + i]) * ig, m = 0.5f * (l + r);
+            float l = weich_grenze(inL[off + i] * vg) * ig, r = weich_grenze((inR ? inR[off + i] : inL[off + i]) * vg) * ig, m = 0.5f * (l + r);
             if (tune > 0.001f) { m = at_schritt(m, tune); l = r = m; }     /* gestimmte Stimme: mono, auf beide Seiten */
             float a = fabsf(m); if (a > E.inpeak) E.inpeak = a;
             oL[off + i] += l * mon; oR[off + i] += r * mon; sd[i] += m * idl; sr_[i] += m * irv;
@@ -932,7 +953,7 @@ int tm_init(double sr) {
     E.g[G_BPM] = 170; E.g[G_VOL] = 0.8f; E.g[G_DLY_TIME] = 3; E.g[G_DLY_FB] = 0.45f; E.g[G_DLY_MIX] = 1.0f;
     E.g[G_REV_SIZE] = 0.6f; E.g[G_REV_MIX] = 1.0f; E.g[G_REV_DAMP] = 0.4f; E.g[G_FILTER] = 0.5f; E.g[G_FRES] = 0.25f;
     E.g[G_FX2_RATE] = 0.35f; E.g[G_FX2_TIEFE] = 0.6f; E.g[G_FX2_MIX] = 1.0f; E.g[G_FOLGE_STEPS] = 16;
-    E.g[G_SC_TIME] = 0.3f; E.g[G_ROOT] = 36; E.g[G_MIDI_TRACK] = 5; E.g[G_IN_MON] = 1; E.g[G_NOTES_OUT] = 1;
+    E.g[G_SC_TIME] = 0.3f; E.g[G_ROOT] = 36; E.g[G_MIDI_TRACK] = 5; E.g[G_IN_MON] = 1; E.g[G_NOTES_OUT] = 1; E.g[G_IN_VOR] = 1;
     E.inc = 170.0 / 60.0 * 4.0 / sr;
     return NT;
 }
@@ -945,7 +966,7 @@ void tm_set_g(int id, float v) {
             case G_DLY_FB: b = 0.93f; break; case G_DLY_MIX: case G_REV_MIX: case G_FX2_MIX: b = 2; break; case G_IN_GAIN: b = 8; break;
             case G_STUTTER: b = 16; break; case G_BREAKMASK: case G_SOLOMASK: b = 255; break; case G_ROOT: b = 96; break; case G_MIDI_TRACK: a = -1; b = NT - 1; break;
             case G_MIDI_CH: b = 16; break; case G_TRANSPOSE: a = -24; b = 24; break; case G_SCALE: b = 4095; break; case G_FOLGE_N: b = 8; break;
-            case G_FOLGE_STEPS: b = 256; break; case G_KICKSUB: case G_KLEBER: case G_LEBEN: case G_IN_TUNE: a = 0; b = 1; break; case G_FX2_ART: b = 2; break; default: if (id >= G_F0) { a = -24; b = 24; } break;
+            case G_FOLGE_STEPS: b = 256; break; case G_KICKSUB: case G_KLEBER: case G_LEBEN: case G_IN_TUNE: a = 0; b = 1; break; case G_IN_VOR: a = 0; b = 40; break; case G_FX2_ART: b = 2; break; default: if (id >= G_F0) { a = -24; b = 24; } break;
         }
         v = clampf(v, a, b);
     }
@@ -1103,6 +1124,7 @@ void tm_state(float *o) {
     o[17] = (E.ext_last && E.frame - E.ext_last < (uint64_t)E.sr) ? 1 : 0;
     o[18] = (float)(k / 16); o[19] = E.nrec; o[60] = E.build; o[61] = E.limmin; E.limmin = 1.0f; o[62] = E.ext_run;
     for (int i = 0; i < E.nrec; i++) memcpy(&o[20 + 4 * i], E.rec[i], 4 * sizeof(float));
+    o[41] = E.vorpeak; E.vorpeak = 0;
     o[36] = E.seg; o[38] = E.shift; o[39] = E.mute_q; o[40] = E.geheilt;
     { int mm = 0; for (int i = 0; i < NT; i++) if (E.t[i].p[P_MUTE] > 0.5f) mm |= 1 << i; o[37] = mm; }
     E.nrec = 0;

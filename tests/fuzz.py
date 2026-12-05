@@ -108,7 +108,7 @@ def tun(i):
         verlauf.append(f"meldung {m!r}")
         melder.sendto(m.encode(), TMP + "/ui.sock")
     else:
-        was = r.choice(["wuerfeln", "werk", "leer", "zurueck", "auto", "hilfe", "lang", "kaputt", "wlan", "passwort", "bluetooth"])
+        was = r.choice(["wuerfeln", "werk", "leer", "zurueck", "auto", "hilfe", "lang", "kaputt", "wlan", "passwort", "bluetooth", "schnitt", "bank", "schnitt"])
         verlauf.append(f"aktion {was}")
         if was == "wuerfeln":
             app.wuerfeln(r.choice(tekk.generator.STIL_NAMEN))
@@ -130,6 +130,14 @@ def tun(i):
             app.spur_laenge(r.choice([-20, -3, 5, 40]))
         elif was == "wlan":
             netzwahl.liste_oeffnen(app, suchen=r.random() < 0.5)
+        elif was == "schnitt":                          # Schnitt-Fenster (1.08) mit einer Aufnahme aus Tönen und Stille; Zufallstasten tippen dort weiter
+            n_ = r.randint(200, 48000 * 3)
+            x_ = (np.sin(np.arange(n_) * r.uniform(0.01, 0.2)) * r.random()).astype(np.float32)
+            x_[: n_ // r.randint(2, 9)] = 0
+            app.liste = tekk.schnitt.Schnitt(app, x_, tekk.DATEN)
+        elif was == "bank":                             # eigene Bänke: anlegen, umbenennen, löschen (nochmal tippen) – im Hintergrund
+            [app.eigene_bank_neu, app.eigene_bank_umbenennen, app.eigene_bank_loeschen_tippen, app.letzte_schneiden,
+             app.autotune_schalten, lambda: app.gain_dreh(r.choice([-3, 1, 5]))][r.randint(0, 5)]()
         elif was == "bluetooth":                        # Bluetooth-Seite öffnen; die Zufallstasten tippen dort weiter
             bluetoothwahl.liste_oeffnen(app)
         elif was == "passwort":                         # Passwort-Tastatur: wahllos Tasten (auch ⇧, 123, #+=, ⌫), oft gleich verbinden
