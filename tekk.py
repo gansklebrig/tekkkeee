@@ -1122,7 +1122,7 @@ class App:
                 if halt_ and halt_[0] == self.kette_marke() and 0 < halt_[1] < len(self.projekt["kette"]):
                     pos = halt_[1]                              # weiter, wo es aufgehört hat (zweimal STOP: wieder von vorn)
                     m_ = self.projekt["kette"][pos]
-                    titel_ = (self.projekt.get("titel") or [""] * 16)[m_] or M.MUSTER_NAMEN[m_]
+                    titel_ = ((self.projekt.get("titel") or []) + [""] * M.NPAT)[m_] or M.MUSTER_NAMEN[m_]
                     self.melde(f"Lied geht weiter bei {titel_} · zweimal STOP = von vorn", 3)
                 self.kette_pos = pos
                 self.kette_rest = ((self.projekt.get("kette_n") or []) + [1] * 32)[pos]
