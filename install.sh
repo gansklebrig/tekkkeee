@@ -4,6 +4,10 @@
 # richtet den Befehl „tekk-maschine“ und den Dienst ein. Projekte, Einstellungen, eigene Klänge und Aufnahmen liegen
 # getrennt in /zynthian/zynthian-my-data/tekkmaschine und bleiben erhalten.
 set -e
+# Leise auf der Karte: Ein Update schreibt viel – läuft gleichzeitig Musik, soll deren Speichern nicht warten (04.12.:
+# 27 s für eine kleine Datei, während ZynSimple installierte). Rechenzeit ebenso hinten an.
+ionice -c 3 -p $$ >/dev/null 2>&1 || true
+renice -n 10 -p $$ >/dev/null 2>&1 || true
 SRC="$(cd "$(dirname "$0")" && pwd)"
 DEST="${TM_DIR:-/zynthian/zynthian-my-data/tekk-maschine}"
 VER=$(cat "$SRC/VERSION" 2>/dev/null || echo "?")

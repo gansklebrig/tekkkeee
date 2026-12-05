@@ -1499,3 +1499,5 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
 - Jetzt lädt ein Hintergrund-Faden gleich beim Start alles, was später gebraucht wird (Ruhebild, Gans, Waldtiere). Ist
   er noch nicht fertig, kommt das Ruhebild einfach einen Moment später.
 - Auch die Wellenbilder der Pads werden im Hintergrund gelesen – die Oberfläche wartet nie auf die Karte.
+- Updates installieren sich jetzt „leise“ (niedrigste Priorität beim Schreiben auf die Karte und bei der Rechenzeit) –
+  läuft dabei Musik, merkt man davon nichts.
