@@ -1483,6 +1483,12 @@ pruef(app.stimm_fx() == 3, "Effekt-Feld: Tief an")
 app.stimm_fx_setzen(0)
 pruef(app.stimm_fx() == 0, "Effekt-Feld: nochmal = aus")
 _w, _d = app.pad_welle(app.pad_belegung()[0])
+pruef(_w == [] or len(_w) == 24, "Wellenbild: erster Aufruf wartet nie (liest im Hintergrund)")
+for _i in range(100):
+    _w, _d = app.pad_welle(app.pad_belegung()[0])
+    if _w:
+        break
+    time.sleep(0.05)
 pruef(len(_w) == 24 and _d > 0.2, "Wellenbild eines Pads wird gelesen")
 app.e["pad_bank"] = _b0
 app.pads_laden()

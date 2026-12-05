@@ -1490,3 +1490,12 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
   (wie das WLAN).
 - **Tasten:** ▲ ▼ wählen, SEL tippt an (matt, solange etwas läuft), BACK zurück ins Menü auf die Bluetooth-Zeile,
   ← → sind aus. PLAY, STOP, F1–F4 und die Ebenen bleiben wie in jeder Liste in der Hand.
+
+## Neu in Version 1.03: kein Hänger, wenn die Karte langsam ist
+
+- Am 4.12. stand die Oberfläche kurz nach einem Update 6 s still und wurde vom Wächter neu gestartet: Gleichzeitig
+  installierte ZynSimple sein Update, die SD-Karte brauchte 27 s für eine kleine Datei – und das Ruhebild wurde genau
+  da zum ersten Mal von der Karte geladen, im Hauptfaden.
+- Jetzt lädt ein Hintergrund-Faden gleich beim Start alles, was später gebraucht wird (Ruhebild, Gans, Waldtiere). Ist
+  er noch nicht fertig, kommt das Ruhebild einfach einen Moment später.
+- Auch die Wellenbilder der Pads werden im Hintergrund gelesen – die Oberfläche wartet nie auf die Karte.

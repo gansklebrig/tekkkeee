@@ -30,6 +30,8 @@ jobs:
         run: python3 tests/ui_test.py /tmp/tm-fotos
       - name: Ruhebild (ohne Bildschirm, beide Größen, Zeichenzeit, erste Eingabe weckt nur)
         run: python3 tests/ruhebild_test.py /tmp/tm-fotos
+      - name: Vorladen (kein Laden von der Karte im Hauptfaden)
+        run: python3 tests/vorladen_test.py
       - name: Zufallstest gegen Abstürze
         run: python3 tests/fuzz.py 2500 7
       - name: Hänger-Test (blockierte Sockets, Meldungsflut, stehende Ton-Maschine, Wächter)

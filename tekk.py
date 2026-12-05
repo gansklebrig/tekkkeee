@@ -45,6 +45,31 @@ import netz  # noqa: E402
 import netzwahl  # noqa: E402
 import bluetoothwahl  # noqa: E402
 import presets as PR  # noqa: E402
+
+# Module, die erst später gebraucht werden (Ruhebild, Update-Gans), lädt ein Hintergrund-Faden gleich beim Start:
+# Ein „import“ im Hauptfaden liest von der SD-Karte – ist die gerade langsam (Update eines anderen Programms schreibt,
+# 04.12.: 27 s für eine kleine Datei), stünde die Oberfläche, und der Wächter startet sie neu.
+VORLADEN = ("ruhebild", "gans", "waldtiere", "wave")
+VORGELADEN = threading.Event()
+VORLADEN_LAEUFT = threading.Event()
+
+
+def vorladen():
+    import importlib
+    VORLADEN_LAEUFT.set()
+    for name in VORLADEN:
+        try:
+            importlib.import_module(name)
+        except Exception as e:                                      # dann eben später – mit einer Meldung
+            print(f"Vorladen {name}: {e}", flush=True)
+    VORGELADEN.set()
+    VORLADEN_LAEUFT.clear()
+
+
+def modul_fertig(name):
+    """Ist das Modul fertig geladen (nicht gerade mitten im Laden durch den Vorlade-Faden)? Dann kostet „import“ nichts."""
+    m = sys.modules.get(name)
+    return m is not None and not getattr(getattr(m, "__spec__", None), "_initializing", False)
 import steuerung as ST  # noqa: E402
 import stick  # noqa: E402
 import wechsel  # noqa: E402
@@ -2896,6 +2921,8 @@ class App:
         if any(self.gedrueckt.values()) or self.halt or self.f_haelt or self.zonen.aktiv is not None or self.ruhe_finger:
             return                                                  # es wird gerade etwas gehalten: nie dazwischen
         if self.ruhebild is None:
+            if VORLADEN_LAEUFT.is_set() and not modul_fertig("ruhebild"):  # noch nicht von der Karte geladen: nicht hier warten
+                return                                              # (04.12.: Karte 27 s langsam → Oberfläche hing)
             import ruhebild
             self.ruhebild = ruhebild.Ruhebild()
         self.ruhe_sofort = bool(wunsch)
@@ -3346,27 +3373,35 @@ class App:
         self.melde("Pad-Bank " + self.pad_bank_text(), 1.2)
 
     def pad_welle(self, pd, n=24):
-        """grobes Wellenbild eines Pads (n Balken 0–1), einmal gelesen und gemerkt"""
+        """grobes Wellenbild eines Pads (n Balken 0–1), einmal gelesen und gemerkt. Gelesen wird im Hintergrund
+        (eine WAV von der Karte kann dauern) – bis dahin: leer, das Bild zeichnet es im nächsten Takt."""
         cache = self.__dict__.setdefault("_wellen", {})
         pfad = self._pad_pfad(pd) if pd.get("kennung") else None
         if not pfad:
             return [], 0.0
         if pfad not in cache:
-            try:
-                import wave
-                with wave.open(pfad) as w:
-                    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
-                    if w.getnchannels() > 1:
-                        x = x.reshape(-1, w.getnchannels()).mean(axis=1)
-                    dauer = len(x) / float(w.getframerate())
-                teile = np.array_split(np.abs(x), n) if len(x) >= n else [np.zeros(1)] * n
-                sp = np.array([float(t.max()) if len(t) else 0.0 for t in teile])
-                cache[pfad] = ([float(v) for v in sp / max(1.0, sp.max())], dauer)
-            except Exception:
-                cache[pfad] = ([], 0.0)
+            cache[pfad] = ([], 0.0)
+
+            def lesen():
+                try:
+                    import wave
+                    with wave.open(pfad) as w:
+                        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
+                        if w.getnchannels() > 1:
+                            x = x.reshape(-1, w.getnchannels()).mean(axis=1)
+                        dauer = len(x) / float(w.getframerate())
+                    teile = np.array_split(np.abs(x), n) if len(x) >= n else [np.zeros(1)] * n
+                    sp = np.array([float(t.max()) if len(t) else 0.0 for t in teile])
+                    cache[pfad] = ([float(v) for v in sp / max(1.0, sp.max())], dauer)
+                except Exception:
+                    cache[pfad] = ([], 0.0)
+            if os.environ.get("TM_WELLE_SOFORT"):                   # Tests: gleich lesen
+                lesen()
+            else:
+                threading.Thread(target=lesen, daemon=True, name="tm-welle").start()
             if len(cache) > 400:
                 cache.pop(next(iter(cache)))
-        return cache[pfad]
+        return cache.get(pfad, ([], 0.0))
 
     def pad_fortschritt(self, i, pd):
         """wie weit der Satz auf Pad i schon gespielt ist (0–1) – oder None, wenn er nicht (mehr) klingt"""
@@ -3919,6 +3954,7 @@ class App:
 
     def lauf(self):
         import ansichten
+        threading.Thread(target=vorladen, daemon=True, name="tm-vorladen").start()
         if not os.environ.get("TM_KEIN_WAECHTER"):
             threading.Thread(target=self.waechter, daemon=True).start()
         fern.starten(self)
