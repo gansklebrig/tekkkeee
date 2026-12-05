@@ -899,7 +899,7 @@ class Maschine:
         if self._din_in_jack():
             self.din_status = "über JACK"
             return
-        if time.monotonic() - self.din_belegt_zeit < 10.0:        # belegt: nur alle 10 s wieder nachsehen
+        if time.monotonic() - self.din_belegt_zeit < 3.0:         # belegt: alle 3 s wieder nachsehen (ZynSimple gibt die Buchse frei)
             return
         andere = tty_benutzer(DIN)
         if andere:

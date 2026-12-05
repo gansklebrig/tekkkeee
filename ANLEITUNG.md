@@ -1550,3 +1550,11 @@ Am Streichfett kam auf der Bühne über die DIN-Buchse gar nichts an. Gründe, d
 „DIN-Buchse direkt · 31250 Baud · zuletzt an DIN-Ausgang geschrieben vor 2 s“ – nach einem Handpan-Schlag muss dort eine
 kleine Zahl stehen. „an den DIN-Ausgang noch nichts geschrieben“ heißt: es kam nichts an oder Thru ist aus. „belegt von …“
 nennt das Programm, das die Buchse festhält; „über JACK“ heißt, ein anderes Programm (ttymidi) liest sie für alle.
+
+## Neu in Version 1.06: die DIN-Buchse gehört der Tekk-Maschine
+
+- Auf dem Zynthian liest immer der Dienst „ttymidi“ die DIN-Buchse mit. Zwei Leser an einer Buchse teilen sich die Bytes
+  zufällig – Noten kamen zerstückelt an, am Ausgang ging nichts sauber hinaus. Ab ZynSimple 10.6 hält ZynSimple „ttymidi“
+  an, solange die Tekk-Maschine (oder Barden Beats, DJ-Pult) vorne ist, und startet es für das Mischpult wieder.
+- Die Tekk-Maschine schaut jetzt alle 3 s (statt 10 s), ob die Buchse frei ist – direkt nach dem Start dauert es also nur
+  einen Moment, bis „DIN-Buchse direkt“ im Menü steht.
