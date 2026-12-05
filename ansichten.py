@@ -540,7 +540,14 @@ def mischer(app):
     etwas_stumm = bool(solo) or any(sp_["p"]["mute"] > 0.5 for sp_ in p["spuren"])
     knopf(app, _r(app, 614, 344, 70, 38), "Alle laut", tipp=lambda q: ST._alle_laut(app), aktiv=etwas_stumm, farbe=B.GOLD, groesse=12)
     if z:
-        B.text(s, "Begrenzer" if z[61] < 0.97 else "", 10, (app.x0 + S(649), app.y0 + S(326)), B.ROT)
+        if z[46] > 0.01:                                     # Mastering: Lautheit und Regelung (Kleber + Begrenzer) klein oben in der Summe
+            r = _r(app, 616, 98, 66, 46)
+            B.kasten(s, B.KARTE2, r, 5)
+            B.text(s, "Master" + (" einf." if z[47] < 0.5 else ""), 9, (r.centerx, r.y + S(9)), B.GLUT)
+            B.text(s, f"{z[42]:.1f} LUFS".replace(".", ",").replace("-", "−"), 11, (r.centerx, r.y + S(23)), B.GOLD2, max_b=r.w - S(4))
+            B.text(s, f"Regel. {z[43] + z[44]:.1f} dB".replace(".", ","), 9, (r.centerx, r.y + S(37)), B.ROT if z[44] > 4 else B.TX2, max_b=r.w - S(4))
+        else:
+            B.text(s, "Begrenzer" if z[61] < 0.97 else "", 10, (app.x0 + S(649), app.y0 + S(326)), B.ROT)
         ein = min(1.0, z[15])
         r = _r(app, 614, 386, 70, 40)
         B.kasten(s, B.KARTE, r, 6)

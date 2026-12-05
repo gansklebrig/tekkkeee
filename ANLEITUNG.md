@@ -1649,3 +1649,36 @@ Lese-Köpfen, rund 16 ms Verzögerung) – das gab es als „Stimme stimmen“ s
   dieser Variation weiter; steht sie gar nicht in der Kette, spielt sie einmal, dann folgt das nächste Ketten-Element
   (das erste mit einer höheren Variation). **Zurück zum Ketten-Anfang: zweimal STOP** (innerhalb von 1,5 Sekunden).
 - Die Handy-Fernbedienung verhält sich genauso (Muster antippen, Start, Stop).
+
+## Neu in Version 1.10: Mastering – klingt wie fertig produziert
+
+Die Summe läuft jetzt durch eine **Mastering-Kette** im Klang-Kern, wie sie ein fertig gemastertes Stück bekommt. Was man hört:
+**Bass und Kick sitzen fester und tragen**, der Bass ist durch zusätzliche Obertöne auch auf kleinen Boxen und am Handy zu
+hören, Melodien und Flächen stehen breiter und klarer darüber (die Kick schiebt Bass und Musik ganz leicht zur Seite), oben
+ist mehr „Luft“, und alles klebt zusammen, ohne zu pumpen. Die Lautstärke bleibt von Track zu Track und von Stil zu Stil
+gleich – kein Track ist plötzlich viel lauter oder leiser als der vorige.
+
+**Einstellen:** MENU → **„Mastering – klingt wie fertig produziert“** (gleich unter „Andere Programme“):
+- **Mastering** an/aus (antippen oder drehen) – Standard: **an**. Das Umschalten blendet weich über, nichts knackt.
+- **Lautheit:** **Auftritt −12 LUFS** (Standard) · **Zuhause −14** (wie Streaming-Dienste) · **Club −9** (laut und dicht).
+- **Wärme** (drehen): mehr Band-Sättigung, mehr Bass-Obertöne, etwas weichere Höhen.
+- **Breite** (drehen): Stereo-Breite über 200 Hz. Der Bass bleibt immer mono (unter 120 Hz) – wichtig für PA und Club.
+- **Profil:** „automatisch“ nimmt das Profil des Stils (z. B. Dub warm mit viel Band und weitem Raum, Psycore/Dark Psy straff
+  mit kräftigem Kick-Ducking und hellen Höhen, Downtempo satt und weich, Hi-Tech/Hardtekk hart und laut, Ambient-Techno und
+  Dub-Techno ohne Ducking). Drehen wählt ein festes Profil. Beim Würfeln in einen anderen Stil gleitet der Klang über ein
+  paar Sekunden ins neue Profil – kein Sprung.
+- **Jetzt:** Lautheit (LUFS, letzte 3 s), höchste Spitze, wie viel Kleber und Begrenzer gerade regeln.
+- Klein in der **Mischer-Ansicht** unter „Summe“: Lautheit und Regelung. Auf dem **Handy** (Fernbedienung) gibt es dieselben
+  Schalter: an/aus, Lautheit, Wärme, Breite.
+
+**Am Band-Mischer: Profil „Auftritt“ (−12 LUFS) lassen.** Das ist mit Absicht etwas leiser als ohne Mastering (bisher lief
+die Summe bei rund −8 LUFS fast am Anschlag) – so bleibt am externen Mischer Reserve, nichts verzerrt im Kanalzug, und die
+Spitzen liegen sicher unter −1 dBTP. Den Kanal am Mischer einmal etwas höher ziehen, fertig. „Club −9“ nur, wenn die
+Tekk-Maschine allein direkt an der Anlage hängt.
+
+Die Kette (für Neugierige): Bus-Gruppen Drums · Bass · Musik · FX (Bass unter 120 Hz mono, leichtes Ducking durch die Kick)
+→ EQ (Schutz-Hochpass 27 Hz, Low-Shelf, Kerbe gegen Matsch bei 300 Hz, Luft bei 10 kHz) → Kleber (RMS-Bus-Kompressor 2 : 1,
+wenige dB) → drei Bänder (Linkwitz-Riley-Weiche bei 180 Hz und 3 kHz) mit eigener Dynamik → Band/Röhre (zweifach
+überabgetastet) → Stereo-Breite (M/S) → Begrenzer mit 1,5 ms Vorschau, Decke −1 dBTP → langsame Lautheits-Regelung (misst
+nach EBU R128). Rund 2 ms Laufzeit, immer gleich. Wird die Rechenlast hoch (über 65 %), schaltet die Maschine von selbst auf
+eine einfachere Stufe (ohne Überabtastung und ohne drei Bänder) und nach 30 s Ruhe wieder zurück – auch das blendet über.

@@ -26,6 +26,8 @@ jobs:
           for s in 1 2 3; do /tmp/kernfuzz $s 20000; /tmp/kernfuzz $s 40000 echt; done
       - name: Klang-Kern
         run: python3 tests/kern_test.py
+      - name: Mastering (nie über −1 dBTP, Lautheit ±1 LU, kein Gleichanteil, Bass mono, knackfrei, Rechenlast)
+        run: python3 tests/mastering_test.py
       - name: Oberfläche durchspielen (ohne Bildschirm)
         run: python3 tests/ui_test.py /tmp/tm-fotos
       - name: Ruhebild (ohne Bildschirm, beide Größen, Zeichenzeit, erste Eingabe weckt nur)

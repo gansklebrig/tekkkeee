@@ -33,6 +33,12 @@
 <h2>Live (festhalten)</h2><div class="raster r3" id="live"></div>
 <div class="zeile"><span>Filter</span><input type="range" id="filter" min="0" max="1" step="0.01"></div>
 <div class="zeile"><span>Lautstärke</span><input type="range" id="vol" min="0" max="1.2" step="0.01"></div>
+<h2>Mastering – klingt wie fertig produziert</h2>
+<div class="raster r2"><button id="m_an">Mastering</button><div id="m_profil" class="klein" style="align-self:center;margin:0 4px"></div></div>
+<div class="raster r3" id="m_laut" style="margin-top:6px"></div>
+<div class="zeile"><span>Wärme</span><input type="range" id="m_waerme" min="0" max="1" step="0.05"></div>
+<div class="zeile"><span>Breite</span><input type="range" id="m_breite" min="0" max="1" step="0.05"></div>
+<div id="m_mess" class="klein" style="margin:0 2px"></div>
 <h2>Neuer Track</h2><div class="zeile"><select id="stil"></select><button id="wuerfeln" class="an" style="flex:1">Würfeln</button></div>
 <details id="wlan" style="margin-top:22px"><summary style="font-size:15px;color:var(--gold);padding:10px 2px;cursor:pointer">📶 WLAN – Netz wählen, Passwort mit der Handy-Tastatur</summary>
 <div id="wlan_stand" style="margin:6px 2px;color:var(--tx2)">…</div>
@@ -75,6 +81,12 @@ function zeigen(d) {
     if (!b.dataset.k) { b.dataset.k = k; const an = e => { e.preventDefault(); tun('live', k, { an: true }); }, aus = e => { e.preventDefault(); tun('live', k, { an: false }); };
       b.addEventListener('pointerdown', an); b.addEventListener('pointerup', aus); b.addEventListener('pointerleave', aus); b.addEventListener('pointercancel', aus); } });
   for (const k of ['filter', 'vol']) if (!fass[k]) $(k).value = d[k];
+  if (d.master) { const m = d.master;
+    $('m_an').textContent = 'Mastering: ' + (m.an ? 'an' : 'aus'); $('m_an').className = m.an ? 'gruen' : '';
+    $('m_profil').textContent = 'Profil: ' + m.profil;
+    m.lauten.forEach((l, i) => knopf($('m_laut'), i, l[1], m.laut === l[0] ? 'an' : '', j => tun('master', 'laut', { laut: m.lauten[j][0] }), String(l[2]).replace('-', '−') + ' LUFS'));
+    for (const k of ['waerme', 'breite']) if (!fass['m_' + k]) $('m_' + k).value = m[k];
+    $('m_mess').textContent = m.mess; }
   if (stile !== d.stile.join()) { stile = d.stile.join(); $('stil').innerHTML = d.stile.map(s => '<option>' + s + '</option>').join(''); }
   if (document.activeElement !== $('stil')) $('stil').value = d.stil;
 }
@@ -87,6 +99,8 @@ $('ueb').onclick = () => tun('ueb'); $('laut').onclick = () => tun('laut'); $('k
 $('wuerfeln').onclick = () => tun('wuerfeln'); $('stil').onchange = e => tun('stil', e.target.value);
 document.querySelectorAll('[data-bpm]').forEach(b => b.onclick = () => tun('bpm', +b.dataset.bpm));
 for (const k of ['filter', 'vol']) { const e = $(k); e.oninput = () => { fass[k] = true; tun(k, +e.value); }; e.onchange = () => { fass[k] = false; }; }
+$('m_an').onclick = () => tun('master', 'an', { an: !(st && st.master && st.master.an) });
+for (const k of ['waerme', 'breite']) { const e = $('m_' + k); e.oninput = () => { fass['m_' + k] = true; tun('master', k, { x: +e.value }); }; e.onchange = () => { fass['m_' + k] = false; }; }
 setInterval(holen, 400); holen();
 // ---- WLAN ----
 let wlanWahl = null, wlanUhr = null;

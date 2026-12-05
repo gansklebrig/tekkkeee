@@ -36,6 +36,7 @@ import fern  # noqa: E402
 import generator  # noqa: E402
 import geschmack  # noqa: E402
 import lieblinge  # noqa: E402
+import mastering  # noqa: E402
 import klang  # noqa: E402
 import numpy as np  # noqa: E402
 import mikro  # noqa: E402
@@ -789,6 +790,7 @@ class App:
         t.cmd(c="g", k="rec", v=1 if self.rec else 0)
         t.cmd(c="midi", ein_aus=e["ein_aus"], aus_aus=e["aus_aus"], thru=bool(e.get("midi_thru", True)),
               thru_rein=kanal_zahl(e.get("thru_rein")), thru_raus=kanal_zahl(e.get("thru_raus")))
+        mastering.senden(self, erzwingen=True)
 
     def eigen_laden(self, t, anspielen=False):
         """Spur mit eigenem („datei.wav“) oder mitgeliefertem freien Klang („frei/kick Tek“): den Sample-Platz bestimmen
@@ -2376,6 +2378,7 @@ class App:
         for name, cmd, datei in PROGRAMME:
             if datei is None or os.path.exists(datei) or not os.path.exists("/zynthian"):
                 z.append({"text": name, "farbe": B.GOLD2, "ok": lambda cmd=cmd, name=name: self.programm(cmd, name)})
+        z += mastering.menue_zeilen(self)
         z += [{"kopf": True, "text": "Takt und MIDI"},
               {"text": "Takt kommt von", "wert": lambda: "außen (MIDI-Clock)" if e["clock"] == "extern" else "dieser Maschine", "dreh": wahl("clock", ["intern", "extern"])},
               {"text": "Takt nach außen senden (Clock, Start, Stop)", "wert": janein("clock_senden"), "dreh": schalter("clock_senden")},
@@ -4395,6 +4398,7 @@ class App:
                 import traceback
                 bericht.anlegen(DATEN, "absturz", "Die Oberfläche ist abgestürzt:\n" + traceback.format_exc()[-6000:], version(), self._lage_sicher())
                 raise
+            mastering.pruefen(self)                         # Stil gewechselt oder Last zu hoch: Mastering nachführen (nie blockierend)
             # volle Bildrate nur, wenn etwas passiert: es läuft Musik, jemand bedient, eine Meldung steht da
             jetzt = time.monotonic()
             wach = self.spielt() or jetzt - self.eingabe_zeit < 3.0 or jetzt < self.toast[1] or self.werk[0] < 1.0 or self.zonen.aktiv is not None

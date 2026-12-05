@@ -140,6 +140,7 @@ class Kern:
         L.tm_process.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
                                  ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
         L.tm_state.argtypes = [ctypes.c_void_p]
+        L.tm_master.argtypes = [ctypes.c_int, ctypes.c_float]          # Mastering (siehe mastering.py)
         self.rate = int(rate)
         if not L.tm_init(float(rate)):
             raise RuntimeError("Kern: zu wenig Speicher")
@@ -1258,6 +1259,9 @@ class Maschine:
             k.befehl(L.tm_pad_fx, int(b.get("art", 0)), float(b.get("st", 0.5)))
         elif c == "pad_send":
             k.befehl(L.tm_pad_send, float(b.get("echo", 0.3)), float(b.get("hall", 0.25)))
+        elif c == "master":                                     # Mastering: {"w": [[nummer, wert], …]} – siehe mastering.py
+            for nr, v in (b.get("w") or [])[:32]:
+                k.befehl(L.tm_master, int(nr), float(v))
         elif c == "sample":
             self.lade_q.put((b["slot"], b["pfad"], b.get("trig"), b.get("pad")))
         elif c == "lagen":

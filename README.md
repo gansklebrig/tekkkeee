@@ -27,6 +27,7 @@ im Vollbild, ohne Rechner.
 - Mikro: Gain −12 … +30 dB vor allem anderen mit Pegelanzeige, Autotune zum Zuschalten (auch als Hotkey), Aufnahmen selbst schneiden (Wellenbild, Vorhören) und auf eigene Pad-Bänke legen
 - MIDI-Clock als Master oder Slave; gespielte Noten (Handpan, Keytar) werden mitgehört (Tonart folgt auf Wunsch), lösen auf Wunsch auch Klänge aus und lassen sich aufnehmen; MIDI-Thru (Standard an): was an den Eingängen ankommt, geht an die Ausgänge weiter, z. B. Handpan an der DIN-Buchse → Synth am DIN-Ausgang, Kanal rein (Filter) und Kanal raus (umschreiben, z. B. 1 → 5) frei wählbar; Noten der Spuren nach außen (Kanal je Spur) nur, wenn eingeschaltet
 - Audio-Eingang (Handpan, Mikrofon, Instrument) mit Hall und Delay, Mitschnitt als WAV
+- Mastering auf der Summe (Standard an): klingt wie fertig produziert – Bus-Gruppen mit Mono-Bass und leichtem Kick-Ducking, EQ, Kleber, drei Bänder, Band-Sättigung, Stereo-Breite, Begrenzer (−1 dBTP) und gleichbleibende Lautheit (Auftritt −12 · Zuhause −14 · Club −9 LUFS); Profil je Stil, weich gemorpht
 - Tonart frei wählbar – alle Melodien ziehen mit
 - WLAN am Gerät: Netze suchen, verbinden, IP-Adresse groß; Passwort über die Bildschirm-Tastatur (QWERTZ, Drehregler als Zusatz) oder bequem am Handy (Fernbedienung)
 - Bluetooth: Musik zusätzlich an einen Bluetooth-Lautsprecher oder eine Anlage schicken (Menü → Gerät → 🎧 Bluetooth; braucht ZynSimple 10.0)

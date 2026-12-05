@@ -522,6 +522,414 @@ static float at_schritt(float x, float staerke) {
 }
 float tm_in_tune_halbton(void) { return AT.halbton; }
 
+/* ===================== Mastering: die Summe klingt wie fertig produziert =====================
+   Vor der Summe: Bus-Gruppen (Drums 0–3, Bass 4, Musik 5–6, FX 7 + Pads) – der Bass unter 120 Hz mono, Bass und Musik
+   weichen der Kick ein wenig aus (Ducking, je Stil 0 … 6 dB).  Auf der Summe, in dieser Reihenfolge:
+     Lautheits-Regelung (langsam, misst Lautheit nach EBU R128 mit K-Gewichtung) → EQ (Hochpass 27 Hz, Low-Shelf, Kerbe bei 300 Hz
+     gegen Matsch, Luft) → Kleber (RMS-Bus-Kompressor 2 : 1) → drei Bänder (Linkwitz-Riley 4. Ordnung bei 180 Hz und 3 kHz) mit
+     eigener Dynamik und Bass-Obertönen → Band/Röhre (2-fach überabgetastet; bei Last als Polynom ohne Überabtastung)
+     → Stereo-Breite (M/S, Breite nur über 200 Hz, unter 120 Hz mono) → Begrenzer mit 1,5 ms Vorschau, Decke −1 dBTP
+     (Zwischenwerte vierfach geschätzt).
+   Alles echtzeitfest: kein Speicher im Rückruf, keine Sperren, Regelwerte nur alle 16 Werte neu, winzige Zahlen werden genullt.
+   Ein- und Ausschalten blendet über (80 ms); die Laufzeit (≈ 2 ms) bleibt dabei immer gleich – kein Sprung, kein Knacks.
+   Profil-Werte gleiten (rund 3 s): ein Stilwechsel morpht den Klang, er springt nie. */
+enum { MA_AN, MA_ZIEL, MA_WAERME, MA_BREITE, MA_TIEF, MA_MITTE, MA_LUFT, MA_KLEBER, MA_MEHRBAND, MA_SAETT, MA_OBERTON,
+       MA_DUCK, MA_MONO, MA_PBREITE, MA_STUFE, MA_N };
+typedef struct { float b0, b1, b2, a1, a2; } Bq;
+typedef struct { float z1, z2; } BqZ;
+static inline float bq(const Bq *c, BqZ *s, float x) {
+    float y = c->b0 * x + s->z1;
+    s->z1 = c->b1 * x - c->a1 * y + s->z2; s->z2 = c->b2 * x - c->a2 * y;
+    return y;
+}
+static inline void bq_null(BqZ *s) { if (fabsf(s->z1) < 1e-15f) s->z1 = 0; if (fabsf(s->z2) < 1e-15f) s->z2 = 0; }
+/* Entwürfe nach dem RBJ-Kochbuch (art: 0 Tiefpass, 1 Hochpass, 2 Glocke, 3 Low-Shelf, 4 High-Shelf, 5 Allpass) */
+static Bq bq_entwurf(int art, float f, float q, float db, float sr) {
+    float w = 2 * PI * clampf(f, 5.0f, 0.45f * sr) / sr, cw = cosf(w), sw = sinf(w), al = sw / (2 * q), A = exp2f(db / 40.0f * 3.3219281f);
+    float b0 = 1, b1 = 0, b2 = 0, a0 = 1, a1 = 0, a2 = 0;
+    if (art == 0) { b0 = (1 - cw) / 2; b1 = 1 - cw; b2 = b0; a0 = 1 + al; a1 = -2 * cw; a2 = 1 - al; }
+    else if (art == 1) { b0 = (1 + cw) / 2; b1 = -(1 + cw); b2 = b0; a0 = 1 + al; a1 = -2 * cw; a2 = 1 - al; }
+    else if (art == 2) { b0 = 1 + al * A; b1 = -2 * cw; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * cw; a2 = 1 - al / A; }
+    else if (art == 3 || art == 4) {
+        float sa = 2 * sqrtf(A) * al, s = art == 3 ? -1.0f : 1.0f;
+        b0 = A * ((A + 1) + s * (A - 1) * cw + sa); b1 = -2 * s * A * ((A - 1) + s * (A + 1) * cw); b2 = A * ((A + 1) + s * (A - 1) * cw - sa);
+        a0 = (A + 1) - s * (A - 1) * cw + sa; a1 = 2 * s * ((A - 1) - s * (A + 1) * cw); a2 = (A + 1) - s * (A - 1) * cw - sa;
+    } else { b0 = 1 - al; b1 = -2 * cw; b2 = 1 + al; a0 = 1 + al; a1 = -2 * cw; a2 = 1 - al; }
+    Bq c = { b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0 };
+    return c;
+}
+static inline float db_zu(float db) { return exp2f(db * 0.16609640f); }     /* 10^(dB/20) ohne powf */
+static inline float zu_db(float x) { return 20.0f * lg10(x + 1e-12f); }
+
+#define MS_OS 16                                     /* Halbband-Filter fürs Überabtasten: 16 Abgriffe je Zweig (31 lang) */
+#define MS_OSD 15                                    /* Laufzeit des Überabtastens in Werten der normalen Rate */
+#define MS_LMAX 256                                  /* größte Vorschau des Begrenzers */
+#define MS_VMAX 512                                  /* Verzögerung für den unbearbeiteten Weg */
+#define MS_KT 16                                     /* Regelwerte alle 16 Werte */
+static struct {
+    float ziel[MA_N], ist[MA_N]; int aktiv; float mix, stufe;
+    /* Busse */
+    float kick[CH], kenv, kref; BqZ bmono[2]; Bq lr120h;
+    /* Lautheit (K-Gewichtung, 100-ms-Blöcke) */
+    Bq k1, k2; BqZ kein[2][2], kaus[2][2]; double e_ein, e_aus; int bn, blen;
+    float bl_aus[30], bl_ein[4]; int bi, bv, bj; float lufs_st, lufs_mom, lein_lang; int lein_da; float korr, g_db, g_lin, g_schritt, schnell;
+    /* EQ */
+    Bq hp, ls, gl, hs; BqZ eq[2][4]; float eq_stand[3];
+    /* Kleber */
+    float kl_det, kl_gr; float kl_g, kl_gs;
+    /* drei Bänder */
+    Bq x1t, x1h, x2t, x2h, ap2; BqZ xz[2][9]; float bdet[3], bmit[3], bgr[3], bg[3], bgs[3]; Bq ob_hp; BqZ obz[2]; float ob_env, ob_k;
+    /* Sättigung */
+    float hb[MS_OS]; float osx[2][MS_OS], ose[2][MS_OS], oso[2][MS_OS]; int osi; float dcx[2], dcy[2];
+    float s_d, s_b, s_n, s_a;
+    /* Breite */
+    Bq w200; BqZ wz[5]; Bq w120; float breite;
+    /* Begrenzer */
+    float tp[3][8]; float lx[2][8]; int L; float ldl[2][MS_LMAX + 8]; int lw; float hq_v[MS_LMAX + 2]; long long hq_i[MS_LMAX + 2]; int hq_a, hq_e; long long lpos;
+    float box[MS_LMAX]; double box_s; int box_i; float lenv, lrel, decke, l_gr_max, spitze;
+    /* unbearbeiteter Weg (gleich lang verzögert) */
+    float vd[2][MS_VMAX]; int vw, vlat;
+    int kt; float sr;
+} MS;
+
+static void ms_leeren(void);
+static void ms_init(double sr) {
+    float s = (float)sr;
+    memset(&MS, 0, sizeof(MS));
+    MS.sr = s;
+    float std[MA_N] = { 0, -12, 0.5f, 0.5f, 1.5f, -1.5f, 1.5f, 0.5f, 0.5f, 0.35f, 0.4f, 2.0f, 1.0f, 1.1f, 1 };
+    memcpy(MS.ziel, std, sizeof(std)); memcpy(MS.ist, std, sizeof(std));
+    MS.stufe = 1; MS.lufs_st = MS.lufs_mom = -70; MS.g_lin = 1; MS.kref = 0.05f; MS.ob_env = 0.01f;
+    /* K-Gewichtung (ITU-R BS.1770) für jede Abtastrate */
+    { float K = tanf(PI * 1681.9744510f / s), Vh = db_zu(3.99984385f), Vb = powf(Vh, 0.49966677f), Q = 0.70717524f, a0 = 1 + K / Q + K * K;
+      MS.k1.b0 = (Vh + Vb * K / Q + K * K) / a0; MS.k1.b1 = 2 * (K * K - Vh) / a0; MS.k1.b2 = (Vh - Vb * K / Q + K * K) / a0;
+      MS.k1.a1 = 2 * (K * K - 1) / a0; MS.k1.a2 = (1 - K / Q + K * K) / a0; }
+    { float K = tanf(PI * 38.135470876f / s), Q = 0.50032704f, a0 = 1 + K / Q + K * K;
+      MS.k2.b0 = 1; MS.k2.b1 = -2; MS.k2.b2 = 1; MS.k2.a1 = 2 * (K * K - 1) / a0; MS.k2.a2 = (1 - K / Q + K * K) / a0; }
+    MS.blen = (int)(s * 0.1f);
+    /* Weichen und feste Filter */
+    MS.lr120h = bq_entwurf(1, 120, 0.70710678f, 0, s);
+    MS.x1t = bq_entwurf(0, 180, 0.70710678f, 0, s); MS.x1h = bq_entwurf(1, 180, 0.70710678f, 0, s);
+    MS.x2t = bq_entwurf(0, 3000, 0.70710678f, 0, s); MS.x2h = bq_entwurf(1, 3000, 0.70710678f, 0, s);
+    MS.ap2 = bq_entwurf(5, 3000, 0.70710678f, 0, s);
+    MS.ob_hp = bq_entwurf(1, 110, 0.70710678f, 0, s);
+    MS.w200 = bq_entwurf(1, 200, 0.70710678f, 0, s);
+    MS.w120 = bq_entwurf(1, 150, 0.70710678f, 0, s);         /* Summe: Seite erst ab 150 Hz, 48 dB je Oktave (bei 120 Hz −21 dB, bei 100 Hz −31 dB) */
+    MS.hp = bq_entwurf(1, 27, 0.70710678f, 0, s);
+    MS.eq_stand[0] = MS.eq_stand[1] = MS.eq_stand[2] = 99;   /* EQ beim ersten Regeltakt entwerfen */
+    /* Halbband-Filter (31 Abgriffe, Blackman): ungerade Abgriffe, Summe 0,5 – der mittlere ist 0,5 */
+    { float sum = 0;
+      for (int i = 0; i < MS_OS; i++) { int k = 2 * i - 15; float x = (float)k, w = 0.42f + 0.5f * cosf(PI * x / 16.0f) + 0.08f * cosf(2 * PI * x / 16.0f);
+        MS.hb[i] = sinf(PI * x / 2) / (PI * x) * w; sum += MS.hb[i]; }
+      for (int i = 0; i < MS_OS; i++) MS.hb[i] *= 0.5f / sum; }
+    /* vierfache Zwischenwerte (je 8 Abgriffe, gefenstertes sinc) für die Spitzen-Schätzung des Begrenzers */
+    for (int p = 0; p < 3; p++) {
+        float fr = 0.25f * (p + 1), sum = 0;
+        for (int j = 0; j < 8; j++) { float t = fr - (float)(j - 3), w = 0.5f + 0.5f * cosf(PI * t / 4.5f);
+            MS.tp[p][j] = (fabsf(t) < 1e-6f ? 1.0f : sinf(PI * t) / (PI * t)) * w; sum += MS.tp[p][j]; }
+        for (int j = 0; j < 8; j++) MS.tp[p][j] /= sum;
+    }
+    MS.L = (int)(s * 0.0015f + 0.5f); if (MS.L < 8) MS.L = 8; if (MS.L > MS_LMAX) MS.L = MS_LMAX;
+    MS.lrel = 1.0f - expf(-1.0f / (s * 0.08f)); MS.lenv = 1; MS.decke = 0.87f;           /* −1,2 dBFS: etwas Luft unter −1 dBTP */
+    for (int i = 0; i < MS.L; i++) MS.box[i] = 1.0f;
+    MS.box_s = MS.L;
+    MS.vlat = MS_OSD + MS.L + 3;
+    ms_leeren();
+}
+/* Zustand aller Filter löschen (nach einem kaputten Wert oder vor dem Wiederanlauf) – Einstellungen bleiben */
+static void ms_leeren(void) {
+    /* was über die Zeit gemessen und geregelt wird, bleibt – außer es ist kaputt */
+    if (!(MS.g_db > -40.0f && MS.g_db < 40.0f) || !(MS.g_lin > 0.0f && MS.g_lin < 100.0f)) { MS.g_db = 0; MS.g_lin = 1; MS.g_schritt = 0; }
+    if (!(MS.korr > -10.0f && MS.korr < 10.0f)) MS.korr = 0;
+    if (!(MS.lein_lang > -100.0f && MS.lein_lang < 30.0f)) { MS.lein_da = 0; MS.lein_lang = -30; }
+    if (!(MS.kref > 0.0f && MS.kref < 10.0f)) MS.kref = 0.05f;
+    if (!(MS.ob_env > 0.0f && MS.ob_env < 10.0f)) MS.ob_env = 0.01f;
+    if (!(MS.e_ein >= 0 && MS.e_ein < 1e12) || !(MS.e_aus >= 0 && MS.e_aus < 1e12)) { MS.e_ein = MS.e_aus = 0; MS.bn = 0; }
+    for (int i = 0; i < 30; i++) if (!(MS.bl_aus[i] >= 0 && MS.bl_aus[i] < 1e6f)) MS.bl_aus[i] = 0;
+    for (int i = 0; i < 4; i++) if (!(MS.bl_ein[i] >= 0 && MS.bl_ein[i] < 1e6f)) MS.bl_ein[i] = 0;
+    for (int i = 0; i < MA_N; i++) if (!(MS.ist[i] > -1e6f && MS.ist[i] < 1e6f)) MS.ist[i] = MS.ziel[i];
+    MS.l_gr_max = 0; MS.spitze = 0; MS.eq_stand[0] = MS.eq_stand[1] = MS.eq_stand[2] = 99;
+    memset(MS.bmono, 0, sizeof(MS.bmono)); memset(MS.kein, 0, sizeof(MS.kein)); memset(MS.kaus, 0, sizeof(MS.kaus));
+    memset(MS.eq, 0, sizeof(MS.eq)); memset(MS.xz, 0, sizeof(MS.xz)); memset(MS.obz, 0, sizeof(MS.obz)); memset(MS.wz, 0, sizeof(MS.wz));
+    memset(MS.osx, 0, sizeof(MS.osx)); memset(MS.ose, 0, sizeof(MS.ose)); memset(MS.oso, 0, sizeof(MS.oso));
+    memset(MS.dcx, 0, sizeof(MS.dcx)); memset(MS.dcy, 0, sizeof(MS.dcy)); memset(MS.lx, 0, sizeof(MS.lx)); memset(MS.ldl, 0, sizeof(MS.ldl));
+    memset(MS.vd, 0, sizeof(MS.vd)); MS.kl_det = MS.kl_gr = 0; MS.kenv = 0;
+    for (int b = 0; b < 3; b++) { MS.bdet[b] = 0; MS.bgr[b] = 0; MS.bg[b] = 1; MS.bgs[b] = 0; MS.bmit[b] = -40; }
+    MS.hq_a = MS.hq_e = 0; MS.lpos = 0; for (int i = 0; i < MS.L; i++) MS.box[i] = 1.0f;
+    MS.box_s = MS.L; MS.box_i = 0; MS.lenv = 1; MS.kl_g = 1; MS.kl_gs = 0;
+}
+void tm_master(int id, float v) {
+    if (id < 0 || id >= MA_N || !(v > -1e6f && v < 1e6f)) return;
+    static const float LO[MA_N] = { 0, -24, 0, 0, -3, -6, -3, 0, 0, 0, 0, 0, 0, 0.5f, 0 };
+    static const float HI[MA_N] = { 1, -6, 1, 1, 6, 0, 6, 1, 1, 1, 1, 8, 1, 1.6f, 1 };
+    v = clampf(v, LO[id], HI[id]);
+    if (id == MA_AN) { v = v > 0.5f ? 1.0f : 0.0f; MS.aktiv = 1; }
+    if (id == MA_STUFE) v = v > 0.5f ? 1.0f : 0.0f;                     /* 1 = voll (überabgetastet, drei Bänder), 0 = einfach */
+    MS.ziel[id] = v;
+}
+float tm_master_get(int id) { return (id >= 0 && id < MA_N) ? MS.ist[id] : 0; }
+
+/* Bus-Stufe: Bass und Musik nach den Spuren – Kick-Ducking, Bass unter 120 Hz mono. m = wie viel Mastering (0 … 1). */
+static void ms_busse(int n, float *bassL, float *bassR, float *musL, float *musR, float *oL, float *oR) {
+    float m = MS.mix;
+    if (m <= 0.0f) {
+        for (int i = 0; i < n; i++) { oL[i] += bassL[i] + musL[i]; oR[i] += bassR[i] + musR[i]; }
+        return;
+    }
+    float bpm = E.g[G_BPM] > 40 ? E.g[G_BPM] : 120, rel = expf(-1.0f / (MS.sr * 0.3f * 60.0f / bpm));
+    float att = 1.0f - expf(-1.0f / (MS.sr * 0.0015f));
+    float tief = (1.0f - db_zu(-MS.ist[MA_DUCK])) * m, mono = MS.ist[MA_MONO] * m;   /* der Bass weicht ganz aus, die Musik nur zu 40 % */
+    for (int i = 0; i < n; i++) {
+        float a = MS.kick[i] < 4.0f ? MS.kick[i] : 4.0f;
+        if (a > MS.kenv) MS.kenv += (a - MS.kenv) * att; else MS.kenv *= rel;
+        if (MS.kenv > MS.kref) MS.kref = MS.kenv; else MS.kref *= 0.99998f;
+        float e = MS.kenv / (MS.kref + 1e-4f); if (e > 1) e = 1;
+        float g = 1.0f - tief * e, gm = 1.0f - 0.4f * tief * e;
+        float l = bassL[i], r = bassR[i], si = 0.5f * (l - r);
+        float hs = bq(&MS.lr120h, &MS.bmono[1], bq(&MS.lr120h, &MS.bmono[0], si));     /* Seite ohne Tiefen (Linkwitz-Riley) */
+        si += mono * (hs - si);
+        float mi = 0.5f * (l + r);
+        oL[i] += (mi + si) * g + musL[i] * gm; oR[i] += (mi - si) * g + musR[i] * gm;
+    }
+    if (MS.kref < 0.02f) MS.kref = 0.02f;
+    bq_null(&MS.bmono[0]); bq_null(&MS.bmono[1]);
+}
+
+/* Regeltakt: Profil-Werte gleiten, Filter neu entwerfen, Kompressoren und Bänder rechnen */
+static void ms_regeln(void) {
+    float k = 1.0f - expf(-(float)MS_KT / (MS.sr * 1.2f));                  /* Profil gleitet mit rund 1,2 s (≈ 3–4 s bis fast ganz) */
+    for (int i = 0; i < MA_N; i++) {
+        if (i == MA_AN || i == MA_STUFE) continue;
+        float d = MS.ziel[i] - MS.ist[i];
+        MS.ist[i] = fabsf(d) < 1e-4f ? MS.ziel[i] : MS.ist[i] + d * k;
+    }
+    { float d = MS.ziel[MA_STUFE] - MS.stufe, mx = (float)MS_KT / (0.03f * MS.sr); MS.stufe += clampf(d, -mx, mx); }
+    float w = MS.ist[MA_WAERME] - 0.5f;
+    float tief = MS.ist[MA_TIEF] + 2.0f * w, mitte = MS.ist[MA_MITTE], luft = MS.ist[MA_LUFT] - 1.5f * w;
+    if (fabsf(tief - MS.eq_stand[0]) > 0.01f) { MS.ls = bq_entwurf(3, 90, 0.7f, tief, MS.sr); MS.eq_stand[0] = tief; }
+    if (fabsf(mitte - MS.eq_stand[1]) > 0.01f) { MS.gl = bq_entwurf(2, 300, 1.2f, mitte, MS.sr); MS.eq_stand[1] = mitte; }
+    if (fabsf(luft - MS.eq_stand[2]) > 0.01f) { MS.hs = bq_entwurf(4, 10000, 0.7f, luft, MS.sr); MS.eq_stand[2] = luft; }
+    float T = MS.ist[MA_ZIEL];
+    /* Kleber: RMS, 2 : 1, Schwelle über der Ziel-Lautheit, höchstens wenige dB */
+    {
+        float kl = MS.ist[MA_KLEBER], db = 10.0f * lg10(MS.kl_det + 1e-12f), thr = T + 5.0f - 6.0f * kl, knie = 3.0f;
+        float ueber = db - thr, soll;
+        if (ueber <= -knie) soll = 0; else if (ueber >= knie) soll = ueber * 0.5f; else { float u = ueber + knie; soll = 0.5f * u * u / (4 * knie); }
+        float maxg = 1.0f + 4.0f * kl; if (soll > maxg) soll = maxg;
+        float a = soll > MS.kl_gr ? 1.0f - expf(-(float)MS_KT / (MS.sr * 0.02f)) : 1.0f - expf(-(float)MS_KT / (MS.sr * 0.25f));
+        MS.kl_gr += (soll - MS.kl_gr) * a;
+        float g = db_zu(-MS.kl_gr * (kl > 0.01f ? 1.0f : kl * 100.0f));
+        MS.kl_gs = (g - MS.kl_g) / MS_KT;
+    }
+    /* drei Bänder: Schwelle folgt dem mittleren Pegel des Bandes (3 s) – was herausspringt, wird eingefangen */
+    {
+        static const float ATT[3] = { 0.012f, 0.006f, 0.003f }, REL[3] = { 0.18f, 0.12f, 0.08f }, RAT[3] = { 1.5f, 1.0f, 1.0f };
+        float mb = MS.ist[MA_MEHRBAND], km = 1.0f - expf(-(float)MS_KT / (MS.sr * 3.0f));
+        for (int b = 0; b < 3; b++) {
+            float db = 10.0f * lg10(MS.bdet[b] + 1e-12f);
+            if (db > -60.0f) MS.bmit[b] += (db - MS.bmit[b]) * km;
+            float ratio = 1.0f + 2.0f * mb * RAT[b], ueber = db - (MS.bmit[b] + 2.0f);
+            float soll = ueber > 0 ? ueber * (1.0f - 1.0f / ratio) : 0.0f, maxg = 6.0f * mb; if (soll > maxg) soll = maxg;
+            float a = soll > MS.bgr[b] ? 1.0f - expf(-(float)MS_KT / (MS.sr * ATT[b])) : 1.0f - expf(-(float)MS_KT / (MS.sr * REL[b]));
+            MS.bgr[b] += (soll - MS.bgr[b]) * a;
+            float ziel = db_zu(-MS.bgr[b] + (b == 0 ? 1.0f * mb : 0.0f));      /* der Bass bekommt etwas zurück: voll und stetig */
+            MS.bgs[b] = (ziel - MS.bg[b]) / MS_KT;
+        }
+        MS.ob_k = 0.25f / (MS.ob_env + 1e-3f);                                  /* Obertöne: das Band immer gleich stark angefahren */
+    }
+    /* Sättigung: Pegel unabhängig vom Ziel (Eingang auf etwa −18 dBFS RMS bezogen), Wärme fährt sie stärker an */
+    {
+        float st = clampf(MS.ist[MA_SAETT] * (0.4f + 1.2f * MS.ist[MA_WAERME]), 0, 1);
+        MS.s_a = db_zu(-18.0f - T); MS.s_d = 1.0f + 3.0f * st; MS.s_b = 0.12f * st;
+        float b = MS.s_b, e = 1e-3f, d1 = (sat(e + b) - sat(b - e)) / (2 * e);   /* Steigung der Kennlinie am Arbeitspunkt */
+        MS.s_n = 1.0f / (d1 > 0.05f ? d1 : 0.05f);
+    }
+    MS.breite = MS.ist[MA_PBREITE] * (0.6f + 0.8f * MS.ist[MA_BREITE]);
+    bq_null(&MS.eq[0][0]); bq_null(&MS.eq[1][0]); for (int c = 0; c < 2; c++) for (int j = 0; j < 4; j++) bq_null(&MS.eq[c][j]);
+    for (int c = 0; c < 2; c++) { for (int j = 0; j < 9; j++) bq_null(&MS.xz[c][j]); bq_null(&MS.obz[c]); for (int j = 0; j < 2; j++) { bq_null(&MS.kein[c][j]); bq_null(&MS.kaus[c][j]); } }
+    for (int j = 0; j < 5; j++) bq_null(&MS.wz[j]);
+    if (MS.kl_det < 1e-20f) MS.kl_det = 0;
+    for (int b = 0; b < 3; b++) if (MS.bdet[b] < 1e-20f) MS.bdet[b] = 0;
+}
+
+/* Lautheit: alle 100 ms ein Block – kurzzeitig (3 s) für die Anzeige und die Nachregelung, Eingang lang (≈ 8 s) für die Verstärkung */
+static void ms_block_fertig(void) {
+    float e_aus = (float)(MS.e_aus / MS.blen), e_ein = (float)(MS.e_ein / MS.blen);
+    MS.e_aus = MS.e_ein = 0; MS.bn = 0;
+    MS.bl_aus[MS.bi] = e_aus; MS.bi = (MS.bi + 1) % 30; if (MS.bv < 30) MS.bv++;
+    double s = 0; for (int i = 0; i < MS.bv; i++) s += MS.bl_aus[i];
+    MS.lufs_st = -0.691f + 10.0f * lg10((float)(s / MS.bv) + 1e-12f);
+    MS.bl_ein[MS.bj] = e_ein; MS.bj = (MS.bj + 1) & 3;
+    float mom_ein = -0.691f + 10.0f * lg10(0.25f * (MS.bl_ein[0] + MS.bl_ein[1] + MS.bl_ein[2] + MS.bl_ein[3]) + 1e-12f);
+    float T = MS.ziel[MA_ZIEL];
+    if (mom_ein > -55.0f) {
+        if (!MS.lein_da) { MS.lein_lang = mom_ein; MS.lein_da = 1; MS.schnell = 40; }
+        else if (mom_ein > MS.lein_lang - 12.0f) {                             /* leise Pausen zählen nicht (wie das relative Tor in R128) */
+            float a = MS.schnell > 0 ? 0.25f : 1.0f / 80.0f;
+            float lin = db_zu(MS.lein_lang) * db_zu(MS.lein_lang), neu = db_zu(mom_ein) * db_zu(mom_ein);
+            MS.lein_lang = 10.0f * lg10(lin + (neu - lin) * a + 1e-12f);
+        }
+        if (MS.mix > 0.5f && MS.bv >= 30 && MS.lufs_st > T - 12.0f)              /* Nachregelung am Ausgang: was Kleber und Begrenzer wegnehmen */
+            MS.korr = clampf(MS.korr + (MS.schnell > 0 ? 0.08f : 0.02f) * (T - MS.lufs_st), -6.0f, 9.0f);
+        if (MS.schnell > 0) MS.schnell -= 1;
+    }
+    if (MS.lein_da) {
+        float soll = clampf(T - MS.lein_lang + MS.korr, -20.0f, 24.0f), d = soll - MS.g_db, mx = MS.schnell > 0 ? 1.0f : 0.2f;
+        MS.g_db += clampf(d, -mx, mx);
+    }
+    float ziel = db_zu(MS.g_db);
+    MS.g_schritt = (ziel - MS.g_lin) / MS.blen;
+}
+
+/* Begrenzer mit Vorschau: Spitze (mit vierfach geschätzten Zwischenwerten) → nötige Verstärkung → Minimum über L halten →
+   Release → gleitender Mittelwert über L. So ist die Verstärkung an jeder Spitze schon unten, wenn sie ankommt, und ändert
+   sich nur weich. Laufzeit L + 3 Werte. */
+static inline void ms_begrenzen(float *l, float *r) {
+    int L = MS.L;
+    for (int c = 0; c < 2; c++) { float *x = MS.lx[c]; for (int i = 0; i < 7; i++) x[i] = x[i + 1]; x[7] = c ? *r : *l; }   /* (ohne memmove: die Handy-Fassung kennt es nicht) */
+    float p = 0;
+    for (int c = 0; c < 2; c++) {
+        const float *x = MS.lx[c];
+        float a = fabsf(x[3]); if (a > p) p = a;
+        a = fabsf(x[4]); if (a > p) p = a;
+        for (int q = 0; q < 3; q++) {
+            const float *h = MS.tp[q];
+            float v = h[0] * x[0] + h[1] * x[1] + h[2] * x[2] + h[3] * x[3] + h[4] * x[4] + h[5] * x[5] + h[6] * x[6] + h[7] * x[7];
+            v = fabsf(v); if (v > p) p = v;
+        }
+    }
+    /* Zwischenwert zwischen x[3] und x[4] – die nötige Verstärkung gilt für beide Nachbarn */
+    float g = p > MS.decke ? MS.decke / p : 1.0f;
+    /* Minimum der letzten L Werte: Warteschlange, vorn steht immer das kleinste (größere davor fliegen beim Anhängen raus) */
+    long long pos = MS.lpos++;
+    const int Q = MS_LMAX + 2;
+    while (MS.hq_e != MS.hq_a) { int j = (MS.hq_e + Q - 1) % Q; if (MS.hq_v[j] >= g) MS.hq_e = j; else break; }
+    MS.hq_v[MS.hq_e] = g; MS.hq_i[MS.hq_e] = pos; MS.hq_e = (MS.hq_e + 1) % Q;
+    while (pos - MS.hq_i[MS.hq_a] >= L) MS.hq_a = (MS.hq_a + 1) % Q;
+    float halt = MS.hq_v[MS.hq_a];
+    float env = MS.lenv + (1.0f - MS.lenv) * MS.lrel; if (env > halt) env = halt; MS.lenv = env;
+    MS.box_s += env - MS.box[MS.box_i]; MS.box[MS.box_i] = env; if (++MS.box_i >= L) MS.box_i = 0;
+    if ((pos & 4095) == 0) { double s = 0; for (int i = 0; i < L; i++) s += MS.box[i]; MS.box_s = s; }
+    float gg = (float)(MS.box_s / L); if (gg > 1) gg = 1;
+    /* verzögertes Signal: x[3] ist 4 Werte alt, dazu L − 1 */
+    int w = MS.lw, rd = (w - (L - 1) + MS_LMAX + 8) % (MS_LMAX + 8);
+    MS.ldl[0][w] = MS.lx[0][3]; MS.ldl[1][w] = MS.lx[1][3]; MS.lw = (w + 1) % (MS_LMAX + 8);
+    float yl = MS.ldl[0][rd] * gg, yr = MS.ldl[1][rd] * gg;
+    float gr = -zu_db(gg); if (gr > MS.l_gr_max) MS.l_gr_max = gr;
+    *l = clampf(yl, -MS.decke, MS.decke); *r = clampf(yr, -MS.decke, MS.decke);
+}
+
+static inline void ms_schieben(float *v, float neu) { for (int i = MS_OS - 1; i > 0; i--) v[i] = v[i - 1]; v[0] = neu; }
+/* Sättigung, zweifach überabgetastet (Halbband-Filter hin und zurück) – Laufzeit MS_OSD. Der Eingang steht schon in osx. */
+static inline float ms_os(int c) {
+    const float *h = MS.hb, *xb = MS.osx[c];
+    float ug = 0; for (int i = 0; i < MS_OS; i++) ug += h[i] * xb[i];
+    ug *= 2.0f; float uu = xb[7];                                 /* gerade: Filter, ungerade: nur der mittlere Abgriff (0,5 · 2) */
+    float d = MS.s_d * MS.s_a, b = MS.s_b, nm = MS.s_n / d, s0 = sat(b);
+    float we = (sat(ug * d + b) - s0) * nm, wo = (sat(uu * d + b) - s0) * nm;
+    float *e = MS.ose[c], *o = MS.oso[c];
+    ms_schieben(e, we); ms_schieben(o, wo);
+    float y = 0.5f * o[8];
+    for (int i = 0; i < MS_OS; i++) y += h[i] * e[i];
+    return y;
+}
+/* einfache Stufe: Polynom (nur 2. und 3. Oberton – faltet kaum zurück), gleich lang verzögert wie die überabgetastete */
+static inline float ms_poly(int c) {
+    float d = MS.s_d * MS.s_a, b = MS.s_b, z = clampf(MS.osx[c][MS_OSD] * d + b, -1.5f, 1.5f);
+    float sl = 1.0f - b * b / 2.25f; if (sl < 0.2f) sl = 0.2f;
+    return ((z - z * z * z / 6.75f) - (b - b * b * b / 6.75f)) / (d * sl);
+}
+
+/* Die Kette für einen Stereo-Wert (Eingang: Summe nach der Gleichanteil-Sperre) */
+static inline void ms_kette(float *pl, float *pr) {
+    float l = *pl * MS.g_lin, r = *pr * MS.g_lin;
+    /* EQ */
+    l = bq(&MS.hs, &MS.eq[0][3], bq(&MS.gl, &MS.eq[0][2], bq(&MS.ls, &MS.eq[0][1], bq(&MS.hp, &MS.eq[0][0], l))));
+    r = bq(&MS.hs, &MS.eq[1][3], bq(&MS.gl, &MS.eq[1][2], bq(&MS.ls, &MS.eq[1][1], bq(&MS.hp, &MS.eq[1][0], r))));
+    /* Kleber */
+    MS.kl_det += (0.5f * (l * l + r * r) - MS.kl_det) * 0.0007f;                 /* RMS über rund 30 ms */
+    MS.kl_g += MS.kl_gs; l *= MS.kl_g; r *= MS.kl_g;
+    float voll = MS.stufe;
+    /* drei Bänder */
+    if (voll > 0.0f) {
+        float x[2] = { l, r }, y[2], bd[3] = { 0, 0, 0 };
+        for (int c = 0; c < 2; c++) {
+            BqZ *z = MS.xz[c];
+            float lo = bq(&MS.x1t, &z[1], bq(&MS.x1t, &z[0], x[c]));
+            float re = bq(&MS.x1h, &z[3], bq(&MS.x1h, &z[2], x[c]));
+            float mi = bq(&MS.x2t, &z[5], bq(&MS.x2t, &z[4], re));
+            float hi = bq(&MS.x2h, &z[7], bq(&MS.x2h, &z[6], re));
+            lo = bq(&MS.ap2, &z[8], lo);                                        /* Bass durch denselben Phasengang wie die Weiche oben */
+            float lq = lo * lo, mq = mi * mi, hq = hi * hi;
+            bd[0] = lq > bd[0] ? lq : bd[0]; bd[1] = mq > bd[1] ? mq : bd[1]; bd[2] = hq > bd[2] ? hq : bd[2];
+            /* Bass-Obertöne: was unten liegt, bekommt hörbare Obertöne (100–600 Hz) – Bass auch auf kleinen Boxen */
+            float ob = MS.ist[MA_OBERTON] * (0.4f + 0.8f * MS.ist[MA_WAERME]);
+            if (ob > 0.001f) {
+                float bb = lo * MS.ob_k, d_ = sat(3.0f * bb) / 3.0f - bb * 0.82f + 0.35f * bb * bb;
+                lo += ob * 0.5f * bq(&MS.ob_hp, &MS.obz[c], d_) / MS.ob_k;
+            }
+            y[c] = lo * MS.bg[0] + mi * MS.bg[1] + hi * MS.bg[2];
+        }
+        for (int b = 0; b < 3; b++) { MS.bdet[b] += (bd[b] - MS.bdet[b]) * (b == 0 ? 0.0012f : 0.003f); MS.bg[b] += MS.bgs[b]; }
+        { float a = sqrtf(bd[0]); MS.ob_env += (a - MS.ob_env) * (a > MS.ob_env ? 0.002f : 0.00005f); }
+        if (voll < 1.0f) { l += voll * (y[0] - l); r += voll * (y[1] - r); }
+        else { l = y[0]; r = y[1]; }
+    }
+    /* Band / Röhre */
+    {
+        float *x0 = MS.osx[0], *x1 = MS.osx[1];
+        ms_schieben(x0, l); ms_schieben(x1, r);
+        if (voll >= 1.0f) { l = ms_os(0); r = ms_os(1); }
+        else if (voll <= 0.0f) { l = ms_poly(0); r = ms_poly(1); }
+        else { float a = ms_os(0), b = ms_os(1); l = ms_poly(0); r = ms_poly(1); l += voll * (a - l); r += voll * (b - r); }
+        /* Gleichanteil der unsymmetrischen Kennlinie wieder weg (Hochpass bei 5 Hz) */
+        float gs = 1.0f - 2.0f * PI * 5.0f / MS.sr;
+        float yl = l - MS.dcx[0] + gs * MS.dcy[0], yr = r - MS.dcx[1] + gs * MS.dcy[1];
+        MS.dcx[0] = l; MS.dcx[1] = r; MS.dcy[0] = yl; MS.dcy[1] = yr; l = yl; r = yr;
+    }
+    /* Breite: M/S – Seite unter 120 Hz weg (mono, steiler Hochpass bei 150 Hz), über 200 Hz breiter oder schmaler */
+    {
+        float mi = 0.5f * (l + r), si = 0.5f * (l - r);
+        float hs = bq(&MS.w120, &MS.wz[3], bq(&MS.w120, &MS.wz[2], bq(&MS.w120, &MS.wz[1], bq(&MS.w120, &MS.wz[0], si))));
+        si += MS.ist[MA_MONO] * (hs - si);
+        si += (MS.breite - 1.0f) * bq(&MS.w200, &MS.wz[4], si);
+        l = mi + si; r = mi - si;
+    }
+    ms_begrenzen(&l, &r);
+    *pl = l; *pr = r;
+}
+
+/* Ein Wert der Summe durch das Mastering (je Wert im Ton-Rückruf). ein: Summe nach der Gleichanteil-Sperre;
+   l, r: kommen als unbearbeiteter Weg (Kleber + alter Begrenzer) und gehen als Ergebnis – beide Wege gleich lang verzögert. */
+static inline void ms_wert(float ein_l, float ein_r, float *l, float *r) {
+    if (MS.kt-- <= 0) { MS.kt = MS_KT - 1; ms_regeln(); }
+    /* wilde Werte (ein Filter, der kurz aufschwingt) nie in die Messung und die Regelung lassen – der alte Weg begrenzt sie */
+    ein_l = ein_l > -4.0f && ein_l < 4.0f ? ein_l : (ein_l >= 4.0f ? 4.0f : (ein_l <= -4.0f ? -4.0f : 0.0f));
+    ein_r = ein_r > -4.0f && ein_r < 4.0f ? ein_r : (ein_r >= 4.0f ? 4.0f : (ein_r <= -4.0f ? -4.0f : 0.0f));
+    {   /* Lautheit am Eingang (vor der Verstärkung) */
+        float a = bq(&MS.k2, &MS.kein[0][1], bq(&MS.k1, &MS.kein[0][0], ein_l)), b = bq(&MS.k2, &MS.kein[1][1], bq(&MS.k1, &MS.kein[1][0], ein_r));
+        MS.e_ein += a * a + b * b;
+    }
+    float ziel = MS.ziel[MA_AN];
+    if (MS.mix != ziel) { float mx = 1.0f / (0.08f * MS.sr); MS.mix += clampf(ziel - MS.mix, -mx, mx); }
+    int w = MS.vw, rd = (w - MS.vlat + MS_VMAX) % MS_VMAX;
+    MS.vd[0][w] = *l; MS.vd[1][w] = *r; MS.vw = (w + 1) % MS_VMAX;
+    float tl = MS.vd[0][rd], tr = MS.vd[1][rd];
+    MS.g_lin += MS.g_schritt;
+    if (MS.mix > 0.0f) {
+        float wl = ein_l, wr = ein_r;
+        ms_kette(&wl, &wr);
+        tl += MS.mix * (wl - tl); tr += MS.mix * (wr - tr);
+    }
+    *l = tl; *r = tr;
+    {   /* Lautheit und Spitze am Ausgang */
+        float a = bq(&MS.k2, &MS.kaus[0][1], bq(&MS.k1, &MS.kaus[0][0], tl)), b = bq(&MS.k2, &MS.kaus[1][1], bq(&MS.k1, &MS.kaus[1][0], tr));
+        MS.e_aus += a * a + b * b;
+        float p = fabsf(tl) > fabsf(tr) ? fabsf(tl) : fabsf(tr); if (p > MS.spitze) MS.spitze = p;
+    }
+    if (++MS.bn >= MS.blen) ms_block_fertig();
+}
+
 /* weiche Grenze für den Mikro-Gain: bis 0,9 unverändert, darüber sanft gegen 1,0 */
 static inline float weich_grenze(float x) {
     float a = fabsf(x);
@@ -532,8 +940,10 @@ static inline float weich_grenze(float x) {
 
 static void render(int n, int off, const float *inL, const float *inR, float *oL, float *oR) {
     static float b[CH], sd[CH], sr_[CH], sx[CH];
+    static float busB[2][CH], busM[2][CH];                     /* Bus-Gruppen fürs Mastering: Bass (Spur 5) und Musik (Spur 6, 7) */
     float sr = E.sr;
     memset(sd, 0, n * sizeof(float)); memset(sr_, 0, n * sizeof(float)); memset(sx, 0, n * sizeof(float));
+    memset(busB, 0, sizeof(busB)); memset(busM, 0, sizeof(busM)); memset(MS.kick, 0, n * sizeof(float));
     for (int i = 0; i < n; i++) { oL[off + i] = 0; oR[off + i] = 0; }
     float sc_coef = expf(-1.0f / (sr * (0.03f + 0.4f * E.g[G_SC_TIME])));
     float sc0 = E.sc; E.sc *= powf(sc_coef, n);
@@ -674,15 +1084,19 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         pan = clampf(pan, -1, 1);
         float pl = sqrtf(0.5f * (1 - pan)) * 1.4142f, pr = sqrtf(0.5f * (1 + pan)) * 1.4142f;
         float sca = t->p[P_SC], sc = sc0, pk = t->peak, vol = t->vol_s, xs = t->p[P_FX2];
+        float *zl = oL + off, *zr = oR + off;                   /* Drums (0–3) und FX (7) direkt, Bass und Musik in ihren Bus */
+        if (ti == 4) { zl = busB[0]; zr = busB[1]; } else if (ti == 5 || ti == 6) { zl = busM[0]; zr = busM[1]; }
         for (int i = 0; i < n; i++) {
             vol += (vziel - vol) * 0.002f;                      /* Pegel gleitet (rund 10 ms) */
             float x = b[i] * (1.0f - sca * sc) * vol; sc *= sc_coef;
             float a = fabsf(x); if (a > pk) pk = a;
-            oL[off + i] += x * pl; oR[off + i] += x * pr; sd[i] += x * ds; sr_[i] += x * rs; sx[i] += x * xs;
+            zl[i] += x * pl; zr[i] += x * pr; sd[i] += x * ds; sr_[i] += x * rs; sx[i] += x * xs;
+            if (ti == 0) MS.kick[i] = a;
         }
         t->vol_s = vol;
         t->peak = pk;
     }
+    ms_busse(n, busB[0], busB[1], busM[0], busM[1], oL + off, oR + off);
     /* Pads – erst in einen eigenen Bus, dort die Stimm-Effekte, dann in den Mix */
     {
         static float bus[4096];
@@ -844,7 +1258,9 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         /* Gleichanteil sperren (Hochpass bei rund 8 Hz): unsymmetrische Wellen und Zerre schieben das Signal sonst aus der Mitte –
            das kostet Aussteuerung und knackt bei Start und Stop */
         { float yl = l - E.gx[0] + gsp * E.gy[0], yr = r - E.gx[1] + gsp * E.gy[1]; E.gx[0] = l; E.gx[1] = r; E.gy[0] = yl; E.gy[1] = yr; l = yl; r = yr; }
-        if (kl > 0.001f) {
+        float ms_l = l, ms_r = r;                                /* Eingang des Masterings */
+        int alt_weg = !(MS.aktiv && MS.mix >= 1.0f && MS.ziel[MA_AN] >= 1.0f);   /* voll gemastert: Kleber und alter Begrenzer ruhen */
+        if (kl > 0.001f && alt_weg) {
             /* Kleber: ein Bus-Kompressor, dessen Schwelle dem mittleren Pegel des Stücks folgt (3 dB darüber, gemittelt über rund
                3 Sekunden) – so arbeitet er in jedem Stil gleich: was über das Mittel hinausschießt, drückt er im Verhältnis 2,5 : 1 (bis
                6 dB × Kleber), der Rest kommt um 2 dB × Kleber lauter. Das Ganze rückt zusammen. Danach rundet ein weicher Begrenzer nur
@@ -862,10 +1278,13 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             if (al > 0.8f) l = (l > 0 ? 1 : -1) * (0.8f + 0.2f * sat((al - 0.8f) / 0.2f));
             if (ar > 0.8f) r = (r > 0 ? 1 : -1) * (0.8f + 0.2f * sat((ar - 0.8f) / 0.2f));
         }
-        float a = fabsf(l) > fabsf(r) ? fabsf(l) : fabsf(r);
-        float want = a > 0.89f ? 0.89f / a : 1.0f;
-        if (want < E.lim) E.lim = want; else E.lim = 1.0f - (1.0f - E.lim) * limrel;
-        l *= E.lim; r *= E.lim; if (E.lim < E.limmin) E.limmin = E.lim;
+        if (alt_weg) {
+            float a = fabsf(l) > fabsf(r) ? fabsf(l) : fabsf(r);
+            float want = a > 0.89f ? 0.89f / a : 1.0f;
+            if (want < E.lim) E.lim = want; else E.lim = 1.0f - (1.0f - E.lim) * limrel;
+            l *= E.lim; r *= E.lim; if (E.lim < E.limmin) E.limmin = E.lim;
+        }
+        if (MS.aktiv) ms_wert(ms_l, ms_r, &l, &r);
         if (fabsf(l) > E.mpeak[0]) E.mpeak[0] = fabsf(l);
         if (fabsf(r) > E.mpeak[1]) E.mpeak[1] = fabsf(r);
         oL[off + i] = clampf(l, -1, 1); oR[off + i] = clampf(r, -1, 1);
@@ -955,6 +1374,7 @@ int tm_init(double sr) {
     E.g[G_FX2_RATE] = 0.35f; E.g[G_FX2_TIEFE] = 0.6f; E.g[G_FX2_MIX] = 1.0f; E.g[G_FOLGE_STEPS] = 16;
     E.g[G_SC_TIME] = 0.3f; E.g[G_ROOT] = 36; E.g[G_MIDI_TRACK] = 5; E.g[G_IN_MON] = 1; E.g[G_NOTES_OUT] = 1; E.g[G_IN_VOR] = 1;
     E.inc = 170.0 / 60.0 * 4.0 / sr;
+    ms_init(sr);
     return NT;
 }
 void tm_set_g(int id, float v) {
@@ -1047,6 +1467,7 @@ static void heilen(void) {
         Trk *t = &E.t[i]; t->f.ic1 = t->f.ic2 = 0; t->active = 0; t->gate = 0; t->aenv = t->fenv = 0; t->sv[0].on = t->sv[1].on = 0;
         t->cut_s = t->p[P_CUT]; t->vol_s = t->p[P_VOL]; t->freq = t->ftarget = 110; t->peak = 0;
     }
+    ms_leeren();
     E.geheilt++;
 }
 
@@ -1125,6 +1546,11 @@ void tm_state(float *o) {
     o[18] = (float)(k / 16); o[19] = E.nrec; o[60] = E.build; o[61] = E.limmin; E.limmin = 1.0f; o[62] = E.ext_run;
     for (int i = 0; i < E.nrec; i++) memcpy(&o[20 + 4 * i], E.rec[i], 4 * sizeof(float));
     o[41] = E.vorpeak; E.vorpeak = 0;
+    /* Mastering: Lautheit (LUFS, 3 s), Kleber, Begrenzer (größte Absenkung seit dem letzten Lesen), Spitze (dBFS), Anteil, Stufe,
+       Verstärkung der Lautheits-Regelung, größte Band-Absenkung */
+    o[42] = MS.aktiv ? MS.lufs_st : -70.0f; o[43] = MS.kl_gr; o[44] = MS.l_gr_max; o[45] = zu_db(MS.spitze); o[46] = MS.mix; o[47] = MS.stufe;
+    o[48] = MS.g_db; o[49] = MS.bgr[0] > MS.bgr[1] ? (MS.bgr[0] > MS.bgr[2] ? MS.bgr[0] : MS.bgr[2]) : (MS.bgr[1] > MS.bgr[2] ? MS.bgr[1] : MS.bgr[2]);
+    MS.l_gr_max = 0; MS.spitze = 0;
     o[36] = E.seg; o[38] = E.shift; o[39] = E.mute_q; o[40] = E.geheilt;
     { int mm = 0; for (int i = 0; i < NT; i++) if (E.t[i].p[P_MUTE] > 0.5f) mm |= 1 << i; o[37] = mm; }
     E.nrec = 0;

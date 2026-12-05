@@ -13,6 +13,7 @@ int main(int argc, char **argv) {
     static float inL[4096], inR[4096], oL[4096], oR[4096];
     MEv mi[64], mo[256];
     tm_play(1);
+    if (z & 1) tm_master(MA_AN, 1);                   /* jede zweite Saat mit Mastering */
     int echt = argc > 3;                              /* nur Werte, wie sie die Oberfläche wirklich schickt */
     for (long r = 0; r < runden; r++) {
         int was = rnd() % 14;
@@ -56,6 +57,10 @@ int main(int argc, char **argv) {
         else if (was == 9) { static const int wichtig[] = {G_BPM, G_SWING, G_DLY_TIME, G_STUTTER, G_FILTER, G_FRES, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_CLOCK_SRC, G_ROOT, G_TRANSPOSE, G_FOLGE_N, G_FOLGE_STEPS, G_SCALE, G_F0, G_BUILD, G_FILL};
                          int g = wichtig[rnd() % 18]; float v = rf(-3, 400); if (rnd() % 3 == 0) v = rf(0, 1); if (rnd() % 9 == 0) v = rf(-1e6, 1e6); tm_set_g(g, v); }
         else if (was == 10) tm_set_p(rnd() % NT, rnd() % 4 == 0 ? P_SAMPLE : (rnd() % 2 ? P_TYPE : P_TUNE), rnd() % 3 ? rf(0, 40) : rf(-200, 2000));
+        if (rnd() % 50 == 0) {                         /* Mastering: Schalter, Profilwerte, Stufe – mit echten oder wilden Werten */
+            int id = echt ? (int)(rnd() % MA_N) : (int)(rnd() % (MA_N + 2)) - 1;
+            tm_master(id, echt ? rf(-24, 8) : ((rnd() % 4 == 0) ? rf(-1e7, 1e7) : rf(-30, 30)));
+        }
         int n = (rnd() % 8 == 0) ? 1 + rnd() % 4096 : 256;
         for (int i = 0; i < n; i++) { inL[i] = rf(-1, 1); inR[i] = rf(-1, 1); }
         int nmi = rnd() % 5 == 0 ? rnd() % 8 : 0;
