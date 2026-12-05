@@ -57,6 +57,18 @@ int main(int argc, char **argv) {
         else if (was == 9) { static const int wichtig[] = {G_BPM, G_SWING, G_DLY_TIME, G_STUTTER, G_FILTER, G_FRES, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_CLOCK_SRC, G_ROOT, G_TRANSPOSE, G_FOLGE_N, G_FOLGE_STEPS, G_SCALE, G_F0, G_BUILD, G_FILL};
                          int g = wichtig[rnd() % 18]; float v = rf(-3, 400); if (rnd() % 3 == 0) v = rf(0, 1); if (rnd() % 9 == 0) v = rf(-1e6, 1e6); tm_set_g(g, v); }
         else if (was == 10) tm_set_p(rnd() % NT, rnd() % 4 == 0 ? P_SAMPLE : (rnd() % 2 ? P_TYPE : P_TUNE), rnd() % 3 ? rf(0, 40) : rf(-200, 2000));
+        if (rnd() % 30 == 0) {                         /* Regie (ab 1.14): Zusatzmuster, Regie-Klänge, Versätze – auch mit Unsinn */
+            int w = rnd() % 4;
+            if (w == 0) {
+                static Step zs[NT * ZU_N];
+                for (int i = 0; i < NT * ZU_N; i++) { zs[i].flags = rnd() % 4; zs[i].vel = echt ? 1 + rnd() % 127 : rnd(); zs[i].note = echt ? (int)rf(-24, 24) : (int)rnd();
+                    zs[i].len = echt ? 1 + rnd() % 16 : rnd(); zs[i].prob = echt ? 100 : rnd() % 130; zs[i].ratch = echt ? 1 + rnd() % 4 : rnd() % 7; zs[i].mt = echt ? 0 : (int)rnd(); }
+                tm_zusatz(rnd() % 256, rnd() % 256, echt ? (int)(rnd() % 16) : (int)(rnd() % 90) - 10, echt ? 1 + (int)(rnd() % 64) : (int)(rnd() % 100) - 10, rnd() % 5 ? zs : 0);
+            } else if (w == 1) tm_regie_klang(echt ? 1 + (int)(rnd() % 8) : (int)(rnd() % 12) - 1, echt ? (int)(rnd() % 16) : (int)(rnd() % 300) - 10,
+                                              echt ? 1 + (int)(rnd() % 128) : (int)(rnd() % 700) - 10, echt ? rf(0, 1) : rf(-5, 5));
+            else if (w == 2) tm_regie_versatz((int)(rnd() % (NT + 3)) - 2, (int)(rnd() % (RV_N + 2)) - 1, echt ? rf(-0.5f, 1) : rf(-20, 20));
+            else if (rnd() % 4 == 0) tm_regie_aus();
+        }
         if (rnd() % 50 == 0) {                         /* Mastering: Schalter, Profilwerte, Stufe – mit echten oder wilden Werten */
             int id = echt ? (int)(rnd() % MA_N) : (int)(rnd() % (MA_N + 2)) - 1;
             tm_master(id, echt ? rf(-24, 8) : ((rnd() % 4 == 0) ? rf(-1e7, 1e7) : rf(-30, 30)));

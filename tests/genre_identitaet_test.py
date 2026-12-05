@@ -82,7 +82,7 @@ pruef(all(not any(s_ and s_[0] >= 80 and k % 16 in (4, 12) for mu in p["muster"]
 pruef(all(any(w in (p["spuren"][7].get("eigen") or "").lower() for w in ("sirene", "federhall", "echo tropfen", "bandstopp", "sog")) for p in dub
           if p["spuren"][7]["name"] == "Dub-FX" and "Dub-FX" not in p["ausreisser"]),
       "Effekte des Dub-Mischers: Sirene, Federhall, Echo-Tropfen, Bandstopp")
-pruef(all(p["form"] in [n for n, _ in generator.FORM_VORRAT["dub"]] for p in dub) and sum(p["form"] == "Platte und Version" for p in dub) >= 6,
+pruef(all(p["form"] in [n for n, _ in generator.FORM_VORRAT["Dub"]] for p in dub) and sum(p["form"] == "Platte und Version" for p in dub) >= 6,
       "eigene Ketten-Folgen, am häufigsten „Platte und Version“")
 pruef(all(generator.erzeugen("Dub", saat=7000 + s)["muster"] == generator.erzeugen("Dub", saat=7000 + s, form="Sitzung")["muster"] for s in range(5)),
       "der Mischer hängt nur an der Saat – nicht an der Liedform")

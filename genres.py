@@ -115,7 +115,7 @@ def merkmale(p):
         f["ohne_bass"] += w * (not ba)
         f["nur_trommel_bass"] += w * (bool(ki or sn) and bool(ba) and not me and not ak)
         auto = mu.get("auto") or {}
-        f["bewegung"] += w * len([z for z in auto if z != "g:filter"])
+        f["bewegung"] += w * len([z for z in auto if z != "g:filter" and z.split(":")[-1] not in ("rel", "fan", "glide")])   # (Hüllkurven gehaltener Melodien sind kein Mischpult)
         f["echo_wurf"] += w * len([z for z in auto if z.endswith(":dly") or z in ("g:dly_fb", "g:dly_mix")])
     for name, (summe_, gew) in anteil.items():
         f[name] = summe_ / gew if gew else 0.0

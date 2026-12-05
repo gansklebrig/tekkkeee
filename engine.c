@@ -21,7 +21,7 @@
 #define PI 3.14159265358979f
 
 enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUNE, P_SC, P_TYPE, P_WAVE, P_ENVMOD,
-       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, P_VAR, P_FX2, P_FOLGT, P_KEYREF, P_GRUND, P_TIEF, P_WOB, NP };
+       P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, P_VAR, P_FX2, P_FOLGT, P_KEYREF, P_GRUND, P_TIEF, P_WOB, P_FAN, NP };
 enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
        G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
        G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT,
@@ -47,6 +47,7 @@ typedef struct {
     /* Klang-Feinschliff: Hochpass gegen Matsch unter Melodie und Fläche, Sub-Schicht unter Sample-Bässen, Glättung nach der Zerre */
     Svf hf; float subf, subph, subenv, zlp;
     double wph;                                              /* Wobble: Phase des Filter-LFOs (in Perioden) */
+    float fan_x;                                             /* Filter-Anstieg (ab 1.14): wie weit die Filter-Hüllkurve schon offen ist */
 } Trk;
 
 static struct {
@@ -138,6 +139,176 @@ static int folge_ton(int ti, int note) {
     return sh ? skala_ton(note + sh) : note;
 }
 
+/* ===================== Regie: was aus einer Schleife ein fertiges Lied macht (ab 1.14) =====================
+   Drei Dinge, die die Oberfläche (regie.py) an den Phrasen- und Teilgrenzen auslöst – die gespeicherten Muster bleiben dabei
+   unberührt:
+     Zusatzmuster  ein Fill (Wirbel, Tom-Lauf, Pause, Kick-Aussetzer …) überlagert für ein paar Schritte einzelne Spuren
+     Regie-Klänge  Riser, Rauschfahne hoch/runter, Einschlag, Rückwärts-Becken, Becken, Bandstopp, Hall-Fahne – im Kern gerechnet
+                   (keine Aufnahmen), sie laufen durch Hall, Echo und das Mastering wie alles andere
+     Versätze      langsame Entwicklung: Filter, Resonanz, Hall, Echo, Panorama, Pegel und Dichte je Spur (Index NT = Summe) –
+                   immer ZUSÄTZLICH zum Wert des Reglers: wer dreht, ändert die Grundlage, nichts springt zurück
+   Alles, was von außen kommt, verankert sich am nächsten Taktanfang (plus Versatz in Schritten): so sitzt es auf den Schritt
+   genau, auch wenn die Oberfläche ein paar Millisekunden später schickt. */
+#define ZU_N 64
+static struct { Step s[NT][ZU_N]; int maske, stumm, len, an; int64_t ab; } ZU;
+enum { RV_CUT, RV_RES, RV_REV, RV_DLY, RV_PAN, RV_VOL, RV_DICHTE, RV_N };
+static float rv_soll[NT + 1][RV_N], rv_ist[NT + 1][RV_N];
+static const float RV_NEUTRAL[RV_N] = { 0, 0, 0, 0, 0, 1, 1 };
+static const int RANG16[16] = { 0, 12, 4, 8, 2, 14, 6, 10, 1, 13, 5, 9, 3, 15, 7, 11 };   /* wie wichtig ein Schritt im Takt ist (0 = die Eins) */
+enum { RK_AUS, RK_RISER, RK_RAUSCH_HOCH, RK_RAUSCH_RUNTER, RK_EINSCHLAG, RK_RUECKWAERTS, RK_BECKEN, RK_BANDSTOPP, RK_HALLFAHNE, RK_N };
+#define NRK 6
+typedef struct { int art, an; int64_t ab; int dauer; float st; double t, n; double ph[3]; float lp[2], env; Svf f[2]; uint32_t rnd; } RKlang;
+static RKlang RK[NRK];
+static struct { int an; double rp, n, t; } BAND;                  /* Bandstopp: Lesekopf im Stotter-Puffer, wird langsamer */
+static float rk_hall = 0;                                         /* Hall-Fahne: wie viel der ganzen Mischung gerade in den Hall geht */
+static int zu_still = 0, zu_still_vorher = 0;                                          /* Spuren, die gerade ganz still sind (auch was noch klingt, blendet aus) */
+
+static void regie_neutral(void) {
+    for (int t = 0; t <= NT; t++) for (int a = 0; a < RV_N; a++) rv_soll[t][a] = RV_NEUTRAL[a];
+}
+static void regie_leeren(void) {
+    memset(&ZU, 0, sizeof(ZU)); memset(RK, 0, sizeof(RK)); memset(&BAND, 0, sizeof(BAND)); rk_hall = 0; zu_still = 0;
+    regie_neutral();
+    for (int t = 0; t <= NT; t++) for (int a = 0; a < RV_N; a++) rv_ist[t][a] = RV_NEUTRAL[a];
+}
+static inline float RV(int t, int a) { return rv_ist[t][a]; }
+static int64_t naechster_takt(void) {
+    int64_t k = E.next_step, rel = ((k - E.base) % 16 + 16) % 16;
+    return rel == 0 ? k : k + (16 - rel);
+}
+static inline uint32_t rk_zufall(uint32_t *r) { *r ^= *r << 13; *r ^= *r >> 17; *r ^= *r << 5; return *r; }
+static inline float rk_rauschen(uint32_t *r) { return (rk_zufall(r) & 0xFFFFFF) / 8388608.0f - 1.0f; }
+
+/* Zusatzmuster: maske = diese Spuren spielen statt ihres Musters die mitgeschickten Schritte (ein Schritt mit Kennung 4 lässt dort das
+   Muster durch, einer ohne Kennung 1 schweigt), stumm = diese Spuren schweigen ganz.
+   Beginnt am nächsten Taktanfang + ab Schritte, dauert len Schritte (höchstens 64). Ein neues ersetzt ein altes. */
+void tm_zusatz(int maske, int stumm, int ab, int len, const Step *d) {
+    if (!E.playing || len < 1 || ab < 0 || ab > 64) return;
+    if (len > ZU_N) len = ZU_N;
+    memset(ZU.s, 0, sizeof(ZU.s));
+    if (d) for (int t = 0; t < NT; t++) if (maske >> t & 1) memcpy(ZU.s[t], d + t * ZU_N, sizeof(Step) * len);
+    ZU.maske = maske & 255; ZU.stumm = stumm & 255; ZU.len = len; ZU.ab = naechster_takt() + ab; ZU.an = 1;
+}
+void tm_zusatz_aus(void) { ZU.an = 0; }
+static inline int zu_drin(int64_t k) { return ZU.an && k >= ZU.ab && k < ZU.ab + ZU.len; }
+
+/* Versatz für die langsame Entwicklung: spur 0–7 oder −1 (Summe); art siehe RV_…; der Kern gleitet weich dorthin */
+void tm_regie_versatz(int spur, int art, float wert) {
+    if (spur < -1 || spur >= NT || art < 0 || art >= RV_N || !(wert > -10.0f && wert < 10.0f)) return;
+    int t = spur < 0 ? NT : spur;
+    float a = -1, b = 1;
+    if (art == RV_VOL) { a = 0; b = 2; } else if (art == RV_DICHTE) { a = 0; b = 1; }
+    rv_soll[t][art] = clampf(wert, a, b);
+}
+/* Regie-Klang: beginnt am nächsten Taktanfang + ab Schritte, dauert dauer Schritte (Einschlag und Becken klingen von selbst aus) */
+void tm_regie_klang(int art, int ab, int dauer, float staerke) {
+    if (!E.playing || art <= RK_AUS || art >= RK_N || ab < 0 || ab > 256 || dauer < 1 || dauer > 512) return;
+    int w = -1;
+    for (int i = 0; i < NRK; i++) if (!RK[i].an) { w = i; break; }
+    if (w < 0) return;                                                    /* alle belegt: lieber keiner als ein abgewürgter */
+    RKlang *v = &RK[w];
+    memset(v, 0, sizeof(*v));
+    v->art = art; v->an = 1; v->ab = naechster_takt() + ab; v->dauer = dauer; v->st = clampf(staerke, 0, 1.5f);
+    v->rnd = 0x9E3779B9u ^ (uint32_t)(w * 7919 + art * 104729 + (uint32_t)E.frame);
+}
+void tm_regie_aus(void) {                                                 /* alles ausblenden, Versätze zurück auf neutral */
+    ZU.an = 0; zu_still = 0;
+    for (int i = 0; i < NRK; i++) if (RK[i].an == 1) RK[i].an = 0; else if (RK[i].an == 2 && RK[i].n - RK[i].t > 0.02 * E.sr) RK[i].n = RK[i].t + 0.02 * E.sr;
+    BAND.an = 0; regie_neutral();
+}
+/* im Takt: fällige Regie-Klänge starten (die Klang-Stücke enden genau an Schritt-Grenzen – sie beginnen also auf den Schritt) */
+static void regie_schritt(int64_t k) {
+    double stl = E.inc > 1e-9 ? 1.0 / E.inc : E.sr * 0.125;
+    for (int i = 0; i < NRK; i++) {
+        RKlang *v = &RK[i];
+        if (v->an != 1) continue;
+        if (k > v->ab) { v->an = 0; continue; }                            /* verpasst (Stop, Sprung): fällt aus */
+        if (k < v->ab) continue;
+        v->an = 2; v->t = 0; v->n = v->dauer * stl;
+        if (v->art == RK_EINSCHLAG) v->n = 1.6 * E.sr;
+        if (v->art == RK_BECKEN) v->n = 2.2 * E.sr;
+        if (v->art == RK_BANDSTOPP) { BAND.an = 1; BAND.rp = E.stw; BAND.n = v->n; BAND.t = 0; }
+    }
+    if (ZU.an && k >= ZU.ab + ZU.len) { ZU.an = 0; zu_still = 0; }
+}
+/* die Regie-Klänge für n Rahmen in den Mix (und in Hall und Echo) */
+static void regie_klaenge(int n, float *oL, float *oR, float *sd, float *srv) {
+    float sr = E.sr;
+    float hall = 0;
+    for (int w = 0; w < NRK; w++) {
+        RKlang *v = &RK[w];
+        if (v->an != 2) continue;
+        if (v->art == RK_BANDSTOPP) { v->t += n; if (v->t >= v->n) v->an = 0; continue; }
+        if (v->art == RK_HALLFAHNE) {
+            float x = (float)(v->t / (v->n > 1 ? v->n : 1));
+            float e = x < 0.08f ? x / 0.08f : (1.0f - x) * (1.0f - x) * 1.18f;
+            if (e > hall) hall = e * v->st;
+            v->t += n; if (v->t >= v->n) v->an = 0;
+            continue;
+        }
+        for (int i = 0; i < n; i++) {
+            double tt = v->t;
+            float x = (float)(tt / (v->n > 1 ? v->n : 1));
+            if (x >= 1.0f) { v->an = 0; break; }
+            float l = 0, r = 0, h = 0, se = 0, sh = 0;
+            float na = rk_rauschen(&v->rnd), nb = rk_rauschen(&v->rnd);
+            switch (v->art) {
+            case RK_RISER: {                                               /* Ton, der über die Strecke zwei Oktaven steigt, Filter öffnet */
+                float f = 110.0f * exp2f(2.2f * x * x);
+                float g = 0.10f * v->st * x * sqrtf(x) * (x > 0.985f ? (1.0f - x) / 0.015f : 1.0f);
+                for (int c = 0; c < 2; c++) { v->ph[c] += f * (c ? 1.007 : 0.993) / sr; if (v->ph[c] >= 1) v->ph[c] -= 1; }
+                float s0 = (float)(2.0 * v->ph[0] - 1.0), s1 = (float)(2.0 * v->ph[1] - 1.0);
+                if ((i & 15) == 0) { float gg, kk; svf_set(0.35f + 0.55f * x, 0.3f, &gg, &kk); v->lp[0] = gg; v->lp[1] = kk; }
+                l = svf_lp(&v->f[0], s0, v->lp[0], v->lp[1], 0) * g; r = svf_lp(&v->f[1], s1, v->lp[0], v->lp[1], 0) * g;
+                se = 0.5f; sh = 0.3f; break; }
+            case RK_RAUSCH_HOCH: case RK_RAUSCH_RUNTER: {                   /* Rauschfahne: der Filter wandert hinauf (bzw. hinunter) */
+                float y = v->art == RK_RAUSCH_HOCH ? x : 1.0f - x;
+                float g = v->art == RK_RAUSCH_HOCH ? 0.13f * v->st * y * y * (x > 0.985f ? (1.0f - x) / 0.015f : 1.0f)
+                                                   : 0.12f * v->st * (x < 0.02f ? x / 0.02f : 1.0f) * y * y;
+                if ((i & 15) == 0) { float gg, kk; svf_set(0.3f + 0.62f * y, 0.45f, &gg, &kk); v->lp[0] = gg; v->lp[1] = kk; }
+                { float lo = svf_lp(&v->f[0], na, v->lp[0], v->lp[1], &h); l = (na - h - lo) / v->lp[1] * g; }      /* Bandpass */
+                { float lo = svf_lp(&v->f[1], nb, v->lp[0], v->lp[1], &h); r = (nb - h - lo) / v->lp[1] * g; }
+                se = 0.25f; sh = 0.6f; break; }
+            case RK_EINSCHLAG: {                                           /* Einschlag: tiefer Fall von 95 auf 34 Hz plus kurzer Knall */
+                float ts = (float)(tt / sr);
+                float f = 34.0f + 61.0f * expf(-ts / 0.09f);
+                v->ph[0] += f / sr; if (v->ph[0] >= 1) v->ph[0] -= 1;
+                float boom = sinf(2 * PI * (float)v->ph[0]) * expf(-ts / 0.42f) * (ts < 0.002f ? ts / 0.002f : 1.0f);
+                v->lp[0] += (na - v->lp[0]) * 0.18f;
+                float knall = v->lp[0] * expf(-ts / 0.05f);
+                l = r = 0.34f * v->st * (boom + 0.7f * knall);
+                sh = 0.35f; break; }
+            case RK_RUECKWAERTS: {                                         /* Rückwärts-Becken: schwillt an, bricht genau auf der Eins ab */
+                float g = 0.16f * v->st * x * x * x * (x > 0.99f ? (1.0f - x) / 0.01f : 1.0f);
+                for (int c = 0; c < 3; c++) { v->ph[c] += (c == 0 ? 3271.0 : c == 1 ? 4919.0 : 6337.0) / sr; if (v->ph[c] >= 1) v->ph[c] -= 1; }
+                float met = (v->ph[0] < 0.5 ? 1.0f : -1.0f) + (v->ph[1] < 0.5 ? 1.0f : -1.0f) + (v->ph[2] < 0.5 ? 1.0f : -1.0f);
+                if (i == 0 && v->lp[0] == 0) { float gg, kk; svf_set(0.78f, 0.2f, &gg, &kk); v->lp[0] = gg; v->lp[1] = kk; }
+                svf_lp(&v->f[0], na * 0.8f + 0.12f * met, v->lp[0], v->lp[1], &h); l = h * g;
+                svf_lp(&v->f[1], nb * 0.8f + 0.12f * met, v->lp[0], v->lp[1], &h); r = h * g;
+                sh = 0.5f; break; }
+            case RK_BECKEN: {                                              /* Becken auf die Eins: Rauschen und Metall, klingt lang aus */
+                float ts = (float)(tt / sr);
+                for (int c = 0; c < 3; c++) { v->ph[c] += (c == 0 ? 3271.0 : c == 1 ? 4919.0 : 6337.0) / sr; if (v->ph[c] >= 1) v->ph[c] -= 1; }
+                float met = (v->ph[0] < 0.5 ? 1.0f : -1.0f) + (v->ph[1] < 0.5 ? 1.0f : -1.0f) + (v->ph[2] < 0.5 ? 1.0f : -1.0f);
+                float g = 0.2f * v->st * expf(-ts / 0.55f) * (ts < 0.001f ? ts / 0.001f : 1.0f);
+                if (i == 0 && v->lp[0] == 0) { float gg, kk; svf_set(0.8f, 0.15f, &gg, &kk); v->lp[0] = gg; v->lp[1] = kk; }
+                svf_lp(&v->f[0], na + 0.15f * met, v->lp[0], v->lp[1], &h); l = h * g;
+                svf_lp(&v->f[1], nb + 0.15f * met, v->lp[0], v->lp[1], &h); r = h * g;
+                sh = 0.3f; break; }
+            default: break;
+            }
+            oL[i] += l; oR[i] += r; sd[i] += 0.5f * (l + r) * se; srv[i] += 0.5f * (l + r) * sh;
+            v->t += 1.0;
+        }
+    }
+    rk_hall += (hall - rk_hall) * (n / (0.05f * sr) < 1.0f ? n / (0.05f * sr) : 1.0f);
+}
+/* Versätze gleiten (rund 0,3 s) – nie ein Sprung */
+static void regie_gleiten(int n) {
+    float a = n / (0.3f * E.sr); if (a > 1) a = 1;
+    for (int t = 0; t <= NT; t++) for (int k = 0; k < RV_N; k++) rv_ist[t][k] += (rv_soll[t][k] - rv_ist[t][k]) * a;
+}
+
 /* ---- eine Spur anschlagen ---- */
 static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_abs) {
     Trk *t = &E.t[ti];
@@ -184,6 +355,7 @@ static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_ab
             if (t->p[P_GLIDE] < 0.01f || !t->active) t->freq = f;
             t->acc = vel >= 110 ? t->p[P_ACCENT] : 0;
             t->fenv = 1.0f + 0.5f * t->acc; t->stage = 0; t->wph = 0;   /* neuer Anschlag: der Wobble beginnt offen */
+            t->fan_x = 0;                                               /* (mit Filter-Anstieg öffnet die Hüllkurve langsam) */
             if (!t->active) { t->aenv = 0; }
         }
         t->gate = 1; t->active = 1; t->vel = 0.35f + 0.65f * v; t->serial++;
@@ -232,22 +404,34 @@ static void fire_step(int64_t k, uint32_t off) {
     }
     int brk = (int)E.g[G_BREAKMASK], solo = (int)E.g[G_SOLOMASK];
     if (E.g[G_METRO] > 0.5f && (rel % 4) == 0) { E.metro = 1.0f; E.metro_f = (rel % 16) == 0 ? 1760 : 1320; }
+    regie_schritt(k);
+    int zu_jetzt = zu_drin(k), zu_dann = zu_drin(k + 1);
+    zu_still = 0;
+    if (zu_jetzt) for (int ti = 0; ti < NT; ti++)
+        if ((ZU.stumm >> ti & 1) || ((ZU.maske >> ti & 1) && (ZU.s[ti][k - ZU.ab].flags & 8))) zu_still |= 1 << ti;
     for (int ti = 0; ti < NT; ti++) {
         Trk *t = &E.t[ti];
         int len = E.tlen[E.cur][ti] > 0 ? E.tlen[E.cur][ti] : E.plen[E.cur];
         if (len < 1) len = 16;
         int idx = rel % len;
         Step *s = &E.pat[E.cur][ti][idx];
+        int zu_spur = zu_jetzt && (ZU.maske >> ti & 1) && !(ZU.s[ti][k - ZU.ab].flags & 4);
+        if (zu_spur) s = &ZU.s[ti][k - ZU.ab];                 /* Zusatzmuster (Fill) statt des Musters (Kennung 4 = hier das Muster durchlassen) */
         {                                                      /* der nächste Schritt will früher kommen (Versatz < 0)? dann von hier aus einplanen */
             Step *f = &E.pat[E.cur][ti][(idx + 1) % len];
-            int stumm_f = t->p[P_MUTE] > 0.5f || (brk >> ti & 1) || (solo && !(solo >> ti & 1));
+            if (zu_dann && (ZU.maske >> ti & 1) && !(ZU.s[ti][k + 1 - ZU.ab].flags & 4)) f = &ZU.s[ti][k + 1 - ZU.ab];
+            int stumm_f = t->p[P_MUTE] > 0.5f || (brk >> ti & 1) || (solo && !(solo >> ti & 1)) || (zu_dann && (ZU.stumm >> ti & 1));
             if ((f->flags & 1) && f->mt < 0 && !stumm_f && (f->prob >= 100 || (frand() * 50 + 50) <= f->prob))
                 pend_add(E.frame + off + (uint64_t)(steplen * (100 + (f->mt < -90 ? -90 : f->mt)) / 100.0), 1, ti, folge_ton(ti, f->note), f->vel, f->flags & 2, 0);
         }
         int on = (s->flags & 1) && s->mt >= 0, vel = s->vel, ratch = s->ratch < 1 ? 1 : s->ratch;
-        int stumm = t->p[P_MUTE] > 0.5f || (brk >> ti & 1) || (solo && !(solo >> ti & 1));
+        int stumm = t->p[P_MUTE] > 0.5f || (brk >> ti & 1) || (solo && !(solo >> ti & 1)) || (zu_jetzt && (ZU.stumm >> ti & 1));
         int sample = t->p[P_TYPE] < 0.5f;
         if (on && s->prob < 100 && (frand() * 50 + 50) > s->prob) on = 0;
+        {                                                      /* Regie-Dichte: die unwichtigen Schritte zuerst weglassen (Akzente bleiben) */
+            float dd = rv_soll[ti][RV_DICHTE];
+            if (on && dd < 0.999f && vel < 110 && !zu_spur && RANG16[idx & 15] >= (int)(dd * 16.0f + 0.5f)) on = 0;
+        }
         if (E.g[G_FILL] > 0.5f && sample && ti > 0) {          /* Fill: Wirbel auf den Schlagzeug-Spuren */
             if (on) { if (frand() > 0.2f) ratch = 2 + (frand() > 0.5f); }
             else if (frand() > 0.45f) { on = 1; vel = 70 + (int)(25 * frand()); }
@@ -967,6 +1151,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     for (int i = 0; i < n; i++) { oL[off + i] = 0; oR[off + i] = 0; }
     float sc_coef = expf(-1.0f / (sr * (0.03f + 0.4f * E.g[G_SC_TIME])));
     float sc0 = E.sc; E.sc *= powf(sc_coef, n);
+    regie_gleiten(n);
     for (int ti = 0; ti < NT; ti++) {
         Trk *t = &E.t[ti];
         int any = 0;
@@ -1010,11 +1195,12 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             float dec = t->p[P_DECAY] >= 0.99f ? 1.0f : expf(-1.0f / (sr * (0.04f + 3.0f * t->p[P_DECAY] * t->p[P_DECAY])));
             float rel = expf(-1.0f / (sr * (0.006f + 1.5f * t->p[P_REL] * t->p[P_REL])));
             float fdc = expf(-1.0f / (sr * (0.025f + 1.2f * t->p[P_FDECAY] * t->p[P_FDECAY])));
+            float fan = t->p[P_FAN], fak = 1.0f - expf(-1.0f / (sr * (0.01f + 1.6f * fan * fan)));   /* Filter-Anstieg: 10 ms … 1,6 s */
             float nrm = 0.5f / sqrtf((float)no * (1.0f + fat));
             for (int i = 0; i < n; i++) {
                 if (t->fcount-- <= 0) {
                     t->fcount = 15;
-                    float cz = clampf(t->p[P_CUT] + (ti >= 4 ? 0.07f * E.g[G_LEBEN] * leben_welle(ti, 0) : 0.0f), 0.02f, 1.0f);
+                    float cz = clampf(t->p[P_CUT] + RV(ti, RV_CUT) + (ti >= 4 ? 0.07f * E.g[G_LEBEN] * leben_welle(ti, 0) : 0.0f), 0.02f, 1.0f);
                     int wb = (int)(t->p[P_WOB] + 0.5f);
                     if (wb > 0) {                            /* Wobble: Filter-LFO im Takt (½ … ⅟₃₂, auch Triolen) – der Dubstep-Bass */
                         static const double PER[8] = {1, 8, 4, 2, 4.0 / 3.0, 1, 2.0 / 3.0, 0.5};
@@ -1024,7 +1210,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                         t->cut_s += (cz - t->cut_s) * 0.5f;  /* schneller folgen, sonst verschmiert der LFO */
                     } else
                     t->cut_s += (cz - t->cut_s) * 0.12f;
-                    svf_set(t->cut_s + t->p[P_ENVMOD] * t->fenv * (0.55f + 0.25f * t->acc), t->p[P_RES] + 0.12f * t->acc, &t->g, &t->k);
+                    svf_set(t->cut_s + t->p[P_ENVMOD] * t->fenv * (fan > 0.01f ? t->fan_x : 1.0f) * (0.55f + 0.25f * t->acc), clampf(t->p[P_RES] + RV(ti, RV_RES), 0, 0.97f) + 0.12f * t->acc, &t->g, &t->k);
                 }
                 t->freq += (t->ftarget - t->freq) * glc;
                 double inc = t->freq / sr; float x = 0;
@@ -1044,6 +1230,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                 if (t->gate) { if (t->stage == 0) { t->aenv += (1.05f - t->aenv) * 0.02f; if (t->aenv >= 1) { t->aenv = 1; t->stage = 1; } } else t->aenv *= dec; }
                 else t->aenv *= rel;
                 t->fenv *= fdc;
+                if (fan > 0.01f) t->fan_x += (1.0f - t->fan_x) * fak;
                 b[i] = svf_lp(&t->f, x, t->g, t->k, 0) * t->aenv * t->vel * (1.0f + 0.4f * t->acc);
             }
             if (t->aenv < 2e-4f && (!t->gate || t->stage == 1)) { t->active = 0; t->f.ic1 = t->f.ic2 = 0; }
@@ -1067,12 +1254,13 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             if (E.ks_t / sr > tau * 9.0f) { E.ks_on = 0; E.ks_ph = 0; }
         }
         if (!any) continue;
-        if (t->p[P_TYPE] < 0.5f && (t->p[P_CUT] < 0.985f || t->cut_s < 0.98f)) {
+        float ecut = clampf(t->p[P_CUT] + RV(ti, RV_CUT), 0.02f, 1.0f), eres = clampf(t->p[P_RES] + RV(ti, RV_RES), 0, 0.97f);
+        if (t->p[P_TYPE] < 0.5f && (ecut < 0.985f || t->cut_s < 0.98f)) {
             for (int i = 0; i < n; i++) {                       /* Filter folgt dem Regler in kleinen Schritten – kein Kratzen */
-                if ((i & 15) == 0) { t->cut_s += (t->p[P_CUT] - t->cut_s) * 0.12f; svf_set(t->cut_s, t->p[P_RES], &t->g, &t->k); }
+                if ((i & 15) == 0) { t->cut_s += (ecut - t->cut_s) * 0.12f; svf_set(t->cut_s, eres, &t->g, &t->k); }
                 b[i] = svf_lp(&t->f, b[i], t->g, t->k, 0);
             }
-        } else if (t->p[P_TYPE] < 0.5f) t->cut_s = t->p[P_CUT];
+        } else if (t->p[P_TYPE] < 0.5f) t->cut_s = ecut;
         float dr = t->p[P_DRIVE];
         if (dr > 0.01f) { float gn = 1.0f + dr * 9.0f, nm = 1.0f / sqrtf(gn); for (int i = 0; i < n; i++) b[i] = sat(b[i] * gn) * nm; }
         if (ti == 4 && dr > 0.01f) {                            /* hinter der Zerre des Basses: das Kratzen oben weg (sanft ab rund 5 kHz) */
@@ -1094,8 +1282,8 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             for (int i = 0; i < n; i++) { float h; svf_lp(&t->hf, b[i], g2, k2, &h); b[i] = h; }
         }
         float lb = clampf(E.g[G_LEBEN], 0, 1);
-        float vziel = t->p[P_VOL], pan = t->p[P_PAN];
-        float ds = t->p[P_DLY], rs = t->p[P_REV];
+        float vziel = (zu_still >> ti & 1) ? 0.0f : t->p[P_VOL] * RV(ti, RV_VOL), pan = t->p[P_PAN] + RV(ti, RV_PAN);
+        float ds = clampf(t->p[P_DLY] + RV(ti, RV_DLY), 0, 1), rs = clampf(t->p[P_REV] + RV(ti, RV_REV), 0, 1);
         if (lb > 0.001f && ti != 0 && ti != 4) {               /* Kick und Bass bleiben stehen – sie tragen */
             ds *= 1.0f + 0.5f * lb * leben_welle(ti, 1);
             rs *= 1.0f + 0.4f * lb * leben_welle(ti, 2);
@@ -1104,6 +1292,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         pan = clampf(pan, -1, 1);
         float pl = sqrtf(0.5f * (1 - pan)) * 1.4142f, pr = sqrtf(0.5f * (1 + pan)) * 1.4142f;
         float sca = t->p[P_SC], sc = sc0, pk = t->peak, vol = t->vol_s, xs = t->p[P_FX2];
+        if ((zu_still_vorher >> ti & 1) && !(zu_still >> ti & 1)) vol = vziel;      /* nach der Stille kommt der Einsatz mit voller Kraft */
         float *zl = oL + off, *zr = oR + off;                   /* Drums (0–3) und FX (7) direkt, Bass und Musik in ihren Bus */
         if (ti == 4) { zl = busB[0]; zr = busB[1]; } else if (ti == 5 || ti == 6) { zl = busM[0]; zr = busM[1]; }
         for (int i = 0; i < n; i++) {
@@ -1116,6 +1305,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         t->vol_s = vol;
         t->peak = pk;
     }
+    zu_still_vorher = zu_still;
     ms_busse(n, busB[0], busB[1], busM[0], busM[1], oL + off, oR + off);
     /* Pads – erst in einen eigenen Bus, dort die Stimm-Effekte, dann in den Mix */
     {
@@ -1156,6 +1346,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             }
         }
     }
+    regie_klaenge(n, oL + off, oR + off, sd, sr_);
     /* Eingang (Handpan, Mikrofon, anderes Instrument) */
     /* Mikro-Gain („in_vor“, −12 … +30 dB): gleich am Eingang, vor allem anderen (Autotune, Hall, Echo, Pegel „Eingang“).
        Für den Fall, dass vor dem Zynthian schon ein Regler sitzt und zu wenig ankommt. Die Spitze danach geht an die Anzeige
@@ -1210,8 +1401,9 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     }
     /* Delay (Ping-Pong, im Takt) */
     int dt = (int)(E.g[G_DLY_TIME] / E.inc); if (dt < 64) dt = 64; if (dt > E.dn - 1) dt = E.dn - 1;
-    float fb = clampf(E.g[G_DLY_FB], 0, 0.93f), dmix = E.g[G_DLY_MIX], rmix = E.g[G_REV_MIX];
-    float room = 0.7f + 0.28f * clampf(E.g[G_REV_SIZE], 0, 1), damp = 0.1f + 0.7f * clampf(E.g[G_REV_DAMP], 0, 1);
+    float fb = clampf(E.g[G_DLY_FB] + 0.25f * RV(NT, RV_DLY), 0, 0.93f), dmix = E.g[G_DLY_MIX], rmix = E.g[G_REV_MIX] * (1.0f + RV(NT, RV_REV));
+    float room = 0.7f + 0.28f * clampf(E.g[G_REV_SIZE] + 0.6f * rk_hall, 0, 1), damp = 0.1f + 0.7f * clampf(E.g[G_REV_DAMP], 0, 1);
+    float hf = 0.35f * rk_hall;                                /* Hall-Fahne: die ganze Mischung schwimmt in den Hall */
     /* Master-Filter: unter 0,5 Tiefpass zu, über 0,5 Hochpass auf; Aufbau schiebt den Hochpass hoch */
     float lpc = 1.0f, hpc = 0.0f, g1 = 0, k1 = 1, g2 = 0, k2 = 1;
     float mdr = E.drive_s, mg = 1.0f + mdr * 5.0f, mvol = E.vol_s;
@@ -1222,7 +1414,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     for (int i = 0; i < n; i++) {
         if ((E.glatt++ & 15) == 0 || i == 0) {                  /* Master-Regler gleiten in 16-Sample-Schritten nach */
             E.fk_s += (E.g[G_FILTER] - E.fk_s) * 0.06f; E.drive_s += (E.g[G_DRIVE] - E.drive_s) * 0.06f;
-            float fk = E.fk_s;
+            float fk = clampf(E.fk_s + RV(NT, RV_CUT), 0, 1);
             lpc = fk < 0.48f ? 0.25f + fk / 0.48f * 0.75f : 1.0f;
             hpc = fk > 0.52f ? (fk - 0.52f) / 0.48f * 0.8f : 0.0f; hpc += E.build * 0.55f; if (hpc > 0.85f) hpc = 0.85f;
             svf_set(lpc, E.g[G_FRES], &g1, &k1); svf_set(hpc, E.g[G_FRES], &g2, &k2);
@@ -1235,7 +1427,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         E.dhp[0] += (E.dlp[0] - E.dhp[0]) * 0.02f; E.dhp[1] += (E.dlp[1] - E.dhp[1]) * 0.02f;
         E.dl[E.dw] = sd[i] + fb * (E.dlp[1] - E.dhp[1]); E.dr[E.dw] = fb * (E.dlp[0] - E.dhp[0]);
         if (++E.dw >= E.dn) E.dw = 0;
-        float rin = (sr_[i] + 0.3f * (dl + dR) * dmix) * 0.25f, rv[2];
+        float rin = (sr_[i] + 0.3f * (dl + dR) * dmix + hf * (oL[off + i] + oR[off + i])) * 0.25f, rv[2];
         for (int c = 0; c < 2; c++) {
             float acc = 0;
             for (int j = 0; j < 4; j++) {
@@ -1271,6 +1463,19 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                 l = E.st[0][ix] * fd; r = E.st[1][ix] * fd;
             } else { E.st[0][(E.st_start + E.st_pos) % E.stn] = l; E.st[1][(E.st_start + E.st_pos) % E.stn] = r; }
             E.st_pos++;
+        }
+        if (BAND.an) {                                          /* Bandstopp: das eben Gespielte läuft langsamer und bleibt stehen */
+            double x = BAND.t / (BAND.n > 1 ? BAND.n : 1);
+            if (x >= 1.0) { BAND.an = 0; l = r = 0; }
+            else {
+                double v = x < 0.6 ? 1.0 - x / 0.6 * 0.85 : 0.15 * (1.0 - (x - 0.6) / 0.4);
+                if (v < 0) v = 0;
+                double rp = BAND.rp; while (rp < 0) rp += E.stn; while (rp >= E.stn) rp -= E.stn;
+                int i0 = (int)rp, i1 = (i0 + 1) % E.stn; float fr = (float)(rp - i0);
+                float g = (float)(x > 0.9 ? (1.0 - x) / 0.1 : 1.0);
+                l = (E.st[0][i0] * (1 - fr) + E.st[0][i1] * fr) * g; r = (E.st[1][i0] * (1 - fr) + E.st[1][i1] * fr) * g;
+                BAND.rp = rp + v; BAND.t += 1.0;
+            }
         }
         if (++E.stw >= E.stn) E.stw = 0;
         if (E.metro > 0.001f) { E.metro_ph += E.metro_f / sr; float c = sinf(2 * PI * (float)E.metro_ph) * E.metro * 0.3f; l += c; r += c; E.metro *= 0.9985f; }
@@ -1320,6 +1525,7 @@ static void do_play(int on, uint32_t off) {
     } else {
         if (E.playing && E.g[G_CLOCK_SRC] < 0.5f && E.g[G_CLOCK_OUT] > 0.5f) { if (E.mo) mout(off, 1, 0xFC, 0, 0); else E.pm = 0xFC; }
         E.playing = 0; E.ext_run = 0;
+        tm_regie_aus();
         for (int i = 0; i < NT; i++) release(i, off);
         for (int i = 0; i < NPEND; i++) E.pend[i].type = 0;
         if (E.queued >= 0) { E.cur = E.queued; E.queued = -1; }
@@ -1397,6 +1603,7 @@ int tm_init(double sr) {
     E.g[G_FX2_RATE] = 0.35f; E.g[G_FX2_TIEFE] = 0.6f; E.g[G_FX2_MIX] = 1.0f; E.g[G_FOLGE_STEPS] = 16;
     E.g[G_SC_TIME] = 0.3f; E.g[G_ROOT] = 36; E.g[G_MIDI_TRACK] = 5; E.g[G_IN_MON] = 1; E.g[G_NOTES_OUT] = 1; E.g[G_IN_VOR] = 1;
     E.inc = 170.0 / 60.0 * 4.0 / sr;
+    regie_leeren();
     ms_init(sr);
     return NT;
 }
@@ -1498,6 +1705,7 @@ static void heilen(void) {
         t->cut_s = t->p[P_CUT]; t->vol_s = t->p[P_VOL]; t->freq = t->ftarget = 110; t->peak = 0;
     }
     ms_leeren();
+    regie_leeren();
     E.geheilt++;
 }
 
@@ -1581,6 +1789,7 @@ void tm_state(float *o) {
     o[42] = MS.aktiv ? MS.lufs_st : -70.0f; o[43] = MS.kl_gr; o[44] = MS.l_gr_max; o[45] = zu_db(MS.spitze); o[46] = MS.mix; o[47] = MS.stufe;
     o[48] = MS.g_db; o[49] = MS.bgr[0] > MS.bgr[1] ? (MS.bgr[0] > MS.bgr[2] ? MS.bgr[0] : MS.bgr[2]) : (MS.bgr[1] > MS.bgr[2] ? MS.bgr[1] : MS.bgr[2]);
     MS.l_gr_max = 0; MS.spitze = 0;
+    { int ra = ZU.an ? 1 : 0; for (int i = 0; i < NRK; i++) if (RK[i].an) ra |= RK[i].an == 2 ? 2 : 4; if (BAND.an) ra |= 8; o[50] = (float)ra; }
     o[36] = E.seg; o[38] = E.shift; o[39] = E.mute_q; o[40] = E.geheilt;
     { int mm = 0; for (int i = 0; i < NT; i++) if (E.t[i].p[P_MUTE] > 0.5f) mm |= 1 << i; o[37] = mm; }
     E.nrec = 0;

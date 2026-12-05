@@ -142,6 +142,11 @@ class Kern:
                                  ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
         L.tm_state.argtypes = [ctypes.c_void_p]
         L.tm_master.argtypes = [ctypes.c_int, ctypes.c_float]          # Mastering (siehe mastering.py)
+        L.tm_zusatz.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_char_p]   # Regie (siehe regie.py)
+        L.tm_zusatz_aus.argtypes = []
+        L.tm_regie_versatz.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_float]
+        L.tm_regie_klang.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_float]
+        L.tm_regie_aus.argtypes = []
         self.rate = int(rate)
         if not L.tm_init(float(rate)):
             raise RuntimeError("Kern: zu wenig Speicher")
@@ -1266,6 +1271,23 @@ class Maschine:
         elif c == "master":                                     # Mastering: {"w": [[nummer, wert], …]} – siehe mastering.py
             for nr, v in (b.get("w") or [])[:32]:
                 k.befehl(L.tm_master, int(nr), float(v))
+        elif c == "zusatz":                                     # Regie: Fill als Zusatzmuster (Schritte aller 8 Spuren × 64, siehe regie.py)
+            d = bytes.fromhex(b.get("d") or "")
+            if len(d) == 7 * NSTEP * 8:
+                k.befehl(L.tm_zusatz, int(b["maske"]) & 255, int(b.get("stumm", 0)) & 255, max(0, min(64, int(b.get("ab", 0)))),
+                         max(1, min(64, int(b.get("len", 16)))), d)
+        elif c == "zusatz_aus":
+            k.befehl(L.tm_zusatz_aus)
+        elif c == "regie_versatz":
+            for t, art, v in (b.get("w") or [])[:80]:
+                v = float(v)
+                if v == v and abs(v) < 10:
+                    k.befehl(L.tm_regie_versatz, int(t), int(art), v)
+        elif c == "regie_klang":
+            k.befehl(L.tm_regie_klang, int(b["art"]), max(0, min(256, int(b.get("ab", 0)))), max(1, min(512, int(b.get("dauer", 16)))),
+                     max(0.0, min(1.5, float(b.get("st", 1.0)))))
+        elif c == "regie_aus":
+            k.befehl(L.tm_regie_aus)
         elif c == "sample":
             self.lade_q.put((b["slot"], b["pfad"], b.get("trig"), b.get("pad")))
         elif c == "lagen":

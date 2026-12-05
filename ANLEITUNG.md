@@ -1786,3 +1786,64 @@ Musik und ist die Kette an, macht die Kette nach einer angetippten Variation jet
 Neuer Test `tests/variation_test.py`: Wechsel-Arten im Klang-Kern (auf den Schritt genau), Clock von außen (Warten auf den
 Taktanfang, Start von außen), alle Einstellungen im Stand und laufend, Play auf allen Wegen, Speichern/Laden der
 Start-Variation, Einbauen/Neu/Einmal mit Rückgängig und ein Zufallstest.
+## Neu in Version 1.15: Klingt wie ein fertiges Lied
+
+Ein gewürfelter Track läuft jetzt wie ein fertiges Stück: mit Teilen, die sich aufbauen und entladen, mit Fills an den
+Phrasengrenzen, mit Übergängen zwischen den Teilen und mit Klängen, die innerhalb eines Teils langsam wandern. Alles im
+Einzelnen (je Stil): [GENRES.md](GENRES.md), Abschnitt „Für alle Stile: wie ein fertiges Lied“.
+
+**Was man hört:**
+
+- **Zwei Takte mit Plan.** Jede Variation ist zwei Takte lang, und der zweite antwortet dem ersten: die Melodie fragt im ersten
+  Takt (endet offen) und schließt im zweiten (Grundton oder Terz), der Bass nimmt am Ende einen Durchgang zum Grundton, die
+  Trommeln setzen am Ende von Takt 2 eine kleine Abwandlung (Ghost-Snare, offene Hat, Kick-Vorschlag). Techno bleibt dabei
+  minimal, Psy lässt den Bass rollen und wandelt Lead und Effekte ab, im Dub gehört der zweite Takt dem Echo.
+  Im Raster stehen die zwei Takte auf zwei Seiten zu je 16 Schritten: der Knopf „T 1/2“ links oben blättert (antippen), beim
+  Spielen läuft die Seite mit („Raster läuft bei langen Mustern mit“).
+- **Fills** an den Phrasengrenzen: kleine (ein Schlag) alle 4 Takte, größere alle 8, große alle 16 (Psy, Techno, Dub-Techno,
+  Ambient-Techno, Dubstep: 8/16/32) – Snare-Wirbel, Snare-Rolls, Tom-Läufe, Pausen vor dem Einsatz, Kick-Aussetzer, Becken auf
+  die Eins, Rückwärts-Becken, im Dub Echo-Würfe und Rim-Läufe, im Glitch-Hop Stotter. Je Stil ein eigener Vorrat, nie zweimal
+  derselbe hintereinander. Sie spielen nur mit – die gespeicherte Variation bleibt, wie sie ist (auch beim Speichern).
+- **Liedformen mit Spannungskurve:** Intro, Aufbau, Drop, Breakdown, zweiter Aufbau, zweiter Drop, Outro – oder Strophe,
+  Refrain, Bridge (Downtempo, Synthwave, Darkwave), Strophe und Hook (Hip-Hop), Platte und Version (Dub), Build-Drop-Switch
+  (Dubstep), Flächen-Aufbau ohne harten Drop (Ambient-Techno), Doppel-Drop (Psy). Teile von 8, 16 oder 32 Takten; je Stil vier
+  oder fünf Formen. Die Würfel-Art (Stimmung) wählt mit und dehnt die Teile (Verträumt: lange Intros und Breakdowns, Wild: kurze
+  Intros, lange Drops). Dieselbe Form kommt nicht zweimal hintereinander.
+- **Oben in der Statusleiste** steht, welcher Teil gerade läuft und was kommt: „Aufbau 2/4“ und darunter „Drop in 8 Takten“
+  (die Zahl zählt Phrasen zu vier Takten). Nur, wenn „Lied“ an ist.
+- **Übergänge zwischen den Teilen:** in den Drop Riser, Rauschfahne und Snare-Build mit steigender Dichte, der Filter öffnet
+  über den ganzen Aufbau, ein Atemzug Stille, dann der Einschlag; in den Breakdown Hall-Fahne, Rauschfahne abwärts oder
+  Bandstopp; dazu Rückwärts-Becken und Becken. Alles wird im Klang-Kern gerechnet (keine Aufnahmen, keine Stimmen) und läuft
+  durch das Mastering – der Begrenzer hält die Decke.
+- **Langsame Entwicklung:** innerhalb eines Teils wandern über 8–32 Takte Filter, Hall und Echo, die Becken und die Percussion
+  kommen nach und nach, Flächen werden lauter oder leiser, die Becken wandern im Panorama, die Resonanz steigt im Aufbau.
+  Kick und Bass bleiben unberührt. **Eingreifen geht immer:** die Entwicklung ist ein Versatz auf deinen Regler – drehst du den
+  Filter oder den Hall einer Spur, ist das die neue Grundlage, nichts springt zurück.
+- **Gehaltene Melodien:** im Breakdown und in den ruhigen Teilen singt die Melodie lange Töne über zwei bis acht Schläge, mit
+  Haltebögen über die Taktgrenze, gebunden (Synths gleiten), mit längerem Ausklang und einem Filter, der langsam öffnet – der
+  Drop bleibt rhythmisch. Besonders bei Ambient-Techno, Downtempo, Dub-Techno, in Psy-Breakdowns und Synthwave-Refrains.
+  Manchmal spielt darunter eine Gegenmelodie aus kurzen Tönen. Neuer Regler im Klang-Fenster (Synth, letzte Seite „Hülle“):
+  **Filter-Anstieg** – wie langsam die Filter-Hüllkurve öffnet (sofort … 1,6 s).
+
+**Einstellen:** MENU → „Klingt wie ein fertiges Lied“ (gleich unter dem Mastering). Drehen oder antippen schaltet weiter,
+es gilt sofort:
+
+| Zeile | Werte | Standard |
+|---|---|---|
+| Fills an den Phrasengrenzen | aus · selten · normal · oft | **normal** |
+| Fill-Größe | klein · gemischt · groß | **gemischt** |
+| Übergänge zwischen Liedteilen | aus · dezent · normal · viel | **normal** |
+| Entwicklung innerhalb der Teile | aus · sanft · stark | **sanft** |
+
+Fills spielen auch, wenn du eine Variation in der Schleife laufen lässt (ohne „Lied“); Übergänge, Entwicklung und die
+Anzeige gibt es nur mit „Lied“ (die Kette weiß, welcher Teil läuft). Während eines Würfel-Übergangs ruht die Regie. Sind
+die Übergänge an, übernehmen sie die alten „Akzente in der Lied-Kette“.
+
+Gemessen (`tests/lied_test.py`, bei jedem Hochladen): Anteil der Phrasengrenzen mit Fill (selten ≈ 10 %, normal ≈ 50 %,
+oft ≈ 75 %), nie zweimal derselbe Fill, die Energie jeder Form Takt für Takt (steigt im Aufbau, fällt im Breakdown), der zweite
+Takt antwortet (anders, aber verwandt), Anteil gehaltener Töne, Begrenzer mit allen Übergängen unter −1 dBTP, Rechenlast.
+Hörproben eines ganzen Lieds: `python3 werkzeug/lied_hoerprobe.py [Ordner] [Sekunden] [Stile]`.
+
+Für die Handy-Fassung und für „Kette ab hier neu“: `generator.liedform(stil, stimmung, ab_position, projekt=…)` schreibt eine
+Liedform aus (Kette, Wiederholungen, zu jedem Eintrag sein Teil, die Teile mit Rolle und Energie); ab `ab_position` geht es mit
+einer neu gewürfelten Form weiter, davor bleibt alles. Die Regie (`regie.py`) ist reine Logik ohne Bildschirm.

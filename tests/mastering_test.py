@@ -235,12 +235,21 @@ def schalten(i, m_):
 x = rechnen(m, 24, jeder=schalten)
 d = spruenge(x)
 ruhig = float(np.percentile(d[RATE * 2:int(7.5 * RATE)], 99.9))
-um = []
+# (ab 1.15) zum Vergleich derselbe Lauf ohne Umschalten: ein Schlag der Musik, der zufällig in das Fenster fällt, ist kein Knacks –
+# geprüft wird, ob das Umschalten einen Sprung ERZEUGT, der ohne Umschalten nicht da wäre
+m = neue_maschine()
+track(m, "Psytrance", 2)
+master(m, dict(EINST, master_an=False), "Psytrance")
+d0 = spruenge(rechnen(m, 24))
+um, um0 = [], []
 for t_ in (8, 12, 16, 17, 17.05, 20):
     a_ = int(t_ * RATE)
     um.append(float(np.max(d[a_:a_ + int(0.15 * RATE)])))
-pruef(max(um) <= 1.5 * max(ruhig, float(np.percentile(d[RATE * 2:], 99.9))) and np.isfinite(x).all(),
-      f"Umschalten: größter Sprung {max(um):.3f} (im Lauf sonst bis {ruhig:.3f}) – auch beim schnellen Hin und Her")
+    um0.append(float(np.max(d0[a_:a_ + int(0.15 * RATE)])))
+grenze = 1.5 * max(ruhig, float(np.percentile(d[RATE * 2:], 99.9)))
+pruef(all(u <= max(grenze, 1.1 * u0) for u, u0 in zip(um, um0)) and np.isfinite(x).all(),
+      f"Umschalten: größter Sprung {max(um):.3f} (im Lauf sonst bis {ruhig:.3f}, ohne Umschalten an denselben Stellen bis {max(um0):.3f}) – "
+      "auch beim schnellen Hin und Her")
 
 print("Einfache Stufe (bei Last): blendet über, Grenzen halten")
 m = neue_maschine()

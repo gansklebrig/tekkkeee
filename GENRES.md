@@ -201,3 +201,218 @@ Von Grund auf neu in Version 1.12: ein **Riddim** und ein **Mischpult**, das ihn
 - **Pflicht:** **Snare-Stotter** in jedem vollen Teil · sprechender, hüpfender Bass · Blips
 - **Verbote:** Kick gerade durch · Psy-Effekt
 - **Übergänge:** Puzzle, Morphen, Übergabe
+## Für alle Stile: wie ein fertiges Lied (ab 1.15)
+
+Ab Version 1.15 klingt ein gewürfelter Track wie ein fertiges Lied. Sechs Dinge greifen ineinander:
+
+- **Zwei Takte mit Plan** (Würfel, `generator._zweiter_takt`): der zweite Takt jeder Variation antwortet dem ersten. Die Melodie
+  fragt (Takt 1 endet offen auf Quinte oder Sekunde) und antwortet (Takt 2 schließt auf Grundton oder Terz); ist Takt 2 eine reine
+  Kopie, enden seine letzten Töne anders. Der Bass hat am Ende von Takt 2 eine andere Endfigur (Durchgang zum Grundton; in den
+  Techno-Familien der Oktav-Sprung). Die Trommeln wandeln das Ende von Takt 2 ab (Ghost-Snare, offene Hat, Kick-Vorschlag, beim
+  Trap ein Hat-Wirbel). Techno bleibt minimal (nur der Schlusston), Psy lässt den Bass rollen und wandelt Lead und Effekte ab, Dub
+  lässt den zweiten Takt dem Echo.
+- **Fills** (Regie, `regie.py`, als Zusatzmuster im Klang-Kern – die gespeicherte Variation bleibt, wie sie ist): an den
+  Phrasengrenzen kleine (ein Schlag), an den größeren Grenzen mittlere, an den großen große Fills; je Stil ein eigener Vorrat
+  (unten), nie zweimal derselbe hintereinander.
+- **Liedformen mit Spannungskurve** (`generator.liedform`): je Stil eigene Formen (unten) aus Teilen mit Rolle und Energie –
+  Intro, Aufbau, Drop/Höhepunkt, Breakdown, zweiter Aufbau, zweiter Drop, Outro, bei den Liedhaften Strophe, Refrain, Bridge –
+  von 8, 16 oder 32 Takten. Die **Stimmung** (Würfel-Art) wählt mit (Minimal und Verträumt mögen die ruhigen Formen, Wild die
+  drängenden) und dehnt die Teile: Verträumt lange Intros und Breakdowns, Wild kurze Intros und lange Drops, Minimal lange
+  Grooves, Dunkel lange Breakdowns. Ein Wurf wiederholt die Form der letzten drei Würfe nicht.
+- **Übergänge zwischen den Teilen** (Regie): Riser, Rauschfahnen, Snare-Build mit steigender Dichte, Filter-Öffnung über den
+  ganzen Aufbau, Einschlag, Rückwärts-Becken, Becken, Bandstopp, Hall-Fahne, kurze Stille vor dem Drop – im Kern gerechnet
+  (keine Aufnahmen), je Stil eine eigene Auswahl (unten).
+- **Langsame Entwicklung** (Regie): innerhalb eines Teils wandern Filter, Hall und Echo, die Dichte der Becken und Percussion, die
+  Lautstärke der Flächen, das Panorama und die Resonanz – als Kurve je Teil. Kick und Bass bleiben unberührt.
+- **Gehaltene Melodien** (Würfel, `generator._gehalten`): lange Töne über zwei bis acht Schläge, Haltebögen über die Taktgrenze,
+  gebunden (Synths gleiten), mit längerem Ausklang und langsam öffnendem Filter (`fan`, Filter-Anstieg); im Breakdown und in den
+  ruhigen Teilen, während der Drop rhythmisch bleibt. Wo eine Variation keine Melodie hat (Breakdown, Outro der Ruhigen), singt
+  dort das Motiv des vollen Teils gehalten. Manchmal spielt darunter eine Gegenmelodie aus kurzen Tönen.
+
+Messen: `python3 tests/lied_test.py` (Anteil Phrasen mit Fill, keine Fill-Wiederholung, Energiekurve je Form Takt für Takt,
+Antwort im zweiten Takt, Anteil gehaltener Töne, Begrenzer, Rechenlast), Hörproben: `python3 werkzeug/lied_hoerprobe.py`.
+
+Schreibweise der Formen: Teil (Takte). Die Rolle eines Teils steht im Namen (Drop, Aufbau, Breakdown …; Schwebe = sanfter Aufbau,
+Höhepunkt = sanfter Drop, Refrain/Hook = Drop, Strophe = Groove, Bridge = Breakdown, Stopp = kurzer Abbruch).
+
+### Tekk – Liedformen, Fills, Übergänge
+
+- **Rave-Bogen** – Intro mit Kick, Groove, Aufbau, ein langer Drop, Breakdown, zweiter Aufbau, zweiter Drop, Outro: Intro (16) · Groove (16) · Aufbau (8) · Drop (32) · Breakdown (8) · Aufbau 2 (8) · Drop 2 (24) · Outro (8)
+- **Kaltstart** *(drängend)* – kein Intro – es geht mit dem Drop los, dann erst Luft holen: Drop (16) · Groove (16) · Breakdown (8) · Aufbau (8) · Drop 2 (32) · Groove 2 (8) · Outro (8)
+- **Doppel-Drop** *(drängend)* – zwei Drops gleich hintereinander, nach dem Breakdown ein dritter: Intro (8) · Aufbau (8) · Drop (16) · Aufbau 2 (8) · Drop 2 (32) · Breakdown (8) · Aufbau 3 (8) · Drop 3 (16) · Outro (8)
+- **Langer Atem** *(ruhig)* – lange Grooves, ein einziger großer Drop: Intro (16) · Groove (32) · Aufbau (8) · Drop (32) · Breakdown (8) · Groove 2 (16) · Outro (16)
+- **Fills** (Phrasen 4/8/16 Takte): klein kurzer Wirbel, Doppelschlag, Ghost-Notes, offene Hat, Atemholen, Kick-Vorschlag · mittel Snare-Wirbel, Snare-Roll, Tom-Lauf, Drop-out, Kick-Aussetzer, Rückwärts-Becken · groß großer Wirbel, großer Tom-Lauf, Pause und Becken, Kick-Aussetzer und Becken, Rückwärts und Becken
+- **Übergänge** – in den Drop: Riser über 8 Takte, Snare-Build über 4, Stille, Einschlag und Becken oder Rauschfahne über 8 Takte, Snare-Build über 2, Stille, Einschlag oder kurze Rauschfahne, Rückwärts-Becken, Stille, Becken; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Rauschfahne abwärts, Kick-Aussetzer oder Bandstopp, Hall-Fahne; in den Aufbau: Rückwärts-Becken, Becken oder großer Fill; in Groove/Strophe: großer Fill, Becken oder großer Fill; ins Outro: Hall-Fahne, Becken oder großer Fill, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** im Break (wenn dort eine Melodie spielt, nicht in jedem Wurf)
+
+### Hardtekk – Liedformen, Fills, Übergänge
+
+- **Hardstyle-Bogen** – kurzes Intro, langer Drop, Breakdown, zweiter Drop: Intro (8) · Aufbau (8) · Drop (32) · Breakdown (8) · Aufbau 2 (8) · Drop 2 (32) · Outro (16)
+- **Dauerfeuer** *(drängend)* – fast nur Drops: Drop (32) · Breakdown (8) · Aufbau (8) · Drop 2 (32) · Outro (8)
+- **Doppel-Drop** *(drängend)* – zwei Drops gleich hintereinander: Intro (8) · Aufbau (8) · Drop (16) · Aufbau 2 (8) · Drop 2 (32) · Breakdown (8) · Aufbau 3 (8) · Drop 3 (16) · Outro (8)
+- **Langer Atem** *(ruhig)* – lange Grooves, ein großer Drop: Intro (16) · Groove (32) · Aufbau (8) · Drop (32) · Breakdown (8) · Groove 2 (16) · Outro (16)
+- **Fills** (Phrasen 4/8/16 Takte): klein kurzer Wirbel, Doppelschlag, Kick-Vorschlag, Atemholen · mittel Snare-Wirbel, Snare-Roll, Kick-Aussetzer, Drop-out · groß großer Wirbel, Kick-Aussetzer und Becken, Pause und Becken
+- **Übergänge** – in den Drop: Riser über 8 Takte, Snare-Build über 4, Stille, Einschlag und Becken oder Rauschfahne über 8 Takte, Snare-Build über 2, Stille, Einschlag; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Rauschfahne abwärts, Kick-Aussetzer oder Bandstopp, Hall-Fahne; in den Aufbau: Rückwärts-Becken, Becken oder großer Fill; in Groove/Strophe: großer Fill, Becken oder großer Fill; ins Outro: Hall-Fahne, Becken oder großer Fill, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** im Break (wenn dort eine Melodie spielt, nicht in jedem Wurf)
+
+### Techno – Liedformen, Fills, Übergänge
+
+- **DJ-Werkzeug** *(ruhig)* – Intro und Outro mit Kick zum Mischen, lange Grooves, ein Drop: Intro (16) · Groove (32) · Aufbau (8) · Drop (32) · Breakdown (8) · Groove 2 (16) · Outro (16)
+- **Hypnose** *(ruhig)* – kreist lange, bevor es aufgeht: Intro (16) · Groove (48) · Breakdown (8) · Aufbau (8) · Drop (32) · Outro (16)
+- **Bogen** – der klassische Bogen mit zwei Drops: Intro (16) · Groove (16) · Aufbau (8) · Drop (32) · Breakdown (16) · Aufbau 2 (8) · Drop 2 (16) · Outro (8)
+- **Kaltstart** *(drängend)* – fängt gleich im Groove an: Groove (24) · Drop (32) · Breakdown (8) · Aufbau (8) · Drop 2 (16) · Outro (8)
+- **Fills** (Phrasen 8/16/32 Takte): klein Ghost-Notes, offene Hat, Atemholen, Kick-Vorschlag · mittel Kick-Aussetzer, Drop-out, Ghost-Notes, Rückwärts-Becken · groß Kick-Aussetzer und Becken, Rückwärts und Becken, Pause und Becken
+- **Übergänge** – in den Drop: leise Rauschfahne, eine Sechzehntel Stille, Becken oder Rauschfahne über 8 Takte, Snare-Build über 2, Stille, Einschlag oder kurze Rauschfahne, Rückwärts-Becken, Stille, Becken; in den Breakdown: Rauschfahne abwärts, Kick-Aussetzer oder Hall-Fahne, Rauschfahne abwärts, Becken; in den Aufbau: Rückwärts-Becken, Becken oder Rückwärts-Becken; in Groove/Strophe: Rückwärts-Becken, Becken oder kurze Rauschfahne, Becken; ins Outro: Hall-Fahne, Becken; zurück ins Intro: Rückwärts-Becken
+- **Gehaltene Melodie:** im Break (wenn dort eine Melodie spielt, nicht in jedem Wurf)
+
+### Acid – Liedformen, Fills, Übergänge
+
+- **Säure-Bogen** – die 303 schält sich heraus, Drop, Breakdown, zweiter Drop: Intro (16) · Groove (16) · Aufbau (8) · Drop (32) · Breakdown (8) · Aufbau 2 (8) · Drop 2 (24) · Outro (8)
+- **Hypnose** *(ruhig)* – die Linie kreist lange: Intro (16) · Groove (48) · Breakdown (8) · Aufbau (8) · Drop (32) · Outro (16)
+- **Langer Anlauf** *(ruhig)* – es dauert, bis es voll wird: Intro (24) · Groove (24) · Aufbau (8) · Drop (32) · Outro (16)
+- **Kaltstart** *(drängend)* – gleich mit dem Drop: Drop (16) · Groove (16) · Breakdown (8) · Aufbau (8) · Drop 2 (32) · Outro (8)
+- **Fills** (Phrasen 8/16/32 Takte): klein Ghost-Notes, offene Hat, Doppelschlag · mittel Kick-Aussetzer, Snare-Wirbel, Drop-out · groß Kick-Aussetzer und Becken, großer Wirbel, Rückwärts und Becken
+- **Übergänge** – in den Drop: Rauschfahne über 8 Takte, Snare-Build über 2, Stille, Einschlag oder leise Rauschfahne, eine Sechzehntel Stille, Becken oder Riser über 8 Takte, Snare-Build über 4, Stille, Einschlag und Becken; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Rauschfahne abwärts, Kick-Aussetzer oder Bandstopp, Hall-Fahne; in den Aufbau: Rückwärts-Becken, Becken oder großer Fill; in Groove/Strophe: großer Fill, Becken oder großer Fill; ins Outro: Hall-Fahne, Becken oder großer Fill, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** im Break (wenn dort eine Melodie spielt, nicht in jedem Wurf)
+
+### Psy-Bounce – Liedformen, Fills, Übergänge
+
+- **Bounce-Bogen** – Intro, Bounce, Drop, Breakdown, zweiter Drop: Intro (16) · Groove (16) · Aufbau (8) · Drop (32) · Breakdown (16) · Aufbau 2 (8) · Drop 2 (24) · Outro (8)
+- **Doppel-Drop** *(drängend)* – zwei Drops gleich hintereinander: Intro (8) · Aufbau (8) · Drop (16) · Aufbau 2 (8) · Drop 2 (32) · Breakdown (8) · Aufbau 3 (8) · Drop 3 (16) · Outro (8)
+- **Kaltstart** *(drängend)* – gleich mit dem Drop: Drop (16) · Groove (16) · Breakdown (16) · Aufbau (8) · Drop 2 (32) · Outro (8)
+- **Langer Atem** *(ruhig)* – lange Grooves, ein großer Drop: Intro (16) · Groove (24) · Aufbau (8) · Drop (32) · Breakdown (8) · Groove 2 (16) · Outro (8)
+- **Fills** (Phrasen 8/16/32 Takte): klein kurzer Wirbel, offene Hat, Atemholen · mittel Snare-Roll, Kick-Aussetzer, Drop-out · groß großer Wirbel, Kick-Aussetzer und Becken, Rückwärts und Becken
+- **Übergänge** – in den Drop: Rauschfahne, Riser, Snare-Roll, ein Schlag Stille, Einschlag oder Rauschfahne über 8 Takte, Snare-Build über 2, Stille, Einschlag; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Rauschfahne abwärts, Kick-Aussetzer oder Bandstopp, Hall-Fahne; in den Aufbau: Rückwärts-Becken, Becken oder großer Fill; in Groove/Strophe: großer Fill, Becken oder großer Fill; ins Outro: Hall-Fahne, Becken oder großer Fill, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** Break
+
+### Ambient-Techno – Liedformen, Fills, Übergänge
+
+- **Flächen-Aufbau** – die Flächen bauen sich auf, kein harter Drop – es blüht auf und atmet wieder aus: Intro (16) · Schwebe (8) · Höhepunkt (32) · Breakdown (8) · Schwebe 2 (8) · Höhepunkt 2 (24) · Outro (16)
+- **Gezeiten** *(ruhig)* – füllt sich, läuft leer, füllt sich wieder: Intro (16) · Groove (16) · Höhepunkt (16) · Breakdown (8) · Groove 2 (16) · Schwebe (8) · Höhepunkt 2 (16) · Outro (16)
+- **Langer Atem** *(ruhig)* – lange Grooves, ein weiter Höhepunkt: Intro (24) · Groove (32) · Schwebe (8) · Höhepunkt (32) · Outro (16)
+- **Nachtfahrt** *(ruhig)* – gleich unterwegs, zwei Höhepunkte: Groove (24) · Höhepunkt (16) · Breakdown (8) · Schwebe (8) · Höhepunkt 2 (32) · Outro (16)
+- **Fills** (Phrasen 8/16/32 Takte): klein Ghost-Notes, offene Hat, Atemholen · mittel Kick-Aussetzer, Rückwärts-Becken, Ghost-Notes · groß Rückwärts und Becken, Kick-Aussetzer und Becken
+- **Übergänge** – in den Drop: leise Rauschfahne, Rückwärts-Becken (kein Einschlag) oder Rückwärts-Becken, Becken; in den Breakdown: Hall-Fahne, Rückwärts-Becken oder Hall-Fahne, Rauschfahne abwärts, Becken; in den Aufbau: Rückwärts-Becken; in Groove/Strophe: Rückwärts-Becken, Becken oder Rückwärts-Becken; ins Outro: Hall-Fahne, Becken; zurück ins Intro: Rückwärts-Becken
+- **Gehaltene Melodie:** Intro, Break, Aufbau, Outro, Haupt 2
+
+### Psytrance – Liedformen, Fills, Übergänge
+
+- **Reise** – langes Intro, Drop, Breakdown mit Fläche und Melodie, zweiter Drop: Intro (32) · Groove (16) · Aufbau (8) · Drop (32) · Breakdown (16) · Aufbau 2 (8) · Drop 2 (32) · Outro (16)
+- **Doppel-Drop** *(drängend)* – Doppel-Drop: der zweite kommt gleich nach dem ersten: Intro (16) · Aufbau (8) · Drop (16) · Aufbau 2 (8) · Drop 2 (32) · Breakdown (16) · Aufbau 3 (8) · Drop 3 (24) · Outro (8)
+- **Langes Intro** *(ruhig)* – ein langer Weg zu einem großen Drop: Intro (32) · Groove (32) · Breakdown (16) · Aufbau (8) · Drop (32) · Outro (16)
+- **Kaltstart** *(drängend)* – gleich mit dem rollenden Bass: Drop (24) · Groove (16) · Breakdown (16) · Aufbau (8) · Drop 2 (32) · Outro (8)
+- **Fills** (Phrasen 8/16/32 Takte): klein offene Hat, Atemholen, Doppelschlag · mittel Snare-Roll, Kick-Aussetzer, Drop-out, Rückwärts-Becken · groß großer Wirbel, Kick-Aussetzer und Becken, Pause und Becken
+- **Übergänge** – in den Drop: Rauschfahne, Riser, Snare-Roll, ein Schlag Stille, Einschlag oder Rauschfahne über 8 Takte, Snare-Build über 2, Stille, Einschlag; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Rauschfahne abwärts, Kick-Aussetzer; in den Aufbau: Rückwärts-Becken, Becken oder großer Fill; in Groove/Strophe: großer Fill, Becken oder großer Fill; ins Outro: Hall-Fahne, Becken oder großer Fill, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** Break
+
+### Dark Psy – Liedformen, Fills, Übergänge
+
+- **Abstieg** – tief hinein: langes Intro, Drop, finsterer Breakdown, zweiter Drop: Intro (32) · Groove (16) · Aufbau (8) · Drop (32) · Breakdown (16) · Aufbau 2 (8) · Drop 2 (32) · Outro (8)
+- **Doppel-Drop** *(drängend)* – Doppel-Drop: Intro (16) · Aufbau (8) · Drop (16) · Aufbau 2 (8) · Drop 2 (32) · Breakdown (16) · Aufbau 3 (8) · Drop 3 (16) · Outro (8)
+- **Langes Intro** *(ruhig)* – ein langer Weg zu einem großen Drop: Intro (32) · Groove (32) · Breakdown (16) · Aufbau (8) · Drop (32) · Outro (16)
+- **Ritual** – kreisend, zwei Breakdowns: Groove (32) · Breakdown (8) · Aufbau (8) · Drop (32) · Breakdown 2 (8) · Aufbau 2 (8) · Drop 2 (16) · Outro (8)
+- **Fills** (Phrasen 8/16/32 Takte): klein offene Hat, Atemholen · mittel Snare-Roll, Kick-Aussetzer, Drop-out · groß großer Wirbel, Kick-Aussetzer und Becken, Pause und Becken
+- **Übergänge** – in den Drop: Rauschfahne, Riser, Snare-Roll, ein Schlag Stille, Einschlag oder Rauschfahne, Bandstopp, Einschlag oder Rauschfahne über 8 Takte, Snare-Build über 2, Stille, Einschlag; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Bandstopp, Hall-Fahne oder Rauschfahne abwärts, Kick-Aussetzer; in den Aufbau: Rückwärts-Becken, Becken oder großer Fill; in Groove/Strophe: großer Fill, Becken oder großer Fill; ins Outro: Hall-Fahne, Becken oder großer Fill, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** Break
+
+### Hi-Tech – Liedformen, Fills, Übergänge
+
+- **Zwitscher-Reise** – Intro, Drop, Breakdown, zweiter Drop: Intro (16) · Groove (24) · Aufbau (8) · Drop (32) · Breakdown (16) · Aufbau 2 (8) · Drop 2 (32) · Outro (8)
+- **Doppel-Drop** *(drängend)* – Doppel-Drop: Intro (8) · Aufbau (8) · Drop (16) · Aufbau 2 (8) · Drop 2 (32) · Breakdown (16) · Aufbau 3 (8) · Drop 3 (16) · Outro (8)
+- **Sturm** *(drängend)* – fast nur Drops: Drop (32) · Breakdown (8) · Aufbau (8) · Drop 2 (32) · Breakdown 2 (8) · Aufbau 2 (8) · Drop 3 (32) · Outro (8)
+- **Langes Intro** *(ruhig)* – ein langer Weg zu einem großen Drop: Intro (32) · Groove (16) · Breakdown (16) · Aufbau (8) · Drop (32) · Outro (16)
+- **Fills** (Phrasen 8/16/32 Takte): klein Stotter, Doppelschlag, Atemholen · mittel Snare-Roll, Stotter, Drop-out · groß großer Wirbel, Pause und Becken, Kick-Aussetzer und Becken
+- **Übergänge** – in den Drop: Rauschfahne, Riser, Snare-Roll, ein Schlag Stille, Einschlag oder Riser über 8 Takte, Snare-Build über 4, Stille, Einschlag und Becken; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Rauschfahne abwärts, Kick-Aussetzer oder Bandstopp, Hall-Fahne; in den Aufbau: Rückwärts-Becken, Becken oder großer Fill; in Groove/Strophe: großer Fill, Becken oder großer Fill; ins Outro: Hall-Fahne, Becken oder großer Fill, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** Break
+
+### Psycore – Liedformen, Fills, Übergänge
+
+- **Dauerdruck** *(drängend)* – kaum Pausen: fast nur Drops: Intro (16) · Drop (32) · Aufbau (8) · Drop 2 (32) · Breakdown (16) · Aufbau 2 (8) · Drop 3 (32) · Groove (16) · Outro (8)
+- **Tür ins Haus** *(drängend)* – fängt mit dem Gipfel an: Drop (32) · Breakdown (16) · Groove (32) · Aufbau (8) · Drop 2 (32) · Groove 2 (16) · Outro (8)
+- **Doppel-Drop** *(drängend)* – Doppel-Drop: Intro (32) · Aufbau (8) · Drop (32) · Aufbau 2 (8) · Drop 2 (32) · Breakdown (16) · Aufbau 3 (8) · Drop 3 (32) · Outro (8)
+- **Langes Intro** *(ruhig)* – ein langer Weg zu einem großen Drop: Intro (32) · Groove (32) · Breakdown (16) · Aufbau (8) · Drop (32) · Outro (16)
+- **Fills** (Phrasen 8/16/32 Takte): klein Atemholen, offene Hat · mittel Snare-Roll, Drop-out, Kick-Aussetzer · groß Pause und Becken, großer Wirbel, Kick-Aussetzer und Becken
+- **Übergänge** – in den Drop: Rauschfahne, Riser, Snare-Roll, ein Schlag Stille, Einschlag oder Rauschfahne, Bandstopp, Einschlag; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Rauschfahne abwärts, Kick-Aussetzer oder Bandstopp, Hall-Fahne; in den Aufbau: Rückwärts-Becken, Becken oder großer Fill; in Groove/Strophe: großer Fill, Becken oder großer Fill; ins Outro: Hall-Fahne, Becken oder großer Fill, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** Break
+
+### Downtempo – Liedformen, Fills, Übergänge
+
+- **Strophe und Refrain** – Strophe, Refrain, Strophe, Refrain, Bridge, letzter Refrain: Intro (8) · Strophe (16) · Refrain (16) · Strophe 2 (16) · Refrain 2 (16) · Bridge (8) · Aufbau (8) · Refrain 3 (16) · Outro (8)
+- **Sitzung** *(ruhig)* – ruhig und lang, die Bridge kommt früh: Intro (16) · Strophe (16) · Bridge (8) · Strophe 2 (16) · Refrain (16) · Aufbau (8) · Refrain 2 (16) · Outro (8)
+- **Ebbe und Flut** *(ruhig)* – füllt sich, läuft leer, füllt sich wieder: Intro (8) · Groove (16) · Refrain (16) · Breakdown (16) · Aufbau (8) · Refrain 2 (16) · Outro (16)
+- **Kaltstart** *(drängend)* – gleich mit dem Refrain: Refrain (16) · Strophe (16) · Bridge (8) · Aufbau (8) · Refrain 2 (24) · Outro (8)
+- **Fills** (Phrasen 4/8/16 Takte): klein Ghost-Notes, Rim-Lauf, Doppelschlag, Atemholen · mittel Percussion-Lauf, Rückwärts-Becken, Kick-Aussetzer, Tom-Lauf · groß Rückwärts und Becken, Percussion-Lauf und Becken, großer Tom-Lauf
+- **Übergänge** – in den Drop: Rückwärts-Becken, Becken oder leise Rauschfahne, Rückwärts-Becken (kein Einschlag) oder kurze Rauschfahne, Rückwärts-Becken, Stille, Becken; in den Breakdown: Hall-Fahne, Rückwärts-Becken oder Hall-Fahne, Rauschfahne abwärts, Becken; in den Aufbau: Rückwärts-Becken, Becken; in Groove/Strophe: großer Fill, Becken oder Rückwärts-Becken, Becken; ins Outro: Hall-Fahne, Becken; zurück ins Intro: Rückwärts-Becken
+- **Gehaltene Melodie:** Break, Aufbau, Outro, Voll 3
+
+### Dub – Liedformen, Fills, Übergänge
+
+- **Platte und Version** – erst die Platte mit Melodie, dann die Version auf der B-Seite: zerlegt, im Echo: Intro (4) · Riddim (8) · Vokal (16) · Echo-Loch (4) · Version (16) · Hall-Fahne (2) · Alle (10) · Vokal 2 (8) · Outro (8)
+- **Sitzung** *(ruhig)* – lange im Riddim, der Mischer spielt: Intro (4) · Riddim (16) · Vokal (8) · Version (8) · Echo-Loch (4) · Hall-Fahne (2) · Alle (16) · Outro (8)
+- **Schleife** *(ruhig)* – kreist um den Riddim – wenig Auf und Ab: Riddim (16) · Version (16) · Echo-Loch (4) · Riddim 2 (8) · Filter-Fahrt (2) · Vokal (8) · Outro (8)
+- **Ebbe und Flut** *(ruhig)* – füllt sich, läuft leer, füllt sich wieder: Intro (4) · Riddim (8) · Vokal (8) · Echo-Loch (8) · Version (8) · Hall-Fahne (2) · Alle (8) · Drum & Bass (4) · Outro (8)
+- **Bogen** – der Bogen: einmal voll, einmal zerlegt: Intro (4) · Riddim (8) · Vokal (16) · Echo-Loch (4) · Filter-Fahrt (2) · Alle (8) · Version (8) · Outro (8)
+- **Fills** (Phrasen 4/8/16 Takte): klein Rim-Lauf, Echo-Wurf, Atemholen · mittel Echo-Wurf, Rim-Lauf, Drop-out · groß großer Echo-Wurf, Pause und Becken, Rückwärts und Becken
+- **Übergänge** – in den Drop: ein Schlag Stille, Becken oder Rückwärts-Becken, Becken oder Rauschfahne, Bandstopp, Einschlag; in den Breakdown: Bandstopp, Hall-Fahne oder Hall-Fahne, Rauschfahne abwärts, Becken; in den Aufbau: Rückwärts-Becken; in Groove/Strophe: Rückwärts-Becken, Becken oder Hall-Fahne, Rückwärts-Becken; ins Outro: Hall-Fahne, Becken; zurück ins Intro: Rückwärts-Becken
+- **Gehaltene Melodie:** Aufbau, Outro
+
+### Dub-Techno – Liedformen, Fills, Übergänge
+
+- **Nebelbank** *(ruhig)* – lange im Nebel, ein weiter Höhepunkt: Intro (16) · Groove (32) · Breakdown (8) · Schwebe (8) · Höhepunkt (32) · Outro (16)
+- **Dub-Bogen** – Aufbau, Höhepunkt, Breakdown im Echo, zweiter Höhepunkt: Intro (16) · Groove (16) · Schwebe (8) · Höhepunkt (32) · Breakdown (16) · Schwebe 2 (8) · Höhepunkt 2 (16) · Outro (16)
+- **Gezeiten** *(ruhig)* – füllt sich und läuft leer: Intro (16) · Groove (16) · Höhepunkt (16) · Breakdown (16) · Groove 2 (16) · Schwebe (8) · Höhepunkt 2 (16) · Outro (16)
+- **Kaltstart** *(drängend)* – gleich unterwegs: Groove (24) · Höhepunkt (16) · Breakdown (8) · Schwebe (8) · Höhepunkt 2 (32) · Outro (16)
+- **Fills** (Phrasen 8/16/32 Takte): klein Ghost-Notes, offene Hat, Echo-Wurf · mittel Kick-Aussetzer, Rückwärts-Becken, Echo-Wurf · groß Rückwärts und Becken, Kick-Aussetzer und Becken
+- **Übergänge** – in den Drop: leise Rauschfahne, Rückwärts-Becken (kein Einschlag) oder Rückwärts-Becken, Becken; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Hall-Fahne, Rückwärts-Becken; in den Aufbau: Rückwärts-Becken; in Groove/Strophe: Rückwärts-Becken, Becken oder Rückwärts-Becken; ins Outro: Hall-Fahne, Becken; zurück ins Intro: Rückwärts-Becken
+- **Gehaltene Melodie:** Intro, Break, Aufbau, Outro
+
+### Synthwave – Liedformen, Fills, Übergänge
+
+- **Strophe und Refrain** – Strophe, Refrain, Strophe, Refrain, Bridge, letzter Refrain: Intro (8) · Strophe (16) · Refrain (16) · Strophe 2 (16) · Refrain 2 (16) · Bridge (8) · Aufbau (8) · Refrain 3 (16) · Outro (8)
+- **Brücke** – die lange Bridge teilt das Lied: Intro (8) · Strophe (16) · Refrain (16) · Bridge (16) · Aufbau (8) · Refrain 2 (32) · Outro (8)
+- **Nachtfahrt** *(ruhig)* – ein langes Intro, dann Strophe und Refrain: Intro (16) · Strophe (24) · Refrain (16) · Bridge (8) · Strophe 2 (16) · Aufbau (8) · Refrain 2 (16) · Outro (16)
+- **Kaltstart** *(drängend)* – gleich mit dem Refrain: Refrain (16) · Strophe (16) · Refrain 2 (16) · Bridge (8) · Aufbau (8) · Refrain 3 (16) · Outro (8)
+- **Fills** (Phrasen 4/8/16 Takte): klein Doppelschlag, kurzer Tom-Lauf, offene Hat · mittel Tom-Lauf, Snare-Wirbel, Drop-out · groß großer Tom-Lauf, Pause und Becken, Rückwärts und Becken
+- **Übergänge** – in den Drop: Tom-Aufbau im letzten Takt, Becken, leise Rauschfahne oder kurze Rauschfahne, Rückwärts-Becken, Stille, Becken oder Rauschfahne über 8 Takte, Snare-Build über 2, Stille, Einschlag; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Hall-Fahne, Rückwärts-Becken; in den Aufbau: großer Fill oder Rückwärts-Becken, Becken; in Groove/Strophe: großer Fill, Becken oder großer Fill; ins Outro: Hall-Fahne, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** Voll 2, Break, Intro
+
+### Darkwave – Liedformen, Fills, Übergänge
+
+- **Strophe und Refrain** – Strophe, Refrain, Strophe, Refrain, Bridge, letzter Refrain: Intro (8) · Strophe (16) · Refrain (16) · Strophe 2 (16) · Refrain 2 (16) · Bridge (8) · Aufbau (8) · Refrain 3 (16) · Outro (8)
+- **Brücke** – die lange Bridge teilt das Lied: Intro (8) · Strophe (16) · Refrain (16) · Bridge (16) · Aufbau (8) · Refrain 2 (32) · Outro (8)
+- **Maschine** – die Maschine läuft lange, bevor der Refrain kommt: Intro (16) · Strophe (32) · Refrain (16) · Bridge (8) · Aufbau (8) · Refrain 2 (16) · Outro (16)
+- **Kaltstart** *(drängend)* – gleich mit dem Refrain: Refrain (16) · Strophe (16) · Refrain 2 (16) · Bridge (8) · Aufbau (8) · Refrain 3 (16) · Outro (8)
+- **Fills** (Phrasen 4/8/16 Takte): klein Doppelschlag, kurzer Tom-Lauf, Atemholen · mittel Tom-Lauf, Kick-Aussetzer, Drop-out · groß großer Tom-Lauf, Pause und Becken, Rückwärts und Becken
+- **Übergänge** – in den Drop: Tom-Aufbau im letzten Takt, Becken, leise Rauschfahne oder kurze Rauschfahne, Rückwärts-Becken, Stille, Becken oder Rauschfahne über 8 Takte, Snare-Build über 2, Stille, Einschlag; in den Breakdown: Hall-Fahne, Rauschfahne abwärts, Becken oder Bandstopp, Hall-Fahne; in den Aufbau: Rückwärts-Becken, Becken; in Groove/Strophe: großer Fill, Becken oder großer Fill; ins Outro: Hall-Fahne, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** Break, Intro
+
+### Hip-Hop – Liedformen, Fills, Übergänge
+
+- **Strophe und Hook** – Strophe, Hook, Strophe, Hook, Bridge, letzte Hook: Intro (4) · Strophe (16) · Hook (8) · Strophe 2 (16) · Hook 2 (8) · Bridge (8) · Beat (6) · Stopp (2) · Hook 3 (8) · Outro (8)
+- **Brücke** – die lange Bridge teilt den Beat: Intro (4) · Strophe (16) · Hook (8) · Bridge (16) · Beat (6) · Stopp (2) · Hook 2 (16) · Outro (8)
+- **Sitzung** *(ruhig)* – lange Strophen: Intro (8) · Strophe (32) · Hook (8) · Bridge (8) · Beat (6) · Stopp (2) · Hook 2 (8) · Outro (8)
+- **Kaltstart** *(drängend)* – gleich mit der Hook: Hook (8) · Strophe (16) · Hook 2 (8) · Bridge (8) · Beat (6) · Stopp (2) · Hook 3 (8) · Outro (8)
+- **Fills** (Phrasen 4/8/16 Takte): klein Ghost-Notes, Atemholen, Percussion-Lauf · mittel Drop-out, Kick-Aussetzer, Percussion-Lauf · groß Pause und Becken, Rückwärts und Becken
+- **Übergänge** – in den Drop: ein Schlag Stille, Becken oder Rauschfahne, Bandstopp, Einschlag oder Rückwärts-Becken, Becken; in den Breakdown: Bandstopp, Hall-Fahne oder Stille, Hall-Fahne; in den Aufbau: Rückwärts-Becken; in Groove/Strophe: ein Schlag Stille, Becken oder Rückwärts-Becken, Becken; ins Outro: großer Fill, Becken oder Hall-Fahne, Becken; zurück ins Intro: Rückwärts-Becken
+- **Gehaltene Melodie:** im Break (wenn dort eine Melodie spielt, nicht in jedem Wurf)
+
+### Dubstep – Liedformen, Fills, Übergänge
+
+- **Build-Drop-Switch** – Aufbau, Drop, der Switch (ein anderer Bass), Breakdown, zweiter Aufbau, zweiter Drop: Intro (16) · Aufbau (8) · Drop (16) · Switch (16) · Breakdown (8) · Aufbau 2 (8) · Drop 2 (16) · Switch 2 (8) · Outro (8)
+- **Doppel-Drop** *(drängend)* – Doppel-Drop: Intro (8) · Aufbau (8) · Drop (16) · Aufbau 2 (8) · Drop 2 (32) · Breakdown (8) · Aufbau 3 (8) · Drop 3 (16) · Outro (8)
+- **Halbzeit-Reise** *(ruhig)* – lang und schwer, ein großer Drop: Intro (16) · Groove (24) · Aufbau (8) · Drop (32) · Breakdown (16) · Groove 2 (16) · Outro (8)
+- **Kaltstart** *(drängend)* – gleich mit dem Drop: Drop (16) · Switch (16) · Breakdown (16) · Aufbau (8) · Drop 2 (32) · Switch 2 (16) · Outro (8)
+- **Fills** (Phrasen 8/16/32 Takte): klein Atemholen, Doppelschlag, Kick-Vorschlag · mittel Snare-Roll, Drop-out, Kick-Aussetzer · groß Pause und Becken, großer Wirbel
+- **Übergänge** – in den Drop: Riser über 8 Takte, Snare-Build über 4, ein Schlag Stille, Einschlag, Becken oder ein Schlag Stille, Becken; in den Breakdown: Bandstopp, Hall-Fahne oder Hall-Fahne, Rauschfahne abwärts, Becken oder Stille, Hall-Fahne; in den Aufbau: kurze Rauschfahne, Becken oder Rückwärts-Becken, Becken; in Groove/Strophe: großer Fill, Becken; ins Outro: Hall-Fahne, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** keine (Spur 6 ist der Wobble-Bass)
+
+### Glitch-Hop – Liedformen, Fills, Übergänge
+
+- **Strophe und Hook** – Strophe, Hook, Strophe, Hook, Bridge, letzte Hook: Intro (4) · Strophe (16) · Hook (8) · Strophe 2 (16) · Hook 2 (8) · Bridge (8) · Beat (6) · Stopp (2) · Hook 3 (8) · Outro (8)
+- **Stotter-Bogen** – Aufbau, Drop, Breakdown, zweiter Drop: Intro (8) · Groove (16) · Aufbau (8) · Drop (16) · Breakdown (8) · Aufbau 2 (8) · Drop 2 (24) · Outro (8)
+- **Sitzung** *(ruhig)* – lange im Groove: Intro (8) · Groove (32) · Drop (16) · Bridge (8) · Beat (6) · Stopp (2) · Drop 2 (8) · Outro (8)
+- **Kaltstart** *(drängend)* – gleich mit dem Drop: Drop (16) · Groove (16) · Bridge (8) · Beat (6) · Stopp (2) · Drop 2 (24) · Outro (16)
+- **Fills** (Phrasen 4/8/16 Takte): klein Stotter, Atemholen, Doppelschlag · mittel Stotter, Drop-out, Snare-Roll · groß Pause und Becken, großer Wirbel
+- **Übergänge** – in den Drop: Rauschfahne, Bandstopp, Einschlag oder ein Schlag Stille, Becken oder Riser über 8 Takte, Snare-Build über 4, Stille, Einschlag und Becken; in den Breakdown: Bandstopp, Hall-Fahne oder Stille, Hall-Fahne; in den Aufbau: Rückwärts-Becken, Becken; in Groove/Strophe: großer Fill, Becken oder ein Schlag Stille, Becken; ins Outro: großer Fill, Becken; zurück ins Intro: Rückwärts-Becken, Becken
+- **Gehaltene Melodie:** keine (Spur 6 ist der Wobble-Bass)
+

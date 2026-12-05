@@ -48,6 +48,7 @@ import netz  # noqa: E402
 import netzwahl  # noqa: E402
 import bluetoothwahl  # noqa: E402
 import presets as PR  # noqa: E402
+import regie  # noqa: E402
 
 # Module, die erst später gebraucht werden (Ruhebild, Update-Gans), lädt ein Hintergrund-Faden gleich beim Start:
 # Ein „import“ im Hauptfaden liest von der SD-Karte – ist die gerade langsam (Update eines anderen Programms schreibt,
@@ -95,7 +96,8 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
             "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True,
-            "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen"}
+            "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen",
+            "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft"}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -578,6 +580,7 @@ class App:
         self.sz_speichern = False
         self.ueb = None                    # laufender Übergang
         self.wue = None                    # laufender Würfel-Übergang (wechsel.py)
+        self.regie = regie.Regie(lambda **k: self.ton.cmd(**k))        # Fills, Übergänge zwischen Teilen, Entwicklung (ab 1.14)
         self.kette_rest = 0
         self.kette_scharf = True
         self.mitschreiben = False
@@ -770,6 +773,8 @@ class App:
         if self.wue:                                        # ein laufender Würfel-Übergang ist damit erledigt
             self.wue = None
             wechsel.live_zurueck(self)
+        if getattr(self, "regie", None):                    # neuer Stand: die Regie fängt frisch an (Versätze neutral)
+            self.regie.zuruecksetzen()
         t = self.ton
         for b in M.befehle(self.projekt):
             t.cmd(**b)
@@ -1035,6 +1040,8 @@ class App:
         _, kette, kette_n, pos = r
         jetzt_m = int(self.z[2]) if (self.z and self.z[0] > 0.5) else None
         self.projekt["kette"], self.projekt["kette_n"] = kette, kette_n
+        for k_, v_ in (getattr(self, "kette_rueck_teile", None) or {}).items():   # (die Liedteile der alten Kette, ab 1.15)
+            self.projekt[k_] = v_
         if self.kette_pos >= 0:
             if jetzt_m is not None and jetzt_m not in kette:     # die eingebaute Variation läuft gerade: einmal zu Ende, dann alte Kette
                 self.kette_einschub = jetzt_m
@@ -1061,6 +1068,7 @@ class App:
             return None
         self.merken()                                       # (auch das allgemeine Rückgängig holt die alte Kette)
         rueck = (p, kette, list(p.get("kette_n") or []), self.kette_pos if laeuft else (halt_pos or 0))
+        self.kette_rueck_teile = {k_: json.loads(json.dumps(p[k_])) for k_ in ("kette_teil", "teile", "kette_teil_zu") if k_ in p}
         titel_ = ((p.get("titel") or []) + [""] * M.NPAT)[m] or M.MUSTER_NAMEN[m]
         if art == "neu":
             vorn = (nach + 1) if nach is not None else (halt_pos if halt_pos is not None else M.kette_einbauen(p, m)[2])
@@ -2541,6 +2549,9 @@ class App:
             if datei is None or os.path.exists(datei) or not os.path.exists("/zynthian"):
                 z.append({"text": name, "farbe": B.GOLD2, "ok": lambda cmd=cmd, name=name: self.programm(cmd, name)})
         z += mastering.menue_zeilen(self)
+        z += [{"kopf": True, "text": "Klingt wie ein fertiges Lied (gilt sofort)"}]
+        for key_, werte_ in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG)):
+            z.append({"text": regie.TEXTE[key_][0], "wert": lambda key_=key_: regie.menue_text(e, key_), "dreh": wahl(key_, list(werte_), False)})
         z += [{"kopf": True, "text": "Takt und MIDI"},
               {"text": "Takt kommt von", "wert": lambda: "außen (MIDI-Clock)" if e["clock"] == "extern" else "dieser Maschine", "dreh": wahl("clock", ["intern", "extern"])},
               {"text": "Takt nach außen senden (Clock, Start, Stop)", "wert": janein("clock_senden"), "dreh": schalter("clock_senden")},
@@ -2918,6 +2929,9 @@ class App:
     def akzent_planen(self, von, nach, jetzt):
         if not self.e.get("akzente", True) or getattr(self, "akzent", None):
             return
+        if self.e.get("uebergaenge", "normal") != "aus" and self.projekt.get("teile"):
+            return                                          # die Regie (ab 1.14) macht die Übergänge zwischen den Teilen
+
         if jetzt - getattr(self, "akzent_zeit", -1e9) < M.AKZENT_ABSTAND:
             return
         art = M.akzent_waehlen(von, nach, random.random(), getattr(self, "akzent_zuletzt", None))
@@ -4454,6 +4468,11 @@ class App:
                     and jetzt - getattr(self, "seite_zeit", 0) > 4:
                 self.seite = min(int(z[1]) // 16, (self.muster["len"] - 1) // 16)
         self.akzent_lauf(z)
+        try:                                                   # die Regie: Fills, Übergänge, Entwicklung – plant einen Takt im Voraus
+            lied_ = self.kette_anzeige() if (self.e.get("lied") and self.kette_pos >= 0 and self.projekt.get("kette")) else None
+            self.regie.tick(self.projekt, self.e, z, lied=lied_, jetzt=jetzt, pausiert=bool(self.wue or self.ueb or self.sprung))
+        except Exception as e_:                                # nie die Oberfläche anhalten – lieber ohne Regie weiter
+            print("Regie:", repr(e_), file=sys.stderr)
         n = self.e.get("autofill", 0)
         soll = bool(n and z and z[0] > 0.5 and int(z[18]) % n == n - 1 and int(z[1]) % 16 >= 12)
         if soll != self.auto_fill:

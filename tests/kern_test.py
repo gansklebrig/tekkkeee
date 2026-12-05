@@ -166,7 +166,7 @@ print("Liedformen: die Kette ist nicht jedes Mal gleich gebaut")
 _ffehl, _fges, _fart = [], _c.defaultdict(set), _c.Counter()
 for stil in generator.STIL_NAMEN:
     fam = generator.bau_familie(stil)
-    for form_, _ in generator.FORM_VORRAT[fam]:
+    for form_, _ in generator.FORM_VORRAT[stil]:            # (ab 1.14: jeder Stil hat eigene Formen)
         for saat in range(1, 9):
             pf = generator.erzeugen(stil, saat=9500 + saat, form=form_)
             k_, n_ = pf["kette"], pf["kette_n"]
@@ -182,7 +182,7 @@ for stil in generator.STIL_NAMEN:
             _fart[(art_, "ruhig" if f_ in generator.FORM_RUHIG else "drang" if f_ in generator.FORM_DRANG else "")] += 1
 pruef(not _ffehl, f"jede Liedform in jedem Stil: 8–16 Abschnitte, nichts doppelt hintereinander, Aufbau einmal, endet im Outro, Muster unberührt {_ffehl[:2] if _ffehl else ''}")
 pruef(all(3 <= len(v) for v in _fges.values()) and all(4 <= len(v) <= 6 for v in generator.FORM_VORRAT.values()),
-      "je Stil-Familie vier bis sechs Liedformen: " + ", ".join(f"{f_} {len(v)}" for f_, v in _fges.items()))
+      "je Stil vier bis sechs eigene Liedformen, je Familie mindestens drei gewürfelt: " + ", ".join(f"{f_} {len(v)}" for f_, v in _fges.items()))
 pruef(_fart[("Minimal", "ruhig")] > 2 * _fart[("Minimal", "drang")] and _fart[("Wild", "drang")] > 2 * _fart[("Wild", "ruhig")],
       f"die Würfel-Art lenkt die Form: Minimal ruhig {_fart[('Minimal', 'ruhig')]} / drängend {_fart[('Minimal', 'drang')]}, Wild {_fart[('Wild', 'ruhig')]} / {_fart[('Wild', 'drang')]}")
 
@@ -792,7 +792,7 @@ _kn = [2, 3, 1, 6, 9, 8, 11]
 pruef(_mo.ROLLE[_mo.kette_anschluss([1, 3, 2], 1, _kn, 3)[1]] != "break" and _mo.ROLLE[_mo.kette_anschluss([1, 9, 2], 1, _kn, 9)[1]] != "aufbau",
       "mitten im Break oder Aufbau gewürfelt: weiter in einem vollen Teil, nicht erst noch einmal Break")
 _brk = [n_ for st_ in ("Tekk", "Dub", "Psytrance", "Hip-Hop") for s in range(10) for m_, n_ in zip(generator.erzeugen(st_, saat=s)["kette"], generator.erzeugen(st_, saat=s)["kette_n"]) if m_ == 3]
-pruef(_brk and max(_brk) <= 2, f"Breaks in der Lied-Kette sind kurz (2–4 Takte): {sorted(set(_brk))} Durchläufe")
+pruef(_brk and max(_brk) <= 8, f"Breaks in der Lied-Kette: ein Breakdown ist ein Liedteil von 4–16 Takten (ab 1.15, vorher 2–4): {sorted(set(_brk))} Durchläufe")
 _neu = ["kick Linn 1", "snare Linn", "hat CR78 zu", "kick 808 Boom 1", "bass 808 sauber 1", "taste Lofi Keys 3", "ton Lofi Akkord Moll9", "blas Melodica 1",
         "snare Boom Bap 1", "hat Trap zu 1", "fx Scratch 1"]
 pruef(all(n_ in klang.frei_liste() for n_ in _neu) and all(klang.merkmal("frei/" + n_) for n_ in _neu), "neue Klänge (Trommel-Maschinen, Hip-Hop, Melodica) da und vermessen")

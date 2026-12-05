@@ -194,6 +194,12 @@ def kopf(app):
         B.kasten(s, B.KARTE2, leiste, 3)
         B.kasten(s, B.GLUT, pygame.Rect(leiste.x, leiste.y, max(S(3), int(leiste.w * anteil)), leiste.h), 3)
         pygame.draw.rect(s, B.GLUT, (app.x0, app.y0 + S(38), int(S(800) * anteil), S(2)))
+    elif getattr(app, "regie", None) and app.regie.text:
+        # Lied-Teil (ab 1.14): „Aufbau 2/4“ und darunter, was kommt („Drop in 8 Takten“)
+        teil_, _, kommt_ = app.regie.text.partition(" – ")
+        B.text(s, teil_, 10, (app.x0 + S(526), app.y0 + S(13)), B.GOLD2, "links", max_b=S(108))
+        if kommt_:
+            B.text(s, kommt_, 9, (app.x0 + S(526), app.y0 + S(28)), B.GLUT, "links", max_b=S(108))
     # Auslastung, Aussetzer, Mitschnitt
     if z:
         last = z[67]
