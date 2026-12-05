@@ -620,6 +620,8 @@ class App:
         self.geladen = set()
         self.kette_pos = -1
         self.kette_halt = None                 # (Lied-Stelle beim letzten Stop: Play macht dort weiter)
+        self.var_start = None                  # von Hand gewählte Variation: Play beginnt dort, die Kette läuft von dort weiter
+        self.kette_einschub = None             # gewählte Variation, die nicht in der Kette steht: läuft einmal, dann geht die Kette weiter
         self.stop_zeit = 0.0
         self.tipps = []
         self.geaendert = 0.0
@@ -849,7 +851,7 @@ class App:
             p["keyref"] = int(self.projekt["grundton"]) % 12
             self.ton.cmd(c="p", t=t, k=M.PI["keyref"], v=p["keyref"])
         p[key] = v
-        self.ton.cmd(c="p", t=t, k=M.PI[key], v=v)
+        self.ton.cmd(c="p", t=t, k=M.PI[key], v=wechsel.nutzer_wert(self, ("p", t, key), v))   # mitten im Würfel-Übergang: relativ zu dessen Blende
         self.auto_schreiben(f"p:{t}:{key}", v)
         self.dirty()
 
@@ -859,7 +861,7 @@ class App:
         v = g[key] + d * st if wert is None else wert
         v = max(mn, min(mx, round(v / st) * st))
         g[key] = v
-        self.ton.cmd(c="g", k=key, v=M.DLY_ZEITEN[int(v)][0] if key == "dly_time" else v)
+        self.ton.cmd(c="g", k=key, v=M.DLY_ZEITEN[int(v)][0] if key == "dly_time" else wechsel.nutzer_wert(self, ("g", key), v))
         self.auto_schreiben(f"g:{key}", M.DLY_ZEITEN[int(v)][0] if key == "dly_time" else v)
         self.dirty()
 
@@ -974,7 +976,28 @@ class App:
             self.kette_halt = (self.kette_marke(), self.kette_pos)      # wo das Lied stand: Play macht dort weiter
         if an:
             self.kette_pos = -1
-            if self.e["lied"] and self.projekt["kette"]:
+            self.kette_einschub = None
+            vs, self.var_start = self.var_start, None
+            kette = self.projekt["kette"]
+            if self.e["lied"] and kette and vs is not None and 0 <= vs < M.NPAT and not M.muster_leer(self.projekt["muster"][vs]):
+                # von Hand gewählte Variation: dort beginnen, die Kette läuft ab ihrer Stelle weiter
+                halt_ = getattr(self, "kette_halt", None)
+                ab = halt_[1] if halt_ and halt_[0] == self.kette_marke() and 0 <= halt_[1] < len(kette) else 0
+                stellen = [i for i, m_ in enumerate(kette) if m_ == vs]
+                titel_ = ((self.projekt.get("titel") or []) + [""] * M.NPAT)[vs] or M.MUSTER_NAMEN[vs]
+                if stellen:
+                    pos = next((i for i in stellen if i >= ab), stellen[0])
+                    self.kette_rest = ((self.projekt.get("kette_n") or []) + [1] * 32)[pos]
+                    self.melde(f"Lied beginnt bei {titel_} und läuft von dort weiter · zweimal STOP = von vorn", 3)
+                else:                                       # steht nicht in der Kette: einmal spielen, dann das nächste Ketten-Element
+                    pos = next((i for i, m_ in enumerate(kette) if m_ > vs), 0)
+                    self.kette_einschub = vs
+                    self.kette_rest = 1
+                    self.melde(f"Lied beginnt bei {titel_}, danach geht die Kette weiter · zweimal STOP = von vorn", 3)
+                self.kette_pos = pos
+                self.kette_scharf = True
+                self.muster_wahl(vs, kette=True)
+            elif self.e["lied"] and kette:
                 pos = 0
                 halt_ = getattr(self, "kette_halt", None)
                 if halt_ and halt_[0] == self.kette_marke() and 0 < halt_[1] < len(self.projekt["kette"]):
@@ -1006,6 +1029,11 @@ class App:
             self.ton.cmd(c="muster", m=m)                     # spielt woanders weiter – das Raster bleibt auf der festgehaltenen
             if not kette:
                 self.kette_pos = -1
+                self.var_start = m
+                self.kette_einschub = None
+                if self.wue:
+                    self.wue["danach"] = None
+                    self.wue["m"] = m
             return
         self.festhalten = None
         self.kopie = None
@@ -1013,8 +1041,53 @@ class App:
         self.ton.cmd(c="muster", m=m)
         if not kette:
             self.kette_pos = -1
+            self.var_start = m                                # Play beginnt hier (und die Kette läuft von hier weiter)
+            self.kette_einschub = None
+            if self.wue:                                      # mitten im Würfel-Übergang gewählt: dabei bleibt es auch danach
+                self.wue["danach"] = None
+                self.wue["m"] = m
+        else:
+            self.var_start = None
         self.cur = min(self.cur, self.laenge() - 1)
         self.seite = min(self.seite, (self.muster["len"] - 1) // 16)
+
+    def variation_waehlen(self, m):
+        """Eine Variation von Hand wählen (antippen, ZS3 + Nummer, Handy): läuft die Musik, wechselt sie wie immer taktgenau;
+        steht sie, startet sie genau mit dieser Variation – im Lied läuft die Kette von dort weiter."""
+        self.muster_wahl(m)
+        if not self.spielt() and not self.ueb and 0 <= m < M.NPAT and not M.muster_leer(self.projekt["muster"][m]):
+            self.play(True)
+
+    def gehaltene_werte(self):
+        """Was gehaltene Live-Effekte gerade an der Ton-Maschine festhalten: Schlüssel → None (der Würfel-Übergang schickt dafür
+        nichts) oder eine Funktion, die seinen Wert anpasst. So wischt das Ende eines Übergangs keinen gehaltenen Effekt weg."""
+        h = {}
+        if self.tauch or "steig" in self.halte_an:
+            h[("g", "filter")] = h[("g", "fres")] = None
+        if "zerre" in self.halte_an:
+            h[("g", "drive")] = None
+        if "strudel" in self.halte_an:
+            h[("g", "fx2_mix")] = h[("g", "fx2_tiefe")] = None
+        if "hoch" in self.halte_an:
+            h[("g", "transpose")] = None
+        if "roll" in self.halte_an or self.live.get("stutter"):
+            h[("g", "stutter")] = None
+        if self.hallwurf:
+            h[("g", "rev_size")] = h[("g", "rev_mix")] = None
+            for t in (1, 2, 3, 5, 6, 7):
+                h[("p", t, "rev")] = None
+        if self.wurf:
+            h[("g", "dly_fb")] = None
+            for t in (1, 2, 3, 5, 6, 7):
+                h[("p", t, "dly")] = None
+        maske = self._maske()
+        if maske:
+            h[("g", "breakmask")] = lambda v, m_=maske: float(int(v) | m_)
+        if self.live.get("build"):
+            h[("g", "build")] = lambda v: 1.0
+        if self.live.get("fill"):
+            h[("g", "fill")] = lambda v: 1.0
+        return h
 
     def spur_wahl(self, t, vorhoeren=False):
         self.spur = t
@@ -1655,6 +1728,7 @@ class App:
 
     def wuerfeln(self, stil=None):
         self.merken()
+        self.var_start = self.kette_einschub = None            # neuer Track: eine vorher gewählte Variation zählt nicht mehr
         self.duenn = 0                                         # der neue Track kommt vollständig
         war = self.spielt()
         alt = self.projekt
@@ -2185,6 +2259,7 @@ class App:
         self.merken()
         self.projekt = neu
         self.festhalten = self.kopie = None
+        self.var_start = self.kette_einschub = None
         self.alles_senden()
         self.liste = None
         self.cur = self.seite = 0
@@ -2206,7 +2281,7 @@ class App:
                 sp["p"].update(folgt=0, tune=0, keyref=int(self.projekt["grundton"]) % 12)
                 st = PR.einpassen(sp, kennung, self.projekt["grundton"], rolle)
                 for k_ in ("folgt", "keyref", "tune", "vol"):
-                    self.ton.cmd(c="p", t=t, k=M.PI[k_], v=sp["p"][k_])
+                    self.ton.cmd(c="p", t=t, k=M.PI[k_], v=wechsel.nutzer_wert(self, ("p", t, k_), sp["p"][k_]))
                 if st is not None and abs(st) >= 0.05:
                     self.melde(f"auf {M.NOTEN[int(self.projekt['grundton']) % 12]} gestimmt ({st:+.1f} Halbtöne)", 1.5)
             else:
@@ -3105,8 +3180,9 @@ class App:
 
     def panik(self):
         jetzt_ = time.monotonic()
-        if not self.spielt() and jetzt_ - getattr(self, "stop_zeit", 0.0) < 1.5 and getattr(self, "kette_halt", None):
+        if not self.spielt() and jetzt_ - getattr(self, "stop_zeit", 0.0) < 1.5 and (getattr(self, "kette_halt", None) or self.var_start is not None):
             self.kette_halt = None                              # zweimal STOP: das Lied fängt beim nächsten Play wieder vorn an
+            self.var_start = None                               # (auch eine von Hand gewählte Variation zählt dann nicht mehr)
             self.melde("Lied wieder auf Anfang", 1.5)
         self.stop_zeit = jetzt_
         self.play(False)
@@ -3943,7 +4019,7 @@ class App:
     def stumm(self, t):
         p = self.projekt["spuren"][t]["p"]
         p["mute"] = 0 if p["mute"] else 1
-        self.ton.cmd(c="p", t=t, k=M.PI["mute"], v=p["mute"])
+        self.ton.cmd(c="p", t=t, k=M.PI["mute"], v=wechsel.nutzer_wert(self, ("p", t, "mute"), p["mute"]))
         self.dirty()
 
     def solo(self, t):
@@ -4163,7 +4239,16 @@ class App:
                 if z[1] < ln - 8:
                     self.kette_scharf = True                   # je Durchlauf nur einmal zählen
                     self.kette_vor = None
-                elif self.kette_scharf and m == kette[self.kette_pos % len(kette)]:
+                elif self.kette_scharf and self.kette_einschub is not None and m == self.kette_einschub:
+                    self.kette_scharf = False                  # die gewählte Variation (nicht in der Kette) ist einmal durch: weiter mit der Kette
+                    self.kette_einschub = None
+                    self.kette_rest = ((self.projekt.get("kette_n") or []) + [1] * 32)[self.kette_pos % len(kette)]
+                    nxt = kette[self.kette_pos % len(kette)]
+                    if nxt != m:
+                        self.muster_wahl(nxt, kette=True)
+                        self.akzent_planen(m, nxt, jetzt)
+                    self.kette_vor = None
+                elif self.kette_scharf and self.kette_einschub is None and m == kette[self.kette_pos % len(kette)]:
                     self.kette_scharf = False
                     vor = (self.kette_pos, self.kette_rest)   # für die Anzeige: bis zur Eins klingt noch dieser Eintrag, dieser Durchlauf
                     self.kette_rest -= 1

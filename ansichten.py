@@ -585,7 +585,7 @@ def _buehne_klassisch(app):
         if not leer and i < len(titel):
             B.text(s, str(titel[i]), 10, (r.x + S(8), r.bottom - S(14)), B.GRUEN if i == spielt else B.TX2, "links", max_b=r.w - S(12))
         if not leer:
-            app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
+            app.zonen.neu(r, tipp=lambda q, i=i: app.variation_waehlen(i))
     # ---- Pads ----
     bel = app.pad_belegung()
     jetzt = time.monotonic()
@@ -662,7 +662,7 @@ def _variationen(app, x, y, w, h):
         if not leer and i < len(titel) and th >= 44:
             B.text(s, str(titel[i]), 9, (r.x + S(6), r.bottom - S(11)), B.GRUEN if i == spielt else B.TX2, "links", max_b=r.w - S(8))
         if not leer:
-            app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
+            app.zonen.neu(r, tipp=lambda q, i=i: app.variation_waehlen(i))
 
 
 def _pads(app, x, y, w, h, welle=False):
@@ -1144,7 +1144,7 @@ def spielen(app):
             w = wucht[i]                                       # Streifen rechts: wie viel in dieser Variation los ist
             fb = B.misch(B.GRUEN, B.GELB, min(1.0, w * 2.5)) if w < 0.4 else (B.misch(B.GELB, B.ORANGE, (w - 0.4) / 0.3) if w < 0.7 else B.misch(B.ORANGE, B.ROT, min(1.0, (w - 0.7) / 0.3)))
             pygame.draw.rect(s, fb, (r.right - S(7), r.bottom - S(8) - int((r.h - S(34)) * w), S(4), S(4) + int((r.h - S(34)) * w)), border_radius=2)
-        app.zonen.neu(r, tipp=lambda q, i=i: app.muster_wahl(i))
+        app.zonen.neu(r, tipp=lambda q, i=i: app.variation_waehlen(i))
     # ---- Filter-Feld: quer = Filter (Mitte = offen), hoch = Resonanz · zweimal antippen = zurück ----
     g = p["g"]
     f = _r(app, 436, 44, 250, 172)

@@ -37,16 +37,142 @@ TOPS, TONAL, BODEN = [2, 3, 7], [4, 5, 6], [0, 1]
 _r = random.Random()
 
 
+# ---- Eingriffe während des Übergangs ----
+# Wer am Regler dreht, stumm schaltet, einen Klang wählt oder einen Live-Effekt hält, während der Übergang läuft, meint
+# damit den neuen Track. Der Übergang merkt sich deshalb, mit welchen Werten der neue Track ankam („basis“), und was er selbst
+# zuletzt geschickt hat („roh“). Weicht der Wert im Projekt von der Basis ab, hat jemand eingegriffen: alles, was der Übergang
+# danach schickt, wird daran angepasst – Lautstärken als Faktor (die Blende läuft weiter, nur lauter oder leiser), andere
+# Regler als Versatz, Schalter und Tempo werden einfach übernommen. Gehaltene Live-Effekte (Tauchen, Zerre, Hall-Wurf …)
+# überschreibt der Übergang gar nicht. So springt am Ende nichts zurück.
+SCHALTER = {"mute", "typ", "sample", "fx2_art", "midich", "folgt", "keyref", "grund", "tief", "wave", "chord", "okt", "wob", "bpm"}
+NICHT_ANPASSEN = {"dly_time", "root"}                         # (gehen nicht als Reglerwert an die Ton-Maschine)
+
+
+def _schluessel(k):
+    """Befehl an die Ton-Maschine → ("p", Spur, Name) · ("g", Name) · None"""
+    c = k.get("c")
+    try:
+        if c == "p":
+            return ("p", int(k["t"]), M.P[int(k["k"])])
+        if c == "g":
+            return ("g", k["k"] if isinstance(k["k"], str) else M.G[int(k["k"])])
+    except (KeyError, IndexError, ValueError, TypeError):
+        pass
+    return None
+
+
+def _werte(p):
+    w = {("g", k): v for k, v in p["g"].items() if k not in NICHT_ANPASSEN}
+    for t in range(M.NT):
+        for k, v in p["spuren"][t]["p"].items():
+            w[("p", t, k)] = v
+    return w
+
+
+def _jetzt(app, key):
+    try:
+        return float((app.projekt["spuren"][key[1]]["p"] if key[0] == "p" else app.projekt["g"])[key[-1]])
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+
+
+def _anpassen(app, w, key, roh):
+    """Was der Übergang schicken wollte (roh) – angepasst an das, was der Nutzer inzwischen am neuen Track geändert hat."""
+    b0, jetzt = w["basis"].get(key), _jetzt(app, key)
+    if b0 is None or jetzt is None or key[-1] in NICHT_ANPASSEN:
+        return roh
+    try:
+        b0, roh = float(b0), float(roh)
+    except (TypeError, ValueError):
+        return roh
+    if abs(jetzt - b0) < 1e-6:
+        return roh
+    name = key[-1]
+    if name in SCHALTER:
+        return jetzt
+    if name == "vol":
+        return roh * jetzt / b0 if b0 > 0.02 else (jetzt if abs(roh - b0) < 1e-6 else roh)
+    v = roh + jetzt - b0
+    rg = (M.SPUR_REGLER if key[0] == "p" else M.GLOBAL_REGLER).get(name)
+    return max(rg[1], min(rg[2], v)) if rg else v
+
+
+def nutzer_wert(app, key, v):
+    """Der Nutzer hat am neuen Track key auf v gestellt (steht schon im Projekt): was jetzt an die Ton-Maschine geht.
+    Ohne laufenden Übergang einfach v; mitten im Übergang der Stand des Übergangs, angepasst an den neuen Wert."""
+    w = getattr(app, "wue", None)
+    if not w or "basis" not in w or key[-1] in NICHT_ANPASSEN:
+        return v
+    roh = w["roh"].get(key, w["alt"].get(key))
+    return v if roh is None else _anpassen(app, w, key, roh)
+
+
+def _filter(app, w, roh_cmd):
+    gehalten = app.gehaltene_werte() if hasattr(app, "gehaltene_werte") else {}
+
+    def cmd(**k):
+        key = _schluessel(k)
+        if key is not None and "v" in k:
+            if w.get("_live"):                                  # kommt frisch aus dem Projekt: ist schon der Wert des Nutzers
+                w["roh"][key] = w["basis"].get(key, k["v"])
+                v = k["v"]
+            else:
+                w["roh"][key] = k["v"]
+                v = _anpassen(app, w, key, k["v"])
+            if key in gehalten:                                 # ein gehaltener Live-Effekt besitzt diesen Regler gerade
+                f = gehalten[key]
+                if f is None:
+                    return None
+                v = f(v)
+            k = dict(k, v=v)
+        return roh_cmd(**k)
+    return cmd
+
+
+def _mit(app, w, f, *a):
+    """f ausführen – alles, was es an die Ton-Maschine schickt, geht durch den Filter für Nutzer-Eingriffe."""
+    if w is None or w.get("_im") or "basis" not in w:
+        return f(*a)
+    ton = app.ton
+    vorher = ton.__dict__.get("cmd")
+    ton.cmd = _filter(app, w, ton.cmd)
+    w["_im"] = True
+    try:
+        return f(*a)
+    finally:
+        w["_im"] = False
+        if vorher is None:
+            ton.__dict__.pop("cmd", None)
+        else:
+            ton.cmd = vorher
+
+
+def _live(app, f, *a):
+    """f schickt Werte frisch aus dem Projekt (die schon den Nutzer-Stand haben)"""
+    w = getattr(app, "wue", None) or getattr(app, "_wue_ende", None)
+    if not w:
+        return f(*a)
+    alt_, w["_live"] = w.get("_live"), True
+    try:
+        return f(*a)
+    finally:
+        w["_live"] = alt_
+
+
 def _spuren_senden(app, spuren, m_jetzt, leise=False):
     """Klang und Schritte dieser Spuren auf den neuen Track umstellen – das gerade spielende Muster zuerst.
     leise: die Spur kommt mit Lautstärke null an (eine Rampe holt sie danach herauf)."""
     p, t_ = app.projekt, app.ton
-    for t in spuren:
+
+    def klang(t):
         for b in M.befehle_spur(p, t):
-            if leise and b["k"] == M.PI["vol"]:
-                b = dict(b, v=0.0)
-            t_.cmd(**b)
+            if not (leise and b["k"] == M.PI["vol"]):
+                app.ton.cmd(**b)
         app.eigen_laden(t)
+    for t in spuren:
+        if leise:
+            app.ton.cmd(c="p", t=t, k=M.PI["vol"], v=0.0)
+        _live(app, klang, t)
     for m in [m_jetzt] + [x for x in range(M.NPAT) if x != m_jetzt]:
         mu = p["muster"][m]
         for t in spuren:
@@ -76,9 +202,12 @@ def _dichte_senden(app, projekt, spuren, prozent):
 def _global_senden(app, ohne=()):
     """Tonart, Akkorde, Tempo, Effekt-Grundwerte, Musterlängen und aufgezeichnete Regler des neuen Tracks."""
     p, t_ = app.projekt, app.ton
-    for b in M.befehle_global(p):
-        if b.get("k") not in ohne:
-            t_.cmd(**b)
+
+    def glob():
+        for b in M.befehle_global(p):
+            if b.get("k") not in ohne:
+                app.ton.cmd(**b)
+    _live(app, glob)
     for m in range(M.NPAT):
         for b in M.befehle_auto(p, m):
             t_.cmd(**b)
@@ -1081,10 +1210,11 @@ def starten(app, alt, art=None, ziel=None):
         w["bpm_bis"], w["ende"] = 1, 1
     if w["gleiten"] and abs(w["bpm"][0] - w["bpm"][1]) > 0.5 and app.e["clock"] != "extern":
         w["rampen"].append(("bpm", w["bpm"][0], w["bpm"][1], 0, max(1, w["bpm_bis"])))
+    w["basis"], w["alt"], w["roh"] = _werte(neu), _werte(alt), {}   # womit der neue Track ankommt – Eingriffe des Nutzers sind Abweichungen davon
     app.wue = w
     for grenze, f in plan:
         if grenze == 0:
-            f()
+            _mit(app, w, f)
     dauer = w["ende"]
     app.melde(f"→ {neu['name']} · {neu.get('art', '')} · {neu['g']['bpm']:.0f} BPM · {M.tonart_text(neu)} · Übergang: {NAMEN[art]} ({dauer} Takt{'e' if dauer != 1 else ''})", 5)
 
@@ -1094,6 +1224,10 @@ def schritt(app):
     w, z = app.wue, app.z
     if not w or not z:
         return
+    return _mit(app, w, _schritt, app, w, z)
+
+
+def _schritt(app, w, z):
     if z[0] < 0.5:                                              # angehalten: den Rest sofort – aber nicht wegen eines einzelnen
         if not w.get("halt_seit"):                              # verrutschten Blicks auf den Zustand der Ton-Maschine: erst wenn sie
             w["halt_seit"] = time.monotonic()                   # eine Drittelsekunde lang „steht“ meldet, ist wirklich Stop
@@ -1122,6 +1256,8 @@ def schritt(app):
                 f()
         if w["takt"] >= w["ende"]:
             return fertig(app, sauber=True)
+    if w.get("basis") and abs((_jetzt(app, ("g", "bpm")) or 0) - float(w["basis"].get(("g", "bpm"), 0))) > 1e-6:
+        w["rampen"] = [r_ for r_ in w["rampen"] if r_[0] != "bpm"]     # das Tempo hat der Nutzer selbst gestellt: es gleitet nicht mehr
     pos = w["takt"] + (0.0 if s >= 15 and not w["scharf"] else (s + 1) / 16.0)
     pos = w["pos"] = max(pos, w.get("pos", 0.0))                # die Zeit des Übergangs läuft nie rückwärts (keine Sprünge in den Rampen)
     for key, a, b, von, bis in w["rampen"]:
@@ -1151,6 +1287,14 @@ def fertig(app, sauber=False):
     w, app.wue = app.wue, None
     if not w:
         return
+    app._wue_ende = w                                           # Schlusswerte kommen frisch aus dem Projekt (mit allen Eingriffen)
+    try:
+        _mit(app, w, _live, app, _fertig, app, w, sauber)
+    finally:
+        app._wue_ende = None
+
+
+def _fertig(app, w, sauber):
     if not sauber:
         app.alles_senden()
         return live_zurueck(app)                                # Aufbau/Break/Stotter hatte sich der Übergang geliehen

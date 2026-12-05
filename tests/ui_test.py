@@ -492,12 +492,22 @@ app.taste("RIGHT", True)
 app.taste("RIGHT", False)
 app.taste("CTRL", False)
 pruef(app.spur == 6, "CTRL halten + Nummern-Taste 7 wählt die Spur Stab")
+war_an_ = app.spielt()
 halten("ZS3")
 app.taste("SEL", True)
 app.taste("SEL", False)
 leds_lesen()
 pruef(app.projekt["akt"] == 2 and licht["SEL"] in (ST.GOLD, ST.GRUEN), "ZS3 halten + Nummern-Taste 3 wechselt auf Muster A3")
 app.taste("ZS3", False)
+if not war_an_:                                         # stand die Musik, startet die gewählte Variation sie (ab 1.09)
+    t0 = time.time()
+    while time.time() - t0 < 4 and not app.spielt():
+        runde(1, 0.02)
+    pruef(app.spielt(), "ZS3 + Nummer im Stillstand: die Musik startet mit dieser Variation")
+    app.play(False)                                     # (für den Rest des Tests wieder wie vorher: steht)
+    t0 = time.time()
+    while time.time() - t0 < 4 and app.spielt():
+        runde(1, 0.02)
 vor = [bool(s) for s in app.muster["spuren"][0]]
 halten("PAD")
 app.taste("BACK", True)
@@ -634,6 +644,7 @@ pruef(app.projekt["kette"] == [1, 2] and app.projekt["kette_n"][0] == 2 and app.
 app.glob_aendern("bpm", wert=172)
 foto("22-lied")
 app.e["lied"] = True
+app.var_start = None                                    # (wie zweimal STOP: die zuletzt gewählte Variation zählt nicht – das Lied beginnt vorn)
 app.play(True)
 verlauf, t0 = [], time.time()
 zl_falsch, zl_vor, zl_rueck, zl_letzt = 0, 0, 0, -1.0

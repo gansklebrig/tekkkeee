@@ -39,7 +39,7 @@ def ausfuehren(app, b):
     elif c == "stop":
         app.panik()
     elif c == "muster" and isinstance(v, int) and 0 <= v < M.NPAT:
-        app.muster_wahl(v)
+        app.variation_waehlen(v)
     elif c == "stumm" and isinstance(v, int) and 0 <= v < M.NT:
         app.stumm(v)
     elif c == "szene" and isinstance(v, int) and 0 <= v < 8:

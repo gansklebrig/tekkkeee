@@ -344,7 +344,7 @@ def _in_ebene(app, e, name, an):
                "DREH1": app.tippen, "DREH2": app.spur_wuerfeln, "DREH3": lambda: app.glob_aendern("filter", wert=0.5),
                "DREH4": lambda: app.glob_aendern("vol", wert=0.8)}.get(name)
     elif nr >= 0:
-        tun = {"MIXER": lambda: app.stumm(nr), "CTRL": lambda: app.spur_wahl(nr, True), "ZS3": lambda: app.muster_wahl(app.bank * 8 + nr),
+        tun = {"MIXER": lambda: app.stumm(nr), "CTRL": lambda: app.spur_wahl(nr, True), "ZS3": lambda: app.variation_waehlen(app.bank * 8 + nr),
                "PAD": lambda: (app.spur_wahl(nr), app.figur_dreh(1)), "TEMPO": lambda: app.szene(nr), "REC": lambda: (app.pad_spielen(nr), app.pad_halten(nr, True, name))}[e]
     else:
         tun = {("MIXER", "F1"): lambda: _alle_laut(app), ("MIXER", "F2"): lambda: app.solo(app.spur), ("CTRL", "F1"): app.klang_wahl,

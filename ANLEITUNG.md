@@ -843,6 +843,8 @@ Gespeicherte Tracks bekommen den Kleber ebenfalls (Standard 0,6), aber keinen Ki
   ruht die Kette, danach läuft sie weiter. Vorher blieb sie nach einem Wurf stehen.
 - **Stop und Play:** Play macht dort weiter, wo das Lied angehalten wurde (am Anfang dieses Abschnitts).
   **Zweimal STOP** (innerhalb von 1,5 Sekunden) setzt das Lied auf den Anfang.
+- **Variation gewählt, dann Play** (ab 1.09): Play beginnt bei der gewählten Variation, die Kette läuft von ihrer Stelle aus
+  weiter. Zweimal STOP vergisst die Wahl – dann beginnt das Lied wieder vorn.
 
 ## Darkwave neu gebaut, keine gehaltenen Töne mehr über Akkordwechsel (ab 0.56)
 
@@ -1631,3 +1633,19 @@ Lese-Köpfen, rund 16 ms Verzögerung) – das gab es als „Stimme stimmen“ s
   „Gelöschte Aufnahme-Bank zurückholen“ holt sie wieder.
 - Eigene Bänke stehen bei den Pad-Bänken wie die mitgelieferten (● vorn, Reiter „● Eigene“). Updates fassen sie nie an.
 - Während des Dauertests sind Speichern, Anlegen, Umbenennen und Löschen gesperrt.
+
+## Neu in Version 1.09: Eingreifen während des Übergangs, Variation startet die Musik
+
+- **Während des Würfel-Übergangs eingreifen:** Lautstärken, Stumm, Solo, Klang, Filter, Effekte, Tempo, Tonart und die
+  Variation lassen sich schon ändern, während der neue Track noch hereinkommt – und am Ende des Übergangs springt nichts
+  mehr zurück. Was der Übergang selbst blendet (Lautstärke, Filter, Hall …), läuft relativ zu deinem Wert weiter:
+  drehst du eine Spur leiser, kommt sie leiser herein. Stellst du das Tempo selbst, gleitet es nicht mehr zum Würfel-Tempo.
+  Gehaltene Live-Effekte (Tauchen, Zerre, Strudel, Hall- und Echo-Wurf, Oktave hoch, Break, Aufbau, Stotter) bleiben auch
+  über das Ende des Übergangs gehalten. Eine mitten im Übergang gewählte Variation bleibt danach stehen.
+- **Variation antippen startet die Musik:** steht die Musik, startet ein Tipp auf eine Variation (Spielen-, Live-, Muster-Fenster,
+  ZS3 + Nummer, Handy) sofort genau diese Variation. Läuft sie, wechselt sie wie bisher im Takt.
+- **Play beginnt bei der gewählten Variation:** wer eine Variation wählt (auch mit Pfeilen oder Regler, die nur vormerken)
+  und dann Play drückt, hört genau diese – nicht mehr den Anfang der Kette. Ist „Lied“ an, läuft die Kette ab der Stelle
+  dieser Variation weiter; steht sie gar nicht in der Kette, spielt sie einmal, dann folgt das nächste Ketten-Element
+  (das erste mit einer höheren Variation). **Zurück zum Ketten-Anfang: zweimal STOP** (innerhalb von 1,5 Sekunden).
+- Die Handy-Fernbedienung verhält sich genauso (Muster antippen, Start, Stop).
