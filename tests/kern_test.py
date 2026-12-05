@@ -98,7 +98,7 @@ for stil in generator.STIL_NAMEN:
     fam = generator.bau_familie(stil)
     for i in range(40):
         _gesehen[fam].add(generator.erzeugen(stil, saat=9000 + i)["bau"])
-    for bau, _ in generator.BAU_VORRAT[fam]:
+    for bau, _ in generator.bau_vorrat(stil):
         for saat in (1, 2, 3):
             g0 = generator.erzeugen(stil, saat=9100 + saat, bau="Grundform")
             pb = generator.erzeugen(stil, saat=9100 + saat, bau=bau)
@@ -479,10 +479,11 @@ for stil in generator.STIL_NAMEN:
                 ziele = [0, 7] if i == 0 else (modell.SKALEN[p["skala"]] if i == 3 else [0])
                 if min(min(abs(klasse - s), 12 - abs(klasse - s)) for s in ziele) > 0.06:
                     schief.append((stil, art, sp["name"], sp["eigen"]))
-        if art in ("Instrumente", "Verträumt") and p["spuren"][5]["p"]["typ"] < 0.5:
+        if art in ("Instrumente", "Verträumt") and p["spuren"][5]["p"]["typ"] < 0.5 and stil not in generator.KENNSTIMME_SYNTH:
             instr += 1
 pruef(not leer and not schief, f"{len(generator.STIL_NAMEN) * len(generator.ART_NAMEN)} Würfe (Stil × Art): vollständig und gestimmt {leer[:2]} {schief[:2]}")
-pruef(instr >= 2 * len(generator.STIL_NAMEN) - 2, f"Instrumente/Verträumt: in {instr} von {2 * len(generator.STIL_NAMEN)} Würfen spielt ein Instrument die Melodie")
+_n_instr = 2 * (len(generator.STIL_NAMEN) - len(generator.KENNSTIMME_SYNTH))         # (Acid und Hi-Tech behalten ihren Synth-Lead – ihre Kennstimme)
+pruef(instr >= _n_instr - 2, f"Instrumente/Verträumt: in {instr} von {_n_instr} Würfen spielt ein Instrument die Melodie")
 a_, b_ = generator.erzeugen("Tekk", saat=3, art="Minimal", bau="Grundform"), generator.erzeugen("Tekk", saat=3, art="Wild", bau="Grundform")
 zahl = lambda p_: sum(1 for mu in p_["muster"][:13] for sp_ in mu["spuren"] for s_ in sp_ if s_)   # noqa: E731
 pruef(zahl(a_) < 0.8 * zahl(b_), f"Minimal hat deutlich weniger Schritte als Wild ({zahl(a_)} gegen {zahl(b_)})")
@@ -749,9 +750,9 @@ _hk = [generator.erzeugen("Hardtekk", saat=s, bau="Grundform") for s in range(20
 pruef(all({4, 12, 20} <= {k for k, s_ in enumerate(p_["muster"][2]["spuren"][1][:32]) if s_} and not {2, 6, 10, 14, 18, 22, 26} & {k for k, s_ in enumerate(p_["muster"][2]["spuren"][1][:32]) if s_} for p_ in _hk),
       "Hardtekk: Clap auf Zwei und Vier statt Snare auf jedem Off-Beat")
 _dub = [generator.erzeugen("Dub", saat=s) for s in range(20)]
-_skank = all(all(mu["spuren"][6][i] for i in (4, 12, 20, 28)) for p_ in _dub for mu in p_["muster"][:13] if any(mu["spuren"][6][:32]))
-pruef(_skank, "Dub: wo Akkorde spielen, sitzt der Skank immer auf Zwei und Vier")
-pruef(all(any(w in (p_["spuren"][5].get("eigen") or "") for w in ("Melodica", "Posaune", "Trompete", "sax", "Horn", "Mundharmonika", "Orgel", "Chop")) for p_ in _dub
+_skank = all(k % 8 != 0 for p_ in _dub for mu in p_["muster"][:13] for k in range(32) if mu["spuren"][6][k])
+pruef(_skank, "Dub: der Skank sitzt immer neben dem Schlag (Zwei und Vier oder das „und“), nie auf Eins oder Drei")
+pruef(all(any(w in (p_["spuren"][5].get("eigen") or "") for w in ("Melodica", "Posaune", "Trompete", "sax", "Saxello", "Horn", "Bläser", "Mundharmonika", "Orgel", "Chop")) for p_ in _dub
           if p_["spuren"][5].get("eigen")), "Dub: Melodica, Bläser oder Orgel singen")
 pruef(sum(any("p:6:dly" in (mu.get("auto") or {}) for mu in p_["muster"]) for p_ in _dub) >= 12, "Dub: Echo-Würfe auf dem Skank")
 _amb = [generator.erzeugen("Ambient-Techno", saat=s) for s in range(20)]
@@ -834,7 +835,7 @@ for st_ in ("Tekk", "Techno", "Acid", "Downtempo", "Hip-Hop", "Synthwave", "Dubs
             e_ = generator.ENERGIE[nr] - 1
             if generator._je_takt(_sp(nr, 5), mus_[nr]["len"]) > generator.ARR[fam_]["lead"][e_]:
                 _dicht += 1
-            if fam_ not in ("psy", "core") and p_["spuren"][7]["name"] != "Ruf" and any(k for k in _sp(nr, 7)):
+            if fam_ not in ("psy", "core", "dub") and p_["spuren"][7]["name"] != "Ruf" and any(k for k in _sp(nr, 7)):   # (Dub: der Mischer setzt Sirene und Feder an die Phrasen-Enden)
                 _fx += 1
 pruef(_n > 20 and _fremd <= _n * 0.15, f"Voll 2 und Voll 3 spielen dieselbe Melodie wie Voll (abgewandelt) – fremd nur {_fremd} von {_n}")
 pruef(_dicht == 0, f"Melodie nie dichter, als die Energie des Platzes erlaubt ({_dicht} zu dicht)")

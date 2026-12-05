@@ -308,6 +308,7 @@ for mu in p_l["muster"]:
     for i in range(0, 32, 2):
         mu["spuren"][2][i] = M.schritt(vel=100)
 p_l["spuren"][2]["p"].update(pan=0.0, dly=0.0, rev=0.0, var=0.0)
+m = neue_maschine()                                             # (frisch: kein Nachklang der Teile davor verfälscht die Messung der Lage)
 laden(m, p_l, 2)
 g(m, "bpm", 140.0)
 ergebnis_l = {}
@@ -329,7 +330,7 @@ pruef(ergebnis_l[0.0][1] and ergebnis_l[1.0][1] and ergebnis_l[0.0][0] < 0.02 an
       f"Lebendigkeit: die Lage der Hat wandert über die Takte nur mit Lebendigkeit ({ergebnis_l[0.0][0]:.3f} → {ergebnis_l[1.0][0]:.3f}), sauber")
 
 # Pads: ein Klang neben den Spuren – sofort, wenn nichts läuft; nach „still“ bricht er ab (nur Echo und Hall klingen aus)
-slot_ = int(p_l["spuren"][7]["p"]["sample"]) if p_l["spuren"][7]["p"]["typ"] < 0.5 else int(p_l["spuren"][1]["p"]["sample"])
+slot_ = klang.nummer("fx/Crash")                               # ein Klang, der sofort da ist (kein Riser, der erst anschwillt)
 m.befehl({"c": "play", "an": 0})
 energie_ = {}
 for still_ in (False, True):

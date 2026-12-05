@@ -9,7 +9,7 @@ im Vollbild, ohne Rechner.
   darunter Flügel, E-Pianos, Orgeln, Gitarren, Harfen, Saxofone, Kontrabass, akustische und Lofi-Schlagzeuge –, 155 berechnete
   Psy-/Dunkel-Klänge, 164 berechnete ruhige Klänge und Instrumente und 31 Tekk-Klänge;
 - 18 Würfel-Stile von Hardtekk, Hi-Tech und Psycore über Synthwave und Darkwave bis Downtempo, Dub, Dub-Techno, Hip-Hop (Boom Bap, Lo-Fi, Trap), Dubstep (mit Wobble-Bass) und Glitch-Hop, dazu 8 Würfel-Arten (Instrumente, Orchester, Verträumt, Dunkel, Minimal, Wild …); Würfeln bei laufender Musik mit Übergang;
-  Nachweis in `samples/frei/LIZENZ.md`. Klang-Regal zum Durchstöbern, eigene WAVs dazu
+  Nachweis in `samples/frei/LIZENZ.md`. Jeder Stil mit eigener Handschrift (Pflicht, Verbote, eigene Würfelregeln – siehe [GENRES.md](GENRES.md)); Dub als Riddim mit Dub-Mischpult (One Drop, Rockers, Steppers, Echo-Würfe, Versionen). Klang-Regal zum Durchstöbern, eigene WAVs dazu
 - Synth mit Filter-Hüllkurve, Slide, Sub, Akkorden – von Hüpf-Bass über Acid bis Fläche
 - 20 Bauarten je Wurf (Hypnose, Riff, Frage und Antwort, Dreierfigur, Halbzeit, Bruch, Keim …): derselbe Stil, anders gebaut – je Stil-Familie ein eigener Vorrat
 - Würfel: Tekk, Hardtekk, Techno, Acid, Psy-Bounce, Psytrance, Dark Psy, Hi-Tech, Psycore, Ambient-Techno – je Track zwölf Muster (Intro, Haupt, Voll, Break und acht Variationen)

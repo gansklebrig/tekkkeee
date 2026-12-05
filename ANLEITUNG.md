@@ -1689,3 +1689,41 @@ Der Mastering-Begrenzer schätzt die Spitzen zwischen den Abtastwerten jetzt gen
 Phase) und hat mehr Reserve: Decke −1,4 dBTP. Gemessen über alle 18 Stile mit je 5 Würfen bei „Club −9“: höchstens −1,3 dBTP.
 Er sitzt jetzt hinter dem Ein-/Ausschalten – auch ausgeschaltet und beim Umschalten bleibt alles unter −1 dBTP. Ganz oben
 (über 20 kHz) wird vor dem Begrenzer sanft abgeschnitten; das hört man nicht, es verhindert aber falsch geschätzte Spitzen.
+
+## Neu in Version 1.12: Genres mit eigener Handschrift, Dub neu
+
+Jeder Würfel-Stil hat jetzt ein Profil: was ihn sofort erkennbar macht (Pflicht), was er nie tut (Verbote) und eigene
+Würfelregeln. Keine Würfel-Art (Instrumente, Orchester, Verträumt …) und keine Bauart nimmt einem Stil mehr sein
+Erkennungszeichen. Alles im Einzelnen: [GENRES.md](GENRES.md).
+
+**Dub – von Grund auf neu.** Ein Riddim und ein Mischpult, das ihn zerlegt:
+
+- je Wurf eine Spielart: **One Drop** (die Eins bleibt leer, Kick und Rim auf der Drei), **Rockers** (Kick auf Eins und
+  Drei) oder **Steppers** (Kick auf jeder Viertel) – die Rim schlägt immer auf der Drei, 66–80 BPM;
+- der **Bass ist die Leitstimme**: tief, rund, trocken, eine zweitaktige Figur mit Pausen;
+- **Skank** auf Zwei und Vier (oder auf jedem „und“), dazu die **Orgel-Bubble**; **Melodica oder Bläser** sparsam;
+- das **Mischpult spielt mit**: Echo-Würfe auf Skank, Rim und Melodica, Federhall-Schläge, Echo-Fahnen, Filterfahrten,
+  Sirene und Feder am Ende der Phrasen;
+- die Variationen heißen und klingen wie **Dub-Versionen**: Riddim, Vokal, Version (der Skank fällt heraus und kommt im Echo
+  wieder), Version 2 (ohne Kick), **Echo-Loch** (alles bricht weg, nur die Echo-Fahne klingt), Hall-Fahne, Drum & Bass,
+  Filter-Fahrt; neue Liedform „**Platte und Version**“ (erst die Platte mit Melodie, dann die zerlegte B-Seite).
+
+**Die anderen Stile, was man hört:**
+
+- **Tekk** hüpft immer (Kick mit Vorschlägen), **Hardtekk** stampft gerade mit verzerrter Kick; beide spielen einen rauen
+  Rechteck-Lead statt der Quietsch-Linie.
+- **Techno** (128–136): tiefer Off-Beat-Bass, der nachklingt („Rumpeln“), eine trockene Sequenz ohne Gleiten.
+- **Acid** (136–144): die 303 ist immer da und gleitet – Instrumente kommen auf die Akkord-Spur.
+- **Psy-Bounce** (146–152): eigener Bounce-Bass „K–B–B“ und Psy-Effekt; **Psytrance** (140–146) rollt KBBB und ist heller,
+  **Dark Psy** (150–164) bleibt immer in dunklen Tonleitern.
+- **Synthwave** (86–108): Oktav-Bass, nie dunkle Tonleitern; **Darkwave** (112–132): sturer Achtel-Bass, nie Dur.
+- **Dubstep**: immer der Wobble-Bass, keine Hat-Wirbel mehr (die gehören dem Trap).
+- **Ambient-Techno**: die Flächen liegen immer lang, nichts kratzt. **Glitch-Hop**: Snare-Stotter in jedem vollen Teil.
+- **Für alle:** Melodien bleiben ein Motiv mit klarer Kontur (ein wilder Sprung wird eine Oktave näher geklappt), nie zwei
+  dichte Leadstimmen im selben Register; der Bass ist trocken und mittig (kein Hall, kein Echo auf dem Sub) und bekommt Sub
+  und etwas Sättigung, damit man ihn auch auf kleinen Boxen hört; Synth-Melodien klingen breiter.
+- Jeder Stil nennt im Feld `mastering` sein Mastering-Profil (Dub, Straff, Hart, Satt, Weit, Welle, Beat, Druck) – die Summen-Kette (ab 1.10) liest es.
+
+Ein Test würfelt je Stil 40 Tracks und prüft, dass ein einfacher Klassifikator den Stil zu mindestens 90 % erkennt (gemessen:
+99 %, vorher 88 %), jede Pflicht in 95 % der Würfe gilt und kein Verbot je gebrochen wird. Messen am eigenen Rechner:
+`python3 werkzeug/genre_messen.py` (Unterscheidbarkeit) und `python3 werkzeug/genre_klang.py` (Bass-Fülle am echten Klang).
