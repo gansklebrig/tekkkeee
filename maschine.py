@@ -243,6 +243,33 @@ def kanal_nachricht(d):
     return bool(d) and 0x80 <= d[0] <= 0xEF
 
 
+def thru_umschreiben(d, rein, raus, offen):
+    """MIDI-Thru-Kanäle: rein 0 = alle, 1–16 = nur dieser Kanal geht weiter; raus 0 = wie gekommen, 1–16 = der Kanal (unteres
+    Halbbyte des Statusbytes) wird auf diesen umgeschrieben.  offen: {(kanal_rein, note): kanal_raus} – merkt sich, wohin ein
+    „Note an“ ging, damit das passende „Note aus“ denselben Weg nimmt, auch wenn die Kanäle dazwischen umgestellt wurden
+    (sonst hinge der Ton am Synth). Je Thru-Weg ein eigenes offen.  → umgeschriebene Nachricht (immer mit Statusbyte) oder None"""
+    st = d[0]
+    typ, k = st & 0xF0, st & 0x0F
+    note = typ in (0x80, 0x90) and len(d) >= 3
+    if note and (typ == 0x80 or not d[2]):
+        z = offen.pop((k, d[1]), None)
+        if z is not None:
+            return d if z == k else bytes([typ | z]) + d[1:]
+    if rein and k != rein - 1:
+        return None
+    z = raus - 1 if raus else k
+    if note and typ == 0x90 and d[2]:
+        if len(offen) > 512:                                # nie unbegrenzt wachsen (Geräte, die kein „Note aus“ senden)
+            offen.clear()
+        offen[(k, d[1])] = z
+    return d if z == k else bytes([typ | z]) + d[1:]
+
+
+def thru_kanal_text(k_rein, k_raus):
+    """„Kanal 1 → 5“ bzw. „Kanal 1“ (Kanäle 0–15)"""
+    return f"Kanal {k_rein + 1}" if k_rein == k_raus else f"Kanal {k_rein + 1} → {k_raus + 1}"
+
+
 def nachricht_text(d):
     """kurz für die Anzeige: „C4“, „CC 7“, „Programm 5“ …"""
     if not d:
@@ -380,7 +407,11 @@ class Maschine:
         self.din_gen = 0                           # zählt jedes Öffnen: alte Fäden enden, auch wenn das neue fd dieselbe Nummer hat
         self.din_sperre = threading.Lock()         # Thru (Lese-Faden) und eigene Nachrichten (Schreib-Faden) nie mitten in einer Nachricht mischen
         self.thru = True                           # MIDI-Thru: Kanal-Nachrichten der Eingänge gehen an die Ausgänge weiter
-        self.thru_letzt = None                     # (bytes, Uhrzeit) – zuletzt weitergeleitet (für die Anzeige)
+        self.thru_letzt = None                     # (bytes wie hinausgegangen, Uhrzeit, Kanal wie gekommen) – für die Anzeige
+        self.thru_rein = 0                         # MIDI-Thru: 0 = alle Kanäle, 1–16 = nur dieser
+        self.thru_raus = 0                         # MIDI-Thru: 0 = Kanal wie gekommen, 1–16 = auf diesen umschreiben
+        self.thru_offen_din = {}                   # offene Noten je Thru-Weg (DIN direkt / über JACK) – siehe thru_umschreiben
+        self.thru_offen_jack = {}
         self.ziele = {}                            # JACK-Portname eines Geräte-Eingangs → Ziel (eigener Ausgang je Gerät)
         self.quellen = {}                          # JACK-Portname eines Geräte-Ausgangs → (Schlüssel, physisch, DIN)
         self.noten_von = {}                        # Geräte-Schlüssel → wann zuletzt eine Note von dort kam
@@ -600,7 +631,8 @@ class Maschine:
 
         def lauf(frames):
             midi, thru = [], []
-            thru_an = self.thru
+            thru_an, t_rein, t_raus, t_offen = self.thru, self.thru_rein, self.thru_raus, self.thru_offen_jack
+            letzt_k = None
             for name, (port, anzeige) in list(self.midi_ports.items()):
                 if anzeige in self.ein_aus:
                     continue
@@ -612,14 +644,20 @@ class Maschine:
                         if d[0] & 0xF0 == 0x90 and len(d) == 3 and d[2]:
                             self.noten_von[q[0]] = time.monotonic()
                         if thru_an and q[1]:                    # nur von echten Geräten (keine Programme) weiterleiten
-                            thru.append((off, d, q[0], q[2]))
+                            w = thru_umschreiben(d, t_rein, t_raus, t_offen)
+                            if w is not None:
+                                thru.append((off, w, q[0], q[2]))
+                                letzt_k = d[0] & 0x0F
             if len(midi) > 1:
                 midi.sort(key=lambda e: e[0])
             while self.roh_ein:                                 # von der DIN-Buchse direkt (zum Ausgang der Buchse ging es schon im Lese-Faden)
                 d = self.roh_ein.popleft()
                 midi.append((0, d))
                 if thru_an and d and 0x80 <= d[0] <= 0xEF:
-                    thru.append((0, d, "din-buchse", True))
+                    w = thru_umschreiben(d, t_rein, t_raus, t_offen)
+                    if w is not None:
+                        thru.append((0, w, "din-buchse", True))
+                        letzt_k = d[0] & 0x0F
             raus = self._lauf(frames, self.ein[0].get_array(), self.ein[1].get_array(),
                               self.aus[0].get_array(), self.aus[1].get_array(), midi)
             self.midi_aus.clear_buffer()                        # alles Eigene (nur für Verbindungen von Hand)
@@ -659,7 +697,7 @@ class Maschine:
                         except queue.Full:
                             pass
             if gesendet and thru:
-                self.thru_letzt = (thru[-1][1], time.time())
+                self.thru_letzt = (thru[-1][1], time.time(), thru[-1][1][0] & 0x0F if letzt_k is None else letzt_k)
 
         @c.set_xrun_callback
         def xrun(delay):
@@ -978,16 +1016,22 @@ class Maschine:
                 continue
             if "MIDI-Buchse" in self.ein_aus:
                 continue
-            weiter = []
+            weiter, letzt_k = [], 0
+            thru_an = self.thru and "MIDI-Buchse" not in self.aus_aus
+            t_rein, t_raus = self.thru_rein, self.thru_raus
             for m in leser.futter(d):
                 self.roh_ein.append(m)
                 if 0x80 <= m[0] <= 0xEF:
                     if m[0] & 0xF0 == 0x90 and len(m) == 3 and m[2]:
                         self.noten_von["din-buchse"] = time.monotonic()
-                    weiter.append(m)
-            if weiter and self.thru and "MIDI-Buchse" not in self.aus_aus:
+                    if thru_an:
+                        w = thru_umschreiben(m, t_rein, t_raus, self.thru_offen_din)
+                        if w is not None:
+                            weiter.append(w)
+                            letzt_k = m[0] & 0x0F
+            if weiter:
                 if self.din_senden(b"".join(weiter)):
-                    self.thru_letzt = (weiter[-1], time.time())
+                    self.thru_letzt = (weiter[-1], time.time(), letzt_k)
 
     def din_senden(self, d):
         """ganze Nachrichten an die DIN-Buchse; die Sperre hält Thru und eigene Nachrichten auseinander.
@@ -1058,7 +1102,8 @@ class Maschine:
         return {"ein": ein, "aus": aus, "ein_aus": sorted(self.ein_aus), "aus_aus": sorted(self.aus_aus), "din": self.din_status, "din_baud": self.din_baud, "din_fehler": self.din_fehler,
                 "din_geschrieben": self.din_geschrieben, "din_bytes": self.din_bytes,
                 "usbmikro": self.usb.zustand() if self.usb is not None else [],
-                "thru": self.thru, "thru_letzt": [nachricht_text(tl[0]), tl[1]] if tl else None,
+                "thru": self.thru, "thru_letzt": [nachricht_text(tl[0]), tl[1], thru_kanal_text(tl[2], tl[0][0] & 0x0F)] if tl else None,
+                "thru_rein": self.thru_rein, "thru_raus": self.thru_raus,
                 "spieler": sorted(self.spieler)}
 
     def _geraete_schreiben(self, stand):
@@ -1233,6 +1278,13 @@ class Maschine:
             self.aus_aus = set(b.get("aus_aus", []))
             if "thru" in b:
                 self.thru = bool(b["thru"])
+            for schl in ("thru_rein", "thru_raus"):             # 0 = alle / wie gekommen, 1–16 = Kanal
+                if schl in b:
+                    try:
+                        v = int(b[schl])
+                    except (TypeError, ValueError):
+                        continue
+                    setattr(self, schl, v if 0 <= v <= 16 else 0)
         elif c == "ende":
             self.laeuft = False
 

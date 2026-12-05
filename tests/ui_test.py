@@ -1085,6 +1085,38 @@ app.menue()
 foto("30-menue-mitspielen")
 app.liste = None
 
+print("MIDI-Kanäle im Menü frei wählbar (1.07)")
+app.menue()
+_z = {z_["text"]: z_ for z_ in app.liste.zeilen if not z_.get("kopf")}
+_rein = next((z_ for t_, z_ in _z.items() if t_.startswith("MIDI-Thru: Kanal rein")), None)
+_raus = next((z_ for t_, z_ in _z.items() if t_.startswith("MIDI-Thru: Kanal raus")), None)
+_gesp = next((z_ for t_, z_ in _z.items() if t_.startswith("Gespielte Noten: MIDI-Kanal")), None)
+pruef(_rein and _raus and _gesp, "Menüzeilen „MIDI-Thru: Kanal rein / raus“ und „Gespielte Noten: MIDI-Kanal“ sind da")
+if _rein and _raus and _gesp:
+    app.e["thru_rein"], app.e["thru_raus"] = 0, 0
+    pruef(_rein["wert"]() == "alle" and _raus["wert"]() == "wie gekommen", "Voreinstellung: alle · wie gekommen")
+    gesendet_k = []
+    _cmd_k = app.ton.cmd
+    app.ton.cmd = lambda **k: (gesendet_k.append(k), _cmd_k(**k))[1]
+    _rein["dreh"](1)
+    for _ in range(5):
+        _raus["dreh"](1)
+    app.ton.cmd = _cmd_k
+    pruef(_rein["wert"]() == "Kanal 1" and _raus["wert"]() == "Kanal 5", f"gedreht: {_rein['wert']()} → {_raus['wert']()}")
+    pruef(any(k.get("c") == "midi" and k.get("thru_rein") == 1 and k.get("thru_raus") == 5 for k in gesendet_k), "sofort an die Ton-Maschine geschickt")
+    _raus["dreh"](-6)
+    pruef(_raus["wert"]() == "Kanal 16", "rückwärts drehen geht ringsum (wie gekommen ← 1 → 16)")
+    _raus["dreh"](1)
+    pruef(_raus["wert"]() == "wie gekommen", "… und wieder auf „wie gekommen“")
+    app.geraete["thru_letzt"] = ["A3", time.time(), "Kanal 1 → 5"]
+    pruef("Kanal 1 → 5" in app.thru_text(), f"Anzeige: {app.thru_text()}")
+    app.liste.wahl = app.liste.zeilen.index(_raus)
+    app.liste.oben = max(0, app.liste.wahl - 3)
+    foto("30b-menue-midi-kanaele")
+    app.e["thru_rein"], app.e["thru_raus"] = 0, 0
+    app.einst_senden()
+app.liste = None
+
 print("Zurück zum letzten Wurf")
 app.liste = None
 app.e["wuerfel_ueb"] = False

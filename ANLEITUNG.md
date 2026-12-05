@@ -160,7 +160,7 @@ auf ein Muster ohne Bewegung springt alles auf die Regler-Stellung zurück. Temp
 - **Maschine gibt den Takt:** „Takt: von hier (Master)“ – Clock, Start und Stop gehen an alle MIDI-Ausgänge.
 - **Tonart:** Muster → Tonart auf Handpan/Didgeridoo stellen. Bass, Acid und Stabs folgen sofort.
 - **Handpan oder Mikrofon durch die Effekte:** MENU → Eingang → Pegel aufdrehen, Hall/Delay nach Geschmack.
-- **Externe Synths spielen lassen:** Klang → Seite „Ton“ bzw. „Effekte“ → „MIDI-Kanal raus“ für die Spur setzen.
+- **Externe Synths spielen lassen:** Klang → Seite „Ton“ (Sample-Spuren) bzw. „Mix“ (Synth-Spuren) → „MIDI-Kanal raus“ für die Spur setzen.
 - **Keytar/Neotone spielt eine Spur:** Spur wählen und spielen; mit REC landen die Noten im Muster.
 
 ## Klänge
@@ -1558,3 +1558,27 @@ nennt das Programm, das die Buchse festhält; „über JACK“ heißt, ein ander
   an, solange die Tekk-Maschine (oder Barden Beats, DJ-Pult) vorne ist, und startet es für das Mischpult wieder.
 - Die Tekk-Maschine schaut jetzt alle 3 s (statt 10 s), ob die Buchse frei ist – direkt nach dem Start dauert es also nur
   einen Moment, bis „DIN-Buchse direkt“ im Menü steht.
+
+## Neu in Version 1.07: MIDI-Kanäle frei wählbar
+
+Alle MIDI-Kanäle stehen im Menü (MENU) im Abschnitt **„Takt und MIDI“** – Zeile wählen, mit dem Drehregler oder
+← / → drehen; der Wert gilt sofort und bleibt nach dem Neustart.
+
+- **„MIDI-Thru: Kanal rein“** – „alle“ (Voreinstellung) oder Kanal 1–16: nur Nachrichten dieses Kanals werden
+  weitergeleitet. Die Maschine selbst hört trotzdem alles (Gehört, Tonart).
+- **„MIDI-Thru: Kanal raus“** – „wie gekommen“ (Voreinstellung) oder Kanal 1–16: beim Weiterleiten wird der Kanal auf
+  diesen umgeschrieben (Note an/aus, CC, Pitchbend, Programm, Druck). Das geschieht ohne Umweg gleich beim Lesen, also
+  ohne spürbare Verzögerung, und jede Nachricht geht mit vollständigem Statusbyte hinaus.
+- Wird ein Kanal umgestellt, während eine Note klingt, geht ihr „Note aus“ trotzdem dorthin, wo ihr „Note an“ hinging –
+  am Synth bleibt kein Ton hängen.
+- Gilt für beide Wege: DIN-Buchse direkt (Handpan rein → Streichfett raus) und über JACK (USB-Geräte).
+- Die Zeile „MIDI-Thru“ zeigt den Kanal mit: „an · zuletzt weitergeleitet: A3 (Kanal 1 → 5) vor 2 s“.
+- **„Gespielte Noten: MIDI-Kanal“** (früher „MIDI-Kanal für gespielte Noten“) – worauf die Maschine selbst hört, „alle“
+  oder 1–16. Unabhängig vom Thru.
+- Die Kanäle der Spuren nach außen gibt es schon: Klang → Seite „Ton“ (Sample-Spuren) bzw. „Mix“ (Synth-Spuren) →
+  „MIDI-Kanal raus“, aus oder 1–16 (dazu „Noten der Maschine nach außen senden“ einschalten).
+- Takt (Clock, Start, Stop) hat keinen Kanal und geht wie bisher hinaus.
+
+**Beispiel – Handpan auf Kanal 1, Streichfett hört auf Kanal 5:** MENU → „Takt und MIDI“ → „MIDI-Thru: Kanal rein“ auf
+„Kanal 1“ (oder „alle“ lassen), „MIDI-Thru: Kanal raus“ auf „Kanal 5“. Nach einem Schlag auf die Handpan steht in der
+Zeile „MIDI-Thru“: „(Kanal 1 → 5)“.

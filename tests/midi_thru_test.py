@@ -296,6 +296,86 @@ pruef(not tekk.midi_umstellen(alt) and alt["noten_senden"] is True and alt["midi
 e = tekk.json_laden(TMP + "/fehlt.json", tekk.STANDARD)
 pruef(e["noten_senden"] is False and e["midi_stumm"] is True and e["midi_thru"] is True, "Voreinstellung: Thru an, nur mithören, keine Noten nach außen")
 
+# ---------- 6. Kanäle frei wählbar (1.07): Filter und Umschreiben ----------
+print("MIDI-Thru-Kanäle: Kanal rein (Filter), Kanal raus (umschreiben)")
+U = maschine.thru_umschreiben
+offen = {}
+pruef(U(bytes([0x93, 60, 100]), 0, 0, offen) == bytes([0x93, 60, 100]), "alle / wie gekommen: unverändert")
+pruef(U(bytes([0x83, 60, 0]), 0, 0, offen) == bytes([0x83, 60, 0]) and not offen, "… Note aus ebenso, nichts bleibt offen")
+pruef(U(bytes([0x91, 60, 100]), 1, 0, {}) is None, "Kanal rein 1: Kanal 2 wird nicht weitergeleitet")
+pruef(U(bytes([0xB0, 7, 90]), 1, 0, {}) == bytes([0xB0, 7, 90]), "Kanal rein 1: Kanal 1 geht weiter")
+pruef(U(bytes([0xE5, 0, 64]), 16, 0, {}) is None and U(bytes([0xEF, 0, 64]), 16, 0, {}) == bytes([0xEF, 0, 64]), "Kanal rein 16 passt genau auf Kanal 16")
+offen = {}
+pruef(U(bytes([0x90, 57, 100]), 0, 5, offen) == bytes([0x94, 57, 100]), "Handpan Kanal 1 → Streichfett Kanal 5: Note an")
+pruef(U(bytes([0x80, 57, 0]), 0, 5, offen) == bytes([0x84, 57, 0]), "… Note aus")
+pruef(U(bytes([0x90, 59, 100]), 0, 5, offen) == bytes([0x94, 59, 100]) and U(bytes([0x90, 59, 0]), 0, 5, offen) == bytes([0x94, 59, 0]),
+      "… Note an mit Anschlag 0 (= Note aus)")
+pruef(U(bytes([0xB0, 74, 30]), 0, 5, offen) == bytes([0xB4, 74, 30]), "… CC")
+pruef(U(bytes([0xE0, 0, 96]), 0, 5, offen) == bytes([0xE4, 0, 96]), "… Pitchbend")
+pruef(U(bytes([0xC0, 7]), 0, 5, offen) == bytes([0xC4, 7]) and U(bytes([0xD0, 50]), 0, 5, offen) == bytes([0xD4, 50]), "… Programmwechsel und Druck (2 Bytes)")
+pruef(U(bytes([0x92, 40, 100]), 3, 5, offen) == bytes([0x94, 40, 100]) and U(bytes([0x93, 40, 100]), 3, 5, offen) is None, "Filter und Umschreiben zusammen")
+offen = {}
+U(bytes([0x90, 62, 100]), 0, 5, offen)
+pruef(U(bytes([0x80, 62, 0]), 0, 7, offen) == bytes([0x84, 62, 0]), "Kanal raus während einer Note umgestellt: Note aus geht dorthin, wo Note an war (nichts hängt)")
+U(bytes([0x90, 63, 100]), 0, 0, offen)
+pruef(U(bytes([0x80, 63, 0]), 2, 0, offen) == bytes([0x80, 63, 0]), "Kanal rein während einer Note umgestellt: Note aus kommt trotzdem durch")
+offen = {}
+for i in range(2000):
+    U(bytes([0x90 | (i % 16), (i // 16) % 128, 100]), 0, 0, offen)
+pruef(len(offen) <= 513, f"offene Noten wachsen nie unbegrenzt ({len(offen)})")
+pruef(maschine.thru_kanal_text(0, 4) == "Kanal 1 → 5" and maschine.thru_kanal_text(0, 0) == "Kanal 1", "Anzeige „Kanal 1 → 5“")
+
+print("Kanäle über den Befehl „midi“")
+m4 = m3                                           # braucht einen Kern
+m4.befehl({"c": "midi", "ein_aus": [], "aus_aus": [], "thru": True, "thru_rein": 1, "thru_raus": 5})
+pruef(m4.thru_rein == 1 and m4.thru_raus == 5, "die Oberfläche schickt Kanal rein / raus")
+m4.befehl({"c": "midi", "ein_aus": [], "aus_aus": []})
+pruef(m4.thru_rein == 1 and m4.thru_raus == 5, "… ein älterer Befehl ohne Kanäle ändert nichts")
+m4.befehl({"c": "midi", "ein_aus": [], "aus_aus": [], "thru_rein": 99, "thru_raus": "x"})
+pruef(m4.thru_rein == 0 and m4.thru_raus == 5, "… Unsinn wird zu „alle“ bzw. ignoriert, nie ein Absturz")
+
+print("DIN rein → DIN raus mit Kanal 1 → 5 (Lese-Faden, Attrappe)")
+m5 = maschine.Maschine()
+m5.thru_rein, m5.thru_raus = 1, 5
+g5, b5 = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+m5.din_fd = b5.fileno()
+m5.din_status = "direkt"
+threading.Thread(target=m5._din_lesen, args=(m5.din_fd,), daemon=True).start()
+threading.Thread(target=m5._din_schreiben, args=(m5.din_fd,), daemon=True).start()
+t0 = time.time()
+g5.sendall(bytes([0x90, 57, 100, 59, 100,            # Kanal 1, Running Status
+                  0x91, 30, 100,                     # Kanal 2 → gefiltert
+                  0xB0, 1, 64, 0xE0, 0, 80, 0xF8,    # CC, Pitchbend, Clock
+                  0x80, 57, 0, 59, 0]))              # Note aus mit Running Status
+soll5 = [bytes([0x94, 57, 100]), bytes([0x94, 59, 100]), bytes([0xB4, 1, 64]), bytes([0xE4, 0, 80]), bytes([0x84, 57, 0]), bytes([0x84, 59, 0])]
+d = lesen_bis(g5, 18)
+dauer = time.time() - t0
+teile, grund = zerlegen(d)
+pruef(teile == soll5, f"nur Kanal 1, umgeschrieben auf Kanal 5, jede Nachricht mit Statusbyte ({d.hex()}) {grund}")
+pruef(dauer < 0.5, f"ohne spürbare Verzögerung ({dauer * 1000:.0f} ms in der Attrappe)")
+st = m5.geraete()
+pruef(st.get("thru_letzt") and st["thru_letzt"][2] == "Kanal 1 → 5", f"Geräteliste: „Kanal 1 → 5“ für die Anzeige ({st.get('thru_letzt')})")
+pruef(len([x for x in m5.roh_ein if maschine.kanal_nachricht(x)]) == 7, "die Maschine selbst hört alles wie gekommen (auch Kanal 2, für Gehört/Tonart)")
+m5.laeuft = False
+g5.close()
+
+print("über JACK: Ziel-Ereignisse mit umgeschriebenem Kanal")
+w = maschine.thru_umschreiben(bytes([0x90, 60, 90]), 0, 5, {})
+ev, n = maschine.ziel_ereignisse(synth, False, [uhr], [(3, w, usb_ein, False)], frozenset())
+pruef(n == 1 and (3, bytes([0x94, 60, 90])) in ev, "der Synth an USB/JACK bekommt Kanal 5")
+
+print("Einstellungen bleiben nach Neustart")
+e = tekk.json_laden(TMP + "/fehlt2.json", tekk.STANDARD)
+pruef(e["thru_rein"] == 0 and e["thru_raus"] == 0, "Voreinstellung: alle Kanäle, wie gekommen")
+e["thru_rein"], e["thru_raus"], e["midi_kanal"] = 1, 5, 3
+tekk.json_speichern(TMP + "/kanal.json", e)
+tekk.schreiben_abwarten()
+e2 = tekk.json_laden(TMP + "/kanal.json", tekk.STANDARD)
+pruef(e2["thru_rein"] == 1 and e2["thru_raus"] == 5 and e2["midi_kanal"] == 3, "nach dem Neustart wieder Kanal 1 → 5, gespielte Noten Kanal 3")
+pruef(tekk.kanal_zahl("x") == 0 and tekk.kanal_zahl(17) == 0 and tekk.kanal_zahl(16) == 16, "kaputte Werte in der Datei → „alle“")
+pruef(tekk.kanal_text(0, "wie gekommen") == "wie gekommen" and tekk.kanal_text(5, "alle") == "Kanal 5", "Menütexte")
+pruef(modell.SPUR_REGLER["midich"][1:3] == (0, 16) and modell.SPUR_REGLER["midich"][4](0) == "aus", "Spuren nach außen: MIDI-Kanal raus aus / 1–16")
+
 print()
 if fehler:
     print(f"{len(fehler)} Fehler")
