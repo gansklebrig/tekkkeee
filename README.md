@@ -20,8 +20,9 @@ Bau auch in der App.
 - Ruhebild „Teich mit Soundsystem“ nach einer Weile ohne Berührung (wie am Zynthian; nie · 20 s · 45 s · 1½ min · 3 min) – mit der Gans am Ufer (wahlweise mit Joint) und, wenn lange Musik läuft, als Party mit tanzenden Waldtieren (nie · 2 · 5 · 10 · 20 min); „🦆 Ruhebild jetzt zeigen“ im Menü
 - läuft ohne Internet, hoch und quer
 
-Noch nicht in der Handy-Version: MIDI (Clock, Noten), Audio-Eingang, Mitschnitt, eigene WAV-Klänge, Aufzeichnen von
-Regler-Bewegungen (abgespielt werden sie), Set-Liste, Stimmungen.
+Noch nicht in der Handy-Version: MIDI (Clock, Noten – deshalb auch kein „wartet auf Takt“), Audio-Eingang (damit auch
+Mikro-Gain, Autotune, Aufnahmen schneiden und eigene Pad-Bänke aus Aufnahmen, Tekk-Maschine 1.08), Mitschnitt, eigene
+WAV-Klänge, Aufzeichnen von Regler-Bewegungen (abgespielt werden sie), Set-Liste, Stimmungen.
 
 ## Installieren und Updates
 

@@ -157,6 +157,8 @@ body { display: grid; grid-template: "kopf" var(--kopf) "mitte" 1fr "leiste" var
 .plaetze button.leer { opacity: .45; border-style: dashed; }
 .plaetze button.gew { border-color: var(--gold); background: #4a3413; }
 .plaetze button.lauf { box-shadow: 0 0 0 2px var(--gruen); }
+.plaetze button.start { border-color: var(--gruen); box-shadow: inset 0 0 0 1px var(--gruen); }
+.plaetze button.start small { color: var(--gruen); }
 .plaetze button.wartet { animation: blink .5s steps(2) infinite; border-color: var(--gelb); }
 @keyframes blink { 50% { opacity: .45; } }
 @media (orientation: landscape) and (max-height: 520px) { .plaetze { grid-template-columns: repeat(8, 1fr); } .plaetze button { min-height: 48px; } }

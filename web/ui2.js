@@ -38,12 +38,12 @@ function mischerTakt(z) {
 // ------------------------------------------------------------------------------------------------ Muster
 /* Die 16 Muster-Plätze mit „Übergang“ und „Variation“ – stehen in der Live-Ansicht direkt neben Filterfeld und Flächen. */
 function plaetzeHTML() {
-  const p = T.p, wartet = T.z ? T.z[3] | 0 : -1;
+  const p = T.p, wartet = T.z ? T.z[3] | 0 : -1, start = T.spielt ? -1 : startVariation();
   let h = `<div class="plaetze">`;
   for (let i = 0; i < NPAT; i++) {
     const leer = musterLeer(p.muster[i]);
-    h += `<button class="${leer ? "leer" : ""}${i === p.akt ? " gew" : ""}${T.spielt && i === T.lauf ? " lauf" : ""}${i === wartet ? " wartet" : ""}" data-a="muster" data-v="${i}">
-      <b>${I().muster_namen[i]}</b><small>${esc((p.titel || [])[i] || (leer ? "frei" : "eigenes"))}</small></button>`;
+    h += `<button class="${leer ? "leer" : ""}${i === p.akt ? " gew" : ""}${T.spielt && i === T.lauf ? " lauf" : ""}${i === wartet ? " wartet" : ""}${i === start ? " start" : ""}" data-a="muster" data-v="${i}">
+      <b>${I().muster_namen[i]}</b><small>${i === start ? "▶ startet hier" : esc((p.titel || [])[i] || (leer ? "frei" : "eigenes"))}</small></button>`;
   }
   return h + `</div><div class="reihe eng" style="margin-top:6px"><button class="chip platz" data-a="uebergang" style="color:var(--orange)">Übergang → nächstes</button>
     <button class="chip platz" data-a="variation">Variation</button>
@@ -88,8 +88,10 @@ function musterKlappHTML() {                       // was man an Mustern seltene
 
 let musterStand = "";
 function musterTakt(z) {                           // nur umfärben, was sich bewegt – nie das Bild unter dem Finger neu aufbauen
-  const stand = [T.spielt, T.lauf, z[3] | 0, z[36] | 0, z[41] | 0, z[47] | 0].join();
+  const start = T.spielt ? -1 : startVariation();
+  const stand = [T.spielt, T.lauf, z[3] | 0, z[36] | 0, z[41] | 0, z[47] | 0, start].join();
   if (stand === musterStand) return;
+  if (musterStand && musterStand.split(",")[6] !== String(start)) { musterStand = stand; return zeichnen(); }   // „▶ startet hier“ ist umgezogen
   musterStand = stand;
   $$("#mitte .plaetze button").forEach((b, i) => { b.classList.toggle("lauf", T.spielt && i === T.lauf); b.classList.toggle("wartet", i === (z[3] | 0)); });
   $$("#mitte .akk b").forEach((b, i) => { b.style.color = T.spielt && (z[36] | 0) === i ? "var(--gruen)" : ""; });
@@ -464,6 +466,11 @@ function menue() {
     `<div class="reihe"><span class="leise">Gans:</span>` + [[1, "mit Joint"], [0, "ohne"]].map(([v, n]) =>
     `<button class="chip klein${tekkRuhe.joint() === !!v ? " an" : ""}" data-a="gansJoint" data-v="${v}">${n}</button>`).join("") +
     `<button class="chip" data-a="ruheJetzt">🦆 Ruhebild jetzt zeigen</button></div>`;
+  h += klapp("menue:variationen", "Wiedergabe: Variationen", () => Object.entries(VAR_EINST).map(([k, [titel, werte]]) =>
+    `<div class="reihe"><span class="leise">${titel}:</span>` + werte.map(([v, n]) =>
+      `<button class="chip klein${varEinst(k) === v ? " an" : ""}" data-a="varEinst" data-k="${k}" data-v="${v}">${n}</button>`).join("") + `</div>`).join("") +
+    `<div class="leise" style="margin-top:4px">Play startet bei: ▶ ${I().muster_namen[startVariation()]}</div>`, VAR_EINST.var_tippen[1].find((x) => x[0] === varEinst("var_tippen"))[1]);
+  h += klapp("menue:master", "Mastering – klingt wie fertig produziert", masterHTML, T.e.master_an !== false ? "an" : "aus");
   h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
     <button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button>
     <button class="chip gruen${T.e.folgen ? " an" : ""}" data-a="folgen">Raster folgt dem Takt</button></div>`);
@@ -473,6 +480,20 @@ function menue() {
     Zeilen mit ▸ klappen auf, was man seltener braucht. „Als Datei sichern“ schreibt dasselbe Format wie die Tekk-Maschine auf dem Zynthian.</div>`);
   h += `<div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>`;
   blatt(h, "menue");
+}
+/* ---- Mastering (wie Tekk-Maschine 1.10): an/aus, Lautheit, Wärme, Breite, Profil – die Werte rechnet mastering.py ---- */
+function masterHTML() {
+  const mi = T.masterInfo || (T.masterInfo = py("master_info")), e = T.e;
+  const laut = mi.lautheit.some((x) => x[0] === e.master_laut) ? e.master_laut : "auftritt";
+  const prof = mi.profile.includes(e.master_profil) ? e.master_profil : "auto", auto = py("master_profil", T.p.stil || "");
+  const stufen = (k, std) => [0, 0.25, 0.5, 0.75, 1].map((v) => `<button class="chip klein${Math.abs((e[k] == null ? std : +e[k]) - v) < 0.01 ? " an" : ""}" data-a="masterWert" data-k="${k}" data-v="${v}">${Math.round(v * 100)} %</button>`).join("");
+  return `<div class="reihe"><button class="chip gruen${e.master_an !== false ? " an" : ""}" data-a="masterAn">${e.master_an !== false ? "Mastering an" : "Mastering aus"}</button>
+      <button class="chip${e.master_einfach ? " an" : ""}" data-a="masterEinfach">Einfache Stufe (spart Akku)</button></div>
+    <div class="reihe"><span class="leise">Lautheit:</span>` + mi.lautheit.map(([k, n, v]) => `<button class="chip klein${laut === k ? " an" : ""}" data-a="masterWert" data-k="master_laut" data-v="${k}">${n} ${String(v).replace("-", "−")} LUFS</button>`).join("") + `</div>
+    <div class="reihe"><span class="leise">Wärme:</span>${stufen("master_waerme", 0.5)}</div>
+    <div class="reihe"><span class="leise">Breite:</span>${stufen("master_breite", 0.5)}</div>
+    <div class="reihe"><span class="leise">Profil:</span><button class="chip klein${prof === "auto" ? " an" : ""}" data-a="masterWert" data-k="master_profil" data-v="auto">automatisch (${esc(auto)})</button>` +
+    mi.profile.map((n) => `<button class="chip klein${prof === n ? " an" : ""}" data-a="masterWert" data-k="master_profil" data-v="${esc(n)}" title="${esc(mi.profil_text[n] || "")}">${esc(n)}</button>`).join("") + `</div>`;
 }
 /* ---- Bewertungen hochladen: jede Bewertung (Wurf passt / passt nicht, Klang gut / raus) steht mit Stil, Art, Bauart, Liedform, Tempo,
    Tonart und Klängen im Tagebuch auf dem Gerät. Ist ein GitHub-Repository mit Schlüssel eingetragen, lädt die App das Tagebuch dorthin –
@@ -721,13 +742,73 @@ function freierPlatz() {
   for (let i = 1; i < NPAT; i++) { const m = (p.akt + i) % NPAT; if (musterLeer(p.muster[m])) return m; }
   return -1;
 }
-function musterWahl(m) {
+function musterWahl(m, mehr) {
   if (T.z && T.z[42] === 1 && T.spielt) { ton({ c: "ueb_ziel", ziel: m }); return melde("Ziel des Übergangs: " + I().muster_namen[m], 2); }
   T.p.akt = m;
   T.folgePause = Date.now() + 400;
-  ton({ c: "muster", m });
+  if (!T.spielt) T.p.start_var = musterLeer(T.p.muster[m]) ? null : m;     // Play beginnt hier (wird mit dem Projekt gespeichert)
+  if (T.wechsel) py("wechsel_variation", m);                                // mitten im Würfel-Übergang gewählt: dabei bleibt es
+  ton(Object.assign({ c: "muster", m }, mehr || {}));
   geaendert();
   zeichnen();
+}
+/* ---- Variationen (wie Tekk-Maschine 1.14): antippen, Wechsel-Art, Play-Start, Variation außerhalb der Kette ---- */
+const WECHSEL_ARTEN = { sofort: 0, schlag: 1, takt: 2, phrase: 3 };
+const VAR_EINST = {
+  var_tippen: ["Variation antippen", [["sofort", "spielt sofort"], ["waehlen", "nur wählen"]]],
+  var_wechsel: ["Wechsel bei laufender Musik", [["sofort", "sofort"], ["schlag", "nächster Schlag"], ["takt", "nächster Takt"], ["phrase", "Ende der Phrase"]]],
+  var_ausserhalb: ["Variation außerhalb der Kette", [["einbauen", "einbauen"], ["neu", "Kette ab hier neu"], ["einmal", "einmal spielen"]]],
+};
+function varEinst(k) { const w = VAR_EINST[k][1].map((x) => x[0]); return w.includes(T.e[k]) ? T.e[k] : { var_tippen: "sofort", var_wechsel: "takt", var_ausserhalb: "einbauen" }[k]; }
+function ketteMarke() { return (T.p.name || "") + "|" + T.p.saat + "|" + JSON.stringify(T.p.kette || []); }
+function haltPos() { const k = T.p.kette || []; return T.e.lied && T.ketteHalt && T.ketteHalt.marke === ketteMarke() && T.ketteHalt.pos > 0 && T.ketteHalt.pos < k.length ? T.ketteHalt.pos : 0; }
+function startVariation() {                       // womit das nächste Play beginnt – dieselbe Rechnung wie in A.spiel
+  const p = T.p, k = p.kette || [];
+  let vs = p.start_var;
+  if (!Number.isInteger(vs) || !p.muster[vs] || musterLeer(p.muster[vs])) vs = null;
+  if (T.e.lied && k.length) return vs != null ? vs : k[haltPos()];
+  return vs != null ? vs : p.akt;
+}
+/* Variation m steht nicht in der Kette: einbauen / ab hier neu würfeln (mit ↶) – oder null (einmal spielen) → neue Stelle von m */
+function ausserhalb(m, nach, halt) {
+  const art = varEinst("var_ausserhalb"), p = T.p;
+  if (art === "einmal" || !(p.kette || []).length) return null;
+  merken();
+  const name = I().muster_namen[m];
+  let stelle;
+  if (art === "neu") {
+    const vorn = nach != null ? nach + 1 : (halt > 0 ? halt : py("kette_einbauen", p, m, null, null)[2]);
+    [p.kette, p.kette_n] = py("kette_ab_hier", p, vorn, m, Math.floor(Math.random() * 1e9));
+    stelle = Math.min(vorn, p.kette.length - 1);
+    melde(`${name}: Kette ab hier neu gewürfelt · ↶ nimmt es zurück`, 4);
+  } else {
+    let ersetzt;
+    [p.kette, p.kette_n, stelle, ersetzt] = py("kette_einbauen", p, m, nach, halt > 0 ? halt : null);
+    melde(`${name} in Kette eingebaut${ersetzt ? " (statt eines ähnlichen Teils)" : ""} · ↶ nimmt es zurück`, 4);
+  }
+  T.ketteHalt = null;
+  ketteSenden();
+  geaendert();
+  return stelle;
+}
+function variationWaehlen(m) {
+  const p = T.p, leer = musterLeer(p.muster[m]);
+  if (!T.spielt || leer || T.wechsel || (T.z && T.z[42])) {
+    musterWahl(m);
+    if (!T.spielt && !leer) { if (varEinst("var_tippen") === "sofort") A.spiel(); else melde(`${I().muster_namen[m]} gewählt – Play startet hier`, 1.5); }
+    return;
+  }
+  const art = WECHSEL_ARTEN[varEinst("var_wechsel")], k = p.kette || [];
+  const pos = T.z ? T.z[41] | 0 : -1;
+  if (!(T.e.lied && k.length && pos >= 0 && pos < k.length)) return musterWahl(m, { art });
+  const stellen = k.map((x, i) => (x === m ? i : -1)).filter((i) => i >= 0);
+  if (stellen.length) {                            // steht in der Kette: von ihrer (nächsten) Stelle aus weiter
+    const q = k[pos] === m ? pos : (stellen.find((i) => i > pos) ?? stellen[0]);
+    return musterWahl(m, { art, kpos: q, krest: (p.kette_n || [])[q] || 1 });
+  }
+  const q = ausserhalb(m, pos, null);
+  if (q == null) return musterWahl(m, { art, kpos: (pos + 1) % k.length, krest: (p.kette_n || [])[(pos + 1) % k.length] || 1, einschub: m });
+  musterWahl(m, { art, kpos: q, krest: (p.kette_n || [])[q] || 1 });
 }
 function wurfUrteil() { const u = T.wurfUrteil; return u && u.marke === T.p.name + "|" + T.p.saat ? u.gut : null; }
 let wurfLaeuft = false;
@@ -776,9 +857,26 @@ const A = {
       ton({ c: "play", an: 0 }); ton({ c: "pad_stop" }); liveAus();
       return;
     }
-    const pos = T.e.lied && T.ketteHalt && T.ketteHalt.marke === marke ? T.ketteHalt.pos : 0;
-    if (pos > 0) melde("Lied geht weiter, wo es stand · „von vorn“ unter Lied-Kette", 2.5);
-    ton({ c: "play", an: 1, pos });
+    const p = T.p, k = p.kette || [], vs = startVariation(), halt = haltPos();
+    p.start_var = null;                          // verbraucht – ab jetzt zählt, wo das Lied steht
+    if (T.e.lied && k.length) {
+      if (vs === k[halt]) {
+        if (halt > 0) melde("Lied geht weiter, wo es stand · „von vorn“ unter Lied-Kette", 2.5);
+        return ton({ c: "play", an: 1, pos: halt });
+      }
+      let stellen = k.map((x, i) => (x === vs ? i : -1)).filter((i) => i >= 0);
+      const drin = stellen.length > 0;
+      if (!drin) { const q = ausserhalb(vs, null, halt); if (q != null) stellen = [q]; }
+      if (stellen.length) {                        // gewählte Variation: dort beginnen, die Kette läuft von dort weiter
+        const q = stellen.find((i) => i >= halt) ?? stellen[0];
+        if (drin) melde(`Lied beginnt bei ${I().muster_namen[vs]} und läuft von dort weiter`, 2.5);
+        return ton({ c: "play", an: 1, pos: q });
+      }
+      const nach = Math.max(0, k.findIndex((x) => x > vs));     // einmal spielen, dann das nächste Ketten-Element
+      melde(`Lied beginnt bei ${I().muster_namen[vs]}, danach geht die Kette weiter`, 2.5);
+      return ton({ c: "play", an: 1, pos: nach, einschub: vs });
+    }
+    ton({ c: "play", an: 1, m: vs });
   },
   padBankBlatt() { T.padKat = null; T.padGruppe = null; padBankBlatt(); },
   padKatWahl(el) {                                   // Überbegriff antippen: gleich in die erste Bank – weiter mit ◂ ▸ über den Pads
@@ -829,7 +927,7 @@ const A = {
     blattZu();
   },
   ketteSpringen(el) { const i = +el.dataset.v, m = (T.p.kette || [])[i]; if (m != null) { musterWahl(m); ton({ c: "kette", an: T.e.lied, liste: T.p.kette, n: T.p.kette_n || [], pos: i, rest: (T.p.kette_n || [])[i] || 1 }); } },
-  vonVorn() { T.ketteHalt = null; ton({ c: "play", an: 1, pos: 0 }); melde("Lied von vorn", 1.5); },
+  vonVorn() { T.ketteHalt = null; T.p.start_var = null; ton({ c: "play", an: 1, pos: 0 }); melde("Lied von vorn", 1.5); },
   ansicht(el) { blattZu(); T.ansicht = el.dataset.v; $("#mitte").scrollTop = 0; zeichnen(); $("#mitte").scrollTop = 0; },
   partyNach(el) { T.e.party_ruhebild = +el.dataset.v; lagern("tekk.e", T.e); melde(+el.dataset.v ? `Party-Ruhebild nach ${tekkRuhe.PARTY_NAMEN[+el.dataset.v]} ohne Berührung (nur mit Musik)` : "Keine Party im Ruhebild", 2); menue(); },
   gansJoint(el) { T.e.gans_joint = el.dataset.v === "1"; lagern("tekk.e", T.e); menue(); },
@@ -949,7 +1047,11 @@ const A = {
     zeichnen();
   },
   // ---- Muster ----
-  muster(el) { musterWahl(+el.dataset.v); },
+  muster(el) { variationWaehlen(+el.dataset.v); },
+  masterAn() { T.e.master_an = T.e.master_an === false; masterSenden(); geaendert(); blattNeu(); },
+  masterEinfach() { T.e.master_einfach = !T.e.master_einfach; masterSenden(); geaendert(); blattNeu(); },
+  masterWert(el) { const k = el.dataset.k, v = el.dataset.v; T.e[k] = /^[0-9.]+$/.test(v) ? +v : v; masterSenden(); geaendert(); blattNeu(); },
+  varEinst(el) { T.e[el.dataset.k] = el.dataset.v; geaendert(); blattNeu(); },
   musterKopie() {
     const frei = freierPlatz();
     if (frei < 0) return melde("Kein freier Platz – erst ein Muster leeren");

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Bezug für den Kern-Vergleich: derselbe Track einmal durch den echten C-Kern (gcc, wie auf dem Zynthian).
-   kern_bezug.py <ordner der Tekk-Maschine> <ausgabe-ordner> <stil> <saat>
+   kern_bezug.py <ordner der Tekk-Maschine> <ausgabe-ordner> <stil> <saat> [master]   (master: mit Mastering wie in der App)
 Schreibt befehle.json (Befehle + Klänge als Pfade zu rohen float32-Dateien) und bezug.f32 (Stereo, 128er-Blöcke)."""
 import ctypes, json, os, subprocess, sys
 import numpy as np
@@ -39,6 +39,10 @@ for t, sp in enumerate(p["spuren"]):
     klaenge.append({"slot": slot, "datei": roh})
     L.tm_set_sample(slot, d.ctypes.data, len(d) - 1)
 befehle = [b for b in M.befehle(p) if b["c"] not in ("auto", "auto_leer")]
+if len(sys.argv) > 5 and sys.argv[5] == "master":           # Mastering-Kette (Kern ab 1.10) – dieselben Werte, die die App schickt
+    import mastering
+    L.tm_master.argtypes = [ctypes.c_int, ctypes.c_float]
+    befehle.append({"c": "master", "w": mastering.werte({}, stil, 1)})
 for b in befehle:
     c = b["c"]
     if c == "g":
@@ -51,6 +55,9 @@ for b in befehle:
         L.tm_set_len(b["m"], b["v"])
     elif c == "tlen":
         L.tm_set_tlen(b["m"], b["t"], b["v"])
+    elif c == "master":
+        for i_, v_ in b["w"]:
+            L.tm_master(int(i_), float(v_))
 L.tm_queue(2)
 L.tm_play(1)
 n, bloecke = 128, int(RATE * 6 / 128)

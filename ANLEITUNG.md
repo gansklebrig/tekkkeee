@@ -312,3 +312,23 @@ Gelöschtes lässt sich zurückholen.
 
 - **G wie Gans:** Der Goldanhänger der Gans trägt jetzt ein großes G (wie Tekk-Maschine 1.01) – bei der tanzenden Gans
   statt des T, und auch die sitzende Gans im Ruhebild hat ihr G bekommen.
+
+## Neu in 1.48 (Kern der Tekk-Maschine 1.14)
+
+- **Variation antippen spielt sofort:** steht die Musik, startet ein Tipp auf einen Muster-Platz (Spielen-Seite) genau diese
+  Variation – ohne Wartezeit. Wer lieber erst wählt: ☰ → „Wiedergabe: Variationen“ → „nur wählen“; dann zeigt der Platz
+  **„▶ startet hier“** und Play beginnt dort.
+- **Play beginnt genau bei der gewählten Variation** – auch mit Lied-Kette (sie läuft von dort weiter), nach Stop und nach dem
+  Laden (die Start-Variation wird mit dem Track gespeichert). „⏮ von vorn“ unter Lied-Kette stellt auf den Anfang zurück.
+- **Wechsel bei laufender Musik** (☰ → Wiedergabe: Variationen): sofort (an derselben Stelle im Takt) · nächster Schlag ·
+  **nächster Takt** (Standard) · Ende der Phrase.
+- **Variation außerhalb der Kette:** **einbauen** (Standard – sie kommt an die passende Stelle der Lied-Kette, beim Spielen direkt
+  hinter die laufende) · Kette ab hier neu würfeln · einmal spielen. ↶ oben nimmt Einbauen und Neu-Würfeln zurück.
+- **Mastering** wie an der Tekk-Maschine (☰ → Mastering): an/aus, Lautheit (Auftritt −12 · Zuhause −14 · Club −9 LUFS), Wärme,
+  Breite, Profil (automatisch je Stil). „Einfache Stufe“ spart Akku.
+- **Eingreifen während des Würfel-Übergangs bleibt:** Lautstärke, Stumm, Klang, Filter, Tempo – am Ende springt nichts zurück;
+  eine mitten im Übergang gewählte Variation bleibt.
+- Kern und Würfel der Tekk-Maschine 1.14: Genres mit eigener Handschrift (1.12), Mastering-Begrenzer mit True-Peak (1.11),
+  volle Schritte beim Speichern (1.13).
+- Bewusst nicht auf dem Handy: Mikro-Eingang mit Gain und Autotune, Aufnahmen schneiden und eigene Pad-Bänke aus Aufnahmen
+  (die App hat keinen Audio-Eingang).

@@ -28,7 +28,7 @@ class TekkTon extends AudioWorkletProcessor {
     super();
     const opt = o.processorOptions;
     this.GI = opt.GI;                                    // Name → Nummer der globalen Regler (wie in engine.c)
-    const env = { sinf: Math.sin, cosf: Math.cos, tanf: Math.tan, expf: Math.exp, exp2f: (x) => Math.pow(2, x), log2f: Math.log2, powf: Math.pow, pow: Math.pow };
+    const env = { sinf: Math.sin, cosf: Math.cos, tanf: Math.tan, tanhf: Math.tanh, expf: Math.exp, exp2f: (x) => Math.pow(2, x), log2f: Math.log2, powf: Math.pow, pow: Math.pow };
     this.x = new WebAssembly.Instance(new WebAssembly.Module(opt.wasm), { env }).exports;
     this.ok = this.x.tm_init(sampleRate) > 0;
     this.zeiger = { l: this.x.tw_aus_l(), r: this.x.tw_aus_r(), s: this.x.tw_schritte() };
@@ -40,7 +40,7 @@ class TekkTon extends AudioWorkletProcessor {
     this.basis = new Map(); this.autoIst = new Map(); this.autoSoll = new Map();
     this.autoM = -1; this.autoSchritt = -1;
     this.ui = { fill: 0, build: 0, breakmask: 0 };       // was die Finger gerade halten
-    this.kette = { an: false, liste: [], n: [], pos: -1, rest: 1, scharf: true };
+    this.kette = { an: false, liste: [], n: [], pos: -1, rest: 1, scharf: true, einschub: -1 };
     this.autofill = 0; this.autofillAn = false;
     this.akzente = true; this.akzent = null; this.akzentZeit = -1e9; this.akzentZuletzt = null; this.akzentMaske = false;
     this.takt = null;                                    // Befehle, die erst zur nächsten Eins gelten sollen
@@ -156,12 +156,15 @@ class TekkTon extends AudioWorkletProcessor {
     else if (c === "tlen") x.tm_set_tlen(b.m, b.t, b.v);
     else if (c === "play") {
       if (b.an) {
-        this.kette.pos = -1;
+        this.kette.pos = -1; this.kette.einschub = -1;
         if (this.kette.an && this.kette.liste.length) {
-          const p0 = b.pos > 0 && b.pos < this.kette.liste.length ? b.pos | 0 : 0;   // (Play nach Stop: dort weiter, wo das Lied stand)
+          const p0 = b.pos > 0 && b.pos < this.kette.liste.length ? b.pos | 0 : 0;   // (Play nach Stop oder gewählte Variation: dort weiter)
           this.kette.pos = p0; this.kette.rest = this.kette.n[p0] || 1; this.kette.scharf = true;
-          x.tm_queue(this.kette.liste[p0]);
-        }
+          if (b.einschub != null && b.einschub >= 0 && b.einschub < NPAT) {        // gewählte Variation außerhalb der Kette: einmal, dann p0
+            this.kette.einschub = b.einschub | 0; x.tm_queue(this.kette.einschub);
+          } else x.tm_queue(this.kette.liste[p0]);
+        } else if (b.m != null && b.m >= 0 && b.m < NPAT) x.tm_queue(b.m | 0);    // ohne Kette: genau die gewählte Variation
+        this.kette.vor = null;
         this.letzter = -1; this.schritte = 0;
       } else {
         this.takt_anwenden(); this.weichAus(); this.ueb = null; this.sprung = null; this.autofillAn = false;
@@ -169,7 +172,17 @@ class TekkTon extends AudioWorkletProcessor {
         this.akzent = null; this.akzentMaske = false; this.live();
       }
       x.tm_play(b.an ? 1 : 0);
-    } else if (c === "muster") { x.tm_queue(b.m); if (!b.kette) this.kette.pos = -1; }
+    } else if (c === "muster") {
+      // art: wann ein Wechsel von Hand greift (0 sofort · 1 Schlag · 2 Takt · 3 Phrase) – braucht den Kern ab Tekk-Maschine 1.14
+      if (b.art != null && !b.kette && x.tm_queue_art) x.tm_queue_art(b.m, b.art | 0); else x.tm_queue(b.m);
+      const k = this.kette;
+      if (b.kpos != null && k.an && b.kpos >= 0 && b.kpos < k.liste.length) {   // die Lied-Kette läuft von hier weiter
+        k.pos = b.kpos | 0; k.rest = Math.max(1, b.krest | 0 || 1); k.scharf = false; k.vor = null;
+        k.einschub = b.einschub != null && b.einschub >= 0 ? b.einschub | 0 : -1;
+      } else if (!b.kette) k.pos = -1;
+    } else if (c === "master") {                         // Mastering-Werte (Kern ab Tekk-Maschine 1.10)
+      if (x.tm_master) for (const [id, v] of b.w || []) x.tm_master(id | 0, +v);
+    }
     else if (c === "trig") x.tm_trigger(b.t, b.n || 0, b.v == null ? 110 : b.v);
     else if (c === "los") x.tm_release(b.t);
     else if (c === "szene") x.tm_szene(b.v & 255);
@@ -221,6 +234,7 @@ class TekkTon extends AudioWorkletProcessor {
       const k = this.kette;
       k.an = !!b.an; k.liste = b.liste || []; k.n = b.n || [];
       if (!k.an || !k.liste.length) k.pos = -1; else if (k.pos >= k.liste.length) k.pos = 0;
+      if (b.pos == null) k.einschub = -1;
       if (k.an && b.pos != null && b.pos >= 0 && b.pos < k.liste.length) { k.pos = b.pos | 0; k.rest = Math.max(1, b.rest | 0 || 1); k.scharf = false; }   // (neu gewürfelt: hier geht das Lied weiter)
     } else if (c === "autofill") this.autofill = b.n | 0;
     else if (c === "akzente") this.akzente = !!b.an;
@@ -354,7 +368,13 @@ class TekkTon extends AudioWorkletProcessor {
       if (k.an && k.pos >= 0 && k.liste.length && z[3] < 0 && !this.ueb && !this.sprung) {
         const ln = this.plen[this.cur] || 16;
         if (pos < ln - 8) { k.scharf = true; k.vor = null; }
-        else if (k.scharf && this.cur === k.liste[k.pos % k.liste.length]) {
+        else if (k.scharf && k.einschub >= 0 && this.cur === k.einschub) {     // die gewählte Variation (nicht in der Kette) ist einmal durch
+          k.scharf = false; k.einschub = -1;
+          k.rest = k.n[k.pos % k.liste.length] || 1;
+          const nx = k.liste[k.pos % k.liste.length];
+          if (nx !== this.cur) { x.tm_queue(nx); this.akzentPlanen(this.cur, nx); }
+        }
+        else if (k.scharf && k.einschub < 0 && this.cur === k.liste[k.pos % k.liste.length]) {
           k.scharf = false;
           k.vor = [k.pos, k.rest];                         // für die Anzeige: bis zur Eins läuft noch dieser Eintrag, dieser Durchlauf
           if (--k.rest <= 0) {

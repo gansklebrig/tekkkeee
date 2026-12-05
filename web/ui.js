@@ -157,8 +157,10 @@ function dichteMaske(m, t) {                       // welche gesetzten Schritte 
   gesetzt.sort((a, b) => rang(a) - rang(b) || a - b);
   return new Set(gesetzt.slice(0, Math.max(1, Math.ceil((gesetzt.length * d) / 100))));
 }
+const SCHRITT_STD = [100, 0, 1, 100, 1, 0, 0];
 function schrittSetzen(t, pos, s) {
-  M().spuren[t][pos] = s;
+  // nie ein kurzer Schritt im Projekt (wie Tekk-Maschine 1.13: sonst ändert Speichern/Laden ihn)
+  M().spuren[t][pos] = s ? s.concat(SCHRITT_STD.slice(s.length)).slice(0, 7) : s;
   musterSenden([t]);
 }
 function neuerSchritt(t) {

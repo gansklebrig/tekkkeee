@@ -45,7 +45,7 @@ async function starten(melden) {
   melden("Würfel", 0.7);
   const FS = pyodide.FS;
   for (const o of ["/app", "/app/samples", "/app/samples/frei", "/daten"]) FS.mkdir(o);
-  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py"];
+  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py"];
   const texte = await Promise.all(dateien.map((f) => fetch("py/" + f).then((r) => r.text())));
   dateien.forEach((f, i) => FS.writeFile("/app/" + f, texte[i]));
   FS.writeFile("/app/api.py", await (await fetch("api.py")).text());
@@ -236,6 +236,7 @@ async function allesSenden(imTakt) {
     liste.forEach(ton);
     ton({ c: "muster", m: p.akt, kette: true });
   }
+  masterSenden();
   T.seite = Math.min(T.seite, ((p.muster[p.akt].len - 1) / 16) | 0);
   geaendert();
   if (window.zeichnen) window.zeichnen();
@@ -250,7 +251,10 @@ function wechselAntwort(a) {
   if (T.wechsel && !a.laeuft) wechselFertig(a.alles);
 }
 function wechselSchritt(z) {
-  try { wechselAntwort(py("wechsel_schritt", Array.from(z.subarray(0, 8)))); }
+  // hat der Nutzer inzwischen etwas am neuen Track geändert, bekommt der Übergang den Stand (sonst würde er es am Ende zurückdrehen)
+  let stand = null;
+  if (T.aendNr !== T.wechselNr) { T.wechselNr = T.aendNr; stand = { g: T.p.g, p: T.p.spuren.map((sp) => sp.p) }; }
+  try { wechselAntwort(py("wechsel_schritt", Array.from(z.subarray(0, 8)), stand)); }
   catch (e) { wechselFertig(true); if (window.melde) window.melde("Übergang abgebrochen: " + e, 4); }
 }
 /* Solange der Übergang läuft, füllt sich der Würfel oben von links und blinkt – danach ist er wieder normal. */
@@ -267,6 +271,7 @@ function wechselFertig(alles) {
   wuerfelFort(null);
   if (alles) return allesSenden();               // abgebrochen (Stop): der neue Track steht sofort komplett da
   einstBefehle().forEach(ton);                   // Lied-Kette, Metronom, Solo: wieder so, wie sie eingestellt sind
+  masterSenden();                                // (Mastering-Profil des neuen Stils)
   if (T.ketteWeiter && T.e.lied) ton({ c: "kette", an: true, liste: T.p.kette || [], n: T.p.kette_n || [], pos: T.ketteWeiter.pos, rest: T.ketteWeiter.rest });
   T.ketteWeiter = null;
   geaendert();
@@ -311,6 +316,14 @@ function musterSenden(spuren, m) {
   geaendert();
 }
 function spurSenden(t) { py("befehle_spur", T.p, t).forEach(ton); geaendert(); }
+/* Mastering: der Kern hat es ab Werk aus – die Werte (Profil je Stil, Lautheit, Wärme, Breite) rechnet mastering.py wie am Zynthian */
+function masterSenden() {
+  try {
+    const w = py("master_werte", { master_an: T.e.master_an !== false, master_laut: T.e.master_laut, master_waerme: T.e.master_waerme,
+      master_breite: T.e.master_breite, master_profil: T.e.master_profil }, T.p.stil || "", T.e.master_einfach ? 0 : 1);
+    ton({ c: "master", w });
+  } catch (e) { /* ohne Mastering geht es auch */ }
+}
 function ketteSenden() { ton({ c: "kette", an: T.e.lied, liste: T.p.kette || [], n: T.p.kette_n || [] }); }
 
 // ------------------------------------------------------------------------------------------------ merken, sichern, Projekte
@@ -327,6 +340,7 @@ function zurueck() {
 }
 let sicherZeit = null;
 function geaendert() {
+  T.aendNr = (T.aendNr | 0) + 1;
   clearTimeout(sicherZeit);
   sicherZeit = setTimeout(sichern, 1200);
 }

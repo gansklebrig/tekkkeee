@@ -9,7 +9,7 @@ CLANG="${CLANG:-clang}"
   -Wall -Wextra -Wno-unused-parameter \
   -Wl,--no-entry -Wl,--export-dynamic -Wl,--allow-undefined -Wl,--initial-memory=8388608 -Wl,-z,stack-size=262144 \
   -Wl,--export=tm_init -Wl,--export=tm_set_g -Wl,--export=tm_get_g -Wl,--export=tm_set_p -Wl,--export=tm_set_len \
-  -Wl,--export=tm_set_tlen -Wl,--export=tm_set_sample -Wl,--export=tm_set_mip -Wl,--export=tm_play -Wl,--export=tm_szene -Wl,--export=tm_queue \
+  -Wl,--export=tm_set_tlen -Wl,--export=tm_set_sample -Wl,--export=tm_set_mip -Wl,--export=tm_play -Wl,--export=tm_szene -Wl,--export=tm_queue -Wl,--export=tm_queue_art -Wl,--export=tm_master -Wl,--export=tm_master_get \
   -Wl,--export=tm_trigger -Wl,--export=tm_release -Wl,--export=tm_pad -Wl,--export=tm_pad_stop -Wl,--export=tm_pad_send -Wl,--export=tm_pad_fx -Wl,--export=tm_pad_radio \
   -Wl,--export=tw_ein_l -Wl,--export=tw_ein_r -Wl,--export=tw_aus_l -Wl,--export=tw_aus_r -Wl,--export=tw_zustand \
   -Wl,--export=tw_schritte -Wl,--export=tw_midi_ein -Wl,--export=tw_midi_aus -Wl,--export=tw_schritt_bytes \

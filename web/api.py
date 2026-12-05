@@ -19,6 +19,7 @@ if "numpy" not in sys.modules:                     # klang.py rechnet auf dem Zy
 import generator                                   # noqa: E402
 import geschmack                                   # noqa: E402
 import klang                                       # noqa: E402
+import mastering                                   # noqa: E402
 import modell as M                                 # noqa: E402
 import presets as PR                               # noqa: E402
 import pads                                        # noqa: E402
@@ -357,11 +358,65 @@ def wechsel_start(alt, neu_p, z, stotter=0, art=None, ziel=None):
     return _w_antwort()
 
 
-def wechsel_schritt(z):
-    """rund 37-mal je Sekunde mit dem Zustand der Ton-Maschine: Blenden fahren, vor jeder Eins die fälligen Etappen schicken"""
+def _nachfuehren(stand):
+    """Eingriffe aus der Oberfläche in den Track des Übergangs übernehmen (Regler, Stumm, Klang-Werte, Tempo, Variation) –
+    wechsel.py vergleicht sie mit dem Stand, mit dem der neue Track ankam, und passt alles, was es danach schickt, daran an.
+    So springt am Ende des Übergangs nichts zurück (wie am Zynthian ab 1.09)."""
+    p = _W.projekt
+    if not p or not isinstance(stand, dict):
+        return
+    g = stand.get("g")
+    if isinstance(g, dict):
+        p["g"].update({k: v for k, v in g.items() if k in p["g"]})
+    for t, sp in enumerate((stand.get("p") or [])[:M.NT]):
+        if isinstance(sp, dict):
+            p["spuren"][t]["p"].update({k: v for k, v in sp.items() if k in p["spuren"][t]["p"]})
+    live = stand.get("live")
+    if isinstance(live, dict):
+        _W.live.update({k: bool(v) for k, v in live.items() if k in _W.live})
+
+
+def wechsel_schritt(z, stand=None):
+    """rund 37-mal je Sekunde mit dem Zustand der Ton-Maschine: Blenden fahren, vor jeder Eins die fälligen Etappen schicken.
+    stand: was der Nutzer inzwischen am neuen Track geändert hat (nur wenn sich etwas geändert hat)"""
     _W.z = z
+    if stand:
+        _nachfuehren(stand)
     wechsel.schritt(_W)
     return _w_antwort()
+
+
+def wechsel_variation(m):
+    """mitten im Übergang eine Variation gewählt: dabei bleibt es auch danach (wie am Zynthian)"""
+    if _W.wue is not None and _W.projekt is not None and 0 <= int(m) < M.NPAT:
+        _W.wue["danach"] = None
+        _W.wue["m"] = int(m)
+        _W.projekt["akt"] = int(m)
+    return True
+
+
+# ---- Variationen außerhalb der Lied-Kette (ab 1.48, wie Tekk-Maschine 1.14): dieselben Regeln wie am Zynthian ----
+def kette_einbauen(p, m, nach=None, halt=None):
+    """→ [kette, kette_n, stelle, ersetzt]"""
+    return list(M.kette_einbauen(p, int(m), nach=None if nach is None else int(nach), halt=None if halt is None else int(halt)))
+
+
+def kette_ab_hier(p, vorn, m, saat=0):
+    """→ [kette, kette_n]"""
+    return list(generator.kette_ab_hier(p, int(vorn), int(m), saat=int(saat)))
+
+
+# ---- Mastering (wie Tekk-Maschine 1.10/1.11): der Kern hat es ab Werk aus – die Werte kommen von hier ----
+def master_werte(e, stil, stufe=1):
+    return mastering.werte(e or {}, stil, int(stufe))
+
+
+def master_info():
+    return {"lautheit": [[k, n, v] for k, n, v in mastering.LAUTHEIT], "profile": list(mastering.PROFILE), "profil_text": mastering.PROFIL_TEXT}
+
+
+def master_profil(stil):
+    return mastering.profil_fuer(stil)
 
 
 def wechsel_ende():
@@ -371,7 +426,8 @@ def wechsel_ende():
     return True
 
 
-_ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
+_ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
+                                    kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
