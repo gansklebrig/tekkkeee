@@ -143,7 +143,9 @@ async function ablauf(p, name) {
       leise = Math.min(leise, sp); laut = Math.max(laut, sp);
       if (st === 0) break;
     }
-    const bruecke = /Nebel|Echo/.test(art || "");
+    // Nebel/Echo sind eine Brücke durch die Stille; seit Kern 1.12 hat Dub selbst Einbrüche (Dub-Mischer: nur noch Echo-Fahnen) –
+    // kommt der Übergang von Dub, darf es dort kurz so leise sein wie im Dub selbst
+    const bruecke = /Nebel|Echo/.test(art || "") || ziel === "Psycore";
     pruefe(gesehen >= 1 && !!art, `weicher Wechsel nach ${ziel}: lief gar nicht (${art})`);
     pruefe(!(await T(p, "T.wechsel")), `weicher Wechsel nach ${ziel} (${art}): wird nicht fertig`);
     pruefe(blinkt && !(await p.evaluate(() => document.getElementById("wurf").classList.contains("uebergang"))), `weicher Wechsel nach ${ziel}: der Würfel zeigt den Übergang nicht an (oder hört nicht auf)`);
