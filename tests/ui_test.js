@@ -145,11 +145,13 @@ async function ablauf(p, name) {
     }
     // Nebel/Echo sind eine Brücke durch die Stille; seit Kern 1.12 hat Dub selbst Einbrüche (Dub-Mischer: nur noch Echo-Fahnen) –
     // kommt der Übergang von Dub, darf es dort kurz so leise sein wie im Dub selbst
-    const bruecke = /Nebel|Echo/.test(art || "") || ziel === "Psycore";
+    const bruecke = /Nebel|Echo/.test(art || "");
+    const vonDub = ziel === "Psycore";              // (die Reihe ist Hardtekk → Dub → Psycore)
     pruefe(gesehen >= 1 && !!art, `weicher Wechsel nach ${ziel}: lief gar nicht (${art})`);
     pruefe(!(await T(p, "T.wechsel")), `weicher Wechsel nach ${ziel} (${art}): wird nicht fertig`);
     pruefe(blinkt && !(await p.evaluate(() => document.getElementById("wurf").classList.contains("uebergang"))), `weicher Wechsel nach ${ziel}: der Würfel zeigt den Übergang nicht an (oder hört nicht auf)`);
-    pruefe(leise > (bruecke ? 0.0005 : 0.01), `weicher Wechsel nach ${ziel} (${art}): zwischendurch still (${leise.toFixed(4)})`);
+    if (vonDub) pruefe(laut > 0.05, `weicher Wechsel nach ${ziel} (${art}): gar nicht zu hören (${laut.toFixed(4)})`);
+    else pruefe(leise > (bruecke ? 0.0005 : 0.01), `weicher Wechsel nach ${ziel} (${art}): zwischendurch still (${leise.toFixed(4)})`);
     pruefe(laut <= 1.0001, `weicher Wechsel nach ${ziel} (${art}): übersteuert`);
     pruefe((await pegel(p, 900)) > 0.02 && (await T(p, "T.p.stil")) === ziel, `weicher Wechsel nach ${ziel} (${art}): danach kein Ton`);
     pruefe((await T(p, "T.z[0]")) > 0.5, `weicher Wechsel nach ${ziel}: läuft danach nicht weiter`);
