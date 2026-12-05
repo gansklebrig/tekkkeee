@@ -89,9 +89,9 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("DJ-Pult", ["/usr/local/bin/zynsimple-dj", "dj"], "/usr/local/bin/zynsimple-dj"),
              ("Barden Beats", ["/usr/local/bin/imres-modus", "imres"], "/usr/local/bin/imres-modus"),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
-STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": True, "midi_kanal": 0, "metronom": False,
+STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": True, "midi_thru": True, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -122,6 +122,18 @@ def version():
             return f.read().strip()
     except OSError:
         return "?"
+
+
+def midi_umstellen(e):
+    """Einmalig (1.04): ältere Einstellungen auf den sicheren MIDI-Stand bringen. Auf der Bühne spielte die Handpan die gewählte
+    Spur und der Synth an der DIN-Buchse bekam alle Spuren der Maschine. Jetzt: gespielte Noten nur mithören, keine Noten der
+    Maschine nach außen. Danach gilt, was eingestellt wird. → True, wenn umgestellt wurde (dann speichern)."""
+    if e.get("midi_v2"):
+        return False
+    e["noten_senden"] = False
+    e["midi_stumm"] = True
+    e["midi_v2"] = True
+    return True
 
 
 def json_laden(pfad, standard):
@@ -478,6 +490,8 @@ class App:
         os.makedirs(PROJEKTE, exist_ok=True)
         erster_start = not os.path.exists(EINST)
         self.e = json_laden(EINST, STANDARD)
+        if midi_umstellen(self.e):
+            json_speichern(EINST, self.e)
         pygame.init()
         pygame.mouse.set_visible(bool(os.environ.get("TM_FENSTER")))
         self.bild_neu()
@@ -728,7 +742,7 @@ class App:
         t.cmd(c="g", k="midi_ch", v=e["midi_kanal"])
         t.cmd(c="g", k="midi_track", v=-1 if e.get("midi_stumm") else self.spur)
         t.cmd(c="g", k="rec", v=1 if self.rec else 0)
-        t.cmd(c="midi", ein_aus=e["ein_aus"], aus_aus=e["aus_aus"])
+        t.cmd(c="midi", ein_aus=e["ein_aus"], aus_aus=e["aus_aus"], thru=bool(e.get("midi_thru", True)))
 
     def eigen_laden(self, t, anspielen=False):
         """Spur mit eigenem („datei.wav“) oder mitgeliefertem freien Klang („frei/kick Tek“): den Sample-Platz bestimmen
@@ -1636,6 +1650,26 @@ class App:
                    (f" · Lied: {self.projekt['form']}" if self.e.get("lied") and self.projekt.get("form") else "") +
                    f" · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 5)
 
+    # ---- MIDI-Thru: Stand fürs Menü (kommt alle 2 s mit der Geräteliste aus der Ton-Maschine) ----
+    def thru_text(self):
+        if not self.e.get("midi_thru", True):
+            return "aus – nichts wird weitergeleitet"
+        tl = self.geraete.get("thru_letzt")
+        if not tl:
+            return "an · noch nichts angekommen"
+        try:
+            vor = max(0, int(time.time() - float(tl[1])))
+        except (TypeError, ValueError, IndexError):
+            return "an"
+        return f"an · zuletzt weitergeleitet: {tl[0]} vor {vor} s" if vor < 3600 else f"an · zuletzt weitergeleitet: {tl[0]} vor über einer Stunde"
+
+    def din_text(self):
+        d = self.geraete.get("din", "")
+        if d == "direkt" and self.geraete.get("din_baud"):
+            return "DIN-Buchse direkt · " + self.geraete["din_baud"]
+        return {"direkt": "DIN-Buchse direkt", "über JACK": "über JACK", "belegt": "DIN-Buchse belegt (ein anderes Programm hat sie)",
+                "geht nicht": "DIN-Buchse lässt sich nicht öffnen"}.get(d, "nicht gefunden")
+
     # ---- Mithören: gespielte Noten (Handpan …) → Tonart ----
     def gehoert_text(self):
         jetzt = time.monotonic()
@@ -2190,15 +2224,20 @@ class App:
         z += [{"kopf": True, "text": "Takt und MIDI"},
               {"text": "Takt kommt von", "wert": lambda: "außen (MIDI-Clock)" if e["clock"] == "extern" else "dieser Maschine", "dreh": wahl("clock", ["intern", "extern"])},
               {"text": "Takt nach außen senden (Clock, Start, Stop)", "wert": janein("clock_senden"), "dreh": schalter("clock_senden")},
-              {"text": "Noten nach außen senden (Kanal je Spur im Klang)", "wert": janein("noten_senden"), "dreh": schalter("noten_senden")},
+              {"text": "MIDI-Thru: was an den Eingängen ankommt, geht an die Ausgänge weiter", "wert": janein("midi_thru"), "dreh": schalter("midi_thru")},
+              {"text": "MIDI-Thru", "wert": self.thru_text},
+              {"text": "DIN-Eingang", "wert": self.din_text},
+              {"text": "Noten der Maschine nach außen senden (alle Spuren, Kanal je Spur im Klang)", "wert": janein("noten_senden"), "dreh": schalter("noten_senden")},
               {"text": "MIDI-Kanal für gespielte Noten", "wert": lambda: "alle" if not e["midi_kanal"] else str(e["midi_kanal"]),
                "dreh": lambda d: (e.__setitem__("midi_kanal", (e["midi_kanal"] + d) % 17), json_speichern(EINST, e), self.einst_senden())},
               {"text": "Metronom", "wert": janein("metronom"), "dreh": schalter("metronom")},
               {"kopf": True, "text": "Mitspielen: Handpan oder Tastatur per MIDI"},
+              {"text": "MIDI-Thru", "wert": self.thru_text},
               {"text": "Gehört", "wert": self.gehoert_text},
               {"text": "Tonart daraus", "wert": self.tonart_text, "ok": self.tonart_aus_gehoert},
               {"text": "Tonart folgt von selbst dem, was gespielt wird", "wert": janein("tonart_folgt"), "dreh": schalter("tonart_folgt", False)},
-              {"text": "Gespielte Noten nur mithören (lösen keinen Klang aus)", "wert": janein("midi_stumm"), "dreh": schalter("midi_stumm")},
+              {"text": "Gespielte Noten (Handpan, Keytar …) lösen einen Klang der Maschine aus", "wert": lambda: "aus" if e["midi_stumm"] else "an",
+               "dreh": schalter("midi_stumm")},
               {"text": "Instrumente in mehreren Lagen (je Ton die nächste Aufnahme)", "wert": janein("lagen"),
                "dreh": lambda d=0: (e.__setitem__("lagen", not e["lagen"]), json_speichern(EINST, e), self.alles_senden())}]
         for name in self.geraete.get("ein", []):

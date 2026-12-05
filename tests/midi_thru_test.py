@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""MIDI-Thru und Handpan (1.04) – was auf der Bühne schiefging, darf nie wiederkommen:
+  • DIN rein (mit Running Status) → genau die Kanal-Nachrichten raus an der DIN-Buchse; Clock, SysEx, Active Sensing nicht
+  • Thru und eigene Nachrichten mischen sich nie mitten in einer Nachricht (eine Attrappe statt /dev/ttyAMA0)
+  • keine Rückkopplung an das Gerät, von dem es kam; keine Noten an ein Gerät, das selbst spielt
+  • alte Einstellungen werden genau einmal umgestellt (nur mithören, keine Noten nach außen)
+  • nur mithören = kein Klang; Noten nach außen aus = keine Noten der Spuren am Ausgang
+    python3 tests/midi_thru_test.py"""
+import os
+import socket
+import sys
+import tempfile
+import threading
+import time
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HIER))
+TMP = tempfile.mkdtemp(prefix="tekk-thru-")
+os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
+                  TM_TON_SOCK=TMP + "/ton.sock", TM_TON_SHM=TMP + "/zustand", TM_GERAETE=TMP + "/geraete.json",
+                  TM_DIN=TMP + "/gibt-es-nicht", TM_KEIN_DIN="1", TM_KEINE_BERICHTE="1")
+
+import numpy as np  # noqa: E402
+
+import generator  # noqa: E402
+import maschine  # noqa: E402
+import modell  # noqa: E402
+
+fehler = []
+
+
+def pruef(ok, text):
+    print(("  ✓ " if ok else "  ✗ ") + text, flush=True)
+    if not ok:
+        fehler.append(text)
+
+
+def zerlegen(daten):
+    """streng: jede Nachricht muss mit ihrem Statusbyte beginnen und vollständig sein (kein Running Status, nichts gemischt)"""
+    raus, i = [], 0
+    while i < len(daten):
+        st = daten[i]
+        if not 0x80 <= st <= 0xEF:
+            return None, f"Byte {i}: {st:#x} ist kein Statusbyte einer Kanal-Nachricht"
+        n = 2 if st & 0xF0 in (0xC0, 0xD0) else 3
+        teil = daten[i:i + n]
+        if len(teil) < n or any(b & 0x80 for b in teil[1:]):
+            return None, f"Byte {i}: Nachricht {teil.hex()} unvollständig oder gemischt"
+        raus.append(bytes(teil))
+        i += n
+    return raus, ""
+
+
+def lesen_bis(sock, n_bytes, zeit=3.0):
+    sock.settimeout(0.2)
+    d = b""
+    ende = time.time() + zeit
+    while len(d) < n_bytes and time.time() < ende:
+        try:
+            d += sock.recv(65536)
+        except socket.timeout:
+            pass
+    return d
+
+
+# ---------- 1. Running Status beim Lesen ----------
+print("Running Status und Filter beim Lesen der DIN-Buchse")
+L = maschine.MidiLeser()
+roh = bytes([0x90, 60, 100, 62, 100,          # Note an + Running Status
+             0xF8,                            # Clock mitten zwischen zwei Nachrichten
+             64, 0xF8, 90,                    # … und mitten in einer Nachricht
+             0xFE,                            # Active Sensing
+             0xF0, 0x41, 0x10, 0x42, 0xF7,    # SysEx hebt den Running Status auf
+             65, 100,                         # → diese Datenbytes gehören zu nichts
+             0xB0, 7, 100, 10, 64,            # CC + Running Status
+             0xC0, 5, 6,                      # Programmwechsel + Running Status (1 Datenbyte)
+             0xF2, 1, 2,                      # Song-Position (System-Common) – verworfen, hebt Running Status auf
+             3,                               # → gehört zu nichts
+             0xE1, 0, 64, 0x81, 60, 0])
+nachrichten = L.futter(roh[:7]) + L.futter(roh[7:])          # in zwei Stücken, wie es aus os.read kommt
+kanal = [m for m in nachrichten if maschine.kanal_nachricht(m)]
+soll = [bytes([0x90, 60, 100]), bytes([0x90, 62, 100]), bytes([0x90, 64, 90]), bytes([0xB0, 7, 100]), bytes([0xB0, 10, 64]),
+        bytes([0xC0, 5]), bytes([0xC0, 6]), bytes([0xE1, 0, 64]), bytes([0x81, 60, 0])]
+pruef(kanal == soll, "Running Status aufgelöst, jede Nachricht mit Statusbyte: " + " ".join(m.hex() for m in kanal))
+pruef([m for m in nachrichten if not maschine.kanal_nachricht(m)] == [b"\xf8", b"\xf8", b"\xfe"],
+      "Echtzeit-Bytes kommen einzeln heraus (für den Takt), SysEx und Song-Position gar nicht")
+
+# ---------- 2. Thru an der DIN-Buchse (Attrappe statt /dev/ttyAMA0) ----------
+print("Thru: DIN rein → DIN raus")
+m = maschine.Maschine()
+geraet, buchse = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)    # „geraet“: Handpan/Synth-Seite, „buchse“: das fd der Maschine
+m.din_fd = buchse.fileno()
+m.din_status = "direkt"
+threading.Thread(target=m._din_lesen, daemon=True).start()
+threading.Thread(target=m._din_schreiben, daemon=True).start()
+geraet.sendall(roh)
+d = lesen_bis(geraet, sum(len(x) for x in soll))
+teile, grund = zerlegen(d)
+pruef(teile == soll, f"am DIN-Ausgang genau die Kanal-Nachrichten, ohne Clock/SysEx/Active Sensing ({d.hex()}) {grund}")
+pruef(m.thru_letzt is not None and maschine.nachricht_text(m.thru_letzt[0]) == "C4 los", "„zuletzt weitergeleitet“ steht für die Anzeige bereit")
+pruef(len(m.roh_ein) >= len(soll), "dieselben Noten gehen auch an die Maschine (Gehört, Tonart)")
+m.roh_ein.clear()
+st = m.geraete()
+pruef(st.get("din") == "direkt" and st.get("thru") is True and st.get("thru_letzt") and st["thru_letzt"][0] == "C4 los",
+      "Geräteliste für das Menü: DIN direkt, Thru an, letzte Nachricht")
+
+print("Thru und eigene Nachrichten gleichzeitig: nie gemischt")
+N = 3000
+stopp = threading.Event()
+
+
+def eigene():
+    for i in range(N):
+        while True:
+            try:
+                m.roh_aus.put_nowait(bytes([0x95, i % 128, 1 + i % 120]))       # Kanal 6: „von der Maschine“
+                break
+            except Exception:
+                time.sleep(0.001)
+
+
+def handpan():
+    for i in range(N):
+        geraet.sendall(bytes([0x90, i % 128, 1 + i % 120]) if i % 2 or i == 0 else bytes([i % 128, 1 + i % 120]))   # mal mit, mal ohne Statusbyte
+    geraet.sendall(bytes([0x90, 0, 1]))                                                                 # das letzte wieder vollständig
+
+
+a, b = threading.Thread(target=eigene), threading.Thread(target=handpan)
+a.start()
+b.start()
+d = lesen_bis(geraet, 3 * (2 * N + 1), 20.0)
+a.join()
+b.join()
+teile, grund = zerlegen(d)
+pruef(teile is not None, "jede Nachricht am Ausgang ist ganz – " + (grund or f"{len(d)} Bytes, {len(teile or [])} Nachrichten"))
+if teile:
+    von_thru = [t for t in teile if t[0] == 0x90]
+    von_uns = [t for t in teile if t[0] == 0x95]
+    pruef(len(von_thru) == N + 1 and len(von_uns) == N, f"nichts verloren: {len(von_thru)} weitergeleitet, {len(von_uns)} eigene")
+    pruef([t[1] for t in von_thru[:-1]] == [i % 128 for i in range(N)], "weitergeleitete Noten in der richtigen Reihenfolge")
+m.roh_ein.clear()
+
+print("Thru aus und Ausgang abgeschaltet")
+m.thru = False
+geraet.sendall(bytes([0x90, 70, 100]))
+pruef(lesen_bis(geraet, 1, 0.6) == b"", "Thru aus: nichts geht weiter")
+m.thru = True
+m.aus_aus = {"MIDI-Buchse"}
+geraet.sendall(bytes([0x90, 71, 100]))
+pruef(lesen_bis(geraet, 1, 0.6) == b"", "Ausgang „MIDI-Buchse“ abgeschaltet: nichts geht hinaus")
+m.aus_aus = set()
+m.laeuft = False
+geraet.close()
+
+print("31250 Baud an der DIN-Buchse (stty kennt das nicht)")
+try:
+    import pty
+    _haupt, _neben = pty.openpty()
+    pruef(maschine.baud_setzen(_neben, 31250), "31250 Baud lassen sich über termios2 setzen (an einem Pseudo-Terminal geprobt)")
+except OSError as e_:
+    print("   (kein Pseudo-Terminal:", e_, ")")
+
+# ---------- 3. Wohin darf was (JACK: ein Ausgang je Gerät) ----------
+print("Rückkopplung und Spieler-Schutz")
+S = maschine.geraet_schluessel
+usb_ein = S(["system:midi_capture_3", "alsa_pcm:in-hw-2-0-0-Arturia-BeatStep-Pro-MIDI-1"])
+usb_aus = S(["system:midi_playback_3", "alsa_pcm:out-hw-2-0-0-Arturia-BeatStep-Pro-MIDI-1"])
+pruef(usb_ein == usb_aus and usb_ein, f"Ein- und Ausgang desselben USB-Geräts haben denselben Schlüssel ({usb_ein})")
+pruef(S(["a2j:Neotone [24] (capture): Neotone MIDI 1"]) == S(["a2j:Neotone [24] (playback): Neotone MIDI 1"]), "… auch bei a2j-Namen")
+synth = S(["alsa_pcm:out-hw-3-0-0-Streichfett-MIDI-1"])
+pruef(synth != usb_ein, "verschiedene Geräte bleiben verschieden")
+pruef(maschine.ist_din_name(["ttymidi:MIDI_in"]) and not maschine.ist_din_name([usb_ein]), "DIN über JACK wird erkannt")
+
+uhr = (5, b"\xf8")
+note = (7, bytes([0x92, 48, 100]))
+thru = [(3, bytes([0x90, 60, 90]), usb_ein, False), (9, bytes([0x90, 62, 90]), "din-buchse", True)]
+ev, n = maschine.ziel_ereignisse(usb_aus, False, [uhr, note], thru, frozenset())
+pruef(bytes([0x90, 60, 90]) not in [d for _, d in ev], "Thru geht nie an das Gerät zurück, von dem es kam")
+pruef(bytes([0x90, 62, 90]) in [d for _, d in ev] and n == 1, "… was von der DIN-Buchse kam, schon")
+pruef([o for o, _ in ev] == sorted(o for o, _ in ev), "Ereignisse je Block in zeitlicher Folge (JACK verlangt das)")
+ev, n = maschine.ziel_ereignisse(synth, False, [uhr], thru, frozenset())
+pruef(n == 2 and len(ev) == 3, "ein Synth bekommt alles Weitergeleitete und den Takt")
+ev, n = maschine.ziel_ereignisse(usb_aus, False, [uhr, note], thru, frozenset([usb_ein]))
+pruef(ev == [uhr] and n == 0, "an ein Gerät, das selbst Noten spielt: keine Noten der Maschine, kein Thru – nur der Takt")
+din = S(["ttymidi:MIDI_out"])
+ev, n = maschine.ziel_ereignisse(din, True, [uhr, note], [(3, bytes([0x90, 60, 90]), S(["ttymidi:MIDI_in"]), True)],
+                                 frozenset([S(["ttymidi:MIDI_in"])]))
+pruef(n == 1 and note in ev, "DIN-Buchse über JACK: Eingang (Handpan) und Ausgang (Synth) sind zwei Geräte – Thru und Takt gehen hinaus")
+
+m2 = maschine.Maschine.__new__(maschine.Maschine)
+m2.noten_von = {"a": time.monotonic(), "b": time.monotonic() - maschine.Maschine.SPIELER_ZEIT - 1}
+m2.spieler_neu()
+pruef(m2.spieler == frozenset(["a"]), "„spielt selbst“ gilt nur für Geräte mit Noten in den letzten Minuten")
+
+# ---------- 4. Klang-Kern: nur mithören, keine Noten nach außen ----------
+print("Klang-Kern")
+RATE, BLOCK = 48000, 256
+k = maschine.Kern(RATE)
+m3 = maschine.Maschine()
+m3.kern = k
+m3._sicher_voreinstellen()
+m3.befehl({"c": "midi", "ein_aus": [], "aus_aus": [], "thru": False})
+pruef(m3.thru is False, "die Oberfläche schaltet Thru über den Befehl „midi“")
+m3.befehl({"c": "midi", "ein_aus": [], "aus_aus": []})
+pruef(m3.thru is False, "… und ein älterer Befehl ohne „thru“ ändert daran nichts")
+a_, b_ = np.zeros(BLOCK, np.float32), np.zeros(BLOCK, np.float32)
+
+
+def rechnen(sek, midi_fn=None):
+    raus, spitze = [], 0.0
+    for i in range(int(sek * RATE / BLOCK)):
+        for _, d in k.block(BLOCK, None, None, a_, b_, midi_fn(i) if midi_fn else []):
+            raus.append(d)
+        spitze = max(spitze, float(np.abs(a_).max()), float(np.abs(b_).max()))
+    return raus, spitze
+
+
+p = generator.erzeugen("Tekk", saat=5)
+for bf in modell.befehle(p):
+    m3.befehl(bf)
+for t in range(modell.NT):
+    m3.befehl({"c": "p", "t": t, "k": modell.PI["midich"], "v": t + 1})
+m3._sicher_voreinstellen()                       # die Befehle oben laufen erst im Block; danach gilt wieder die sichere Voreinstellung
+rechnen(0.5)
+m3._sicher_voreinstellen()
+handpan_noten = lambda i: [(0, bytes([0x90, 50 + i % 20, 110]))] if i % 8 == 0 else ([(0, bytes([0x80, 50 + (i - 4) % 20, 0]))] if i % 8 == 4 else [])  # noqa: E731
+raus, spitze = rechnen(2.0, handpan_noten)
+pruef(spitze < 1e-4, f"nur mithören (Voreinstellung): gespielte Noten lösen keinen Klang aus (Spitze {spitze:.5f})")
+k.lib.tm_set_g(modell.GI["midi_track"], 0.0)
+raus, spitze = rechnen(1.0, handpan_noten)
+pruef(spitze > 1e-3, f"Gegenprobe: mit „lösen Klang aus: an“ klingt es (Spitze {spitze:.3f})")
+k.lib.tm_set_g(modell.GI["midi_track"], -1.0)
+k.lib.tm_play(1)
+raus, _ = rechnen(3.0)
+pruef(not any(d[0] & 0xF0 == 0x90 for d in raus), f"Noten nach außen aus (Voreinstellung): keine Spur-Noten am Ausgang ({len(raus)} Nachrichten, nur Takt)")
+k.lib.tm_set_g(modell.GI["notes_out"], 1.0)
+raus, _ = rechnen(3.0)
+pruef(any(d[0] & 0xF0 == 0x90 for d in raus), "Gegenprobe: eingeschaltet kommen die Spur-Noten")
+k.lib.tm_play(0)
+
+# ---------- 5. Einmalige Umstellung der Einstellungen ----------
+print("Einstellungen umstellen – genau einmal")
+import tekk  # noqa: E402
+alt = {"noten_senden": True, "midi_stumm": False}
+pruef(tekk.midi_umstellen(alt) and alt["noten_senden"] is False and alt["midi_stumm"] is True and alt["midi_v2"] is True,
+      "alte Einstellungen: Noten nach außen aus, gespielte Noten nur mithören")
+alt["noten_senden"] = True                       # danach schaltet der Nutzer es selbst wieder ein
+alt["midi_stumm"] = False
+pruef(not tekk.midi_umstellen(alt) and alt["noten_senden"] is True and alt["midi_stumm"] is False, "… danach gilt, was eingestellt ist")
+e = tekk.json_laden(TMP + "/fehlt.json", tekk.STANDARD)
+pruef(e["noten_senden"] is False and e["midi_stumm"] is True and e["midi_thru"] is True, "Voreinstellung: Thru an, nur mithören, keine Noten nach außen")
+
+print()
+if fehler:
+    print(f"{len(fehler)} Fehler")
+    sys.exit(1)
+print("MIDI-Thru: alles in Ordnung")
+os._exit(0)

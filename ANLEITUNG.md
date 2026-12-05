@@ -375,8 +375,9 @@ so verschiebt sie sich gegen die anderen und das Muster klingt länger nicht gle
   natürlicher. Von selbst an; abschalten: Einstellungen → „Instrumente in mehreren Lagen“.
 - **Mitspielen (Handpan, Tastatur per MIDI):** Einstellungen → „Mitspielen“. „Gehört“ zeigt die zuletzt gespielten Töne,
   „Tonart daraus“ die erkannte Tonart (tiefster wiederholter Ton = Grundton, engste passende Tonleiter) – antippen stellt den
-  Track darauf um. „Tonart folgt von selbst“ macht das laufend. „Nur mithören“ sorgt dafür, dass die gespielten Noten keinen
-  Klang der Maschine auslösen. Das Tempo kommt wie immer per Tipp auf TEMPO.
+  Track darauf um. „Tonart folgt von selbst“ macht das laufend. Ob die gespielten Noten einen
+  Klang der Maschine auslösen, schaltet die Zeile „Gespielte Noten (Handpan, Keytar …) lösen einen Klang der Maschine aus“
+  (Standard: aus – nur mithören). Das Tempo kommt wie immer per Tipp auf TEMPO.
 
 ## Sparsame Updates
 
@@ -1501,3 +1502,32 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
 - Auch die Wellenbilder der Pads werden im Hintergrund gelesen – die Oberfläche wartet nie auf die Karte.
 - Updates installieren sich jetzt „leise“ (niedrigste Priorität beim Schreiben auf die Karte und bei der Rechenzeit) –
   läuft dabei Musik, merkt man davon nichts.
+
+## Neu in Version 1.04: Handpan und MIDI-Thru
+
+Bei einer Vorführung spielte die Handpan an der DIN-Buchse wahllos Klänge der Maschine, alles war viel zu laut, und beim
+Synth am DIN-Ausgang (Streichfett) kam nicht das an, was gespielt wurde, sondern die Spuren der Tekk-Maschine. Das ist jetzt
+anders:
+
+- **Handpan nur mithören.** Gespielte Noten (Handpan, Keytar …) lösen keinen Klang der Maschine mehr aus. „Gehört“ zeigt
+  die Töne weiter, „Tonart daraus“ und „Tonart folgt von selbst“ funktionieren wie bisher. Wer doch wieder mit der Handpan
+  eine Spur spielen will: Menü → Mitspielen → „Gespielte Noten (Handpan, Keytar …) lösen einen Klang der Maschine aus“ auf „an“.
+- **MIDI-Thru, Standard an.** Was an den MIDI-Eingängen ankommt (Note an/aus, Aftertouch, Regler, Programmwechsel,
+  Pitchbend), geht unverändert an die Ausgänge weiter: Handpan an der DIN-Buchse → Synth am DIN-Ausgang, und auch an
+  angeschlossene USB-Synths. Takt, Start/Stop und SysEx gehen nicht weiter (den Takt schickt die Maschine selbst, wenn
+  eingestellt). Nie zurück an das Gerät, von dem es kam, und nie an ein Gerät, das selbst Noten spielt – so entstehen keine
+  Schleifen. An der DIN-Buchse geht es gleich beim Lesen wieder hinaus, ohne Umweg über den Ton – so kurz wie möglich.
+  Abschalten: Menü → Takt und MIDI → „MIDI-Thru“.
+- **Die Tekk-Maschine schickt keine Spuren mehr nach außen.** „Noten der Maschine nach außen senden“ ist jetzt
+  aus. Beim ersten Start von 1.04 wird das einmal umgestellt (dazu „nur mithören“); danach gilt, was man einstellt.
+  Schaltet man es wieder ein, gehen die Spur-Noten trotzdem nie an ein USB-Gerät, das selbst Noten spielt (Handpan, Keytar,
+  Controller – zählt, wenn in den letzten 5 Minuten Noten von dort kamen). Der Takt nach außen (Clock) bleibt, wie er war.
+- **Vor dem Auftritt nachsehen (2 Sekunden):** Menü → „Takt und MIDI“ oder „Mitspielen“. Die Zeile „MIDI-Thru“ zeigt
+  „an · zuletzt weitergeleitet: D3 vor 2 s“ – einmal die Handpan anschlagen, dann muss dort die Note stehen. Steht
+  „noch nichts angekommen“, kommt an den Eingängen nichts an (Kabel, Handpan-MIDI). „DIN-Eingang“ zeigt, wie die Buchse
+  gelesen wird: „DIN-Buchse direkt · 31250 Baud“ oder „über JACK“.
+- Die DIN-Buchse läuft jetzt auch ohne das Overlay „midi-uart“ mit den richtigen 31250 Baud (vorher fiel sie still auf
+  38400 zurück, weil `stty` 31250 nicht kennt). Welche Baudrate gilt, steht in der Zeile „DIN-Eingang“ und im Protokoll.
+- Beim Start der Ton-Maschine gilt bis zum Eintreffen der Einstellungen ebenfalls: nur mithören, keine Noten nach außen.
+- Running Status (Statusbyte nur einmal, wie es viele Geräte senden) wird richtig gelesen; was weitergeht, hat immer ein
+  vollständiges Statusbyte, und Weitergeleitetes und eigene Nachrichten mischen sich nie mitten in einer Nachricht.

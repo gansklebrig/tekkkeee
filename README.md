@@ -24,7 +24,7 @@ im Vollbild, ohne Rechner.
 - Akkordfolge (Bass, Acid, Stabs und tonale Samples wandern mit), Lied-Kette mit Wiederholungen, acht Stumm-Szenen im Takt,
   Übergang auf Knopfdruck, Mikro-Timing je Schritt, Psy-Effekt (Phaser, Flanger, Bit-Brecher), Bedienung vom Handy
 - Spielen (ein Fenster für Variationen und Live): Filter-Feld zum Anfassen, Fill, Aufbau, Stotter, Break zum Festhalten (F1–F4), Filter, Delay, Hall, Zerre, Pumpen (Sidechain)
-- MIDI-Clock als Master oder Slave, Noten rein (spielen, aufnehmen) und raus (Kanal je Spur)
+- MIDI-Clock als Master oder Slave; gespielte Noten (Handpan, Keytar) werden mitgehört (Tonart folgt auf Wunsch), lösen auf Wunsch auch Klänge aus und lassen sich aufnehmen; MIDI-Thru (Standard an): was an den Eingängen ankommt, geht an die Ausgänge weiter, z. B. Handpan an der DIN-Buchse → Synth am DIN-Ausgang; Noten der Spuren nach außen (Kanal je Spur) nur, wenn eingeschaltet
 - Audio-Eingang (Handpan, Mikrofon, Instrument) mit Hall und Delay, Mitschnitt als WAV
 - Tonart frei wählbar – alle Melodien ziehen mit
 - WLAN am Gerät: Netze suchen, verbinden, IP-Adresse groß; Passwort über die Bildschirm-Tastatur (QWERTZ, Drehregler als Zusatz) oder bequem am Handy (Fernbedienung)

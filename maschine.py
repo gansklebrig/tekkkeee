@@ -202,32 +202,125 @@ class Kern:
 
 
 class MidiLeser:
-    """Rohe MIDI-Bytes → Nachrichten; Echtzeit-Bytes (Clock, Start, Stop) kommen sofort durch."""
+    """Rohe MIDI-Bytes → ganze Nachrichten. Echtzeit-Bytes (Clock, Start, Stop) kommen sofort durch, auch mitten in einer
+    Nachricht. Running Status (Statusbyte nur einmal, danach nur Datenbytes) wird aufgelöst: jede Nachricht kommt mit ihrem
+    Statusbyte heraus. SysEx und System-Common (Song-Position, MTC …) heben den Running Status auf und werden verworfen."""
+
+    LAENGE = {0xF1: 1, 0xF2: 2, 0xF3: 1}                    # Datenbytes der System-Common-Nachrichten (die übrigen: 0)
 
     def __init__(self):
         self.status = 0
         self.daten = []
         self.sysex = False
+        self.ueberspringen = 0                              # Datenbytes einer System-Common-Nachricht, die nicht weitergehen
 
     def futter(self, bytes_):
         raus = []
         for b in bytes_:
             if b >= 0xF8:
                 raus.append(bytes([b]))
-            elif b == 0xF0:
-                self.sysex = True
-            elif b == 0xF7:
-                self.sysex = False
+            elif b & 0x80:                                  # ein Statusbyte beendet auch ein SysEx
+                self.sysex = b == 0xF0
+                self.daten = []
+                if b < 0xF0:
+                    self.status, self.ueberspringen = b, 0
+                else:
+                    self.status, self.ueberspringen = 0, self.LAENGE.get(b, 0)
             elif self.sysex:
                 continue
-            elif b & 0x80:
-                self.status, self.daten = b, []
+            elif self.ueberspringen:
+                self.ueberspringen -= 1
             elif self.status:
                 self.daten.append(b)
                 if len(self.daten) == (1 if self.status & 0xF0 in (0xC0, 0xD0) else 2):
                     raus.append(bytes([self.status] + self.daten))
                     self.daten = []
         return raus
+
+
+def kanal_nachricht(d):
+    """Note an/aus, Aftertouch, CC, Programmwechsel, Pitchbend – das, was MIDI-Thru weitergibt (kein Takt, kein SysEx)"""
+    return bool(d) and 0x80 <= d[0] <= 0xEF
+
+
+def nachricht_text(d):
+    """kurz für die Anzeige: „C4“, „CC 7“, „Programm 5“ …"""
+    if not d:
+        return ""
+    typ = d[0] & 0xF0
+    if typ in (0x80, 0x90) and len(d) >= 2:
+        n = "C C# D D# E F F# G G# A A# H".split()[d[1] % 12] + str(d[1] // 12 - 1)
+        return n if typ == 0x90 and len(d) > 2 and d[2] else n + " los"
+    return {0xA0: "Aftertouch", 0xB0: "CC %d" % (d[1] if len(d) > 1 else 0), 0xC0: "Programm %d" % ((d[1] if len(d) > 1 else 0) + 1),
+            0xD0: "Druck", 0xE0: "Pitchbend"}.get(typ, "")
+
+
+def geraet_schluessel(namen):
+    """Ein Name je Gerät, gleich für seinen Ein- und Ausgang (USB-Geräte haben beides an einem Kabel):
+    „in-hw-2-0-0-BeatStep“ / „out-hw-2-0-0-BeatStep“, „a2j:X [24] (capture): X“ / „… (playback): …“ → dasselbe."""
+    import re
+    beste = ""
+    for n in namen:
+        n = n.lower()
+        if ":" in n and n.split(":", 1)[0] in ("alsa_pcm", "system", "a2j"):
+            n = n.split(":", 1)[1]
+        n = re.sub(r"\((capture|playback)\)", "", n)
+        n = re.sub(r"^(in|out)-", "", n)
+        n = re.sub(r"midi_(capture|playback)_\d+", "", n)
+        n = re.sub(r"[^a-z0-9]+", "-", n).strip("-")
+        if len(n) > len(beste):
+            beste = n
+    return beste
+
+
+def ist_din_name(namen):
+    return any(w in n.lower() for n in namen for w in ("ttymidi", "serial", "uart", "din"))
+
+
+def baud_setzen(fd, baud):
+    """Beliebige Baudrate (31250 für MIDI) über termios2/BOTHER – stty kennt 31250 nicht. → True, wenn es geklappt hat."""
+    import fcntl
+    TCGETS2, TCSETS2 = 0x802C542A, 0x402C542B                  # Linux (arm64, x86): _IOR/_IOW('T', 0x2A/0x2B, struct termios2)
+    CBAUD, BOTHER = 0o010017, 0o010000
+    st = struct.Struct("<4I B 19s 2I")
+    try:
+        roh = bytearray(st.size)
+        fcntl.ioctl(fd, TCGETS2, roh)
+        i, o, c, l_, line, cc, _, _ = st.unpack(bytes(roh))
+        c = (c & ~CBAUD & ~(CBAUD << 16)) | BOTHER | (BOTHER << 16)
+        fcntl.ioctl(fd, TCSETS2, st.pack(i, o, c, l_, line, cc, baud, baud))
+        fcntl.ioctl(fd, TCGETS2, roh)
+        return st.unpack(bytes(roh))[6] == baud
+    except (OSError, struct.error):
+        return False
+
+
+class Ziel:
+    """ein MIDI-Ausgang (Gerät) mit eigenem JACK-Anschluss: so bekommt jedes Gerät genau das, was zu ihm darf"""
+    __slots__ = ("port", "anzeige", "schluessel", "din", "da")
+
+    def __init__(self, port, anzeige, schluessel, din):
+        self.port, self.anzeige, self.schluessel, self.din, self.da = port, anzeige, schluessel, din, True
+
+
+def ziel_ereignisse(ziel_schluessel, ziel_din, raus, thru, spieler):
+    """Was geht an ein Gerät?  raus: [(versatz, bytes)] eigene Nachrichten der Maschine (Takt, ggf. Noten);
+    thru: [(versatz, bytes, quell_schluessel, quelle_din)] weitergeleitete Kanal-Nachrichten; spieler: Schlüssel der Geräte,
+    von denen in den letzten Minuten Noten kamen.  → ([(versatz, bytes)], wie viele davon weitergeleitet sind)
+      • nie zurück an das Gerät, von dem es kam (USB: ein Kabel für beides → sonst Rückkopplung). Die DIN-Buchse ist die
+        Ausnahme: Eingang und Ausgang sind zwei Kabel zu zwei Geräten (Handpan rein, Synth raus).
+      • an ein Gerät, das selbst Noten spielt (Handpan, Keytar, Controller), gehen keine Noten der Maschine und kein Thru –
+        der Takt schon. Auch hier gilt die DIN-Buchse als eigenes Gerät (dort hängt der Synth, nicht der Spieler)."""
+    if not ziel_din and ziel_schluessel in spieler:
+        return [e for e in raus if not kanal_nachricht(e[1])], 0
+    ev = list(raus)
+    for off, d, q, q_din in thru:
+        if q != ziel_schluessel or (ziel_din and q_din):
+            ev.append((off, d))
+    n_thru = len(ev) - len(raus)
+    if n_thru and len(ev) > 1:
+        ev.sort(key=lambda e: e[0])                         # JACK will die Ereignisse eines Blocks in zeitlicher Folge
+    return ev, n_thru
 
 
 class Maschine:
@@ -251,6 +344,14 @@ class Maschine:
         self.roh_aus = queue.Queue(maxsize=2048)
         self.din_fd = None
         self.din_status = ""
+        self.din_baud = ""                         # welche Baudrate an der DIN-Buchse gilt (fürs Menü und Protokoll)
+        self.din_sperre = threading.Lock()         # Thru (Lese-Faden) und eigene Nachrichten (Schreib-Faden) nie mitten in einer Nachricht mischen
+        self.thru = True                           # MIDI-Thru: Kanal-Nachrichten der Eingänge gehen an die Ausgänge weiter
+        self.thru_letzt = None                     # (bytes, Uhrzeit) – zuletzt weitergeleitet (für die Anzeige)
+        self.ziele = {}                            # JACK-Portname eines Geräte-Eingangs → Ziel (eigener Ausgang je Gerät)
+        self.quellen = {}                          # JACK-Portname eines Geräte-Ausgangs → (Schlüssel, physisch, DIN)
+        self.noten_von = {}                        # Geräte-Schlüssel → wann zuletzt eine Note von dort kam
+        self.spieler = frozenset()                 # Geräte, die in den letzten Minuten Noten spielten
         self.ui = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
         self.ui.setblocking(False)             # hängt die Oberfläche, darf die Maschine nie mit hängen
         self.block_nr = 0
@@ -392,6 +493,15 @@ class Maschine:
         except OSError:
             pass
 
+    def _sicher_voreinstellen(self):
+        """Bis die Oberfläche ihre Einstellungen schickt: gespielte Noten lösen keinen Klang aus, und die Maschine schickt
+        keine Noten nach außen (so geschah es auf der Bühne: die Handpan spielte die gewählte Spur, der Synth alle Spuren)."""
+        try:
+            self.kern.lib.tm_set_g(GI["notes_out"], 0.0)
+            self.kern.lib.tm_set_g(GI["midi_track"], -1.0)
+        except Exception as e:
+            log("Voreinstellung:", e)
+
     # ---- ein Block Ton ----
     def _lauf(self, n, ein_l, ein_r, aus_l, aus_r, midi):
         t0 = time.perf_counter()
@@ -428,6 +538,7 @@ class Maschine:
         self.rate, self.block = c.samplerate, c.blocksize
         self.kern = Kern(self.rate)
         self.kern.je_block = 48
+        self._sicher_voreinstellen()
         self.aus = [c.outports.register("aus_l"), c.outports.register("aus_r")]
         self.ein = [c.inports.register("ein_1"), c.inports.register("ein_2")]
         self.midi_aus = c.midi_outports.register("midi_aus")
@@ -455,27 +566,64 @@ class Maschine:
                     p.get_array().fill(0)
 
         def lauf(frames):
-            midi = []
+            midi, thru = [], []
+            thru_an = self.thru
             for name, (port, anzeige) in list(self.midi_ports.items()):
                 if anzeige in self.ein_aus:
                     continue
+                q = self.quellen.get(name)
                 for off, daten in port.incoming_midi_events():
-                    midi.append((off, bytes(daten)))
+                    d = bytes(daten)
+                    midi.append((off, d))
+                    if q is not None and d and 0x80 <= d[0] <= 0xEF:
+                        if d[0] & 0xF0 == 0x90 and len(d) == 3 and d[2]:
+                            self.noten_von[q[0]] = time.monotonic()
+                        if thru_an and q[1]:                    # nur von echten Geräten (keine Programme) weiterleiten
+                            thru.append((off, d, q[0], q[2]))
             if len(midi) > 1:
                 midi.sort(key=lambda e: e[0])
+            while self.roh_ein:                                 # von der DIN-Buchse direkt (zum Ausgang der Buchse ging es schon im Lese-Faden)
+                d = self.roh_ein.popleft()
+                midi.append((0, d))
+                if thru_an and d and 0x80 <= d[0] <= 0xEF:
+                    thru.append((0, d, "din-buchse", True))
             raus = self._lauf(frames, self.ein[0].get_array(), self.ein[1].get_array(),
                               self.aus[0].get_array(), self.aus[1].get_array(), midi)
-            self.midi_aus.clear_buffer()
+            self.midi_aus.clear_buffer()                        # alles Eigene (nur für Verbindungen von Hand)
             for off, d in raus:
                 try:
                     self.midi_aus.write_midi_event(off, d)
                 except Exception:
                     pass
-                if self.din_fd is not None:
+            spieler, aus_aus, gesendet = self.spieler, self.aus_aus, False
+            for z in list(self.ziele.values()):                 # je Gerät ein eigener Ausgang
+                z.port.clear_buffer()
+                if not z.da or z.anzeige in aus_aus:
+                    continue
+                if not (raus or thru):
+                    continue
+                ev, n_thru = ziel_ereignisse(z.schluessel, z.din, raus, thru, spieler)
+                gesendet = gesendet or n_thru > 0
+                for off, d in ev:
+                    try:
+                        z.port.write_midi_event(off, d)
+                    except Exception:
+                        pass
+            if self.din_fd is not None:
+                for off, d in raus:
                     try:
                         self.roh_aus.put_nowait(d)
                     except queue.Full:
                         pass
+                for off, d, q, q_din in thru:
+                    if not q_din:                               # von USB-Geräten → auch an die DIN-Buchse
+                        try:
+                            self.roh_aus.put_nowait(d)
+                            gesendet = "MIDI-Buchse" not in aus_aus or gesendet
+                        except queue.Full:
+                            pass
+            if gesendet and thru:
+                self.thru_letzt = (thru[-1][1], time.time())
 
         @c.set_xrun_callback
         def xrun(delay):
@@ -621,9 +769,29 @@ class Maschine:
             pass
         return any(w in n.lower().replace("_", "-") for n in namen for w in ("f-midi", "gadget"))
 
+    @staticmethod
+    def _namen(port):
+        namen = [port.name]
+        try:
+            namen += list(port.aliases)
+        except Exception:
+            pass
+        return namen
+
+    SPIELER_ZEIT = 300.0                                         # so lange gilt ein Gerät nach seiner letzten Note als „spielt selbst“
+
+    def spieler_neu(self):
+        jetzt = time.monotonic()
+        try:
+            self.spieler = frozenset(k for k, t in list(self.noten_von.items()) if jetzt - t < self.SPIELER_ZEIT)
+        except RuntimeError:                                    # gerade im Ton-Faden geändert – beim nächsten Mal
+            pass
+
     def _midi_suchen(self):
-        """Neue MIDI-Geräte finden (auch frisch eingesteckte): Eingänge einzeln, Ausgänge an unseren MIDI-Ausgang."""
+        """Neue MIDI-Geräte finden (auch frisch eingesteckte): Eingänge einzeln; jedes Gerät, das MIDI empfängt, bekommt einen
+        eigenen Ausgang (aus_N) – so geht Thru nie an das Gerät zurück, von dem es kam, und Noten nie an ein Gerät, das selbst spielt."""
         n = 0
+        n_aus = 0
         alt = None
         while self.laeuft:
             try:
@@ -632,36 +800,51 @@ class Maschine:
                         continue
                     n += 1
                     port = self.c.midi_inports.register(f"midi_{n}")
+                    namen = self._namen(q)
+                    din = ist_din_name(namen)                    # DIN über ttymidi o. ä. ist ein eigenes Programm, gilt aber als Gerät
+                    self.quellen[q.name] = (geraet_schluessel(namen), bool(getattr(q, "is_physical", False)) or din, din)
                     self.midi_ports[q.name] = (port, self._anzeige(q))
                     try:
                         self.c.connect(q, port)
                     except Exception as e:
                         log("MIDI verbinden:", e)
-                for z in self.c.get_ports(is_midi=True, is_input=True, is_physical=True):
+                da = set()
+                for z in self.c.get_ports(is_midi=True, is_input=True):
                     if z.name.startswith("tekk:") or "through" in z.name.lower():
+                        continue
+                    if not getattr(z, "is_physical", False) and not ist_din_name(self._namen(z)):
                         continue
                     if self._sackgasse(z):                      # nie dorthin senden (siehe oben) – und lösen, falls doch verbunden
                         try:
-                            if any(p.name == z.name for p in self.c.get_all_connections(self.midi_aus)):
-                                self.c.disconnect(self.midi_aus, z)
+                            for p in self.c.get_all_connections(z):
+                                if p.name.startswith("tekk:"):
+                                    self.c.disconnect(p, z)
                         except Exception:
                             pass
                         continue
+                    da.add(z.name)
                     anz = self._anzeige(z)
                     self.midi_aus_ziele[z.name] = anz
-                    verbunden = any(p.name == z.name for p in self.c.get_all_connections(self.midi_aus))
+                    ziel = self.ziele.get(z.name)
+                    if ziel is None:
+                        n_aus += 1
+                        namen = self._namen(z)
+                        ziel = Ziel(self.c.midi_outports.register(f"aus_{n_aus}"), anz, geraet_schluessel(namen), ist_din_name(namen))
+                        self.ziele[z.name] = ziel
+                    ziel.anzeige, ziel.da = anz, True
                     try:
-                        if anz in self.aus_aus and verbunden:
-                            self.c.disconnect(self.midi_aus, z)
-                        elif anz not in self.aus_aus and not verbunden:
-                            self.c.connect(self.midi_aus, z)
+                        if not any(p.name == z.name for p in self.c.get_all_connections(ziel.port)):
+                            self.c.connect(ziel.port, z)
                     except Exception:
                         pass
-                da = {z.name for z in self.c.get_ports(is_midi=True, is_input=True, is_physical=True)}
                 for k in [k for k in self.midi_aus_ziele if k not in da]:
                     self.midi_aus_ziele.pop(k, None)
+                for k, ziel in list(self.ziele.items()):        # Anschluss bleibt (abmelden während des Rückrufs wäre gefährlich), ruht nur
+                    if k not in da:
+                        ziel.da = False
             except Exception as e:
                 log("MIDI suchen:", e)
+            self.spieler_neu()
             self._din_pruefen()
             stand = self.geraete()
             if stand != alt:
@@ -672,7 +855,7 @@ class Maschine:
     # ---- DIN-Buchse direkt (wenn JACK sie nicht hat) ----
     def _din_in_jack(self):
         namen = [a for _, a in self.midi_ports.values()] + list(self.midi_aus_ziele.values())
-        return any(any(w in a.lower() for w in ("ttymidi", "serial", "uart", "din")) for a in namen)
+        return ist_din_name(namen) or any(q[2] for q in list(self.quellen.values())) or any(z.din and z.da for z in list(self.ziele.values()))
 
     def _din_pruefen(self):
         if self.din_fd is not None or not os.path.exists(DIN) or self._din_in_jack():
@@ -689,7 +872,14 @@ class Maschine:
         try:
             if subprocess.call(["stty", "-F", DIN, baud, "raw", "-echo"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) != 0:
                 subprocess.call(["stty", "-F", DIN, "38400", "raw", "-echo"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            self.din_fd = os.open(DIN, os.O_RDWR | os.O_NOCTTY)
+            fd = os.open(DIN, os.O_RDWR | os.O_NOCTTY)
+            if baud == "31250" and not os.environ.get("TM_DIN_BAUD"):
+                # stty kennt 31250 nicht und fiel bis 1.03 still auf 38400 zurück – das stimmt nur mit dem Overlay „midi-uart“
+                self.din_baud = "31250 Baud" if baud_setzen(fd, 31250) else "38400 Baud (31250 ließ sich nicht setzen)"
+            else:
+                self.din_baud = baud + " Baud" + (" (Overlay midi-uart: entspricht 31250)" if baud == "38400" else "")
+            notiz(f"DIN-Buchse direkt: {self.din_baud}")
+            self.din_fd = fd
             self.din_status = "direkt"
             threading.Thread(target=self._din_lesen, daemon=True).start()
             threading.Thread(target=self._din_schreiben, daemon=True).start()
@@ -698,33 +888,65 @@ class Maschine:
             self.din_status = "belegt" if e.errno == 16 else "geht nicht"
 
     def _din_lesen(self):
+        """liest die DIN-Buchse. MIDI-Thru gleich hier: Kanal-Nachrichten gehen sofort zurück an den Ausgang der Buchse
+        (kein Umweg über den Ton-Faden, also keine Block-Verzögerung) – immer als ganze Nachricht mit Statusbyte."""
         leser = MidiLeser()
         while self.laeuft and self.din_fd is not None:
             try:
                 d = os.read(self.din_fd, 64)
             except OSError:
                 break
+            if not d:
+                break
             if "MIDI-Buchse" in self.ein_aus:
                 continue
+            weiter = []
             for m in leser.futter(d):
                 self.roh_ein.append(m)
+                if 0x80 <= m[0] <= 0xEF:
+                    if m[0] & 0xF0 == 0x90 and len(m) == 3 and m[2]:
+                        self.noten_von["din-buchse"] = time.monotonic()
+                    weiter.append(m)
+            if weiter and self.thru and "MIDI-Buchse" not in self.aus_aus:
+                self.din_senden(b"".join(weiter))
+                self.thru_letzt = (weiter[-1], time.time())
+
+    def din_senden(self, d):
+        """ganze Nachrichten an die DIN-Buchse; die Sperre hält Thru und eigene Nachrichten auseinander"""
+        fd = self.din_fd
+        if fd is None:
+            return False
+        with self.din_sperre:
+            try:
+                while d:
+                    n = os.write(fd, d)
+                    d = d[n:]
+            except OSError:
+                return False
+        return True
 
     def _din_schreiben(self):
         while self.laeuft and self.din_fd is not None:
             d = self.roh_aus.get()
             if "MIDI-Buchse" in self.aus_aus:
                 continue
-            try:
-                os.write(self.din_fd, d)
-            except OSError:
+            if not self.din_senden(d):
                 break
 
     # ---- ohne JACK: stumm weiterlaufen (PC, Tests) ----
     def stumm_starten(self):
         self.kern = Kern(self.rate)
+        self._sicher_voreinstellen()
         self.zustand_jeder = max(1, int(self.rate / self.block / 45))
         self.backend = 2
         log("Kein JACK – die Maschine läuft stumm (Takt und Anzeige gehen)")
+
+        def din_wache():                                        # auch ohne JACK: DIN-Buchse direkt, damit wenigstens Thru geht
+            while self.laeuft and self.backend == 2 and self.din_fd is None:
+                self._din_pruefen()
+                time.sleep(2.0)
+        if not os.environ.get("TM_KEIN_DIN"):
+            threading.Thread(target=din_wache, daemon=True).start()
 
         def lauf():
             a, b = np.zeros(self.block, np.float32), np.zeros(self.block, np.float32)
@@ -742,8 +964,11 @@ class Maschine:
         if self.din_fd is not None:
             ein.append("MIDI-Buchse")
             aus.append("MIDI-Buchse")
-        return {"ein": ein, "aus": aus, "ein_aus": sorted(self.ein_aus), "aus_aus": sorted(self.aus_aus), "din": self.din_status,
-                "usbmikro": self.usb.zustand() if self.usb is not None else []}
+        tl = self.thru_letzt
+        return {"ein": ein, "aus": aus, "ein_aus": sorted(self.ein_aus), "aus_aus": sorted(self.aus_aus), "din": self.din_status, "din_baud": self.din_baud,
+                "usbmikro": self.usb.zustand() if self.usb is not None else [],
+                "thru": self.thru, "thru_letzt": [nachricht_text(tl[0]), tl[1]] if tl else None,
+                "spieler": sorted(self.spieler)}
 
     def _geraete_schreiben(self, stand):
         try:
@@ -915,6 +1140,8 @@ class Maschine:
         elif c == "midi":
             self.ein_aus = set(b.get("ein_aus", []))
             self.aus_aus = set(b.get("aus_aus", []))
+            if "thru" in b:
+                self.thru = bool(b["thru"])
         elif c == "ende":
             self.laeuft = False
 
