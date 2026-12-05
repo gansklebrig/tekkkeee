@@ -42,6 +42,7 @@ import klang  # noqa: E402
 import modell as M  # noqa: E402
 import bluetoothwahl  # noqa: E402
 import netzwahl  # noqa: E402
+import rundlauf_test as rundlauf  # noqa: E402
 import stick  # noqa: E402
 import tekk  # noqa: E402
 
@@ -165,7 +166,8 @@ for i in range(ANZAHL):
         runde()
         if i % 400 == 399:                              # Projekt muss jederzeit speicher- und ladbar sein
             M.speichern(TMP + "/pruef.json", app.projekt)
-            assert M._packen(M.laden(TMP + "/pruef.json"))["muster"] == M._packen(app.projekt)["muster"], "Speichern/Laden verändert das Projekt"
+            geladen, jetzt = M._packen(M.laden(TMP + "/pruef.json")), M._packen(app.projekt)
+            assert geladen == jetzt, "Speichern/Laden verändert das Projekt: " + "; ".join(rundlauf.unterschiede(jetzt, geladen)[:4])
             time.sleep(0.05)
     except Exception:
         tb = traceback.format_exc()

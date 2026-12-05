@@ -1324,8 +1324,15 @@ class App:
     def schritt(self, t=None, pos=None):
         return self.muster["spuren"][self.spur if t is None else t][self.cur if pos is None else pos]
 
+    def neuer_schritt(self, t):
+        """Neuer Schritt aus der Vorgabe – immer mit allen 7 Feldern (auch Versatz), egal ob per Tipp oder SEL gesetzt"""
+        neu = M.voll(self.vorgabe)
+        if not self.ist_synth(t):
+            neu[1], neu[2], neu[5] = 0, 1, 0
+        return neu
+
     def schritt_setzen(self, t, pos, s):
-        self.muster["spuren"][t][pos] = s
+        self.muster["spuren"][t][pos] = None if s is None else M.voll(s)   # nie ein kurzer Schritt im Projekt (sonst ändert Speichern/Laden ihn)
         self.muster_senden([t])
 
     def feld_tipp(self, t, pos):
@@ -1335,10 +1342,7 @@ class App:
             self.spur_wahl(t)
         self.cur = pos
         if s is None:
-            neu = list(self.vorgabe)
-            if not self.ist_synth(t):
-                neu[1], neu[2], neu[5] = 0, 1, 0
-            self.schritt_setzen(t, pos, neu)
+            self.schritt_setzen(t, pos, self.neuer_schritt(t))
         elif gewaehlt:
             self.schritt_setzen(t, pos, None)
         else:
@@ -3950,7 +3954,7 @@ class App:
                 self.spur_wahl((self.spur + (1 if n == "runter" else -1)) % M.NT)
             elif n == "ok":
                 s = self.schritt()
-                self.schritt_setzen(self.spur, self.cur, None if s else [v for v in (self.vorgabe if self.ist_synth() else [self.vorgabe[0], 0, 1, self.vorgabe[3], self.vorgabe[4], 0])])
+                self.schritt_setzen(self.spur, self.cur, None if s else self.neuer_schritt(self.spur))
         elif a == "klang":
             if n in ("links", "rechts"):
                 self.kseite = (self.kseite + (1 if n == "rechts" else -1)) % len(self.klang_seiten())

@@ -1727,3 +1727,19 @@ Erkennungszeichen. Alles im Einzelnen: [GENRES.md](GENRES.md).
 Ein Test würfelt je Stil 40 Tracks und prüft, dass ein einfacher Klassifikator den Stil zu mindestens 90 % erkennt (gemessen:
 99 %, vorher 88 %), jede Pflicht in 95 % der Würfe gilt und kein Verbot je gebrochen wird. Messen am eigenen Rechner:
 `python3 werkzeug/genre_messen.py` (Unterscheidbarkeit) und `python3 werkzeug/genre_klang.py` (Bass-Fülle am echten Klang).
+
+## Neu in Version 1.13: Speichern und Laden ändert nichts mehr
+
+Ein Schritt, den man im Raster mit **SEL** setzte (statt das Feld anzutippen), bekam bisher nur 6 von 7 Werten – der
+Versatz (Fein-Seite, „früher/später“) fehlte. Auf einer Drum-Spur ging dabei außerdem der Versatz der Vorgabe verloren,
+während Antippen ihn übernahm. Zu hören war das nicht (der Klang-Kern ergänzt fehlende Werte mit 0), aber nach Speichern
+und Laden sah das Projekt anders aus als vorher. Jetzt entsteht jeder neue Schritt an einer Stelle mit allen 7 Werten,
+SEL und Antippen setzen genau denselben Schritt, und kein kurzer Schritt kommt mehr ins Projekt.
+
+Verloren ging nichts, was man hört oder eingestellt hat: Mastering-Einstellungen, Pad-Bänke, das Feld `mastering` des
+Stils, Variationen, Kette, Akkorde, Szenen und Regler-Bewegungen kommen beim Laden vollständig zurück. Die von Hand
+gewählte Start-Variation gilt (wie bisher gewollt) nur bis zum nächsten Track und wird nicht gespeichert.
+
+Neuer Test `tests/rundlauf_test.py` (läuft bei jedem Hochladen): würfelt Projekte aller Stile und Würfel-Arten, bearbeitet
+die Hälfte wie am Gerät (Variationen, Fein-Werte, Kette, Akkorde, Szenen, Bewegungen), speichert, lädt, speichert nochmal
+und vergleicht alles. Der Zufallstest vergleicht beim Speichern jetzt das ganze Projekt, nicht nur die Muster.

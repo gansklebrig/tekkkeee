@@ -36,6 +36,8 @@ jobs:
         run: python3 tests/vorladen_test.py
       - name: Zufallstest gegen Abstürze
         run: python3 tests/fuzz.py 2500 7
+      - name: Speichern und Laden (Rundlauf über gewürfelte Projekte aller Stile und Arten – nichts geht verloren)
+        run: python3 tests/rundlauf_test.py 6
       - name: Hänger-Test (blockierte Sockets, Meldungsflut, stehende Ton-Maschine, Wächter)
         run: python3 tests/haenge_test.py
       - name: Fehlerberichte (Warteliste, Hochladen an ein nachgestelltes GitHub)
