@@ -73,7 +73,8 @@ function zeigen(d) {
   $('bpm').textContent = d.bpm;
   $('play').textContent = d.spielt ? 'Stop' : 'Start'; $('play').className = 'gross ' + (d.spielt ? 'gruen' : '');
   $('ueb').className = 'gross ' + (d.ueb ? 'an' : '');
-  d.muster.forEach((m, i) => knopf($('muster'), i, m.n, m.leer ? 'matt' : (i === d.laeuft ? 'gruen' : (i === d.vor || i === d.akt ? 'an' : '')), j => tun('muster', j), m.t || '&nbsp;'));
+  d.muster.forEach((m, i) => knopf($('muster'), i, m.n, m.leer ? 'matt' : (i === d.laeuft ? 'gruen' : (i === d.vor || i === d.akt ? 'an' : '')), j => tun('muster', j),
+    (i === d.start ? (d.wartet ? 'wartet auf Takt' : '▶ startet hier') : (m.t || '&nbsp;'))));
   d.spuren.forEach((s, i) => { const b = knopf($('spuren'), i, s.n, s.stumm ? 'rot' : '', j => tun('stumm', j)); b.style.boxShadow = 'inset 0 -' + Math.round(s.pegel * 6) + 'px 0 #e8b04a66'; });
   d.szenen.forEach((s, i) => knopf($('szenen'), i, 'Szene ' + (i + 1), s ? '' : 'matt', j => tun('szene', j)));
   $('kette').textContent = 'Kette: ' + (d.kette ? 'an' : 'aus'); $('kette').className = d.kette ? 'gruen' : '';

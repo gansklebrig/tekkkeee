@@ -94,7 +94,8 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True}
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True,
+            "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen"}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -615,13 +616,14 @@ class App:
         self.rec = False
         self.mitschnitt = False
         self.toast = ("", 0.0)
+        self.toast_tipp = None                                 # antippbare Meldung (↶ rückgängig nach dem Einbauen in die Kette)
+        self.kette_rueck = None
         self.werk = (0.0, "Klänge werden gebaut")
         self.rueck = []
         self.eigene = {}
         self.geladen = set()
         self.kette_pos = -1
         self.kette_halt = None                 # (Lied-Stelle beim letzten Stop: Play macht dort weiter)
-        self.var_start = None                  # von Hand gewählte Variation: Play beginnt dort, die Kette läuft von dort weiter
         self.kette_einschub = None             # gewählte Variation, die nicht in der Kette steht: läuft einmal, dann geht die Kette weiter
         self.stop_zeit = 0.0
         self.tipps = []
@@ -696,8 +698,10 @@ class App:
         except OSError:
             return None
 
-    def melde(self, text, sek=2.5):
+    def melde(self, text, sek=2.5, tipp=None):
+        """kurze Meldung oben; mit tipp ist sie antippbar (z. B. ↶ = rückgängig)"""
         self.toast = (text, time.monotonic() + sek)
+        self.toast_tipp = tipp
 
     def dauertest_sperrt(self, was=""):
         """Im Dauertest wird wahllos gedrückt: nichts tun, was das Programm verlässt oder Dauerhaftes ändert."""
@@ -744,6 +748,9 @@ class App:
         if not self.rueck:
             return self.melde("Nichts zum Zurücknehmen")
         self.projekt = M._entpacken(json.loads(self.rueck.pop()))
+        if self.kette_pos >= len(self.projekt.get("kette") or []):        # (die Kette kann kürzer geworden sein)
+            self.kette_pos = len(self.projekt["kette"]) - 1 if self.projekt.get("kette") else -1
+        self.kette_rueck = None
         self.alles_senden()
         self.melde("Zurückgenommen")
 
@@ -969,6 +976,106 @@ class App:
     def spielt(self):
         return bool(self.z and (self.z[0] > 0.5 or self.z[62] > 0.5))
 
+    def wartet_auf_takt(self):
+        """Play ist gedrückt, die Clock von außen läuft aber noch auf ihren nächsten Taktanfang zu"""
+        return bool(self.z and self.z[62] > 0.5 and self.z[0] < 0.5)
+
+    # ---- Variationen: wo Play beginnt, wie gewechselt wird, was mit einer Variation außerhalb der Kette passiert ----
+    WECHSEL_ARTEN = {"sofort": 0, "schlag": 1, "takt": 2, "phrase": 3}
+    WECHSEL_TEXT = {"sofort": "sofort (an derselben Stelle im Takt)", "schlag": "nächster Schlag", "takt": "nächster Takt", "phrase": "Ende der Phrase"}
+    TIPPEN_TEXT = {"sofort": "spielt sofort", "waehlen": "nur wählen (Play startet dort)"}
+    AUSSERHALB_TEXT = {"einbauen": "einbauen (an passender Stelle in die Kette)", "neu": "Kette ab hier neu würfeln", "einmal": "einmal spielen, dann weiter mit der Kette"}
+
+    @property
+    def var_start(self):
+        """von Hand gewählte Variation: Play beginnt dort, die Kette läuft von dort weiter (je Projekt gespeichert)"""
+        p = getattr(self, "projekt", None)
+        v = p.get("start_var") if isinstance(p, dict) else None
+        return v if (isinstance(v, int) and not isinstance(v, bool) and 0 <= v < M.NPAT) else None
+
+    @var_start.setter
+    def var_start(self, v):
+        p = getattr(self, "projekt", None)
+        if isinstance(p, dict):
+            p["start_var"] = v if (isinstance(v, int) and 0 <= v < M.NPAT) else None
+
+    def einst_wahl(self, key, werte):
+        v = self.e.get(key)
+        return v if v in werte else STANDARD[key]
+
+    def start_variation(self):
+        """Womit das nächste Play beginnt – dieselbe Rechnung wie in play(), damit die Anzeige („▶ startet hier“) nie lügt."""
+        if self.wartet_auf_takt() and 0 <= int(self.z[2]) < M.NPAT:
+            return int(self.z[2])                           # Play ist schon gedrückt: das wartet auf den Takt von außen
+        p = self.projekt
+        kette = p.get("kette") or []
+        vs = self.var_start
+        if vs is not None and M.muster_leer(p["muster"][vs]):
+            vs = None
+        if self.e["lied"] and kette:
+            if vs is not None:
+                return vs
+            halt_ = getattr(self, "kette_halt", None)
+            if halt_ and halt_[0] == self.kette_marke() and 0 < halt_[1] < len(kette):
+                return kette[halt_[1]]
+            return kette[0]
+        return vs if vs is not None else self.spielendes()
+
+    def start_text(self):
+        m = self.start_variation()
+        titel_ = ((self.projekt.get("titel") or []) + [""] * M.NPAT)[m]
+        return f"▶ {M.MUSTER_NAMEN[m]}" + (f" ({titel_})" if titel_ else "") + (" · läuft gerade" if self.spielt() else "")
+
+    def kette_eingriff_rueck(self):
+        """↶ am Hinweis: die Kette wieder so, wie sie vor dem Einbauen/Neu-Würfeln war"""
+        r = getattr(self, "kette_rueck", None)
+        self.kette_rueck = None
+        if not r or r[0] is not self.projekt:
+            return self.melde("Nichts zum Zurücknehmen", 1.5)
+        _, kette, kette_n, pos = r
+        jetzt_m = int(self.z[2]) if (self.z and self.z[0] > 0.5) else None
+        self.projekt["kette"], self.projekt["kette_n"] = kette, kette_n
+        if self.kette_pos >= 0:
+            if jetzt_m is not None and jetzt_m not in kette:     # die eingebaute Variation läuft gerade: einmal zu Ende, dann alte Kette
+                self.kette_einschub = jetzt_m
+                self.kette_pos = min(max(0, pos + 1), len(kette) - 1) if kette else -1
+            else:
+                self.kette_pos = min(max(0, pos), len(kette) - 1) if kette else -1
+            self.kette_rest = ((kette_n or []) + [1] * 32)[max(0, self.kette_pos)]
+        self.kette_halt = None
+        self.toast_tipp = None
+        self.dirty()
+        self.melde("Kette wie vorher", 1.5)
+
+    def variation_in_kette(self, m, laeuft):
+        """Variation m soll in die Lied-Kette – sie steht dort noch nicht. Je nach Einstellung „Variation außerhalb der Kette“:
+        einbauen (mit ↶), die Kette ab hier neu würfeln (mit ↶) oder einmal spielen. → Ketten-Stelle, an der m jetzt steht
+        (oder None bei „einmal spielen“: dann gilt kette_einschub)."""
+        p = self.projekt
+        kette = list(p.get("kette") or [])
+        art = self.einst_wahl("var_ausserhalb", self.AUSSERHALB_TEXT)
+        halt_ = getattr(self, "kette_halt", None)
+        halt_pos = halt_[1] if (halt_ and halt_[0] == self.kette_marke() and 0 < halt_[1] < len(kette)) else None
+        nach = self.kette_pos if (laeuft and 0 <= self.kette_pos < len(kette)) else None
+        if art == "einmal" or not kette:
+            return None
+        self.merken()                                       # (auch das allgemeine Rückgängig holt die alte Kette)
+        rueck = (p, kette, list(p.get("kette_n") or []), self.kette_pos if laeuft else (halt_pos or 0))
+        titel_ = ((p.get("titel") or []) + [""] * M.NPAT)[m] or M.MUSTER_NAMEN[m]
+        if art == "neu":
+            vorn = (nach + 1) if nach is not None else (halt_pos if halt_pos is not None else M.kette_einbauen(p, m)[2])
+            p["kette"], p["kette_n"] = generator.kette_ab_hier(p, vorn, m, saat=random.randrange(1 << 30))
+            stelle = min(vorn, len(p["kette"]) - 1)
+            text = f"{titel_}: Kette ab hier neu gewürfelt ↶"
+        else:
+            p["kette"], p["kette_n"], stelle, ersetzt = M.kette_einbauen(p, m, nach=nach, halt=halt_pos)
+            text = f"{titel_} in Kette eingebaut" + (" (statt eines ähnlichen Teils)" if ersetzt else "") + " ↶"
+        self.kette_halt = None
+        self.kette_rueck = rueck
+        self.melde(text + "  · antippen = rückgängig", 5, tipp=self.kette_eingriff_rueck)
+        self.dirty()
+        return stelle
+
     def kette_marke(self):
         return f"{self.projekt.get('name')}|{self.projekt.get('saat')}|{json.dumps(self.projekt.get('kette'))}"
 
@@ -979,19 +1086,29 @@ class App:
         if an:
             self.kette_pos = -1
             self.kette_einschub = None
-            vs, self.var_start = self.var_start, None
+            vs = self.var_start
+            if vs is not None and not (0 <= vs < M.NPAT and not M.muster_leer(self.projekt["muster"][vs])):
+                vs = None
             kette = self.projekt["kette"]
-            if self.e["lied"] and kette and vs is not None and 0 <= vs < M.NPAT and not M.muster_leer(self.projekt["muster"][vs]):
+            hinweis_ = bool(getattr(self, "toast_tipp", None)) and time.monotonic() < self.toast[1]
+            if self.e["lied"] and kette and vs is not None:
                 # von Hand gewählte Variation: dort beginnen, die Kette läuft ab ihrer Stelle weiter
                 halt_ = getattr(self, "kette_halt", None)
                 ab = halt_[1] if halt_ and halt_[0] == self.kette_marke() and 0 <= halt_[1] < len(kette) else 0
                 stellen = [i for i, m_ in enumerate(kette) if m_ == vs]
                 titel_ = ((self.projekt.get("titel") or []) + [""] * M.NPAT)[vs] or M.MUSTER_NAMEN[vs]
+                if not stellen:                             # steht nicht in der Kette: einbauen, ab hier neu – oder einmal spielen
+                    stelle_ = self.variation_in_kette(vs, False)
+                    kette = self.projekt["kette"]
+                    hinweis_ = stelle_ is not None
+                    if stelle_ is not None:
+                        stellen = [stelle_]
                 if stellen:
                     pos = next((i for i in stellen if i >= ab), stellen[0])
                     self.kette_rest = ((self.projekt.get("kette_n") or []) + [1] * 32)[pos]
-                    self.melde(f"Lied beginnt bei {titel_} und läuft von dort weiter · zweimal STOP = von vorn", 3)
-                else:                                       # steht nicht in der Kette: einmal spielen, dann das nächste Ketten-Element
+                    if not hinweis_:
+                        self.melde(f"Lied beginnt bei {titel_} und läuft von dort weiter · zweimal STOP = von vorn", 3)
+                else:                                       # einmal spielen, dann das nächste Ketten-Element
                     pos = next((i for i, m_ in enumerate(kette) if m_ > vs), 0)
                     self.kette_einschub = vs
                     self.kette_rest = 1
@@ -1011,9 +1128,13 @@ class App:
                 self.kette_rest = ((self.projekt.get("kette_n") or []) + [1] * 32)[pos]
                 self.kette_scharf = True
                 self.muster_wahl(self.projekt["kette"][pos], kette=True)
+            else:                                           # ohne Kette: genau die gewählte Variation (auch wenn das Raster gerade woanders festhält)
+                m_ = vs if vs is not None else self.spielendes()
+                self.ton.cmd(c="muster", m=m_)
+            self.var_start = None                           # verbraucht – ab jetzt zählt, wo das Lied steht
         self.ton.cmd(c="play", an=1 if an else 0)
-        if an and self.e["clock"] == "extern":
-            self.melde("Wartet auf den Takt von außen")
+        if an and self.e["clock"] == "extern" and not (getattr(self, "toast_tipp", None) and time.monotonic() < self.toast[1]):
+            self.melde("Wartet auf den Takt von außen – setzt am nächsten Taktanfang ein")
 
     def kette_anzeige(self):
         """→ (Eintrag, Durchläufe übrig) dessen, was gerade wirklich klingt. Die Kette selbst zählt schon einen halben Takt vor der
@@ -1023,12 +1144,15 @@ class App:
             return v[0], v[1]
         return self.kette_pos, self.kette_rest
 
-    def muster_wahl(self, m, kette=False, sofort=False):
+    def muster_wahl(self, m, kette=False, sofort=False, art=None):
+        """Variation wählen. kette: die Lied-Kette schaltet (wechselt am Ende des Musters); art: wann ein Wechsel von Hand bei
+        laufender Musik greift (0 sofort · 1 Schlag · 2 Takt · 3 Phrase; None = wie bisher am Ende des Musters)."""
         if self.ueb and not sofort and not kette and self.ueb["stufe"] == 0:
             self.ueb["ziel"] = m
             return self.melde(f"Ziel des Übergangs: {M.MUSTER_NAMEN[m]}", 2)
+        befehl = {"c": "muster", "m": m} if (art is None or kette) else {"c": "muster", "m": m, "art": int(art)}
         if self.festhalten is not None and (kette or self.ansicht == "raster"):
-            self.ton.cmd(c="muster", m=m)                     # spielt woanders weiter – das Raster bleibt auf der festgehaltenen
+            self.ton.cmd(**befehl)                            # spielt woanders weiter – das Raster bleibt auf der festgehaltenen
             if not kette:
                 self.kette_pos = -1
                 self.var_start = m
@@ -1040,7 +1164,7 @@ class App:
         self.festhalten = None
         self.kopie = None
         self.projekt["akt"] = m
-        self.ton.cmd(c="muster", m=m)
+        self.ton.cmd(**befehl)
         if not kette:
             self.kette_pos = -1
             self.var_start = m                                # Play beginnt hier (und die Kette läuft von hier weiter)
@@ -1054,11 +1178,45 @@ class App:
         self.seite = min(self.seite, (self.muster["len"] - 1) // 16)
 
     def variation_waehlen(self, m):
-        """Eine Variation von Hand wählen (antippen, ZS3 + Nummer, Handy): läuft die Musik, wechselt sie wie immer taktgenau;
-        steht sie, startet sie genau mit dieser Variation – im Lied läuft die Kette von dort weiter."""
-        self.muster_wahl(m)
-        if not self.spielt() and not self.ueb and 0 <= m < M.NPAT and not M.muster_leer(self.projekt["muster"][m]):
-            self.play(True)
+        """Eine Variation von Hand wählen (antippen, ZS3 + Nummer, Handy).
+        Steht die Musik: mit „Variation antippen: spielt sofort“ startet sie genau mit dieser Variation (ohne Vorzähler; bei
+        Clock von außen am nächsten Taktanfang), mit „nur wählen“ beginnt dort das nächste Play.
+        Läuft sie: Wechsel nach „Wechsel bei laufender Musik“ (sofort · Schlag · Takt · Phrase). Im Lied läuft die Kette von
+        dieser Variation aus weiter; steht sie nicht in der Kette, gilt „Variation außerhalb der Kette“."""
+        if not (0 <= m < M.NPAT):
+            return
+        leer = M.muster_leer(self.projekt["muster"][m])
+        laeuft = bool(self.z and self.z[0] > 0.5)
+        if not laeuft or self.ueb or self.wue or leer:
+            self.muster_wahl(m, art=self.WECHSEL_ARTEN[self.einst_wahl("var_wechsel", self.WECHSEL_TEXT)] if laeuft else None)
+            if not self.ueb and not leer and (self.wartet_auf_takt() or (not self.spielt() and self.einst_wahl("var_tippen", self.TIPPEN_TEXT) == "sofort")):
+                self.play(True)
+            elif not self.spielt() and not leer:
+                self.melde(f"{M.MUSTER_NAMEN[m]} gewählt – Play startet hier", 1.5)
+            return
+        art = self.WECHSEL_ARTEN[self.einst_wahl("var_wechsel", self.WECHSEL_TEXT)]
+        kette = list(self.projekt.get("kette") or [])
+        lied = self.e["lied"] and kette and self.kette_pos >= 0
+        pos_alt = self.kette_pos
+        self.muster_wahl(m, art=art)
+        if not lied:
+            return
+        self.var_start = None                               # die Kette läuft weiter – Play nach Stop macht dort weiter, wo sie steht
+        self.kette_pos = pos_alt
+        stellen = [i for i, x in enumerate(kette) if x == m]
+        if stellen:                                         # steht in der Kette: von ihrer (nächsten) Stelle aus weiter
+            pos = next((i for i in stellen if i > pos_alt), stellen[0]) if m != kette[pos_alt] else pos_alt
+        else:
+            pos = self.variation_in_kette(m, True)
+            if pos is None:                                 # „einmal spielen“: danach das nächste Ketten-Element
+                self.kette_einschub = m
+                self.kette_pos = (pos_alt + 1) % len(kette)
+                self.kette_scharf = False
+                return
+        self.kette_pos = pos
+        self.kette_rest = ((self.projekt.get("kette_n") or []) + [1] * 32)[pos]
+        self.kette_scharf = False                           # gezählt wird erst, wenn die neue Variation wirklich läuft
+        self.kette_vor = None
 
     def gehaltene_werte(self):
         """Was gehaltene Live-Effekte gerade an der Ton-Maschine festhalten: Schlüssel → None (der Würfel-Übergang schickt dafür
@@ -2265,7 +2423,7 @@ class App:
         self.merken()
         self.projekt = neu
         self.festhalten = self.kopie = None
-        self.var_start = self.kette_einschub = None
+        self.kette_einschub = self.kette_halt = None           # (die gespeicherte Start-Variation des Projekts gilt: Play beginnt dort)
         self.alles_senden()
         self.liste = None
         self.cur = self.seite = 0
@@ -2395,6 +2553,14 @@ class App:
               {"text": "Gespielte Noten: MIDI-Kanal (worauf sie hört)", "wert": lambda: kanal_text(e.get("midi_kanal"), "alle"),
                "dreh": kanal_dreh("midi_kanal")},
               {"text": "Metronom", "wert": janein("metronom"), "dreh": schalter("metronom")},
+              {"kopf": True, "text": "Wiedergabe: Variationen"},
+              {"text": "Variation antippen", "wert": lambda: self.TIPPEN_TEXT[self.einst_wahl("var_tippen", self.TIPPEN_TEXT)],
+               "dreh": wahl("var_tippen", list(self.TIPPEN_TEXT), False)},
+              {"text": "Wechsel bei laufender Musik", "wert": lambda: self.WECHSEL_TEXT[self.einst_wahl("var_wechsel", self.WECHSEL_TEXT)],
+               "dreh": wahl("var_wechsel", list(self.WECHSEL_TEXT), False)},
+              {"text": "Variation außerhalb der Kette", "wert": lambda: self.AUSSERHALB_TEXT[self.einst_wahl("var_ausserhalb", self.AUSSERHALB_TEXT)],
+               "dreh": wahl("var_ausserhalb", list(self.AUSSERHALB_TEXT), False)},
+              {"text": "Play startet bei", "wert": self.start_text},
               {"kopf": True, "text": "Mitspielen: Handpan oder Tastatur per MIDI"},
               {"text": "MIDI-Thru", "wert": self.thru_text},
               {"text": "DIN-Buchse", "wert": self.din_text},

@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
                 else if (k == P_TYPE || k == P_MUTE || k == P_FOLGT) v = rnd() % 2; else if (k == P_KEYREF) v = rnd() % 12; else if (k == P_RES) v = rf(0, 0.97f);
                 tm_set_p(rnd() % NT, k, v);
             } else if (was == 10) { Step st[NSTEP]; for (int i = 0; i < NSTEP; i++) { st[i].flags = (rnd() % 3 == 0) | (rnd() % 5 == 0) << 1; st[i].vel = 1 + rnd() % 127; st[i].note = (int)rf(-36, 48); st[i].len = 1 + rnd() % 16; st[i].prob = 10 + rnd() % 91; st[i].ratch = 1 + rnd() % 4; st[i].mt = (int)rf(-50, 50); } tm_set_steps(rnd() % NPAT, rnd() % NT, st); }
-            else if (was == 11) tm_queue(rnd() % NPAT);
+            else if (was == 11) { if (rnd() % 2) tm_queue(rnd() % NPAT); else tm_queue_art(rnd() % NPAT, (int)(rnd() % 7) - 2); }
             else if (was == 12) tm_trigger(rnd() % NT, (int)rf(-36, 48), 1 + rnd() % 127);
             else if (rnd() % 30 == 0) tm_play(rnd() % 2);
             was = 99;
@@ -44,7 +44,7 @@ int main(int argc, char **argv) {
         else if (was == 1) tm_set_p(rnd() % (NT + 2) - 1, rnd() % (NP + 2) - 1, (rnd() % 6 == 0) ? rf(-1e4, 1e4) : rf(-0.5, 2.0));
         else if (was == 2) { Step st[NSTEP]; for (int i = 0; i < NSTEP; i++) { st[i].flags = rnd() % 4; st[i].vel = rnd(); st[i].note = rnd(); st[i].len = rnd(); st[i].prob = rnd() % 130; st[i].ratch = rnd() % 7; st[i].mt = rnd(); } tm_set_steps(rnd() % (NPAT + 1), rnd() % (NT + 1), st); }
         else if (was == 3) { tm_set_len(rnd() % NPAT, rnd() % 70); tm_set_tlen(rnd() % NPAT, rnd() % NT, rnd() % 70); }
-        else if (was == 4) tm_queue(rnd() % (NPAT + 2) - 1);
+        else if (was == 4) { if (rnd() % 2) tm_queue(rnd() % (NPAT + 2) - 1); else tm_queue_art(rnd() % (NPAT + 2) - 1, (int)(rnd() % 9) - 3); }
         else if (was == 5) tm_trigger(rnd() % (NT + 2) - 1, (int)rf(-300, 300), rnd() % 300);
         else if (was == 6) tm_release(rnd() % (NT + 2) - 1);
         else if (was == 7 && rnd() % 6 == 0) {                 /* Lagen: auch mit Unsinn (falsche Plätze, wilde Abstände, zu viele) */

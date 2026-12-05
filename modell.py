@@ -241,6 +241,82 @@ def kette_anschluss(kette_alt, pos_alt, kette_neu, m_jetzt):
     return i, kette_neu[i]
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Variation von Hand gewählt, die nicht in der Lied-Kette steht: in die Kette einbauen (Einstellung „einbauen“)
+# ---------------------------------------------------------------------------------------------------------
+KETTE_GRENZE = 24                                      # länger wird eine Kette durch Einbauen nicht – dann wird ein ähnliches Element ersetzt
+TYPISCH_N = {"intro": 2, "haupt": 4, "voll": 4, "break": 1, "nackt": 2, "aufbau": 1, "gipfel": 4, "outro": 2}
+
+
+def staerken(projekt):
+    """Je Variation 1…4: wie voll sie ist – die bekannten Plätze nach ihrer Rolle (wie die Akzente), eigene (D2 …) gezählt."""
+    roh = []
+    for mu in projekt["muster"]:
+        n = max(1, int(mu.get("len", 16)))
+        roh.append(sum(1 for sp in mu["spuren"] for s_ in sp[:n] if s_) / n)
+    oben = max(roh) or 1.0
+    return [float(AKZENT_STUFE[i]) if (i in AKZENT_STUFE and roh[i] > 0) else 1.0 + 3.0 * roh[i] / oben for i in range(len(roh))]
+
+
+def ketten_durchlaeufe(m, kette, kette_n):
+    """Wie oft eine neu eingebaute Variation laufen soll: so oft wie Teile derselben Rolle in dieser Kette, sonst typisch."""
+    rolle = ROLLE.get(m)
+    gleich = [int(n) for x, n in zip(kette, kette_n) if rolle and ROLLE.get(x) == rolle]
+    if gleich:
+        return max(1, min(16, int(round(sum(gleich) / len(gleich)))))
+    if rolle in TYPISCH_N:
+        return TYPISCH_N[rolle]
+    alle = sorted(int(n) for n in kette_n) or [2]
+    return max(1, min(16, alle[len(alle) // 2]))
+
+
+def kette_einbauen(projekt, m, nach=None, halt=None):
+    """Variation m in die Lied-Kette einbauen. Wohin:
+      nach – die Stelle, die gerade spielt (die Musik läuft): direkt dahinter, danach geht es mit dem alten Rest weiter;
+      halt – die Stelle, an der das Lied steht (Play macht dort weiter): davor;
+      sonst die Stelle, deren Energie am besten passt (zwischen zwei Teilen, deren Mittel der Stärke von m am nächsten ist;
+      nie vor das Intro, nie hinter das Outro).
+    Ist die Kette schon KETTE_GRENZE lang, wird statt einzufügen das ähnlichste Element in der Nähe ersetzt (gleiche Rolle,
+    ähnliche Stärke; nie das gerade laufende, nie Intro oder Outro). → (kette, kette_n, stelle, ersetzt)"""
+    k = list(projekt.get("kette") or [])
+    n = ([int(x) for x in (projekt.get("kette_n") or [])] + [1] * len(k))[:len(k)]
+    st = staerken(projekt)
+    if nach is not None and 0 <= nach < len(k):
+        stelle = nach + 1
+    elif halt is not None and 0 < halt < len(k):
+        stelle = halt
+    elif not k:
+        stelle = 0
+    else:
+        def kosten(i):
+            links = st[k[i - 1]] if i > 0 else None
+            rechts = st[k[i]] if i < len(k) else None
+            nachbarn = [x for x in (links, rechts) if x is not None]
+            c = abs(st[m] - sum(nachbarn) / len(nachbarn))
+            if i == 0 and ROLLE.get(k[0]) == "intro":
+                c += 2.0
+            if i == len(k) and ROLLE.get(k[-1]) == "outro":
+                c += 2.0
+            if (i > 0 and k[i - 1] == m) or (i < len(k) and k[i] == m):
+                c += 5.0                               # nie zweimal dasselbe hintereinander
+            return c + 0.001 * i
+        stelle = min(range(len(k) + 1), key=kosten)
+    if len(k) >= KETTE_GRENZE:
+        def passt(j):
+            if (nach is not None and j <= nach) or ROLLE.get(k[j]) in ("intro", "outro"):
+                return False
+            return not ((j > 0 and k[j - 1] == m) or (j + 1 < len(k) and k[j + 1] == m))
+        kand = [j for j in range(len(k)) if passt(j)]
+        if kand:
+            j = min(kand, key=lambda j: (abs(st[k[j]] - st[m]) + (0 if ROLLE.get(k[j]) == ROLLE.get(m) else 0.5) + 0.3 * abs(j - stelle), j))
+            k[j] = m
+            return k, n, j, True
+    stelle = max(0, min(len(k), stelle))
+    k.insert(stelle, m)
+    n.insert(stelle, ketten_durchlaeufe(m, projekt.get("kette") or [], projekt.get("kette_n") or []))
+    return k[:32], n[:32], min(stelle, 31), False
+
+
 def grundton_midi(projekt):
     return 36 + int(projekt.get("grundton", 0)) % 12
 
@@ -307,6 +383,9 @@ def _entpacken(p):
                             "n": max(1, min(8, int(ak.get("n", 1)))), "schritte": int(ak.get("schritte", 16)) if int(ak.get("schritte", 16)) in (8, 16, 32, 64) else 16}
     except (TypeError, ValueError):
         basis["akkorde"] = {"stufen": [0] * 8, "n": 1, "schritte": 16}
+    if "start_var" in basis:                           # wo das nächste Play beginnt (von Hand gewählte Variation) – je Projekt gespeichert
+        sv = basis["start_var"]
+        basis["start_var"] = sv if (isinstance(sv, int) and not isinstance(sv, bool) and 0 <= sv < NPAT) else None
     sz = basis.get("szenen") if isinstance(basis.get("szenen"), list) else []
     basis["szenen"] = ([int(x) & 255 if isinstance(x, int) else None for x in sz] + [None] * 8)[:8]
     return basis

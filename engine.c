@@ -55,10 +55,10 @@ static struct {
     Step pat[NPAT][NT][NSTEP]; int plen[NPAT]; int tlen[NPAT][NT];
     const float *smp[NSAMP]; int slen[NSAMP];
     const float *mip[NSAMP][2]; int mlen[NSAMP][2];   /* je Klang: halbe und viertel Abtastrate, sauber gefiltert (gehören dem Aufrufer) */
-    int playing, cur, queued; double pos, inc; int64_t next_step, base, next_tick;
+    int playing, cur, queued, qart; double pos, inc; int64_t next_step, base, next_tick;
     Pend pend[NPEND];
     /* externe Clock */
-    int ext_run, ext_first; int64_t ext_ticks; uint64_t ext_last; double ext_period; float ext_bpm;
+    int ext_run, ext_first, ext_takt_da, ext_warte; int64_t ext_ticks, ext_takt; uint64_t ext_last; double ext_period; float ext_bpm;
     /* Effekte */
     float *dl, *dr; int dn, dw; float dlp[2], dhp[2];
     float *comb[2][4]; int cn[2][4], ci[2][4]; float cst[2][4]; float *ap[2][2]; int an[2][2], ai[2][2];
@@ -206,10 +206,17 @@ static void release(int ti, uint32_t off) {
 /* ---- ein Schritt des Musters ---- */
 static void fire_step(int64_t k, uint32_t off) {
     double steplen = 1.0 / E.inc;
-    /* Musterwechsel erst am Ende des laufenden Musters (bei langen Mustern spätestens nach zwei Takten) – nie mitten in die Figur */
+    /* Musterwechsel – wann, sagt die Art (tm_queue_art): 0 sofort (nächster Schritt), 1 nächster Schlag, 2 nächster Takt,
+       3 Ende des Musters (bei langen Mustern spätestens nach zwei Takten; so wechselt die Lied-Kette – nie mitten in die Figur).
+       Bei „sofort“ und „Schlag“ bleibt die Stelle im Takt erhalten (phasenrichtig): das neue Muster setzt an derselben Stelle
+       seines ersten Takts ein. Klingende Stimmen laufen einfach aus – nichts wird abgeschnitten, also kein Knacks. */
     if (E.queued >= 0) {
-        int pl = E.plen[E.cur] > 0 ? E.plen[E.cur] : 16; if (pl > 32) pl = 32; if (pl % 16) pl = 16;
-        if (((k - E.base) % pl) == 0) { E.cur = E.queued; E.queued = -1; E.base = k; }
+        int64_t r0 = k - E.base; int im_takt = (int)(((r0 % 16) + 16) % 16), jetzt = 0;
+        if (E.qart == 0) jetzt = 1;
+        else if (E.qart == 1) jetzt = (im_takt % 4) == 0;
+        else if (E.qart == 2) jetzt = im_takt == 0;
+        else { int pl = E.plen[E.cur] > 0 ? E.plen[E.cur] : 16; if (pl > 32) pl = 32; if (pl % 16) pl = 16; jetzt = ((r0 % pl) + pl) % pl == 0; }
+        if (jetzt) { E.cur = E.queued; E.queued = -1; E.base = k - im_takt; }
     }
     if (k < E.base) E.base = k - ((k % 16) + 16) % 16;        /* Position sprang zurück (fremde Clock): Musteranfang neu legen */
     if (k - E.base > 1000000) E.base = k - ((k - E.base) % 64);  /* nach sehr langem Lauf: Zähler klein halten */
@@ -1324,9 +1331,9 @@ static void midi_in(const MEv *m) {
     if (st >= 0xF8) {
         if (E.g[G_CLOCK_SRC] < 0.5f) return;
         uint64_t f = E.frame + m->off;
-        if (st == 0xFA) { do_play(1, m->off); }
+        if (st == 0xFA) { E.ext_takt = -1; E.ext_takt_da = 1; do_play(1, m->off); E.ext_warte = 0; }   /* (der nächste Clock-Schritt ist die Eins) */
         else if (st == 0xFB) { E.ext_run = 1; E.playing = 1; }
-        else if (st == 0xFC) { do_play(0, m->off); }
+        else if (st == 0xFC) { E.ext_takt_da = 0; do_play(0, m->off); }
         else if (st == 0xF8) {
             if (E.ext_last) {
                 double d = (double)(f - E.ext_last);
@@ -1334,9 +1341,12 @@ static void midi_in(const MEv *m) {
                     E.ext_period = E.ext_period > 0 ? E.ext_period * 0.75 + d * 0.25 : d;
             }
             E.ext_last = f;
+            E.ext_takt++;                                  /* Clock-Schritte seit dem Start von außen (96 je Takt) */
             if (E.ext_period > 0) E.ext_bpm = (float)(E.sr * 60.0 / (E.ext_period * 24));
-            if (E.ext_run && E.ext_period > 0) {
-                if (E.ext_first) { E.ext_first = 0; E.ext_ticks = 0; E.pos = 0; E.next_step = 0; E.base = 0; E.playing = 1; }
+            /* Play von Hand, während die fremde Clock schon läuft: erst am nächsten Taktanfang der Clock einsetzen
+               (kennen wir ihren Start nicht, gleich beim nächsten Schritt) */
+            if (E.ext_run && E.ext_period > 0 && !(E.ext_first && E.ext_warte && E.ext_takt_da && (E.ext_takt % 96) != 0)) {
+                if (E.ext_first) { E.ext_first = 0; E.ext_warte = 0; E.ext_ticks = 0; E.pos = 0; E.next_step = 0; E.base = 0; E.playing = 1; }
                 else E.ext_ticks++;
                 double target = E.ext_ticks / 6.0, err = target - E.pos;
                 if (fabs(err) > 1.0) { E.pos = target; E.next_step = (int64_t)ceil(target - 1e-9); err = 0; }
@@ -1368,7 +1378,7 @@ int tm_init(double sr) {
     memset(&E, 0, sizeof(E));
     memset(&AT, 0, sizeof(AT));
     E.fk_s = 0.5f; E.vol_s = 0.8f; E.mute_q = -1;
-    E.sr = sr; E.rnd = 0x2545F491u; E.queued = -1; E.lim = 1.0f; E.limmin = 1.0f; E.kmit = -20.0f;
+    E.sr = sr; E.rnd = 0x2545F491u; E.queued = -1; E.qart = 3; E.lim = 1.0f; E.limmin = 1.0f; E.kmit = -20.0f;
     E.dn = (int)(sr * 2.5); E.dl = calloc(E.dn, sizeof(float)); E.dr = calloc(E.dn, sizeof(float));
     E.stn = (int)(sr * 2.0); E.st[0] = calloc(E.stn, sizeof(float)); E.st[1] = calloc(E.stn, sizeof(float));
     static const int CB[4] = {1116, 1277, 1422, 1557}, AP[2] = {556, 341};
@@ -1452,14 +1462,21 @@ void tm_set_lagen(int t, int n, const int *slots, const float *basis, const floa
     }
     k->nlage = m;
 }
-void tm_play(int on) { do_play(on, 0); }
+void tm_play(int on) { do_play(on, 0); E.ext_warte = on && E.g[G_CLOCK_SRC] > 0.5f; }   /* Play von Hand: bei fremder Clock auf deren Taktanfang warten */
 /* Stumm-Szene: Bit i = Spur i stumm. Läuft die Maschine, gilt sie ab dem nächsten Takt – sonst sofort. */
 void tm_szene(int maske) {
     if (E.playing) { E.mute_q = maske & 255; return; }
     for (int i = 0; i < NT; i++) E.t[i].p[P_MUTE] = (maske >> i & 1) ? 1.0f : 0.0f;
     E.mute_q = -1;
 }
-void tm_queue(int p) { if (p < 0 || p >= NPAT) return; if (E.playing && p != E.cur) E.queued = p; else if (E.playing) E.queued = -1; else { E.cur = p; E.queued = -1; } }
+/* Muster vormerken. art: 0 sofort · 1 nächster Schlag · 2 nächster Takt · 3 Ende des Musters (wie bisher, siehe fire_step).
+   Steht die Maschine, gilt das Muster sofort. */
+void tm_queue_art(int p, int art) {
+    if (p < 0 || p >= NPAT) return;
+    E.qart = art < 0 ? 3 : (art > 3 ? 3 : art);
+    if (E.playing && p != E.cur) E.queued = p; else if (E.playing) E.queued = -1; else { E.cur = p; E.queued = -1; }
+}
+void tm_queue(int p) { tm_queue_art(p, 3); }
 void tm_trigger(int t, int note, int vel) { if (t >= 0 && t < NT) trig(t, note, vel, 0, 0, 0); }
 void tm_release(int t) { if (t >= 0 && t < NT) release(t, 0); }
 

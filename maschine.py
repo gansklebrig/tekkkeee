@@ -137,6 +137,7 @@ class Kern:
         L.tm_pad_send.argtypes = [ctypes.c_float, ctypes.c_float]
         L.tm_set_lagen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
         L.tm_szene.argtypes = [ctypes.c_int]
+        L.tm_queue_art.argtypes = [ctypes.c_int, ctypes.c_int]
         L.tm_process.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
                                  ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int]
         L.tm_state.argtypes = [ctypes.c_void_p]
@@ -1244,7 +1245,10 @@ class Maschine:
         elif c == "play":
             k.befehl(L.tm_play, int(b["an"]))
         elif c == "muster":
-            k.befehl(L.tm_queue, int(b["m"]))
+            if "art" in b:                                      # Wechsel von Hand: sofort · Schlag · Takt · Phrase (siehe tm_queue_art)
+                k.befehl(L.tm_queue_art, int(b["m"]), int(b["art"]))
+            else:
+                k.befehl(L.tm_queue, int(b["m"]))
         elif c == "trig":
             k.befehl(L.tm_trigger, int(b["t"]), int(b.get("n", 0)), int(b.get("v", 110)))
         elif c == "los":

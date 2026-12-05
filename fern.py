@@ -29,7 +29,8 @@ def stand(app):
             "muster": [{"n": M.MUSTER_NAMEN[i], "t": ((p.get("titel") or []) + [""] * 16)[i], "leer": M.muster_leer(p["muster"][i])} for i in range(M.NPAT)],
             "spuren": [{"n": sp["name"], "stumm": bool(sp["p"]["mute"]), "pegel": round(min(1.0, z[5 + i] * 1.5), 2) if z else 0} for i, sp in enumerate(p["spuren"])],
             "szenen": [s is not None for s in p["szenen"]], "filter": p["g"]["filter"], "vol": p["g"]["vol"], "stil": app.stil(), "stile": generator.STIL_NAMEN,
-            "live": dict(app.live), "kette": app.e["lied"], "ueb": bool(app.ueb), "rec": app.rec, "master": mastering.fern_stand(app)}
+            "live": dict(app.live), "kette": app.e["lied"], "start": app.start_variation() if (not app.spielt() or app.wartet_auf_takt()) else -1,
+            "wartet": app.wartet_auf_takt(), "ueb": bool(app.ueb), "rec": app.rec, "master": mastering.fern_stand(app)}
 
 
 def ausfuehren(app, b):

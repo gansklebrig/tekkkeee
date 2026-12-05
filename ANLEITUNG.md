@@ -1743,3 +1743,46 @@ gewählte Start-Variation gilt (wie bisher gewollt) nur bis zum nächsten Track 
 Neuer Test `tests/rundlauf_test.py` (läuft bei jedem Hochladen): würfelt Projekte aller Stile und Würfel-Arten, bearbeitet
 die Hälfte wie am Gerät (Variationen, Fein-Werte, Kette, Akkorde, Szenen, Bewegungen), speichert, lädt, speichert nochmal
 und vergleicht alles. Der Zufallstest vergleicht beim Speichern jetzt das ganze Projekt, nicht nur die Muster.
+
+## Neu in Version 1.14: Variationen – sofort spielen, Play-Start im Blick, Einbauen in die Kette
+
+Drei neue Zeilen im Menü, Abschnitt **„Wiedergabe: Variationen“** (direkt unter „Takt und MIDI“). Drehen oder antippen
+ändert den Wert, er gilt sofort und bleibt gespeichert.
+
+| Zeile | Werte (Standard fett) | was passiert |
+|---|---|---|
+| Variation antippen | **spielt sofort** · nur wählen | Steht die Musik, startet ein Tipp auf eine Variation sie ohne Wartezeit und ohne Vorzähler. Mit „nur wählen“ bleibt es still – das nächste Play beginnt dort. |
+| Wechsel bei laufender Musik | sofort · nächster Schlag · **nächster Takt** · Ende der Phrase | Wann eine angetippte Variation bei laufender Musik übernimmt. „sofort“ springt beim nächsten Sechzehntel und bleibt an derselben Stelle im Takt (phasenrichtig, nichts wird abgeschnitten, kein Knacks); „nächster Schlag“ ebenso auf der nächsten Viertel; „Ende der Phrase“ ist das alte Verhalten (Ende des Musters, höchstens zwei Takte). Die Lied-Kette selbst wechselt immer am Ende der Phrase. |
+| Variation außerhalb der Kette | **einbauen** · Kette ab hier neu würfeln · einmal spielen | Was mit einer angetippten Variation passiert, die (bei „Kette: an“) nicht in der Lied-Kette steht – siehe unten. |
+| Play startet bei | (Anzeige) | welche Variation das nächste Play spielt |
+
+**Play beginnt genau bei der gewählten Variation** – egal ob PLAY-Taste, Start-Knopf im Bild, Handy, nach Stop, nach dem
+Laden eines Projekts oder nach dem Würfeln. Solange die Musik steht, zeigt das Bild das an: oben neben dem Musternamen
+steht **„▶ startet hier“**, und die Variation ist im Spielen-, Bühnen- und Raster-Fenster grün umrandet mit einem kleinen
+▶ (auch auf der Handy-Seite). Die gewählte Start-Variation wird jetzt **mit dem Projekt gespeichert** (Feld `start_var`):
+lädt man es, beginnt Play wieder dort. Zweimal STOP stellt wie bisher auf den Anfang der Kette zurück.
+
+**Takt von außen (TR-8S):** Play – auch über eine angetippte Variation – setzt am nächsten Taktanfang der fremden Clock ein
+(gezählt ab ihrem Start). Bis dahin blinkt oben **„wartet auf Takt“**. Hat die Maschine den Start der fremden Clock nicht
+mitbekommen, setzt sie beim nächsten Clock-Schritt ein. Startet die TR-8S selbst, läuft die Maschine wie bisher sofort mit.
+
+**Variation außerhalb der Kette**
+- **einbauen** (Standard): Die Variation wird in die Kette eingefügt. Läuft die Musik, kommt sie direkt hinter die gerade
+  gespielte Stelle – danach geht es mit dem alten Rest weiter. Steht die Musik mitten im Lied, kommt sie vor die Stelle, an
+  der Play weitermacht. Sonst sucht die Maschine die Stelle, deren Energie am besten passt (zwischen zwei Teilen, deren
+  mittlere Stärke der Variation am nächsten ist – Intro 1 … Gipfel 4; nie vor das Intro, nie hinter das Outro). Sie läuft
+  so oft wie andere Teile derselben Rolle. Ist die Kette schon 24 Einträge lang, ersetzt sie statt dessen den ähnlichsten
+  Teil in der Nähe (gleiche Rolle, ähnliche Stärke).
+- **Kette ab hier neu würfeln:** Der Anfang bis hierher bleibt, dann kommt diese Variation, dahinter ein neuer Rest nach den
+  Ketten-Regeln des Stils (Liedform, Aufbau und Break nur einmal, Längen in Phrasen) – er setzt an der Stelle an, die zur
+  Rolle der Variation passt.
+- **einmal spielen:** wie bisher – sie läuft einmal, dann folgt das nächste Ketten-Element.
+
+Nach „einbauen“ und „neu würfeln“ steht oben kurz ein Hinweis, z. B. „B4 in Kette eingebaut ↶“. **Hinweis antippen = rückgängig**
+(die Kette ist wieder wie vorher); auch das normale Rückgängig (Menü, ALT + BACK) holt die alte Kette zurück. Läuft die
+Musik und ist die Kette an, macht die Kette nach einer angetippten Variation jetzt immer von deren Stelle aus weiter
+(vorher hielt sie an).
+
+Neuer Test `tests/variation_test.py`: Wechsel-Arten im Klang-Kern (auf den Schritt genau), Clock von außen (Warten auf den
+Taktanfang, Start von außen), alle Einstellungen im Stand und laufend, Play auf allen Wegen, Speichern/Laden der
+Start-Variation, Einbauen/Neu/Einmal mit Rückgängig und ein Zufallstest.

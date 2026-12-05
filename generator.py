@@ -16,7 +16,7 @@ import random
 import geschmack
 import json
 import klang
-from modell import (NT, P_STANDARD, G_STANDARD, SKALEN, leeres_muster, neues_projekt, schritt)
+from modell import (NT, P_STANDARD, G_STANDARD, SKALEN, ROLLE, kette_anschluss, ketten_durchlaeufe, leeres_muster, muster_leer, neues_projekt, schritt)
 
 STILE = {
     "Tekk": dict(bpm=(166, 176), swing=0.0, bass_anders=("off",), kick=["kick/Tekk Hart", "kick/Bounce", "kick/Rumpel"], kickdrive=0.12, kickdecay=0.5,
@@ -2213,6 +2213,55 @@ def _kette_form(r, form, sanft=False):
         if not k or k[-1][0] != m:
             k.append((m, n))
     return [m for m, _ in k], [n for _, n in k]
+
+
+def _kette_neu_fuer(p, saat, ab=0):
+    """Eine frische Lied-Kette für diesen Track nach den Regeln seines Stils – die einzige Stelle, die „Kette ab hier neu“
+    dafür fragt. Gibt es die Liedformen je Genre und Stimmung (liedform(stil, stimmung, ab_position)), werden sie genommen;
+    sonst die bisherigen Regeln (Liedform des Tracks bzw. „Bogen“, entschärft). → (kette, kette_n)"""
+    stil = p.get("stil") if p.get("stil") in STILE else "Tekk"
+    lf = globals().get("liedform")
+    if callable(lf):
+        try:
+            k, n = lf(stil, p.get("stimmung") or p.get("art"), ab)[:2]
+            k, n = [int(x) for x in k], [int(x) for x in n]
+            if k and len(k) == len(n):
+                return k, n
+        except Exception:                               # (andere Form der Funktion: dann die bisherigen Regeln)
+            pass
+    d = STILE.get(stil, {})
+    sanft = bool(d.get("ruhig") or d.get("hiphop") or stil == "Ambient-Techno")
+    r = random.Random(f"{stil}/{saat}/kette-ab-hier")
+    form = p.get("form") if p.get("form") in LIEDFORMEN else "Bogen"
+    if form != "Bogen":
+        k, n = _kette_form(r, form, sanft=sanft)
+    else:
+        wahl_ = r.random()
+        k, n = _kette(r, [9, 12] if wahl_ < 0.6 else ([9] if wahl_ < 0.8 else [12]), sanft=sanft)
+    return _entschaerfen(r, k, n, form, float(p["g"]["bpm"]))
+
+
+def kette_ab_hier(p, vorn, m, saat=0):
+    """Lied-Kette ab Variation m neu würfeln (Einstellung „Kette ab hier neu“): die ersten `vorn` Einträge bleiben, dann kommt m,
+    dahinter ein neuer Rest nach denselben Regeln wie beim Würfeln (Liedform des Tracks bzw. „Bogen“, Aufbau und Break nur
+    einmal, Längen in Phrasen). Der Rest setzt an der Stelle der neuen Kette an, die zu m passt (gleiche Rolle, ähnlich weit
+    hinten – wie beim Würfeln mitten im Lied). Leere Variationen fallen heraus. → (kette, kette_n)"""
+    k, n = _kette_neu_fuer(p, saat, vorn)
+    alt = list(p.get("kette") or [])
+    alt_n = ([int(x) for x in (p.get("kette_n") or [])] + [1] * len(alt))[:len(alt)]
+    vorn = max(0, min(int(vorn), len(alt)))
+    i, _ = kette_anschluss(alt, vorn, k, m)
+    m_n = n[i] if (0 <= i < len(k) and ROLLE.get(k[i]) == ROLLE.get(m)) else ketten_durchlaeufe(m, k, n)
+    neu = list(zip(alt[:vorn], alt_n[:vorn]))
+    if not neu or neu[-1][0] != m:
+        neu.append((m, m_n))
+    for x, y in zip(k[i + 1:], n[i + 1:]):
+        if 0 <= x < len(p["muster"]) and not muster_leer(p["muster"][x]) and neu[-1][0] != x:
+            neu.append((x, y))
+    if len(neu) == vorn + 1 and k and ROLLE.get(k[-1]) == "outro" and m != k[-1] and not muster_leer(p["muster"][k[-1]]):
+        neu.append((k[-1], n[-1]))                     # m passte ans Ende: das Lied läuft trotzdem mit dem Outro aus
+    neu = neu[:32]
+    return [x for x, _ in neu], [max(1, min(16, int(y))) for _, y in neu]
 
 
 def festhalten(neu, alt, spuren):

@@ -23,6 +23,7 @@ im Vollbild, ohne Rechner.
 - Wächter gegen Hänger: nichts blockiert die Oberfläche; steht sie doch, startet sie allein neu, der Ton läuft weiter
 - Akkordfolge (Bass, Acid, Stabs und tonale Samples wandern mit), Lied-Kette mit Wiederholungen, acht Stumm-Szenen im Takt,
   Übergang auf Knopfdruck, Mikro-Timing je Schritt, Psy-Effekt (Phaser, Flanger, Bit-Brecher), Bedienung vom Handy
+- Variationen: antippen spielt sofort (oder nur wählen), Wechsel sofort/Schlag/Takt/Phrase, Play beginnt bei der angezeigten Variation („▶ startet hier“, mit dem Projekt gespeichert), Variationen außerhalb der Kette werden eingebaut oder die Kette ab hier neu gewürfelt (mit Rückgängig)
 - Spielen (ein Fenster für Variationen und Live): Filter-Feld zum Anfassen, Fill, Aufbau, Stotter, Break zum Festhalten (F1–F4), Filter, Delay, Hall, Zerre, Pumpen (Sidechain)
 - Mikro: Gain −12 … +30 dB vor allem anderen mit Pegelanzeige, Autotune zum Zuschalten (auch als Hotkey), Aufnahmen selbst schneiden (Wellenbild, Vorhören) und auf eigene Pad-Bänke legen
 - MIDI-Clock als Master oder Slave; gespielte Noten (Handpan, Keytar) werden mitgehört (Tonart folgt auf Wunsch), lösen auf Wunsch auch Klänge aus und lassen sich aufnehmen; MIDI-Thru (Standard an): was an den Eingängen ankommt, geht an die Ausgänge weiter, z. B. Handpan an der DIN-Buchse → Synth am DIN-Ausgang, Kanal rein (Filter) und Kanal raus (umschreiben, z. B. 1 → 5) frei wählbar; Noten der Spuren nach außen (Kanal je Spur) nur, wenn eingeschaltet

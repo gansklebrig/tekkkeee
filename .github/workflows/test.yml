@@ -56,6 +56,8 @@ jobs:
         run: python3 tests/wechsel_test.py
       - name: Eingriffe im Übergang und Variation wählen (nichts springt zurück, Play beginnt bei der gewählten Variation)
         run: python3 tests/eingriff_test.py
+      - name: Variationen (Wechsel-Arten im Kern, Clock von außen, antippen/nur wählen, Play-Start auf allen Wegen, einbauen/neu/einmal, Speichern)
+        run: python3 tests/variation_test.py /tmp/tm-fotos
       - name: Ton-Fehler-Suche am Klang-Kern (jeder Stil, Stop, gehaltene Effekte, Tausch im Leisen)
         run: python3 tests/ton_test.py
       - name: Klang-Pack (Rezept, Holen aus nachgestelltem privatem Repository, Abbruch und Fortsetzen)

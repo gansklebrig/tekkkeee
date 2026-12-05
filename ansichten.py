@@ -122,6 +122,9 @@ def zeichnen(app):
         B.kasten(s, (52, 38, 20), r, 16)
         B.kasten(s, B.GOLD, r, 16, 1)
         B.text(s, app.toast[0], 15, r.center, B.GOLD2, max_b=w - S(20))
+        if getattr(app, "toast_tipp", None):                    # antippbar (↶ = rückgängig): etwas größere Fläche, damit der Finger sie trifft
+            B.kasten(s, B.GLUT, r, 16, 2)
+            app.zonen.neu(r.inflate(S(10), S(14)), tipp=lambda q: (app.toast_tipp or (lambda: None))())
     elif app.echo[0] and app.liste is None and not ST.karte_sichtbar(app):
         alt = time.monotonic() - app.echo[2]                   # Tasten-Echo: kleiner als eine Meldung, in der Farbe der Taste, blendet aus
         if alt < ECHO_DAUER:
@@ -160,16 +163,22 @@ def kopf(app):
     B.text(s, M.tonart_text(p), 14, (app.x0 + S(180), app.y0 + S(27)), B.CHAMP, "links", max_b=S(124))
     app.zonen.neu(_r(app, 174, 0, 136, 40), tipp=lambda q: app.wurfkarte())
     # Muster und Position
-    m = int(z[2]) if z else p["akt"]
+    m = int(z[2]) if (z and spielt and not app.wartet_auf_takt()) else app.start_variation()
     name = M.MUSTER_NAMEN[m]
     B.text(s, name, 21, (app.x0 + S(322), app.y0 + S(20)), B.GOLD, fett=True)
-    if z and int(z[3]) >= 0:
+    steht = not spielt or app.wartet_auf_takt()
+    if app.wartet_auf_takt():                                   # Clock von außen: setzt am nächsten Taktanfang ein
+        blink = int(time.monotonic() * 3) % 2
+        B.text(s, "wartet auf Takt", 13, (app.x0 + S(352), app.y0 + S(20)), B.GELB if blink else B.TX2, "links")
+    elif not spielt:
+        B.text(s, "▶ startet hier", 13, (app.x0 + S(352), app.y0 + S(20)), B.GRUEN, "links")
+    elif z and int(z[3]) >= 0:
         blink = int(time.monotonic() * 4) % 2
         B.text(s, "→ " + M.MUSTER_NAMEN[int(z[3])], 15, (app.x0 + S(372), app.y0 + S(20)), B.GOLD2 if blink else B.TX2)
     takte = max(1, p["muster"][m]["len"] // 16)
     takt = int(z[1]) // 16 if z else 0
     schlag = int(z[1]) % 16 // 4 if z else 0
-    for i in range(takte):
+    for i in range(0 if steht else takte):                      # (im Stand steht dort „▶ startet hier“)
         for j in range(4):
             an = spielt and i == takt and j == schlag
             pygame.draw.rect(s, B.GOLD if an else (B.LINIE if i != takt or not spielt else (120, 92, 40)),
@@ -290,6 +299,7 @@ def variationen_leiste(app, kopf_h, nb, x0, seiten):
               aktiv=app.rmodus != "schritt", farbe=B.GRUEN if app.rmodus == "spur" else B.VIOLETT, groesse=11)
     rechts_b = 62
     cb = (INHALT_B - x0 - rechts_b - 2) / M.NPAT
+    start_ = start_fuer_raster(app)
     for i in range(M.NPAT):
         r = _r(app, x0 + i * cb + 1, y, cb - 2, h)
         leer = M.muster_leer(p["muster"][i])
@@ -311,6 +321,8 @@ def variationen_leiste(app, kopf_h, nb, x0, seiten):
         B.text(s, M.MUSTER_NAMEN[i], 10, (r.centerx, r.centery - S(1)), textf, max_b=r.w - S(2))
         if i == lf:                                                 # spielt gerade: grüner Strich unten
             pygame.draw.rect(s, B.GRUEN, (r.x + S(3), r.bottom - S(4), r.w - S(6), S(2)))
+        if i == start_ and not leer:                                # ▶ hier beginnt das nächste Play
+            pygame.draw.polygon(s, B.GRUEN, [(r.x + S(2), r.y + S(2)), (r.x + S(2), r.y + S(10)), (r.x + S(8), r.y + S(6))])
         if app.festhalten == i and kopie is None:                   # Schloss oben rechts
             lx, ly = r.right - S(8), r.y + S(4)
             pygame.draw.rect(s, (40, 28, 10), (lx - S(1), ly + S(3), S(7), S(5)), border_radius=1)
@@ -572,6 +584,20 @@ def buehne(app):
     {"pads": _buehne_b, "regal": _buehne_a, "lied": _buehne_c}.get(app.buehnen_layout(), _buehne_klassisch)(app)
 
 
+def start_marke(app, r, i, start):
+    """▶ an der Variation, mit der das nächste Play beginnt (nur solange die Musik steht)"""
+    if i != start:
+        return
+    s = app.s
+    B.kasten(s, B.GRUEN, r, 7, 2)
+    pygame.draw.polygon(s, B.GRUEN, [(r.x + S(3), r.y + S(3)), (r.x + S(3), r.y + S(13)), (r.x + S(11), r.y + S(8))])
+
+
+def start_fuer_raster(app):
+    """welche Variation „▶ startet hier“ zeigt: solange die Musik steht (oder auf den Takt von außen wartet), sonst keine"""
+    return app.start_variation() if (not app.spielt() or app.wartet_auf_takt()) else -1
+
+
 def _buehne_klassisch(app):
     """Bühne (geteilte Bühne): links die Variationen, rechts acht Pads (Stimmen, Rufe, Effekte – auf die nächste Achtel),
     darunter die Halte-Effekte F1–F4 und das Würfeln. Pads gehen auch mit REC halten + Nummern-Taste."""
@@ -579,6 +605,7 @@ def _buehne_klassisch(app):
     spielt = int(z[2]) if (z and z[0] > 0.5) else -1
     vor = int(z[3]) if z else -1
     blink = int(time.monotonic() * 4) % 2
+    start_ = start_fuer_raster(app)
     titel = p.get("titel") or []
     B.text(s, "Variationen · ZS3 halten + Nummer", 10, (app.x0 + S(8), app.y0 + S(51)), B.TX2, "links")
     for i in range(M.NPAT):
@@ -592,6 +619,7 @@ def _buehne_klassisch(app):
         if not leer and i < len(titel):
             B.text(s, str(titel[i]), 10, (r.x + S(8), r.bottom - S(14)), B.GRUEN if i == spielt else B.TX2, "links", max_b=r.w - S(12))
         if not leer:
+            start_marke(app, r, i, start_)
             app.zonen.neu(r, tipp=lambda q, i=i: app.variation_waehlen(i))
     # ---- Pads ----
     bel = app.pad_belegung()
@@ -656,6 +684,7 @@ def _variationen(app, x, y, w, h):
     spielt = int(z[2]) if (z and z[0] > 0.5) else -1
     vor = int(z[3]) if z else -1
     blink = int(time.monotonic() * 4) % 2
+    start_ = start_fuer_raster(app)
     titel = p.get("titel") or []
     tw, th = (w - 3 * 4) / 4.0, (h - 3 * 4) / 4.0
     for i in range(M.NPAT):
@@ -669,6 +698,7 @@ def _variationen(app, x, y, w, h):
         if not leer and i < len(titel) and th >= 44:
             B.text(s, str(titel[i]), 9, (r.x + S(6), r.bottom - S(11)), B.GRUEN if i == spielt else B.TX2, "links", max_b=r.w - S(8))
         if not leer:
+            start_marke(app, r, i, start_)
             app.zonen.neu(r, tipp=lambda q, i=i: app.variation_waehlen(i))
 
 
@@ -1129,6 +1159,7 @@ def spielen(app):
     spielt = int(z[2]) if (z and z[0] > 0.5) else -1
     vor = int(z[3]) if z else -1
     blink = int(time.monotonic() * 4) % 2
+    start_ = start_fuer_raster(app)
     wucht = intensitaet(p)
     titel = p.get("titel") or []
     for i in range(M.NPAT):
@@ -1151,6 +1182,7 @@ def spielen(app):
             w = wucht[i]                                       # Streifen rechts: wie viel in dieser Variation los ist
             fb = B.misch(B.GRUEN, B.GELB, min(1.0, w * 2.5)) if w < 0.4 else (B.misch(B.GELB, B.ORANGE, (w - 0.4) / 0.3) if w < 0.7 else B.misch(B.ORANGE, B.ROT, min(1.0, (w - 0.7) / 0.3)))
             pygame.draw.rect(s, fb, (r.right - S(7), r.bottom - S(8) - int((r.h - S(34)) * w), S(4), S(4) + int((r.h - S(34)) * w)), border_radius=2)
+            start_marke(app, r, i, start_)
         app.zonen.neu(r, tipp=lambda q, i=i: app.variation_waehlen(i))
     # ---- Filter-Feld: quer = Filter (Mitte = offen), hoch = Resonanz · zweimal antippen = zurück ----
     g = p["g"]
