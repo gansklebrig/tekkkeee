@@ -344,3 +344,14 @@ Gelöschtes lässt sich zurückholen.
   Stil und Stimmung, zweiter Takt mit Plan, gehaltene Melodien. Einstellbar unter ☰ → „Klingt wie ein fertiges Lied“ (Fills,
   Fill-Größe, Übergänge, Entwicklung). Oben im Kopf steht beim Spielen, wo das Lied ist („Aufbau 2/4 – Drop in 8 Takten“);
   die Klang-Seite „Hülle“ hat den neuen Regler „Filter-Anstieg“.
+
+## Neu in 1.50 (Kern der Tekk-Maschine 1.18)
+
+- **Nie still, solange Musik läuft** (Klang-Kern der Tekk-Maschine 1.18, unverändert übernommen): Fällt die Summe länger als
+  30 ms unter −36 dBFS – Dub-Lücken, Drop-outs, Übergänge –, hält eine Hall-Fahne aus dem eben Gespielten die Lücke hörbar
+  (rund −33 dBFS); kommt die Musik zurück, ist sie nach gut 0,1 s weg. Bei Stop bleibt es still.
+- **Pause-Fill höchstens ein Schlag** (Regie der Tekk-Maschine 1.18, dieselbe Datei läuft mit).
+- Der Kern-Vergleich (WebAssembly gegen den C-Kern des Zynthian) ist für Tekk, Dark Psy, Dub, Acid und Techno mit Mastering
+  grün; der Kern meldet die Lückenfahne über `tm_luecke_pegel` (neu exportiert).
+- Die Aufnahme-Regel des Zynthian (Aufnahme nur nach 5 s Halten, Tekk-Maschine 1.19) betrifft die Handy-Fassung nicht: sie
+  hat keine Aufnahme-Knöpfe (kein Audio-Eingang, kein Mitschnitt).
