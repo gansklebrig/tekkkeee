@@ -29,6 +29,17 @@ import bild as B
 import gans
 import waldtiere
 
+# Weiche Uhr (seit 1.22): Die Bewegung kommt aus der echten Zeit, aber ein verspätetes Bild (Hänger, Last) lässt nichts
+# springen – je Bild rückt die Animation höchstens SCHRITT_MAX vor, verpasste Zeit wird mit höchstens NACHHOL-facher
+# Geschwindigkeit weich nachgeholt; mehr als NACHHOL_MAX Rückstand wird nicht nachgeholt, nach NEU_ANSETZEN (Bild war
+# lange weg) geht es bei der echten Zeit weiter. Takt und Lautstärke
+# (hoeren) laufen weiter nach der echten Zeit, damit alles im Takt bleibt.
+SCHRITT_MAX = 0.14
+NACHHOL = 1.5
+NACHHOL_MAX = 4.0
+NEU_ANSETZEN = 12.0       # so lange war das Ruhebild nicht zu sehen → einfach bei der echten Zeit weitermachen
+ENTE_TEMPO = 0.085        # Bogenmaß je Sekunde (früher 0,11): bei 10 Bildern/s höchstens ~2,6 px je Bild auf 1280×720
+
 # Entwurfs-Raum = die Skizze; auf 800×480 gestreckt (wie skizze.svg mit 100 % Breite)
 SKIZZE_B, SKIZZE_H = 380.0, 250.0
 KX, KY = 800.0 / SKIZZE_B, 480.0 / SKIZZE_H
@@ -50,6 +61,18 @@ KETTE = [B.GOLD, B.ROSA, B.ORANGE, B.GELB, B.GRUEN]
 
 def _mix(a, b, t):
     return B.misch(a, b, t)
+
+
+def weiche_zeit(v, echt, dt):
+    """Animationszeit fürs nächste Bild: v = bisher, echt = echte Zeit, dt = echter Abstand zum letzten Bild."""
+    if v is None:
+        return echt
+    rueck = echt - v
+    if rueck > NEU_ANSETZEN or rueck < 0 or dt < 0:        # lange nicht gezeigt (oder Zeit springt zurück, Tests): neu ansetzen
+        return echt
+    if rueck > NACHHOL_MAX:                                 # langer Hänger: nicht im Zeitraffer nachholen, einfach weiter
+        return v + max(0.0, min(dt, SCHRITT_MAX))
+    return v + max(0.0, min(rueck, SCHRITT_MAX, dt * NACHHOL))
 
 
 # Die Gans und die Waldtiere (Lage in Skizzen-Maßen)
@@ -187,7 +210,8 @@ class Ruhebild:
         self.frosch_sprung = None              # Zeit, zu der der letzte Hüpfer begann
         self.frosch_naechst = 35.0 + r.uniform(0, 30)
         self.frosch_blinzeln = 3.0
-        self.ente_spur = []
+        self.ente_spur = []                    # Bugwelle: kleine V an festen Stellen [(x, y, geboren)]
+        self.ente_welle = -99.0
         self.ente_gespritzt = self.frosch_gespritzt = None
         # die Gans: sitzt gemütlich direkt am rechten Teichufer (raucht, wenn gewünscht) – in der Party tanzt sie in der Mitte
         self.joint = True                      # Einstellung „Gans: mit Joint · ohne“ (setzt die App)
@@ -201,6 +225,8 @@ class Ruhebild:
         self.party_richtung = 0
         self.viertel = 0.0                     # Stelle im Takt in Vierteln (fortlaufend)
         self.bild_zeit = None
+        self.v_jetzt = None                    # weiche Uhr: Animationszeit (siehe SCHRITT_MAX)
+        self.ente_xy = None                    # wo die Ente zuletzt gezeichnet wurde (für Tests)
         self.bilder = {}
         self.zeiten = []                       # Zeichenzeit der letzten Bilder (ms) – für Tests und Protokoll
         self._rezept(r)
@@ -531,10 +557,12 @@ class Ruhebild:
         W, H = s.get_size()
         if self.key != (W, H, B.U):
             self._aufbauen(W, H)
-        t = jetzt - self.t0
         dt = 0.1 if self.bild_zeit is None else max(0.0, min(0.5, jetzt - self.bild_zeit))
+        echt_dt = 0.0 if self.bild_zeit is None else jetzt - self.bild_zeit
         self.bild_zeit = jetzt
-        pegel, puls, schlag, spielt = self.hoeren(z, jetzt)
+        pegel, puls, schlag, spielt = self.hoeren(z, jetzt)    # Takt und Lautstärke: echte Zeit
+        jetzt = self.v_jetzt = weiche_zeit(self.v_jetzt, jetzt, echt_dt)
+        t = jetzt - self.t0
         self.puls = puls
         musik = pegel > 0.03
         self._party_schritt(dt, spielt)
@@ -940,10 +968,11 @@ class Ruhebild:
         """Die Ente aus dem Mischpult (ZynSimple): schwimmt hin und her, wendet weich, wippt – und taucht ab und zu den Kopf ein."""
         tx, ty, rx, ry = self.teich
         u = B.U
-        lauf = math.sin(t * 0.11)
+        lauf = math.sin(t * ENTE_TEMPO)
         ex = tx + lauf * rx * 0.62
-        k_ = 1 if math.cos(t * 0.11) >= 0 else -1
+        k_ = max(-1.0, min(1.0, math.cos(t * ENTE_TEMPO) * 5))     # wendet weich: dreht sich durch, statt umzuklappen
         ey = ty - ry * 0.1 + 2 * u * math.sin(t * 1.7)
+        self.ente_xy = (ex, ey)
         if t > self.ente_tauch_naechst:
             self.ente_tauch = t
             self.ente_tauch_naechst = t + 22 + self.rnd.uniform(0, 26)
@@ -952,10 +981,12 @@ class Ruhebild:
         if 0.5 < tauch < 1.8 and self.ente_gespritzt != self.ente_tauch:
             self.ente_gespritzt = self.ente_tauch
             self.spritzer.append(((ex - self.x0) / self.kx + k_ * 20 / KX, (ey - self.y0) / self.ky + 2, jetzt, 0.6))
-        # Bugwelle: kleines V, das verblasst
-        self.ente_spur.append((ex - k_ * 24 * u, ey + 6 * u, jetzt))
-        self.ente_spur = [p for p in self.ente_spur if jetzt - p[2] < 3.0][-40:]
-        for px, py, tt in self.ente_spur[::4]:
+        # Bugwelle: alle 0,4 s ein kleines V an fester Stelle, das 3 s lang aufgeht und verblasst (springt nicht)
+        if jetzt - self.ente_welle > 0.4 or jetzt < self.ente_welle:
+            self.ente_welle = jetzt
+            self.ente_spur.append((ex - k_ * 24 * u, ey + 6 * u, jetzt))
+        self.ente_spur = [p for p in self.ente_spur if 0 <= jetzt - p[2] < 3.0][-10:]
+        for px, py, tt in self.ente_spur:
             alt = (jetzt - tt) / 3.0
             br = (6 + alt * 26) * u
             pygame.draw.lines(s, _mix((90, 106, 70), WASSER, alt), False, [(px - k_ * br, py + alt * 3 * u), (px, py), (px - k_ * br, py - alt * 1 * u)], 1)

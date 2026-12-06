@@ -4,6 +4,7 @@
 ablegen, Zeichenzeit je Bild messen, kein Blau, Skyline bei jedem Start anders (Riese immer in der Mitte), Einstellung,
 die erste Eingabe (Taste, Drehregler, Berührung) holt nur zurück, Tastenlicht über karte(), Zufallstest ohne Sackgasse.
   python3 tests/ruhebild_test.py [/tmp/fotos]"""
+import math
 import os
 import random
 import sys
@@ -187,6 +188,39 @@ for W, H in ((800, 480), (1280, 720)):
     for i in range(20):
         rb.zeichnen(s, t + 5 + i * 0.1, None)
     pruef(rb.party_f == 0.0, f"{W}×{H}: ohne Musik keine Party, auch wenn sie gewünscht ist")
+
+print("Ente ohne Sprünge (simulierte Uhr, verspätete Bilder von 0,3 / 2 / 6 s)")
+# Am Gerät (6.12.2026, Mischpult): nach einem 2-s-Hänger des X-Servers sprang die Ente zentimeterweit, weil ihre Lage
+# streng aus der Uhr kam. Hier: je Bild höchstens 4 px, danach weich wieder im Gleichschritt mit der Uhr.
+for W, H in ((800, 480), (1280, 720)):
+    s = pygame.display.set_mode((W, H))
+    B.massstab(W, H)
+    rb = RB.Ruhebild(saat=11)
+    rb.t0 = 0.0
+    r_ = random.Random(4)
+    t, lagen, zeiten, rueck = 0.0, [], [], {}
+    for i in range(420):
+        t += {150: 0.3, 250: 2.0, 350: 6.0}.get(i, 0.1 + r_.uniform(-0.01, 0.01))
+        t0 = time.perf_counter()
+        rb.zeichnen(s, t, None)
+        zeiten.append((time.perf_counter() - t0) * 1000)
+        lagen.append(rb.ente_xy)
+        rueck[i] = t - rb.v_jetzt
+    spr = [max(abs(b[0] - a[0]), abs(b[1] - a[1])) for a, b in zip(lagen, lagen[1:])]
+    i_max = max(range(len(spr)), key=lambda i: spr[i])
+    pruef(max(spr) <= 4.0, f"{W}×{H}: Ente höchstens 4 px je Bild (größter Sprung {max(spr):.2f} px bei Bild {i_max + 1})")
+    pruef(rueck[250] <= 2.0 and rueck[250 + 60] < 0.5 * rueck[250],
+          f"{W}×{H}: nach 2 s Hänger weich nachgeholt (Rückstand {rueck[250]:.2f} s → {rueck[250 + 60]:.2f} s nach 6 s)")
+    pruef(sorted(zeiten)[len(zeiten) // 2] < GRENZE_MS, f"{W}×{H}: Last je Bild {sorted(zeiten)[len(zeiten) // 2]:.1f} ms (Median, Grenze {GRENZE_MS:.0f} ms)")
+    tx, ty, rx, ry = rb.teich
+    alt_spr = abs(math.sin(2.1 * 0.11) - math.sin(0.0)) * rx * 0.62
+    pruef(alt_spr > 20, f"{W}×{H}: Gegenprobe – streng nach der Uhr wären es nach 2 s Hänger {alt_spr:.0f} px gewesen")
+v = None
+for e in (0.0, 0.1, 2.1):
+    v = RB.weiche_zeit(v, e, 0.1 if e < 1 else 2.0)
+pruef(abs(v - (0.1 + RB.SCHRITT_MAX)) < 1e-9, "weiche_zeit: nach einem späten Bild höchstens SCHRITT_MAX weiter")
+pruef(RB.weiche_zeit(5.0, 30.0, 25.0) == 30.0 and RB.weiche_zeit(5.0, 11.0, 6.0) <= 5.0 + RB.SCHRITT_MAX and RB.weiche_zeit(5.0, 1.0, -4.0) == 1.0,
+      "weiche_zeit: 6 s Hänger → nicht nachholen; lange weg oder Zeit springt zurück → neu ansetzen")
 
 print("Tastenlicht in der Party")
 RASTER = [["MENU", "MIXER", "CTRL", "ZS3"], ["ALT", "TEMPO", "PAD", "F1"], ["REC", "STOP", "PLAY", "F2"], ["BACK", "UP", "SEL", "F3"], ["LEFT", "DOWN", "RIGHT", "F4"]]

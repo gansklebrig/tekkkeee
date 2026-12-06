@@ -2018,3 +2018,19 @@ gedrückt drehen = belegen) und gehaltene Live-Effekte.
 - Die mitgelieferte Ersatzkopie von `zyngemeinsam` ist auf dem Stand von ZynSimple 11.00: Im Dauertest schaltet der
   Bühnen-Check am Ende den Auftritts-Modus nicht mehr ein. Die Testvorlage `tests/zyngemeinsam/gemeinsam2_test.py.vorlage`
   ist mit erneuert.
+
+## Neu in Version 1.22: Ruhebild – die Ente schwimmt ohne Sprünge
+
+Im Mischpult sprang die Ente im Ruhebild zentimeterweit (ZynSimple 11.02 behebt das dort). Geprüft, ob die Tekk-Maschine
+dasselbe Problem hat: Im normalen Lauf nicht (10 Bilder/s, gleichmäßig, Ente ≤ 2,2 px je Bild auf 800 × 480, ≤ 3,3 px auf
+1280 × 720) – aber ihre Lage kam ebenfalls streng aus der Uhr. Nach einem Hänger von 2 s (Last, X-Server) stand sie
+54 px weiter. Jetzt:
+- **Weiche Uhr:** Bewegung kommt weiter aus der echten Zeit, aber je Bild höchstens 0,14 s vor; verpasste Zeit wird mit
+  höchstens 1,5-facher Geschwindigkeit nachgeholt, mehr als 4 s Rückstand gar nicht (nach 12 s ohne Bild geht es bei der
+  echten Zeit weiter). Takt und Lautstärke (Membranen, Party, Noten) bleiben auf der echten Zeit.
+- **Die Ente schwimmt etwas gemächlicher** (passend zu 10 Bildern/s): ≤ 1,7 px je Bild auf 800 × 480, ≤ 2,5 px auf 1280 × 720,
+  nach einem 2-s-Hänger höchstens 3,5 px. Sie **wendet weich** (dreht sich durch, statt umzuklappen).
+- **Bugwelle:** die kleinen V stehen an festen Stellen und gehen dort auf (vorher sprangen sie von Bild zu Bild mit).
+- Last je Bild unverändert (Ruhebild 800 × 480: ~6–8 ms auf dem PC, 10 Bilder/s).
+- Test: `tests/ruhebild_test.py` – simulierte Uhr mit verspäteten Bildern (0,3 / 2 / 6 s): Ente höchstens 4 px je Bild,
+  danach wieder im Gleichschritt, Last je Bild.
