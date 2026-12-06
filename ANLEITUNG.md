@@ -2012,3 +2012,9 @@ gedrückt drehen = belegen) und gehaltene Live-Effekte.
 - Geprüft bei jedem Hochladen (`tests/ui_test.py`): Menü offen → F1, PLAY, Regler 3, ALT + F2 wirken wie auf der Seite;
   Pfeile, SEL, BACK, Regler 1 bedienen das Menü; Fenster-Taste antippen wechselt nichts; REC 5 s gilt; LEDs und
   Tastenkarte stimmen für jede Ansicht und Ebene.
+
+## Neu in Version 1.21: gemeinsame Bibliothek 11.00
+
+- Die mitgelieferte Ersatzkopie von `zyngemeinsam` ist auf dem Stand von ZynSimple 11.00: Im Dauertest schaltet der
+  Bühnen-Check am Ende den Auftritts-Modus nicht mehr ein. Die Testvorlage `tests/zyngemeinsam/gemeinsam2_test.py.vorlage`
+  ist mit erneuert.
