@@ -37,6 +37,7 @@ im Vollbild, ohne Rechner.
 - Verlinkt mit Mischpult (ZynSimple), DJ-Pult, Barden Beats und Bard Hero; Updates von GitHub mit einem Tipp
 - Gemeinsame Bibliothek der Zynthian-Apps (zyngemeinsam, ab 1.17): EIN MIDI-Weg für alle Programme (Takt-Quelle, Thru Handpan → Streichfett, Kanäle, Selbsterkennung), dieselbe „Was spielt gerade“-Leiste wie in jeder App, Bühnen-Check (Handpan, Testnote, Takt, Testton, Eingang, USB, Rechner, Speicher), Auftritts-Modus, gemeinsame Tasten-Grundkarte; eine Ersatzkopie liegt bei – fehlt die Bibliothek, läuft alles auf dem eigenen Weg weiter
 - Aufnahmen starten und stoppen nur nach 5 s Halten von REC (auch ALT + REC = Mitschnitt, REC + PLAY = Mikro) – ebenso die Touch-Knöpfe „Aufn.“, „Mitschnitt“, „mitschreiben“, „● Mikro“ und „● Aufnehmen“ im Menü (SEL oder Antippen 5 s halten); ein einfacher Druck nimmt nie auf
+- Hotkeys und Drehregler gelten auch im Menü: ist ein Menü, eine Liste, das Klang-Regal oder die Hilfe offen, gehören nur Pfeile, SEL, BACK, MENU und Regler 1 dem Menü – F1–F4, ALT + …, PLAY, STOP, TEMPO, REC (5 s), Ebene + Nummer und Regler 2–4 wirken wie auf der zuletzt benutzten Seite (ab 1.20)
 
 ## Installieren (per SSH auf dem Zynthian, mit Internet)
 

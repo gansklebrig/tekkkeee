@@ -216,7 +216,8 @@ class Liste:
     vorher=fn: BACK und „Zurück“ gehen dorthin (eine Ebene höher) statt die Liste zu schließen."""
 
     H = 42
-    KOPF_H = 0                                              # Höhe eines eigenen Kopfbereichs über den Zeilen (z. B. Wellenbild im Schnitt)
+    KOPF_H = 0
+    menue_regler = (0,)                                     # nur Regler 1 gehört dem Menü – die übrigen wirken wie auf der Seite (steuerung.menue_regler)                                              # Höhe eines eigenen Kopfbereichs über den Zeilen (z. B. Wellenbild im Schnitt)
 
     def kopf_malen(self, s, rect):
         """eigener Kopfbereich (nur, wenn KOPF_H > 0)"""
@@ -406,6 +407,7 @@ class Regal:
     Regler 1 wechselt das Fach, Regler 2 geht Klang für Klang durch (und spielt jeden an) – so hört man schnell viel."""
 
     SPALTEN, ZEILEN = 3, 7
+    menue_regler = (0, 1)                                   # Regler 1 Fach · 2 Klang für Klang; 3 und 4 wirken wie auf der Seite
 
     def __init__(self, app, titel, faecher, fach=0, jetzt=None):
         self.app, self.titel, self.faecher, self.fach, self.jetzt = app, titel, faecher, fach, jetzt
@@ -459,7 +461,7 @@ class Regal:
         x0, y0 = app.x0, app.y0
         app.zonen.neu(pygame.Rect(0, 0, app.b, app.h), tipp=lambda p: None)
         text(s, self.titel, 18, (x0 + S(10), y0 + S(20)), GOLD, "links", fett=True, max_b=S(420))
-        text(s, "Regler 1 Fach · 2 Klang für Klang · 4 blättern", 11, (x0 + S(560), y0 + S(20)), TX2, max_b=S(250))
+        text(s, "Regler 1 Fach · 2 Klang für Klang", 11, (x0 + S(560), y0 + S(20)), TX2, max_b=S(250))
         zu = pygame.Rect(x0 + S(694), y0 + S(4), S(102), S(32))
         kasten(s, KARTE2, zu, 8)
         text(s, "Fertig", 15, zu.center, CHAMP)

@@ -290,6 +290,7 @@ class Tastatur:
     ← löscht, → verbindet, Regler 2 drücken = Auge, BACK = zurück zur WLAN-Liste. Tastenlicht über steuerung.karte()."""
 
     karten_art = "zeichen"
+    menue_regler = (0, 1)                                   # Regler 1 Taste wählen · 2 Reihe (drücken: Auge)
 
     def __init__(self, app, ssid, sicherheit=""):
         self.app, self.ssid, self.sicherheit = app, ssid, sicherheit

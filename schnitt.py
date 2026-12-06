@@ -23,6 +23,7 @@ NEUE_BANK = "+ neue Bank"
 class Schnitt(B.Liste):
     KOPF_H = 118
     karten_art = "schnitt"
+    menue_regler = (0, 1, 2, 3)                             # Einstellungsseite mit festen Reglern: Anfang · Ende · Pad · Bank
 
     def __init__(self, app, x, daten, vorher=None):
         self.x = np.asarray(x, dtype=np.float32)

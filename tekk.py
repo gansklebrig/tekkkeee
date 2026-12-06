@@ -3549,7 +3549,7 @@ class App:
             try:
                 if name.startswith("DREH"):
                     self.regler_puls[int(name[4]) - 1] = time.monotonic()
-                elif self.liste is None and not self.hilfe:
+                elif not ST.menue_gehoert(self, name):          # im Menü: das Echo der Tasten, die wie auf der Seite wirken
                     text, farbe = ST.karte(self)[1].get(name, ("", ST.AUS))
                     if text and farbe != ST.AUS:
                         self.echo = (text, farbe, time.monotonic())

@@ -21,8 +21,9 @@
 
 **Ein Gedanke für alles: antippen = was draufsteht, halten = die Ebene dieser Taste.** Solange eine Ebenen-Taste gehalten
 wird, haben die anderen Tasten eine zweite Bedeutung, leuchten in den passenden Farben, und unten im Bild steht die
-Tastenkarte: was jede Taste und jeder Regler gerade tut. Loslassen = alles wie vorher. In Listen, im Klang-Regal und
-in der Hilfe leuchten nur die Tasten, die dort etwas tun. (MENU → „Tastenkarte immer zeigen“ lässt sie stehen.)
+Tastenkarte: was jede Taste und jeder Regler gerade tut. Loslassen = alles wie vorher. Ist ein Menü, eine Liste, das
+Klang-Regal oder die Hilfe offen, gehören nur Pfeile, SEL, BACK, MENU und Regler 1 dem Menü – alle anderen Tasten und
+Regler wirken wie auf der zuletzt benutzten Seite (ab 1.20). (MENU → „Tastenkarte immer zeigen“ lässt sie stehen.)
 
 | Antippen | |
 |---|---|
@@ -1975,3 +1976,39 @@ ALT + REC, REC + PLAY). Jetzt gilt sie überall:
   mitgelieferte Ersatzkopie ist auf dem Stand von ZynSimple 10.98.
 - Geprüft bei jedem Hochladen (`tests/aufnahme_halten_test.py`, mit und ohne Bibliothek): antippen nichts, 4,9 s nichts,
   5 s schaltet, Wegziehen und zu frühes Loslassen brechen ab, kein einfacher Tipp irgendwo startet eine Aufnahme.
+
+## Neu in Version 1.20: Hotkeys und Drehregler gelten auch, während ein Menü offen ist
+
+Ist das Menü, eine Liste, das Klang-Regal, die Hilfe oder eine Einstellungsseite offen, gelten weiter die Hotkeys und
+Drehregler der **zuletzt benutzten Seite** (Fenster und Seite bleiben gemerkt). Dem Menü gehören nur die Tasten, die man
+dort braucht:
+
+| Gehört dem Menü (ohne gehaltene Ebenen-Taste) | |
+|---|---|
+| ▲ ▼ ◀ ▶ · SEL | blättern, Wert ändern, auswählen |
+| BACK | kurz = eine Ebene zurück · 3 s = System-Menü · 10 s = Notausgang (alles unverändert) |
+| MENU | schließt |
+| **Regler 1** | blättert bzw. ändert den Wert der Zeile, drücken = auswählen |
+
+**Alles andere wirkt wie auf der letzten Seite:** F1–F4 (halten), ALT + …, PLAY, STOP, TEMPO (tippen; halten = Szenen),
+REC (5 s halten = Aufnahme, wie immer), Ebenen-Taste + Nummern-Taste, Regler 2–4 (drehen, drücken = Grundwert,
+gedrückt drehen = belegen) und gehaltene Live-Effekte.
+
+- Wird eine Ebenen-Taste gehalten, gehören auch Pfeile, SEL, BACK und MENU der Ebene (z. B. MIXER + BACK = Spur 1 stumm,
+  ALT + BACK = Rückgängig, ALT + MENU = Speichern) – genau wie auf der Seite. Loslassen = wieder Menü.
+- Mit gehaltenem **ALT** oder **REC** sind auch Drehen und Drücken von Regler 1 die Schnellregler der Ebene (ALT + Regler 1 =
+  Tempo); mit gehaltenem **ZS3** ist Regler 1 drücken „Wurf gut“. Sonst blättert Regler 1 immer im Menü.
+- Eine Fenster-Taste (PAD, CTRL, MIXER, ZS3, ALT) nur **antippen** wechselt im Menü nicht das Fenster – halten öffnet ihre
+  Ebene wie immer.
+- **Ausnahmen mit mehr Reglern:** Klang-Regal Regler 1 + 2 (Fach · Klang für Klang), Passwort-Tastatur Regler 1 + 2
+  (Taste · Reihe), Schnitt alle vier (Anfang · Ende · Pad · Bank). Die Hilfe braucht keinen Regler; Pfeile, SEL, BACK und
+  MENU schließen sie.
+- **Licht und Tastenkarte** zeigen genau diese Mischung: Pfeile gold, SEL grün, BACK rot fürs Menü, alle anderen Tasten
+  leuchten wie auf der letzten Seite (das letzte Fenster bleibt gold). Ebenen-Taste halten zeigt die Tastenkarte auch über
+  dem Menü. Das **Tasten-Echo** erscheint im Menü für jede durchgereichte Taste (nicht fürs Blättern).
+- Gemeinsame Bibliothek: Die Mischung entsteht über `zyngemeinsam.tasten.menue_durchreichen(karte_letzte_seite,
+  menue_tasten)`, sobald ZynSimple sie mitbringt; bis dahin der eigene Rückfall in `zg.py` mit derselben Bedeutung
+  (Karte der Seite als Grundlage, Menü-Tasten darüber).
+- Geprüft bei jedem Hochladen (`tests/ui_test.py`): Menü offen → F1, PLAY, Regler 3, ALT + F2 wirken wie auf der Seite;
+  Pfeile, SEL, BACK, Regler 1 bedienen das Menü; Fenster-Taste antippen wechselt nichts; REC 5 s gilt; LEDs und
+  Tastenkarte stimmen für jede Ansicht und Ebene.

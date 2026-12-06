@@ -150,7 +150,7 @@ def zeichnen(app):
         if getattr(app, "toast_tipp", None):                    # antippbar (↶ = rückgängig): etwas größere Fläche, damit der Finger sie trifft
             B.kasten(s, B.GLUT, r, 16, 2)
             app.zonen.neu(r.inflate(S(10), S(14)), tipp=lambda q: (app.toast_tipp or (lambda: None))())
-    elif app.echo[0] and app.liste is None and not ST.karte_sichtbar(app):
+    elif app.echo[0] and not ST.karte_sichtbar(app):          # auch im Menü: zeigt, was eine durchgereichte Taste ausgelöst hat
         alt = time.monotonic() - app.echo[2]                   # Tasten-Echo: kleiner als eine Meldung, in der Farbe der Taste, blendet aus
         if alt < ECHO_DAUER:
             k_ = min(1.0, (ECHO_DAUER - alt) / 0.35)

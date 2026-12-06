@@ -123,3 +123,22 @@ def herkunft():
     w = wurzel() or ""
     art = "Ersatzkopie" if os.path.realpath(w) == os.path.realpath(ERSATZ) else "installiert"
     return f"{art} {version()} (API {getattr(bib, 'API_VERSION', '?')})"
+
+
+def menue_durchreichen(karte_letzte_seite, menue_tasten):
+    """Menü offen: die Tasten der zuletzt benutzten Seite gelten weiter, nur die Menü-Tasten (Pfeile, SEL, BACK, MENU,
+    der Menü-Regler) gehören dem Menü. → neues {taste: (beschriftung, farbe)} – die Mischung für LEDs und Tastenkarte.
+
+    Nimmt zyngemeinsam.tasten.menue_durchreichen, sobald die Bibliothek sie hat; sonst der eigene Rückfall mit derselben
+    Bedeutung: Seite als Grundlage, die Menü-Tasten darüber. Wirft nie."""
+    f = getattr(tasten, "menue_durchreichen", None) if da else None
+    if f is not None:
+        try:
+            k = f(karte_letzte_seite, menue_tasten)
+            if isinstance(k, dict):
+                return k
+        except Exception:
+            pass
+    k = dict(karte_letzte_seite)
+    k.update(menue_tasten)
+    return k

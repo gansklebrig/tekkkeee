@@ -550,7 +550,8 @@ app.e["wurf_echo"] = 1.0
 app.ansicht, app.mseite = "muster", 0
 tt("MENU")
 leds_lesen()
-pruef(licht["SEL"] == ST.GRUEN and licht["BACK"] == ST.ROT and licht["F1"] != (0, 0, 0) and licht["PAD"] == (0, 0, 0), "im Menü leuchten nur die Tasten, die dort etwas tun (auch F1–F4: die Halte-Effekte gehen überall)")
+pruef(licht["SEL"] == ST.GRUEN and licht["BACK"] == ST.ROT and licht["F1"] != (0, 0, 0) and licht["PAD"] != (0, 0, 0),
+      "im Menü: SEL/BACK fürs Menü, alle anderen Tasten leuchten wie auf der letzten Seite (ab 1.20)")
 tt("BACK")
 app.e["karte_immer"] = True
 foto("21-tastenkarte")
@@ -1480,6 +1481,126 @@ runde(30, 0.03)
 pruef(not any(app.live.values()) and not app.spielt() and app.liste is not None, "STOP ist auch im Regal Panik: alles still, alles losgelassen")
 app.taste("F3", False); app.taste("F4", False)                   # noqa: E702
 app.taste("BACK", True); app.taste("BACK", False)                # noqa: E702
+app.liste = None
+app.ton.cmd(c="play", an=1)
+runde(3)
+
+print("Menü offen: Hotkeys und Regler der zuletzt benutzten Seite gelten weiter (1.20)")
+app.liste, app.hilfe = None, False
+app.alles_loslassen()
+app.e["f_tasten"] = {}
+app.e["led_hell"] = 1.0
+app.ansicht, app.mixseite = "mischer", 0
+app.ton.cmd(c="play", an=0)
+runde(10, 0.03)
+app.menue()
+runde()
+menue_ = app.liste
+pruef(menue_ is not None and ST.menue_regler(app) == (0,), "Menü offen – nur Regler 1 gehört dem Menü")
+k1 = app.f_belegung("F1")
+app.taste("F1", True)
+pruef(bool(k1) and app.f_aktiv(k1) and app.liste is menue_, f"F1 hält im Menü den Effekt der letzten Seite ({k1})")
+app.taste("F1", False)
+pruef(not app.f_aktiv(k1), "… F1 loslassen gibt ihn frei")
+k2 = app.f_belegung("ALT+F2")
+app.taste("ALT", True)
+app.taste("F2", True)
+pruef(bool(k2) and app.f_aktiv(k2) and app.liste is menue_, f"ALT + F2 wirkt im Menü wie auf der Seite ({k2})")
+app.taste("F2", False)
+app.taste("ALT", False)
+pruef(not app.f_aktiv(k2) and app.liste is menue_ and app.ansicht == "mischer", "ALT loslassen: Effekt aus, kein Fensterwechsel, Menü bleibt offen")
+vor_spielt = app.spielt()
+tt("PLAY")
+runde(15, 0.03)
+pruef(app.spielt() != vor_spielt and app.liste is menue_, "PLAY startet im Menü die Musik (Menü bleibt offen)")
+pruef(app.echo[0] == "Start/Stop", f"Tasten-Echo im Menü zeigt, was PLAY ausgelöst hat ({app.echo[0]!r})")
+r3_vor = app.regler()[2][1]
+for _ in range(6):
+    app.dreh(2, 1)
+r3_nach = app.regler()[2][1]
+pruef(r3_vor != r3_nach and app.liste is menue_, f"Regler 3 ändert im Menü den Wert der letzten Seite ({r3_vor} → {r3_nach})")
+for _ in range(6):
+    app.dreh(2, -1)
+wahl_vor = menue_.wahl
+app.dreh(0, 1)
+pruef(menue_.wahl != wahl_vor, "Regler 1 blättert das Menü")
+app.taste("ALT", True)
+app.dreh(0, 3)
+app.taste("ALT", False)
+pruef(menue_.wahl != wahl_vor and app.liste is menue_, "ALT + Regler 1 blättert nicht, sondern ist der Schnellregler (Tempo)")
+echo_vor = app.echo
+wahl_vor = menue_.wahl
+tt("DOWN")
+pruef(menue_.wahl != wahl_vor, "▼ blättert das Menü")
+pruef(app.echo == echo_vor, "Menü-Tasten zeigen kein Tasten-Echo")
+for t_ in ("PAD", "ZS3", "CTRL", "ALT"):
+    tt(t_)
+    pruef(app.liste is menue_ and app.ansicht == "mischer", f"{t_} antippen wechselt im Menü nicht das Fenster")
+titel_m, k_m, regler_m = ST.karte(app)                          # (die LEDs entstehen genau hieraus: steuerung.leds)
+licht_m = {t_: v_[1] for t_, v_ in k_m.items()}
+pruef("Mischer" in titel_m and k_m["PAD"][0].startswith("halten:") and k_m["SEL"][1] == ST.GRUEN, f"Karte im Menü: Mischung aus Menü und letzter Seite ({titel_m})")
+pruef(licht_m["SEL"] == ST.GRUEN and licht_m["BACK"] == ST.ROT and licht_m["UP"] == ST.GOLD and licht_m["MIXER"] == ST.GOLD and licht_m["PLAY"] != (0, 0, 0)
+      and licht_m["F1"] != (0, 0, 0), "LEDs im Menü: Pfeile/SEL/BACK fürs Menü, MIXER zeigt das letzte Fenster, PLAY und F1 wie auf der Seite")
+pruef(regler_m[0] == "Wert / blättern" and regler_m[2] == app.regler()[2][0], f"Regler-Beschriftung: 1 = Menü, 3 = Seite ({regler_m})")
+halten("MIXER")
+_, k_h, _ = ST.karte(app)
+pruef(ST.karte_sichtbar(app) and k_h["BACK"][0].startswith(app.projekt["spuren"][0]["name"]), "MIXER halten im Menü: die Tastenkarte zeigt die Stumm-Ebene")
+app.taste("BACK", True); app.taste("BACK", False)               # noqa: E702
+pruef(app.projekt["spuren"][0]["p"]["mute"] > 0.5 and app.liste is menue_, "MIXER + Nummer 1 schaltet stumm, BACK schließt dabei nicht das Menü")
+app.taste("BACK", True); app.taste("BACK", False)               # noqa: E702
+app.taste("MIXER", False)
+luecke_ = []
+for a_, _, _ in M.ANSICHTEN:                                     # Tastenkarte im Menü: jede Ansicht, jede Ebene vollständig
+    app.ansicht = a_
+    for e_ in [None] + list(ST.EBENEN):
+        app.halt = e_
+        _, k_, r_ = ST.karte(app)
+        if set(k_) != set(ST.ALLE) or len(r_) != 4 or any(len(v) != 2 or len(v[1]) != 3 or (v[1][2] > max(v[1][0], v[1][1]) and v[1][0] < v[1][2] * 0.5) for v in k_.values()):
+            luecke_.append(f"{a_}/{e_}")
+app.halt = None
+app.ansicht = "mischer"
+pruef(not luecke_, f"Tastenkarte im Menü für alle Ansichten und Ebenen vollständig, nirgends Blau {luecke_}")
+import zg as _zg  # noqa: E402
+pruef(_zg.menue_durchreichen({"PLAY": ("Start", (1, 2, 0)), "SEL": ("Schritt", (3, 3, 0))}, {"SEL": ("auswählen", ST.GRUEN)})
+      == {"PLAY": ("Start", (1, 2, 0)), "SEL": ("auswählen", ST.GRUEN)}, "menue_durchreichen: Seite als Grundlage, Menü-Tasten darüber")
+# REC 5 s halten gilt auch im Menü – kurz halten nimmt nie auf
+app.taste("REC", True)
+ST.rec_halten_takt(app, time.monotonic() + 1.0)
+app.taste("REC", False)
+pruef(not app.rec and app.liste is menue_, "REC kurz halten startet im Menü keine Aufnahme")
+app.taste("REC", True)
+ST.rec_halten_takt(app, time.monotonic() + ST.GM.rec_halten_s() + 0.2)
+app.taste("REC", False)
+pruef(app.rec and app.liste is menue_, "REC 5 s halten startet die Aufnahme auch im Menü")
+app.taste("REC", True)
+ST.rec_halten_takt(app, time.monotonic() + ST.GM.rec_halten_s() + 0.2)
+app.taste("REC", False)
+pruef(not app.rec, "… und nochmal 5 s stoppt sie")
+# SEL wählt aus, BACK geht zurück
+treffer_ = []
+app.liste = bild.Liste(app, "Probe", [{"text": "eins", "ok": lambda: treffer_.append(1)}, {"text": "zwei", "ok": lambda: treffer_.append(2)}])
+tt("DOWN")
+tt("SEL")
+pruef(treffer_ == [2], f"▼ + SEL wählen im Menü aus ({treffer_})")
+app.taste("DREH1", True); app.taste("DREH1", False)             # noqa: E702
+pruef(treffer_ == [2, 2], "Regler 1 drücken = auswählen")
+app.taste("DREH3", True); app.taste("DREH3", False)             # noqa: E702
+pruef(treffer_ == [2, 2] and app.liste is not None, "Regler 3 drücken wirkt auf der Seite (Grundwert), nicht im Menü")
+tt("BACK")
+pruef(app.liste is None and app.ansicht == "mischer", "BACK schließt die Liste – zurück auf der letzten Seite")
+# Hilfe: Pfeile/SEL/BACK/MENU schließen sie, alles andere wirkt wie auf der Seite
+app.hilfe = True
+k1 = app.f_belegung("F1")
+app.taste("F1", True)
+pruef(app.hilfe and app.f_aktiv(k1), "F1 wirkt auch, während die Hilfe offen ist")
+app.taste("F1", False)
+tt("BACK")
+pruef(not app.hilfe, "BACK schließt die Hilfe")
+# Klang-Regal: Regler 1 + 2 gehören dem Regal, 3 und 4 der Seite
+app.ansicht = "klang"
+app.klang_wahl()
+runde()
+pruef(isinstance(app.liste, bild.Regal) and ST.menue_regler(app) == (0, 1), "Klang-Regal: Regler 1 Fach · 2 Klang für Klang")
 app.liste = None
 app.ton.cmd(c="play", an=1)
 runde(3)

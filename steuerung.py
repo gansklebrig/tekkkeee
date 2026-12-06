@@ -48,8 +48,45 @@ def dunkler(rgb, f=0.12):
 
 
 def ebene(app):
-    """Die gehaltene Ebenen-Taste – oder None (in Listen und in der Hilfe gibt es keine Ebenen)."""
-    return app.halt if (app.halt and app.liste is None and not app.hilfe) else None
+    """Die gehaltene Ebenen-Taste – oder None. Gilt auch, während ein Menü, eine Liste oder die Hilfe offen ist (ab 1.20)."""
+    return app.halt or None
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Menü offen: die Hotkeys der zuletzt benutzten Seite gelten weiter (ab 1.20)
+# ---------------------------------------------------------------------------------------------------------
+# Dem Menü (jeder Liste, dem Klang-Regal, der Hilfe, jeder Einstellungsseite) gehören nur diese Tasten – und nur, solange
+# keine Ebenen-Taste gehalten wird. Alles andere (F1–F4, ALT + …, PLAY, STOP, TEMPO, REC 5 s, Ebene + Nummer, die übrigen
+# Regler) wirkt wie auf der Seite, die zuletzt offen war: ansicht, mseite, kseite, mixseite bleiben ja stehen.
+MENUE_TASTEN = ("UP", "DOWN", "LEFT", "RIGHT", "SEL", "BACK", "MENU")
+FENSTER_TASTEN = ("PAD", "CTRL", "MIXER", "ZS3", "ALT")     # antippen wechselt sonst Fenster/Seite – im Menü tut Antippen nichts
+DREH_EBENEN = ("ALT", "REC")                                # geben dem Drehen eigene Bedeutung: dann gehört auch Regler 1 der Ebene
+DRUCK_EBENEN = ("ALT", "REC", "ZS3")                        # geben dem Drücken von Regler 1 eigene Bedeutung
+
+
+def menue_offen(app):
+    return app.liste is not None or bool(app.hilfe)
+
+
+def menue_regler(app):
+    """Nummern (0–3) der Drehregler, die gerade dem Menü gehören. Grundsatz: nur Regler 1 (blättert, ändert den Wert der
+    Zeile, drücken = auswählen). Ausnahmen mit festen Reglern stehen an der Liste (menue_regler): Klang-Regal 1 + 2,
+    Passwort-Tastatur 1 + 2, Schnitt alle vier. Die Hilfe braucht keinen."""
+    if app.liste is None:
+        return ()
+    return tuple(getattr(app.liste, "menue_regler", (0,)))
+
+
+def menue_gehoert(app, name, drehen=False):
+    """True: diese Taste (dieser Regler) bedient gerade das offene Menü. False: sie wirkt wie auf der letzten Seite."""
+    if not menue_offen(app):
+        return False
+    if name.startswith("DREH") and name[4:].isdigit():
+        i = int(name[4:]) - 1
+        return i in menue_regler(app) and app.halt not in (DREH_EBENEN if drehen else DRUCK_EBENEN)
+    if app.halt:                                                # Ebene gehalten: Pfeile, SEL, BACK, MENU gehören der Ebene
+        return False
+    return name in MENUE_TASTEN
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -80,9 +117,6 @@ def _nummern(app, e, k):
             k[t] = (M.MUSTER_NAMEN[m] + (" leer" if leer else ""), GRUEN if laeuft else (GOLD if m == p["akt"] else (dunkler(GOLD, 0.08) if leer else dunkler(GOLD, 0.45))))
 
 
-LISTEN_EBENEN = ("ALT", "MIXER", "ZS3", "TEMPO", "REC")       # diese Ebenen gehen auch, während eine Liste oder das Klang-Regal offen ist
-
-
 FENSTER = {"PAD": "Raster", "CTRL": "Klang", "MIXER": "Mischer", "ZS3": "Spielen"}      # die vier Fenster (Grund-Karte)
 REC_HELL = (230, 20, 20)
 
@@ -94,7 +128,7 @@ def karte(app):
     anders belegt (Ebenen, Listen, Bühnen-Check), steht das als Ausnahme mit Grund. Dazu REC 5 s halten (füllt sich von matt
     nach hellrot) und das Pulsieren von REC, solange eine Aufnahme läuft."""
     titel, k, regler = _karte(app)
-    if getattr(app, "wue", None) and app.halt != "ZS3" and not app.hilfe and "ZS3" in k:
+    if getattr(app, "wue", None) and app.halt != "ZS3" and "ZS3" in k:
         an = int(time.monotonic() * 3) % 2
         k["ZS3"] = (k["ZS3"][0] + " · Übergang läuft", ORANGE if an else dunkler(ORANGE, 0.2))
     ruhe = getattr(app, "ruhe_an", False) and getattr(app, "ruhebild", None) is not None
@@ -106,7 +140,7 @@ def karte(app):
         if rh["taste"]:                                         # Touch-Knopf: keine Taste gehalten – nur REC füllt sich mit
             k[rh["taste"]] = (text, farbe)
         k["REC"] = (text if rh["taste"] in ("REC", None) else k.get("REC", ("", farbe))[0], farbe)
-    elif not ruhe and aufnahme_laeuft(app) and "REC" in k and ebene(app) in (None, "REC") and not app.hilfe:
+    elif not ruhe and aufnahme_laeuft(app) and "REC" in k and ebene(app) in (None, "REC"):
         import math
         puls = 0.3 + 0.7 * (0.5 + 0.5 * math.sin(time.monotonic() * 2 * math.pi * 1.2))
         k["REC"] = (k["REC"][0], tuple(int(c * puls) for c in REC_HELL))
@@ -257,29 +291,59 @@ def _rec_halten_eingabe(app, name, an):
         rec_halten_ab(app)
 
 
-def _karte_zeichen(app, k, schlag, spielt):
-    """Passwort-Tastatur (WLAN): Finger tippen; dazu Regler 1 = Taste wählen, Regler 2 / ▲▼ = Reihe, SEL tippt die gewählte
-    Taste, ← löscht, → verbindet (grün, sobald 8 Zeichen da sind). PLAY, STOP, F1–F4 und die Listen-Ebenen bleiben wie in jeder Liste."""
+def _menue_tasten(app):
+    """Nur die Tasten, die dem offenen Menü gehören → ({taste: (text, farbe)}, Name, [vier Regler-Beschriftungen])"""
     z = app.liste
-    bereit = z.bereit()
-    k.update(UP=("Reihe hoch", GOLD), DOWN=("Reihe runter", GOLD), SEL=("Taste tippen", GOLD), LEFT=("löschen", ORANGE if z.laenge else dunkler(ORANGE, 0.25)),
-             RIGHT=("Verbinden", GRUEN if bereit else dunkler(GRUEN, 0.15)), BACK=("zurück zur WLAN-Liste", ROT), MENU=("schließen", dunkler(GOLD, 0.4)),
-             PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)))
-    h = app.halt if app.halt in LISTEN_EBENEN else None
-    for f_ in ("F1", "F2", "F3", "F4"):
-        k[f_] = _f_karte(app, ("ALT+" if h == "ALT" else ("Muster:" if app.ansicht == "muster" else "")) + f_)
-    k.update(ALT=("halten: zweiter Satz F1–F4", WEISS if h == "ALT" else dunkler(VIOLETT, 0.25)), MIXER=("halten: Spuren stumm", WEISS if h == "MIXER" else MATT),
-             ZS3=("halten: Muster wechseln", WEISS if h == "ZS3" else MATT), TEMPO=("halten: Szenen", WEISS if h == "TEMPO" else MATT))
-    if h == "ALT":
-        k.update(LEFT=("Muster zurück", GOLD), RIGHT=("Muster weiter", GOLD), UP=("", AUS), DOWN=("", AUS), SEL=("", AUS), BACK=("", AUS))
-    elif h:
-        _nummern(app, h, k)
-    return "Passwort" + (f" · {h} gehalten" if h else ""), k, ["Taste wählen · drücken: tippen", "Reihe · drücken: Auge", "drücken: tippen", "drücken: tippen"]
+    if z is None:                                               # Hilfe: Pfeile, SEL, BACK, MENU schließen sie
+        k = {t: ("Hilfe schließen", dunkler(GOLD, 0.3)) for t in MENUE_TASTEN}
+        k["BACK"] = ("Hilfe schließen", ROT)
+        return k, "Kurzanleitung", ["", "", "", ""]
+    art = getattr(z, "karten_art", None)
+    if art == "zeichen":                                        # Passwort-Tastatur (WLAN)
+        bereit = z.bereit()
+        k = dict(UP=("Reihe hoch", GOLD), DOWN=("Reihe runter", GOLD), SEL=("Taste tippen", GOLD),
+                 LEFT=("löschen", ORANGE if z.laenge else dunkler(ORANGE, 0.25)), RIGHT=("Verbinden", GRUEN if bereit else dunkler(GRUEN, 0.15)),
+                 BACK=("zurück zur WLAN-Liste", ROT), MENU=("schließen", dunkler(GOLD, 0.4)))
+        return k, "Passwort", ["Taste wählen · drücken: tippen", "Reihe · drücken: Auge", "", ""]
+    regal = isinstance(z, B.Regal)
+    zweisp = getattr(z, "spalten", 1) > 1
+    k = dict(UP=("hoch", GOLD), DOWN=("runter", GOLD), LEFT=("links" if regal or zweisp else "Wert −", GOLD), RIGHT=("rechts" if regal or zweisp else "Wert +", GOLD),
+             SEL=("anhören + nehmen" if regal else "auswählen", GRUEN), BACK=("zurück", ROT), MENU=("schließen", dunkler(GOLD, 0.4)))
+    if art == "wlan":                                           # WLAN-Liste: nur ▲ ▼ SEL BACK (nichts zum Drehen)
+        k.update(LEFT=("", AUS), RIGHT=("", AUS), SEL=("verbinden / suchen", GRUEN))
+        return k, "WLAN", ["blättern", "", "", ""]
+    if art == "bluetooth":                                      # Bluetooth-Seite: SEL wird matt, solange etwas läuft
+        bt = getattr(app, "bt", None)
+        k.update(LEFT=("", AUS), RIGHT=("", AUS),
+                 SEL=("verbinden / suchen", dunkler(GRUEN, 0.3) if bt is not None and bt.beschaeftigt() and bt.arbeit != "schaut" else GRUEN))
+        return k, "Bluetooth", ["blättern", "", "", ""]
+    if art == "schnitt":
+        return k, "Schnitt", ["Anfang", "Ende", "Pad", "Bank"]
+    if regal:
+        return k, "Klang-Regal", ["Fach", "Klang für Klang", "", ""]
+    return k, "Liste", ["Wert / blättern", "", "", ""]
+
+
+def _menue_karte(app):
+    """Menü offen: die Karte der zuletzt benutzten Seite, darüber nur die Menü-Tasten (zg.menue_durchreichen).
+    Wird eine Ebenen-Taste gehalten, gilt ihre Karte ganz – wie auf der Seite."""
+    titel_s, k_s, regler_s = _seiten_karte(app)
+    mk, name, mreg = _menue_tasten(app)
+    mr = menue_regler(app)
+    if app.halt:
+        regler = [mreg[i] if (i in mr and app.halt not in DREH_EBENEN) else regler_s[i] for i in range(4)]
+        return f"{name} offen · {titel_s}", k_s, regler
+    seite = dict(k_s)
+    for t in FENSTER_TASTEN:                                    # antippen wechselt im Menü nichts – halten = Ebene wie immer
+        if t in seite and t in EBENEN:
+            seite[t] = ("halten: " + EBENEN[t], seite[t][1])
+    k = zg.menue_durchreichen(seite, mk)
+    regler = [mreg[i] if i in mr else regler_s[i] for i in range(4)]
+    return f"{name} · sonst wie {titel_s}", k, regler
 
 
 def _karte(app):
     """→ (titel, {taste: (beschriftung, (r, g, b))}, [vier Regler-Beschriftungen])"""
-    z = app.z
     if getattr(app, "ruhe_an", False) and getattr(app, "ruhebild", None) is not None:
         # Ruhebild: ein weiches Licht wandert über die Tasten, bei Musik pulsiert es dezent im Takt; jede Taste weckt nur
         import ruhebild
@@ -290,46 +354,19 @@ def _karte(app):
             return "Party-Ruhebild · jede Taste holt das Pult zurück", {t: ("zurück zum Pult", licht.get(t, MATT)) for t in ALLE}, ["", "", "", ""]
         licht = ruhebild.tasten_licht(RASTER, time.monotonic() - rb.t0, puls, rb.pegel)
         return "Ruhebild · jede Taste holt das Pult zurück", {t: ("zurück zum Pult", licht.get(t, MATT)) for t in ALLE}, ["", "", "", ""]
+    if menue_offen(app):
+        return _menue_karte(app)
+    return _seiten_karte(app)
+
+
+def _seiten_karte(app):
+    """Die Karte der Seite (Ansicht + Seite + gehaltene Ebene) – auch, wenn gerade ein Menü darüber liegt."""
+    z = app.z
     schlag = bool(z and z[0] > 0.5 and int(z[1]) % 4 == 0)
     spielt = app.spielt()
     p = app.projekt
     k = {t: ("", AUS) for t in ALLE}
     regler = [r[0] for r in app.regler()]
-    if app.hilfe:
-        for t in ALLE:
-            k[t] = ("schließen", MATT)
-        return "Kurzanleitung", k, ["", "", "", ""]
-    if app.liste is not None and getattr(app.liste, "karten_art", None) == "zeichen":
-        return _karte_zeichen(app, k, schlag, spielt)
-    if app.liste is not None:
-        regal = isinstance(app.liste, B.Regal)
-        zweisp = getattr(app.liste, "spalten", 1) > 1
-        k.update(UP=("hoch", GOLD), DOWN=("runter", GOLD), LEFT=("links" if regal or zweisp else "Wert −", GOLD), RIGHT=("rechts" if regal or zweisp else "Wert +", GOLD),
-                 SEL=("anhören + nehmen" if regal else "auswählen", GRUEN), BACK=("zurück", ROT), MENU=("schließen", dunkler(GOLD, 0.4)),
-                 PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)))
-        # Der Beat bleibt in der Hand: F1–F4 halten ihre Effekte auch hier, und ALT · MIXER · ZS3 · TEMPO bleiben Ebenen
-        h = app.halt if app.halt in LISTEN_EBENEN else None
-        for f_ in ("F1", "F2", "F3", "F4"):
-            k[f_] = _f_karte(app, ("ALT+" if h == "ALT" else ("Muster:" if app.ansicht == "muster" else "")) + f_)
-        k.update(ALT=("halten: zweiter Satz F1–F4", WEISS if h == "ALT" else dunkler(VIOLETT, 0.25)), MIXER=("halten: Spuren stumm", WEISS if h == "MIXER" else MATT),
-                 ZS3=("halten: Muster wechseln", WEISS if h == "ZS3" else MATT), TEMPO=("halten: Szenen", WEISS if h == "TEMPO" else MATT))
-        if getattr(app.liste, "karten_art", None) == "wlan":          # WLAN-Liste: nur ▲ ▼ SEL BACK (nichts zum Drehen)
-            k.update(LEFT=("", AUS), RIGHT=("", AUS), SEL=("verbinden / suchen", GRUEN))
-        if getattr(app.liste, "karten_art", None) == "bluetooth":     # Bluetooth-Seite: ▲ ▼ SEL BACK; SEL wird matt, solange etwas läuft
-            bt = getattr(app, "bt", None)
-            k.update(LEFT=("", AUS), RIGHT=("", AUS),
-                     SEL=("verbinden / suchen", dunkler(GRUEN, 0.3) if bt is not None and bt.beschaeftigt() and bt.arbeit != "schaut" else GRUEN))
-        if h == "ALT":
-            k.update(LEFT=("Muster zurück", GOLD), RIGHT=("Muster weiter", GOLD), UP=("", AUS), DOWN=("", AUS), SEL=("", AUS), BACK=("", AUS))
-        elif h:
-            _nummern(app, h, k)
-        if getattr(app.liste, "karten_art", None) == "schnitt":       # Schnitt: Regler fest Anfang · Ende · Pad · Bank
-            return "Schnitt" + (f" · {h} gehalten" if h else ""), k, ["Anfang", "Ende", "Pad", "Bank"]
-        if getattr(app.liste, "karten_art", None) == "wlan":
-            return "WLAN" + (f" · {h} gehalten" if h else ""), k, ["blättern"] * 4
-        if getattr(app.liste, "karten_art", None) == "bluetooth":
-            return "Bluetooth" + (f" · {h} gehalten" if h else ""), k, ["blättern"] * 4
-        return ("Klang-Regal" if regal else "Liste") + (f" · {h} gehalten" if h else ""), k, (["Fach", "Klang für Klang", "Klang für Klang", "blättern"] if regal else ["Wert / blättern"] * 4)
     e = ebene(app)
     if e == "ALT":
         k.update(ALT=("Schnellgriffe", VIOLETT), MENU=("Speichern", GOLD), TEMPO=("Metronom", GELB if app.e["metronom"] else dunkler(GELB, 0.3)),
@@ -660,63 +697,10 @@ def taste(app, name, an):
         if an and app.dauertest_laeuft():                     # BACK lange halten beendet den Dauertest (wie in den anderen Programmen)
             return app.dauertest_beenden()
         return app.menue() if an else None
-    if app.hilfe:
-        if an:
-            app.hilfe = False
-        return
+    if menue_gehoert(app, name):                               # Menü/Liste/Hilfe offen: Pfeile, SEL, BACK, MENU, Menü-Regler
+        return _menue_taste(app, name, an, jetzt)
     nav = {"UP": "hoch", "DOWN": "runter", "LEFT": "links", "RIGHT": "rechts", "SEL": "ok", "BACK": "zurueck"}.get(name)
-    if app.liste is not None:
-        # Auch in Listen und im Klang-Regal bleibt der Beat in der Hand: F1–F4 halten ihre Effekte, STOP und PLAY gehen,
-        # und ALT · MIXER · ZS3 · TEMPO bleiben Ebenen (ALT + F1–F4, MIXER/ZS3/TEMPO + Nummern-Taste). Antippen tut hier nichts.
-        if app.halt not in LISTEN_EBENEN:
-            app.halt = None
-        if name in LISTEN_EBENEN:
-            if an:
-                app.halt, app.halt_seit, app.halt_benutzt = name, jetzt, True
-            elif app.halt == name:
-                app.halt = None
-                for f_ in [f_ for f_, k_ in list(app.f_haelt.items()) if k_ in app.alt_fx]:
-                    _f_los(app, f_)
-                app.alt_fx.clear()
-            return
-        if name in ("F1", "F2", "F3", "F4"):
-            if an:
-                key = app.f_belegung(("ALT+" if app.halt == "ALT" else ("Muster:" if app.ansicht == "muster" else "")) + name)
-                if key:
-                    _f_druck(app, name, key)
-                    if app.halt == "ALT":
-                        app.alt_fx.add(key)
-            return
-        if an and name == "STOP":
-            return app.panik()
-        if an and name == "PLAY":
-            return app.play()
-        if an and app.halt == "ALT" and name in ("LEFT", "RIGHT"):
-            return _muster_schritt(app, -1 if name == "LEFT" else 1)
-        if an and app.halt in ("MIXER", "ZS3", "TEMPO", "REC") and name in NUMMERN:
-            _in_ebene(app, app.halt, name, True)
-            return
-        if app.halt:
-            return
-        if an and (nav == "ok" or (name.startswith("DREH") and not getattr(app.liste, "druck", None))):
-            z_ = _listen_zeile(app.liste)
-            if z_ is not None and z_.get("halten"):             # Aufnahme im Menü: SEL (oder Regler drücken) 5 s halten
-                rec_halten_start(app, name, z_["halten"], jetzt, nachher=z_.get("nachher"), liste=app.liste)
-                return
-        if an:
-            if nav:
-                app.liste.nav(nav)
-                if name in ("UP", "DOWN") and app.liste is not None:   # gedrückt halten = immer schneller rollen (rollen_takt)
-                    app.rollen = {"taste": name, "seit": jetzt, "zeit": jetzt, "rest": 0.0, "liste": app.liste}
-            elif name == "MENU":
-                app.liste = None
-            elif name.startswith("DREH"):
-                druck = getattr(app.liste, "druck", None)        # eigene Belegung je Regler (z. B. Passwort-Tastatur)
-                if druck and name[4:].isdigit():
-                    druck(int(name[4:]) - 1)
-                else:
-                    app.liste.nav("ok")
-        return
+    # alles andere wirkt wie auf der zuletzt benutzten Seite – auch, während ein Menü offen ist (ab 1.20)
     # ---- Drehregler drücken: wirkt beim Loslassen – wurde dazwischen gedreht, hat das die Belegung weitergeschaltet ----
     if name.startswith("DREH") and name[4:].isdigit() and 1 <= int(name[4:]) <= 4 and not app.halt:
         i = int(name[4:]) - 1
@@ -744,7 +728,7 @@ def taste(app, name, an):
             for f_ in [f_ for f_, k_ in list(app.f_haelt.items()) if k_ in app.alt_fx]:   # was die Ebene festgehalten hat, loslassen
                 _f_los(app, f_)
             app.alt_fx.clear()
-            if kurz and not benutzt:
+            if kurz and not benutzt and not (menue_offen(app) and name in FENSTER_TASTEN):   # im Menü wechselt Antippen kein Fenster
                 _antippen(app, name)
         return
     if app.halt:
@@ -778,6 +762,36 @@ def taste(app, name, an):
             r[4]()
     elif nav:
         app.navigieren(nav)
+
+
+def _menue_taste(app, name, an, jetzt):
+    """Eine Taste, die dem offenen Menü gehört (menue_gehoert): blättern, auswählen, zurück, schließen."""
+    if name.startswith("DREH") and name[4:].isdigit() and 1 <= int(name[4:]) <= 4:
+        app.dreh_gedreht[int(name[4:]) - 1] = True             # gehörte dem Menü: Loslassen (auch nach dem Schließen) löst auf der Seite nichts aus
+    if app.hilfe:
+        if an:
+            app.hilfe = False
+        return
+    if not an:
+        return
+    nav = {"UP": "hoch", "DOWN": "runter", "LEFT": "links", "RIGHT": "rechts", "SEL": "ok", "BACK": "zurueck"}.get(name)
+    if nav == "ok" or (name.startswith("DREH") and not getattr(app.liste, "druck", None)):
+        z_ = _listen_zeile(app.liste)
+        if z_ is not None and z_.get("halten"):                 # Aufnahme im Menü: SEL (oder Regler drücken) 5 s halten
+            rec_halten_start(app, name, z_["halten"], jetzt, nachher=z_.get("nachher"), liste=app.liste)
+            return
+    if nav:
+        app.liste.nav(nav)
+        if name in ("UP", "DOWN") and app.liste is not None:   # gedrückt halten = immer schneller rollen (rollen_takt)
+            app.rollen = {"taste": name, "seit": jetzt, "zeit": jetzt, "rest": 0.0, "liste": app.liste}
+    elif name == "MENU":
+        app.liste = None
+    elif name.startswith("DREH"):
+        druck = getattr(app.liste, "druck", None)              # eigene Belegung je Regler (z. B. Passwort-Tastatur)
+        if druck and name[4:].isdigit():
+            druck(int(name[4:]) - 1)
+        else:
+            app.liste.nav("ok")
 
 
 def _seite_taste(app, name, an):
@@ -830,7 +844,7 @@ def _seite_taste(app, name, an):
 
 def dreh(app, nr, d):
     rec_halten_ab(app)                                          # REC + Regler: kein Aufnahme-Halten mehr
-    if app.liste is not None:
+    if 0 <= nr < 4 and menue_gehoert(app, f"DREH{nr + 1}", drehen=True):   # Menü-Regler (meist nur Regler 1) blättert das Menü
         return app.liste.nav(("dreh", d, nr))
     if ebene(app) == "ALT" and 0 <= nr < 4:                     # ALT + Regler: überall dieselben vier Schnellregler
         app.halt_benutzt = True
