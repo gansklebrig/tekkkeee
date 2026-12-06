@@ -690,24 +690,26 @@ async function ruhebild(p, name) {
   console.log(`  Ruhebild: ${mess.ms.toFixed(1)} ms je Bild, Blau-Anteil ${mess.blau}`);
   pruefe(mess.blau < 0.0005, "Ruhebild enthält Blau");
   // erste Berührung: genau auf den Start/Stop-Knopf – darf nur wecken
-  const knopf = await mitte(p, "#spiel");
-  const vor = await T(p, "JSON.stringify([T.spielt, T.ansicht, !!T.blatt])");
-  await p.mouse.click(knopf.x, knopf.y);
+  // (über dem Würfel-Knopf der App: über Start/Stop liegen im Ruhebild jetzt dessen eigene Play/Stop-Flächen, ab 1.49)
+  const knopf = await mitte(p, "#spiel"), wurfK = await mitte(p, "#wurf");
+  const vor = await T(p, "JSON.stringify([T.spielt, T.ansicht, !!T.blatt, T.p.name, T.p.saat])");
+  await p.mouse.click(wurfK.x, wurfK.y);
   await warte(p, 400);
   pruefe(await T(p, "!tekkRuhe.an && document.getElementById('ruhe').hidden"), "Ruhebild: die erste Berührung holt nicht zurück");
-  pruefe(await T(p, "JSON.stringify([T.spielt, T.ansicht, !!T.blatt])") === vor, "Ruhebild: die erste Berührung hat etwas ausgelöst");
+  pruefe(await T(p, "JSON.stringify([T.spielt, T.ansicht, !!T.blatt, T.p.name, T.p.saat])") === vor, "Ruhebild: die erste Berührung hat etwas ausgelöst");
   await p.touchscreen.tap(knopf.x, knopf.y);
   await warte(p, 300);
   pruefe(await T(p, "T.spielt") === false, "nach dem Wecken wirkt der Knopf wieder");
   await warte(p, 400);
   await einschlafen();
-  await p.touchscreen.tap(knopf.x, knopf.y);
+  const name2 = await T(p, "T.p.name + '|' + T.p.saat");
+  await p.touchscreen.tap(wurfK.x, wurfK.y);
   await warte(p, 300);
-  pruefe(await T(p, "!tekkRuhe.an && T.spielt === false"), "Ruhebild: Fingertipp weckt nicht oder löst etwas aus");
+  pruefe(await T(p, "!tekkRuhe.an && T.spielt === false") && name2 === await T(p, "T.p.name + '|' + T.p.saat"), "Ruhebild: Fingertipp weckt nicht oder löst etwas aus");
   await einschlafen();
   await warte(p, 1200);
   await p.screenshot({ path: `${fotos}/${name}-12-ruhebild-still.png` });
-  await p.mouse.click(30, 30);
+  await p.mouse.click(30, p.viewportSize().height - 30);   // (oben links liegen im Ruhebild Play und Stop)
   await warte(p, 200);
   // Einstellung im Menü
   await tipp(p, "#mehr");
@@ -729,7 +731,9 @@ async function ruhebild(p, name) {
     const w = zufall();
     if (w < 0.5) await p.touchscreen.tap(x, y); else if (w < 0.8) await p.mouse.click(x, y); else await ziehen(p, { x, y }, { x: x / 2, y: y / 2 }, 3);
     await warte(p, 60);
-    if (await T(p, "tekkRuhe.an")) sack++;
+    if (await T(p, `tekkRuhe.an && !tekkRuhe.treffer(${x}, ${y})`)) sack++;   // (Würfel, Play, Stop lassen das Ruhebild mit Absicht stehen)
+    if (await T(p, "tekkRuhe.an")) await p.mouse.click(g.width / 2, g.height - 30);
+    await warte(p, 60);
     await p.evaluate(() => { while (window.tekkZurueck()); });
   }
   pruefe(sack === 0, `Ruhebild: ${sack} Sackgassen im Zufall`);
