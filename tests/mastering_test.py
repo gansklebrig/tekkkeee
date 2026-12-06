@@ -200,6 +200,19 @@ for laut, ziel in (("zuhause", -14.0), ("club", -9.0)):
     L = lufs_integriert(x[RATE * 12:])
     pruef(abs(L - ziel) <= 1.0 and true_peak_db(x) <= -1.0, f"{laut}: {L:.2f} LUFS (Ziel {ziel:.0f} ±1), {true_peak_db(x):.2f} dBTP")
 
+print("Gesamt-Lautstärke wirkt HINTER dem Mastering (1.23: bei 4 % so laut wie bei 80 % – der Lautheits-Ausgleich hob sie auf)")
+_l = {}
+for vol in (0.8, 0.04):
+    m = neue_maschine()
+    track(m, "Techno", 8)
+    master(m, dict(EINST, master_laut="club"), "Techno")
+    m.befehl({"c": "g", "k": "vol", "v": vol})
+    x = rechnen(m, 20)
+    _l[vol] = lufs_integriert(x[RATE * 10:])
+_soll = 20 * np.log10(0.04 / 0.8)
+pruef(abs((_l[0.04] - _l[0.8]) - _soll) <= 1.5,
+      f"4 % ist {_l[0.04] - _l[0.8]:.1f} dB leiser als 80 % (soll {_soll:.1f} dB) · {_l[0.8]:.1f} / {_l[0.04]:.1f} LUFS")
+
 print("Club −9 über mehrere Stile und Saaten: nie über −1 dBTP (Reserve: Decke −1,4 dBTP)")
 _tp = []
 for stil, saat in (("Tekk", 8), ("Techno", 5), ("Glitch-Hop", 11), ("Psy-Bounce", 5), ("Hardtekk", 11), ("Dubstep", 23)):

@@ -664,7 +664,7 @@ class App:
         self.laeuft = True
         self.gedrueckt = {}
         self.rollen = None                 # Schnellrollen in Listen (▲/▼ gehalten, siehe steuerung.rollen_takt)
-        self.mixseite = 0                  # MIXER-Fenster: 0 Mischer · 1 Bühnen-Check · 2 MIDI-Weg (nochmal MIXER = nächste Seite)
+        self.mixseite = 0                  # MIXER-Fenster: 0 Mischer · 2 MIDI-Weg (nochmal MIXER) · 1 Bühnen-Check (nur übers Menü)
         self.midiweg_wahl = 0              # MIDI-Weg-Seite: gewähltes Gerät links (▲ ▼)
         self.rec_halt = None               # REC (oder REC-Ebene + PLAY) muss 5 s gehalten werden: (HalteTaste, Text)
         self.gm = GM.Gemeinsam(self, protokoll)   # gemeinsame Bibliothek: MIDI-Weg, Leiste, Bühnen-Check (nichts davon wartet)
@@ -2753,8 +2753,8 @@ class App:
                                "dreh": lambda d=1, sch=sch: gm.weiter(sch, 1), "hinweis": zl.get("hinweis", "")})
         if not zeilen:
             zeilen.append({"text": "MIDI-Weg wird gelesen …", "farbe": B.TX2})
-        zeilen.append({"text": "MIDI-Weg als Bild ▸ (MIXER zweimal)", "ok": lambda: self.mixseite_zeigen(2)})
-        zeilen.append({"text": "Bühnen-Check ▸ (MIXER nochmal)", "ok": lambda: self.mixseite_zeigen(1)})
+        zeilen.append({"text": "MIDI-Weg als Bild ▸ (MIXER nochmal)", "ok": lambda: self.mixseite_zeigen(2)})
+        zeilen.append({"text": "Bühnen-Check ▸ (spielt einen Testton)", "ok": lambda: self.mixseite_zeigen(1)})
         zeilen.append({"text": "Gemeinsame Bibliothek", "wert": lambda: zg.herkunft(), "farbe": B.TX2})
         return zeilen
 

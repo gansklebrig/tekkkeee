@@ -2048,3 +2048,13 @@ ab. In der Tekk-Maschine:
 
 Test: `tests/bild_an_test.py` (Sitzung setzt xset und Licht, kein Programmteil schaltet das Bild ab, Ruhebild ohne
 Ablaufzeit).
+
+## Neu in Version 1.24 – Lautstärke wirkt wirklich, Bühnen-Check nur im Menü
+
+- **Fehler:** Die Gesamt-Lautstärke war schon bei wenigen Prozent so laut wie jedes andere Instrument.
+  - Ursache: Sie wirkte *vor* dem Mastering. Das gleicht die Lautheit selbst aus, um bis zu +24 dB. Eine leise
+    gedrehte Maschine wurde also wieder auf volle Ziel-Lautheit hochgezogen.
+  - Jetzt wirkt die Lautstärke unterhalb des Grundwerts (80) erst **ganz am Ende**, hinter Mastering und Begrenzer.
+    4 % ist damit rund 26 dB leiser als 80 % (geprüft im Mastering-Test). Über 80 bleibt alles wie bisher.
+- **MIXER** schaltet nur noch zwischen **Mischer** und **MIDI-Weg** um. Der **Bühnen-Check** spielt einen Testton
+  und startet darum nie mehr per Taste. Er liegt nur noch im Menü: „Bühnen-Check ▸ (spielt einen Testton)“.

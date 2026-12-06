@@ -22,6 +22,7 @@
 
 enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUNE, P_SC, P_TYPE, P_WAVE, P_ENVMOD,
        P_FDECAY, P_GLIDE, P_OCT, P_MIDICH, P_SAMPLE, P_FAT, P_SUB, P_CHORD, P_REL, P_ACCENT, P_VAR, P_FX2, P_FOLGT, P_KEYREF, P_GRUND, P_TIEF, P_WOB, P_FAN, NP };
+#define VOL_GRUND 0.8f                 /* Grundwert der Gesamt-Lautstärke: darunter wirkt sie hinter dem Mastering */
 enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
        G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
        G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT,
@@ -1538,7 +1539,9 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         }
         if (++E.stw >= E.stn) E.stw = 0;
         if (E.metro > 0.001f) { E.metro_ph += E.metro_f / sr; float c = sinf(2 * PI * (float)E.metro_ph) * E.metro * 0.3f; l += c; r += c; E.metro *= 0.9985f; }
-        l *= mvol; r *= mvol;
+        /* Gesamt-Lautstärke: über dem Grundwert 0,8 wie bisher VOR Kleber/Begrenzer (lauter = dichter, nie übersteuert);
+           darunter erst ganz am Ende (siehe unten) */
+        { float vor = mvol > VOL_GRUND ? mvol : VOL_GRUND; l *= vor; r *= vor; }
         /* Gleichanteil sperren (Hochpass bei rund 8 Hz): unsymmetrische Wellen und Zerre schieben das Signal sonst aus der Mitte –
            das kostet Aussteuerung und knackt bei Start und Stop */
         { float yl = l - E.gx[0] + gsp * E.gy[0], yr = r - E.gx[1] + gsp * E.gy[1]; E.gx[0] = l; E.gx[1] = r; E.gy[0] = yl; E.gy[1] = yr; l = yl; r = yr; }
@@ -1570,6 +1573,9 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         }
         if (MS.aktiv) ms_wert(ms_l, ms_r, &l, &r);
         luecke(&l, &r);                                          /* Lückenfahne: nie ganz still, solange Musik läuft */
+        /* Gesamt-Lautstärke als LETZTES: vorher saß sie vor Kleber und Mastering – deren Lautheits-Ausgleich (bis +24 dB) hob
+           eine leise gedrehte Maschine wieder auf Ziel-Lautheit (Version 1.23: bei 4 % lauter als jedes andere Instrument) */
+        { float nach = mvol < VOL_GRUND ? mvol / VOL_GRUND : 1.0f; l *= nach; r *= nach; }
         if (fabsf(l) > E.mpeak[0]) E.mpeak[0] = fabsf(l);
         if (fabsf(r) > E.mpeak[1]) E.mpeak[1] = fabsf(r);
         oL[off + i] = clampf(l, -1, 1); oR[off + i] = clampf(r, -1, 1);

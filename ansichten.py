@@ -520,7 +520,7 @@ def klang_ansicht(app):
 
 
 def mischer_fenster(app):
-    """MIXER: Mischer · nochmal: Bühnen-Check · nochmal: MIDI-Weg (die beiden aus der gemeinsamen Bibliothek)"""
+    """MIXER: Mischer · nochmal: MIDI-Weg · Bühnen-Check nur übers Menü (beide aus der gemeinsamen Bibliothek)"""
     import zg
     if zg.da and app.mixseite == 1:
         return LE.check_seite(app, INHALT_B)

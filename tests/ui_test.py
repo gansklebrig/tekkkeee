@@ -2115,7 +2115,7 @@ if tekk.zg.da:
     foto("52-leiste-kein-takt")
     zg_.midiweg.takt_setzen("app")
     weg_warten(lambda: app.e["clock"] == "intern" and app.e["clock_senden"])
-    # MIXER: Mischer → Bühnen-Check → MIDI-Weg → Mischer
+    # MIXER: Mischer ⇄ MIDI-Weg; Bühnen-Check nur übers Menü
     app.ansicht = "raster"
     tt("MIXER")
     pruef(app.ansicht == "mischer" and app.mixseite == 0, "MIXER = Mischer")
@@ -2126,7 +2126,11 @@ if tekk.zg.da:
     _cmd_c = app.ton.cmd
     app.ton.cmd = lambda **k: (gesendet_c.append(k), _cmd_c(**k))[1]
     tt("MIXER")
-    pruef(app.mixseite == 1 and app.gm.check.laeuft, "MIXER nochmal = Bühnen-Check (zweite Seite), er läuft sofort los")
+    pruef(app.mixseite == 2 and not app.gm.check.laeuft, "MIXER nochmal = MIDI-Weg – der Bühnen-Check (Testton!) startet nie per Taste")
+    tt("MIXER")
+    pruef(app.mixseite == 0, "MIXER nochmal = wieder der Mischer")
+    app.mixseite_zeigen(1)                        # Bühnen-Check nur übers Menü
+    pruef(app.mixseite == 1 and app.gm.check.laeuft, "Menü → Bühnen-Check: er läuft sofort los")
     weg_warten(lambda: app.gm.check.wartet_auf_antwort() and any(k.get("c") == "din_roh" for k in gesendet_c), 6)
     pruef(app.gm.check.wartet_auf_antwort() and any(k.get("c") == "din_roh" for k in gesendet_c),
           f"Testnote an den DIN-Ausgang – wartet auf F1/F2 ({[(p_['id'], p_['stufe']) for p_ in app.gm.check.punkte()][:3]}, din={app.geraete.get('din')})")
@@ -2144,6 +2148,8 @@ if tekk.zg.da:
     app.ton.cmd = _cmd_c
     app.geraete_zeit = 0
     zg_.auftritt.setzen(False, warten=True)           # (der Check schaltet am Ende den Auftritts-Modus ein)
+    tt("MIXER")
+    pruef(app.mixseite == 0, "MIXER im Bühnen-Check = zurück zum Mischer")
     tt("MIXER")
     weg_warten(lambda: app.gm.bild is not None)
     pruef(app.mixseite == 2 and app.gm.bild is not None, "MIXER nochmal = MIDI-Weg (Bild aus midiweg.bild_daten)")
