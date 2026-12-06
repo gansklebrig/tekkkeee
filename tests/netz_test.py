@@ -18,8 +18,8 @@ os.environ["TM_KEIN_JACK_SUCHEN"] = "1"
 os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
                   TM_TON_SOCK=TMP + "/ton.sock", TM_TASTEN_SOCK=TMP + "/tasten.sock", TM_TON_SHM=TMP + "/zustand",
                   TM_GERAETE=TMP + "/geraete.json", TM_KEINE_TASTEN="1", TM_GROESSE="800x480", TM_KEINE_FERN="1", TM_KEINE_BERICHTE="1",
-                  TM_NMCLI=os.path.join(HIER, "nmcli_attrappe.py"), NMCLI_ZUSTAND=ZUSTAND, TM_NETZ_ZEIT="2", TM_NETZ_PUFFER="1.5",
-                  TM_SYS_NET=TMP + "/net", ZS_AUFTRITT=TMP + "/auftritt", ZS_DT_MARKE=TMP + "/dt.laeuft", ZS_DT_STOPP=TMP + "/dt.stopp")
+                  ZG_NMCLI=os.path.join(HIER, "nmcli_attrappe.py"), NMCLI_ZUSTAND=ZUSTAND, TM_NETZ_ZEIT="2", TM_NETZ_PUFFER="1.5", ZS_WLAN_ZEIT="2", ZS_WLAN_PUFFER="1.5",
+                  TM_SYS_NET=TMP + "/net", ZS_SYS_NET=TMP + "/net", ZS_AUFTRITT=TMP + "/auftritt", ZS_DT_MARKE=TMP + "/dt.laeuft", ZS_DT_STOPP=TMP + "/dt.stopp")
 
 os.makedirs(TMP + "/net/eth0")                                   # LAN-Anschluss nachgebaut: zuerst ohne Kabel
 open(TMP + "/net/eth0/carrier", "w").write("0\n")

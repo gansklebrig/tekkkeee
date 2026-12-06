@@ -12,7 +12,8 @@ Regeln:
   Fehlversuchen nie auf (wie „hartnäckig verbinden“ in ZynSimple).
 - Passwörter werden nie protokolliert und nie angezeigt; Fehlermeldungen werden vorsichtshalber davon gereinigt.
 
-Für Tests: TM_NMCLI (Pfad zu einer nmcli-Attrappe), TM_NETZ_ZEIT (Sekunden fürs Verbinden), TM_NETZ_PUFFER.
+Rückfall ohne gemeinsame Bibliothek (ab 1.17 nimmt die Tekk-Maschine zyngemeinsam.netz); FERN_PORT bleibt hier.
+Für Tests: ZG_NMCLI (früher TM_NMCLI, Pfad zu einer nmcli-Attrappe), TM_NETZ_ZEIT (Sekunden fürs Verbinden), TM_NETZ_PUFFER.
 """
 import fcntl
 import os
@@ -24,7 +25,7 @@ import subprocess
 import threading
 import time
 
-NMCLI = os.environ.get("TM_NMCLI", "nmcli")
+NMCLI = os.environ.get("ZG_NMCLI") or os.environ.get("TM_NMCLI", "nmcli")      # Tests: ZG_NMCLI (wie die gemeinsame Bibliothek)
 ZEIT = int(float(os.environ.get("TM_NETZ_ZEIT", "40")))           # so lange darf das Verbinden dauern
 PUFFER = float(os.environ.get("TM_NETZ_PUFFER", "8"))             # dazu: Luft, bis nmcli selbst abgebrochen wird
 PRIO_MAX = 90

@@ -14,8 +14,23 @@ import time
 import pygame
 
 import bild as B
-import netz
+import netz as netz_eigen
+import zg
 from bild import S
+
+# WLAN/LAN: die gemeinsame Bibliothek (zyngemeinsam.netz, API kompatibel) – sonst die eigene netz.py wie bis 1.16.
+# Der Port der Handy-Seite (FERN_PORT) bleibt in der Tekk-Maschine.
+if zg.da:
+    netz = zg.netz
+    lan_stand = zg.netz_lan.stand
+
+    def lan_text(st):
+        """„LAN: verbunden · IP … · 1000 Mbit/s“ – der Text der Bibliothek, mit „LAN:“ davor wie bisher"""
+        return "LAN: kein Anschluss" if not (st or {}).get("da") else "LAN: " + zg.netz_lan.text(st)
+else:
+    netz = netz_eigen
+    lan_stand, lan_text = netz_eigen.lan_stand, netz_eigen.lan_text
+FERN_PORT = netz_eigen.FERN_PORT
 
 NEU_SCHAUEN = 15.0                  # so oft frischt die offene WLAN-Liste den Stand auf (Sekunden)
 MENUE_STAND_SEK = 60.0              # der WLAN-Wert im Menü fragt nmcli höchstens so oft (sonst gilt der gemerkte Stand)
@@ -32,7 +47,7 @@ def _verwalter(app):
 
 def fern_adresse(app):
     ip = _verwalter(app).ip()
-    return f"http://{ip}:{netz.FERN_PORT}" if ip else f"die IP-Adresse des Zynthian, Port {netz.FERN_PORT}"
+    return f"http://{ip}:{FERN_PORT}" if ip else f"die IP-Adresse des Zynthian, Port {FERN_PORT}"
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -46,7 +61,7 @@ def lan(app=None):
     if time.monotonic() - _lan["zeit"] >= 1.0:
         _lan["zeit"] = time.monotonic()
         try:
-            _lan["st"] = netz.lan_stand()
+            _lan["st"] = lan_stand()
         except Exception:
             pass
     return _lan["st"]
@@ -81,7 +96,7 @@ def _kurz_wlan(app):
 
 def menue_zeile(app):
     """Die Zeile „WLAN“ für den Abschnitt „Gerät“ im Menü (aktuelles Netz + Signal als Wert)."""
-    _verwalter(app).auffrischen(MENUE_STAND_SEK)                 # leicht, im Hintergrund, höchstens alle 60 s – kein Scan, kein Verbinden
+    _verwalter(app).auffrischen(hoechstens_alle=MENUE_STAND_SEK)                 # leicht, im Hintergrund, höchstens alle 60 s – kein Scan, kein Verbinden
 
     def malen(s, r, aktiv):
         w = _verwalter(app).stand.get("wlan") or {}
@@ -171,7 +186,7 @@ class WlanListe(B.Liste):
         alt = self.zeilen[self.wahl].get("kennung") if self.zeilen and 0 <= self.wahl < len(self.zeilen) else None
         ls = lan(app)
         self._lan = (ls.get("kabel"), ls.get("ip"))
-        z = [{"text": netz.lan_text(ls), "farbe": B.GRUEN if ls.get("ip") else (B.GOLD if ls.get("kabel") else B.TX2), "kennung": "lan"}]
+        z = [{"text": lan_text(ls), "farbe": B.GRUEN if ls.get("ip") else (B.GOLD if ls.get("kabel") else B.TX2), "kennung": "lan"}]
         w, k = st.get("wlan"), st.get("kabel")
         if st.get("da") is None:
             z.append({"text": "schaut, wie der Zynthian verbunden ist …", "farbe": B.TX2, "kennung": "stand"})
@@ -186,7 +201,7 @@ class WlanListe(B.Liste):
             z.append({"text": "Nicht verbunden", "farbe": B.ROT, "kennung": "stand"})
         ip = st.get("ip") or ""
         z.append({"text": f"IP-Adresse  {ip}" if ip else "IP-Adresse: noch keine", "groesse": 24 if ip else 16, "farbe": B.GOLD2 if ip else B.TX2,
-                  "wert": (lambda: f"Handy: {ip}:{netz.FERN_PORT}") if ip else None, "kennung": "ip",
+                  "wert": (lambda: f"Handy: {ip}:{FERN_PORT}") if ip else None, "kennung": "ip",
                   "ok": lambda: app.melde(f"Fernbedienung am Handy: {fern_adresse(app)} (zynthian.local geht am Handy oft nicht)", 6)})
         e = v.ergebnis
         if v.arbeit == "verbindet":
@@ -245,7 +260,7 @@ class WlanListe(B.Liste):
         spaeter_pruefen(self.app)
         if time.monotonic() - self._schau > NEU_SCHAUEN and not v.beschaeftigt():
             self._schau = time.monotonic()
-            v.auffrischen()
+            v.auffrischen(hoechstens_alle=0.01)
         ls = lan(self.app)
         if v.nr != self._nr or (ls.get("kabel"), ls.get("ip")) != getattr(self, "_lan", None):   # auch: Kabel gesteckt/gezogen
             self._bauen()

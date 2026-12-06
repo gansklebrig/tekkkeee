@@ -52,8 +52,14 @@ jobs:
         run: python3 tests/lied_test.py
       - name: Genre-Identität (Klassifikator erkennt den Stil ≥ 90 %, Pflicht ≥ 95 %, Verbote nie, Dub-Mischpult – ohne Ton)
         run: python3 tests/genre_identitaet_test.py
-      - name: MIDI-Thru und Handpan (Running Status, nichts gemischt, keine Rückkopplung, nur mithören, keine Spur-Noten nach außen)
+      - name: MIDI-Thru und Handpan, eigener Weg ohne Bibliothek (Running Status, nichts gemischt, keine Rückkopplung, nur mithören, keine Spur-Noten nach außen)
         run: python3 tests/midi_thru_test.py
+      - name: MIDI über die gemeinsame Bibliothek (DinLeser, Thru Kanal rein/raus, Note aus folgt Note an, Thru-Latenz gegen 1.16, Testton, Rückfall)
+        run: python3 tests/midi_gemeinsam_test.py
+      - name: Gemeinsame Bibliothek zyngemeinsam API 2 (gemeinsam2_test.py gegen die Ersatzkopie)
+        run: python3 tests/gemeinsam2_test.py
+      - name: Rückfall ohne gemeinsame Bibliothek (Zufallstest auf dem eigenen Weg)
+        run: TM_OHNE_ZG=1 python3 tests/fuzz.py 800 3
       - name: Würfel-Übergang (jede Art bis zum Ende, Abbruch, Stop)
         run: python3 tests/wechsel_test.py
       - name: Eingriffe im Übergang und Variation wählen (nichts springt zurück, Play beginnt bei der gewählten Variation)
@@ -84,6 +90,7 @@ jobs:
         run: |
           TM_KEIN_DIENST=1 TM_DIR=/tmp/tm-install bash install.sh
           test -f /tmp/tm-install/tekk.py && test ! -d /tmp/tm-install/tests
+          test -f /tmp/tm-install/zyngemeinsam_ersatz/zyngemeinsam/zg_laden.py && test -f /tmp/tm-install/zyngemeinsam_ersatz/zyngemeinsam/VERSION
           TM_KEIN_DIENST=1 TM_DIR=/tmp/tm-install bash install.sh | grep -q "Fertig!"
           test -d /tmp/tm-install.vorher
       - uses: actions/upload-artifact@v4

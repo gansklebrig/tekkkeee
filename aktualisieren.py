@@ -25,6 +25,8 @@ import urllib.error
 import urllib.request
 import zipfile
 
+import zg
+
 HIER = os.path.dirname(os.path.abspath(__file__))           # /zynthian/zynthian-my-data/tekk-maschine
 DATEN = os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine")
 def _repo_datei():
@@ -232,10 +234,41 @@ def stand_von_aussen():
     return None
 
 
+def gesperrt():
+    """→ (gesperrt, Grund): Auftritts-Modus oder „Updates für heute sperren“ – dann wird nichts geladen und nichts installiert."""
+    if zg.da:
+        try:
+            return zg.auftritt.updates_gesperrt()
+        except Exception:
+            pass
+    datei = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
+    return (True, "Auftritts-Modus") if os.path.exists(datei) else (False, "")
+
+
+def zg_app():
+    """Die Tekk-Maschine für den gemeinsamen Updater (gleiche Ordner, gleiche ZIP-Namen tekk-<version>.zip wie bisher)."""
+    return zg.update.App("tekk", REPO, HIER, DATEN, "tekk.py", dienst="tekk-maschine", user_agent=UA["User-Agent"])
+
+
 class Updater:
+    """Laden und Installieren im Faden; Fortschritt in self.stand (das Update-Bild mit der Gans liest ihn, auch über
+    STAND_DATEI, wenn das Update von der Zentrale kommt).
+    Mit der gemeinsamen Bibliothek: zyngemeinsam.update.Updater(app, teilweise=True) – erst sparsam (nur Geändertes, per
+    Git-Prüfsumme), sonst das ganze ZIP; er beachtet den Auftritts-Modus und „Updates für heute sperren“. Ohne Bibliothek
+    der eigene Weg wie bis 1.16 (mit derselben Sperre)."""
+
     def __init__(self):
         self.stand = {"aktiv": False, "phase": "", "anteil": 0.0, "text": "", "fehler": None, "fertig": False}
         self.lock = threading.Lock()
+        self.gemeinsam = None
+        if zg.da and not os.environ.get("TM_UPDATE_EIGEN"):
+            try:
+                self.gemeinsam = zg.update.Updater(zg_app(), stand_datei=STAND_DATEI, ohne_systemd=bool(os.environ.get("TM_OHNE_SYSTEMD")),
+                                                   teilweise=True)
+                self.stand = self.gemeinsam.stand         # dasselbe Wörterbuch: die Oberfläche liest es wie bisher
+            except Exception as e:
+                print(f"Gemeinsamer Updater geht nicht ({e!r}) – eigener Weg", flush=True)
+                self.gemeinsam = None
 
     def _setzen(self, **k):
         with self.lock:
@@ -252,6 +285,14 @@ class Updater:
 
     def starten(self, version, bereit=None):
         if self.stand["aktiv"]:
+            return
+        g, grund = gesperrt()
+        if g:
+            self._setzen(fehler=f"gesperrt: {grund}")
+            return
+        if self.gemeinsam is not None:
+            self._reste_in_tmp()
+            self.gemeinsam.starten(version, bereit)
             return
         self._setzen(aktiv=True, phase="laden", anteil=0.0, text="", fehler=None, fertig=False)
         threading.Thread(target=self._lauf, args=(version, bereit), daemon=True).start()
@@ -340,6 +381,13 @@ class Updater:
             self._setzen(anteil=0.2 + 0.8 * n / gesamt, text=f"{len(holen)} geänderte Dateien · {groesse_text(n)} von {groesse_text(gesamt)} ({gleich} bleiben)")
         self._setzen(anteil=1.0, text=f"{len(holen)} Dateien geladen, {gleich} unverändert")
         return src, tmp
+
+    @staticmethod
+    def _reste_in_tmp():
+        """frühere Versionen packten in /tmp aus (Arbeitsspeicher) – liegengebliebene Reste machen ihn voll"""
+        for alt in glob.glob(os.path.join(tempfile.gettempdir(), "tekk-update-*")) + glob.glob(os.path.join(tempfile.gettempdir(), "tekk-app-*")):
+            if os.path.isdir(alt):
+                shutil.rmtree(alt, ignore_errors=True)
 
     def _laden(self, version):
         os.makedirs(CACHE, exist_ok=True)
@@ -465,6 +513,10 @@ if __name__ == "__main__":
     if "--jetzt" not in sys.argv:
         print("Aufruf: aktualisieren.py --jetzt")
         sys.exit(2)
+    g_, grund_ = gesperrt()
+    if g_:
+        print(f"FEHLER Updates sind gesperrt ({grund_})")
+        sys.exit(1)
     st = pruefen()
     if st.get("fehler"):
         print("FEHLER " + str(st["fehler"]))

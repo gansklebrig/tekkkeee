@@ -62,6 +62,9 @@ app.update = {"stand": {"verfuegbar": True, "neueste": "9.9", "installiert": "0.
 pruef(app.update_ok() is False and not updates, "Auftritts-Modus: ein gefundenes Update wird nicht installiert")
 pruef(bericht.AUFTRITT_DATEI == AUFTRITT, "Auftritts-Modus: das Hochladen der Berichte kennt dieselbe Datei")
 app.liste.zeilen[0]["ok"]()
+_ende = time.time() + 3                                # (die gemeinsame Bibliothek schreibt im Hintergrund-Faden)
+while os.path.exists(AUFTRITT) and time.time() < _ende:
+    time.sleep(0.02)
 pruef(not os.path.exists(AUFTRITT), "Auftritts-Modus: antippen schaltet ihn aus")
 pruef(texte() and not any("Auftritts-Modus" in t for t in texte()), "… und der Eintrag ist danach weg")
 pruef(app.update_ok() is True and len(updates) == 1, "ohne Auftritts-Modus geht das Update wieder")

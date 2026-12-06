@@ -2,9 +2,11 @@
 """
 Tekk-Maschine – die fünf Ansichten. Entworfen auf 800×480 (Zynthian-Display), skaliert auf jedes Bild.
 
-  Kopf (40)      Start/Stop · Tempo · Takt-Quelle · Tonart · Muster · Auslastung · Menü
-  Inhalt (388)   links 690 breit die Ansicht, rechts 110 die vier Drehregler (wie am Gerät übereinander)
-  Fuß (52)       fünf Reiter + Aufnahme
+  Leiste (52)    „Was spielt gerade“ – dieselbe in jeder App (leiste.py): Start/Stop · Tempo · Takt-Quelle · MIDI-Lämpchen ·
+                 Tonart · Variation/Lied-Teil · Ton (Pegel, LUFS) · Last · Schloss · Menü
+  Inhalt (392)   links 690 breit die Ansicht, rechts 110 die vier Drehregler (wie am Gerät übereinander) – entworfen ab
+                 y = 40 wie bis 1.16 und um 12 nach unten gesetzt (app.y0 = Rand + 12)
+  Fuß (34)       vier Fenster + Aufnahme
 """
 import math
 import time
@@ -13,6 +15,7 @@ import pygame
 
 import bild as B
 import geschmack
+import leiste as LE
 import steuerung as ST
 import wechsel
 import modell as M
@@ -89,10 +92,12 @@ def zeichnen(app):
     global INHALT_B
     hilfe_art = hilfsanzeige(app)
     INHALT_B = SPIEGEL_X - 4 if hilfe_art == "spiegel" else VOLL_B
-    kopf(app)
-    {"raster": raster, "klang": klang_ansicht, "mischer": mischer, "muster": muster}[app.ansicht](app)
+    basis = app.y0
+    LE.leiste(app, basis)                                       # 52 hoch; der Inhalt (entworfen ab y = 40) rutscht um 12 nach unten
+    fuss(app, basis)
+    app.y0 = basis + S(LE.VERSATZ)
+    {"raster": raster, "klang": klang_ansicht, "mischer": mischer_fenster, "muster": muster}[app.ansicht](app)
     regler(app)
-    fuss(app)
     if hilfe_art == "spiegel":
         tastenspiegel(app)
     elif hilfe_art == "wegweiser":
@@ -107,6 +112,8 @@ def zeichnen(app):
         r = _r(app, 240, 210, 320, 50)
         B.kasten(s, B.KARTE, r, 10)
         B.text(s, "Ton-Maschine startet …", 16, r.center, B.GOLD)
+    innen = app.y0
+    app.y0 = basis                                              # Hilfe, Listen und Tastenkarte liegen über dem ganzen Bild
     if app.hilfe:
         hilfe(app)
     if app.liste is not None:
@@ -114,6 +121,8 @@ def zeichnen(app):
         app.liste.zeichnen(s)
     if ST.karte_sichtbar(app):
         tastenkarte(app)
+    LE.rec_halten_bild(app, basis)                              # REC 5 s halten: „weiter halten → Aufnahme starten (3 s)“
+    app.y0 = innen
     if hilfe_art == "wegweiser" and app.liste is None and not app.hilfe and not ST.karte_sichtbar(app):
         erklaer_blase(app)
     if app.toast[0] and time.monotonic() < app.toast[1] and app.liste is None:
@@ -180,92 +189,27 @@ def ruhe_knoepfe(app):
 
 
 # ---------------------------------------------------------------------------------------------------------
-def kopf(app):
-    s, z, p = app.s, app.z, app.projekt
-    pygame.draw.rect(s, B.KARTE, _r(app, 0, 0, 800, 40))
-    spielt = app.spielt()
-    r = _r(app, 4, 3, 58, 34)
-    knopf(app, r, "", tipp=lambda q: app.play(), aktiv=spielt, farbe=B.GRUEN)
-    B.symbol(s, "stop" if spielt else "play", r.center, S(9), B.CHAMP)
-    # Tempo (antippen = Tempo tippen)
-    r = _r(app, 66, 3, 104, 34)
-    extern = app.e["clock"] == "extern"
-    bpm = z[4] if (z and extern and z[4] > 0) else p["g"]["bpm"]
-    knopf(app, r, "", tipp=lambda q: app.tippen())
-    B.text(s, f"{bpm:.0f}", 21, (r.x + S(38), r.centery), B.GOLD2, fett=True)
-    B.text(s, "BPM", 10, (r.x + S(82), r.centery - S(7)), B.TX2)
-    hat_takt = bool(z and z[17] > 0.5)
-    B.text(s, "EXT" if extern else "INT", 10, (r.x + S(82), r.centery + S(7)), (B.GRUEN if hat_takt else B.ROT) if extern else B.TX2)
-    # Name des Wurfs und Tonart – antippen öffnet die Wurfkarte (alles über den Wurf, Bewertung von Wurf und Übergang)
-    B.text(s, str(p.get("name", "")), 10, (app.x0 + S(180), app.y0 + S(11)), B.TX2, "links", max_b=S(124))
-    B.text(s, M.tonart_text(p), 14, (app.x0 + S(180), app.y0 + S(27)), B.CHAMP, "links", max_b=S(124))
-    app.zonen.neu(_r(app, 174, 0, 136, 40), tipp=lambda q: app.wurfkarte())
-    # Muster und Position
-    m = int(z[2]) if (z and spielt and not app.wartet_auf_takt()) else app.start_variation()
-    name = M.MUSTER_NAMEN[m]
-    B.text(s, name, 21, (app.x0 + S(322), app.y0 + S(20)), B.GOLD, fett=True)
-    steht = not spielt or app.wartet_auf_takt()
-    if app.wartet_auf_takt():                                   # Clock von außen: setzt am nächsten Taktanfang ein
-        blink = int(time.monotonic() * 3) % 2
-        B.text(s, "wartet auf Takt", 13, (app.x0 + S(352), app.y0 + S(20)), B.GELB if blink else B.TX2, "links")
-    elif not spielt:
-        B.text(s, "▶ startet hier", 13, (app.x0 + S(352), app.y0 + S(20)), B.GRUEN, "links")
-    elif z and int(z[3]) >= 0:
-        blink = int(time.monotonic() * 4) % 2
-        B.text(s, "→ " + M.MUSTER_NAMEN[int(z[3])], 15, (app.x0 + S(372), app.y0 + S(20)), B.GOLD2 if blink else B.TX2)
-    takte = max(1, p["muster"][m]["len"] // 16)
-    takt = int(z[1]) // 16 if z else 0
-    schlag = int(z[1]) % 16 // 4 if z else 0
-    for i in range(0 if steht else takte):                      # (im Stand steht dort „▶ startet hier“)
-        for j in range(4):
-            an = spielt and i == takt and j == schlag
-            pygame.draw.rect(s, B.GOLD if an else (B.LINIE if i != takt or not spielt else (120, 92, 40)),
-                             (app.x0 + S(410 + i * 46 + j * 10), app.y0 + S(15), S(8), S(10)), border_radius=2)
-    # Würfel-Übergang läuft: blinkender Würfel, eine Leiste, die sich füllt, und ganz unten am Kopf dieselbe Leiste über die Breite
-    fs = wechsel.fortschritt(app)
-    if fs:
-        anteil, art_, rest_ = fs
-        an_ = int(time.monotonic() * 3) % 2
-        B.symbol(s, "wuerfel", (app.x0 + S(528), app.y0 + S(14)), S(8), B.GLUT if an_ else B.TX2)
-        B.text(s, f"{art_} · noch {rest_} T.", 9, (app.x0 + S(540), app.y0 + S(14)), B.GLUT, "links", max_b=S(92))
-        leiste = _r(app, 540, 25, 90, 6)
-        B.kasten(s, B.KARTE2, leiste, 3)
-        B.kasten(s, B.GLUT, pygame.Rect(leiste.x, leiste.y, max(S(3), int(leiste.w * anteil)), leiste.h), 3)
-        pygame.draw.rect(s, B.GLUT, (app.x0, app.y0 + S(38), int(S(800) * anteil), S(2)))
-    elif getattr(app, "regie", None) and app.regie.text:
-        # Lied-Teil (ab 1.14): „Aufbau 2/4“ und darunter, was kommt („Drop in 8 Takten“)
-        teil_, _, kommt_ = app.regie.text.partition(" – ")
-        B.text(s, teil_, 10, (app.x0 + S(526), app.y0 + S(13)), B.GOLD2, "links", max_b=S(108))
-        if kommt_:
-            B.text(s, kommt_, 9, (app.x0 + S(526), app.y0 + S(28)), B.GLUT, "links", max_b=S(108))
-    # Auslastung, Aussetzer, Mitschnitt
-    if z:
-        last = z[67]
-        B.text(s, f"{last * 100:.0f} %", 11, (app.x0 + S(640), app.y0 + S(13)), B.ROT if last > 0.7 else B.TX2)
-        B.text(s, "kein Ton!" if z[68] == 2 else (f"{z[66]} Auss." if z[66] else ""), 10, (app.x0 + S(640), app.y0 + S(28)), B.ROT)
-    if app.mitschnitt:
-        B.symbol(s, "rec", (app.x0 + S(690), app.y0 + S(20)), S(7), B.ROT if int(time.monotonic() * 2) % 2 else (90, 20, 20))
-    r = _r(app, 730, 3, 66, 34)
-    knopf(app, r, "", tipp=lambda q: app.menue())
-    B.symbol(s, "punkte", r.center, S(11), B.GOLD2)
-
-
-def fuss(app):
+def fuss(app, basis=None):
+    """Unten die vier Fenster und die Aufnahme – 34 hoch (seit der 52-px-Leiste oben); mit Wegweiser flacher."""
     s = app.s
+    if basis is not None:
+        app_y0, app.y0 = app.y0, basis
     w = VOLL_B / len(M.ANSICHTEN)
     eng = hilfsanzeige(app) == "wegweiser"                     # Wegweiser: oben die Zeile, darunter die Ansichten flacher
     for i, (a, name, taste) in enumerate(M.ANSICHTEN):
-        r = _r(app, i * w + 2, 456 if eng else 432, w - 4, 22 if eng else 46)
+        r = _r(app, i * w + 2, 465 if eng else 446, w - 4, 14 if eng else 32)
         knopf(app, r, "", tipp=lambda q, a=a: setattr(app, "ansicht", a), aktiv=app.ansicht == a)
         if eng:
-            B.text(s, f"{name}  ·  {taste}", 12, r.center, B.CHAMP, fett=app.ansicht == a)
+            B.text(s, f"{name}  ·  {taste}", 10, r.center, B.CHAMP, fett=app.ansicht == a)
             continue
-        B.text(s, name, 17, (r.centerx, r.centery - S(5)), B.CHAMP, fett=app.ansicht == a)
-        B.text(s, taste, 9, (r.centerx, r.bottom - S(9)), B.TX2)
-    r = _r(app, 694, 432, 104, 46)
+        t = B.text(s, name, 16, (r.centerx - S(10), r.centery), B.CHAMP, fett=app.ansicht == a)
+        B.text(s, taste, 9, (t.right + S(6), r.centery + S(2)), B.TX2, "links")
+    r = _r(app, 694, 446, 104, 32)
     knopf(app, r, "", tipp=lambda q: app.rec_setzen(not app.rec), aktiv=app.rec, farbe=B.ROT)
     B.symbol(s, "rec", (r.x + S(22), r.centery), S(8), B.ROT if not app.rec else B.CHAMP)
     B.text(s, "Aufn.", 14, (r.x + S(64), r.centery), B.CHAMP)
+    if basis is not None:
+        app.y0 = app_y0
 
 
 ECHO_DAUER = 1.1
@@ -558,6 +502,16 @@ def klang_ansicht(app):
             B.text(s, zeichen, 24, (r.centerx, r.centery - S(7)), (255, 250, 240) if an else farbe, fett=True)
             B.text(s, "gut" if j == 0 else "raus", 9, (r.centerx, r.centery + S(13)), B.CHAMP if an else B.TX2)
             app.zonen.neu(r, tipp=lambda q, tun=tun: tun())
+
+
+def mischer_fenster(app):
+    """MIXER: Mischer · nochmal: Bühnen-Check · nochmal: MIDI-Weg (die beiden aus der gemeinsamen Bibliothek)"""
+    import zg
+    if zg.da and app.mixseite == 1:
+        return LE.check_seite(app, INHALT_B)
+    if zg.da and app.mixseite == 2:
+        return LE.midiweg_seite(app, INHALT_B)
+    return mischer(app)
 
 
 def mischer(app):
@@ -1464,6 +1418,9 @@ def mehr(app):
     ext = app.e["clock"] == "extern"
 
     def takt():
+        import zg
+        if zg.da:                                              # die Takt-Quelle gilt für alle Programme: umgestellt wird im MIDI-Weg
+            return app.mixseite_zeigen(2)
         app.e["clock"] = "intern" if ext else "extern"
         app.einst_senden()
         app.melde("Takt kommt jetzt von außen (MIDI-Clock)" if not ext else "Takt kommt jetzt von dieser Maschine")
@@ -1646,7 +1603,7 @@ def wegweiser_teile(app, k=None):
 def wegweiser(app):
     """Z1 · Unten in Klartext, was die wichtigsten Tasten JETZT tun; eine Taste 1 s halten = erklären."""
     s = app.s
-    r = _r(app, 2, 432, VOLL_B - 4, 22)
+    r = _r(app, 2, 432, VOLL_B - 4, 20)
     B.kasten(s, B.KARTE, r, 6)
     x = r.x + S(10)
     teile = wegweiser_teile(app)

@@ -19,6 +19,7 @@ import threading
 import time
 
 import bild as B
+import zg
 from bild import S
 
 PFAD = os.environ.get("TM_BLUETOOTH", "/zynthian/zynthian-my-data/zynsimple/dj/bluetooth.py")
@@ -36,14 +37,32 @@ NOCHMAL_SEK = 4.0                  # „Nochmal tippen = vergessen“ gilt so la
 HINWEIS = "Bluetooth hinkt ~0,2 s hinterher – zum Live-Spielen den Kabelausgang nehmen"
 
 
+def _gemeinsam():
+    """Ordner der gemeinsamen Bibliothek, wenn ihr Bluetooth-Werkzeug (zyngemeinsam.bluetooth) da ist – sonst None.
+    Eine Attrappe für Tests (TM_BLUETOOTH) geht immer vor."""
+    if os.environ.get("TM_BLUETOOTH"):
+        return None
+    w = zg.wurzel()
+    return w if w and os.path.isfile(os.path.join(w, "zyngemeinsam", "bluetooth.py")) else None
+
+
 def vorhanden():
-    return os.path.isfile(PFAD)
+    return _gemeinsam() is not None or os.path.isfile(PFAD)
+
+
+def befehl(args):
+    """Der Aufruf: zyngemeinsam.bluetooth (gleiche Befehle, eine Zeile JSON) – sonst ZynSimples dj/bluetooth.py."""
+    w = _gemeinsam()
+    if w:
+        return [sys.executable, "-m", "zyngemeinsam.bluetooth"] + [str(a) for a in args], dict(os.environ, PYTHONPATH=w)
+    return [sys.executable, PFAD] + [str(a) for a in args], None
 
 
 def aufruf(args, frist):
     """bluetooth.py mit Zeitgrenze aufrufen → dict (eine Zeile JSON). Läuft nur im Hintergrund-Faden."""
     try:
-        p = subprocess.Popen([sys.executable, PFAD] + [str(a) for a in args], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        cmd, umgebung = befehl(args)
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=umgebung,
                              stdin=subprocess.DEVNULL, text=True, start_new_session=True)
     except OSError as e:
         return {"fehler": f"Bluetooth-Werkzeug startet nicht: {e}"}

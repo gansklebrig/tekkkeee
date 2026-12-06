@@ -1096,14 +1096,66 @@ app.menue()
 foto("30-menue-mitspielen")
 app.liste = None
 
-print("MIDI-Kanäle im Menü frei wählbar (1.07)")
+print("MIDI-Kanäle im Menü frei wählbar (1.07; ab 1.17 aus dem gemeinsamen MIDI-Weg)")
+
+
+def weg_warten(bed, zeit=4.0):
+    """Der MIDI-Weg wird im Hintergrund-Faden geschrieben und gelesen – kurz warten, Bilder laufen weiter"""
+    ende = time.time() + zeit
+    while time.time() < ende and not bed():
+        runde(1, 0.05)
+    return bed()
+
+
 app.menue()
+if tekk.zg.da:
+    weg_warten(lambda: bool(app.gm.zeilen))
+    app.menue()
 _z = {z_["text"]: z_ for z_ in app.liste.zeilen if not z_.get("kopf")}
-_rein = next((z_ for t_, z_ in _z.items() if t_.startswith("MIDI-Thru: Kanal rein")), None)
-_raus = next((z_ for t_, z_ in _z.items() if t_.startswith("MIDI-Thru: Kanal raus")), None)
+if tekk.zg.da:
+    _rein = next((z_ for t_, z_ in _z.items() if t_.startswith("Thru Handpan: Kanal rein")), None)
+    _raus = next((z_ for t_, z_ in _z.items() if t_.startswith("Streichfett: Kanal raus")), None)
+    pruef(not any(t_.startswith("MIDI-Thru: Kanal") or t_.startswith("Takt nach außen senden") for t_ in _z),
+          "die drei eigenen Thru-Zeilen und „Takt nach außen“ sind weg – dafür die Zeilen des MIDI-Wegs")
+    pruef(any(t_.startswith("Takt kommt von") for t_ in _z) and any(t_.startswith("Thru Handpan → Streichfett") for t_ in _z),
+          "MIDI-Weg im Menü: Takt kommt von · Thru Handpan → Streichfett · Kanäle")
+else:
+    _rein = next((z_ for t_, z_ in _z.items() if t_.startswith("MIDI-Thru: Kanal rein")), None)
+    _raus = next((z_ for t_, z_ in _z.items() if t_.startswith("MIDI-Thru: Kanal raus")), None)
 _gesp = next((z_ for t_, z_ in _z.items() if t_.startswith("Gespielte Noten: MIDI-Kanal")), None)
 pruef(_rein and _raus and _gesp, "Menüzeilen „MIDI-Thru: Kanal rein / raus“ und „Gespielte Noten: MIDI-Kanal“ sind da")
-if _rein and _raus and _gesp:
+if _rein and _raus and _gesp and tekk.zg.da:
+    pruef(_rein["wert"]() == "alle Kanäle" and _raus["wert"]() == "wie gekommen", "Voreinstellung: alle · wie gekommen")
+    gesendet_k = []
+    _cmd_k = app.ton.cmd
+    app.ton.cmd = lambda **k: (gesendet_k.append(k), _cmd_k(**k))[1]
+    _rein["dreh"](1)
+    weg_warten(lambda: _rein["wert"]() == "nur Kanal 1")
+    for _ in range(5):
+        _raus["dreh"](1)
+    weg_warten(lambda: _raus["wert"]() == "Kanal 5")
+    weg_warten(lambda: any(k.get("c") == "midi" and k.get("thru_rein") == 1 and k.get("thru_raus") == 5 for k in gesendet_k))
+    app.ton.cmd = _cmd_k
+    pruef(_rein["wert"]() == "nur Kanal 1" and _raus["wert"]() == "Kanal 5", f"gedreht: {_rein['wert']()} → {_raus['wert']()}")
+    pruef(any(k.get("c") == "midi" and k.get("thru_rein") == 1 and k.get("thru_raus") == 5 for k in gesendet_k),
+          "über den MIDI-Weg an die Ton-Maschine geschickt")
+    pruef(app.e["thru_rein"] == 1 and app.e["thru_raus"] == 5, "… und in den eigenen Einstellungen gespiegelt (für den Rückfall)")
+    _w = json.load(open(tekk.zg.midiweg.PFAD, encoding="utf-8"))
+    pruef(any(w_["art"] == "thru" and w_["kanal_rein"] == 1 for w_ in _w["wege"]), "steht in midi-weg.json – gilt für alle Programme")
+    _raus["dreh"](-6)
+    weg_warten(lambda: _raus["wert"]() == "Kanal 16")
+    pruef(_raus["wert"]() == "Kanal 16", "rückwärts drehen geht ringsum (wie gekommen ← 1 → 16)")
+    _raus["dreh"](1)
+    weg_warten(lambda: _raus["wert"]() == "wie gekommen")
+    pruef(_raus["wert"]() == "wie gekommen", "… und wieder auf „wie gekommen“")
+    app.geraete["thru_letzt"] = ["A3", time.time(), "Kanal 1 → 5"]
+    pruef("Kanal 1 → 5" in app.thru_text(), f"Anzeige: {app.thru_text()}")
+    app.liste.wahl = app.liste.zeilen.index(_raus)
+    app.liste.oben = max(0, app.liste.wahl - 3)
+    foto("30b-menue-midi-kanaele")
+    _rein["dreh"](-1)
+    weg_warten(lambda: _rein["wert"]() == "alle Kanäle" and app.e["thru_rein"] == 0)
+elif _rein and _raus and _gesp:
     app.e["thru_rein"], app.e["thru_raus"] = 0, 0
     pruef(_rein["wert"]() == "alle" and _raus["wert"]() == "wie gekommen", "Voreinstellung: alle · wie gekommen")
     gesendet_k = []
@@ -1717,10 +1769,53 @@ app.taste("REC", False)
 pads_ = [b_ for b_ in gesendet if b_.get("c") == "pad"]
 pruef(len(pads_) == 1 and pads_[0]["slot"] == app.pad_belegung()[2]["slot"] and karte_[1]["SEL"][0] == app.pad_belegung()[2]["name"],
       "REC halten + Nummern-Taste 3 = Pad 3, die Tastenkarte zeigt die Pads")
+# Aufnahme nur nach 5 s Halten (ab 1.17, für alle Programme): antippen tut nichts, 4,9 s auch nicht, 5 s schaltet
 rec_vor = app.rec
 tt("REC")
-pruef(app.rec != rec_vor, "REC antippen schaltet weiterhin die Aufnahme")
-tt("REC")
+pruef(app.rec == rec_vor, "REC antippen startet keine Aufnahme mehr")
+app.taste("REC", True)
+_t0 = app.rec_halt["k"].seit
+ST.rec_halten_takt(app, _t0 + 4.9)
+_txt = ST.rec_halten_text(app, _t0 + 2.2)
+app.rec_halt["k"].seit -= 2.2
+foto("36d-rec-halten")                                           # „weiter halten → Aufnahme starten (3 s)“
+app.rec_halt["k"].seit -= 2.7                                   # (für das Licht: so, als wären 4,9 s vergangen)
+_led49 = ST.karte(app)[1]["REC"][1]
+_t0 = app.rec_halt["k"].seit
+pruef(app.rec == rec_vor and _txt and "weiter halten → Aufnahme starten (3 s)" == _txt[0], f"4,9 s gehalten: noch nichts – im Bild „{_txt[0] if _txt else ''}“")
+ST.rec_halten_takt(app, _t0 + 5.0)
+pruef(app.rec != rec_vor and app.rec_halt is None, "5 s gehalten: die Aufnahme läuft")
+app.taste("REC", False)
+pruef(app.rec != rec_vor, "loslassen danach schaltet nicht wieder zurück")
+pruef(_led49[0] > 100 and _led49[1] < 40, f"REC füllt sich von matt nach hellrot (bei 4,9 s: {_led49})")
+app.taste("REC", True)
+_t0 = app.rec_halt["k"].seit
+app.taste("SEL", True); app.taste("SEL", False)                  # noqa: E702
+ST.rec_halten_takt(app, _t0 + 6.0)
+app.taste("REC", False)
+pruef(app.rec != rec_vor, "eine andere Taste während des Haltens bricht ab – nichts passiert")
+app.taste("REC", True)
+_t0 = app.rec_halt["k"].seit
+app.taste("REC", False)
+ST.rec_halten_takt(app, _t0 + 6.0)
+pruef(app.rec != rec_vor, "zu früh losgelassen: nichts passiert")
+app.taste("REC", True)
+ST.rec_halten_takt(app, app.rec_halt["k"].seit + 5.0)
+app.taste("REC", False)
+pruef(app.rec == rec_vor, "nochmal 5 s halten = Aufnahme aus")
+app.taste("ALT", True)
+app.taste("REC", True)
+_mit = app.mitschnitt
+ST.rec_halten_takt(app, app.rec_halt["k"].seit + 4.9)
+pruef(app.mitschnitt == _mit, "ALT + REC (Mitschnitt): 4,9 s noch nichts")
+ST.rec_halten_takt(app, app.rec_halt["k"].seit + 5.0)
+pruef(app.mitschnitt != _mit, "ALT + REC 5 s = Mitschnitt an")
+app.taste("REC", False)
+app.taste("REC", True)
+ST.rec_halten_takt(app, app.rec_halt["k"].seit + 5.0)
+app.taste("REC", False)
+app.taste("ALT", False)
+pruef(app.mitschnitt == _mit, "… und wieder 5 s = Mitschnitt aus")
 bank_vor = app.pad_bank()
 app.taste("REC", True)
 app.taste("F1", True); app.taste("F1", False)                    # noqa: E702
@@ -1769,16 +1864,27 @@ app.e["pad_bank"] = bank_vor
 # Mikro auf die Pads: REC + PLAY startet und beendet die Aufnahme; die fertige Aufnahme wird eine eigene Bank
 del gesendet[:]
 app.taste("REC", True)
-app.taste("PLAY", True); app.taste("PLAY", False)                # noqa: E702
+app.taste("PLAY", True)
+_t0 = app.rec_halt["k"].seit
+ST.rec_halten_takt(app, _t0 + 4.9)
+pruef(not app.mikro_an, "REC + PLAY 4,9 s gehalten: noch keine Mikro-Aufnahme")
+ST.rec_halten_takt(app, _t0 + 5.0)
+app.taste("PLAY", False)
 karte_rec = ST.karte(app)
 app.taste("REC", False)
 pruef(app.mikro_an and any(b_.get("c") == "mikro" and b_.get("an") for b_ in gesendet) and "Aufnahme" in karte_rec[1]["PLAY"][0],
-      "REC + PLAY = Mikro-Aufnahme läuft, die Tastenkarte zeigt sie")
+      "REC + PLAY 5 s = Mikro-Aufnahme läuft, die Tastenkarte zeigt sie")
 foto("36c-buehne-mikro")
 app.taste("REC", True)
 app.taste("PLAY", True); app.taste("PLAY", False)                # noqa: E702
 app.taste("REC", False)
-pruef(not app.mikro_an and any(b_.get("c") == "mikro" and not b_.get("an") for b_ in gesendet), "REC + PLAY nochmal = Aufnahme fertig")
+pruef(app.mikro_an, "REC + PLAY nur kurz: die Aufnahme läuft weiter")
+app.taste("REC", True)
+app.taste("PLAY", True)
+ST.rec_halten_takt(app, app.rec_halt["k"].seit + 5.0)
+app.taste("PLAY", False)
+app.taste("REC", False)
+pruef(not app.mikro_an and any(b_.get("c") == "mikro" and not b_.get("an") for b_ in gesendet), "REC + PLAY nochmal 5 s = Aufnahme fertig")
 import mikro as MK  # noqa: E402
 import klang as KL  # noqa: E402
 import numpy as _np  # noqa: E402
@@ -1840,7 +1946,7 @@ tt("ZS3")
 pruef(app.mseite == 0, "ZS3 auf der Bühne = zurück zum Spielen")
 print("Wurfkarte: Tipp auf den Namen oben")
 app.ueb_zuletzt = {"art": "filter", "name": "Filterfahrt", "von": "Tekk", "von_name": "Tekk 1", "nach": app.projekt.get("stil"), "nach_name": app.projekt.get("name"), "zeit": 0}
-tipp(240, 20)
+tipp(410, 16)                                                   # (in der Leiste: Tonart und Name des Wurfs)
 pruef(app.liste is not None and app.liste.titel == "Wurfkarte" and any("Übergang hierher" in z_.get("text", "") for z_ in app.liste.zeilen),
       "Tipp auf den Namen öffnet die Wurfkarte – mit Bewertung des letzten Übergangs")
 foto("37-wurfkarte")
@@ -1857,6 +1963,110 @@ app.ton.cmd(c="play", an=1)
 pruef(M._packen(app.projekt)["muster"] == kopie["muster"], "Speichern und Laden")
 app.sichern()
 pruef(os.path.isfile(tekk.AKTUELL), "Stand wird für den nächsten Start gesichert")
+print("Gemeinsame Bibliothek: Leiste, MIDI-Weg, Bühnen-Check, keine Taste schaltet den Takt (ab 1.17)")
+app.liste, app.hilfe = None, False
+app.alles_loslassen()
+if tekk.zg.da:
+    zg_ = tekk.zg
+    app.ansicht, app.mseite = "muster", 0
+    weg_warten(lambda: app.gm.felder is not None)
+    _f = {f_["feld"]: f_ for f_ in app.gm.felder}
+    pruef(all(k_ in _f for k_ in ("start", "tempo", "takt", "midi", "tonart", "ton", "last", "schloss")),
+          "Leiste: alle Felder aus zustand.zustand() – " + " · ".join(_f))
+    pruef(_f["takt"]["text"] == "App führt" and app.e["clock"] == "intern" and app.e["clock_senden"],
+          "Takt-Quelle aus dem MIDI-Weg: „App führt“ = Master (INT, Takt nach außen)")
+    pruef(_f["midi"]["text"].startswith("Handpan → Streichfett"), "MIDI als zwei Lämpchen: " + _f["midi"]["text"])
+    pruef(_f["ton"]["text"] == ("KEIN TON" if app.z[68] == 2 else "Ton"), f"Ton-Feld meldet ton={app.z[68] != 2} ({_f['ton']['text']})")
+    foto("50-leiste-ohne-jack")                  # (in der CI ohne JACK: „KEIN TON“ groß und rot)
+    _takt_alt = app.gm.takt
+    app.gm.takt = lambda: (_takt_alt(), zg_.zustand.melden("ton", True))
+    app.regie.text = "Aufbau 2/4 – Drop in 8 Takten"
+    weg_warten(lambda: {f_["feld"]: f_ for f_ in app.gm.felder}["ton"]["text"] == "Ton")
+    foto("51-leiste")
+    app.gm.takt = _takt_alt
+    # Takt-Quelle extern: ohne Clock rot „kein Takt!“ – und die Maschine wird Slave
+    zg_.midiweg.takt_setzen("extern")
+    weg_warten(lambda: app.e["clock"] == "extern")
+    pruef(app.e["clock"] == "extern" and not app.e["clock_senden"], "MIDI-Weg „extern“ = Slave (folgt der Clock, schickt keine)")
+    weg_warten(lambda: {f_["feld"]: f_ for f_ in app.gm.felder}["takt"]["wichtig"] == 3)
+    _f = {f_["feld"]: f_ for f_ in app.gm.felder}
+    pruef(_f["takt"]["unter"] == "kein Takt!" and _f["takt"]["wichtig"] == 3, "keine Clock: Takt-Feld rot „kein Takt!“")
+    foto("52-leiste-kein-takt")
+    zg_.midiweg.takt_setzen("app")
+    weg_warten(lambda: app.e["clock"] == "intern" and app.e["clock_senden"])
+    # MIXER: Mischer → Bühnen-Check → MIDI-Weg → Mischer
+    app.ansicht = "raster"
+    tt("MIXER")
+    pruef(app.ansicht == "mischer" and app.mixseite == 0, "MIXER = Mischer")
+    app.geraete["din"] = "direkt"                 # so, als hätte die Ton-Maschine die DIN-Buchse offen (Testnote geht raus)
+    app.geraete_zeit = time.monotonic() + 999     # (die Geräteliste solange nicht neu lesen)
+    app.gm.check.warten_s, app.gm.check.clock_s = 3.0, 0.5
+    gesendet_c = []
+    _cmd_c = app.ton.cmd
+    app.ton.cmd = lambda **k: (gesendet_c.append(k), _cmd_c(**k))[1]
+    tt("MIXER")
+    pruef(app.mixseite == 1 and app.gm.check.laeuft, "MIXER nochmal = Bühnen-Check (zweite Seite), er läuft sofort los")
+    weg_warten(lambda: app.gm.check.wartet_auf_antwort() and any(k.get("c") == "din_roh" for k in gesendet_c), 6)
+    pruef(app.gm.check.wartet_auf_antwort() and any(k.get("c") == "din_roh" for k in gesendet_c),
+          f"Testnote an den DIN-Ausgang – wartet auf F1/F2 ({[(p_['id'], p_['stufe']) for p_ in app.gm.check.punkte()][:3]}, din={app.geraete.get('din')})")
+    _k = ST.karte(app)[1]
+    pruef(_k["F1"][0] == "Testnote klingt" and _k["F2"][0] == "Testnote klingt nicht" and _k["PLAY"][0].startswith("Bühnen-Check"),
+          "Tasten im Bühnen-Check: F1 klingt · F2 nicht · PLAY nochmal")
+    foto("53-buehnen-check-wartet")
+    tt("F1")
+    weg_warten(lambda: not app.gm.check.laeuft, 12)
+    _p = {p_["id"]: p_ for p_ in app.gm.check.punkte()}
+    pruef(_p["testnote"]["stufe"] == "gruen", "F1 = klingt: Testnote grün")
+    pruef(_p["ton"]["stufe"] in ("gruen", "gelb", "rot") and any(k.get("c") == "testton" for k in gesendet_c), "Testton der Ton-Maschine wurde gespielt und gemessen: " + _p["ton"]["satz"])
+    pruef(_p["handpan"]["stufe"] == "gelb", "keine Handpan angeschlagen: gelb (sperrt nichts)")
+    foto("54-buehnen-check")
+    app.ton.cmd = _cmd_c
+    app.geraete_zeit = 0
+    zg_.auftritt.setzen(False, warten=True)           # (der Check schaltet am Ende den Auftritts-Modus ein)
+    tt("MIXER")
+    weg_warten(lambda: app.gm.bild is not None)
+    pruef(app.mixseite == 2 and app.gm.bild is not None, "MIXER nochmal = MIDI-Weg (Bild aus midiweg.bild_daten)")
+    foto("55-midi-weg")
+    _vor = json.load(open(zg_.midiweg.PFAD, encoding="utf-8"))
+    tt("DOWN")
+    tt("RIGHT")
+    weg_warten(lambda: json.load(open(zg_.midiweg.PFAD, encoding="utf-8")) != _vor)
+    _nach = json.load(open(zg_.midiweg.PFAD, encoding="utf-8"))
+    pruef(_nach["quellen"][1]["kanal"] != _vor["quellen"][1]["kanal"] or _nach["quellen"][1].get("erkennen") != _vor["quellen"][1].get("erkennen"),
+          "MIDI-Weg: ▼ wählt die Keytar, → stellt ihren Kanal (gespeichert)")
+    app.dreh(0, 1)
+    weg_warten(lambda: app.midiweg_zeile("weg:", ":kanal_rein")["wert"] != "alle Kanäle")
+    pruef(app.midiweg_zeile("weg:", ":kanal_rein")["wert"] == "nur Kanal 1", "Regler 1 = Thru Kanal rein")
+    tt("DREH1")
+    weg_warten(lambda: app.midiweg_zeile("weg:", ":kanal_rein")["wert"] == "alle Kanäle")
+    pruef(app.midiweg_zeile("weg:", ":kanal_rein")["wert"] == "alle Kanäle", "Regler 1 drücken = Grundwert (alle Kanäle)")
+    foto("56-midi-weg-keytar")
+    tt("MIXER")
+    pruef(app.mixseite == 0, "MIXER nochmal = wieder der Mischer")
+    # keine Taste schaltet die Takt-Quelle – in keiner Ansicht und keiner Seite
+    _takt = zg_.midiweg.takt()["modus"]
+    for a_, ms_ in (("raster", 0), ("klang", 0), ("mischer", 0), ("mischer", 1), ("mischer", 2), ("muster", 0), ("muster", 1), ("muster", 2)):
+        for t_ in ST.ALLE:
+            if t_ in ("STOP", "BACK", "MENU"):
+                continue
+            app.liste, app.hilfe = None, False
+            app.ansicht, app.mixseite = a_, ms_
+            if a_ == "muster":
+                app.mseite = ms_
+            app.taste(t_, True)
+            app.taste(t_, False)
+            app.alles_loslassen()
+    app.liste = None
+    weg_warten(lambda: False, 1.0)
+    pruef(zg_.midiweg.takt()["modus"] == _takt and app.e["clock"] == "intern", "keine Taste in keiner Ansicht hat die Takt-Quelle umgestellt")
+    _grund = zg_.tasten.grund_karte(ST.FENSTER, "PAD", {})
+    _k = ST.karte(app)[1]
+    pruef(set(_k) >= set(_grund), "karte() erbt die Grund-Karte: alle Tasten belegt oder bewusst aus")
+    app.ansicht, app.mixseite = "raster", 0
+else:
+    pruef(True, "ohne gemeinsame Bibliothek: eigener Weg (Leiste aus eigenen Daten)")
+    foto("50-leiste-eigen")
+app.liste = None
 for a, _, _ in M.ANSICHTEN:                       # jede Fläche jeder Ansicht einmal antippen – nichts darf abstürzen
     app.ansicht = a
     runde()

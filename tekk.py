@@ -30,6 +30,8 @@ os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
 import pygame  # noqa: E402
 
 import aktualisieren as akt  # noqa: E402
+import gemeinsam as GM  # noqa: E402
+import zg  # noqa: E402
 import bericht  # noqa: E402
 import bild as B  # noqa: E402
 import fern  # noqa: E402
@@ -44,7 +46,6 @@ import schnitt  # noqa: E402
 import pads  # noqa: E402
 import pack  # noqa: E402
 import modell as M  # noqa: E402
-import netz  # noqa: E402
 import netzwahl  # noqa: E402
 import bluetoothwahl  # noqa: E402
 import presets as PR  # noqa: E402
@@ -107,7 +108,24 @@ _dt = [0.0, False]
 
 
 def auftritt_an():
+    """Auftritts-Modus fürs ganze Gerät – über die gemeinsame Bibliothek (kennt auch einen eben umgeschalteten Stand),
+    sonst wie bisher: die Datei ist da."""
+    if zg.da:
+        try:
+            return zg.auftritt.an()
+        except Exception:
+            pass
     return os.path.exists(AUFTRITT_DATEI)
+
+
+def updates_gesperrt():
+    """→ (gesperrt, Grund): Auftritts-Modus oder „Updates für heute sperren“ (gemeinsame Bibliothek)"""
+    if zg.da:
+        try:
+            return zg.auftritt.updates_gesperrt()
+        except Exception:
+            pass
+    return (True, "Auftritts-Modus") if auftritt_an() else (False, "")
 
 
 def dauertest_laeuft():
@@ -115,6 +133,12 @@ def dauertest_laeuft():
     jetzt = time.monotonic()
     if jetzt - _dt[0] > 0.5:
         _dt[0] = jetzt
+        if zg.da:
+            try:
+                _dt[1] = zg.auftritt.dauertest_laeuft()
+                return _dt[1]
+            except Exception:
+                pass
         try:
             _dt[1] = time.time() - os.path.getmtime(DAUERTEST_MARKE) < 90
         except OSError:
@@ -640,7 +664,11 @@ class App:
         self.laeuft = True
         self.gedrueckt = {}
         self.rollen = None                 # Schnellrollen in Listen (▲/▼ gehalten, siehe steuerung.rollen_takt)
-        self.netz = netz.Verwalter(protokoll)   # WLAN: aller nmcli-Kram in einem Hintergrund-Faden (netz.py, netzwahl.py)
+        self.mixseite = 0                  # MIXER-Fenster: 0 Mischer · 1 Bühnen-Check · 2 MIDI-Weg (nochmal MIXER = nächste Seite)
+        self.midiweg_wahl = 0              # MIDI-Weg-Seite: gewähltes Gerät links (▲ ▼)
+        self.rec_halt = None               # REC (oder REC-Ebene + PLAY) muss 5 s gehalten werden: (HalteTaste, Text)
+        self.gm = GM.Gemeinsam(self, protokoll)   # gemeinsame Bibliothek: MIDI-Weg, Leiste, Bühnen-Check (nichts davon wartet)
+        self.netz = netzwahl.netz.Verwalter(protokoll)   # WLAN: aller nmcli-Kram in einem Hintergrund-Faden (zyngemeinsam.netz oder netz.py)
         self.bt = bluetoothwahl.Verwalter(protokoll)   # Bluetooth: ZynSimples bluetooth.py, immer im Hintergrund-Faden (bluetoothwahl.py)
         self.netz_spaeter = None
         self.ruhe_an = False               # Ruhebild „Teich mit Soundsystem“ ist zu sehen (ruhebild.py)
@@ -693,13 +721,31 @@ class App:
         self.y0 = (self.h - S(480)) // 2
 
     def _tasten_starten(self):
+        """Der Tasten-Helfer (eigener Prozess, Python der Zynthian-Oberfläche – kennt libzyncore und die LEDs): der gemeinsame
+        aus der Bibliothek (python3 -m zyngemeinsam.tasten), sonst wie bisher tasten.py."""
         if os.environ.get("TM_KEINE_TASTEN") or not os.path.exists("/zynthian"):
             return None
         py = "/zynthian/venv/bin/python3" if os.path.exists("/zynthian/venv/bin/python3") else "/usr/bin/python3"
+        w = zg.wurzel()
+        if w and os.path.isfile(os.path.join(w, "zyngemeinsam", "tasten.py")):
+            try:
+                return subprocess.Popen([py, "-m", "zyngemeinsam.tasten", "--app", UI_SOCK, "--led", TASTEN_SOCK, "--name", "tekk",
+                                         "--dienst", "tekk-maschine"], env=dict(os.environ, PYTHONPATH=w), cwd=w)
+            except OSError:
+                pass
         try:
             return subprocess.Popen([py, os.path.join(HIER, "tasten.py")])
         except OSError:
             return None
+
+    def einst_speichern(self):
+        json_speichern(EINST, self.e)
+
+    def seite_midiweg(self):
+        return zg.da and self.ansicht == "mischer" and self.mixseite == 2
+
+    def seite_check(self):
+        return zg.da and self.ansicht == "mischer" and self.mixseite == 1
 
     def melde(self, text, sek=2.5, tipp=None):
         """kurze Meldung oben; mit tipp ist sie antippbar (z. B. ↶ = rückgängig)"""
@@ -717,6 +763,12 @@ class App:
         return dauertest_laeuft()
 
     def dauertest_beenden(self):
+        if zg.da:
+            try:
+                if zg.auftritt.dauertest_stoppen():
+                    return self.melde("Dauertest wird beendet …", 6)
+            except Exception:
+                pass
         try:
             open(DAUERTEST_STOPP, "w").close()
             self.melde("Dauertest wird beendet …", 6)
@@ -724,12 +776,15 @@ class App:
             self.melde(f"Dauertest ließ sich nicht beenden: {e}", 5)
 
     def auftritt_aus(self):
-        try:
-            os.remove(AUFTRITT_DATEI)
-        except FileNotFoundError:
-            pass
-        except OSError as e:
-            return self.melde(f"Ging nicht: {e}", 5)
+        if zg.da:
+            zg.auftritt.setzen(False, von="tekk")                 # kehrt sofort zurück (schreibt im Faden), an() weiß es sofort
+        else:
+            try:
+                os.remove(AUFTRITT_DATEI)
+            except FileNotFoundError:
+                pass
+            except OSError as e:
+                return self.melde(f"Ging nicht: {e}", 5)
         self.melde("Auftritts-Modus ist aus – Updates und Hintergrund-Arbeit gehen wieder", 5)
         self.menue()
 
@@ -2534,7 +2589,16 @@ class App:
                 self.einst_senden()
             return tun
         auftritt = auftritt_an()
-        z = [{"text": "Auftritts-Modus ist an – ausschalten", "farbe": B.ROT, "wert": lambda: "keine Updates, nichts im Hintergrund", "ok": self.auftritt_aus}] if auftritt else []
+        az = None
+        if zg.da and auftritt:
+            try:
+                az = zg.auftritt.zeile()                       # dieselbe Zeile wie in jedem Programm
+            except Exception:
+                az = None
+        if az:
+            z = [{"text": az["text"], "farbe": B.ROT, "wert": lambda az=az: az.get("wert", "") + " · keine Updates, nichts im Hintergrund", "ok": self.auftritt_aus}]
+        else:
+            z = [{"text": "Auftritts-Modus ist an – ausschalten", "farbe": B.ROT, "wert": lambda: "keine Updates, nichts im Hintergrund", "ok": self.auftritt_aus}] if auftritt else []
         z += [{"kopf": True, "text": "Projekt"},
              {"text": "Speichern", "wert": lambda: self.projekt.get("datei", "noch ohne Namen"), "ok": self.speichern},
              {"text": "Als neues Projekt speichern", "ok": lambda: self.speichern(True)},
@@ -2552,13 +2616,16 @@ class App:
         z += [{"kopf": True, "text": "Klingt wie ein fertiges Lied (gilt sofort)"}]
         for key_, werte_ in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG)):
             z.append({"text": regie.TEXTE[key_][0], "wert": lambda key_=key_: regie.menue_text(e, key_), "dreh": wahl(key_, list(werte_), False)})
-        z += [{"kopf": True, "text": "Takt und MIDI"},
-              {"text": "Takt kommt von", "wert": lambda: "außen (MIDI-Clock)" if e["clock"] == "extern" else "dieser Maschine", "dreh": wahl("clock", ["intern", "extern"])},
-              {"text": "Takt nach außen senden (Clock, Start, Stop)", "wert": janein("clock_senden"), "dreh": schalter("clock_senden")},
-              {"text": "MIDI-Thru: was an den Eingängen ankommt, geht an die Ausgänge weiter", "wert": janein("midi_thru"), "dreh": schalter("midi_thru")},
-              {"text": "MIDI-Thru: Kanal rein (nur dieser geht weiter)", "wert": lambda: kanal_text(e.get("thru_rein"), "alle"), "dreh": kanal_dreh("thru_rein")},
-              {"text": "MIDI-Thru: Kanal raus (wird darauf umgeschrieben)", "wert": lambda: kanal_text(e.get("thru_raus"), "wie gekommen"), "dreh": kanal_dreh("thru_raus")},
-              {"text": "MIDI-Thru", "wert": self.thru_text},
+        z += [{"kopf": True, "text": "Takt und MIDI"}]
+        if zg.da:                                              # EIN MIDI-Weg für alle Programme (Takt-Quelle, Thru, Kanäle)
+            z += self.midiweg_menue()
+        else:                                                  # ohne gemeinsame Bibliothek: die eigenen Zeilen wie bis 1.16
+            z += [{"text": "Takt kommt von", "wert": lambda: "außen (MIDI-Clock)" if e["clock"] == "extern" else "dieser Maschine", "dreh": wahl("clock", ["intern", "extern"])},
+                  {"text": "Takt nach außen senden (Clock, Start, Stop)", "wert": janein("clock_senden"), "dreh": schalter("clock_senden")},
+                  {"text": "MIDI-Thru: was an den Eingängen ankommt, geht an die Ausgänge weiter", "wert": janein("midi_thru"), "dreh": schalter("midi_thru")},
+                  {"text": "MIDI-Thru: Kanal rein (nur dieser geht weiter)", "wert": lambda: kanal_text(e.get("thru_rein"), "alle"), "dreh": kanal_dreh("thru_rein")},
+                  {"text": "MIDI-Thru: Kanal raus (wird darauf umgeschrieben)", "wert": lambda: kanal_text(e.get("thru_raus"), "wie gekommen"), "dreh": kanal_dreh("thru_raus")}]
+        z += [{"text": "MIDI-Thru", "wert": self.thru_text},
               {"text": "DIN-Buchse", "wert": self.din_text},
               {"text": "Noten der Maschine nach außen senden (alle Spuren, Kanal je Spur im Klang)", "wert": janein("noten_senden"), "dreh": schalter("noten_senden")},
               {"text": "Gespielte Noten: MIDI-Kanal (worauf sie hört)", "wert": lambda: kanal_text(e.get("midi_kanal"), "alle"),
@@ -2662,6 +2729,40 @@ class App:
               {"text": "Neu starten", "ok": lambda: self.programm([BEFEHL, "neustart"], "Neustart")},
               {"text": "Ausschalten", "farbe": B.ROT, "ok": lambda: self.programm([BEFEHL, "aus"], "Ausschalten")}]
         self.liste = B.Liste(self, "Tekk-Maschine", z)
+
+    def midiweg_menue(self):
+        """Die Zeilen des gemeinsamen MIDI-Wegs (midiweg.zeilen) als Menüzeilen: drehen = ±1, antippen = weiter. Gespeichert
+        wird im Hintergrund-Faden (gemeinsam.py); der Wert in der Zeile kommt aus dem zuletzt gelesenen Stand."""
+        gm = self.gm
+        zeilen = []
+        for zl in gm.zeilen or []:
+            if zl.get("art") == "titel":
+                continue
+            sch = zl["schluessel"]
+
+            def wert(sch=sch, alt=zl.get("wert", "")):
+                for x in gm.zeilen or []:
+                    if x.get("schluessel") == sch:
+                        return x.get("wert", "")
+                return alt
+            if zl.get("art") == "dreh":
+                zeilen.append({"text": zl["text"], "wert": wert, "dreh": lambda d=1, sch=sch: gm.weiter(sch, d or 1),
+                               "hinweis": zl.get("hinweis", "")})
+            else:
+                zeilen.append({"text": zl["text"], "wert": wert, "ok": lambda sch=sch: gm.weiter(sch, 1),
+                               "dreh": lambda d=1, sch=sch: gm.weiter(sch, 1), "hinweis": zl.get("hinweis", "")})
+        if not zeilen:
+            zeilen.append({"text": "MIDI-Weg wird gelesen …", "farbe": B.TX2})
+        zeilen.append({"text": "MIDI-Weg als Bild ▸ (MIXER zweimal)", "ok": lambda: self.mixseite_zeigen(2)})
+        zeilen.append({"text": "Bühnen-Check ▸ (MIXER nochmal)", "ok": lambda: self.mixseite_zeigen(1)})
+        zeilen.append({"text": "Gemeinsame Bibliothek", "wert": lambda: zg.herkunft(), "farbe": B.TX2})
+        return zeilen
+
+    def mixseite_zeigen(self, n):
+        self.liste = None
+        self.ansicht, self.mixseite = "mischer", n
+        if n == 1 and self.gm.check is not None and not self.gm.check.laeuft and not self.gm.check.zeit:
+            self.gm.check_starten()
 
     def _lage_sicher(self):
         try:
@@ -2815,8 +2916,11 @@ class App:
     # ---- Updates ----
     def update_suchen(self):
         import threading
-        if auftritt_an():
-            return self.melde("Auftritts-Modus ist an – keine Updates. Ausschalten: ganz oben im Menü", 4)
+        gesperrt, grund = updates_gesperrt()
+        if gesperrt:
+            if auftritt_an():
+                return self.melde("Auftritts-Modus ist an – keine Updates. Ausschalten: ganz oben im Menü", 4)
+            return self.melde(f"Updates sind gesperrt ({grund})", 4)
         if self.dauertest_sperrt("Update"):
             return
         self.update = {"stand": "sucht", "zeit": time.monotonic()}
@@ -2864,7 +2968,7 @@ class App:
         return f"aktuell ({st['installiert']})"
 
     def update_ok(self):
-        if auftritt_an() or dauertest_laeuft():
+        if updates_gesperrt()[0] or dauertest_laeuft():
             return False
         st = self.update["stand"]
         if isinstance(st, dict) and st.get("verfuegbar") and not self.updater.stand["aktiv"]:
@@ -3047,7 +3151,76 @@ class App:
 
     def _regler_ort(self):
         a = self.ansicht
-        return a + {"raster": ":" + self.rmodus, "klang": f":{self.kseite}", "muster": f":{self.mseite}"}.get(a, "")
+        return a + {"raster": ":" + self.rmodus, "klang": f":{self.kseite}", "muster": f":{self.mseite}",
+                    "mischer": f":{self.mixseite}" if self.mixseite else ""}.get(a, "")
+
+    # ---- MIXER-Fenster, zweite und dritte Seite: Bühnen-Check und MIDI-Weg (gemeinsame Bibliothek) ----
+    def midiweg_zeile(self, anfang, ende=""):
+        """Die erste Zeile des MIDI-Wegs, deren Schlüssel so beginnt (und endet) → Zeile oder None"""
+        for zl in self.gm.zeilen or []:
+            sch = zl.get("schluessel", "")
+            if sch.startswith(anfang) and sch.endswith(ende):
+                return zl
+        return None
+
+    def midiweg_geraete(self):
+        b = self.gm.bild
+        return list(b["links"]) if b else []
+
+    def midiweg_geraet(self):
+        g = self.midiweg_geraete()
+        if not g:
+            return None
+        self.midiweg_wahl = max(0, min(len(g) - 1, self.midiweg_wahl))
+        return g[self.midiweg_wahl]
+
+    def midiweg_grundwert(self, art, kennung=None):
+        """Regler drücken = Grundwert: Thru-Kanal rein „alle“, Kanal raus „wie gekommen“, Geräte-Kanal „alle“, Takt „extern“.
+        Geschrieben wird im Hintergrund-Faden."""
+        mw = zg.midiweg
+
+        def f(d):
+            if art == "rein":
+                for w in d["wege"]:
+                    if w["art"] == "thru":
+                        w["kanal_rein"] = 0
+                        break
+            elif art == "raus":
+                for z_ in d["ziele"]:
+                    if z_["anschluss"] == "din":
+                        z_["kanal"] = 0
+                        break
+            elif art == "geraet":
+                for q in d["quellen"]:
+                    if q["id"] == kennung:
+                        q["kanal"], q["erkennen"], q["erkannt"] = 0, False, False
+            elif art == "takt":
+                d["takt"]["modus"] = "extern"
+            return d
+        threading.Thread(target=lambda: (mw.aendern(f), self.gm.wecken.set()), daemon=True).start()
+        self.melde({"rein": "Thru: alle Kanäle", "raus": "Kanal raus: wie gekommen", "geraet": "Kanal: alle", "takt": "Takt: von außen"}[art], 1.5)
+
+    def _seiten_regler(self):
+        if self.seite_check():
+            c = self.gm.check
+            return [("Bühnen-Check · drücken = nochmal", "prüft …" if c and c.laeuft else "bereit", 1.0 if c and c.laeuft else 0.0,
+                     lambda d: None, self.gm.check_starten),
+                    ("", "", 0.0, lambda d: None, None), ("", "", 0.0, lambda d: None, None), ("", "", 0.0, lambda d: None, None)]
+        if not self.seite_midiweg():
+            return None
+        gm = self.gm
+        rein, raus, takt_ = self.midiweg_zeile("weg:", ":kanal_rein"), self.midiweg_zeile("ziel:"), self.midiweg_zeile("takt")
+        g = self.midiweg_geraet()
+        gz = self.midiweg_zeile(f"quelle:{g['id']}:") if g else None
+
+        def r(zl, name, grund):
+            if not zl:
+                return (name, "–", 0.0, lambda d: None, None)
+            return (name, zl.get("wert", ""), 0.5, lambda d, sch=zl["schluessel"]: gm.weiter(sch, d or 1), grund)
+        return [r(rein, "Thru: Kanal rein", lambda: self.midiweg_grundwert("rein")),
+                r(raus, "Kanal raus" + (f" · {raus['text'].split(':')[0]}" if raus else ""), lambda: self.midiweg_grundwert("raus")),
+                r(gz, "Kanal · " + (g["name"] if g else "Gerät"), (lambda: self.midiweg_grundwert("geraet", g["id"])) if g else None),
+                r(takt_, "Takt kommt von", lambda: self.midiweg_grundwert("takt"))]
 
     def _regler_aus_fach(self, art, key):
         if art == "g" and key in M.GLOBAL_REGLER:
@@ -3104,7 +3277,7 @@ class App:
         return None
 
     def regler(self):
-        grund = list(self._regler_grund())
+        grund = list(self._seiten_regler() or self._regler_grund())
         wahl = self.e.get("regler_wahl") or {}
         ort = self._regler_ort()
         for i in range(4):
@@ -4283,6 +4456,10 @@ class App:
                     self.melde("Mitschnitt gespeichert: " + os.path.basename(d[2:]), 5)
                 elif t[0] == "M":
                     self.mikro_fertig(d[2:])
+                elif t[0] == "TT":                        # Bühnen-Check: Testton gespielt, gemessene Spitze am Ausgang
+                    self.gm.testton_fertig(float(t[1]))
+                elif t[0] == "ND":                        # Note an der DIN-Buchse (Bühnen-Check: Handpan kommt an, Kanal erkennen)
+                    self.gm.note_din(int(t[1]), int(t[2]), int(t[3]))
             except (ValueError, IndexError, KeyError):
                 pass
         for nr, summe in drehungen.items():
@@ -4378,6 +4555,8 @@ class App:
         self.seite = max(0, min((self.muster["len"] - 1) // 16, self.seite))
         self.z = self.ton.lesen()
         self.pegel_lesen(jetzt)
+        self.gm.takt()                                         # gemeinsame Bibliothek: MIDI-Weg anwenden, Leiste melden
+        ST.rec_halten_takt(self, jetzt)                        # REC 5 s halten: Fortschritt, bei 5 s auslösen
         if self.schnitt_neu is not None:                    # der Schnitt ist fertig gebaut (Hintergrund-Faden): zeigen
             self.liste, self.schnitt_neu = self.schnitt_neu, None
         if self.geschmack_geaendert and jetzt - self.geschmack_geaendert > 600:
@@ -4409,7 +4588,7 @@ class App:
                 self.ton.spielte = False
                 self.play(True)
                 self.melde("Der Ton ist neu gestartet und spielt weiter · Einzelheiten: Einstellungen → Protokoll", 6)
-            if self.e["update_check"] and self.update["stand"] is None and os.path.exists("/zynthian") and not auftritt_an() and not dauertest_laeuft():
+            if self.e["update_check"] and self.update["stand"] is None and os.path.exists("/zynthian") and not updates_gesperrt()[0] and not dauertest_laeuft():
                 self.update_suchen()
         fertig = getattr(self, "stick_fertig", None)
         if fertig:

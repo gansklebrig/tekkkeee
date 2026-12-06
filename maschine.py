@@ -30,6 +30,7 @@ import wave
 import numpy as np
 
 import klang
+import zg
 from modell import GI, NSTEP
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -357,6 +358,27 @@ def tty_benutzer(pfad, ich=None):
     return sorted(set(namen))
 
 
+def din_leser_klasse():
+    """Die DIN-Buchse über die gemeinsame Bibliothek (zyngemeinsam.midi.DinLeser): EIN Leser mit Thru, Takt, Running Status,
+    Wiederöffnen, ttymidi-Absprache und Geschwindigkeit über din_baud_einstellen (Overlay → 38400 = 31250, sonst termios2,
+    nie still falsch). Die Tekk-Maschine zählt nur mit, was hinausging (Anzeige „DIN-Buchse“ im Menü). → Klasse oder None"""
+    if not zg.da:
+        return None
+
+    class TekkDinLeser(zg.midi.DinLeser):
+        def __init__(self, maschine, **k):
+            super().__init__(**k)
+            self.maschine = maschine
+
+        def senden(self, b):
+            ok = super().senden(b)
+            if ok:
+                self.maschine.din_geschrieben = time.time()
+                self.maschine.din_bytes += len(b)
+            return ok
+    return TekkDinLeser
+
+
 class Ziel:
     """ein MIDI-Ausgang (Gerät) mit eigenem JACK-Anschluss: so bekommt jedes Gerät genau das, was zu ihm darf"""
     __slots__ = ("port", "anzeige", "schluessel", "din", "da")
@@ -423,6 +445,10 @@ class Maschine:
         self.quellen = {}                          # JACK-Portname eines Geräte-Ausgangs → (Schlüssel, physisch, DIN)
         self.noten_von = {}                        # Geräte-Schlüssel → wann zuletzt eine Note von dort kam
         self.spieler = frozenset()                 # Geräte, die in den letzten Minuten Noten spielten
+        self.din_leser = None                      # gemeinsame Bibliothek: zyngemeinsam.midi.DinLeser (sonst die eigene Lesung unten)
+        self._thru_n_alt = 0
+        self.zg_anschluss = {}                     # JACK-Portname einer Quelle → Anschluss im MIDI-Weg („din“, „usb:tr-8s“ …) für die Lämpchen
+        self.testton = None                        # Bühnen-Check: 1 s leiser Testton am Ausgang (im Ton-Faden, siehe _lauf)
         self.ui = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
         self.ui.setblocking(False)             # hängt die Oberfläche, darf die Maschine nie mit hängen
         self.block_nr = 0
@@ -582,6 +608,8 @@ class Maschine:
             if len(d_) == 3 and d_[0] & 0xF0 == 0x90 and d_[2] > 0 and len(self.melde_q) < 64:
                 self.melde_q.append("N %d %d %d" % (d_[1], d_[2], (d_[0] & 15) + 1))
         raus = self.kern.block(n, ein_l, ein_r, aus_l, aus_r, midi)
+        if self.testton is not None:
+            self._testton_block(n, aus_l, aus_r)
         if self.rec_q is not None:
             try:
                 self.rec_q.put_nowait(np.stack([aus_l, aus_r], axis=1))
@@ -603,6 +631,27 @@ class Maschine:
         if anteil > self.spitze:
             self.spitze = anteil
         return raus
+
+    def _testton_block(self, n, aus_l, aus_r):
+        """Bühnen-Check: ein leiser Sinus (440 Hz) wird zur Summe gelegt, weich ein- und ausgeblendet; gemessen wird die Spitze
+        am Ausgang. Am Ende geht „TT <dB>“ an die Oberfläche. Nur Rechnen auf 256 Werten – kein Warten im Ton-Faden."""
+        tt = self.testton
+        try:
+            k = min(n, tt["n"] - tt["pos"])
+            if k > 0:
+                i = np.arange(tt["pos"], tt["pos"] + k)
+                huelle = np.minimum(1.0, np.minimum(i, tt["n"] - i) / tt["rampe"])
+                w = (tt["amp"] * huelle * np.sin(i * tt["w"])).astype(np.float32)
+                aus_l[:k] += w
+                aus_r[:k] += w
+                tt["pos"] += k
+                tt["spitze"] = max(tt["spitze"], float(np.max(np.abs(aus_l[:k]))), float(np.max(np.abs(aus_r[:k]))))
+            if tt["pos"] >= tt["n"]:
+                self.testton = None
+                db = 20.0 * np.log10(max(tt["spitze"], 1e-9))
+                self.melde_q.append("TT %.1f" % db)
+        except Exception:
+            self.testton = None
 
     # ---- JACK ----
     def jack_starten(self):
@@ -643,13 +692,21 @@ class Maschine:
             midi, thru = [], []
             thru_an, t_rein, t_raus, t_offen = self.thru, self.thru_rein, self.thru_raus, self.thru_offen_jack
             letzt_k = None
+            akt, jetzt_ = (zg.midiweg.aktivitaet if zg.da else None), None
             for name, (port, anzeige) in list(self.midi_ports.items()):
                 if anzeige in self.ein_aus:
                     continue
                 q = self.quellen.get(name)
+                anschluss = self.zg_anschluss.get(name) if akt is not None else None
                 for off, daten in port.incoming_midi_events():
                     d = bytes(daten)
                     midi.append((off, d))
+                    if anschluss:                               # Lämpchen im MIDI-Weg (nur Speicher, kein Warten)
+                        try:
+                            jetzt_ = jetzt_ or time.time()
+                            akt(anschluss, d, jetzt_)
+                        except Exception:
+                            pass
                     if q is not None and d and 0x80 <= d[0] <= 0xEF:
                         if d[0] & 0xF0 == 0x90 and len(d) == 3 and d[2]:
                             self.noten_von[q[0]] = time.monotonic()
@@ -888,6 +945,8 @@ class Maschine:
                     din = ist_din_name(namen)                    # DIN über ttymidi o. ä. ist ein eigenes Programm, gilt aber als Gerät
                     self.quellen[q.name] = (geraet_schluessel(namen), bool(getattr(q, "is_physical", False)) or din, din)
                     self.midi_ports[q.name] = (port, self._anzeige(q))
+                    if zg.da:
+                        self.zg_anschluss[q.name] = "din" if din else "usb:" + zg.midi_alsa_schluessel(self._anzeige(q))
                     try:
                         self.c.connect(q, port)
                     except Exception as e:
@@ -942,6 +1001,8 @@ class Maschine:
         return ist_din_name(namen) or any(q[2] for q in list(self.quellen.values())) or any(z.din and z.da for z in list(self.ziele.values()))
 
     def _din_pruefen(self):
+        if zg.da:
+            return self._din_gemeinsam()
         if self.din_fd is not None or not os.path.exists(DIN):
             return
         if self._din_in_jack():
@@ -984,6 +1045,95 @@ class Maschine:
         except OSError as e:
             self.din_status = "belegt" if e.errno == 16 else "geht nicht"
             self.din_fehler = str(e)
+
+    # ---- DIN-Buchse über die gemeinsame Bibliothek (midi.DinLeser) ----
+    def _din_thru_werte(self):
+        an = bool(self.thru) and "MIDI-Buchse" not in self.aus_aus and "MIDI-Buchse" not in self.ein_aus
+        return (an, int(self.thru_rein), int(self.thru_raus))
+
+    def _din_gemeinsam(self):
+        """Ein DinLeser für die ganze Laufzeit: er wartet selbst, solange ein anderes Programm (ttymidi) die Buchse hat, und
+        öffnet nach Fehlern alle 2 s neu. Thru-Werte kommen von der Oberfläche (aus dem MIDI-Weg, Befehl „midi“)."""
+        if self.din_leser is not None:
+            self._din_leser_stand()
+            return
+        if not os.path.exists(DIN):
+            return
+        if self._din_in_jack():
+            self.din_status = "über JACK"
+            return
+        klasse = din_leser_klasse()
+        leser = klasse(self, pfad=DIN, bei_nachricht=self._din_nachricht, bei_takt=self._din_takt, melden=notiz,
+                       thru=self._din_thru_werte())
+        self.din_leser = leser
+        leser.start()
+        threading.Thread(target=self._din_schreiben_gemeinsam, daemon=True, name="din-schreiben").start()
+        log("DIN-Buchse: gemeinsamer DinLeser gestartet")
+        self._din_leser_stand()
+
+    def _din_leser_stand(self):
+        l_ = self.din_leser
+        st = str(l_.zustand)
+        self.din_fd = l_.fd
+        if l_.fd is not None:
+            self.din_status, self.din_fehler = "direkt", ""
+            self.din_baud = (l_.baud or {}).get("text", "")
+        elif st.startswith("wartet"):
+            self.din_status, self.din_fehler = "belegt", "von " + st.split(":", 1)[-1].strip(" )") if ":" in st else st
+        elif st.startswith("noch nicht"):
+            self.din_status = ""
+        else:
+            self.din_status, self.din_fehler = "geht nicht", st
+
+    def _din_nachricht(self, m, t):
+        """Rückruf im Lese-Faden des DinLesers (das Thru ist da schon draußen): an den Ton, Note fürs Mithören."""
+        if "MIDI-Buchse" in self.ein_aus:
+            return
+        self.roh_ein.append(m)
+        if m[0] & 0xF0 == 0x90 and len(m) == 3 and m[2]:
+            self.noten_von["din-buchse"] = time.monotonic()
+            if len(self.melde_q) < 64:
+                self.melde_q.append("ND %d %d %d" % (m[1], m[2], (m[0] & 15) + 1))
+        l_ = self.din_leser
+        if l_ is not None and l_.thru_n != self._thru_n_alt:
+            self._thru_n_alt = l_.thru_n
+            _, _, raus = l_.thru_werte()
+            w = bytes([(m[0] & 0xF0) | (raus - 1)]) + bytes(m[1:]) if raus else bytes(m)
+            self.thru_letzt = (w, time.time(), m[0] & 0x0F)
+
+    def _din_takt(self, b, t):
+        if "MIDI-Buchse" not in self.ein_aus:
+            self.roh_ein.append(bytes([b]))
+
+    def _din_schreiben_gemeinsam(self):
+        while self.laeuft and self.din_leser is not None:
+            try:
+                d = self.roh_aus.get(timeout=1.0)
+            except queue.Empty:
+                continue
+            if "MIDI-Buchse" in self.aus_aus:
+                continue
+            self.din_leser.senden(d)
+
+    def _lampen(self):
+        """MIDI-Weg: was dieser Prozess gesehen hat (DIN, USB) einmal je Sekunde nach /tmp legen, damit Oberfläche, Zentrale
+        und andere Programme die Lämpchen sehen; erkannte Kanäle speichern. Eigener Faden, weil das Speichern eines erkannten
+        Kanals auf die Karte geht – darauf darf weder der Ton noch die Befehls-Schleife warten."""
+        try:
+            zg.midiweg.lesen()                                  # Stand in den Speicher (Kanal-Selbsterkennung braucht ihn)
+        except Exception:
+            pass
+        n = 0
+        while self.laeuft:
+            time.sleep(1.0)
+            n += 1
+            try:
+                if n % 5 == 0:
+                    zg.midiweg.lesen()
+                zg.midiweg.aktivitaet_schreiben("Tekk-Maschine")
+            except Exception as e:
+                if n < 3:
+                    log("Lämpchen:", e)
 
     def din_schliessen(self, fd, grund):
         """Fehler an der Buchse: schließen und protokollieren – die Geräte-Suche öffnet sie nach 2 s neu (früher blieb der
@@ -1046,6 +1196,8 @@ class Maschine:
     def din_senden(self, d):
         """ganze Nachrichten an die DIN-Buchse; die Sperre hält Thru und eigene Nachrichten auseinander.
         Schreibt alles (auch wenn das System nur einen Teil auf einmal nimmt); ein Fehler wird nie verschluckt."""
+        if self.din_leser is not None:
+            return self.din_leser.senden(d)
         fd = self.din_fd
         if fd is None:
             return False
@@ -1103,6 +1255,8 @@ class Maschine:
 
     # ---- Geräte ----
     def geraete(self):
+        if self.din_leser is not None:
+            self._din_leser_stand()
         ein = sorted({a for _, a in self.midi_ports.values()})
         aus = sorted(set(self.midi_aus_ziele.values()))
         if self.din_fd is not None:
@@ -1322,6 +1476,17 @@ class Maschine:
                     except (TypeError, ValueError):
                         continue
                     setattr(self, schl, v if 0 <= v <= 16 else 0)
+            if self.din_leser is not None:                      # Thru der Buchse: sofort die neuen Werte (Note aus folgt Note an bleibt)
+                self.din_leser.thru_fest = self._din_thru_werte()
+        elif c == "testton":
+            db = max(-40.0, min(-6.0, float(b.get("db", -20.0))))
+            n = int(self.rate * max(0.2, min(2.0, float(b.get("dauer", 1.0)))))
+            self.testton = {"n": n, "pos": 0, "amp": 10 ** (db / 20.0), "w": 2 * np.pi * 440.0 / self.rate,
+                            "rampe": max(1.0, self.rate * 0.01), "spitze": 0.0}
+        elif c == "din_roh":                                    # Bühnen-Check: Testnote an den DIN-Ausgang (nur, wenn die Buchse offen ist)
+            d = bytes(int(x) & 255 for x in (b.get("d") or [])[:64])
+            if d and self.din_fd is not None and "MIDI-Buchse" not in self.aus_aus:
+                self.din_senden(d)
         elif c == "ende":
             self.laeuft = False
 
@@ -1367,6 +1532,8 @@ class Maschine:
             notiz(f"läuft über JACK ({self.rate} Hz, Block {self.block})")
         threading.Thread(target=self.werk_laden, daemon=True).start()
         threading.Thread(target=self._lader, daemon=True).start()
+        if zg.da:
+            threading.Thread(target=self._lampen, daemon=True, name="midiweg-lampen").start()
         if self.backend != 1:
             self._geraete_schreiben(self.geraete())
         while self.laeuft:

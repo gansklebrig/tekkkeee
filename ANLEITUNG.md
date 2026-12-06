@@ -12,10 +12,10 @@
 
 | Bereich | Inhalt |
 |---|---|
-| oben | Start/Stop · Tempo (antippen = Tempo tippen) · INT/EXT · Tonart · Muster · Takt-Punkte · Auslastung · Menü |
+| oben | die gemeinsame Leiste „Was spielt gerade“ (52 px, ab 1.17): Start/Stop · Tempo (antippen = tippen) · Takt-Quelle · Handpan → Streichfett · Tonart · Variation/Lied-Teil · Ton (Pegel, LUFS) · Last · Schloss · Menü |
 | Mitte | die gewählte Ansicht |
 | rechts | die vier Drehregler – zeigen immer, was sie gerade ändern. Am Display: hoch/runter ziehen, antippen = drücken |
-| unten | fünf Ansichten + Aufnahme |
+| unten | vier Fenster + Aufnahme |
 
 ## Tasten am Zynthian
 
@@ -26,8 +26,8 @@ in der Hilfe leuchten nur die Tasten, die dort etwas tun. (MENU → „Tastenkar
 
 | Antippen | |
 |---|---|
-| PAD · CTRL · MIXER · ZS3 | Raster · Klang · Mischer · Spielen. **Nochmal antippen = zweite Seite:** PAD Schritt → Bauen → Fein · CTRL nächste Regler-Seite · ZS3 Lied. **ALT** antippen = von überall zum Spielen, dort nochmal = Effekt-Pult |
-| PLAY · STOP · REC | Start/Stop · Stop · Aufnahme (Noten und Regler-Bewegungen) |
+| PAD · CTRL · MIXER · ZS3 | Raster · Klang · Mischer · Spielen. **Nochmal antippen = zweite Seite:** PAD Schritt → Bauen → Fein · CTRL nächste Regler-Seite · MIXER Bühnen-Check → MIDI-Weg · ZS3 Lied. **ALT** antippen = von überall zum Spielen, dort nochmal = Effekt-Pult |
+| PLAY · STOP · REC | Start/Stop · Stop · **REC 5 s halten** = Aufnahme an/aus (Noten und Regler-Bewegungen; antippen nimmt nie auf) |
 | F1 · F2 · F3 · F4 | Fill · Aufbau · Stotter · Break – solange gehalten |
 | TEMPO · MENU | Tempo tippen (halten: Szenen) · Menü |
 | Pfeile · SEL · BACK | je nach Ansicht (steht in der Tastenkarte) · zurück zum Raster |
@@ -47,7 +47,7 @@ Die **acht Nummern-Tasten** sind die beiden unteren Viererreihen: BACK ↑ SEL F
 | Regler 1 · 2 · 3 · 4 | Tempo · Swing · Filter · Lautstärke (drücken: tippen · Spur würfeln · Filter Mitte · Lautstärke normal) |
 | ← → · ↑ ↓ · SEL | Muster zurück/weiter · Spur hoch/runter · Spur stumm |
 | F1 · F2 (halten) · F3 · F4 | Drums weg · Melodie weg · Stotter-Länge · Filter Mitte |
-| MENU · BACK · REC | Speichern · Rückgängig · Mitschnitt |
+| MENU · BACK · REC | Speichern · Rückgängig · Mitschnitt (REC 5 s halten) |
 | PLAY · STOP · TEMPO | von vorn · alles still · Metronom |
 | PAD · CTRL · MIXER · ZS3 | Bauen-Regler · Klang-Regal · alle Spuren laut · Variation davon |
 
@@ -959,7 +959,7 @@ damit er im Takt sitzt (läuft nichts, sofort). Gestimmte Pads (Vocal-Chops, Cho
   Chops, Hupen, Effekte, Laser, Ork-Rufe – siehe „Sprüche statt Schreie“ weiter unten.
   „Bank ▸“ schaltet weiter, „Pad-Pegel“ macht alle Pads lauter oder leiser (50 bis 280 %).
 - **Mit den Tasten, von überall:** **REC halten** = Pad-Ebene: die acht Nummern-Tasten spielen Pad 1–8, F1 = nächste Bank, F2 = vorige Bank. Dazu die Drehregler: **REC + Regler 1** = Stimm-Effekt wählen, **REC + Regler 2** = seine Stärke, **REC + Regler 3** = Bank durchdrehen (drücken = Liste aller Bänke), **REC + Regler 4** = Pad-Pegel (ab 0.72).
-  REC antippen ist wie bisher die Aufnahme (auf der Lied-Seite: Kette mitschreiben). Die Pads gehen auch, während eine
+  REC 5 s halten ist die Aufnahme (auf der Lied-Seite: Kette mitschreiben) – ab 1.17, antippen nimmt nicht mehr auf. Die Pads gehen auch, während eine
   Liste oder das Klang-Regal offen ist. STOP macht auch die Pads still.
 
 **Wurfkarte:** Tipp oben auf den Namen des Wurfs (über der Tonart) öffnet die Wurfkarte: Tempo, Tonart, Art, Bauart, Liedform,
@@ -1023,8 +1023,8 @@ und die Anzeige hat das Vorgemerkte gezeigt. Jetzt zeigen Strich, grüner Block 
 Ein Mikrofon am Eingang des Zynthian (direkt, über einen kleinen Vorverstärker oder über einen Ausgang des Band-Mischers)
 kann jetzt aufnehmen – und die Aufnahme liegt sofort auf den Pads.
 
-**Aufnehmen:** auf der Bühne **● Mikro** antippen oder **REC halten + PLAY**. Sprechen, rufen, singen – nochmal antippen
-(bzw. REC + PLAY) = fertig. Höchstens 60 Sekunden, dann endet die Aufnahme von selbst. Ein, zwei Sekunden später:
+**Aufnehmen:** auf der Bühne **● Mikro** antippen oder **REC halten + PLAY 5 s halten** (ab 1.17). Sprechen, rufen, singen – nochmal antippen
+(bzw. REC + PLAY 5 s) = fertig. Höchstens 60 Sekunden, dann endet die Aufnahme von selbst. Ein, zwei Sekunden später:
 - Stille vorn und hinten ist weg, Brummen und Trittschall sind herausgefiltert, alles ist laut gemacht.
 - Es gibt eine **neue Bank** (Name wie „● Rauchige Stimme“, hinten an der Bank-Liste): **Pad 1 = die ganze Aufnahme**,
   **Pad 2–8 = sieben Stücke**, geschnitten an den Pausen. Sind es weniger Pausen, wird an den leisesten Stellen geteilt
@@ -1110,7 +1110,7 @@ Nicht im Auftritts-Modus.
   - **REC halten + Regler 3** = Pad-Bank durchdrehen, **drücken** = Liste aller Bänke auf einer Seite. **Regler 4** = Pad-Pegel.
   - Auf der Bühne zeigt der Knopf **„FX …“** unter den Pads den Effekt (ein Strich unten = Stärke); antippen = nächster Effekt.
   - Im MENU unter „Pads und Effekt-Würfe“: Stimm-Effekt, Stärke und „Pad-Bank wählen ▸“.
-  Nichts Altes wurde umbelegt: REC antippen nimmt weiter auf, REC + Nummer spielt die Pads, REC + F1/F2 blättert die Bänke.
+  Nichts Altes wurde umbelegt (seit 1.17 gilt: REC 5 s halten nimmt auf), REC + Nummer spielt die Pads, REC + F1/F2 blättert die Bänke.
 - **50 Pad-Bänke statt 27** (gern später wieder ausdünnen):
   - **Tao 6 – Tao 13:** 64 weitere Sätze aus dem Tao Te King: „Ein guter Wanderer lässt keine Spur zurück“, „Der Mensch
     richtet sich nach der Erde … der Sinn richtet sich nach sich selber“, „Alles Große auf Erden beginnt stets als Kleines“ …
@@ -1860,3 +1860,81 @@ Stop oben links, der Würfel oben rechts**. Sie wirken, **ohne das Ruhebild zu b
 
 Alles andere bleibt: ein Tipp irgendwo sonst, jede Taste und jeder Drehregler holen wie bisher nur das Pult zurück (die
 Tasten leuchten im Ruhebild weiter über karte()).
+
+## Neu in Version 1.17: gemeinsame Bibliothek, EIN MIDI-Weg, Bühnen-Check, REC 5 s halten
+
+Die Tekk-Maschine nutzt jetzt die gemeinsame Bibliothek aller Zynthian-Apps (**zyngemeinsam**, API 2, kommt mit ZynSimple).
+Was dort verbessert wird, gilt sofort in jedem Programm. Eine Ersatzkopie (Stand ZynSimple 10.89) liegt bei; geladen wird
+immer die neuere der beiden. Fehlt die Bibliothek oder ist sie zu alt, läuft alles auf dem eigenen Weg wie bis 1.16 weiter.
+Welche gilt: MENU → „Takt und MIDI“ → „Gemeinsame Bibliothek“.
+
+**EIN MIDI-Weg für alle Programme.** Takt-Quelle, Thru (Handpan → Streichfett), Kanal rein, Kanal raus und die Kanäle der
+Geräte stehen in einer Datei (`/zynthian/zynthian-my-data/midi-weg.json`) – stellt man sie hier um, gilt das auch im Mischpult,
+in Barden Beats und Bard Hero, und umgekehrt. Beim ersten Start werden die bisherigen Einstellungen einmal übernommen.
+- MENU → **„Takt und MIDI“**: die Zeilen des MIDI-Wegs („Takt kommt von“, „Thru Handpan → Streichfett“, „Thru Handpan: Kanal rein“,
+  „Streichfett: Kanal raus“, Kanal je Gerät mit „erkennt beim ersten Ton“, „… spielt in der App mit“). Die alten Zeilen
+  „MIDI-Thru“, „Kanal rein“, „Kanal raus“ und „Takt nach außen senden“ sind weg.
+- **Takt:** „extern“ = die Maschine folgt der Clock (Slave, EXT), „dieser App“ = sie führt und schickt Clock/Start/Stop (Master),
+  „aus“ = eigener Takt ohne Senden. **Keine Taste schaltet die Takt-Quelle um** – nur das Menü, die Seite MIDI-Weg und der
+  Bühnen-Check (auch der Knopf „Takt“ auf „Mehr“ öffnet jetzt die Seite MIDI-Weg).
+- Note aus nimmt weiter immer den Weg seines Note an (kein hängender Ton am Synth beim Umstellen).
+- Die DIN-Buchse liest jetzt der gemeinsame **DinLeser** (Geschwindigkeit: mit Overlay 38400 = 31250 an der Buchse, sonst echte
+  31250 – nie still falsch; wartet, solange ttymidi die Buchse hat; öffnet nach Fehlern neu). Gemessen: das Thru ist genauso
+  schnell wie vorher (am Pseudo-Terminal 0,61 ms gegen 0,61 ms, `tests/midi_gemeinsam_test.py`).
+
+**Die Leiste oben** ist dieselbe wie in jeder App (52 statt 40 px – der Inhalt rückt ein Stück nach unten, unten sind die
+Fenster-Knöpfe flacher):
+
+| Feld | zeigt | antippen |
+|---|---|---|
+| ▶ / ■ | läuft / steht; roter Punkt = Aufnahme läuft | Start/Stop |
+| Tempo | BPM (bei Clock von außen das gemessene) | Tempo tippen |
+| Takt | „App führt“ (gold) · „TR-8S · Takt kommt“ (grün) · „TR-8S? · kein Takt!“ (rot) | Seite MIDI-Weg |
+| MIDI | ● Handpan → ● Streichfett: grün = eben gespielt, gold = vor Kurzem, rot = gespielt, aber am Ziel kam nichts an | Seite MIDI-Weg |
+| Tonart | Tonart groß, darunter der Name des Wurfs | Wurfkarte |
+| Variation | „A3 ▶ startet hier“ / „A3 → B1“, darunter der Lied-Teil („Aufbau 2/4 · Drop in 8 Takten“), der Übergang oder die Takt-Punkte | – |
+| Ton | Pegel als Balken, darunter die Lautheit des Masterings (LUFS) oder die Aussetzer. **Ton weg: „KEIN TON“ groß und rot** | Mischer |
+| Last | CPU in % und Temperatur | – |
+| Schloss | Auftritts-Modus (violett = an) | sagt, wo man ihn schaltet |
+
+**MIXER nochmal = Bühnen-Check, nochmal = MIDI-Weg, nochmal = Mischer.**
+- **Bühnen-Check** prüft die ganze Kette echt am Gerät und startet beim Öffnen von selbst: Handpan kommt an (schlag sie an –
+  der Kanal wird dabei erkannt) · Testnote C3 an den Streichfett-Kanal (**F1 = klingt, F2 = klingt nicht**; ohne Antwort nach
+  20 s gelb, sperrt nichts) · Takt 3 s zählen · Testton 1 s leise (−20 dB) am Ausgang und gemessen · Eingang · USB-Geräte ·
+  Rechner · Speicher · am Ende Auftritts-Modus an. Oben ein Urteil (grün/rot), unten „WAS TUN“ in einem Satz.
+  **PLAY = nochmal prüfen** · **SEL** = „die Tekk-Maschine führt“, wenn der Takt fehlt · BACK = zum Mischer.
+- **MIDI-Weg** als Bild: Geräte links, die Tekk-Maschine in der Mitte (wer mitspielt, woher der Takt kommt), Ziele rechts, Linien
+  (Glut = Thru, Violett = spielt mit, Gelb = Takt), Lämpchen je Gerät. ▲ ▼ = Gerät wählen, ← → = sein Kanal (alle · erkennen ·
+  1–16), SEL = Thru an/aus, BACK = zum Mischer. Regler: 1 Thru Kanal rein · 2 Kanal raus · 3 Kanal des gewählten Geräts ·
+  4 Takt kommt von – **drücken = Grundwert** (alle · wie gekommen · alle · extern), halten + drehen = umbelegen wie überall.
+  Antippen: ein Gerät = wählen (nochmal = Kanal weiter), ein Ziel = Kanal raus weiter, die Thru-Beschriftung = an/aus,
+  unten in der Mitte = Takt weiter.
+
+**Aufnahmen nur nach 5 s Halten (gilt jetzt in allen Programmen).** Ein einfacher Druck startet oder stoppt nie eine Aufnahme:
+
+| Aufnahme | so |
+|---|---|
+| Noten und Regler-Bewegungen ins Muster (auf der Lied-Seite: Kette mitschreiben) | **REC 5 s halten** |
+| Mitschnitt (WAV) | **ALT halten + REC 5 s halten** |
+| Mikro auf die Pads | **REC halten + PLAY 5 s halten** |
+
+Während des Haltens steht oben „weiter halten → Aufnahme starten (3 s)“ mit einem Balken, und REC füllt sich von matt nach
+hellrot. Loslassen oder eine andere Taste vorher bricht ab, ohne dass etwas passiert. Solange eine Aufnahme läuft, pulsiert REC
+rot. REC kurz antippen sagt nur, wie es geht; REC halten + Nummern-Taste spielt weiter die Pads (das bricht das Aufnahme-Halten ab).
+Die F-Halte-Tasten (z. B. „Mikro-Aufnahme“ auf F1–F4) bleiben, wie sie sind; die Knöpfe im Bild („Aufn.“, „Mitschnitt“,
+„● Mikro“) ebenfalls.
+
+**Was sonst aus der Bibliothek kommt:**
+- **Tasten:** karte() erbt die gemeinsame Grund-Karte (gleiche Taste = gleiche Wirkung in jeder App); wo die Tekk-Maschine eine
+  feste Taste anders belegt (Ebenen, Listen, Bühnen-Check), steht das als Ausnahme. Alle bisherigen Zustände leuchten wie vorher,
+  auch die Flächen im Ruhebild. Der Tasten-Helfer ist jetzt `python3 -m zyngemeinsam.tasten` (sonst wie bisher `tasten.py`).
+- **Auftritts-Modus und Dauertest** über `zyngemeinsam.auftritt` – derselbe Eintrag „Auftritts-Modus ist an – ausschalten“ oben im
+  Menü; gesperrt sind Updates auch bei „Updates für heute sperren“. Solange Musik läuft, meldet die Maschine das (Analyse und
+  Stems der anderen Programme ruhen dann).
+- **Updates** über den gemeinsamen Updater (sparsam: nur Geändertes, sonst das ganze Paket; beachtet die Sperre). Das Update-Bild
+  mit der tanzenden Gans bleibt.
+- **WLAN/LAN** über `zyngemeinsam.netz`, **Bluetooth** über `zyngemeinsam.bluetooth` (braucht nicht mehr ZynSimples dj/bluetooth.py).
+
+Tests (bei jedem Hochladen): `tests/midi_gemeinsam_test.py` (DinLeser, Thru-Latenz gegen 1.16, Testton, Rückfall ohne
+Bibliothek), `tests/gemeinsam2_test.py` (API-2-Test der Bibliothek gegen die Ersatzkopie), Zufallstest ohne Bibliothek,
+`tests/ui_test.py` (Leiste, Bühnen-Check, MIDI-Weg mit Bildschirmfotos, keine Taste schaltet den Takt, REC 4,9 s nein – 5 s ja).

@@ -6,6 +6,7 @@
   • keine Rückkopplung an das Gerät, von dem es kam; keine Noten an ein Gerät, das selbst spielt
   • alte Einstellungen werden genau einmal umgestellt (nur mithören, keine Noten nach außen)
   • nur mithören = kein Klang; Noten nach außen aus = keine Noten der Spuren am Ausgang
+Seit 1.17 prüft dieser Test den eigenen Weg (Rückfall ohne zyngemeinsam); den gemeinsamen Weg prüft midi_gemeinsam_test.py.
     python3 tests/midi_thru_test.py"""
 import os
 import socket
@@ -19,7 +20,8 @@ sys.path.insert(0, os.path.dirname(HIER))
 TMP = tempfile.mkdtemp(prefix="tekk-thru-")
 os.environ.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", TM_DATEN=TMP, TM_UI_SOCK=TMP + "/ui.sock",
                   TM_TON_SOCK=TMP + "/ton.sock", TM_TON_SHM=TMP + "/zustand", TM_GERAETE=TMP + "/geraete.json",
-                  TM_DIN=TMP + "/gibt-es-nicht", TM_KEIN_DIN="1", TM_KEINE_BERICHTE="1")
+                  TM_DIN=TMP + "/gibt-es-nicht", TM_KEIN_DIN="1", TM_KEINE_BERICHTE="1",
+                  TM_OHNE_ZG="1")      # hier: der eigene Weg (Rückfall ohne gemeinsame Bibliothek) – den gemeinsamen prüft midi_gemeinsam_test.py
 
 import numpy as np  # noqa: E402
 

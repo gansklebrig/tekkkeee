@@ -19,8 +19,10 @@ sowohl die LEDs als auch die Tastenkarte im Bild. Beides kann darum nie auseinan
 import time
 
 import bild as B
+import gemeinsam as GM
 import generator
 import modell as M
+import zg
 
 NUMMERN = ["BACK", "UP", "SEL", "F3", "LEFT", "DOWN", "RIGHT", "F4"]
 EBENEN = {"ALT": "Schnellgriffe", "MIXER": "Stumm-Ebene", "CTRL": "Spur-Ebene", "ZS3": "Muster-Ebene", "PAD": "Bau-Ebene", "TEMPO": "Szenen-Ebene", "REC": "Pad-Ebene"}
@@ -81,14 +83,123 @@ def _nummern(app, e, k):
 LISTEN_EBENEN = ("ALT", "MIXER", "ZS3", "TEMPO", "REC")       # diese Ebenen gehen auch, während eine Liste oder das Klang-Regal offen ist
 
 
+FENSTER = {"PAD": "Raster", "CTRL": "Klang", "MIXER": "Mischer", "ZS3": "Spielen"}      # die vier Fenster (Grund-Karte)
+REC_HELL = (230, 20, 20)
+
+
 def karte(app):
     """→ (titel, {taste: (beschriftung, (r, g, b))}, [vier Regler-Beschriftungen])
-    Läuft ein Würfel-Übergang, blinkt ZS3 (damit wird gewürfelt) orange, bis er fertig ist."""
+    Läuft ein Würfel-Übergang, blinkt ZS3 (damit wird gewürfelt) orange, bis er fertig ist.
+    Die Belegung erbt die gemeinsame Grund-Karte (zyngemeinsam.tasten.karte_erben): wo die Tekk-Maschine eine feste Taste
+    anders belegt (Ebenen, Listen, Bühnen-Check), steht das als Ausnahme mit Grund. Dazu REC 5 s halten (füllt sich von matt
+    nach hellrot) und das Pulsieren von REC, solange eine Aufnahme läuft."""
     titel, k, regler = _karte(app)
     if getattr(app, "wue", None) and app.halt != "ZS3" and not app.hilfe and "ZS3" in k:
         an = int(time.monotonic() * 3) % 2
         k["ZS3"] = (k["ZS3"][0] + " · Übergang läuft", ORANGE if an else dunkler(ORANGE, 0.2))
+    ruhe = getattr(app, "ruhe_an", False) and getattr(app, "ruhebild", None) is not None
+    rh = getattr(app, "rec_halt", None)
+    if rh is not None and not ruhe:
+        f = rh["k"].fortschritt()
+        farbe = tuple(int(a + (b - a) * f) for a, b in zip(dunkler(ROT, 0.15), REC_HELL))
+        text = f"weiter halten → {rh['text']}"
+        k[rh["taste"]] = (text, farbe)
+        if "REC" in k:
+            k["REC"] = (text if rh["taste"] == "REC" else k["REC"][0], farbe)
+    elif not ruhe and aufnahme_laeuft(app) and "REC" in k and ebene(app) in (None, "REC") and not app.hilfe:
+        import math
+        puls = 0.3 + 0.7 * (0.5 + 0.5 * math.sin(time.monotonic() * 2 * math.pi * 1.2))
+        k["REC"] = (k["REC"][0], tuple(int(c * puls) for c in REC_HELL))
+    if zg.da and not ruhe:
+        k = _grund_erben(app, k)
     return titel, k, regler
+
+
+def aufnahme_laeuft(app):
+    return bool(app.rec or app.mitschnitt or getattr(app, "mikro_an", False) or getattr(app, "mitschreiben", False))
+
+
+def _grund_erben(app, k):
+    """karte() über die Grund-Karte aller Apps: was die Tekk-Maschine an festen Tasten anders macht, geht als Ausnahme durch."""
+    t = zg.tasten
+    try:
+        aktiv = {a: tt for a, _, tt in M.ANSICHTEN}.get(app.ansicht)
+        zustand = {"spielt": app.spielt(), "aufnahme": app.rec, "alt": app.halt == "ALT"}
+        grund = t.grund_karte(FENSTER, aktiv, zustand)
+        fest = set(t.grund_laden().get("fest", {}))
+        ausnahmen = {x: "Tekk: " + str(k[x][0]) for x in fest if x in k and k[x] != grund.get(x)}
+        return t.karte_erben(k, fenster=FENSTER, aktiv=aktiv, zustand=zustand, ausnahmen=ausnahmen)
+    except Exception:
+        return k
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Aufnahme nur nach 5 s Halten (gilt für REC, ALT + REC = Mitschnitt, REC-Ebene + PLAY = Mikro auf die Pads)
+# ---------------------------------------------------------------------------------------------------------
+def _rec_was(app, was):
+    if was == "mitschnitt":
+        return ("Mitschnitt stoppen" if app.mitschnitt else "Mitschnitt starten"), lambda: app.mitschnitt_setzen(not app.mitschnitt)
+    if was == "mikro":
+        return ("Mikro-Aufnahme stoppen" if app.mikro_an else "Mikro-Aufnahme starten"), app.mikro_umschalten
+    if app.ansicht == "muster" and app.mseite == 1:
+        return ("Kette mitschreiben stoppen" if app.mitschreiben else "Kette mitschreiben starten"), app.mitschreiben_schalten
+    return ("Aufnahme stoppen" if app.rec else "Aufnahme starten"), lambda: app.rec_setzen(not app.rec)
+
+
+def rec_halten_start(app, taste, was, jetzt=None):
+    text, tun = _rec_was(app, was)
+
+    def fertig():
+        app.halt_benutzt = True                                 # Loslassen danach ist kein Antippen mehr
+        tun()
+    k = GM.halte_klasse()(taste, GM.rec_halten_s(), fertig)
+    k.druck(time.monotonic() if jetzt is None else jetzt)
+    app.rec_halt = {"k": k, "taste": taste, "was": was, "text": text, "ebene": app.halt}
+
+
+def rec_halten_ab(app):
+    rh = getattr(app, "rec_halt", None)
+    if rh is not None:
+        try:
+            rh["k"].abbrechen()
+        except Exception:
+            pass
+    app.rec_halt = None
+
+
+def rec_halten_takt(app, jetzt=None):
+    """Im Bildtakt: ist die Zeit um, auslösen (einmal). Ohne Faden – fällt ein Bild aus, kommt es im nächsten."""
+    rh = getattr(app, "rec_halt", None)
+    if rh is None:
+        return False
+    jetzt = time.monotonic() if jetzt is None else jetzt
+    app.eingabe_zeit = jetzt                                    # volle Bildrate, damit der Fortschritt flüssig läuft
+    if rh["k"].pruefen(jetzt):
+        app.rec_halt = None
+        return True
+    return False
+
+
+def rec_halten_text(app, jetzt=None):
+    """„weiter halten → Aufnahme starten (3 s)“ – für das Bild; None, wenn nichts gehalten wird"""
+    rh = getattr(app, "rec_halt", None)
+    if rh is None:
+        return None
+    import math
+    f = rh["k"].fortschritt(jetzt)
+    rest = max(0, math.ceil((1.0 - f) * GM.rec_halten_s() - 1e-6))
+    return f"weiter halten → {rh['text']} ({rest} s)", f
+
+
+def _rec_halten_eingabe(app, name, an):
+    """Jede andere Taste bricht ab; Loslassen der gehaltenen Taste (oder ihrer Ebene) auch – ohne dass etwas passiert."""
+    rh = getattr(app, "rec_halt", None)
+    if rh is None:
+        return
+    if an and name != rh["taste"]:
+        rec_halten_ab(app)
+    elif not an and (name == rh["taste"] or name == rh.get("ebene")):
+        rec_halten_ab(app)
 
 
 def _karte_zeichen(app, k, schlag, spielt):
@@ -213,6 +324,8 @@ def _karte(app):
         k["PAD"] = ("Raster · Bauen an", GRUEN)
     if a == "raster" and app.rmodus == "fein":
         k["PAD"] = ("Raster · Fein an", VIOLETT)
+    if a == "mischer" and zg.da:
+        k["MIXER"] = (("Mischer · nochmal: Bühnen-Check", "Bühnen-Check · nochmal: MIDI-Weg", "MIDI-Weg · nochmal: Mischer")[app.mixseite % 3], GOLD)
     if a == "muster":
         k["ZS3"] = (("Spielen · nochmal: Lied", "Lied · nochmal: Spielen", "Mehr · nochmal: Lied", "Effekt-Pult · nochmal: Mehr", "Bühne · nochmal: Spielen")[app.mseite], GOLD)
         k["ALT"] = (("Effekt-Pult · halten: Schnellgriffe" if app.mseite == 0 else "Spielen · halten: Schnellgriffe"), VIOLETT if app.mseite == 3 else dunkler(VIOLETT, 0.25))
@@ -234,6 +347,17 @@ def _karte(app):
     elif a == "klang":
         k.update(LEFT=("Seite ←", pfeil), RIGHT=("Seite →", pfeil), UP=("Spur ↑", dunkler(SPUR_LED[app.spur], 0.35)), DOWN=("Spur ↓", dunkler(SPUR_LED[app.spur], 0.35)),
                  SEL=("Spur würfeln", ORANGE), BACK=("zum Raster", MATT))
+    elif a == "mischer" and app.mixseite == 1 and zg.da:
+        c = app.gm.check
+        w = bool(c and c.wartet_auf_antwort())
+        takt_rot = bool(c and any(p_["id"] == "takt" and p_["stufe"] == "rot" for p_ in c.punkte()))
+        k.update(PLAY=("Bühnen-Check: nochmal prüfen", GRUEN), F1=("Testnote klingt", GRUEN if w else dunkler(GRUEN, 0.2)),
+                 F2=("Testnote klingt nicht", ROT if w else dunkler(ROT, 0.2)),
+                 SEL=("Takt: die Tekk-Maschine führt", GOLD if takt_rot else MATT), BACK=("zurück zum Mischer", MATT),
+                 LEFT=("", AUS), RIGHT=("", AUS), UP=("", AUS), DOWN=("", AUS))
+    elif a == "mischer" and app.mixseite == 2 and zg.da:
+        k.update(UP=("Gerät ↑", GOLD), DOWN=("Gerät ↓", GOLD), LEFT=("Kanal −", pfeil), RIGHT=("Kanal +", pfeil),
+                 SEL=("Thru an/aus", GRUEN), BACK=("zurück zum Mischer", MATT))
     elif a == "mischer":
         k.update(LEFT=("Spur ←", dunkler(SPUR_LED[app.spur], 0.35)), RIGHT=("Spur →", dunkler(SPUR_LED[app.spur], 0.35)),
                  SEL=("stumm", ROT if p["spuren"][app.spur]["p"]["mute"] else dunkler(ROT, 0.3)), BACK=("zum Raster", MATT))
@@ -249,6 +373,8 @@ def _karte(app):
     elif a == "muster":
         k.update(LEFT=("Muster ←", pfeil), RIGHT=("Muster →", pfeil), UP=("Reihe ↑", pfeil), DOWN=("Reihe ↓", pfeil), SEL=("Track würfeln", ORANGE), BACK=("zum Raster", MATT))
     titel = dict((x[0], x[1]) for x in M.ANSICHTEN)[a]
+    if a == "mischer" and zg.da and app.mixseite:
+        titel = ("Mischer", "Bühnen-Check", "MIDI-Weg")[app.mixseite % 3]
     if a == "muster":
         titel = ("Spielen", "Lied", "Mehr", "Effekt-Pult", "Bühne")[app.mseite]
     elif a == "raster":
@@ -337,7 +463,7 @@ def _in_ebene(app, e, name, an):
     nr = NUMMERN.index(name) if name in NUMMERN else -1
     if e == "ALT":
         tun = {"MENU": app.speichern, "TEMPO": app.metronom, "PAD": app.rmodus_wechsel, "CTRL": app.klang_wahl, "MIXER": lambda: _alle_laut(app),
-               "ZS3": app.variation, "REC": lambda: app.mitschnitt_setzen(not app.mitschnitt), "PLAY": lambda: (app.ton.cmd(c="play", an=1), app.melde("Von vorn", 1.2)),
+               "ZS3": app.variation, "REC": lambda: rec_halten_start(app, "REC", "mitschnitt"), "PLAY": lambda: (app.ton.cmd(c="play", an=1), app.melde("Von vorn", 1.2)),
                "STOP": app.panik, "BACK": app.zurueck, "UP": lambda: app.spur_wahl((app.spur - 1) % M.NT, True), "DOWN": lambda: app.spur_wahl((app.spur + 1) % M.NT, True),
                "LEFT": lambda: _muster_schritt(app, -1), "RIGHT": lambda: _muster_schritt(app, 1), "SEL": lambda: app.stumm(app.spur),
                "F3": app.stotter_weiter, "F4": lambda: app.glob_aendern("filter", wert=0.5),
@@ -355,7 +481,7 @@ def _in_ebene(app, e, name, an):
                ("ZS3", "ALT"): app.wurf_zurueck, ("ZS3", "MIXER"): app.set_merken, ("ZS3", "CTRL"): lambda: app.set_gehen(1), ("ZS3", "PAD"): lambda: app.set_gehen(-1),
                ("CTRL", "REC"): app.fest_schalten,
                **({("CTRL", "PLAY"): app.daumen_hoch, ("CTRL", "MENU"): app.daumen_runter} if app.e.get("daumen", True) else {}), ("TEMPO", "F1"): lambda: setattr(app, "sz_speichern", not app.sz_speichern),
-               ("TEMPO", "F2"): lambda: _alle_laut(app), ("REC", "F1"): app.pad_bank_weiter, ("REC", "F2"): lambda: app.pad_bank_weiter(-1), ("REC", "PLAY"): app.mikro_umschalten,
+               ("TEMPO", "F2"): lambda: _alle_laut(app), ("REC", "F1"): app.pad_bank_weiter, ("REC", "F2"): lambda: app.pad_bank_weiter(-1), ("REC", "PLAY"): lambda: rec_halten_start(app, "PLAY", "mikro"),
                ("REC", "DREH1"): app._stimm_fx_aus, ("REC", "DREH2"): lambda: app.stimm_fx_st_dreh(wert=0.5), ("REC", "DREH3"): app.pad_kategorie_liste}.get((e, name))
     if tun is None:
         return False
@@ -367,10 +493,9 @@ def _antippen(app, name):
     """Ebenen-Taste kurz gedrückt: ihre normale Aufgabe"""
     if name == "TEMPO":
         return app.tippen()
-    if name == "REC":                                          # REC antippen: wie bisher (Aufnahme; auf der Lied-Seite die Kette mitschreiben)
-        if app.ansicht == "muster" and app.mseite == 1:
-            return app.mitschreiben_schalten()
-        return app.rec_setzen(not app.rec)
+    if name == "REC":                                          # REC antippen startet nie eine Aufnahme (ab 1.17): 5 s halten
+        text, _ = _rec_was(app, "rec")
+        return app.melde(f"REC 5 s halten = {text}", 2.5)
     if name == "ALT":                                          # ALT antippen: von überall zum Spielen · dort nochmal = Effekt-Pult und zurück
         hier = app.ansicht == "muster"
         app.mseite = 3 if (hier and app.mseite == 0) else 0
@@ -383,6 +508,12 @@ def _antippen(app, name):
         app.kseite = (app.kseite + 1) % len(app.klang_seiten())
     elif app.ansicht == a == "muster":
         app.mseite = (1, 0, 1, 2, 0)[app.mseite]               # Spielen ⇄ Lied; aus „Mehr“ und dem Effekt-Pult eine Stufe zurück; Bühne → Spielen
+    elif app.ansicht == a == "mischer" and zg.da:              # Mischer → Bühnen-Check → MIDI-Weg → Mischer
+        app.mixseite = (app.mixseite + 1) % 3
+        if app.mixseite == 1 and app.gm.check is not None and not app.gm.check.laeuft:
+            app.gm.check_starten()
+    elif a == "mischer":
+        app.mixseite = 0
     app.ansicht = a
 
 
@@ -449,6 +580,7 @@ def _roll_schritt(liste, d):
 def taste(app, name, an):
     app.gedrueckt[name] = an
     jetzt = time.monotonic()
+    _rec_halten_eingabe(app, name, an)
     r = getattr(app, "rollen", None)                           # Schnellrollen: Loslassen oder jede andere Taste hält sofort an
     if r is not None and (name != r["taste"] or not an):
         app.rollen = None
@@ -535,6 +667,8 @@ def taste(app, name, an):
                     app.halt_benutzt = True
                 return
             app.halt, app.halt_seit, app.halt_benutzt = name, jetzt, False
+            if name == "REC" and not getattr(app, "ruhe_an", False):   # REC 5 s am Stück halten = Aufnahme an/aus
+                rec_halten_start(app, "REC", "rec", jetzt)
         elif app.halt == name:
             kurz = jetzt - app.halt_seit < TIPP_SEK
             benutzt = app.halt_benutzt
@@ -552,6 +686,9 @@ def taste(app, name, an):
         if an and name not in ("F1", "F2", "F3", "F4"):
             app.halt_benutzt = True                             # Taste ohne Bedeutung in dieser Ebene: nichts tun, aber auch kein Tipp
             return
+    # ---- MIXER-Fenster, Seiten 2 und 3: Bühnen-Check und MIDI-Weg ----
+    if app.ansicht == "mischer" and getattr(app, "mixseite", 0) and zg.da and _seite_taste(app, name, an):
+        return
     # ---- Grundbelegung: F1–F4 halten = Effekt, solange gedrückt (im Spielen-Fenster ein eigener Satz; alles frei belegbar) ----
     if name in ("F1", "F2", "F3", "F4"):
         if an:
@@ -575,7 +712,56 @@ def taste(app, name, an):
         app.navigieren(nav)
 
 
+def _seite_taste(app, name, an):
+    """→ True, wenn die Taste auf der Seite Bühnen-Check / MIDI-Weg etwas tut (dann nichts sonst)"""
+    gm = app.gm
+    if app.mixseite == 1:
+        c = gm.check
+        if name in ("F1", "F2"):
+            if an and c is not None:
+                if not c.antwort(name == "F1"):
+                    app.melde("F1/F2 zählen, solange die Testnote auf Antwort wartet · PLAY = nochmal prüfen", 2.5)
+            return True
+        if not an:
+            return False
+        if name == "PLAY":
+            if gm.check_starten():
+                app.melde("Bühnen-Check läuft – schlag die Handpan an, hör auf den Streichfett", 3)
+            return True
+        if name == "SEL":
+            if c is not None and any(p_["id"] == "takt" and p_["stufe"] == "rot" for p_ in c.punkte()):
+                gm.takt_app_fuehrt()
+            return True
+        if name == "BACK":
+            app.mixseite = 0
+            return True
+        return name in ("UP", "DOWN", "LEFT", "RIGHT")
+    if app.mixseite == 2:
+        if not an:
+            return False
+        g = app.midiweg_geraete()
+        if name in ("UP", "DOWN"):
+            if g:
+                app.midiweg_wahl = (app.midiweg_wahl + (1 if name == "DOWN" else -1)) % len(g)
+            return True
+        if name in ("LEFT", "RIGHT"):
+            ger = app.midiweg_geraet()
+            if ger:
+                gm.weiter(ger["schluessel"], 1 if name == "RIGHT" else -1, ger["name"] + ": Kanal")
+            return True
+        if name == "SEL":
+            zl = app.midiweg_zeile("weg:", ":an")
+            if zl:
+                gm.weiter(zl["schluessel"], 1, zl["text"])
+            return True
+        if name == "BACK":
+            app.mixseite = 0
+            return True
+    return False
+
+
 def dreh(app, nr, d):
+    rec_halten_ab(app)                                          # REC + Regler: kein Aufnahme-Halten mehr
     if app.liste is not None:
         return app.liste.nav(("dreh", d, nr))
     if ebene(app) == "ALT" and 0 <= nr < 4:                     # ALT + Regler: überall dieselben vier Schnellregler

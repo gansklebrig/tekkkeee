@@ -35,6 +35,8 @@ im Vollbild, ohne Rechner.
 - Bluetooth: Musik zusätzlich an einen Bluetooth-Lautsprecher oder eine Anlage schicken (Menü → Gerät → 🎧 Bluetooth; braucht ZynSimple 10.0)
 - Ruhebild „Teich mit Soundsystem“ nach einer Weile ohne Eingabe (nie · 20 s · 45 s · 1½ min · 3 min): Boxenwand mit riesigem Sub, die Ente aus dem Mischpult, Frosch und Glühwürmchen – bewegt sich nach der echten Lautstärke; die Gans sitzt am Ufer und schaut herum (wahlweise mit Joint), und läuft lange Musik ohne Eingabe, wird es zur Party (nie · 2 · 5 · 10 · 20 min): die Gans tanzt mit Fuchs, Hase, Igel, Eichhörnchen, Eule und Frosch – „Ruhebild jetzt zeigen“ im Menü und als Hotkey
 - Verlinkt mit Mischpult (ZynSimple), DJ-Pult, Barden Beats und Bard Hero; Updates von GitHub mit einem Tipp
+- Gemeinsame Bibliothek der Zynthian-Apps (zyngemeinsam, ab 1.17): EIN MIDI-Weg für alle Programme (Takt-Quelle, Thru Handpan → Streichfett, Kanäle, Selbsterkennung), dieselbe „Was spielt gerade“-Leiste wie in jeder App, Bühnen-Check (Handpan, Testnote, Takt, Testton, Eingang, USB, Rechner, Speicher), Auftritts-Modus, gemeinsame Tasten-Grundkarte; eine Ersatzkopie liegt bei – fehlt die Bibliothek, läuft alles auf dem eigenen Weg weiter
+- Aufnahmen starten und stoppen nur nach 5 s Halten von REC (auch ALT + REC = Mitschnitt, REC + PLAY = Mikro) – ein einfacher Druck nimmt nie auf
 
 ## Installieren (per SSH auf dem Zynthian, mit Internet)
 
