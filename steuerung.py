@@ -103,9 +103,9 @@ def karte(app):
         f = rh["k"].fortschritt()
         farbe = tuple(int(a + (b - a) * f) for a, b in zip(dunkler(ROT, 0.15), REC_HELL))
         text = f"weiter halten → {rh['text']}"
-        k[rh["taste"]] = (text, farbe)
-        if "REC" in k:
-            k["REC"] = (text if rh["taste"] == "REC" else k["REC"][0], farbe)
+        if rh["taste"]:                                         # Touch-Knopf: keine Taste gehalten – nur REC füllt sich mit
+            k[rh["taste"]] = (text, farbe)
+        k["REC"] = (text if rh["taste"] in ("REC", None) else k.get("REC", ("", farbe))[0], farbe)
     elif not ruhe and aufnahme_laeuft(app) and "REC" in k and ebene(app) in (None, "REC") and not app.hilfe:
         import math
         puls = 0.3 + 0.7 * (0.5 + 0.5 * math.sin(time.monotonic() * 2 * math.pi * 1.2))
@@ -137,6 +137,10 @@ def _grund_erben(app, k):
 # Aufnahme nur nach 5 s Halten (gilt für REC, ALT + REC = Mitschnitt, REC-Ebene + PLAY = Mikro auf die Pads)
 # ---------------------------------------------------------------------------------------------------------
 def _rec_was(app, was):
+    if was == "aufnahme":                                       # Touch-Knopf „Aufn.“: immer die Spur-Aufnahme
+        return ("Aufnahme stoppen" if app.rec else "Aufnahme starten"), lambda: app.rec_setzen(not app.rec)
+    if was == "mitschreiben":                                   # Touch-Knopf „mitschreiben“ (Kette)
+        return ("Kette mitschreiben stoppen" if app.mitschreiben else "Kette mitschreiben starten"), app.mitschreiben_schalten
     if was == "mitschnitt":
         return ("Mitschnitt stoppen" if app.mitschnitt else "Mitschnitt starten"), lambda: app.mitschnitt_setzen(not app.mitschnitt)
     if was == "mikro":
@@ -146,22 +150,28 @@ def _rec_was(app, was):
     return ("Aufnahme stoppen" if app.rec else "Aufnahme starten"), lambda: app.rec_setzen(not app.rec)
 
 
-def rec_halten_start(app, taste, was, jetzt=None):
+def rec_halten_start(app, taste, was, jetzt=None, nachher=None, liste=None):
+    """taste: die gehaltene Taste (REC, PLAY, SEL, DREH1 …) oder None für einen Touch-Knopf (dann bricht Loslassen oder
+    Wegziehen des Fingers ab, siehe halte_zone). liste: im Menü gehalten – schließt sich die Liste, ist das Halten vorbei.
+    nachher: läuft nach dem Auslösen (z. B. das Menü schließen)."""
     text, tun = _rec_was(app, was)
 
     def fertig():
         app.halt_benutzt = True                                 # Loslassen danach ist kein Antippen mehr
         tun()
-    k = GM.halte_klasse()(taste, GM.rec_halten_s(), fertig)
+        if nachher is not None:
+            nachher()
+    k = GM.halte_klasse()(taste or "TOUCH", GM.rec_halten_s(), fertig)
     k.druck(time.monotonic() if jetzt is None else jetzt)
-    app.rec_halt = {"k": k, "taste": taste, "was": was, "text": text, "ebene": app.halt}
+    app.rec_halt = {"k": k, "taste": taste, "was": was, "text": text, "ebene": app.halt if taste else None, "liste": liste}
+    app.eingabe_zeit = time.monotonic()
 
 
 def rec_halten_ab(app):
     rh = getattr(app, "rec_halt", None)
     if rh is not None:
         try:
-            rh["k"].abbrechen()
+            GM.abbrechen(rh["k"])
         except Exception:
             pass
     app.rec_halt = None
@@ -172,12 +182,57 @@ def rec_halten_takt(app, jetzt=None):
     rh = getattr(app, "rec_halt", None)
     if rh is None:
         return False
+    if rh.get("liste") is not None and app.liste is not rh["liste"]:   # Menü zu (BACK, MENU, anderes Fenster): vorbei
+        rec_halten_ab(app)
+        return False
     jetzt = time.monotonic() if jetzt is None else jetzt
     app.eingabe_zeit = jetzt                                    # volle Bildrate, damit der Fortschritt flüssig läuft
-    if rh["k"].pruefen(jetzt):
+    if GM.ausloesen(rh["k"], jetzt):
         app.rec_halt = None
         return True
     return False
+
+
+def halte_zone(app, rect, was, nachher=None, liste=None, vorher_down=None, vorher_drag=None):
+    """Touch-Knopf, der eine Aufnahme startet/stoppt: 5 s gedrückt halten (wie REC). → dict(down, drag, up) für zonen.neu.
+    Loslassen vorher oder den Finger aus dem Knopf ziehen bricht ab – ohne dass etwas passiert."""
+    import pygame
+    r = pygame.Rect(rect)
+
+    def down(p):
+        if vorher_down:
+            vorher_down(p)
+        if getattr(app, "ruhe_an", False):
+            return
+        rec_halten_start(app, None, was, nachher=nachher, liste=liste)
+        app.rec_halt["zone"] = r
+
+    def drag(p):
+        if vorher_drag:
+            vorher_drag(p)
+        rh = getattr(app, "rec_halt", None)
+        if rh is not None and rh["taste"] is None and rh.get("zone") == r and not r.collidepoint(p):
+            rec_halten_ab(app)                                  # weggezogen
+
+    def up(p):
+        rh = getattr(app, "rec_halt", None)
+        if rh is not None and rh["taste"] is None:
+            rec_halten_ab(app)                                  # zu früh losgelassen (nach dem Auslösen ist rec_halt schon leer)
+    return {"down": down, "drag": drag, "up": up}
+
+
+def halte_fortschritt(app, rect):
+    """0…1, wenn gerade dieser Touch-Knopf gehalten wird (für den Balken im Knopf), sonst None."""
+    rh = getattr(app, "rec_halt", None)
+    if rh is None or rh["taste"] is not None or rh.get("zone") is None:
+        return None
+    import pygame
+    if rh["zone"] != pygame.Rect(rect):
+        return None
+    try:
+        return max(0.0, min(1.0, float(rh["k"].fortschritt())))
+    except Exception:
+        return None
 
 
 def rec_halten_text(app, jetzt=None):
@@ -577,6 +632,14 @@ def _roll_schritt(liste, d):
     return getattr(liste, "wahl", None) != vor
 
 
+def _listen_zeile(liste):
+    """die gewählte Zeile einer Liste (oder None)"""
+    try:
+        return liste.zeilen[liste.wahl] if isinstance(liste.zeilen[liste.wahl], dict) else None
+    except (AttributeError, IndexError, TypeError):
+        return None
+
+
 def taste(app, name, an):
     app.gedrueckt[name] = an
     jetzt = time.monotonic()
@@ -635,6 +698,11 @@ def taste(app, name, an):
             return
         if app.halt:
             return
+        if an and (nav == "ok" or (name.startswith("DREH") and not getattr(app.liste, "druck", None))):
+            z_ = _listen_zeile(app.liste)
+            if z_ is not None and z_.get("halten"):             # Aufnahme im Menü: SEL (oder Regler drücken) 5 s halten
+                rec_halten_start(app, name, z_["halten"], jetzt, nachher=z_.get("nachher"), liste=app.liste)
+                return
         if an:
             if nav:
                 app.liste.nav(nav)

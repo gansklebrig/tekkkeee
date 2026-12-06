@@ -2657,8 +2657,8 @@ class App:
             z.append({"text": "Noch kein MIDI-Gerät gefunden", "farbe": B.TX2})
         z += self.usb_menue(e, janein, schalter)
         z += [{"kopf": True, "text": "Mikro auf die Pads"},
-              {"text": "■ Aufnahme beenden" if self.mikro_an else "● Aufnehmen (auch REC halten + PLAY)", "ok": lambda: (self.mikro_umschalten(), setattr(self, "liste", None)),
-               "farbe": B.ROT},
+              {"text": "■ Aufnahme beenden" if self.mikro_an else "● Aufnehmen (auch REC + PLAY halten)", "wert": lambda: "SEL / antippen 5 s halten",
+               "halten": "mikro", "nachher": lambda: setattr(self, "liste", None), "farbe": B.ROT},     # wie REC: erst nach 5 s
               {"text": "Aufnahme auf die Pads", "wert": lambda: {"zerteilt": "zerteilt: neue Bank, Pad 1 ganz, 2–8 Stücke", "sammeln": "sammeln: je Aufnahme ein Pad",
                                                                  "schneiden": "selbst schneiden: Anfang/Ende, auf ein Pad"}[self.mikro_art()],
                "dreh": lambda d=1: (e.__setitem__("mikro_art", mikro.ARTEN[(mikro.ARTEN.index(self.mikro_art()) + (1 if d >= 0 else -1)) % len(mikro.ARTEN)]),

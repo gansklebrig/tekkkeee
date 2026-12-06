@@ -267,17 +267,35 @@ class HalteTasteEigen:
             return True
         return False
 
+    tick = pruefen                         # gleiche Namen wie tasten.HalteTaste der Bibliothek
+    andere_taste = abbrechen
+
 
 REC_HALTEN_S = 5.0
 
 
 def halte_klasse():
-    """tasten.HalteTaste der Bibliothek, wenn sie da ist und dieselben Aufrufe kennt – sonst der Rückfall oben."""
+    """tasten.HalteTaste der Bibliothek (seit ZynSimple 10.92: druck/tick/los/andere_taste/fortschritt/text/led), wenn sie da
+    ist – sonst der Rückfall oben. Bis 1.18 wurde hier noch „pruefen“ verlangt, das die Bibliothek nicht hat (sie heißt dort
+    tick) – darum lief immer der Rückfall. Ausgelöst wird über ausloesen(), abgebrochen über abbrechen() (beide Namen)."""
     t = zg.tasten if zg.da else None
     k = getattr(t, "HalteTaste", None) if (t is not None and getattr(t, "HAT_HALTETASTE", False)) else None
-    if k is not None and all(hasattr(k, a) for a in ("druck", "los", "abbrechen", "fortschritt", "pruefen")):
+    if k is not None and all(hasattr(k, a) for a in ("druck", "los", "fortschritt")) and \
+            (hasattr(k, "tick") or hasattr(k, "pruefen")) and (hasattr(k, "andere_taste") or hasattr(k, "abbrechen")):
         return k
     return HalteTasteEigen
+
+
+def ausloesen(k, jetzt=None):
+    """Im Bildtakt: ist die Zeit um? → True genau einmal (bei_fertig ist dann gelaufen). Bibliothek: tick, Rückfall: pruefen."""
+    f = getattr(k, "tick", None) or getattr(k, "pruefen")
+    return bool(f(jetzt))
+
+
+def abbrechen(k):
+    f = getattr(k, "andere_taste", None) or getattr(k, "abbrechen", None)
+    if f is not None:
+        f()
 
 
 def rec_halten_s():

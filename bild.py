@@ -249,7 +249,9 @@ class Liste:
             if 0 <= i < len(self.zeilen):
                 self.wahl = i
         elif n == "ok":
-            if z.get("ok"):
+            if z.get("halten"):
+                pass                                         # Aufnahme: nur nach 5 s Halten (SEL/Antippen halten, steuerung)
+            elif z.get("ok"):
                 z["ok"]()
             elif z.get("dreh"):
                 z["dreh"](1)
@@ -337,6 +339,21 @@ class Liste:
                 else:
                     text(s, w, 15, (r.right - S(14), r.centery), TX2, "rechts", max_b=r.w * 0.45)
 
+            if z.get("halten"):                              # Aufnahme starten/stoppen: 5 s antippen und halten
+                import steuerung as ST
+                f = ST.halte_fortschritt(app, r)
+                rh = getattr(app, "rec_halt", None)
+                if f is None and rh is not None and rh.get("liste") is self and i == self.wahl:   # SEL / Regler gehalten
+                    f = max(0.0, min(1.0, float(rh["k"].fortschritt())))
+                if f is not None:
+                    bar = pygame.Rect(r.x + S(8), r.bottom - S(6), r.w - S(16), S(4))
+                    kasten(s, KARTE, bar, 2)
+                    kasten(s, ROT, pygame.Rect(bar.x, bar.y, max(S(2), int(bar.w * f)), bar.h), 2)
+                hz = ST.halte_zone(app, r, z["halten"], nachher=z.get("nachher"), liste=self,
+                                   vorher_down=lambda p, i=i: (setattr(self, "zieh_y", p[1]), setattr(self, "wahl", i)), vorher_drag=ziehen)
+                app.zonen.neu(r, **hz)
+                continue
+
             def tipp(p, i=i, z=z, r=r):
                 self.wahl = i
                 if z.get("dreh") and p[0] > r.right - S(230):
@@ -368,6 +385,12 @@ class Liste:
             text(s, z["text"], gr, (r.x + S(12 if gr > 11 else 6), r.centery), z.get("farbe", CHAMP), "links", max_b=r.w * (0.6 if w else 0.92))
             if w:
                 text(s, w, 12, (r.right - S(10), r.centery), TX2, "rechts", max_b=r.w * 0.36)
+
+            if z.get("halten"):
+                import steuerung as ST
+                app.zonen.neu(r, **ST.halte_zone(app, r, z["halten"], nachher=z.get("nachher"), liste=self,
+                                                 vorher_down=lambda p, i=i: setattr(self, "wahl", i)))
+                continue
 
             def tipp(p, i=i, z=z):
                 self.wahl = i

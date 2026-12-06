@@ -1956,3 +1956,22 @@ Hip-Hop, Glitch-Hop und Dubstep fielen kurz ins Nichts. Auf der Bühne klingt da
 - **Ton-Neustart durch Musikpausen gibt es nicht:** die Oberfläche startet die Ton-Maschine nur neu, wenn deren Zähler steht (sie
   antwortet nicht mehr) – nie wegen leiser Musik. Die Wache von ZynSimple zählt nur Aussetzer und misst keinen Pegel. Eine Lücke
   löst also weder „KEIN TON“ noch einen Fehlerbericht aus („KEIN TON“ heißt: der Ton-Server fehlt).
+
+## Neu in Version 1.19: Aufnahme auch per Touch und im Menü nur nach 5 s Halten
+
+Die Regel „Aufnahme starten oder stoppen nur nach 5 s Halten, nie per einfachem Druck“ galt bisher nur für die Tasten (REC,
+ALT + REC, REC + PLAY). Jetzt gilt sie überall:
+
+- **Touch-Knöpfe:** „Aufn.“ (unten rechts), „Mitschnitt“ (Spielen → Mehr und Effekt-Pult), „mitschreiben“ (Spielen → Lied)
+  und „● Mikro“ (auf jeder Bühne) schalten erst, wenn der Finger 5 s am Stück draufbleibt. Unten im Knopf füllt sich ein roter
+  Balken, oben steht dasselbe Banner wie bei REC („weiter halten → Aufnahme starten (3 s)“), die REC-Taste füllt sich mit.
+  Loslassen, den Finger aus dem Knopf ziehen oder eine Taste drücken bricht ab – dann passiert nichts.
+- **Menü:** „● Aufnehmen“ (Mikro auf die Pads) braucht SEL (oder Regler drücken) 5 s gehalten – oder die Zeile 5 s angetippt
+  halten. Die SEL-Taste füllt sich rot, in der Zeile läuft der Balken. Danach schließt sich das Menü.
+- Die F-Halte-Hotkeys (z. B. „Mikro aufnehmen“ auf F1–F4) bleiben, wie sie sind: sie wirken nur, solange man sie hält.
+- Die Handy-Fernbedienung hat keine Aufnahme-Knöpfe – dort gibt es nichts umzustellen.
+- **Gemeinsame Bibliothek:** Die Tekk-Maschine nimmt jetzt wirklich `zyngemeinsam.tasten.HalteTaste`, wenn die Bibliothek da
+  ist (bis 1.18 verlangte sie eine Funktion, die dort anders heißt, und lief darum immer über den eigenen Rückfall). Die
+  mitgelieferte Ersatzkopie ist auf dem Stand von ZynSimple 10.98.
+- Geprüft bei jedem Hochladen (`tests/aufnahme_halten_test.py`, mit und ohne Bibliothek): antippen nichts, 4,9 s nichts,
+  5 s schaltet, Wegziehen und zu frühes Loslassen brechen ab, kein einfacher Tipp irgendwo startet eine Aufnahme.

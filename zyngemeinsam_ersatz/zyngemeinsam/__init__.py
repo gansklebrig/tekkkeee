@@ -12,6 +12,7 @@ Module (alle nur Standardbibliothek, nichts davon blockiert eine Oberfläche):
   kanaele        gemeinsame MIDI-Kanal-Einstellungen (Eingang je Quelle, Thru rein/raus) + fertige Menüzeilen
   midi           MIDI-Verteiler (ein Dienst besitzt alle Eingänge, Apps melden sich an) + Zerleger, Thru, DIN-Buchse
   bluetooth      Musik zusätzlich über Bluetooth (Stand, Suchen, Verbinden, Spiegeln)
+  netzton        Musik übers WLAN an WiiM & andere LinkPlay-Lautsprecher (finden, abspielen, Strom-Server)
   tasten         Tasten-/Regler-/LED-Helfer (libzyncore), Farbtabelle „Glut“, feste LED-Farben, LED-Sender
   update         Updater-Kern (VERSION, Kanäle stabil/main, ZIP .teil, Prüfung, install.sh losgelöst, Fortsetzen, Aufräumen)
   buehne         Bühnen-Check: BuehnenCheck (ganze Kette als Prüfpunkte) + Einzelmessungen (MIDI kam? Clock, CPU …)
@@ -33,6 +34,8 @@ Regel für Apps (Rückfall): siehe zg_laden.py (Ersatzkopie, immer die neuere) o
 import os
 
 API_VERSION = 2          # 2: midiweg, zustand, auftritt, netz, BuehnenCheck, Grund-Karte, Teil-/Git-Update – alles aus 1 bleibt
+API_UNTERVERSION = 1     # 2.1: tasten.HalteTaste / REC_HALTEN_S (REC 5 s halten = Aufnahme) – rein ergänzend, Apps prüfen
+                         #      getattr(zyngemeinsam.tasten, "HAT_HALTETASTE", False)
 HIER = os.path.dirname(os.path.abspath(__file__))
 
 

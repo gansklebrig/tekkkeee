@@ -40,6 +40,21 @@ def knopf(app, rect, label, tipp=None, aktiv=False, farbe=B.GOLD, groesse=15, do
         app.zonen.neu(rect, down=down, up=up, tipp=tipp)
 
 
+def halte_knopf(app, rect, label, was, aktiv=False, farbe=B.ROT, groesse=15, text_farbe=None):
+    """Touch-Knopf, der eine Aufnahme startet oder stoppt (Aufn., Mitschnitt, ● Mikro, mitschreiben): wie REC erst nach 5 s
+    gedrückt halten. Während des Haltens füllt sich unten im Knopf ein roter Balken, oben steht dasselbe Banner wie bei REC
+    („weiter halten → Aufnahme starten (3 s)“). Loslassen oder den Finger aus dem Knopf ziehen bricht ab."""
+    knopf(app, rect, label, aktiv=aktiv, farbe=farbe, groesse=groesse, text_farbe=text_farbe)
+    f = ST.halte_fortschritt(app, rect)
+    if f is not None:
+        s = app.s
+        B.kasten(s, B.misch(B.LINIE, B.ROT, f), rect, 7, 2)
+        bar = pygame.Rect(rect.x + S(5), rect.bottom - S(6), rect.w - S(10), S(3))
+        B.kasten(s, B.KARTE, bar, 1)
+        B.kasten(s, B.ROT, pygame.Rect(bar.x, bar.y, max(S(2), int(bar.w * f)), bar.h), 1)
+    app.zonen.neu(rect, **ST.halte_zone(app, rect, was))
+
+
 def stimm_fx_knopf(app, rect, label, fx, groesse):
     """Stimm-Effekt: antippen = an/aus (der zuletzt gewählte) · halten = Einstellungen (welcher Effekt, wie stark)"""
     d = app.fx_druck
@@ -205,7 +220,7 @@ def fuss(app, basis=None):
         t = B.text(s, name, 16, (r.centerx - S(10), r.centery), B.CHAMP, fett=app.ansicht == a)
         B.text(s, taste, 9, (t.right + S(6), r.centery + S(2)), B.TX2, "links")
     r = _r(app, 694, 446, 104, 32)
-    knopf(app, r, "", tipp=lambda q: app.rec_setzen(not app.rec), aktiv=app.rec, farbe=B.ROT)
+    halte_knopf(app, r, "", "aufnahme", aktiv=app.rec)          # Aufnahme: 5 s halten, nie ein einfacher Tipp
     B.symbol(s, "rec", (r.x + S(22), r.centery), S(8), B.ROT if not app.rec else B.CHAMP)
     B.text(s, "Aufn.", 14, (r.x + S(64), r.centery), B.CHAMP)
     if basis is not None:
@@ -651,9 +666,9 @@ def _buehne_klassisch(app):
     rm = _r(app, 586, 300, 102, 22)                             # Mikro: aufnehmen → neue Bank (REC halten + PLAY)
     if app.mikro_an:
         sek = int(time.monotonic() - app.mikro_seit)
-        knopf(app, rm, f"■ {sek} s", tipp=lambda q: app.mikro_umschalten(), groesse=11, text_farbe=B.ROT if int(jetzt * 2) % 2 else B.CHAMP)
+        halte_knopf(app, rm, f"■ {sek} s", "mikro", groesse=11, text_farbe=B.ROT if int(jetzt * 2) % 2 else B.CHAMP)
     else:
-        knopf(app, rm, "● Mikro", tipp=lambda q: app.mikro_umschalten(), groesse=11, text_farbe=B.ROT)
+        halte_knopf(app, rm, "● Mikro", "mikro", groesse=11, text_farbe=B.ROT)
     # ---- Halte-Effekte F1–F4 (wie im Spielen-Fenster) ----
     for i in range(4):
         key = app.f_belegung(f"Muster:F{i + 1}")
@@ -846,10 +861,10 @@ def _pad_unterzeile(app, x, y, w, h, fx_knopf=True):
     knopf(app, _r(app, xx, y, 70, h), f"{int(round(app.pad_wert('pad_laut') * 100))} %", tipp=lambda q: app.pad_pegel_weiter(), groesse=12)
     rm = _r(app, xx + 74, y, 62, h)
     if app.mikro_an:
-        knopf(app, rm, f"■ {int(jetzt - app.mikro_seit)} s", tipp=lambda q: app.mikro_umschalten(), groesse=12,
-              text_farbe=B.ROT if int(jetzt * 2) % 2 else B.CHAMP)
+        halte_knopf(app, rm, f"■ {int(jetzt - app.mikro_seit)} s", "mikro", groesse=12,
+                    text_farbe=B.ROT if int(jetzt * 2) % 2 else B.CHAMP)
     else:
-        knopf(app, rm, "● Mikro", tipp=lambda q: app.mikro_umschalten(), groesse=12, text_farbe=B.ROT)
+        halte_knopf(app, rm, "● Mikro", "mikro", groesse=12, text_farbe=B.ROT)
 
 
 def _fx_zeichen(s, art, c, r, farbe):
@@ -1327,8 +1342,11 @@ def lied(app):
             ("seltener", lambda q: app.kette_wdh(-1), False, B.GOLD), ("öfter", lambda q: app.kette_wdh(1), False, B.GOLD),
             ("◂ schieben", lambda q: app.kette_schieben(-1), False, B.GOLD), ("schieben ▸", lambda q: app.kette_schieben(1), False, B.GOLD),
             ("löschen", lambda q: app.kette_entfernen(), False, B.GOLD), ("alles leeren", lambda q: app.kette_leeren(), False, B.GOLD),
-            ("mitschreiben", lambda q: app.mitschreiben_schalten(), app.mitschreiben, B.ROT),
+            ("mitschreiben", "mitschreiben", app.mitschreiben, B.ROT),         # Aufnahme der Kette: 5 s halten
             ("Kette: " + ("an" if lied_an else "aus"), lambda q: app.kette_schalten(), lied_an, B.GRUEN)]):
+        if isinstance(tun, str):
+            halte_knopf(app, _r(app, i * kb + 2, 190, kb - 4, 32), name, tun, aktiv=aktiv, farbe=farbe, groesse=11)
+            continue
         knopf(app, _r(app, i * kb + 2, 190, kb - 4, 32), name, tipp=tun, aktiv=aktiv, farbe=farbe, groesse=11)
     # ---- Tonart: Grundton · Leiter · Akkorde in einer Zeile, die Akkord-Knöpfe direkt darunter ----
     B.text(s, "Tonart und Akkorde – Bass, Acid und Stabs wandern mit", 11, (app.x0 + S(6), app.y0 + S(234)), B.TX2, "links")
@@ -1405,7 +1423,10 @@ def mehr(app):
 
     def wert_knopf(i, y, oben, unten, tun, aktiv=False, farbe=B.GOLD):
         r = _r(app, 4 + i * vb, y, vb - 4, 46)
-        knopf(app, r, "", tipp=lambda q: tun(), aktiv=aktiv, farbe=farbe)
+        if isinstance(tun, str):                               # Aufnahme (Mitschnitt): 5 s halten
+            halte_knopf(app, r, "", tun, aktiv=aktiv, farbe=farbe)
+        else:
+            knopf(app, r, "", tipp=lambda q: tun(), aktiv=aktiv, farbe=farbe)
         B.text(s, oben, 10, (r.centerx, r.y + S(12)), B.CHAMP if aktiv else B.TX2, max_b=r.w - S(8))
         B.text(s, unten, 14, (r.centerx, r.y + S(30)), (255, 250, 240) if aktiv else B.GOLD2, fett=True, max_b=r.w - S(8))
     ueb = "sofort" if not app.e.get("wuerfel_ueb", True) else (wechsel.NAMEN.get(app.e.get("ueb_art", "")) or "von selbst")
@@ -1431,7 +1452,7 @@ def mehr(app):
     wert_knopf(0, 196, "Set-Liste", "öffnen", app.set_liste)
     wert_knopf(1, 196, "diesen Track", "in die Set-Liste", app.set_merken)
     wert_knopf(2, 196, "Halte-Tasten F1–F4", "belegen", app.f_liste)
-    wert_knopf(3, 196, "Mitschnitt", "läuft" if app.mitschnitt else "aus", lambda: app.mitschnitt_setzen(not app.mitschnitt), app.mitschnitt, B.ROT)
+    wert_knopf(3, 196, "Mitschnitt · 5 s halten", "läuft" if app.mitschnitt else "aus", "mitschnitt", app.mitschnitt, B.ROT)
     # ---- Effekte ----
     B.text(s, "Effekte", 11, (app.x0 + S(6), app.y0 + S(254)), B.TX2, "links")
     hb = (INHALT_B - 8) / 2
@@ -1485,7 +1506,7 @@ def effekt_pult(app):
           tipp=lambda q: app.wurf_staerke_dreh("wurf_echo", 1, rund=True), groesse=12, text_farbe=B.GOLD2)
     knopf(app, _r(app, 4 + 2 * vb, 398, vb - 4, 28), f"Hall-Wurf {app.wurf_staerke('wurf_hall') * 100:.0f} %",
           tipp=lambda q: app.wurf_staerke_dreh("wurf_hall", 1, rund=True), groesse=12, text_farbe=B.GOLD2)
-    knopf(app, _r(app, 4 + 3 * vb, 398, vb - 4, 28), "Mitschnitt", tipp=lambda q: app.mitschnitt_setzen(not app.mitschnitt), aktiv=app.mitschnitt, farbe=B.ROT, groesse=12)
+    halte_knopf(app, _r(app, 4 + 3 * vb, 398, vb - 4, 28), "Mitschnitt", "mitschnitt", aktiv=app.mitschnitt, groesse=12)   # 5 s halten
 
 
 GEWICHT = [2.2, 1.4, 0.7, 0.7, 1.6, 1.0, 1.2, 0.6]     # wie sehr eine Spur zur Wucht beiträgt: Kick und Bass am meisten

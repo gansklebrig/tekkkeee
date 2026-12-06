@@ -62,6 +62,10 @@ jobs:
         run: python3 tests/gemeinsam2_test.py
       - name: Rückfall ohne gemeinsame Bibliothek (Zufallstest auf dem eigenen Weg)
         run: TM_OHNE_ZG=1 python3 tests/fuzz.py 800 3
+      - name: Aufnahme nur nach 5 s Halten – auch Touch-Knöpfe und Menü (Bibliothek und Rückfall)
+        run: |
+          python3 tests/aufnahme_halten_test.py /tmp/tm-fotos
+          TM_OHNE_ZG=1 python3 tests/aufnahme_halten_test.py /tmp/tm-fotos/ohne-zg
       - name: Würfel-Übergang (jede Art bis zum Ende, Abbruch, Stop)
         run: python3 tests/wechsel_test.py
       - name: Eingriffe im Übergang und Variation wählen (nichts springt zurück, Play beginnt bei der gewählten Variation)
