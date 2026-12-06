@@ -1563,17 +1563,21 @@ pruef(not luecke_, f"Tastenkarte im Menü für alle Ansichten und Ebenen vollst�
 import zg as _zg  # noqa: E402
 pruef(_zg.menue_durchreichen({"PLAY": ("Start", (1, 2, 0)), "SEL": ("Schritt", (3, 3, 0))}, {"SEL": ("auswählen", ST.GRUEN)})
       == {"PLAY": ("Start", (1, 2, 0)), "SEL": ("auswählen", ST.GRUEN)}, "menue_durchreichen: Seite als Grundlage, Menü-Tasten darüber")
-# REC 5 s halten gilt auch im Menü – kurz halten nimmt nie auf
+# ADMIN + REC 5 s halten gilt auch im Menü – kurz halten nimmt nie auf
 app.taste("REC", True)
 ST.rec_halten_takt(app, time.monotonic() + 1.0)
 app.taste("REC", False)
 pruef(not app.rec and app.liste is menue_, "REC kurz halten startet im Menü keine Aufnahme")
 app.taste("REC", True)
+app.taste("MENU", True)                                          # REC, dann ADMIN dazu – das Menü bleibt offen
 ST.rec_halten_takt(app, time.monotonic() + ST.GM.rec_halten_s() + 0.2)
+app.taste("MENU", False)
 app.taste("REC", False)
-pruef(app.rec and app.liste is menue_, "REC 5 s halten startet die Aufnahme auch im Menü")
+pruef(app.rec and app.liste is menue_, "ADMIN + REC 5 s halten startet die Aufnahme auch im Menü")
 app.taste("REC", True)
+app.taste("MENU", True)
 ST.rec_halten_takt(app, time.monotonic() + ST.GM.rec_halten_s() + 0.2)
+app.taste("MENU", False)
 app.taste("REC", False)
 pruef(not app.rec, "… und nochmal 5 s stoppt sie")
 # SEL wählt aus, BACK geht zurück
@@ -1895,6 +1899,18 @@ rec_vor = app.rec
 tt("REC")
 pruef(app.rec == rec_vor, "REC antippen startet keine Aufnahme mehr")
 app.taste("REC", True)
+pruef(app.rec_halt is None, "REC allein beginnt kein Aufnahme-Halten (seit 1.25 nur ADMIN + REC)")
+app.taste("REC", False)
+app.taste("REC", True)                                           # REC zuerst, dann ADMIN dazu: geht auch
+app.taste("MENU", True)
+pruef(app.rec_halt is not None and app.rec_halt.get("partner") == "MENU" and app.liste is None,
+      "REC halten + ADMIN dazu = Aufnahme-Halten beginnt (kein Menü)")
+app.taste("MENU", False)
+pruef(app.rec_halt is None, "ADMIN vorher losgelassen: abgebrochen")
+app.taste("REC", False)
+app.taste("MENU", True)                                          # ab hier hält ADMIN (öffnet das Menü – REC schließt es wieder)
+app.taste("REC", True)
+pruef(app.liste is None and app.rec_halt is not None, "ADMIN halten, dann REC: Halten beginnt, das Menü ist zu")
 _t0 = app.rec_halt["k"].seit
 ST.rec_halten_takt(app, _t0 + 4.9)
 _txt = ST.rec_halten_text(app, _t0 + 2.2)
@@ -1924,6 +1940,7 @@ app.taste("REC", True)
 ST.rec_halten_takt(app, app.rec_halt["k"].seit + 5.0)
 app.taste("REC", False)
 pruef(app.rec == rec_vor, "nochmal 5 s halten = Aufnahme aus")
+app.taste("MENU", False)
 app.taste("ALT", True)
 app.taste("REC", True)
 _mit = app.mitschnitt

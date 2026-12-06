@@ -287,8 +287,8 @@ def _rec_halten_eingabe(app, name, an):
         return
     if an and name != rh["taste"]:
         rec_halten_ab(app)
-    elif not an and (name == rh["taste"] or name == rh.get("ebene")):
-        rec_halten_ab(app)
+    elif not an and (name == rh["taste"] or name == rh.get("ebene") or name == rh.get("partner")):
+        rec_halten_ab(app)                                      # (ADMIN vor dem Auslösen losgelassen: auch vorbei)
 
 
 def _menue_tasten(app):
@@ -587,7 +587,7 @@ def _antippen(app, name):
         return app.tippen()
     if name == "REC":                                          # REC antippen startet nie eine Aufnahme (ab 1.17): 5 s halten
         text, _ = _rec_was(app, "rec")
-        return app.melde(f"REC 5 s halten = {text}", 2.5)
+        return app.melde(f"ADMIN + REC 5 s halten = {text}", 2.5)
     if name == "ALT":                                          # ALT antippen: von überall zum Spielen · dort nochmal = Effekt-Pult und zurück
         hier = app.ansicht == "muster"
         app.mseite = 3 if (hier and app.mseite == 0) else 0
@@ -678,6 +678,14 @@ def _listen_zeile(liste):
 def taste(app, name, an):
     app.gedrueckt[name] = an
     jetzt = time.monotonic()
+    # ADMIN + REC (seit 1.25, globale Regel): Aufnahme nur, wenn ADMIN (Taste oben links, Funktion MENU) und REC zusammen
+    # 5 s gehalten werden. REC zuerst, dann ADMIN dazu:
+    if name == "MENU" and an and app.halt == "REC" and getattr(app, "rec_halt", None) is None \
+            and not getattr(app, "ruhe_an", False):
+        app.halt_benutzt = True
+        rec_halten_start(app, "REC", "rec", jetzt)
+        app.rec_halt["partner"] = "MENU"
+        return
     _rec_halten_eingabe(app, name, an)
     r = getattr(app, "rollen", None)                           # Schnellrollen: Loslassen oder jede andere Taste hält sofort an
     if r is not None and (name != r["taste"] or not an):
@@ -717,11 +725,15 @@ def taste(app, name, an):
                     app.halt_benutzt = True
                 return
             app.halt, app.halt_seit, app.halt_benutzt = name, jetzt, False
-            if name == "REC" and not getattr(app, "ruhe_an", False):   # REC 5 s am Stück halten = Aufnahme an/aus
-                rec_halten_start(app, "REC", "rec", jetzt)
+            if name == "REC" and not getattr(app, "ruhe_an", False) and app.gedrueckt.get("MENU"):
+                app.liste = None                               # ADMIN zuerst: das war kein Menü-Wunsch
+                rec_halten_start(app, "REC", "rec", jetzt)     # ADMIN + REC 5 s am Stück halten = Aufnahme an/aus
+                app.rec_halt["partner"] = "MENU"
         elif app.halt == name:
             kurz = jetzt - app.halt_seit < TIPP_SEK
             benutzt = app.halt_benutzt
+            if name == "REC" and not benutzt and jetzt - app.halt_seit > 1.5:   # REC allein lange gehalten: wie es geht
+                app.melde("● Aufnahme: ADMIN + REC zusammen 5 s halten", 3)
             app.halt = None
             for f_ in [f_ for f_, k_ in list(app.f_haelt.items()) if k_ in app.alt_fx]:   # was die Ebene festgehalten hat, loslassen
                 _f_los(app, f_)

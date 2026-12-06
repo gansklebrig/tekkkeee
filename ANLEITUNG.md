@@ -2058,3 +2058,14 @@ Ablaufzeit).
     4 % ist damit rund 26 dB leiser als 80 % (geprüft im Mastering-Test). Über 80 bleibt alles wie bisher.
 - **MIXER** schaltet nur noch zwischen **Mischer** und **MIDI-Weg** um. Der **Bühnen-Check** spielt einen Testton
   und startet darum nie mehr per Taste. Er liegt nur noch im Menü: „Bühnen-Check ▸ (spielt einen Testton)“.
+
+## Neu in Version 1.25 – Aufnahme nur mit ADMIN + REC
+
+- **Eine Aufnahme startet oder stoppt nur noch, wenn ADMIN und REC zusammen 5 Sekunden gehalten werden.** ADMIN ist
+  die Taste oben links (Aufdruck „OPT / ADMIN“, sonst MENU). Das gilt in allen Programmen gleich.
+  - Die Reihenfolge ist egal: ADMIN zuerst (das Menü geht dann gleich wieder zu) oder REC zuerst und ADMIN dazu (ein
+    offenes Menü bleibt offen).
+  - Wer eine der beiden Tasten vor Ablauf der 5 s loslässt, bricht ab. Es passiert nichts.
+  - REC allein bleibt die Pad-Ebene (REC + Nummern-Taste usw.) und nimmt nie auf. Hältst du REC lange allein, steht
+    der Hinweis „ADMIN + REC zusammen 5 s halten“.
+- Mitschnitt (ALT + REC), Mikro-Aufnahme (REC + PLAY) und die Aufnahme-Knöpfe im Bild bleiben wie bisher: 5 s halten.
