@@ -1847,3 +1847,16 @@ Hörproben eines ganzen Lieds: `python3 werkzeug/lied_hoerprobe.py [Ordner] [Sek
 Für die Handy-Fassung und für „Kette ab hier neu“: `generator.liedform(stil, stimmung, ab_position, projekt=…)` schreibt eine
 Liedform aus (Kette, Wiederholungen, zu jedem Eintrag sein Teil, die Teile mit Rolle und Energie); ab `ab_position` geht es mit
 einer neu gewürfelten Form weiter, davor bleibt alles. Die Regie (`regie.py`) ist reine Logik ohne Bildschirm.
+
+## Neu in Version 1.16: Würfel, Play und Stop im Ruhebild
+
+Im Ruhebild („Teich mit Soundsystem“, auch in der Party) stehen jetzt drei kleine Flächen in den Glut-Farben: **Play und
+Stop oben links, der Würfel oben rechts**. Sie wirken, **ohne das Ruhebild zu beenden** – die Animation läuft weiter:
+- **Würfel** antippen würfelt einen neuen Track wie der Würfel-Knopf (läuft die Musik, mit dem üblichen Übergang). Der Würfel
+  dreht sich und leuchtet kurz auf; ein schneller zweiter Tipp innerhalb einer Sekunde würfelt nicht noch einmal.
+- **Play** startet die Musik (bei der Variation, die „▶ startet hier“ zeigte), **Stop** hält sie an. Was gerade nichts tun
+  würde, ist gedimmt: Play, solange Musik läuft, Stop, solange sie steht.
+- Die drei Flächen sind auch zu sehen, wenn keine Musik läuft – so kann man aus dem Ruhebild heraus loslegen.
+
+Alles andere bleibt: ein Tipp irgendwo sonst, jede Taste und jeder Drehregler holen wie bisher nur das Pult zurück (die
+Tasten leuchten im Ruhebild weiter über karte()).

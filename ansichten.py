@@ -84,6 +84,7 @@ def zeichnen(app):
         return
     if app.ruhe_an and app.ruhebild is not None:                # Ruhebild „Teich mit Soundsystem“ – Berührungen wecken nur (tekk.py)
         app.ruhebild.zeichnen(s, time.monotonic(), app.z)
+        ruhe_knoepfe(app)                                       # … außer Würfel, Play und Stop
         return
     global INHALT_B
     hilfe_art = hilfsanzeige(app)
@@ -139,6 +140,43 @@ def zeichnen(app):
             B.kasten(s, misch(farbe, B.BG), r, 11, 1)
             pygame.draw.circle(s, misch(farbe, B.BG), (r.x + S(12), r.centery), S(4))
             B.text(s, app.echo[0], 12, (r.centerx + S(7), r.centery), misch(B.CHAMP, B.BG), max_b=w - S(30))
+
+
+# ---------------------------------------------------------------------------------------------------------
+def ruhe_flaechen(app):
+    """Die drei Flächen im Ruhebild, die etwas tun, ohne es zu beenden: Play und Stop oben links, der Würfel oben rechts
+    (groß genug für den Finger). → {name: Rect}"""
+    b, h = app.s.get_size()
+    g = S(46)
+    return {"play": pygame.Rect(S(10), S(10), g, g), "stop": pygame.Rect(S(10) + g + S(8), S(10), g, g),
+            "wuerfel": pygame.Rect(b - S(10) - S(58), S(10), S(58), S(58))}
+
+
+def ruhe_knoepfe(app):
+    """Würfel, Play, Stop im Ruhebild – in den Glut-Farben, halb durchsichtig. Play ist gedimmt, solange Musik läuft, Stop,
+    solange sie steht. Der Würfel dreht sich und leuchtet kurz, wenn er angetippt wurde."""
+    s, jetzt = app.s, time.monotonic()
+    fl = ruhe_flaechen(app)
+    spielt = app.spielt()
+    for name, r in fl.items():
+        aktiv = (name == "play" and not spielt) or (name == "stop" and spielt) or name == "wuerfel"
+        glut = name == "wuerfel" and jetzt - getattr(app, "ruhe_wurf_zeit", -9) < 0.8
+        flaeche = pygame.Surface(r.size, pygame.SRCALPHA)
+        rr = flaeche.get_rect()
+        grund = (60, 34, 14, 200) if glut else (24, 16, 10, 140 if aktiv else 90)
+        pygame.draw.rect(flaeche, grund, rr, border_radius=r.w // 3)
+        rand = (255, 196, 92, 240) if glut else ((242, 163, 58, 200) if aktiv else (120, 84, 40, 110))
+        pygame.draw.rect(flaeche, rand, rr, 2, border_radius=r.w // 3)
+        farbe = (255, 217, 138) if glut else (B.GLUT if aktiv else (120, 90, 52))
+        if name == "wuerfel":
+            innen = pygame.Surface(r.size, pygame.SRCALPHA)
+            B.symbol(innen, "wuerfel", (r.w // 2, r.h // 2), int(r.w * 0.28), farbe)
+            if glut:                                            # kurze Drehung als Rückmeldung
+                innen = pygame.transform.rotozoom(innen, (jetzt - app.ruhe_wurf_zeit) / 0.8 * 360.0, 1.0)
+            flaeche.blit(innen, innen.get_rect(center=rr.center))
+        else:
+            B.symbol(flaeche, name, rr.center, int(r.w * 0.22), farbe)
+        s.blit(flaeche, r.topleft)
 
 
 # ---------------------------------------------------------------------------------------------------------

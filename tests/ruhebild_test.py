@@ -288,10 +288,58 @@ pruef(True, "danach dreht der Regler wieder")
 
 einschlafen()
 liste_vor = app.liste
-pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(app.b - 20, 20)))
-pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(app.b - 20, 20)))
+pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(app.b - 20, app.h - 20)))
+pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(app.b - 20, app.h - 20)))
 runde(2)
 pruef(not app.ruhe_an and app.liste is liste_vor, "die erste Berührung weckt nur (öffnet nichts)")
+
+print("Würfel, Play und Stop im Ruhebild (wirken, ohne es zu beenden)")
+
+
+def tipp_ruhe(name, finger=False):
+    r_ = ansichten.ruhe_flaechen(app)[name]
+    if finger:
+        bw, bh = app.s.get_size()
+        for typ in (pygame.FINGERDOWN, pygame.FINGERUP):
+            pygame.event.post(pygame.event.Event(typ, x=r_.centerx / bw, y=r_.centery / bh, finger_id=3, dx=0, dy=0, pressure=1, touch_id=1))
+    else:
+        pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=r_.center))
+        pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=r_.center))
+    runde(2, 0.02)
+
+
+app.panik()
+runde(5, 0.02)
+einschlafen()
+pruef(app.ruhe_an and not app.spielt(), "Ruhebild, Musik steht")
+pygame.image.save(app.s, os.path.join(FOTOS, "ruhebild-knoepfe-stille.png"))
+tipp_ruhe("play")
+runde(10, 0.03)
+pruef(app.ruhe_an and app.spielt(), "Play im Ruhebild startet die Musik – das Ruhebild bleibt")
+pygame.image.save(app.s, os.path.join(FOTOS, "ruhebild-knoepfe-musik.png"))
+name_vor = app.projekt.get("name")
+saat_vor = app.projekt.get("saat")
+tipp_ruhe("wuerfel", finger=True)
+runde(3, 0.05)
+pruef(app.ruhe_an and (app.projekt.get("saat"), app.projekt.get("name")) != (saat_vor, name_vor), "Würfel im Ruhebild (Finger): neuer Track, das Ruhebild bleibt")
+pygame.image.save(app.s, os.path.join(FOTOS, "ruhebild-wuerfel-dreht.png"))
+saat_1 = app.projekt.get("saat")
+tipp_ruhe("wuerfel")
+runde(2, 0.02)
+pruef(app.projekt.get("saat") == saat_1, "schneller Doppeltipp würfelt nicht zweimal")
+pruef(app.ruhe_an and app.spielt(), "nach dem Würfeln läuft die Musik weiter, das Ruhebild bleibt")
+tipp_ruhe("stop")
+runde(5, 0.03)
+pruef(app.ruhe_an and not app.spielt(), "Stop im Ruhebild hält an – das Ruhebild bleibt")
+pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(app.b // 2, app.h - 30)))
+pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(app.b // 2, app.h - 30)))
+runde(2)
+pruef(not app.ruhe_an, "ein Tipp daneben beendet das Ruhebild wie bisher")
+einschlafen()
+app.taste("F1", True)
+app.taste("F1", False)
+runde()
+pruef(not app.ruhe_an, "eine Taste beendet es wie bisher")
 
 einschlafen()
 app.taste("BACK", True)
@@ -476,6 +524,8 @@ for i in range(1500):
         app.dreh(r.randint(0, 3), r.choice([-2, -1, 1, 3]))
     else:
         pos = (r.randint(0, app.b - 1), r.randint(0, app.h - 1))
+        if any(q.collidepoint(pos) for q in ansichten.ruhe_flaechen(app).values()):
+            vorher = False                                      # (Würfel, Play, Stop: das Ruhebild bleibt mit Absicht)
         pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=pos))
         pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=pos))
     try:

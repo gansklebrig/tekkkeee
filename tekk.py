@@ -3326,6 +3326,30 @@ class App:
         self.ruhebild.joint = bool(self.e.get("gans_joint", True))
         self.ruhebild.party_soll = self.ruhe_party(jetzt)
 
+    def ruhe_knopf(self, pos):
+        """Ein Tipp ins Ruhebild: auf Würfel, Play oder Stop tut er das, ohne das Ruhebild zu beenden (→ True).
+        Jeder andere Tipp weckt wie bisher (→ False)."""
+        try:
+            import ansichten
+            name = next((n for n, r in ansichten.ruhe_flaechen(self).items() if r.collidepoint(pos)), None)
+        except Exception:
+            return False
+        if name is None:
+            return False
+        jetzt = time.monotonic()
+        if name == "wuerfel":
+            if jetzt - getattr(self, "ruhe_wurf_zeit", -9) >= 1.0:   # schneller Doppeltipp würfelt nicht zweimal
+                self.ruhe_wurf_zeit = jetzt
+                self.wuerfeln(self.stil())
+        elif name == "play":
+            if not self.spielt():
+                self.play(True)
+        elif name == "stop":
+            if self.spielt():
+                self.panik()
+        self.eingabe_zeit = self.ruhe_seit = time.monotonic()     # das Ruhebild bleibt (es zählt nicht als „Eingabe“)
+        return True
+
     def ruhe_wecken(self):
         """Die erste Eingabe holt nur das Pult zurück und löst nichts aus (auch nicht aus der Party). Die Musik läuft weiter."""
         self.ruhe_an = False
@@ -4293,16 +4317,23 @@ class App:
             elif ev.type in (pygame.FINGERDOWN, pygame.FINGERMOTION, pygame.FINGERUP):
                 # Touchscreen mit mehreren Fingern: jeder Finger hält seine eigene Fläche (zwei Tasten zugleich, Regler + Taste …)
                 self.finger_da = True
-                self.eingabe_zeit = time.monotonic()
                 bw, bh = self.s.get_size()
                 pos = (int(ev.x * bw), int(ev.y * bh))
                 f = ("f", getattr(ev, "finger_id", 0))
+                knopf_f = getattr(self, "ruhe_knopf_finger", set())
+                if f not in knopf_f:                            # (ein Finger auf Würfel/Play/Stop im Ruhebild weckt auch beim Loslassen nicht)
+                    self.eingabe_zeit = time.monotonic()
                 if ev.type == pygame.FINGERDOWN and self.ruhe_an:
-                    self.ruhe_wecken()                          # die erste Berührung weckt nur
+                    if self.ruhe_knopf(pos):
+                        knopf_f.add(f)
+                        self.ruhe_knopf_finger = knopf_f
+                    else:
+                        self.ruhe_wecken()                      # die erste Berührung weckt nur (außer Würfel, Play, Stop)
                     self.ruhe_finger.add(f)
                 elif f in self.ruhe_finger:
                     if ev.type == pygame.FINGERUP:
                         self.ruhe_finger.discard(f)
+                        knopf_f.discard(f)
                 elif ev.type == pygame.FINGERDOWN:
                     if self.hilfe:
                         self.hilfe = False
@@ -4315,7 +4346,8 @@ class App:
             elif ev.type in (pygame.MOUSEBUTTONDOWN, pygame.MOUSEMOTION, pygame.MOUSEBUTTONUP) and getattr(ev, "touch", False) and getattr(self, "finger_da", False):
                 pass                                            # kommt vom Finger – der ist oben schon behandelt
             elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1 and self.ruhe_an:
-                self.ruhe_wecken()                              # der erste Klick weckt nur
+                if not self.ruhe_knopf(ev.pos):
+                    self.ruhe_wecken()                          # der erste Klick weckt nur (außer Würfel, Play, Stop)
                 self.ruhe_finger.add("maus")
             elif ev.type in (pygame.MOUSEMOTION, pygame.MOUSEBUTTONUP) and "maus" in self.ruhe_finger:
                 if ev.type == pygame.MOUSEBUTTONUP:
