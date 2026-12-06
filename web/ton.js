@@ -180,7 +180,15 @@ class TekkTon extends AudioWorkletProcessor {
         k.pos = b.kpos | 0; k.rest = Math.max(1, b.krest | 0 || 1); k.scharf = false; k.vor = null;
         k.einschub = b.einschub != null && b.einschub >= 0 ? b.einschub | 0 : -1;
       } else if (!b.kette) k.pos = -1;
-    } else if (c === "master") {                         // Mastering-Werte (Kern ab Tekk-Maschine 1.10)
+    } else if (c === "zusatz") {                        // Regie: Fill als Zusatzmuster (Kern ab Tekk-Maschine 1.15)
+      if (x.tw_zusatz && b.d && b.d.length === 7 * NSTEP * 8) { this.sicht(); this.u8.set(b.d, x.tw_zusatz()); x.tw_zusatz_setzen(b.maske & 255, (b.stumm | 0) & 255, Math.max(0, Math.min(64, b.ab | 0)), Math.max(1, Math.min(64, b.len == null ? 16 : b.len | 0))); }
+    } else if (c === "zusatz_aus") { if (x.tm_zusatz_aus) x.tm_zusatz_aus(); }
+    else if (c === "regie_versatz") {
+      if (x.tm_regie_versatz) for (const [t, art, v] of (b.w || []).slice(0, 80)) if (Math.abs(+v) < 10) x.tm_regie_versatz(t | 0, art | 0, +v);
+    } else if (c === "regie_klang") {
+      if (x.tm_regie_klang) x.tm_regie_klang(b.art | 0, Math.max(0, Math.min(256, b.ab | 0)), Math.max(1, Math.min(512, b.dauer == null ? 16 : b.dauer | 0)), Math.max(0, Math.min(1.5, b.st == null ? 1 : +b.st)));
+    } else if (c === "regie_aus") { if (x.tm_regie_aus) x.tm_regie_aus(); }
+    else if (c === "master") {                         // Mastering-Werte (Kern ab Tekk-Maschine 1.10)
       if (x.tm_master) for (const [id, v] of b.w || []) x.tm_master(id | 0, +v);
     }
     else if (c === "trig") x.tm_trigger(b.t, b.n || 0, b.v == null ? 110 : b.v);

@@ -26,7 +26,7 @@ function ton(b) {
   else knoten.port.postMessage(b);
 }
 function hexBytes(h) { const a = new Uint8Array(h.length >> 1); for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
-function wandeln(b) { return b.c === "schritte" ? { c: "schritte", m: b.m, t: b.t, d: hexBytes(b.d) } : b; }
+function wandeln(b) { return b.c === "schritte" ? { c: "schritte", m: b.m, t: b.t, d: hexBytes(b.d) } : (b.c === "zusatz" ? Object.assign({}, b, { d: hexBytes(b.d || "") }) : b); }
 function lager(key, standard) { try { const v = localStorage.getItem(key); return v == null ? standard : JSON.parse(v); } catch (e) { return standard; } }
 function lagern(key, wert) { try { localStorage.setItem(key, JSON.stringify(wert)); return true; } catch (e) { return false; } }
 
@@ -45,7 +45,7 @@ async function starten(melden) {
   melden("Würfel", 0.7);
   const FS = pyodide.FS;
   for (const o of ["/app", "/app/samples", "/app/samples/frei", "/daten"]) FS.mkdir(o);
-  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py"];
+  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py"];
   const texte = await Promise.all(dateien.map((f) => fetch("py/" + f).then((r) => r.text())));
   dateien.forEach((f, i) => FS.writeFile("/app/" + f, texte[i]));
   FS.writeFile("/app/api.py", await (await fetch("api.py")).text());
@@ -117,6 +117,7 @@ function zustand(z) {
   T.pos = z[1] | 0;
   T.lauf = z[2] | 0;
   if (T.wechsel) wechselSchritt(z);
+  regieSchritt(z);
   if (window.takt) window.takt(z);
 }
 
@@ -215,7 +216,7 @@ function vorhoeren(t, note) {
 // ------------------------------------------------------------------------------------------------ zur Ton-Maschine
 function einstBefehle() {
   return [{ c: "g", k: "metro", v: T.e.metronom ? 1 : 0 }, { c: "g", k: "solomask", v: T.solo },
-    { c: "kette", an: T.e.lied, liste: T.p.kette || [], n: T.p.kette_n || [] }, { c: "autofill", n: T.e.autofill | 0 }, { c: "akzente", an: T.e.akzente !== false }];
+    { c: "kette", an: T.e.lied, liste: T.p.kette || [], n: T.p.kette_n || [] }, { c: "autofill", n: T.e.autofill | 0 }, { c: "akzente", an: T.e.akzente !== false && !regieAn() }];   // (die Regie macht dann die Übergänge zwischen den Teilen)
 }
 
 async function allesSenden(imTakt) {
@@ -324,6 +325,19 @@ function masterSenden() {
     ton({ c: "master", w });
   } catch (e) { /* ohne Mastering geht es auch */ }
 }
+/* Die Regie (Tekk-Maschine 1.15, regie.py läuft unverändert mit): Fills an den Phrasengrenzen, Übergänge zwischen den Liedteilen,
+   langsame Entwicklung – plant einen Takt im Voraus. Rund 9-mal je Sekunde reicht; den Track bekommt sie nur, wenn er sich geändert hat. */
+let regieZaehler = 0;
+function regieSchritt(z) {
+  if (!pyRuf || !T.p || (regieZaehler++ & 3)) return;
+  try {
+    const stand = T.regieNr !== T.aendNr ? (T.regieNr = T.aendNr, T.p) : null;
+    const lied = T.e.lied && (T.p.kette || []).length && z[47] >= 0 ? [z[47] | 0, Math.max(1, z[48] | 0)] : null;
+    const e = { fills: T.e.fills, fill_groesse: T.e.fill_groesse, uebergaenge: T.e.uebergaenge, entwicklung: T.e.entwicklung };
+    py("regie_tick", stand, [z[0], z[1], z[2], z[18]], lied, !!(T.wechsel || z[42] || T.sprungAn), e, performance.now() / 1000).map(wandeln).forEach(ton);
+  } catch (f) { if (!regieSchritt.gemeldet) { regieSchritt.gemeldet = true; console.warn("Regie:", f); } }
+}
+function regieAn() { return T.e.uebergaenge !== "aus" && !!(T.p && (T.p.teile || []).length); }
 function ketteSenden() { ton({ c: "kette", an: T.e.lied, liste: T.p.kette || [], n: T.p.kette_n || [] }); }
 
 // ------------------------------------------------------------------------------------------------ merken, sichern, Projekte

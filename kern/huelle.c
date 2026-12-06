@@ -67,6 +67,10 @@ float *tw_aus_l(void) { return aus_l; }
 float *tw_aus_r(void) { return aus_r; }
 float *tw_zustand(void) { tm_state(zustand); return zustand; }
 uint8_t *tw_schritte(void) { return schritte; }
+/* Regie (Kern ab Tekk-Maschine 1.15): Zusatzmuster für Fills – alle 8 Spuren × 64 Schritte */
+static uint8_t zusatz[NSTEP * 7 * NT];
+uint8_t *tw_zusatz(void) { return zusatz; }
+void tw_zusatz_setzen(int maske, int stumm, int ab, int len) { tm_zusatz(maske, stumm, ab, len, (const Step *)zusatz); }
 uint8_t *tw_midi_ein(void) { return (uint8_t *)midi_ein; }
 uint8_t *tw_midi_aus(void) { return (uint8_t *)midi_aus; }
 int tw_schritt_bytes(void) { return (int)sizeof(Step); }

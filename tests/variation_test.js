@@ -115,6 +115,16 @@ function pruefe(ok, text) { geprueft++; console.log((ok ? "  ✓ " : "  ✗ ") +
     await p.click('#blatt [data-a="masterAn"]');
     await p.click('#blatt [data-a="blattZu"]').catch(() => {});
 
+    console.log("— Regie (Fills, Übergänge, Entwicklung – wie Tekk-Maschine 1.15)");
+    await T("(() => { T.p = py('wuerfeln', null, 'Techno', 'Klassisch'); T.p.g.bpm = 200; T.e.lied = true; T.e.fills = 'oft'; T.e.entwicklung = 'stark'; allesSenden(); window.__log = []; })()");
+    await warte(500);
+    await p.click("#spiel");
+    await warte(9000);
+    const arten = await T("[...new Set(window.__log.map((x) => x.c))]");
+    pruefe(arten.includes("regie_versatz") || arten.includes("zusatz") || arten.includes("regie_klang"), `die Regie schickt Befehle an den Kern (${arten.filter((x) => /regie|zusatz/.test(x)).join(", ")})`);
+    pruefe(await T("T.spielt && T.z[40] === 0"), "der Kern läuft dabei sauber weiter");
+    await steht();
+
     console.log("— Eingriff während des Würfel-Übergangs");
     await T("T.e.im_takt = true; T.e.weich = true; T.e.lied = false");
     await p.click("#spiel");

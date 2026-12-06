@@ -808,8 +808,54 @@
         R.groesse();
         const g = R.canvas.getContext("2d");
         try { R.bild.zeichnen(g, R.canvas.width, R.canvas.height, performance.now() / 1000, typeof T !== "undefined" && T.z); } catch (f) { console.warn("Ruhebild:", f); }
+        try { R.knoepfeZeichnen(g); } catch (f) { console.warn("Ruhebild-Knöpfe:", f); }
         R.uhr = setTimeout(R.lauf, R.bild.party() ? 83 : 100);   // ruhig 10, Party 12 Bilder je Sekunde
       });
+    },
+    /* ---- Würfel, Play, Stop: die einzigen Flächen, die etwas tun, ohne das Ruhebild zu beenden (wie Tekk-Maschine 1.16) ---- */
+    knoepfe: new Map(), wurfZeit: -1e9,
+    flaechen() {                                  // in CSS-Pixeln: Play und Stop oben links, der Würfel oben rechts
+      const g = 52, w = window.innerWidth;
+      return { play: [12, 12, g, g], stop: [12 + g + 10, 12, g, g], wuerfel: [w - 12 - 64, 12, 64, 64] };
+    },
+    treffer(x, y) {
+      for (const [n, [a, b, c, d]] of Object.entries(R.flaechen())) if (x >= a && x <= a + c && y >= b && y <= b + d) return n;
+      return null;
+    },
+    knopf(name) {
+      const spielt = typeof T !== "undefined" && T.spielt;
+      if (name === "wuerfel") {
+        const jetzt = performance.now();
+        if (jetzt - R.wurfZeit < 1000) return;      // schneller Doppeltipp würfelt nicht zweimal
+        R.wurfZeit = jetzt;
+        if (typeof wuerfeln === "function") wuerfeln();
+      } else if (name === "play" && !spielt && typeof A !== "undefined") A.spiel();
+      else if (name === "stop" && spielt && typeof A !== "undefined") A.spiel();
+    },
+    knoepfeZeichnen(g) {
+      const d = Math.min(2, window.devicePixelRatio || 1), spielt = typeof T !== "undefined" && !!T.spielt, t = performance.now();
+      for (const [name, [x0, y0, w0, h0]] of Object.entries(R.flaechen())) {
+        const x = x0 * d, y = y0 * d, w = w0 * d, h = h0 * d, cx = x + w / 2, cy = y + h / 2;
+        const aktiv = name === "wuerfel" || (name === "play" && !spielt) || (name === "stop" && spielt);
+        const alter = (t - R.wurfZeit) / 800, glut = name === "wuerfel" && alter < 1;
+        g.save();
+        g.beginPath(); g.roundRect(x, y, w, h, w / 3);
+        g.fillStyle = glut ? "rgba(60,34,14,.8)" : `rgba(24,16,10,${aktiv ? 0.55 : 0.35})`; g.fill();
+        g.lineWidth = 2 * d; g.strokeStyle = glut ? "rgba(255,196,92,.95)" : (aktiv ? "rgba(242,163,58,.8)" : "rgba(120,84,40,.45)"); g.stroke();
+        const farbe = glut ? "rgb(255,217,138)" : (aktiv ? "rgb(242,163,58)" : "rgb(120,90,52)");
+        g.fillStyle = farbe;
+        if (name === "play") { const r = w * 0.2; g.beginPath(); g.moveTo(cx - r * 0.7, cy - r); g.lineTo(cx - r * 0.7, cy + r); g.lineTo(cx + r, cy); g.closePath(); g.fill(); }
+        else if (name === "stop") { const r = w * 0.17; g.beginPath(); g.roundRect(cx - r, cy - r, 2 * r, 2 * r, 2 * d); g.fill(); }
+        else {
+          g.translate(cx, cy);
+          if (glut) g.rotate(alter * 2 * PI);         // kurze Drehung als Rückmeldung
+          const r = w * 0.26;
+          g.lineWidth = 2.2 * d; g.strokeStyle = farbe;
+          g.beginPath(); g.roundRect(-r, -r, 2 * r, 2 * r, r * 0.3); g.stroke();
+          for (const [a, b] of [[-0.5, -0.5], [0.5, 0.5], [0.5, -0.5], [-0.5, 0.5], [0, 0]]) { g.beginPath(); g.arc(a * r, b * r, r * 0.15, 0, 2 * PI); g.fill(); }
+        }
+        g.restore();
+      }
     },
     wecken() {
       R.an = false;
@@ -826,13 +872,22 @@
   const schluck = (e) => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };
   window.addEventListener("pointerdown", (e) => {
     R.letzteEingabe = performance.now();
-    if (R.an) { R.geschluckt.add(e.pointerId); schluck(e); }
+    if (R.an) {
+      R.geschluckt.add(e.pointerId); schluck(e);
+      const n = R.treffer(e.clientX, e.clientY);    // Würfel, Play, Stop: wirken sofort, das Ruhebild bleibt
+      if (n) { R.knoepfe.set(e.pointerId, n); R.knopf(n); }
+    }
   }, true);
   for (const art of ["pointermove", "pointerup", "pointercancel"]) {
     window.addEventListener(art, (e) => {
       if (!R.geschluckt.has(e.pointerId)) { if (art !== "pointermove" || e.buttons) R.letzteEingabe = performance.now(); return; }
       schluck(e);
-      if (art !== "pointermove") { R.geschluckt.delete(e.pointerId); R.wecken(); R.klickBis = performance.now() + 600; }
+      if (art !== "pointermove") {
+        R.geschluckt.delete(e.pointerId);
+        R.klickBis = performance.now() + 600;
+        if (R.knoepfe.has(e.pointerId)) R.knoepfe.delete(e.pointerId);
+        else R.wecken();
+      }
     }, true);
   }
   window.addEventListener("click", (e) => { if (R.an || performance.now() < R.klickBis) { schluck(e); R.klickBis = 0; } }, true);

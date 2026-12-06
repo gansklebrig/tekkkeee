@@ -65,7 +65,7 @@ async function ablauf(p, name) {
   await p.screenshot({ path: `${fotos}/${name}-ruhebild-gans-ohne.png` });
   await T(p, "T.e.gans_joint = true");
   // erste Berührung weckt nur
-  await p.touchscreen.tap(30, 30);
+  await p.touchscreen.tap(30, p.viewportSize().height - 30);   // (oben links liegen jetzt Play und Stop)
   await warte(p, 300);
   pruefe(await T(p, "!tekkRuhe.an"), "erste Berührung holt zurück");
   // Party nur mit Musik nach der eingestellten Zeit
@@ -85,10 +85,11 @@ async function ablauf(p, name) {
     pruefe(await farbe(p, x, 190, 24, 36, f, 18) > 10, `${tier} tanzt mit`);
   await p.screenshot({ path: `${fotos}/${name}-ruhebild-party.png` });
   // erste Berührung in der Party: weckt nur, Musik läuft weiter
-  const knopf = await p.locator("#spiel").boundingBox();
+  // (über dem Würfel-Knopf der App – Play/Stop oben links und der Würfel oben rechts sind jetzt Flächen des Ruhebilds)
+  const knopf = await p.locator("#wurf").boundingBox(), name1 = await T(p, "T.p.name + '|' + T.p.saat");
   await p.touchscreen.tap(knopf.x + knopf.width / 2, knopf.y + knopf.height / 2);
   await warte(p, 400);
-  pruefe(await T(p, "!tekkRuhe.an && T.spielt === true"), "erste Berührung in der Party weckt nur (Start/Stop bleibt)");
+  pruefe(await T(p, "!tekkRuhe.an && T.spielt === true") && name1 === await T(p, "T.p.name + '|' + T.p.saat"), "erste Berührung in der Party weckt nur (würfelt nicht, Start/Stop bleibt)");
   // Musik aus → wird wieder ruhig
   await schlafen(200);
   await messen(p, 40);
@@ -97,7 +98,7 @@ async function ablauf(p, name) {
   await warte(p, 500);
   m = await messen(p, 45);
   pruefe(m.pf === 0 && (await T(p, "tekkRuhe.an")), "Musik aus → die Szene beruhigt sich, das Ruhebild bleibt");
-  await p.touchscreen.tap(30, 30);
+  await p.touchscreen.tap(30, p.viewportSize().height - 30);   // (oben links liegen jetzt Play und Stop)
   await warte(p, 300);
   // Menü: ein Eintrag „Ruhebild jetzt zeigen“ – mit Musik gleich Party, sonst ruhig
   await zurueck();
@@ -116,7 +117,7 @@ async function ablauf(p, name) {
   pruefe(await T(p, "tekkRuhe.an && !document.getElementById('ruhe').hidden"), "„Ruhebild jetzt zeigen“ ohne Musik: das Ruhebild kommt");
   m = await messen(p, 20);
   pruefe(m.pf === 0, "… ruhig, weil keine Musik läuft");
-  await p.touchscreen.tap(30, 30);
+  await p.touchscreen.tap(30, p.viewportSize().height - 30);   // (oben links liegen jetzt Play und Stop)
   await warte(p, 300);
   await musik(true);
   await zurueck();
@@ -127,9 +128,39 @@ async function ablauf(p, name) {
   pruefe(await T(p, "tekkRuhe.an && !T.blatt"), "„Ruhebild jetzt zeigen“ mit Musik: das Ruhebild kommt, das Menü ist zu");
   m = await messen(p, 40);
   pruefe(m.pf === 1, "… gleich als Party");
-  await p.touchscreen.tap(30, 30);
+  const vp = p.viewportSize();
+  await p.touchscreen.tap(vp.width / 2, vp.height - 40);
   await warte(p, 300);
   pruefe(await T(p, "!tekkRuhe.an && T.spielt === true"), "erste Berührung weckt nur");
+  // Würfel, Play, Stop im Ruhebild: wirken, ohne es zu beenden (wie Tekk-Maschine 1.16)
+  const mitte = (n) => p.evaluate((n) => { const [x, y, w, h] = tekkRuhe.flaechen()[n]; return [x + w / 2, y + h / 2]; }, n);
+  await musik(false);
+  pruefe(await schlafen(1000), "Ruhebild (Musik steht)");
+  let [x, y] = await mitte("play");
+  await p.touchscreen.tap(x, y);
+  await p.waitForFunction("T.spielt", null, { timeout: 3000 }).catch(() => {});
+  pruefe(await T(p, "tekkRuhe.an && T.spielt"), "Play im Ruhebild startet die Musik, das Ruhebild bleibt");
+  const name0 = await T(p, "T.p.name + '|' + T.p.saat");
+  [x, y] = await mitte("wuerfel");
+  await p.touchscreen.tap(x, y);
+  await warte(p, 120);
+  await p.touchscreen.tap(x, y);                                // schneller Doppeltipp
+  await p.waitForFunction("!wurfLaeuft", null, { timeout: 10000 }).catch(() => {});
+  await warte(p, 400);
+  pruefe(await T(p, "tekkRuhe.an") && (await T(p, "T.p.name + '|' + T.p.saat")) !== name0, "Würfel im Ruhebild: neuer Track, das Ruhebild bleibt");
+  pruefe(await T(p, "T.rueck.length") >= 1 && await T(p, "performance.now() - tekkRuhe.wurfZeit > 100"), "Doppeltipp würfelt nicht zweimal");
+  await p.screenshot({ path: `${fotos}/${name}-ruhebild-knoepfe.png` });
+  [x, y] = await mitte("stop");
+  await p.touchscreen.tap(x, y);
+  await p.waitForFunction("!T.spielt", null, { timeout: 3000 }).catch(() => {});
+  pruefe(await T(p, "tekkRuhe.an && !T.spielt"), "Stop im Ruhebild hält an, das Ruhebild bleibt");
+  await p.touchscreen.tap(vp.width / 2, vp.height / 2);
+  await warte(p, 300);
+  pruefe(await T(p, "!tekkRuhe.an"), "ein Tipp daneben beendet das Ruhebild");
+  await schlafen(1000);
+  await p.keyboard.press("a");
+  await warte(p, 200);
+  pruefe(await T(p, "!tekkRuhe.an"), "eine Taste beendet es");
   await musik(false);
   await p.evaluate(() => { T.e.party_ruhebild = 300; T.e.gans_joint = true; lagern("tekk.e", T.e); window.TEKK_RUHE_TEST = false; });
 }

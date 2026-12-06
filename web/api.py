@@ -23,6 +23,7 @@ import mastering                                   # noqa: E402
 import modell as M                                 # noqa: E402
 import presets as PR                               # noqa: E402
 import pads                                        # noqa: E402
+import regie                                       # noqa: E402
 import wechsel                                     # noqa: E402
 
 
@@ -406,6 +407,37 @@ def kette_ab_hier(p, vorn, m, saat=0):
     return list(generator.kette_ab_hier(p, int(vorn), int(m), saat=int(saat)))
 
 
+# ---- Regie (wie Tekk-Maschine 1.15): Fills, Übergänge zwischen Liedteilen, Entwicklung – regie.py unverändert ----
+_R_RAUS = []
+_R = regie.Regie(lambda **k: _R_RAUS.append(k))
+_R_P = [None]
+
+
+def regie_tick(p=None, z=None, lied=None, pausiert=False, e=None, jetzt=0.0):
+    """p: der Track (nur wenn er sich geändert hat) · z: [spielt, schritt, muster, takt im muster] · lied: [stelle, rest] oder None
+    → die Befehle für die Ton-Maschine"""
+    if p is not None:
+        if _R_P[0] is not None and (p.get("name"), p.get("saat")) != (_R_P[0].get("name"), _R_P[0].get("saat")):
+            _R.zuruecksetzen()                     # neuer Track: die Regie fängt frisch an
+        _R_P[0] = p
+    if _R_P[0] is None or not z:
+        return []
+    zz = [0.0] * 64
+    zz[0], zz[1], zz[2], zz[18] = float(z[0]), float(z[1]), float(z[2]), float(z[3])
+    try:
+        _R.tick(_R_P[0], e or {}, zz, lied=tuple(lied) if lied else None, jetzt=float(jetzt), pausiert=bool(pausiert))
+    except Exception:
+        pass
+    raus = list(_R_RAUS)
+    del _R_RAUS[:]
+    return raus
+
+
+def regie_info():
+    return {k: [regie.TEXTE[k][0], [[w, regie.TEXTE[k][1].get(w, w)] for w in werte]]
+            for k, werte in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG))}
+
+
 # ---- Mastering (wie Tekk-Maschine 1.10/1.11): der Kern hat es ab Werk aus – die Werte kommen von hier ----
 def master_werte(e, stil, stufe=1):
     return mastering.werte(e or {}, stil, int(stufe))
@@ -427,7 +459,7 @@ def wechsel_ende():
 
 
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
-                                    kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
+                                    kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}

@@ -332,3 +332,13 @@ Gelöschtes lässt sich zurückholen.
   volle Schritte beim Speichern (1.13).
 - Bewusst nicht auf dem Handy: Mikro-Eingang mit Gain und Autotune, Aufnahmen schneiden und eigene Pad-Bänke aus Aufnahmen
   (die App hat keinen Audio-Eingang).
+
+## Neu in 1.49 (Kern der Tekk-Maschine 1.16)
+
+- **Würfel, Play und Stop im Ruhebild** (wie Tekk-Maschine 1.16): Play und Stop oben links, der Würfel oben rechts, in den
+  Glut-Farben. Sie wirken, ohne das Ruhebild zu beenden – der Würfel dreht sich kurz, ein schneller zweiter Tipp würfelt nicht
+  noch einmal; Play ist gedimmt, solange Musik läuft, Stop, solange sie steht. Auch ohne Musik zu sehen (Play startet).
+  Jeder Tipp woanders und jede Taste holen wie bisher nur die App zurück.
+- **Klingt wie ein fertiges Lied** (Regie der Tekk-Maschine 1.15, dieselbe Datei läuft mit): Fills an den Phrasengrenzen,
+  Übergänge zwischen den Liedteilen (Riser, Einschlag, Hall-Fahne …), langsame Entwicklung innerhalb der Teile, Liedformen je
+  Stil und Stimmung. Einstellbar unter ☰ → „Klingt wie ein fertiges Lied“ (Fills, Fill-Größe, Übergänge, Entwicklung).

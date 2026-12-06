@@ -470,6 +470,9 @@ function menue() {
     `<div class="reihe"><span class="leise">${titel}:</span>` + werte.map(([v, n]) =>
       `<button class="chip klein${varEinst(k) === v ? " an" : ""}" data-a="varEinst" data-k="${k}" data-v="${v}">${n}</button>`).join("") + `</div>`).join("") +
     `<div class="leise" style="margin-top:4px">Play startet bei: ▶ ${I().muster_namen[startVariation()]}</div>`, VAR_EINST.var_tippen[1].find((x) => x[0] === varEinst("var_tippen"))[1]);
+  h += klapp("menue:regie", "Klingt wie ein fertiges Lied", () => { const ri = T.regieInfo || (T.regieInfo = py("regie_info"));
+    return Object.entries(ri).map(([k, [titel, werte]]) => `<div class="reihe"><span class="leise">${esc(titel)}:</span>` + werte.map(([v, n]) =>
+      `<button class="chip klein${(T.e[k] || { fills: "normal", fill_groesse: "gemischt", uebergaenge: "normal", entwicklung: "sanft" }[k]) === v ? " an" : ""}" data-a="regieEinst" data-k="${k}" data-v="${esc(v)}" title="${esc(n)}">${esc(v)}</button>`).join("") + `</div>`).join(""); });
   h += klapp("menue:master", "Mastering – klingt wie fertig produziert", masterHTML, T.e.master_an !== false ? "an" : "aus");
   h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
     <button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button>
@@ -1051,6 +1054,7 @@ const A = {
   masterAn() { T.e.master_an = T.e.master_an === false; masterSenden(); geaendert(); blattNeu(); },
   masterEinfach() { T.e.master_einfach = !T.e.master_einfach; masterSenden(); geaendert(); blattNeu(); },
   masterWert(el) { const k = el.dataset.k, v = el.dataset.v; T.e[k] = /^[0-9.]+$/.test(v) ? +v : v; masterSenden(); geaendert(); blattNeu(); },
+  regieEinst(el) { T.e[el.dataset.k] = el.dataset.v; einstBefehle().forEach(ton); geaendert(); blattNeu(); },
   varEinst(el) { T.e[el.dataset.k] = el.dataset.v; geaendert(); blattNeu(); },
   musterKopie() {
     const frei = freierPlatz();
