@@ -123,6 +123,8 @@ function pruefe(ok, text) { geprueft++; console.log((ok ? "  ✓ " : "  ✗ ") +
     const arten = await T("[...new Set(window.__log.map((x) => x.c))]");
     pruefe(arten.includes("regie_versatz") || arten.includes("zusatz") || arten.includes("regie_klang"), `die Regie schickt Befehle an den Kern (${arten.filter((x) => /regie|zusatz/.test(x)).join(", ")})`);
     pruefe(await T("T.spielt && T.z[40] === 0"), "der Kern läuft dabei sauber weiter");
+    pruefe(await T("!(T.p.teile || []).length || /\\d\\/\\d/.test(T.regieText || '')"), `Teil-Anzeige im Kopf: „${await T("T.regieText || ''")}“`);
+    await p.screenshot({ path: `${fotos}/regie-teil-anzeige.png` });
     await steht();
 
     console.log("— Eingriff während des Würfel-Übergangs");

@@ -430,7 +430,7 @@ def regie_tick(p=None, z=None, lied=None, pausiert=False, e=None, jetzt=0.0):
         pass
     raus = list(_R_RAUS)
     del _R_RAUS[:]
-    return raus
+    return {"befehle": raus, "text": _R.text if z[0] > 0.5 else ""}      # text: „Aufbau 2/4 – Drop in 8 Takten“
 
 
 def regie_info():

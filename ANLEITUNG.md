@@ -341,4 +341,6 @@ Gelöschtes lässt sich zurückholen.
   Jeder Tipp woanders und jede Taste holen wie bisher nur die App zurück.
 - **Klingt wie ein fertiges Lied** (Regie der Tekk-Maschine 1.15, dieselbe Datei läuft mit): Fills an den Phrasengrenzen,
   Übergänge zwischen den Liedteilen (Riser, Einschlag, Hall-Fahne …), langsame Entwicklung innerhalb der Teile, Liedformen je
-  Stil und Stimmung. Einstellbar unter ☰ → „Klingt wie ein fertiges Lied“ (Fills, Fill-Größe, Übergänge, Entwicklung).
+  Stil und Stimmung, zweiter Takt mit Plan, gehaltene Melodien. Einstellbar unter ☰ → „Klingt wie ein fertiges Lied“ (Fills,
+  Fill-Größe, Übergänge, Entwicklung). Oben im Kopf steht beim Spielen, wo das Lied ist („Aufbau 2/4 – Drop in 8 Takten“);
+  die Klang-Seite „Hülle“ hat den neuen Regler „Filter-Anstieg“.

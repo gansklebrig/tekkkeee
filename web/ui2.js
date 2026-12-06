@@ -682,13 +682,15 @@ function kopfZeichnen() {
   const p = T.p;
   $("#tempo b").textContent = Math.round(p.g.bpm);
   $("#lage b").textContent = I().muster_namen[p.akt] + " " + ((p.titel || [])[p.akt] || "");
-  $("#lage small").textContent = tonartText() + " · " + (p.datei || p.name || "");
+  // läuft das Lied mit Liedteilen: „Aufbau 2/4 – Drop in 8 Takten“ (Regie), sonst Tonart und Name
+  $("#lage small").textContent = T.spielt && T.regieText ? T.regieText : tonartText() + " · " + (p.datei || p.name || "");
   $("#stil b").textContent = T.e.stil;
   $("#stil small").textContent = T.e.art;
   $("#spiel").classList.toggle("an", T.spielt);
   const g = $("#bpm-gross");
   if (g) g.textContent = Math.round(p.g.bpm);
 }
+window.kopfZeichnen = kopfZeichnen;
 function zeichnen() {
   if (!T.p || !T.info) return;
   if (T.ansicht === "muster") T.ansicht = "live";     // die Muster wohnen jetzt auf der Live-Seite

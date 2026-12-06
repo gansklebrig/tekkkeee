@@ -334,7 +334,9 @@ function regieSchritt(z) {
     const stand = T.regieNr !== T.aendNr ? (T.regieNr = T.aendNr, T.p) : null;
     const lied = T.e.lied && (T.p.kette || []).length && z[47] >= 0 ? [z[47] | 0, Math.max(1, z[48] | 0)] : null;
     const e = { fills: T.e.fills, fill_groesse: T.e.fill_groesse, uebergaenge: T.e.uebergaenge, entwicklung: T.e.entwicklung };
-    py("regie_tick", stand, [z[0], z[1], z[2], z[18]], lied, !!(T.wechsel || z[42] || T.sprungAn), e, performance.now() / 1000).map(wandeln).forEach(ton);
+    const a = py("regie_tick", stand, [z[0], z[1], z[2], z[18]], lied, !!(T.wechsel || z[42] || T.sprungAn), e, performance.now() / 1000);
+    a.befehle.map(wandeln).forEach(ton);
+    if (a.text !== (T.regieText || "")) { T.regieText = a.text; if (window.kopfZeichnen) window.kopfZeichnen(); }
   } catch (f) { if (!regieSchritt.gemeldet) { regieSchritt.gemeldet = true; console.warn("Regie:", f); } }
 }
 function regieAn() { return T.e.uebergaenge !== "aus" && !!(T.p && (T.p.teile || []).length); }
