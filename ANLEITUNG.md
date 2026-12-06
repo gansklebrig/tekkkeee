@@ -2069,3 +2069,11 @@ Ablaufzeit).
   - REC allein bleibt die Pad-Ebene (REC + Nummern-Taste usw.) und nimmt nie auf. Hältst du REC lange allein, steht
     der Hinweis „ADMIN + REC zusammen 5 s halten“.
 - Mitschnitt (ALT + REC), Mikro-Aufnahme (REC + PLAY) und die Aufnahme-Knöpfe im Bild bleiben wie bisher: 5 s halten.
+
+## Neu in Version 1.26 – MIDI-Weg und Bühnen-Check nur noch im Menü
+
+- **MIXER** führt immer zum Mischer. Der MIDI-Weg kommt nicht mehr per Taste.
+- **MENU → ganz oben, Abschnitt „Bühne“**: dort stehen jetzt gut sichtbar
+  - **🔀 MIDI-Weg ▸** (Takt, Thru, Kanäle als Bild) und
+  - **✓ Bühnen-Check ▸** (spielt einen Testton).
+- Aus beiden Seiten geht es mit MIXER oder BACK zurück zum Mischer.

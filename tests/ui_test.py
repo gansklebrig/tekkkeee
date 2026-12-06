@@ -2143,9 +2143,7 @@ if tekk.zg.da:
     _cmd_c = app.ton.cmd
     app.ton.cmd = lambda **k: (gesendet_c.append(k), _cmd_c(**k))[1]
     tt("MIXER")
-    pruef(app.mixseite == 2 and not app.gm.check.laeuft, "MIXER nochmal = MIDI-Weg – der Bühnen-Check (Testton!) startet nie per Taste")
-    tt("MIXER")
-    pruef(app.mixseite == 0, "MIXER nochmal = wieder der Mischer")
+    pruef(app.mixseite == 0 and not app.gm.check.laeuft, "MIXER nochmal = bleibt Mischer – MIDI-Weg und Bühnen-Check nie per Taste")
     app.mixseite_zeigen(1)                        # Bühnen-Check nur übers Menü
     pruef(app.mixseite == 1 and app.gm.check.laeuft, "Menü → Bühnen-Check: er läuft sofort los")
     weg_warten(lambda: app.gm.check.wartet_auf_antwort() and any(k.get("c") == "din_roh" for k in gesendet_c), 6)
@@ -2167,9 +2165,12 @@ if tekk.zg.da:
     zg_.auftritt.setzen(False, warten=True)           # (der Check schaltet am Ende den Auftritts-Modus ein)
     tt("MIXER")
     pruef(app.mixseite == 0, "MIXER im Bühnen-Check = zurück zum Mischer")
-    tt("MIXER")
+    app.menue()
+    _z = next((z_ for z_ in app.liste.zeilen if isinstance(z_, dict) and z_.get("text", "").startswith("🔀 MIDI-Weg")), None)
+    pruef(_z is not None and app.liste.zeilen.index(_z) < 6, "Menü: „🔀 MIDI-Weg ▸“ gut sichtbar ganz oben (Abschnitt Bühne)")
+    _z["ok"]()
     weg_warten(lambda: app.gm.bild is not None)
-    pruef(app.mixseite == 2 and app.gm.bild is not None, "MIXER nochmal = MIDI-Weg (Bild aus midiweg.bild_daten)")
+    pruef(app.mixseite == 2 and app.gm.bild is not None and app.liste is None, "Menü → MIDI-Weg (Bild aus midiweg.bild_daten)")
     foto("55-midi-weg")
     _vor = json.load(open(zg_.midiweg.PFAD, encoding="utf-8"))
     tt("DOWN")
@@ -2186,7 +2187,7 @@ if tekk.zg.da:
     pruef(app.midiweg_zeile("weg:", ":kanal_rein")["wert"] == "alle Kanäle", "Regler 1 drücken = Grundwert (alle Kanäle)")
     foto("56-midi-weg-keytar")
     tt("MIXER")
-    pruef(app.mixseite == 0, "MIXER nochmal = wieder der Mischer")
+    pruef(app.mixseite == 0, "MIXER im MIDI-Weg = wieder der Mischer")
     # keine Taste schaltet die Takt-Quelle – in keiner Ansicht und keiner Seite
     _takt = zg_.midiweg.takt()["modus"]
     for a_, ms_ in (("raster", 0), ("klang", 0), ("mischer", 0), ("mischer", 1), ("mischer", 2), ("muster", 0), ("muster", 1), ("muster", 2)):

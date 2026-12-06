@@ -417,7 +417,7 @@ def _seiten_karte(app):
     if a == "raster" and app.rmodus == "fein":
         k["PAD"] = ("Raster · Fein an", VIOLETT)
     if a == "mischer" and zg.da:
-        k["MIXER"] = (("Mischer · nochmal: MIDI-Weg", "Bühnen-Check · MIXER: Mischer", "MIDI-Weg · nochmal: Mischer")[app.mixseite % 3], GOLD)
+        k["MIXER"] = (("Mischer", "Bühnen-Check · MIXER: Mischer", "MIDI-Weg · MIXER: Mischer")[app.mixseite % 3], GOLD)
     if a == "muster":
         k["ZS3"] = (("Spielen · nochmal: Lied", "Lied · nochmal: Spielen", "Mehr · nochmal: Lied", "Effekt-Pult · nochmal: Mehr", "Bühne · nochmal: Spielen")[app.mseite], GOLD)
         k["ALT"] = (("Effekt-Pult · halten: Schnellgriffe" if app.mseite == 0 else "Spielen · halten: Schnellgriffe"), VIOLETT if app.mseite == 3 else dunkler(VIOLETT, 0.25))
@@ -600,8 +600,8 @@ def _antippen(app, name):
         app.kseite = (app.kseite + 1) % len(app.klang_seiten())
     elif app.ansicht == a == "muster":
         app.mseite = (1, 0, 1, 2, 0)[app.mseite]               # Spielen ⇄ Lied; aus „Mehr“ und dem Effekt-Pult eine Stufe zurück; Bühne → Spielen
-    elif app.ansicht == a == "mischer" and zg.da:              # Mischer ⇄ MIDI-Weg. Der Bühnen-Check (spielt einen Testton!)
-        app.mixseite = 0 if app.mixseite else 2                # liegt seit 1.24 nur noch im Menü – nie aus Versehen per Taste
+    elif app.ansicht == a == "mischer" and zg.da:              # MIDI-Weg und Bühnen-Check liegen seit 1.26 nur im Menü
+        app.mixseite = 0                                       # (Abschnitt „Bühne“ ganz oben) – MIXER führt immer zum Mischer
     elif a == "mischer":
         app.mixseite = 0
     app.ansicht = a

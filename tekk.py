@@ -664,7 +664,7 @@ class App:
         self.laeuft = True
         self.gedrueckt = {}
         self.rollen = None                 # Schnellrollen in Listen (▲/▼ gehalten, siehe steuerung.rollen_takt)
-        self.mixseite = 0                  # MIXER-Fenster: 0 Mischer · 2 MIDI-Weg (nochmal MIXER) · 1 Bühnen-Check (nur übers Menü)
+        self.mixseite = 0                  # MIXER-Fenster: 0 Mischer · 1 Bühnen-Check / 2 MIDI-Weg nur übers Menü (Abschnitt „Bühne“ ganz oben)
         self.midiweg_wahl = 0              # MIDI-Weg-Seite: gewähltes Gerät links (▲ ▼)
         self.rec_halt = None               # REC (oder REC-Ebene + PLAY) muss 5 s gehalten werden: (HalteTaste, Text)
         self.gm = GM.Gemeinsam(self, protokoll)   # gemeinsame Bibliothek: MIDI-Weg, Leiste, Bühnen-Check (nichts davon wartet)
@@ -2599,6 +2599,12 @@ class App:
             z = [{"text": az["text"], "farbe": B.ROT, "wert": lambda az=az: az.get("wert", "") + " · keine Updates, nichts im Hintergrund", "ok": self.auftritt_aus}]
         else:
             z = [{"text": "Auftritts-Modus ist an – ausschalten", "farbe": B.ROT, "wert": lambda: "keine Updates, nichts im Hintergrund", "ok": self.auftritt_aus}] if auftritt else []
+        if zg.da:                                              # gut sichtbar ganz oben – nie mehr per Taste (ab 1.26)
+            z += [{"kopf": True, "text": "Bühne"},
+                  {"text": "🔀 MIDI-Weg ▸", "wert": lambda: "Takt, Thru, Kanäle als Bild", "farbe": B.GOLD2,
+                   "ok": lambda: self.mixseite_zeigen(2)},
+                  {"text": "✓ Bühnen-Check ▸", "wert": lambda: "spielt einen Testton", "farbe": B.GOLD2,
+                   "ok": lambda: self.mixseite_zeigen(1)}]
         z += [{"kopf": True, "text": "Projekt"},
              {"text": "Speichern", "wert": lambda: self.projekt.get("datei", "noch ohne Namen"), "ok": self.speichern},
              {"text": "Als neues Projekt speichern", "ok": lambda: self.speichern(True)},
@@ -2753,7 +2759,7 @@ class App:
                                "dreh": lambda d=1, sch=sch: gm.weiter(sch, 1), "hinweis": zl.get("hinweis", "")})
         if not zeilen:
             zeilen.append({"text": "MIDI-Weg wird gelesen …", "farbe": B.TX2})
-        zeilen.append({"text": "MIDI-Weg als Bild ▸ (MIXER nochmal)", "ok": lambda: self.mixseite_zeigen(2)})
+        zeilen.append({"text": "MIDI-Weg als Bild ▸", "ok": lambda: self.mixseite_zeigen(2)})
         zeilen.append({"text": "Bühnen-Check ▸ (spielt einen Testton)", "ok": lambda: self.mixseite_zeigen(1)})
         zeilen.append({"text": "Gemeinsame Bibliothek", "wert": lambda: zg.herkunft(), "farbe": B.TX2})
         return zeilen
