@@ -2034,3 +2034,17 @@ dasselbe Problem hat: Im normalen Lauf nicht (10 Bilder/s, gleichmäßig, Ente �
 - Last je Bild unverändert (Ruhebild 800 × 480: ~6–8 ms auf dem PC, 10 Bilder/s).
 - Test: `tests/ruhebild_test.py` – simulierte Uhr mit verspäteten Bildern (0,3 / 2 / 6 s): Ente höchstens 4 px je Bild,
   danach wieder im Gleichschritt, Last je Bild.
+
+## Neu in Version 1.23 – Das Ruhebild bleibt für immer an
+
+Nach längerer Zeit ohne Eingabe konnte das Bild schwarz werden. Die Hauptursache lag im Mischpult (das Energiesparen des
+Zynthian, ab Werk nach 10 Minuten: Bildschirm, Hintergrundlicht und Prozessor herunter) – das stellt ZynSimple ab 11.03
+ab. In der Tekk-Maschine:
+- `sitzung.sh` schaltet wie bisher Bildschirmschoner und DPMS aus (`xset s off -dpms s noblank`) und jetzt zusätzlich
+  das **Hintergrundlicht an** – es konnte aus dem Energiesparen des Mischpults heraus aus geblieben sein.
+- Die ZynSimple-Wache prüft jede Minute in jedem Programm nach (Schoner, DPMS, Licht, Prozessor) und schreibt eine Zeile
+  `BILD …` ins Protokoll, falls etwas das Bild ausgeschaltet hatte.
+- Das Ruhebild selbst hat keine Ablaufzeit: es endet nur durch eine Eingabe oder für das Update-Bild.
+
+Test: `tests/bild_an_test.py` (Sitzung setzt xset und Licht, kein Programmteil schaltet das Bild ab, Ruhebild ohne
+Ablaufzeit).
