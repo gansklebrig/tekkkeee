@@ -1142,6 +1142,65 @@ static inline float weich_grenze(float x) {
     return x < 0 ? -y : y;
 }
 
+/* Lückenfahne (ab 1.18): solange Musik läuft, wird es nie ganz still. Gewollte Lücken (Echo-Loch, Version ohne Kick, Drop-outs,
+   Pausen, Stille vor dem Drop) dürfen auf der Bühne nie wie ein abreißender Ton klingen. Ein eigener, langer Nachhall hört immer
+   mit (die fertige Summe, unter 150 Hz abgeschnitten); fällt die Summe länger als 30 ms unter −36 dBFS, blendet sein Ausklang ein
+   und hält den Pegel bei rund −33 dBFS RMS – eine Hall-Fahne aus dem, was eben spielte. Kommt Musik zurück, geht sie in gut 0,1 s
+   weg. Bei Stop nie. Kostet je Wert vier Kammfilter und zwei Allpässe. */
+#define LF_NC 4
+#define LF_CMAX 8192
+static struct {
+    float sr, c[LF_NC][LF_CMAX], cs[LF_NC], a[2][2048], hp, em, eml, emr, ef, es, g, kh, kem, kef, kes, kauf, kab;
+    int cn[LF_NC], ci[LF_NC], an[2], ai[2], still, warte;
+} LF;
+static const float LF_SCHWELLE = 2.5e-4f;                    /* −36 dBFS (Leistung, 25 ms): darunter gilt es als Lücke */
+static const float LF_SOLL = 5.0e-4f;                        /* −33 dBFS RMS: so laut hält die Fahne die Lücke */
+static const float LF_GMAX = 300.0f;                         /* höchstens +50 dB auf den Ausklang */
+static void lf_init(float sr) {
+    static const int cl[LF_NC] = {1557, 1617, 1491, 1422}, al[2] = {556, 441};
+    memset(&LF, 0, sizeof(LF));
+    LF.sr = sr;
+    for (int j = 0; j < LF_NC; j++) { int n = (int)(cl[j] * sr / 44100.0f * 1.6f); LF.cn[j] = n < 16 ? 16 : (n > LF_CMAX ? LF_CMAX : n); }
+    for (int j = 0; j < 2; j++) { int n = (int)(al[j] * sr / 44100.0f); LF.an[j] = n < 8 ? 8 : (n > 2048 ? 2048 : n); }
+    LF.kh = 1.0f - expf(-2.0f * PI * 150.0f / sr);
+    LF.kem = 1.0f - expf(-1.0f / (0.025f * sr)); LF.kef = 1.0f - expf(-1.0f / (0.06f * sr)); LF.kes = 1.0f - expf(-1.0f / (0.004f * sr));
+    LF.kauf = 1.0f - expf(-1.0f / (0.03f * sr)); LF.kab = 1.0f - expf(-1.0f / (0.12f * sr));
+    LF.warte = (int)(0.03f * sr);
+}
+float tm_luecke_pegel(void) { return LF.g; }
+static inline void luecke(float *l, float *r) {
+    if (LF.sr != E.sr) lf_init(E.sr);
+    float x = 0.5f * (*l + *r);
+    LF.hp += (x - LF.hp) * LF.kh;
+    float ein = (x - LF.hp) * 0.04f + 1e-18f, acc = 0;
+    for (int j = 0; j < LF_NC; j++) {
+        float y = LF.c[j][LF.ci[j]];
+        LF.cs[j] = y * 0.7f + LF.cs[j] * 0.3f;
+        LF.c[j][LF.ci[j]] = ein + LF.cs[j] * 0.955f;
+        if (++LF.ci[j] >= LF.cn[j]) LF.ci[j] = 0;
+        acc += y;
+    }
+    for (int j = 0; j < 2; j++) {
+        float bo = LF.a[j][LF.ai[j]], y = bo - acc;
+        LF.a[j][LF.ai[j]] = acc + bo * 0.5f;
+        if (++LF.ai[j] >= LF.an[j]) LF.ai[j] = 0;
+        acc = y;
+    }
+    LF.em += (x * x - LF.em) * LF.kem;
+    LF.eml += (*l * *l - LF.eml) * LF.kef; LF.emr += (*r * *r - LF.emr) * LF.kef;      /* Lage der Musik: die Fahne steht, wo sie klang */
+    LF.ef += (acc * acc - LF.ef) * LF.kef;
+    LF.es += (acc * acc - LF.es) * LF.kes;
+    if (E.playing && LF.em < LF_SCHWELLE) { if (LF.still < LF.warte) LF.still++; } else LF.still = 0;
+    float ziel = 0;
+    if (LF.still >= LF.warte) { ziel = sqrtf(LF_SOLL / (LF.ef + 1e-12f)); if (ziel > LF_GMAX) ziel = LF_GMAX; }
+    LF.g += (ziel - LF.g) * (ziel > LF.g ? LF.kauf : LF.kab);
+    if (LF.g > 1e-4f) {                                       /* nie lauter als die Fahne sein soll – auch wenn die Musik zurückkommt */
+        float g = LF.g, gk = sqrtf(2.0f * LF_SOLL / (LF.es + 1e-12f)); if (gk < g) g = gk;
+        float o = clampf(acc * g, -0.06f, 0.06f), mi = 0.5f * (LF.eml + LF.emr) + 1e-9f;      /* ganz still: in der Mitte */
+        *l += o * sqrtf((LF.eml + 1e-9f) / mi); *r += o * sqrtf((LF.emr + 1e-9f) / mi);
+    }
+}
+
 static void render(int n, int off, const float *inL, const float *inR, float *oL, float *oR) {
     static float b[CH], sd[CH], sr_[CH], sx[CH];
     static float busB[2][CH], busM[2][CH];                     /* Bus-Gruppen fürs Mastering: Bass (Spur 5) und Musik (Spur 6, 7) */
@@ -1510,6 +1569,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             l *= E.lim; r *= E.lim; if (E.lim < E.limmin) E.limmin = E.lim;
         }
         if (MS.aktiv) ms_wert(ms_l, ms_r, &l, &r);
+        luecke(&l, &r);                                          /* Lückenfahne: nie ganz still, solange Musik läuft */
         if (fabsf(l) > E.mpeak[0]) E.mpeak[0] = fabsf(l);
         if (fabsf(r) > E.mpeak[1]) E.mpeak[1] = fabsf(r);
         oL[off + i] = clampf(l, -1, 1); oR[off + i] = clampf(r, -1, 1);

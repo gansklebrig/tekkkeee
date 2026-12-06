@@ -261,7 +261,7 @@ def fill_bauen(name, ctx, r):
         if name in ("tom_lauf_gross", "tom_build"):
             kl.append(("becken", 16, 1, 0.9))
     elif name in ("pause", "pause_becken"):
-        ab = r.choice([12, 14]) if name == "pause" else r.choice([8, 12])
+        ab = r.choice([12, 14]) if name == "pause" else r.choice([12, 12])      # höchstens ein Schlag Stille (ab 1.18; die Lückenfahne hält sie hörbar)
         for t in range(M.NT):
             if t != 7:
                 still.setdefault(t, []).extend(range(ab, 16))

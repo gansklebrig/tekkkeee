@@ -1938,3 +1938,21 @@ Die F-Halte-Tasten (z. B. „Mikro-Aufnahme“ auf F1–F4) bleiben, wie sie sin
 Tests (bei jedem Hochladen): `tests/midi_gemeinsam_test.py` (DinLeser, Thru-Latenz gegen 1.16, Testton, Rückfall ohne
 Bibliothek), `tests/gemeinsam2_test.py` (API-2-Test der Bibliothek gegen die Ersatzkopie), Zufallstest ohne Bibliothek,
 `tests/ui_test.py` (Leiste, Bühnen-Check, MIDI-Weg mit Bildschirmfotos, keine Taste schaltet den Takt, REC 4,9 s nein – 5 s ja).
+
+## Neu in Version 1.18: nie still, solange Musik läuft
+
+Dub hatte seit 1.12 Stellen, an denen es für 300 ms und mehr fast ganz still wurde (Echo-Loch, Version ohne Kick, Drop-outs –
+z. B. Dub, Saat 2, Variation A2: Spitze 0,0025). Auch Übergänge, die von Dub kamen, und einzelne Intros und Breaks in Psy-Bounce,
+Hip-Hop, Glitch-Hop und Dubstep fielen kurz ins Nichts. Auf der Bühne klingt das wie ein abreißender Ton. Jetzt:
+
+- **Lückenfahne im Klang-Kern:** ein eigener langer Nachhall hört immer mit. Fällt die Summe länger als 30 ms unter −36 dBFS,
+  blendet sein Ausklang ein und hält die Lücke bei rund −33 dBFS – eine Hall-Fahne aus dem, was eben spielte, an derselben Stelle
+  im Panorama. Kommt die Musik zurück, ist sie nach gut 0,1 s weg. Gewollte Lücken bleiben Lücken, nur nie mehr tot.
+  Bei Stop kommt sie nicht (danach darf es still sein).
+- Die Pause im Fill „Pause und Becken“ ist höchstens noch einen Schlag lang (die Stille vor dem Drop war es schon).
+- Gemessen (`tests/stille_test.py`, bei jedem Hochladen): alle 18 Stile, mehrere Saaten, jede Variation allein, ganze Lieder mit
+  Kette, Fills („oft“) und Übergängen („viel“) – kein Fenster von 300 ms unter −45 dBFS RMS; das leiseste lag bei rund −39 dBFS.
+  Die Genre-Identität (Dub mit Echo-Würfen und Version) bleibt, wie sie war.
+- **Ton-Neustart durch Musikpausen gibt es nicht:** die Oberfläche startet die Ton-Maschine nur neu, wenn deren Zähler steht (sie
+  antwortet nicht mehr) – nie wegen leiser Musik. Die Wache von ZynSimple zählt nur Aussetzer und misst keinen Pegel. Eine Lücke
+  löst also weder „KEIN TON“ noch einen Fehlerbericht aus („KEIN TON“ heißt: der Ton-Server fehlt).

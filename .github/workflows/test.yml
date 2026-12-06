@@ -50,6 +50,8 @@ jobs:
         run: python3 tests/melodie_test.py
       - name: Wie ein fertiges Lied (zwei Takte mit Plan, Fills, Liedformen mit Spannungskurve, Übergänge, Entwicklung, gehaltene Melodien, Begrenzer, Rechenlast)
         run: python3 tests/lied_test.py
+      - name: Nie still, solange Musik läuft (alle Stile, Variationen, Lieder mit Übergängen – kein Fenster von 300 ms unter −45 dBFS)
+        run: python3 tests/stille_test.py 1,2 30
       - name: Genre-Identität (Klassifikator erkennt den Stil ≥ 90 %, Pflicht ≥ 95 %, Verbote nie, Dub-Mischpult – ohne Ton)
         run: python3 tests/genre_identitaet_test.py
       - name: MIDI-Thru und Handpan, eigener Weg ohne Bibliothek (Running Status, nichts gemischt, keine Rückkopplung, nur mithören, keine Spur-Noten nach außen)
