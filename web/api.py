@@ -372,6 +372,11 @@ def _nachfuehren(stand):
     for t, sp in enumerate((stand.get("p") or [])[:M.NT]):
         if isinstance(sp, dict):
             p["spuren"][t]["p"].update({k: v for k, v in sp.items() if k in p["spuren"][t]["p"]})
+    mu = stand.get("mu")                               # Schritte aus dem Raster: ab jetzt schickt der Übergang diese
+    if isinstance(mu, list) and len(mu) == len(p["muster"]):
+        for m, x in enumerate(mu):
+            if isinstance(x, dict) and isinstance(x.get("spuren"), list) and len(x["spuren"]) == M.NT:
+                p["muster"][m] = x
     live = stand.get("live")
     if isinstance(live, dict):
         _W.live.update({k: bool(v) for k, v in live.items() if k in _W.live})

@@ -312,3 +312,18 @@ label.leise { display: block; margin-top: 6px; }
 /* ---- Ruhebild „Teich mit Soundsystem“ (ruhe.js) ---- */
 #ruhe { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 60; display: block; background: var(--grund); touch-action: none; }
 #ruhe[hidden] { display: none; }
+
+/* ---- ✎ Halten im Raster: Bearbeiten wie an einem Step-Sequencer (Variation wiederholt sich, Kette wartet) ---- */
+.chip.halte { font-weight: 600; }
+.chip.halte.an { background: #4a3413; border-color: var(--glut); color: var(--hell); box-shadow: 0 0 0 1px var(--glut) inset; }
+.halte-vars { flex: 1 1 auto; min-width: 0; display: flex; gap: 4px; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scrollbar-width: none; }
+.halte-vars::-webkit-scrollbar { display: none; }
+.halte-vars .hv { flex: none; min-width: 44px; min-height: 40px; padding: 0 6px; border-radius: 9px; font-size: 13px; font-weight: 600; background: var(--karte2); border: 1px solid var(--linie); color: var(--text); }
+.halte-vars .hv.leer { opacity: .5; border-style: dashed; }
+.halte-vars .hv.an { background: #4a3413; border-color: var(--gold); color: var(--hell); }
+.halte-vars .hv.lauf { box-shadow: inset 0 -3px 0 var(--gruen); }
+.halte-vars .hv.quelle { background: #4a2a08; border-color: var(--orange); color: #fff2dc; opacity: 1; }
+.halte-vars .hv.ziel { background: #14301f; border-color: var(--gruen); color: var(--gruen); opacity: 1; border-style: solid; }
+.halte-werk { flex: none; }
+.raster-kopf .halte-werk .chip { padding: 0 9px; }
+.raster-kopf:has(.halte-vars) { flex-wrap: nowrap; }

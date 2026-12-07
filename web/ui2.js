@@ -797,6 +797,7 @@ function ausserhalb(m, nach, halt) {
   return stelle;
 }
 function variationWaehlen(m) {
+  if (T.bearbeiten) return bearbeitenVariation(m);
   const p = T.p, leer = musterLeer(p.muster[m]);
   if (!T.spielt || leer || T.wechsel || (T.z && T.z[42])) {
     musterWahl(m);
@@ -814,6 +815,76 @@ function variationWaehlen(m) {
   const q = ausserhalb(m, pos, null);
   if (q == null) return musterWahl(m, { art, kpos: (pos + 1) % k.length, krest: (p.kette_n || [])[(pos + 1) % k.length] || 1, einschub: m });
   musterWahl(m, { art, kpos: q, krest: (p.kette_n || [])[q] || 1 });
+}
+/* ---- ✎ Halten: Bearbeiten wie an einem Step-Sequencer (TR-8S) – wie „✎ Halten“ am Zynthian (Tekk-Maschine 1.27) ----
+   An: die Wiedergabe wiederholt die bearbeitete Variation, die Lied-Kette steht, Regie und Auto-Fill ruhen, der Takt läuft weiter.
+   Eine andere Variation wählen = dort weiter bearbeiten (und hören). Aus: die Kette läuft ab hier weiter. */
+function bearbeitenSchalten(an) {
+  an = an == null ? !T.bearbeiten : !!an;
+  if (an === !!T.bearbeiten) return;
+  const p = T.p, k = p.kette || [], name = I().muster_namen[p.akt];
+  if (an) {
+    T.bearbeiten = true;
+    T.kopie = null;
+    T.bearbeitenKette = T.z && T.z[41] >= 0 ? T.z[41] | 0 : -1;       // wo das Lied stand
+    if (T.wechsel) { wechselAbbrechen(); allesSenden(); }              // ein laufender Würfel-Übergang ist sofort fertig
+    einstBefehle().forEach(ton);                                       // Kette aus, Auto-Fill aus (die Regie ruht von selbst)
+    if (T.spielt && T.lauf !== p.akt && !musterLeer(p.muster[p.akt])) ton({ c: "muster", m: p.akt, art: WECHSEL_ARTEN[varEinst("var_wechsel")] });
+    T.folgePause = Date.now() + 400;
+    melde(`✎ Halten: ${name} wiederholt sich – Kette, Fills und Übergänge warten`, 3);
+  } else {
+    T.bearbeiten = false;
+    T.kopie = null;
+    einstBefehle().forEach(ton);
+    if (ketteAn() && k.length && T.spielt) {                          // die Kette läuft ab hier weiter
+      const m = T.lauf >= 0 && T.lauf < NPAT ? T.lauf : p.akt, alt = T.bearbeitenKette >= 0 ? T.bearbeitenKette : 0;
+      const stellen = k.map((x, i) => (x === m ? i : -1)).filter((i) => i >= 0);
+      if (stellen.length) ton({ c: "kette", an: true, liste: k, n: p.kette_n || [], pos: stellen.find((i) => i >= alt) ?? stellen[0], rest: 1 });
+      else {                                                           // nicht in der Kette: zu Ende spielen, dann der nächste Eintrag
+        const nx = (alt + 1) % k.length;
+        ton({ c: "muster", m, kpos: nx, krest: (p.kette_n || [])[nx] || 1, einschub: m });
+      }
+    }
+    melde(ketteAn() && k.length ? "✎ Halten aus – die Lied-Kette läuft ab hier weiter" : "✎ Halten aus", 2.5);
+  }
+  zeichnen();
+}
+function bearbeitenVariation(m) {
+  if (T.kopie) return kopieZiel(m);
+  const p = T.p;
+  if (m === p.akt && T.spielt && T.lauf === m) return;
+  musterWahl(m, T.spielt ? { art: WECHSEL_ARTEN[varEinst("var_wechsel")] } : null);
+  if (!T.spielt && !musterLeer(p.muster[m]) && varEinst("var_tippen") === "sofort") A.spiel();
+}
+/* Variation kopieren (wie am Zynthian): Quelle ist die bearbeitete, Ziele antippen, „Einfügen“ – ganz oder nur die gewählte Spur */
+function kopieStart() { T.kopie = { quelle: T.p.akt, ziele: [], nurSpur: false }; melde(`${I().muster_namen[T.p.akt]} kopieren: Ziele antippen, dann Einfügen`, 3); zeichnen(); }
+function kopieZiel(m) {
+  const k = T.kopie;
+  if (!k) return;
+  if (m === k.quelle) { T.kopie = null; melde("Kopieren abgebrochen", 1.5); return zeichnen(); }
+  k.ziele = k.ziele.includes(m) ? k.ziele.filter((x) => x !== m) : k.ziele.concat([m]);
+  zeichnen();
+}
+function kopieEinfuegen() {
+  const k = T.kopie;
+  if (!k) return;
+  if (!k.ziele.length) return melde("Erst Ziele antippen – oder ✕ zum Abbrechen", 2);
+  merken();
+  const p = T.p, q = p.muster[k.quelle], t = T.spur;
+  for (const z of k.ziele) {
+    const ziel = p.muster[z];
+    if (k.nurSpur) {
+      ziel.spuren[t] = kopie(q.spuren[t]);
+      const tl = q.tlen[t] || q.len;
+      ziel.tlen[t] = tl === ziel.len ? 0 : tl;
+      if (q.dichte && ziel.dichte) ziel.dichte[t] = q.dichte[t];
+    } else p.muster[z] = kopie(q);
+    musterSenden(null, z);
+  }
+  const n = k.ziele.length;
+  T.kopie = null;
+  melde(`${k.nurSpur ? "Spur " + p.spuren[t].name : "Ganze Variation"} auf ${n} ${n === 1 ? "Variation" : "Variationen"} kopiert – ↶ holt es zurück`, 3);
+  zeichnen();
 }
 function wurfUrteil() { const u = T.wurfUrteil; return u && u.marke === T.p.name + "|" + T.p.saat ? u.gut : null; }
 let wurfLaeuft = false;
@@ -861,6 +932,10 @@ const A = {
       T.stopZeit = Date.now();
       ton({ c: "play", an: 0 }); ton({ c: "pad_stop" }); liveAus();
       return;
+    }
+    if (T.bearbeiten) {                          // ✎ Halten: genau die bearbeitete Variation, ohne Kette
+      T.p.start_var = null;
+      return ton({ c: "play", an: 1, m: T.p.akt });
     }
     const p = T.p, k = p.kette || [], vs = startVariation(), halt = haltPos();
     p.start_var = null;                          // verbraucht – ab jetzt zählt, wo das Lied steht
@@ -931,7 +1006,7 @@ const A = {
     melde(`Übergang „${u.name || u.art}“: ` + (gut ? "gut – gemerkt" : "nicht gut – gemerkt"), 2);
     blattZu();
   },
-  ketteSpringen(el) { const i = +el.dataset.v, m = (T.p.kette || [])[i]; if (m != null) { musterWahl(m); ton({ c: "kette", an: T.e.lied, liste: T.p.kette, n: T.p.kette_n || [], pos: i, rest: (T.p.kette_n || [])[i] || 1 }); } },
+  ketteSpringen(el) { const i = +el.dataset.v, m = (T.p.kette || [])[i]; if (m != null) { musterWahl(m); ton({ c: "kette", an: ketteAn(), liste: T.p.kette, n: T.p.kette_n || [], pos: i, rest: (T.p.kette_n || [])[i] || 1 }); } },
   vonVorn() { T.ketteHalt = null; T.p.start_var = null; ton({ c: "play", an: 1, pos: 0 }); melde("Lied von vorn", 1.5); },
   ansicht(el) { blattZu(); T.ansicht = el.dataset.v; $("#mitte").scrollTop = 0; zeichnen(); $("#mitte").scrollTop = 0; },
   partyNach(el) { T.e.party_ruhebild = +el.dataset.v; lagern("tekk.e", T.e); melde(+el.dataset.v ? `Party-Ruhebild nach ${tekkRuhe.PARTY_NAMEN[+el.dataset.v]} ohne Berührung (nur mit Musik)` : "Keine Party im Ruhebild", 2); menue(); },
@@ -994,6 +1069,13 @@ const A = {
   },
   drehen(el) { merken(); M().spuren[T.spur] = py("drehen", T.p, T.p.akt, T.spur, +el.dataset.v); musterSenden([T.spur]); neuZeigen(); },
   taktKopieren() { merken(); M().spuren[T.spur] = py("takt_kopieren", T.p, T.p.akt, T.spur); musterSenden([T.spur]); melde("Takt 1 auf alle Takte kopiert", 1.5); neuZeigen(); },
+  bearbeiten() { bearbeitenSchalten(); },
+  halteVar(el) { bearbeitenVariation(+el.dataset.v); },
+  kopieStart() { kopieStart(); },
+  kopieArt() { if (T.kopie) { T.kopie.nurSpur = !T.kopie.nurSpur; zeichnen(); } },
+  kopieAbbrechen() { if (T.kopie) { T.kopie = null; melde("Kopieren abgebrochen", 1.5); zeichnen(); } },
+  kopieEinfuegen() { kopieEinfuegen(); },
+  seiteFolgt() { T.e.folgen = !T.e.folgen; geaendert(); melde(T.e.folgen ? "Taktseite folgt dem Abspielen" : "Taktseite bleibt stehen", 1.5); zeichnen(); },
   spurLeeren() { merken(); M().spuren[T.spur] = new Array(NSTEP).fill(null); musterSenden([T.spur]); melde(T.p.spuren[T.spur].name + " geleert (↶ holt sie zurück)"); neuZeigen(); },
   // ---- Schritt ----
   schrittTon(el) { schrittFeld(1, +el.dataset.v); vorhoeren(T.spur, +el.dataset.v); blattNeu(); },
@@ -1189,6 +1271,7 @@ document.addEventListener("pointerdown", (e) => {
     pd.classList.add("blitz"); setTimeout(() => pd.classList.remove("blitz"), 200);
     return;
   }
+  if (T.ansicht === "raster" && e.target.closest("#mitte")) T.beruehrt = Date.now();   // wer im Raster tippt, dem springt die Seite nicht weg
   if (zuege.size > 12) zuege.clear();              // verlorene Finger (Loslassen kam nie an) nicht ewig mitschleppen
   const h = e.target.closest("[data-h]");
   if (h) {

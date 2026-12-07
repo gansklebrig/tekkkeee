@@ -63,8 +63,10 @@ auf, nochmal antippen wieder zu; rechts in der Zeile steht der aktuelle Wert. Na
 - **Tippen** setzt oder löscht einen Schritt. **Wischen** setzt (oder löscht) mehrere in einem Zug.
 - **Lange drücken** öffnet den Schritt: Ton, Anschlag (ab 110 = Akzent), Länge, Chance, Versatz, Wirbel, Slide.
   Neue Schritte übernehmen die Werte des zuletzt eingestellten.
-- Hochformat: oben alle acht Spuren zur Übersicht (antippen = Spur wählen), darunter 16 große Felder für die gewählte
-  Spur. Querformat: alle Spuren direkt im Raster.
+- Hochformat: oben alle acht Spuren – auch dort setzt und löscht Tippen einen Schritt (Spurname = Spur wählen) –,
+  darunter 16 große Felder für die gewählte Spur. Querformat: alle Spuren direkt im Raster.
+- **✎ Halten** (oben rechts im Raster): Bearbeiten wie an einem Step-Sequencer – die Variation wiederholt sich, die
+  Lied-Kette wartet (siehe „Neu in 1.51“).
 - **Bauen:** Spur würfeln · Figur ◀ ▶ (fertige Rhythmen und Linien) · ⇤ ⇥ drehen · Dichte · Lebendig · Takt 1 → alle.
 - Takt 1–4 blättert, „Länge“ stellt das Muster auf 1 bis 4 Takte. Streifen = Schritt mit Chance unter 100 %.
 
@@ -355,3 +357,29 @@ Gelöschtes lässt sich zurückholen.
   grün; der Kern meldet die Lückenfahne über `tm_luecke_pegel` (neu exportiert).
 - Die Aufnahme-Regel des Zynthian (Aufnahme nur nach 5 s Halten, Tekk-Maschine 1.19) betrifft die Handy-Fassung nicht: sie
   hat keine Aufnahme-Knöpfe (kein Audio-Eingang, kein Mitschnitt).
+
+## Neu in 1.51 (Kern der Tekk-Maschine 1.27)
+
+- **Fehler behoben: Punkte im Raster kamen nicht an.**
+  - Was passierte: Nach dem Würfeln läuft bei Musik ein weicher Übergang über mehrere Takte. Er schickt die Spuren des
+    neuen Tracks Takt für Takt an den Klang-Kern – aus einer eigenen Kopie. Was du in dieser Zeit im Raster gesetzt oder
+    gelöscht hast, stand zwar im Bild, wurde aber vom Übergang mit den alten Schritten überschrieben. Danach spielte der
+    Kern etwas anderes, als im Raster stand – der Beat ließ sich nicht selbst zusammenbauen.
+  - Jetzt bekommt der Übergang jede Änderung aus dem Raster mit. Ein Test prüft nach jedem Übergang, dass der Kern genau
+    das spielt, was im Raster steht.
+  - Im Hochformat setzen jetzt auch die kleinen Kästchen oben einen Schritt (vorher wählten sie nur die Spur, und der
+    Tipp blieb ohne Punkt). Die Spur wählst du mit ihrem Namen links.
+  - Wer im Raster tippt, dem springt die Takt-Seite nicht mehr weg (vorher zählten nur manche Tipps).
+- **✎ Halten – Bearbeiten wie an einem Step-Sequencer** (wie an der TR-8S; dasselbe gibt es am Zynthian ab 1.27):
+  - Oben im Raster „✎ Halten“ antippen. Die Variation, die du bearbeitest, wiederholt sich. Der Takt läuft weiter.
+  - Die Lied-Kette wartet. Fills, Übergänge und Entwicklung („Klingt wie ein fertiges Lied“) und Auto-Fill ruhen.
+    Du hörst genau das, was im Raster steht – jede Änderung beim nächsten Durchlauf. Alles wird im Projekt gespeichert.
+  - Darunter (quer: daneben) stehen die Variationen: antippen = dorthin wechseln und dort bleiben.
+  - Werkzeuge: **Spur leeren** · **⧉ Kopieren** (Ziele antippen, „ganze Variation“ oder „nur diese Spur“, dann
+    „Einfügen“; ✕ bricht ab) · **Seite folgt** (die Takt-Seite läuft beim Abspielen mit oder bleibt stehen).
+    Rückgängig wie immer mit ↶ oben. Schritt lange drücken = Feinwerte (Anschlag, Versatz …).
+  - Play im Halten beginnt bei der bearbeiteten Variation.
+  - Nochmal „✎ Halten“ antippen = aus: die Lied-Kette läuft ab hier weiter. Steht die Variation nicht in der Kette,
+    spielt sie zu Ende, dann kommt der nächste Eintrag.
+- Neuer Test `tests/raster_test.js`: Raster tippen mit Finger und Maus, mehrere Spuren, beide Takte, mit und ohne Musik,
+  hörbar (Kick weg = still), Eingriffe im Würfel-Übergang, ✎ Halten, Kopieren/Einfügen, Rückgängig, Speichern.

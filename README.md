@@ -12,6 +12,7 @@ Bau auch in der App.
 - alle 15 Würfel-Stile und 8 Arten, Würfeln bei laufender Musik mit weichem Übergang (Tops und Melodien blenden aus, auf der Eins kommen Kick und Bass neu, der Rest blendet ein, das Tempo gleitet), ganze Würfe bewerten („passt“ / „nein“), Spuren festhalten
 - alle 1086 Klänge (CC0) im Regal, 16 Synth-Klänge, 7 fertige Tracks; „gut“/„raus“ lenkt den Würfel („gut“ merkt den Klang mit seinen aktuellen Einstellungen)
 - Raster: tippen · wischen (mehrere Schritte in einem Zug) · lange drücken (Ton, Anschlag, Länge, Chance, Wirbel, Slide, Versatz)
+- ✎ Halten im Raster: Bearbeiten wie an einem Step-Sequencer – die Variation wiederholt sich, Lied-Kette und Regie warten; Variationen wechseln, Spur leeren, Variation kopieren/einfügen, Seite folgt (wie am Zynthian ab 1.27)
 - Bauen ohne Tippen: Figuren, Dichte, Drehen, Lebendig, Spur würfeln
 - Mischer mit 8 Fadern (Pegel, Pan, Filter, Delay, Hall, Pumpen, Psy-Effekt, Zerre), Stumm, Solo, 8 Stumm-Szenen
 - Muster: Kopie, Variation, Lied-Kette, Übergang, Tonart, Akkordfolge, Auto-Fill

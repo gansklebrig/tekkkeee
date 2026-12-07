@@ -216,8 +216,12 @@ function vorhoeren(t, note) {
 // ------------------------------------------------------------------------------------------------ zur Ton-Maschine
 function einstBefehle() {
   return [{ c: "g", k: "metro", v: T.e.metronom ? 1 : 0 }, { c: "g", k: "solomask", v: T.solo },
-    { c: "kette", an: T.e.lied, liste: T.p.kette || [], n: T.p.kette_n || [] }, { c: "autofill", n: T.e.autofill | 0 }, { c: "akzente", an: T.e.akzente !== false && !regieAn() }];   // (die Regie macht dann die Übergänge zwischen den Teilen)
+    { c: "kette", an: ketteAn(), liste: T.p.kette || [], n: T.p.kette_n || [] }, { c: "autofill", n: T.bearbeiten ? 0 : T.e.autofill | 0 },
+    { c: "akzente", an: T.e.akzente !== false && !regieAn() && !T.bearbeiten }];   // (die Regie macht dann die Übergänge zwischen den Teilen)
 }
+/* „✎ Halten“ (Bearbeiten wie an einem Step-Sequencer): solange es an ist, wiederholt die Wiedergabe die bearbeitete Variation –
+   die Lied-Kette, Auto-Fill und die Regie (Fills, Übergänge, Entwicklung) ruhen, der Takt läuft weiter. */
+function ketteAn() { return !!T.e.lied && !T.bearbeiten; }
 
 async function allesSenden(imTakt) {
   const p = T.p;
@@ -253,8 +257,10 @@ function wechselAntwort(a) {
 }
 function wechselSchritt(z) {
   // hat der Nutzer inzwischen etwas am neuen Track geändert, bekommt der Übergang den Stand (sonst würde er es am Ende zurückdrehen)
+  // (auch die Schritte: der Übergang schickt die Spuren des neuen Tracks Etappe für Etappe – ohne sie überschrieb er,
+  //  was man im Raster während des Übergangs gesetzt oder gelöscht hatte, und es kam nie im Klang-Kern an)
   let stand = null;
-  if (T.aendNr !== T.wechselNr) { T.wechselNr = T.aendNr; stand = { g: T.p.g, p: T.p.spuren.map((sp) => sp.p) }; }
+  if (T.aendNr !== T.wechselNr) { T.wechselNr = T.aendNr; stand = { g: T.p.g, p: T.p.spuren.map((sp) => sp.p), mu: T.p.muster }; }
   try { wechselAntwort(py("wechsel_schritt", Array.from(z.subarray(0, 8)), stand)); }
   catch (e) { wechselFertig(true); if (window.melde) window.melde("Übergang abgebrochen: " + e, 4); }
 }
@@ -273,7 +279,7 @@ function wechselFertig(alles) {
   if (alles) return allesSenden();               // abgebrochen (Stop): der neue Track steht sofort komplett da
   einstBefehle().forEach(ton);                   // Lied-Kette, Metronom, Solo: wieder so, wie sie eingestellt sind
   masterSenden();                                // (Mastering-Profil des neuen Stils)
-  if (T.ketteWeiter && T.e.lied) ton({ c: "kette", an: true, liste: T.p.kette || [], n: T.p.kette_n || [], pos: T.ketteWeiter.pos, rest: T.ketteWeiter.rest });
+  if (T.ketteWeiter && ketteAn()) ton({ c: "kette", an: true, liste: T.p.kette || [], n: T.p.kette_n || [], pos: T.ketteWeiter.pos, rest: T.ketteWeiter.rest });
   T.ketteWeiter = null;
   geaendert();
 }
@@ -332,15 +338,16 @@ function regieSchritt(z) {
   if (!pyRuf || !T.p || (regieZaehler++ & 3)) return;
   try {
     const stand = T.regieNr !== T.aendNr ? (T.regieNr = T.aendNr, T.p) : null;
-    const lied = T.e.lied && (T.p.kette || []).length && z[47] >= 0 ? [z[47] | 0, Math.max(1, z[48] | 0)] : null;
+    const lied = ketteAn() && (T.p.kette || []).length && z[47] >= 0 ? [z[47] | 0, Math.max(1, z[48] | 0)] : null;
     const e = { fills: T.e.fills, fill_groesse: T.e.fill_groesse, uebergaenge: T.e.uebergaenge, entwicklung: T.e.entwicklung };
-    const a = py("regie_tick", stand, [z[0], z[1], z[2], z[18]], lied, !!(T.wechsel || z[42] || T.sprungAn), e, performance.now() / 1000);
+    const a = py("regie_tick", stand, [z[0], z[1], z[2], z[18]], lied, !!(T.wechsel || z[42] || T.sprungAn || T.bearbeiten), e, performance.now() / 1000);
+    if (!a || !Array.isArray(a.befehle)) return;     // (noch kein Track bei der Regie: nichts zu tun)
     a.befehle.map(wandeln).forEach(ton);
     if (a.text !== (T.regieText || "")) { T.regieText = a.text; if (window.kopfZeichnen) window.kopfZeichnen(); }
   } catch (f) { if (!regieSchritt.gemeldet) { regieSchritt.gemeldet = true; console.warn("Regie:", f); } }
 }
 function regieAn() { return T.e.uebergaenge !== "aus" && !!(T.p && (T.p.teile || []).length); }
-function ketteSenden() { ton({ c: "kette", an: T.e.lied, liste: T.p.kette || [], n: T.p.kette_n || [] }); }
+function ketteSenden() { ton({ c: "kette", an: ketteAn(), liste: T.p.kette || [], n: T.p.kette_n || [] }); }
 
 // ------------------------------------------------------------------------------------------------ merken, sichern, Projekte
 function merken() {

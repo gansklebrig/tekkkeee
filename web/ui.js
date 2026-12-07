@@ -207,13 +207,47 @@ function bauenHTML() {
     <div class="reihe" style="margin-top:6px"><span class="leise">Muster-Länge in Takten</span>` +
     [1, 2, 3, 4].map((i) => `<button class="chip klein${m.len === i * 16 ? " an" : ""}" data-a="musterLaenge" data-v="${i * 16}">${i}</button>`).join("") + `</div>`);
 }
+/* ✎ Halten (Bearbeiten wie an einem Step-Sequencer): die Variationen zum Wechseln und die Werkzeuge fürs Umbauen.
+   Im Kopiermodus: Quelle orange, Ziele grün, dazu ✕ · ganz/Spur · Einfügen. */
+function halteVariationenHTML() {
+  const p = T.p, k = T.kopie, spielt = T.spielt ? T.lauf : -1;
+  let h = `<div class="halte-vars">`;
+  for (let i = 0; i < NPAT; i++) {
+    const leer = musterLeer(p.muster[i]);
+    if (leer && i !== p.akt && !(k && k.ziele.includes(i))) continue;
+    let kl = leer ? " leer" : "";
+    if (k) kl += i === k.quelle ? " quelle" : (k.ziele.includes(i) ? " ziel" : "");
+    else if (i === p.akt) kl += " an";
+    if (i === spielt) kl += " lauf";
+    h += `<button class="hv${kl}" data-a="halteVar" data-v="${i}">${esc(I().muster_namen[i])}</button>`;
+  }
+  if (k) {                                          // als Ziel taugen auch freie Plätze
+    const frei = [];
+    for (let i = 0; i < NPAT; i++) if (musterLeer(p.muster[i]) && i !== p.akt && !k.ziele.includes(i)) frei.push(i);
+    h += frei.map((i) => `<button class="hv leer" data-a="halteVar" data-v="${i}">${esc(I().muster_namen[i])}</button>`).join("");
+  }
+  return h + `</div>`;
+}
+function halteWerkzeugHTML() {
+  const k = T.kopie;
+  if (k) return `<div class="reihe eng halte-werk"><button class="chip klein rot an" data-a="kopieAbbrechen" aria-label="Kopieren abbrechen">✕</button>
+      <button class="chip klein${k.nurSpur ? " an" : ""}" data-a="kopieArt">${k.nurSpur ? "nur " + esc(T.p.spuren[T.spur].name) : "ganze Variation"}</button>
+      <button class="chip klein gruen${k.ziele.length ? " an" : ""}" data-a="kopieEinfuegen">Einfügen${k.ziele.length ? " " + k.ziele.length : " …"}</button></div>`;
+  return `<div class="reihe eng halte-werk"><button class="chip klein" data-a="spurLeeren">Spur leeren</button>
+      <button class="chip klein" data-a="kopieStart">⧉ Kopieren</button>
+      <button class="chip klein gruen${T.e.folgen ? " an" : ""}" data-a="seiteFolgt">Seite folgt</button></div>`;
+}
 function rasterHTML() {
-  const p = T.p, m = M(), seiten = Math.ceil(m.len / 16), b = breit();
+  const p = T.p, m = M(), seiten = Math.ceil(m.len / 16), b = breit(), hb = !!T.bearbeiten;
   let h = `<div class="reihe raster-kopf"><span class="leise">Takt</span>`;
   for (let i = 0; i < seiten; i++) h += `<button class="chip klein${i === T.seite ? " an" : ""}" data-a="seite" data-v="${i}">${i + 1}</button>`;
-  h += `<span class="platz"></span>`;
-  if (b) h += `<button class="chip klein" data-a="bauenBlatt">Bauen</button>`;
-  h += `</div><div class="raster-zeilen">`;
+  if (hb && b) h += halteVariationenHTML() + halteWerkzeugHTML();
+  else h += `<span class="platz"></span>`;
+  h += `<button class="chip klein halte${hb ? " an" : ""}" data-a="bearbeiten" title="Bearbeiten: hier bleiben">✎ Halten</button>`;
+  if (b && !hb) h += `<button class="chip klein" data-a="bauenBlatt">Bauen</button>`;
+  h += `</div>`;
+  if (hb && !b) h += `<div class="reihe raster-kopf">${halteVariationenHTML()}</div>`;
+  h += `<div class="raster-zeilen">`;
   for (let t = 0; t < NT; t++) {
     const sp = p.spuren[t], maske = dichteMaske(m, t);
     h += `<div class="zeile${t === T.spur ? " gew" : ""}${sp.p.mute ? " stumm" : ""}" style="--f:${FARBEN[t]}">
@@ -229,7 +263,7 @@ function rasterHTML() {
       const pos = T.seite * 16 + i, s = m.spuren[t][pos];
       h += `<button class="pad${zelleKlassen(m, t, pos, maske)}" data-p="${pos}"><b>${s ? esc(notenName(s[1], t)) : ""}</b><small>${pos + 1}</small></button>`;
     }
-    h += `</div><div style="margin-top:6px">${bauenHTML()}</div></div>`;
+    h += `</div><div style="margin-top:6px">${hb ? halteWerkzeugHTML() : bauenHTML()}</div></div>`;
   }
   return h;
 }
@@ -267,13 +301,14 @@ function rasterTakt(z) {
   }
 }
 
-/* Finger im Raster: tippen = Schritt setzen/löschen · wischen = mehrere in einem Zug · lange drücken = fein einstellen */
+/* Finger im Raster: tippen = Schritt setzen/löschen · wischen = mehrere in einem Zug · lange drücken = fein einstellen
+   (oben im Raster jede Spur, im Hochformat zusätzlich die großen Felder der gewählten Spur unten) */
 let mal = null;
 function malStart(e) {
   const feld = e.target.closest(".z, .pad"), kasten = feld && feld.parentNode;
   if (!feld || !kasten || kasten.dataset.t == null) return false;
-  const t = +kasten.dataset.t, klein = feld.classList.contains("z") && !breit();
-  if (klein) { spurWahl(t, false); return true; }               // im Hochformat sind die Kästchen oben nur Übersicht: Spur wählen
+  // (auch im Hochformat setzen die Kästchen oben Schritte – vorher wählten sie dort nur die Spur, und der Tipp blieb ohne Punkt)
+  const t = +kasten.dataset.t;
   const pos = +feld.dataset.p;
   mal = { t, kasten, id: e.pointerId, start: pos, setzen: !M().spuren[t][pos], gemalt: false, lang: false, x: e.clientX, y: e.clientY };
   mal.zeit = setTimeout(() => { if (mal && !mal.gemalt) { mal.lang = true; langDruck(t, pos); } }, 420);
