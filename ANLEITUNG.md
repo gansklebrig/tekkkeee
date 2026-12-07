@@ -40,7 +40,7 @@ Die **acht Nummern-Tasten** sind die beiden unteren Viererreihen: BACK ↑ SEL F
 | **MIXER** (Stumm-Ebene) | Spur stumm/laut – leuchten in Spurfarbe, stumm = matt | F1 alle laut · F2 Solo |
 | **CTRL** (Spur-Ebene) | Spur wählen und anspielen | F1 Klang-Regal · F2 Spur würfeln |
 | **ZS3** (Muster-Ebene) | Muster wechseln (im Takt) – grün läuft, gold gewählt, matt leer | F1 Bank A/B ↔ C/D · F2 Variation · PLAY Kette · TEMPO Übergang |
-| **PAD** (Bau-Ebene) | nächste Figur für diese Spur | F1 Regler-Art · F2 Takt 1 → alle |
+| **PAD** (Bau-Ebene) | nächste Figur für diese Spur | F1 Regler-Art · F2 Takt 1 → alle · **PLAY ✎ Halten an/aus** |
 | **TEMPO** (Szenen-Ebene) | Stumm-Szene abrufen (wechselt auf dem Takt) | F1 Speichern, dann Szene · F2 alle laut |
 
 | **ALT** halten (Schnellgriffe, überall) | |
@@ -67,6 +67,12 @@ Wirbel ×2–4) · 4 Chance (drücken: löschen). Spurname = wählen und vorhör
 festgehaltene nochmal antippen, „bleibt“ antippen oder **BACK** = das Raster **folgt wieder dem Takt**. ZS3 + Nummer
 schaltet auch beim Festhalten die Musik um. **Lang drücken** = kopieren: Ziele antippen (grün mit +), links „ganz“ ⇄
 „Spur …“ (nur die gewählte Spur), dann „Einfügen“ oder **SEL**. ✕ oder **BACK** bricht ab; Rückgängig holt alles zurück.
+
+**✎ Halten** (rechts in der Variationen-Leiste, oder **PAD + PLAY**): Bearbeiten wie an einem Step-Sequencer. Die
+bearbeitete Variation wiederholt sich, die Lied-Kette wartet, Fills, Übergänge und Entwicklung der Regie und Auto-Fill
+ruhen – der Takt läuft weiter, jede Änderung hört man beim nächsten Durchlauf. Eine Variation antippen (oder ZS3 +
+Nummer) = dorthin wechseln und dort bleiben. **BACK**, „✎ hält“ antippen oder nochmal PAD + PLAY = aus: die Kette läuft
+ab hier weiter.
 
 **Beat bauen ohne Tippen** – im Raster PAD nochmal drücken (oder „Bauen“ antippen). Die Regler gelten dann für die
 gewählte Spur: 1 **Figur** dreht durch fertige Rhythmen bzw. Bass-Linien, Motive und Stab-Muster (drücken: Spur leeren) ·
@@ -2077,3 +2083,22 @@ Ablaufzeit).
   - **🔀 MIDI-Weg ▸** (Takt, Thru, Kanäle als Bild) und
   - **✓ Bühnen-Check ▸** (spielt einen Testton).
 - Aus beiden Seiten geht es mit MIXER oder BACK zurück zum Mischer.
+
+## Neu in Version 1.27 – ✎ Halten: im Raster live umbauen
+
+Wie an einem Step-Sequencer (z. B. TR-8S): die Maschine bleibt in der Variation, die du gerade bearbeitest.
+
+- **Einschalten:** im Raster rechts in der Variationen-Leiste **„✎ Halten“** antippen – oder **PAD halten + PLAY**.
+  Auch im Menü unter „Wiedergabe: Variationen“.
+- **Solange es an ist:**
+  - Die bearbeitete Variation wiederholt sich. Der Takt läuft weiter.
+  - Die Lied-Kette wartet. Fills, Übergänge und Entwicklung („Klingt wie ein fertiges Lied“) und Auto-Fill ruhen.
+    So hörst du genau das, was im Raster steht.
+  - Jede Änderung (Schritt setzen oder löschen, Feinwerte, Spur leeren, Figuren) klingt beim nächsten Durchlauf und
+    wird mit dem Projekt gespeichert.
+  - Eine andere Variation antippen (oder ZS3 + Nummer) = dorthin wechseln und dort bleiben.
+  - Kopieren wie gewohnt: Variation lang drücken, Ziele antippen, Einfügen. Rückgängig: ALT + BACK.
+- **Ausschalten:** **BACK** im Raster, „✎ hält“ antippen oder nochmal PAD + PLAY. Die Lied-Kette läuft ab hier weiter.
+  Steht die Variation nicht in der Kette, spielt sie zu Ende, dann kommt der nächste Eintrag.
+- War eine Variation festgehalten (Gold mit Schloss), wird sie mit ✎ Halten zur gespielten.
+- Die Handy-App (ab 1.51) hat denselben Schalter „✎ Halten“ im Raster und verhält sich gleich.

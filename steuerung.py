@@ -392,7 +392,8 @@ def _seiten_karte(app):
             if app.e.get("daumen", True) and app.spur_kennung():
                 k.update(PLAY=("Klang gut", GRUEN), MENU=("Klang raus", ROT))
         elif e == "PAD":
-            k.update(F1=("Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], GRUEN if app.rmodus != "schritt" else dunkler(GRUEN, 0.3)), F2=("Takt 1 → alle", ORANGE))
+            k.update(F1=("Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus], GRUEN if app.rmodus != "schritt" else dunkler(GRUEN, 0.3)), F2=("Takt 1 → alle", ORANGE),
+                     PLAY=("✎ Halten aus" if getattr(app, "bearbeiten", False) else "✎ Halten: Variation wiederholen", GOLD if getattr(app, "bearbeiten", False) else dunkler(GOLD, 0.3)))
         elif e == "REC":
             k.update(F1=("Bank ▸ " + app.pad_bank_text(), GOLD), F2=("Bank ◂ zurück", GOLD), PLAY=("■ Aufnahme fertig" if app.mikro_an else "● Mikro aufnehmen", ROT), STOP=("alles still", ROT))
             regler = [f"Stimm-Effekt: {app.stimm_fx_name(True)}", f"Stärke {app.stimm_fx_st() * 100:.0f} %", "Bank ◂ ▸", "Pad-Pegel"]
@@ -434,6 +435,8 @@ def _seiten_karte(app):
         if app.kopie is not None:
             n = len(app.kopie["ziele"])
             k.update(SEL=(f"Einfügen ({n})", GRUEN if n else dunkler(GRUEN, 0.3)), BACK=("Kopieren abbrechen", ROT))
+        elif getattr(app, "bearbeiten", False):
+            k.update(BACK=("✎ Halten aus – Kette läuft weiter", GOLD))
         elif app.festhalten is not None:
             k.update(BACK=("wieder dem Takt folgen", GOLD))
     elif a == "klang":
@@ -566,7 +569,7 @@ def _in_ebene(app, e, name, an):
                "PAD": lambda: (app.spur_wahl(nr), app.figur_dreh(1)), "TEMPO": lambda: app.szene(nr), "REC": lambda: (app.pad_spielen(nr), app.pad_halten(nr, True, name))}[e]
     else:
         tun = {("MIXER", "F1"): lambda: _alle_laut(app), ("MIXER", "F2"): lambda: app.solo(app.spur), ("CTRL", "F1"): app.klang_wahl,
-               ("CTRL", "F2"): app.spur_wuerfeln, ("PAD", "F1"): app.rmodus_wechsel, ("PAD", "F2"): app.takt_kopieren,
+               ("CTRL", "F2"): app.spur_wuerfeln, ("PAD", "F1"): app.rmodus_wechsel, ("PAD", "F2"): app.takt_kopieren, ("PAD", "PLAY"): app.bearbeiten_schalten,
                ("ZS3", "F1"): lambda: setattr(app, "bank", 1 - app.bank), ("ZS3", "F2"): app.variation, ("ZS3", "PLAY"): app.kette_schalten,
                ("ZS3", "TEMPO"): app.uebergang, ("ZS3", "REC"): lambda: app.wuerfeln(app.stil()), ("ZS3", "MENU"): app.art_weiter,
                ("ZS3", "DREH1"): lambda: app.wurf_bewerten(True), ("ZS3", "DREH2"): lambda: app.wurf_bewerten(False),

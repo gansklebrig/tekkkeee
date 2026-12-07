@@ -576,6 +576,8 @@ class App:
         self.kseite = 0
         self.vorgabe = M.schritt()
         self.festhalten = None             # Raster: festgehaltene Variation (wird bearbeitet, während woanders gespielt wird) – None = folgt dem Takt
+        self.bearbeiten = False            # ✎ Halten (ab 1.27): die bearbeitete Variation wiederholt sich, Kette/Regie/Auto-Fill ruhen
+        self.bearbeiten_kette = -1         # wo die Lied-Kette stand, als ✎ Halten anging
         self.kopie = None                  # Raster: Kopieren läuft – {"quelle", "ziele", "nur_spur"}
         self.chip_druck = None             # Raster: gerade gedrückter Variations-Chip (Nummer, Zeit) – für langes Drücken
         self.fx_druck = None               # Bühne: seit wann der FX-Knopf gedrückt ist (halten = Einstellungen)
@@ -1146,7 +1148,12 @@ class App:
         an = (not self.spielt()) if an is None else an
         if not an and self.e["lied"] and self.kette_pos >= 0 and self.spielt():
             self.kette_halt = (self.kette_marke(), self.kette_pos)      # wo das Lied stand: Play macht dort weiter
-        if an:
+        if an and self.bearbeiten:                          # ✎ Halten: genau die bearbeitete Variation, ohne Kette
+            self.kette_pos = -1
+            self.kette_einschub = None
+            self.var_start = None
+            self.ton.cmd(c="muster", m=self.projekt["akt"])
+        elif an:
             self.kette_pos = -1
             self.kette_einschub = None
             vs = self.var_start
@@ -1248,6 +1255,8 @@ class App:
         dieser Variation aus weiter; steht sie nicht in der Kette, gilt „Variation außerhalb der Kette“."""
         if not (0 <= m < M.NPAT):
             return
+        if self.bearbeiten:                                 # ✎ Halten: dort weiter bearbeiten (und hören) – die Kette wartet
+            return self.bearbeiten_variation(m)
         leer = M.muster_leer(self.projekt["muster"][m])
         laeuft = bool(self.z and self.z[0] > 0.5)
         if not laeuft or self.ueb or self.wue or leer:
@@ -2340,6 +2349,8 @@ class App:
         """Chip im Raster angetippt: festhalten (ansehen und bearbeiten, die Musik läuft weiter) – die festgehaltene nochmal = wieder folgen."""
         if self.kopie is not None:
             return self.kopie_ziel(i)
+        if self.bearbeiten:
+            return self.bearbeiten_variation(i)
         if self.festhalten == i:
             return self.variation_folgen()
         self.festhalten = i
@@ -2361,6 +2372,63 @@ class App:
         self.cur = min(self.cur, self.laenge() - 1)
         self.seite = min(self.seite, (self.muster["len"] - 1) // 16)
         self.melde("Raster folgt wieder dem Takt", 2)
+
+    # ------------------------------------------------------------------ ✎ Halten: Bearbeiten wie an einem Step-Sequencer (ab 1.27)
+    def bearbeiten_schalten(self, an=None):
+        """✎ Halten (wie in der Handy-App): an = die Wiedergabe wiederholt die bearbeitete Variation – Lied-Kette, Auto-Fill und Regie
+        (Fills, Übergänge, Entwicklung) ruhen, der Takt läuft weiter, jede Änderung ist beim nächsten Durchlauf zu hören.
+        Eine andere Variation wählen = dort weiter bearbeiten. Aus = die Lied-Kette läuft ab hier weiter.
+        Eine festgehaltene Variation (Raster) wird dabei zur gespielten – beides zugleich gibt es nicht."""
+        an = (not self.bearbeiten) if an is None else bool(an)
+        if an == self.bearbeiten:
+            return
+        p = self.projekt
+        kette = list(p.get("kette") or [])
+        if an:
+            ziel = p["akt"]
+            self.bearbeiten = True
+            self.bearbeiten_kette = self.kette_pos
+            self.kopie = None
+            self.festhalten = None
+            self.kette_einschub = None
+            if self.wue:                                        # ein laufender Würfel-Übergang ist sofort fertig
+                wechsel.fertig(self)
+            if self.spielt() and self.laufende() != ziel and not M.muster_leer(p["muster"][ziel]):
+                self.ton.cmd(c="muster", m=ziel, art=self.WECHSEL_ARTEN[self.einst_wahl("var_wechsel", self.WECHSEL_TEXT)])
+            self.melde(f"✎ Halten: {M.MUSTER_NAMEN[ziel]} wiederholt sich – Kette, Fills und Übergänge warten", 3)
+        else:
+            self.bearbeiten = False
+            self.kopie = None
+            lf = self.laufende()
+            if self.e["lied"] and kette and lf >= 0:              # die Kette läuft ab hier weiter
+                alt = self.bearbeiten_kette if 0 <= self.bearbeiten_kette < len(kette) else 0
+                stellen = [i for i, x in enumerate(kette) if x == lf]
+                if stellen:
+                    self.kette_pos = next((i for i in stellen if i >= alt), stellen[0])
+                    self.kette_rest = 1
+                    self.kette_einschub = None
+                else:                                           # nicht in der Kette: zu Ende spielen, dann der nächste Eintrag
+                    self.kette_einschub = lf
+                    self.kette_pos = (alt + 1) % len(kette)
+                self.kette_scharf = False
+                self.kette_vor = None
+                self.melde("✎ Halten aus – die Lied-Kette läuft ab hier weiter", 2.5)
+            else:
+                self.melde("✎ Halten aus", 2)
+        self.bearbeiten_kette = self.bearbeiten_kette if an else -1
+
+    def bearbeiten_variation(self, m):
+        """Im ✎ Halten eine Variation wählen: Raster und Wiedergabe gehen dorthin und bleiben da."""
+        if self.kopie is not None:
+            return self.kopie_ziel(m)
+        laeuft = bool(self.z and self.z[0] > 0.5)
+        if laeuft and m == self.projekt["akt"] and self.laufende() == m:
+            return
+        self.muster_wahl(m, art=self.WECHSEL_ARTEN[self.einst_wahl("var_wechsel", self.WECHSEL_TEXT)] if laeuft else None)
+        self.cur = min(self.cur, self.laenge() - 1)
+        self.seite = min(self.seite, (self.muster["len"] - 1) // 16)
+        if not laeuft and not M.muster_leer(self.projekt["muster"][m]) and self.einst_wahl("var_tippen", self.TIPPEN_TEXT) == "sofort":
+            self.play(True)
 
     def kopie_start(self, i):
         self.kopie = {"quelle": i, "ziele": set(), "nur_spur": False}
@@ -2638,6 +2706,8 @@ class App:
                "dreh": kanal_dreh("midi_kanal")},
               {"text": "Metronom", "wert": janein("metronom"), "dreh": schalter("metronom")},
               {"kopf": True, "text": "Wiedergabe: Variationen"},
+              {"text": "✎ Halten – die bearbeitete Variation wiederholt sich, die Kette wartet (PAD + PLAY)", "wert": lambda: "an" if self.bearbeiten else "aus",
+               "dreh": lambda d=0: self.bearbeiten_schalten()},
               {"text": "Variation antippen", "wert": lambda: self.TIPPEN_TEXT[self.einst_wahl("var_tippen", self.TIPPEN_TEXT)],
                "dreh": wahl("var_tippen", list(self.TIPPEN_TEXT), False)},
               {"text": "Wechsel bei laufender Musik", "wert": lambda: self.WECHSEL_TEXT[self.einst_wahl("var_wechsel", self.WECHSEL_TEXT)],
@@ -4323,6 +4393,8 @@ class App:
             self.mseite -= 1                                    # BACK = eine Ebene zurück: Effekt-Pult → Mehr → Lied
         elif n == "zurueck" and a == "raster" and self.kopie is not None:
             self.kopie_abbrechen()
+        elif n == "zurueck" and a == "raster" and self.bearbeiten:
+            self.bearbeiten_schalten(False)
         elif n == "zurueck" and a == "raster" and self.festhalten is not None:
             self.variation_folgen()
         elif n == "zurueck":
@@ -4637,7 +4709,8 @@ class App:
             if int(z[3]) < 0 and m != self.projekt["akt"] and self.kette_pos < 0 and jetzt - self.geaendert > 0.5:
                 pass
             # Lied-Kette: im letzten halben Takt das nächste Muster vormerken
-            if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0 and not self.ueb and not self.sprung and not self.wue:
+            if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0 and not self.ueb and not self.sprung and not self.wue \
+                    and not self.bearbeiten:                   # (✎ Halten: die Kette wartet)
                 ln = self.projekt["muster"][m]["len"]
                 kette = self.projekt["kette"]
                 if z[1] < ln - 8:
@@ -4687,11 +4760,11 @@ class App:
         self.akzent_lauf(z)
         try:                                                   # die Regie: Fills, Übergänge, Entwicklung – plant einen Takt im Voraus
             lied_ = self.kette_anzeige() if (self.e.get("lied") and self.kette_pos >= 0 and self.projekt.get("kette")) else None
-            self.regie.tick(self.projekt, self.e, z, lied=lied_, jetzt=jetzt, pausiert=bool(self.wue or self.ueb or self.sprung))
+            self.regie.tick(self.projekt, self.e, z, lied=lied_, jetzt=jetzt, pausiert=bool(self.wue or self.ueb or self.sprung or self.bearbeiten))
         except Exception as e_:                                # nie die Oberfläche anhalten – lieber ohne Regie weiter
             print("Regie:", repr(e_), file=sys.stderr)
         n = self.e.get("autofill", 0)
-        soll = bool(n and z and z[0] > 0.5 and int(z[18]) % n == n - 1 and int(z[1]) % 16 >= 12)
+        soll = bool(n and not self.bearbeiten and z and z[0] > 0.5 and int(z[18]) % n == n - 1 and int(z[1]) % 16 >= 12)
         if soll != self.auto_fill:
             self.auto_fill = soll
             if not self.gedrueckt.get("F1"):

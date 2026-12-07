@@ -274,7 +274,8 @@ def regler(app):
 # ---------------------------------------------------------------------------------------------------------
 def variationen_leiste(app, kopf_h, nb, x0, seiten):
     """Kopf des Rasters: 16 Variationen. Grün = spielt, Gold mit Schloss = festgehalten (wird bearbeitet, die Musik läuft weiter).
-    Antippen = festhalten · die festgehaltene nochmal = wieder dem Takt folgen · lang drücken = kopieren."""
+    Antippen = festhalten · die festgehaltene nochmal = wieder dem Takt folgen · lang drücken = kopieren.
+    Rechts „✎ Halten“: die bearbeitete Variation wiederholt sich, die Kette wartet – dann wechselt Antippen die gespielte Variation."""
     s, p = app.s, app.projekt
     y, h = 42, kopf_h - 3
     kopie = app.kopie
@@ -313,6 +314,8 @@ def variationen_leiste(app, kopf_h, nb, x0, seiten):
                 grund, rand, textf, dicke = B.misch(B.KARTE2, B.ORANGE, 0.6), B.ORANGE, (255, 250, 240), 2
             elif i in kopie["ziele"]:
                 grund, rand, textf, dicke = B.misch(B.KARTE2, B.GRUEN, 0.45), B.GRUEN, (255, 250, 240), 2
+        elif app.bearbeiten and i == p["akt"]:                    # ✎ Halten: diese wird bearbeitet und wiederholt sich
+            grund, rand, textf, dicke = B.misch(B.KARTE2, B.GLUT, 0.55), B.GLUT, (255, 250, 240), 2
         elif app.festhalten == i:
             grund, rand, textf, dicke = B.misch(B.KARTE2, B.GOLD, 0.6), B.GOLD2, (255, 250, 240), 2
         elif i == p["akt"]:
@@ -345,10 +348,13 @@ def variationen_leiste(app, kopf_h, nb, x0, seiten):
     if kopie is not None:
         n = len(kopie["ziele"])
         knopf(app, rr, f"Einfügen {n}" if n else "Ziele…", tipp=lambda q: app.kopie_einfuegen(), aktiv=bool(n), farbe=B.GRUEN, groesse=10)
+    elif app.bearbeiten:                                           # ✎ Halten an: die bearbeitete Variation wiederholt sich
+        knopf(app, rr, "✎ hält", tipp=lambda q: app.bearbeiten_schalten(False), aktiv=True, farbe=B.GLUT, groesse=11)
     elif app.festhalten is not None:
         knopf(app, rr, "bleibt", tipp=lambda q: app.variation_folgen(), aktiv=True, farbe=B.GOLD, groesse=11)
-    else:
-        knopf(app, rr, "▶ folgt", aktiv=False, farbe=B.GRUEN, groesse=11, text_farbe=B.GRUEN if lf >= 0 else B.TX2)
+    else:                                                           # antippen = ✎ Halten (Bearbeiten wie an einem Step-Sequencer)
+        knopf(app, rr, "✎ Halten", tipp=lambda q: app.bearbeiten_schalten(True), aktiv=False, farbe=B.GOLD, groesse=11,
+              text_farbe=B.GOLD2 if lf >= 0 else B.TX2)
 
 
 def raster(app):
