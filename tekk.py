@@ -1987,6 +1987,8 @@ class App:
         if fest:
             generator.festhalten(self.projekt, alt, fest)
         self.cur = self.seite = 0
+        if self.kette_pos >= len(self.projekt.get("kette") or []):
+            self.kette_pos = -1                             # (die neue Kette ist kürzer – Play beginnt ohnehin neu; gefunden vom ✎-Halten-Zufallstest)
         ziel_ = None
         if war and self.e["lied"] and self.projekt.get("kette"):
             # mitten im Lied: das neue Lied geht an der passenden Stelle weiter (voll bleibt voll, Break bleibt Break)
