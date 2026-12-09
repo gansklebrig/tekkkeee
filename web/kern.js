@@ -45,7 +45,7 @@ async function starten(melden) {
   melden("Würfel", 0.7);
   const FS = pyodide.FS;
   for (const o of ["/app", "/app/samples", "/app/samples/frei", "/daten"]) FS.mkdir(o);
-  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py"];
+  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py", "melodie.py"];
   const texte = await Promise.all(dateien.map((f) => fetch("py/" + f).then((r) => r.text())));
   dateien.forEach((f, i) => FS.writeFile("/app/" + f, texte[i]));
   FS.writeFile("/app/api.py", await (await fetch("api.py")).text());

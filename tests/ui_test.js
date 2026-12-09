@@ -232,6 +232,25 @@ async function ablauf(p, name) {
   await tipp(p, '#mitte .padkopf [aria-label="nächste Bank"]');
   pruefe(await T(p, "T.e.pad_bank === padKategorien().find(([k]) => k === 'Nietzsche')[1][1]"), "◂ ▸ schaltet danach nicht durch die Seiten der Kategorie");
   pruefe(await T(p, "!padBaenke().some((b) => /^Tao/.test(b))"), "Tao-Bänke sind noch da");
+  // „Rausch & Visionen“ (Tekk-Maschine 1.28, ab 1.30 mit Rausch 4 und Visionen 6–8): Reiter im Bank-Menü, Bänke voll, Pads spielen
+  await tipp(p, '#mitte .padkopf [aria-label="Bank wählen"]');
+  pruefe(await T(p, "!!document.querySelector('#blatt .katreihe [data-v=\"Rausch & Visionen\"]')"), "Reiter „Rausch & Visionen“ fehlt im Bank-Menü");
+  await tipp(p, '#blatt .katreihe [data-v="Rausch & Visionen"]');
+  pruefe(await T(p, "(() => { const k = padKategorien().find(([n]) => n === 'Rausch & Visionen'); return !!k && k[1].length >= 14 && ['Rausch 4', 'Visionen 6', 'Visionen 7', 'Visionen 8', 'Opium 2'].every((b) => k[1].includes(b)) && T.e.pad_bank === k[1][0] && !T.blatt; })()"),
+    "„Rausch & Visionen“ antippen springt nicht in die erste Rausch-Bank oder Bänke fehlen: " + JSON.stringify(await T(p, "(padKategorien().find(([n]) => n === 'Rausch & Visionen') || [])[1]")));
+  for (const rb of ["Rausch 4", "Visionen 8"]) {
+    await p.evaluate((b) => { T.e.pad_bank = b; zeichnen(); }, rb);
+    pruefe(await T(p, "padBelegung().length === 8 && padBelegung().every((x) => x.kennung && /^frei\\/pad Lesung /.test(x.kennung) && x.slot >= 0)"), "Rausch-Bank ohne ihre acht Sätze: " + rb);
+    await p.evaluate(() => { window.__pads = []; });
+    await p.dispatchEvent("#mitte .padfeld .pk >> nth=4", "pointerdown", { pointerId: 13, isPrimary: true });
+    await p.waitForFunction("window.__pads.length > 0", null, { timeout: 4000 }).catch(() => {});
+    await p.dispatchEvent("#mitte", "pointerup", { pointerId: 13, isPrimary: true });
+    pruefe(await T(p, "window.__pads.length === 1 && window.__pads[0].slot === padBelegung()[4].slot"), "Pad 5 in „" + rb + "“ spielt seinen Satz nicht");
+  }
+  await p.screenshot({ path: `${fotos}/${name}-08d-rausch.png` });
+  // Melodie-Engine (Tekk-Maschine 1.29, melodie.py): der Würfel der App nimmt sie – Lead-Art gesetzt, Melodie-Spur „Akkord in der Leiter“ (Folgt = 3), 64 Schritte
+  pruefe(await T(p, "(() => { const q = py('wuerfeln', {}, 'Psytrance', 'Klassisch', 0); return !!(q.melodie && q.melodie.art) && q.spuren[5].p.folgt === 3 && q.muster.some((m) => m && (m.tlen || [])[5] === 64); })()"),
+    "Melodie-Engine (melodie.py) fehlt im Würfel der App – Würfe haben die alten Melodien");
   // Pad-Bewertungen: zählen, 2 s halten = Bewertungsfeld, + gibt einen Punkt, Ausblenden lässt ein anderes nachrücken, ☰ holt es zurück
   const k3 = await T(p, "padBelegung()[2].kennung"), n3 = await T(p, "(padBew().pads[padBelegung()[2].kennung] || {}).n | 0");
   await p.dispatchEvent("#mitte .padfeld .pk >> nth=2", "pointerdown", { pointerId: 11, isPrimary: true });

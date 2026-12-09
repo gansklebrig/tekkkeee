@@ -43,7 +43,7 @@ function spurText(k, v) {
     case "okt": return (v >= 0 ? "+" : "") + Math.round(v);
     case "wave": return I().wellen[v | 0];
     case "chord": return I().akkorde[v | 0];
-    case "folgt": return ["nein", "Akkord + Tonart", "nur Tonart"][v | 0];
+    case "folgt": return ["nein", "Akkord + Tonart", "nur Tonart", "Akkord in der Leiter"][v | 0];
     case "midich": return v < 1 ? "aus" : String(v | 0);
     default: return pz(v);
   }

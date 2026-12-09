@@ -383,3 +383,22 @@ Gelöschtes lässt sich zurückholen.
     spielt sie zu Ende, dann kommt der nächste Eintrag.
 - Neuer Test `tests/raster_test.js`: Raster tippen mit Finger und Maus, mehrere Spuren, beide Takte, mit und ohne Musik,
   hörbar (Kick weg = still), Eingriffe im Würfel-Übergang, ✎ Halten, Kopieren/Einfügen, Rückgängig, Speichern.
+
+## Neu in 1.52 (Kern der Tekk-Maschine 1.30)
+
+Alles, was am Zynthian seit 1.27 dazukam, ist jetzt auch in der App:
+
+- **Melodie-Engine** (Tekk-Maschine 1.29): Gewürfelte Melodien haben jetzt einen Grund. Auf jedem Viertel liegt ein Ton des
+  Akkords, dazwischen nur Durchgänge und Vorhalte, die sich auflösen; kein Halbton gegen den Bass auf einem Schlag.
+  - Die Melodie-Spur ist 64 Schritte lang und läuft über vier Takte: Frage – Antwort. Ein Motiv kommt in allen Teilen wieder.
+  - Lead-Arten je Stil (Rolling-Arp, Acid-Riff, Echo-Antwort, Hupen-Hook, Melodica …); die Meldung nach dem Würfeln nennt sie.
+  - Neuer Wert beim Regler **Folgt** (Klang → Spur → Ton): **„Akkord in der Leiter“** – die Melodie wandert Stufe für Stufe
+    mit dem Akkord. Gewürfelte Melodien stehen von selbst darauf.
+  - Ein Test vergleicht bei jedem Bau den Ton des App-Kerns mit dem des Zynthian-Kerns – mit diesen neuen Melodien.
+- **„Rausch & Visionen“** (Tekk-Maschine 1.28 und 1.30): Spielen → Bank-Name über den Pads antippen → Überbegriff
+  **„Rausch & Visionen“**. 112 kurze englische Sätze über Drogen, Rausch, Euphorie, Bewusstsein und Visionen, echte
+  LibriVox-Lesungen (gemeinfrei), auf 14 Bänken: Rausch 1–4, Visionen 1–8, Opium 1–2. Mit ◂ ▸ blätterst du durch die Bänke.
+  Alle gleich laut; wie alles Gesprochene kommen sie nie von selbst in einen Wurf. Werk und Sprecher
+  jedes Satzes stehen in der Lizenz-Datei der Klänge (`KLAENGE-LIZENZ.md`).
+- Der Test `ui_test.js` öffnet jetzt auch den Reiter „Rausch & Visionen“, lädt die Bänke Rausch 4 und Visionen 8 und spielt dort
+  ein Pad an.
