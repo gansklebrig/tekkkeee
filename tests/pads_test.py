@@ -80,12 +80,14 @@ print("Ausblenden und Lieblinge: in Ordnung")
 import json as _json  # noqa: E402
 import wave as _wave  # noqa: E402
 _rz = _json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "werkzeug", "rausch.json"), encoding="utf-8"))
-assert 40 <= len(_rz) <= 80, len(_rz)
+assert 40 <= len(_rz) <= 160, len(_rz)                    # 1.28: 80 Sätze, 1.30: +32 (SF-Sammlungen 065 und 108)
 assert "Rausch & Visionen" in dict(pads.KATEGORIEN)
 _rb = [b for b in pads.BANK_NAMEN if pads.kategorie(b) == "Rausch & Visionen"]
 assert len(_rb) * 8 >= len(_rz) and {pads.gruppe(b) for b in _rb} == {"Rausch", "Visionen", "Opium"}, _rb
 _auf = {e["kennung"] for b in _rb for e in pads.belegung(b)}
 assert len(_auf) == len(_rb) * 8, "kein Rausch-Pad doppelt"
+assert len(_rb) * 8 == len(_rz), ("jede Rausch-Bank voll, kein Satz übrig", len(_rb), len(_rz))
+assert {"Rausch 4", "Visionen 6", "Visionen 7", "Visionen 8"} <= set(_rb), _rb   # ab 1.30
 for _e in _rz:
     _n = "pad Lesung " + _e["name"]
     assert "frei/" + _n in _auf, ("liegt auf keiner Bank", _n)

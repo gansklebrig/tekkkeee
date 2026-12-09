@@ -1707,12 +1707,25 @@ Gebaut von `werkzeug/rausch_bauen.py` nach dem Rezept `werkzeug/rausch.json`. Al
 - A. W. Kapfer, „The Phantom Drug“ (Weird Tales, April 1926) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Dale Grothmann
 - Clare Winger Harris, „The Diabolical Drug“ (Amazing Stories, Mai 1929) – LibriVox „Short Science Fiction Collection 108“ – gelesen von Kelly Hess
 - C. C. MacApp, „The Drug“ (Galaxy, Februar 1961, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 065“ – gelesen von Dale Grothmann
+- Ben Bova, „The Next Logical Step“ (Analog, Mai 1962, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 065“ – gelesen von Chris Godinho
+- James Causey, „Exploiter's End“ (Orbit Nr. 2, 1953, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 065“ – gelesen von Walter Mays
+- Arthur G. Stangland, „The House from Nowhere“ (Fantastic Universe, August/September 1953, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 108“ – gelesen von Malachi Starkey
+- William Morrison, „Shipping Clerk“ (Galaxy, Juni 1952, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 108“ – gelesen von Barry Howarth
 - Bram Stoker, „Dracula's Guest“ (1914) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von thesecond
 - E. Thayles Emmons, „Two Hours of Death“ (Weird Tales, Mai 1923) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Dale Grothmann
 - Galen C. Colin, „Teeth“ (Weird Tales, April 1926) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Dale Grothmann
 - H. P. Lovecraft, „The Moon-Bog“ (Weird Tales, Juni 1926) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Andy Sames
 - H. P. Lovecraft, „The Rats in the Walls“ (Weird Tales, März 1924) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Andy Sames
 - Ambrose Bierce, „The Damned Thing“ (1893) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Lee Vogler
+- Alexander Blade, „Zero Hour“ (Imagination, April 1956, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 065“ – gelesen von Chris Godinho
+- Lester del Rey, „Earthbound“ (Galaxy, August 1963, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 065“ – gelesen von Dale Grothmann
+- Harry Harrison, „Down to Earth“ (Amazing Stories, November 1963, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 108“ – gelesen von einem LibriVox-Sprecher (in der Aufnahme nicht angesagt)
+- H. Beam Piper, „Genesis“ (Future, September 1951, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 108“ – gelesen von Cindy Morton
+- James R. Hall, „Am I Still There?“ (Analog, September 1963, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 065“ – gelesen von MickyMe
+- Mary Shelley, „Roger Dodsworth: The Reanimated Englishman“ (1826 geschrieben, 1863 erschienen) – LibriVox „Short Science Fiction Collection 108“ – gelesen von Ben Tucker
+- Andre Norton, „The Gifts of Asti“ (Fantasy Book Nr. 3, 1948, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 108“ – gelesen von Cindy Morton
+- H. Beam Piper, „The Answer“ (Fantastic Universe, Dezember 1959, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 108“ – gelesen von Cindy Morton
+- Nelson S. Bond, „Phantom Out of Time“ (Planet Stories, Herbst 1943, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 108“ – gelesen von Cindy Morton
 - Samuel Merwin, „Drugging a Nation – The Story of China and the Opium Curse“ (1908) – LibriVox – gelesen von Edmund Bloxam
 
 | Klang | Wortlaut | Stelle |
@@ -1741,6 +1754,14 @@ Gebaut von `werkzeug/rausch_bauen.py` nach dem Rezept `werkzeug/rausch.json`. Al
 | pad Lesung Silverberg Chemical Assistance | That fortitude is not enough. That chemical assistance will be needed. | `drugthemesinscifi_01_silverberg_64kb.mp3` 950.39–954.92 s |
 | pad Lesung Silverberg Ecstasy Inducing | From the plausible to the fantastic, from the horrifying to the ecstasy inducing. | `drugthemesinscifi_01_silverberg_64kb.mp3` 962.68–967.48 s |
 | pad Lesung Silverberg Opium Like Visions | The flowers of this plant give off a fragrance that induces intoxication, coma, and opium-like visions. | `drugthemesinscifi_03_silverberg_64kb.mp3` 213.98–220.44 s |
+| pad Lesung Bova Hallucinations | Complete visual and auditory hallucinations. | `ssf065_14_various_64kb.mp3` 274.42–277.00 s |
+| pad Lesung Bova Many Voices | He seemed to be seeing several pictures and hearing many voices all at once. | `ssf065_14_various_64kb.mp3` 491.20–495.24 s |
+| pad Lesung Bova Strangely Real | Only an illusion. But it seems strangely real. | `ssf065_14_various_64kb.mp3` 510.38–514.23 s |
+| pad Lesung Causey Brain Melting | My brain was melting. | `ssf065_07_various_64kb.mp3` 813.47–814.62 s |
+| pad Lesung Stangland Sleeping Pills | No wonder you live on sleeping pills. | `shortsciencefictioncollection108_14_various_64kb.mp3` 395.20–397.08 s |
+| pad Lesung Morrison Morphine | You don't feel so much pain now because of the morphine I gave you. | `shortsciencefictioncollection108_20_various_64kb.mp3` 1595.08–1599.14 s |
+| pad Lesung Morrison Never Know | If there was no other way to get blood samples, they could always drug him with morphine and he'd never know what had happened. | `shortsciencefictioncollection108_20_various_64kb.mp3` 949.41–954.84 s |
+| pad Lesung Morrison Spurious Happiness | And it gave him the first moments of happiness, spurious though they were, that he could remember | `shortsciencefictioncollection108_20_various_64kb.mp3` 172.90–178.67 s |
 | pad Lesung Silverberg One Big Dream | One big dream. One big mind asleep and dreaming all the time | `drugthemesinscifi_04_silverberg_64kb.mp3` 1937.98–1942.36 s |
 | pad Lesung Silverberg Shared Dreams | He has a vision of a time when everyone is linked through shared metamorphium dreams. | `drugthemesinscifi_04_silverberg_64kb.mp3` 1933.25–1937.52 s |
 | pad Lesung Silverberg Reality Testers | Drugs as reality testers. | `drugthemesinscifi_01_silverberg_64kb.mp3` 251.88–253.77 s |
@@ -1781,6 +1802,30 @@ Gebaut von `werkzeug/rausch_bauen.py` nach dem Rezept `werkzeug/rausch.json`. Al
 | pad Lesung Lovecraft Ecstatic Fear | And I had a moment of ecstatic fear | `ghohor060_ratsinthewalls_hplovecraft_as_64kb.mp3` 3333.64–3335.81 s |
 | pad Lesung Bierce Imperfect Instrument | The human eye is an imperfect instrument. | `ghohor060_damnedthing_bierce_lv_64kb.mp3` 1297.71–1300.30 s |
 | pad Lesung Bierce Colors We Cannot See | There are colors that we cannot see. | `ghohor060_damnedthing_bierce_lv_64kb.mp3` 1306.90–1309.80 s |
+| pad Lesung Causey Final Reality | But this is the final reality, and yours is but a dream. | `ssf065_07_various_64kb.mp3` 2072.79–2076.38 s |
+| pad Lesung Causey Splendid Dream | It was a splendid dream, the thing you offered us. | `ssf065_07_various_64kb.mp3` 2069.70–2072.18 s |
+| pad Lesung Causey Back The Dream | We'll give you back the dream. | `ssf065_07_various_64kb.mp3` 2467.88–2469.21 s |
+| pad Lesung Blade Dream World | What a wonderful dream world they lived in. | `ssf065_08_various_64kb.mp3` 687.32–689.51 s |
+| pad Lesung Del Rey Weary Of Earth | I was utterly weary of earth, and I looked at the stars and dreamed. | `ssf065_11_various_64kb.mp3` 183.55–187.81 s |
+| pad Lesung Harrison Sense Of Reality | Your sense of reality was badly strained. | `shortsciencefictioncollection108_01_various_64kb.mp3` 2011.64–2014.22 s |
+| pad Lesung Piper Escaped Reality | She had just escaped from a reality she could no longer bear. | `shortsciencefictioncollection108_19_various_64kb.mp3` 2079.38–2082.67 s |
+| pad Lesung Bova Weird Sense | And yet, it made a weird kind of sense. | `ssf065_14_various_64kb.mp3` 497.45–499.49 s |
+| pad Lesung Hall Artificial Flesh | Well, this isn't me, this is my brain walking around in a jumble of artificial flesh. | `ssf065_20_various_64kb.mp3` 389.67–394.42 s |
+| pad Lesung Hall Consciousness | Most of the time he wouldn't have the capacity for either consciousness or lack of it. | `ssf065_20_various_64kb.mp3` 952.93–957.27 s |
+| pad Lesung Causey In Death Is Life | For in death there is life. | `ssf065_07_various_64kb.mp3` 1976.44–1977.97 s |
+| pad Lesung Shelley Finger On His Lips | Death had his finger pressed on his lips which no breath might pass. | `shortsciencefictioncollection108_07_various_64kb.mp3` 313.71–317.83 s |
+| pad Lesung Norton Now He Awakens | Now he awakens. | `shortsciencefictioncollection108_02_various_64kb.mp3` 2074.03–2075.35 s |
+| pad Lesung Norton Second Life | To each of you he granted a second life. | `shortsciencefictioncollection108_02_various_64kb.mp3` 2332.02–2334.43 s |
+| pad Lesung Piper Merciful Darkness | From that day on, she had wandered in merciful darkness. | `shortsciencefictioncollection108_19_various_64kb.mp3` 2072.73–2075.65 s |
+| pad Lesung Causey Strip A Man | What happens when you strip a man of everything he believes in? | `ssf065_07_various_64kb.mp3` 2230.32–2232.82 s |
+| pad Lesung Harrison One Universe | There is only one galaxy that we inhabit, only one universe. | `shortsciencefictioncollection108_01_various_64kb.mp3` 1928.46–1932.84 s |
+| pad Lesung Harrison Subjective | That is the same objective world that you left, but not the same subjective one. | `shortsciencefictioncollection108_01_various_64kb.mp3` 1922.55–1927.94 s |
+| pad Lesung Piper Whole Galaxies | There may be whole galaxies composed of nothing but negamatter. | `shortsciencefictioncollection108_08_various_64kb.mp3` 1116.71–1120.60 s |
+| pad Lesung Bond Out Of The Silence | Silence and darkness. Then out of the silence, sound. | `shortsciencefictioncollection108_11_various_64kb.mp3` 1115.86–1121.27 s |
+| pad Lesung Bond Infinite Darkness | Out of the infinite darkness, light. Light and warmth and comfort. | `shortsciencefictioncollection108_11_various_64kb.mp3` 1122.51–1128.57 s |
+| pad Lesung Bond No Emptiness | Actually, there is no emptiness in the atom. | `shortsciencefictioncollection108_11_various_64kb.mp3` 1893.71–1896.25 s |
+| pad Lesung Bond Our Universe | Our solidity, our world, our universe. | `shortsciencefictioncollection108_11_various_64kb.mp3` 1923.98–1927.98 s |
+| pad Lesung Causey Nothing To Lose | You have nothing to lose but your chains. | `ssf065_07_various_64kb.mp3` 1990.60–1993.36 s |
 | pad Lesung Merwin Beautiful Dreams | I heard little about the beautiful dreams and visions which opium is supposed to bring. | `drugginganation_01_merwin_64kb.mp3` 509.01–512.47 s |
 | pad Lesung Merwin Habitual Use | What was it that drove me into the habitual use of opium? | `drugginganation_02_merwin_64kb.mp3` 813.21–817.92 s |
 | pad Lesung Merwin Abiding Darkness | Misery. Blank desolation. Settled and abiding darkness. | `drugginganation_02_merwin_64kb.mp3` 818.77–824.76 s |

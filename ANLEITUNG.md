@@ -2164,3 +2164,33 @@ Wurfs bleiben, wie sie waren):
   letzten Takt als neue Antwort.
 
 Am Gerät ändert sich an der Bedienung nichts. Messen ohne Ton: `python3 werkzeug/melodie_messen.py`.
+
+## Neu in Version 1.30 – Rausch & Visionen: 32 weitere Sätze
+
+Die Pad-Kategorie **„Rausch & Visionen“** hat jetzt **112 Sätze auf 14 Bänken** (vorher 80 auf 10). Neu sind vier Bänke zu je
+acht Pads, wieder echte englische LibriVox-Lesungen (gemeinfrei), aus den Sammlungen „Short Science Fiction Collection“ 065
+und 108:
+
+- **Rausch 4** (Rausch, Halluzination, Betäubung): „Complete visual and auditory hallucinations.“, „Only an illusion. But it
+  seems strangely real.“, „My brain was melting.“, „No wonder you live on sleeping pills.“, „You don't feel so much pain
+  now because of the morphine I gave you.“ …
+- **Visionen 6** (Traum und Wirklichkeit): „But this is the final reality, and yours is but a dream.“, „We'll give you back
+  the dream.“, „I was utterly weary of earth, and I looked at the stars and dreamed.“, „She had just escaped from a reality
+  she could no longer bear.“ …
+- **Visionen 7** (Bewusstsein, Tod, Erwachen): „This isn't me, this is my brain walking around in a jumble of artificial
+  flesh.“, „For in death there is life.“, „Now he awakens.“, „What happens when you strip a man of everything he believes
+  in?“ …
+- **Visionen 8** (Kosmos): „There is only one galaxy that we inhabit, only one universe.“, „Out of the infinite darkness,
+  light. Light and warmth and comfort.“, „Actually, there is no emptiness in the atom.“, „You have nothing to lose but
+  your chains.“ …
+
+Geschnitten und geprüft wie in 1.28: meist 1–5 Sekunden (keiner über 5,5 s), ein Satz je Pad, in der Atempause geschnitten,
+ohne Einatmer; jeder fertige Schnitt wurde ein zweites Mal abgeschrieben und mit dem Wortlaut verglichen; alle auf −20 LUFS.
+Wie alles Gesprochene kommen sie nie von selbst in einen Wurf.
+
+**Woher:** James Causey „Exploiter's End“ (1953), Ben Bova „The Next Logical Step“ (1962), Lester del Rey „Earthbound“
+(1963), Alexander Blade „Zero Hour“ (1956), James R. Hall „Am I Still There?“ (1963), Harry Harrison „Down to Earth“ (1963),
+Andre Norton „The Gifts of Asti“ (1948), Mary Shelley „Roger Dodsworth: The Reanimated Englishman“ (1826), H. Beam Piper
+„The Answer“ (1959) und „Genesis“ (1951), Nelson S. Bond „Phantom Out of Time“ (1943), Arthur G. Stangland „The House from
+Nowhere“ (1953), William Morrison „Shipping Clerk“ (1952). Wortlaut, Stelle, Werk und Sprecher jedes Satzes stehen in
+`samples/frei/LIZENZ.md`, das Rezept in `werkzeug/rausch.json`. Die Handy-App bekommt die Bänke mit ihrem nächsten Bau.

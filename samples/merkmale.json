@@ -5909,6 +5909,96 @@
 "sicher": 0.5,
 "ton": 56.33
 },
+"frei/pad Lesung Blade Dream World": {
+"flach": 0.001,
+"hell": 388,
+"lang": 2.123,
+"laut": -14.9,
+"lufs": -20.0,
+"radio": -3.71,
+"sicher": 0.5,
+"ton": 44.64
+},
+"frei/pad Lesung Bond Infinite Darkness": {
+"flach": 0.001,
+"hell": 552,
+"lang": 4.544,
+"laut": -12.3,
+"lufs": -20.0,
+"radio": -0.88,
+"sicher": 0.5,
+"ton": 61.27
+},
+"frei/pad Lesung Bond No Emptiness": {
+"flach": 0.002,
+"hell": 455,
+"lang": 2.379,
+"laut": -8.8,
+"lufs": -20.0,
+"radio": -3.45,
+"sicher": 0.6,
+"ton": 58.83
+},
+"frei/pad Lesung Bond Our Universe": {
+"flach": 0.0,
+"hell": 600,
+"lang": 3.551,
+"laut": -10.8,
+"lufs": -20.0,
+"radio": -0.23,
+"sicher": 0.69,
+"ton": 60.44
+},
+"frei/pad Lesung Bond Out Of The Silence": {
+"flach": 0.002,
+"hell": 538,
+"lang": 4.088,
+"laut": -12.1,
+"lufs": -20.0,
+"radio": -1.45,
+"sicher": 0.6,
+"ton": 58.75
+},
+"frei/pad Lesung Bova Hallucinations": {
+"flach": 0.001,
+"hell": 525,
+"lang": 2.462,
+"laut": -13.4,
+"lufs": -20.0,
+"radio": -3.21,
+"sicher": 0.5,
+"ton": 46.44
+},
+"frei/pad Lesung Bova Many Voices": {
+"flach": 0.001,
+"hell": 386,
+"lang": 4.007,
+"laut": -13.6,
+"lufs": -20.0,
+"radio": -5.75,
+"sicher": 0.59,
+"ton": 50.45
+},
+"frei/pad Lesung Bova Strangely Real": {
+"flach": 0.007,
+"hell": 724,
+"lang": 2.472,
+"laut": -15.6,
+"lufs": -20.01,
+"radio": -6.08,
+"sicher": 0.81,
+"ton": 46.86
+},
+"frei/pad Lesung Bova Weird Sense": {
+"flach": 0.001,
+"hell": 396,
+"lang": 1.911,
+"laut": -13.1,
+"lufs": -20.0,
+"radio": -3.67,
+"sicher": 0.83,
+"ton": 44.07
+},
 "frei/pad Lesung Carroll Absolute Blank": {
 "flach": 0.01,
 "hell": 1073,
@@ -6469,6 +6559,76 @@
 "sicher": 0.68,
 "ton": 54.1
 },
+"frei/pad Lesung Causey Back The Dream": {
+"flach": 0.001,
+"hell": 562,
+"lang": 1.223,
+"laut": -15.4,
+"lufs": -20.0,
+"radio": -1.88,
+"sicher": 0.5,
+"ton": 59.15
+},
+"frei/pad Lesung Causey Brain Melting": {
+"flach": 0.002,
+"hell": 499,
+"lang": 1.043,
+"laut": -13.9,
+"lufs": -20.0,
+"radio": -1.7,
+"sicher": 0.5,
+"ton": 42.92
+},
+"frei/pad Lesung Causey Final Reality": {
+"flach": 0.004,
+"hell": 726,
+"lang": 3.247,
+"laut": -12.8,
+"lufs": -20.0,
+"radio": -0.26,
+"sicher": 0.5,
+"ton": 53.03
+},
+"frei/pad Lesung Causey In Death Is Life": {
+"flach": 0.002,
+"hell": 1539,
+"lang": 1.467,
+"laut": -13.1,
+"lufs": -20.0,
+"radio": 1.96,
+"sicher": 0.48,
+"ton": 49.81
+},
+"frei/pad Lesung Causey Nothing To Lose": {
+"flach": 0.002,
+"hell": 1380,
+"lang": 2.661,
+"laut": -11.8,
+"lufs": -20.0,
+"radio": 1.52,
+"sicher": 0.32,
+"ton": 78.34
+},
+"frei/pad Lesung Causey Splendid Dream": {
+"flach": 0.004,
+"hell": 728,
+"lang": 2.39,
+"laut": -14.4,
+"lufs": -20.01,
+"radio": -0.69,
+"sicher": 0.84,
+"ton": 50.27
+},
+"frei/pad Lesung Causey Strip A Man": {
+"flach": 0.003,
+"hell": 522,
+"lang": 2.409,
+"laut": -13.2,
+"lufs": -20.0,
+"radio": -3.16,
+"sicher": 0.78,
+"ton": 54.37
+},
 "frei/pad Lesung Chesterton A Drum": {
 "flach": 0.0,
 "hell": 396,
@@ -6878,6 +7038,16 @@
 "radio": -0.62,
 "sicher": 0.6,
 "ton": 46.29
+},
+"frei/pad Lesung Del Rey Weary Of Earth": {
+"flach": 0.001,
+"hell": 840,
+"lang": 4.131,
+"laut": -13.5,
+"lufs": -20.0,
+"radio": 0.56,
+"sicher": 0.67,
+"ton": 52.24
 },
 "frei/pad Lesung Emmons Soul Is Material": {
 "flach": 0.006,
@@ -7509,6 +7679,26 @@
 "sicher": 0.5,
 "ton": 56.0
 },
+"frei/pad Lesung Hall Artificial Flesh": {
+"flach": 0.001,
+"hell": 321,
+"lang": 4.577,
+"laut": -16.7,
+"lufs": -20.0,
+"radio": -5.72,
+"sicher": 0.6,
+"ton": 45.02
+},
+"frei/pad Lesung Hall Consciousness": {
+"flach": 0.004,
+"hell": 590,
+"lang": 4.172,
+"laut": -12.6,
+"lufs": -20.0,
+"radio": -4.22,
+"sicher": 0.6,
+"ton": 47.02
+},
 "frei/pad Lesung Harris Fast And Slow": {
 "flach": 0.003,
 "hell": 587,
@@ -7618,6 +7808,36 @@
 "radio": -2.64,
 "sicher": 0.64,
 "ton": 54.7
+},
+"frei/pad Lesung Harrison One Universe": {
+"flach": 0.008,
+"hell": 886,
+"lang": 4.251,
+"laut": -12.7,
+"lufs": -20.0,
+"radio": -2.51,
+"sicher": 0.76,
+"ton": 48.34
+},
+"frei/pad Lesung Harrison Sense Of Reality": {
+"flach": 0.007,
+"hell": 839,
+"lang": 2.491,
+"laut": -12.8,
+"lufs": -20.01,
+"radio": -2.02,
+"sicher": 0.5,
+"ton": 80.58
+},
+"frei/pad Lesung Harrison Subjective": {
+"flach": 0.014,
+"hell": 1271,
+"lang": 5.248,
+"laut": -8.7,
+"lufs": -20.0,
+"radio": -4.82,
+"sicher": 0.84,
+"ton": 49.05
 },
 "frei/pad Lesung Heraklit After Death": {
 "flach": 0.002,
@@ -9099,6 +9319,36 @@
 "sicher": 0.6,
 "ton": 50.98
 },
+"frei/pad Lesung Morrison Morphine": {
+"flach": 0.002,
+"hell": 417,
+"lang": 3.98,
+"laut": -11.3,
+"lufs": -20.0,
+"radio": -4.89,
+"sicher": 0.97,
+"ton": 47.2
+},
+"frei/pad Lesung Morrison Never Know": {
+"flach": 0.002,
+"hell": 384,
+"lang": 5.328,
+"laut": -14.3,
+"lufs": -20.01,
+"radio": -4.96,
+"sicher": 0.53,
+"ton": 46.45
+},
+"frei/pad Lesung Morrison Spurious Happiness": {
+"flach": 0.005,
+"hell": 686,
+"lang": 5.437,
+"laut": -12.6,
+"lufs": -20.0,
+"radio": -6.0,
+"sicher": 0.8,
+"ton": 49.65
+},
 "frei/pad Lesung Nietzsche A Prison": {
 "flach": 0.004,
 "hell": 733,
@@ -9689,6 +9939,26 @@
 "sicher": 0.6,
 "ton": 58.87
 },
+"frei/pad Lesung Norton Now He Awakens": {
+"flach": 0.0,
+"hell": 440,
+"lang": 1.165,
+"laut": -14.1,
+"lufs": -20.0,
+"radio": -1.0,
+"sicher": 0.98,
+"ton": 57.26
+},
+"frei/pad Lesung Norton Second Life": {
+"flach": 0.006,
+"hell": 862,
+"lang": 2.252,
+"laut": -14.4,
+"lufs": -20.0,
+"radio": -1.12,
+"sicher": 0.83,
+"ton": 62.64
+},
 "frei/pad Lesung Parmenides Borrowed Light": {
 "flach": 0.0,
 "hell": 537,
@@ -9739,6 +10009,36 @@
 "sicher": 0.91,
 "ton": 44.48
 },
+"frei/pad Lesung Piper Escaped Reality": {
+"flach": 0.001,
+"hell": 588,
+"lang": 3.207,
+"laut": -12.5,
+"lufs": -20.01,
+"radio": 0.2,
+"sicher": 0.97,
+"ton": 57.81
+},
+"frei/pad Lesung Piper Merciful Darkness": {
+"flach": 0.0,
+"hell": 502,
+"lang": 2.798,
+"laut": -13.2,
+"lufs": -20.01,
+"radio": -1.16,
+"sicher": 0.5,
+"ton": 57.64
+},
+"frei/pad Lesung Piper Whole Galaxies": {
+"flach": 0.005,
+"hell": 715,
+"lang": 3.822,
+"laut": -16.3,
+"lufs": -20.0,
+"radio": -0.75,
+"sicher": 0.98,
+"ton": 62.25
+},
 "frei/pad Lesung Pythagoras Harmony And Number": {
 "flach": 0.0,
 "hell": 240,
@@ -9768,6 +10068,16 @@
 "radio": -7.94,
 "sicher": 0.62,
 "ton": 47.92
+},
+"frei/pad Lesung Shelley Finger On His Lips": {
+"flach": 0.004,
+"hell": 831,
+"lang": 4.009,
+"laut": -7.5,
+"lufs": -20.0,
+"radio": -1.62,
+"sicher": 0.81,
+"ton": 46.8
 },
 "frei/pad Lesung Silverberg Chemical Assistance": {
 "flach": 0.005,
@@ -10028,6 +10338,16 @@
 "radio": -1.1,
 "sicher": 0.5,
 "ton": 48.03
+},
+"frei/pad Lesung Stangland Sleeping Pills": {
+"flach": 0.001,
+"hell": 342,
+"lang": 1.74,
+"laut": -15.6,
+"lufs": -20.0,
+"radio": -5.35,
+"sicher": 0.85,
+"ton": 50.17
 },
 "frei/pad Lesung Stoker Senses Returned": {
 "flach": 0.004,
