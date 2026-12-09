@@ -270,8 +270,10 @@ for stil in g.STIL_NAMEN:
             mu = p["muster"][m]
             if mu["len"] != 32:
                 continue
-            t1 = {k: s_ for k, s_ in enumerate(mu["spuren"][5][:16]) if s_}
-            t2 = {k - 16: s_ for k, s_ in enumerate(mu["spuren"][5][16:32], 16) if s_}
+            # (ab 1.29 läuft die Melodie über vier Takte: die Antwort ist dann ihr letzter Takt, die Frage der davor)
+            L5 = mu["tlen"][5] or 32
+            t1 = {k: s_ for k, s_ in enumerate(mu["spuren"][5][L5 - 32:L5 - 16]) if s_}
+            t2 = {k: s_ for k, s_ in enumerate(mu["spuren"][5][L5 - 16:L5]) if s_}
             if len(t1) >= 2 and len(t2) >= 2:
                 geprueft += 1
                 anders += [(k, v[1]) for k, v in sorted(t1.items())] != [(k, v[1]) for k, v in sorted(t2.items())]
@@ -299,7 +301,7 @@ for stil in g.STIL_NAMEN:
     for s in range(N):
         p = g.erzeugen(stil, saat=1100 + s)
         for m, n in zip(p["kette"], p["kette_n"]):
-            for s_ in p["muster"][m]["spuren"][5][:p["muster"][m]["len"]]:
+            for s_ in p["muster"][m]["spuren"][5][:p["muster"][m]["tlen"][5] or p["muster"][m]["len"]]:
                 if s_:
                     alle += n
                     lang += n * (s_[2] >= 8)

@@ -2131,3 +2131,36 @@ Bewusstsein, Träume und Wahrnehmung – echte englische Lesungen von LibriVox (
   Thing“, E. Thayles Emmons „Two Hours of Death“, Galen C. Colin „Teeth“. Jeder Satz mit Wortlaut, Stelle und Sprecher
   steht in `samples/frei/LIZENZ.md`; das Rezept in `werkzeug/rausch.json` (gebaut mit `werkzeug/rausch_bauen.py`).
 - Die Handy-App bekommt die neuen Bänke mit ihrem nächsten Bau (sie holt Klänge und Bänke vom Zweig `main`).
+
+## Neu in Version 1.29 – Melodien mit Grund
+
+Kick und Bass saßen schon immer gut – die Melodie wirkte aber oft wahllos dazwischen, am deutlichsten bei Psytrance, Dark Psy und
+Psycore. Der Würfel hat dafür eine eigene **Melodie-Engine** bekommen (gilt für alle Stile, Kick, Bass und alle anderen Spuren eines
+Wurfs bleiben, wie sie waren):
+
+- **Jede Note hat einen Grund.** Auf jedem Viertel liegt ein Ton des Akkords, der gerade klingt; dazwischen nur Durchgänge,
+  Wechselnoten und Vorhalte, die sich gleich auflösen. Kein Halbton gegen den Bass auf einem Schlag. Über dem rollenden Psy-Bass
+  sitzt die Melodie zwischen den Bass-Akzenten oder genau mit ihnen – nie zufällig auf einer Bass-Nebennote.
+- **Die Melodie geht mit den Akkorden mit – in der Leiter.** Neuer Wert beim Regler *Folgt* (Klang-Ansicht, Seite „Ton“):
+  **„Akkord in der Leiter“**. Die Terz bleibt Terz, die Quinte bleibt Quinte, auch wenn der Akkord wechselt. Gewürfelte Melodien
+  stehen von selbst darauf. (Früher wurde die Melodie parallel verschoben und abgerundet – daraus wurde manchmal eine Sekunde gegen
+  den Bass.)
+- **Phrasen über vier Takte.** Die Melodie-Spur ist jetzt 64 Schritte lang (im Raster: *Länge Melodie 64*) und läuft über zwei
+  Durchläufe des Musters: Frage – Antwort, Takt 2 bleibt offen, Takt 4 kommt nach Hause. Am Ende jeder Hälfte holt sie Luft, dort
+  antwortet der Bass.
+- **Ein Motiv, das wiederkommt.** Über 130 eigene Motive je Stil-Familie; der Hook des Drops kehrt in allen Teilen wieder:
+  im Hauptteil nur der Ruf, im Drop der ganze Hook, im Breakdown gehalten, im Aufbau steigend, im Gipfel eine Lage höher oder dichter.
+- **Lead-Arten je Stil**, mit passendem Klang: Psytrance Rolling-Arp, Acid-Riff mit Slides, Ruf mit Pitchbend, Oktav-Hook,
+  Echo-Antwort, Gate-Pad · Dark Psy dunkle Stabs mit Halbton-Reibung, chromatische Klettermotive, rückwärts anschwellende Töne ·
+  Psycore tragende lange Töne – im Gipfel die Raserei in Sechzehnteln mit wandernden Akzenten, aber man hört die Linie darin ·
+  Hi-Tech Zwitscher-Motive · Techno hypnotische Ein-bis-drei-Ton-Sequenzen · Tekk/Hardtekk Hupen- und Lead-Hooks · Dub Melodica-Phrasen
+  · Downtempo/Ambient gehaltene, singbare Linien und Glocken · Synthwave Lead mit Hook und Arpeggio · Darkwave Klage und kaltes
+  Arpeggio · Hip-Hop Loop-Motive und Glocken. Die ganze Liste steht in `GENRES.md`.
+- **Zitat-Würfe (selten, etwa jeder 25. Wurf):** der Hook ist eine Abwandlung einer gemeinfreien Melodie – Grieg „In der Halle des
+  Bergkönigs“, Dies irae, Bachs Toccata d-Moll, Korobeiniki, „Für Elise“, Greensleeves, Satie, Sakura … in die Tonart des Tracks
+  übertragen und im Stil gespielt. Nach dem Würfeln steht unten „Zitat: …“, auf der Wurfkarte (Menü) die Herkunft.
+- Nach dem Würfeln steht außerdem die **Lead-Art** in der Meldung („Melodie: Rolling-Arp“), auf der Wurfkarte Lead-Art und Motiv.
+- **Spur würfeln** und der **Figur-Regler** der Melodie nehmen jetzt Motive aus der Bibliothek (mit Namen), **Variation** baut den
+  letzten Takt als neue Antwort.
+
+Am Gerät ändert sich an der Bedienung nichts. Messen ohne Ton: `python3 werkzeug/melodie_messen.py`.

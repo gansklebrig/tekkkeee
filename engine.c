@@ -128,15 +128,33 @@ static int skala_ton(int n) {
     for (int d = 0; d < 12; d++) { int m = ((n - d) % 12 + 12) % 12; if (maske >> m & 1) return n - d; }
     return n;
 }
+/* 3 = „Akkord in der Leiter“ (ab 1.29, für Melodien): der Ton wandert Stufe für Stufe mit dem Akkord – der Grundton des Akkords nimmt
+   den Platz des Grundtons ein, Terz bleibt Terz, Quinte bleibt Quinte, und alles bleibt in der Leiter (statt parallel zu
+   verschieben und dann abzurunden, was Terzen über Dur-Akkorden zur Sekunde gegen den Bass machte). Chromatische Nebennoten
+   behalten ihren Abstand. Liegt der Akkord nicht auf einer Stufe der Leiter (oder hat sie keine sieben Töne), wie bei 1. */
+static int folge_diatonisch(int note, int sh) {
+    int maske = (int)E.g[G_SCALE], st[12], n = 0;
+    for (int i = 0; i < 12; i++) if (maske >> i & 1) st[n++] = i;
+    int shm = ((sh % 12) + 12) % 12, ds = -1;
+    for (int i = 0; i < n; i++) if (st[i] == shm) ds = i;
+    if (n < 5 || n >= 12 || ds < 0) return sh ? skala_ton(note + sh) : note;
+    int nn = skala_ton(note), nm = ((nn % 12) + 12) % 12, dn = 0;
+    for (int i = 0; i < n; i++) if (st[i] == nm) dn = i;
+    int d = dn + ds;
+    return (nn - nm) + (sh - shm) + (d / n) * 12 + st[d % n] + (note - nn);
+}
 /* Was die Akkordfolge (und bei Samples die Tonart) gerade zum Ton einer Spur dazugibt */
 static int folge_ton(int ti, int note) {
     Trk *t = &E.t[ti];
     if (t->p[P_FOLGT] < 0.5f) return note;
     int sh = (int)lrintf(E.shift);
+    int dia = t->p[P_FOLGT] > 2.5f;
     if (t->p[P_TYPE] < 0.5f) {                                 /* Sample: Akkord + Abstand der Tonart zu der, in der es gewählt wurde */
         int d = (((int)E.g[G_ROOT] - 36 - (int)t->p[P_KEYREF]) % 12 + 18) % 12 - 6;
+        if (dia) return (sh ? folge_diatonisch(note, sh) : note) + d;
         return note + (t->p[P_FOLGT] > 1.5f ? 0 : sh) + d;      /* 2 = nur der Tonart folgen, nicht den Akkorden */
     }
+    if (dia) return sh ? folge_diatonisch(note, sh) : note;
     return sh ? skala_ton(note + sh) : note;
 }
 
@@ -1700,7 +1718,7 @@ void tm_set_p(int t, int id, float v) {
     switch (id) {
         case P_VOL: b = 2; break; case P_PAN: a = -1; break; case P_TUNE: a = -48; b = 48; break; case P_OCT: a = -4; b = 4; break;
         case P_WAVE: b = 2; break; case P_CHORD: b = 7; break; case P_MIDICH: b = 16; break; case P_SAMPLE: a = -1; b = NSAMP - 1; break;
-        case P_KEYREF: b = 11; break; case P_FOLGT: b = 2; break; case P_GRUND: b = 127; break; case P_TIEF: b = 400; break; case P_WOB: b = 7; break; default: break;
+        case P_KEYREF: b = 11; break; case P_FOLGT: b = 3; break; case P_GRUND: b = 127; break; case P_TIEF: b = 400; break; case P_WOB: b = 7; break; default: break;
     }
     E.t[t].p[id] = clampf(v, a, b);
     if (id == P_SAMPLE) E.t[t].nlage = 0;                    /* neuer Klang: seine Lagen kommen gleich hinterher (oder gar nicht) */

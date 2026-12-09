@@ -85,7 +85,7 @@ SPUR_REGLER = {
     "rel": ("Nachklang", 0, 1, 0.01, _pz), "accent": ("Akzent", 0, 1, 0.02, _pz),
     "wave": ("Welle", 0, 2, 1, lambda v: WELLEN[int(v)]), "chord": ("Akkord", 0, 7, 1, lambda v: AKKORDE[int(v)]),
     "var": ("Lebendig", 0, 1, 0.05, _pz), "fx2": ("Psy-Effekt", 0, 1, 0.02, _pz),
-    "folgt": ("Folgt", 0, 2, 1, lambda v: ["nein", "Akkord + Tonart", "nur Tonart"][int(v)]),
+    "folgt": ("Folgt", 0, 3, 1, lambda v: ["nein", "Akkord + Tonart", "nur Tonart", "Akkord in der Leiter"][int(v)]),
     "midich": ("MIDI-Kanal raus", 0, 16, 1, lambda v: "aus" if v < 1 else str(int(v))),
     "wob": ("Wobble", 0, 7, 1, lambda v: WOBBLE[int(v)]),
     "fan": ("Filter-Anstieg", 0, 1, 0.02, lambda v: "sofort" if v < 0.01 else _pz(v)),

@@ -1,0 +1,1600 @@
+# -*- coding: utf-8 -*-
+"""
+Tekk-Maschine – Melodie-Engine (ab 1.29): Melodien, die einen Grund haben.
+
+Messen: wie eine Melodie zu Bass, Akkord und Groove steht (ohne Ton, aus den Mustern – so, wie der Klang-Kern die Töne spielt).
+"""
+import collections
+
+from modell import SKALEN
+
+# ---------------------------------------------------------------------------------------------------------
+# Wie der Klang-Kern Töne verschiebt (engine.c: folge_ton) – in Python nachgebaut, damit Würfel und Messung dasselbe hören
+# ---------------------------------------------------------------------------------------------------------
+FOLGT_DIATONISCH = 3                    # „Akkord in der Leiter“: der Ton wandert Stufe für Stufe mit dem Akkord (bleibt Akkordton)
+
+
+def maske_von(skala):
+    return sum(1 << (s % 12) for s in (SKALEN.get(skala) or SKALEN["Moll"]))
+
+
+def skala_ton(n, maske):
+    """nächster Ton der Leiter abwärts (wie skala_ton im Kern)"""
+    if maske <= 0:
+        return n
+    for d in range(12):
+        if maske >> ((n - d) % 12) & 1:
+            return n - d
+    return n
+
+
+def diatonisch(note, sh, maske):
+    """Ton um den Akkord-Versatz sh verschieben – in Stufen der Leiter (wie folge_diatonisch im Kern): der Grundton des Akkords
+    nimmt den Platz des Grundtons ein, Terz bleibt Terz, Quinte bleibt Quinte. Chromatische Nebennoten behalten ihren Abstand."""
+    st = [i for i in range(12) if maske >> i & 1]
+    n = len(st)
+    if n < 5 or n >= 12:
+        return skala_ton(note + sh, maske) if sh else note
+    shm = sh % 12
+    if shm not in st:
+        return skala_ton(note + sh, maske) if sh else note
+    ds = st.index(shm)
+    okt_sh = (sh - shm) // 12
+    nn = skala_ton(note, maske)
+    rest = note - nn
+    nm = nn % 12
+    dn = st.index(nm)
+    okt_n = (nn - nm) // 12
+    d = dn + ds
+    return (okt_n + okt_sh + d // n) * 12 + st[d % n] + rest
+
+
+def klingend(spur_p, note, sh, maske):
+    """welcher Ton (relativ zum Grundton) erklingt für diese Spur, wenn der Akkord um sh versetzt ist"""
+    f = float(spur_p.get("folgt", 0))
+    if f < 0.5:
+        return note
+    if f > 2.5:
+        return diatonisch(note, sh, maske)
+    if float(spur_p.get("typ", 0)) < 0.5:
+        return note + (0 if f > 1.5 else sh)
+    return skala_ton(note + sh, maske) if sh else note
+
+
+def akkord_toene(sh, skala):
+    """Tonklassen des Akkords auf dem Versatz sh (Dreiklang der Leiter auf dieser Stufe; liegt sh nicht in der Leiter: Moll/Dur)"""
+    st = SKALEN.get(skala) or SKALEN["Moll"]
+    shm = sh % 12
+    if shm in st and len(st) >= 7:
+        i = st.index(shm)
+        return {st[i], st[(i + 2) % len(st)], st[(i + 4) % len(st)]}
+    if shm in st:                                       # Pentatonik: Grundton, die nächsten beiden Stufen darüber sind Terz/Quinte-artig
+        i = st.index(shm)
+        return {st[i], st[(i + 1) % len(st)], st[(i + 3) % len(st)]}
+    return {shm, (shm + 3) % 12, (shm + 4) % 12, (shm + 7) % 12}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Messen
+# ---------------------------------------------------------------------------------------------------------
+def _durchlaeufe(p):
+    """[(muster, globaler Schritt des Anfangs, Schritt seit Beginn dieses Ketten-Eintrags)] in der Reihenfolge der Lied-Kette"""
+    k, raus = 0, []
+    for m, n in zip(p.get("kette") or [], p.get("kette_n") or []):
+        rel = 0
+        for _ in range(max(1, int(n))):
+            raus.append((m, k, rel))
+            k += p["muster"][m]["len"]
+            rel += p["muster"][m]["len"]
+    return raus
+
+
+def _okt_lage(sp):
+    q = sp["p"]
+    if float(q.get("typ", 0)) >= 0.5:
+        return 36 + 12 * float(q.get("okt", 0)) + float(q.get("tune", 0))
+    return float(q.get("grund", 60) or 60) + float(q.get("tune", 0))
+
+
+def messen(p, nur=None):
+    """Kennzahlen der Melodie (Spur 6, intern 5) gegen Bass und Akkord über die ganze Lied-Kette, so gespielt, wie der Kern sie hört.
+      akkord_13     Anteil der Melodie-Anschläge auf Schlag 1 und 3, die Akkordtöne des klingenden Akkords sind
+      akkord_betont dasselbe auf allen vier Vierteln
+      reibung       Anteil der Anschläge auf einem Viertel, die gegen den klingenden Bass eine kleine Sekunde/große Septime bilden
+      konsonanz     Anteil aller Anschläge ohne kleine Sekunde, große Septime oder Tritonus gegen den Bass
+      groove        Anteil der Anschläge mit Bezug zum Groove: auf dem Achtel-Raster, in einer Sechzehntel-Kette, wo der Bass schweigt,
+                    oder unisono mit einem Bass-Akzent
+      wdh           Rhythmus-Wiederholung: Takt 2 greift den Rhythmus von Takt 1 auf (Jaccard der Einsätze)
+      treue         Melodien der Variationen gehören zum Haupt-Motiv (gemeinsame Einsätze oder gemeinsame Tonschritt-Kette)
+      schritte      Anteil der Tonschritte bis zu einer kleinen Terz (oder Oktave)
+      register      Anteil der Anschläge, die weniger als eine Oktave über dem klingenden Bass liegen
+      schluss       Anteil der Phrasen, deren letzter Ton ein Grundakkord-Ton ist
+      begruendet    Anteil der Anschläge mit Grund: Akkordton, oder Durchgang/Wechselnote/Vorhalt auf einer unbetonten Stelle
+      kollision     Anteil einzelner Noten auf einem ungeraden Sechzehntel, auf dem der Bass eine Nebennote spielt (Zufallstreffer)
+      hook          Anteil der Variationen, in denen das Haupt-Motiv (aus dem vollen Teil) zu erkennen ist
+      motiv         Anteil der Phrasen, in denen das Motiv wiederkehrt (Takt 3 = Takt 1 bzw. Takt 2 = Takt 1, Rhythmus und Töne)"""
+    skala = p.get("skala") or "Moll"
+    maske = maske_von(skala)
+    ak = p.get("akkorde") or {}
+    stufen, n_ak, st_ak = list(ak.get("stufen") or [0] * 8), max(1, int(ak.get("n", 1))), max(1, int(ak.get("schritte", 16)))
+    sp5, sp4 = p["spuren"][5]["p"], p["spuren"][4]["p"]
+    lage5, lage4 = _okt_lage(p["spuren"][5]), _okt_lage(p["spuren"][4])
+    z = collections.Counter()
+    gesehen = set()
+    m2_ = p["muster"][2]
+    ref_hook = {i: s for i, s in enumerate(m2_["spuren"][5][:(m2_.get("tlen") or [0] * 8)[5] or m2_["len"]]) if s} or None
+    ref = None
+    for m, k0, rel0 in _durchlaeufe(p):
+        if nur is not None and m not in nur:
+            continue
+        mu = p["muster"][m]
+        L_ = mu["len"]
+        L5 = (mu.get("tlen") or [0] * 8)[5] or L_
+        mel = {i: s for i, s in enumerate(mu["spuren"][5][:L5]) if s}
+        if len(mel) < 2:
+            continue
+        bass = {i: s for i, s in enumerate(mu["spuren"][4][:L_]) if s}
+        ab = rel0 % L5                                   # (eine längere Melodie-Spur läuft über mehrere Durchläufe des Musters)
+        for i, s in sorted(mel.items()):
+            if not ab <= i < ab + L_:
+                continue
+            k = k0 + i - ab
+            sh = int(stufen[(k // st_ak) % n_ak]) if n_ak > 1 else int(stufen[0]) if stufen else 0
+            ton = klingend(sp5, s[1], sh, maske)
+            akk = akkord_toene(sh, skala)
+            ib = i % L_
+            vor = [j for j in bass if j <= ib and j + max(1, bass[j][2]) > ib] or [j for j in bass if j <= ib]
+            if vor:
+                jb = max(vor)
+                bton = klingend(sp4, bass[jb][1], sh, maske)
+            else:
+                bton = sh
+            iv = (ton - bton) % 12
+            z["n"] += 1
+            if i % 8 == 0:
+                z["n13"] += 1
+                z["akk13"] += ton % 12 in akk
+            if i % 4 == 0:
+                z["nbet"] += 1
+                z["akkbet"] += ton % 12 in akk
+                z["reib"] += iv in (1, 11)
+            z["kons"] += iv not in (1, 11, 6)
+            kette = (i - 1) in mel or (i + 1) in mel
+            akzent = ib in bass and bass[ib][0] >= 110
+            schweigt = ib not in bass
+            z["groove"] += (i % 2 == 0) or kette or schweigt or akzent
+            z["kollision"] += (i % 2 == 1) and not kette and not schweigt and not akzent
+            # begründet: Akkordton – oder ein Durchgang/Wechselton (Schritt hin und Schritt weg) auf einer unbetonten Stelle
+            ks_ = sorted(mel)
+            j_ = ks_.index(i)
+            nb = [klingend(sp5, mel[ks_[x]][1], sh, maske) for x in (j_ - 1, j_ + 1) if 0 <= x < len(ks_)]
+            nach_ = klingend(sp5, mel[ks_[j_ + 1]][1], sh, maske) if j_ + 1 < len(ks_) else None
+            durchgang = i % 4 != 0 and ((nach_ is not None and abs(nach_ - ton) <= 3) or (nb and all(abs(x - ton) <= 3 for x in nb)))
+            z["begr"] += (ton % 12 in akk) or bool(durchgang)
+            hoehe = lage5 + ton - (lage4 + bton)
+            z["reg"] += hoehe < 12
+        key = (m, ab)
+        if key in gesehen:
+            continue
+        gesehen.add(key)
+        z["muster"] += 1
+        t1 = {i - ab for i in mel if ab <= i < ab + 16}
+        t2 = {i - ab - 16 for i in mel if ab + 16 <= i < ab + 32}
+        if ref_hook is not None:
+            z["hook"] += _hook_da(mel, ref_hook) * 1.0
+            z["hook_n"] += 1
+        # kehrt das Motiv innerhalb der Phrase wieder? Ein späterer Takt greift Rhythmus und Töne von Takt 1 auf – gleich oder als
+        # Sequenz (alle Töne um denselben Abstand verschoben)
+        if ab == 0:
+            b1 = {i: mel[i] for i in mel if i < 16}
+            beste = None
+            for t in range(1, L5 // 16):
+                b2 = {i - 16 * t: mel[i] for i in mel if 16 * t <= i < 16 * (t + 1)}
+                if len(b1) >= 2 and len(b2) >= 2:
+                    gem = set(b1) & set(b2)
+                    rh = len(gem) / len(set(b1) | set(b2))
+                    abst = collections.Counter(b2[i][1] - b1[i][1] for i in gem)
+                    ton = (abst.most_common(1)[0][1] / len(gem)) if gem else 0.0
+                    beste = max(beste or 0, float(rh >= 0.5 and ton >= 0.5))
+            if beste is not None:
+                z["motiv"] += beste
+                z["motiv_n"] += 1
+        if t1 and t2:
+            z["wdh"] += len(t1 & t2) / len(t1 | t2)
+            z["wdh_n"] += 1
+        ks = sorted(mel)
+        no = [mel[i][1] for i in ks]
+        iv_ = [abs(b - a) for a, b in zip(no, no[1:]) if b != a]
+        z["schr"] += sum(1 for x in iv_ if x <= 3 or x == 12)
+        z["schr_n"] += len(iv_)
+        letzt = mel[ks[-1]][1]
+        z["schluss"] += klingend(sp5, letzt, 0, maske) % 12 in akkord_toene(0, skala)
+        if ref is None and m == 2 or (ref is None and len(mel) >= 3):
+            ref = mel
+    # Treue zum Haupt-Motiv (Voll, sonst die erste Melodie)
+    ref = ref_hook or ref or {}
+    ref_iv = _schrittketten(ref)
+    tr, trn = 0.0, 0
+    for m in {m for m, _, _ in _durchlaeufe(p)}:
+        if nur is not None and m not in nur:
+            continue
+        mu = p["muster"][m]
+        mel = {i: s for i, s in enumerate(mu["spuren"][5][:(mu.get("tlen") or [0] * 8)[5] or mu["len"]]) if s}
+        if len(mel) < 3 or not ref:
+            continue
+        a, b = {i % 16 for i in mel}, {i % 16 for i in ref}
+        gemeinsam = len(a & b) / len(a | b) >= 0.5 or bool(_schrittketten(mel) & ref_iv)
+        tr += gemeinsam
+        trn += 1
+
+    def q(a, b):
+        return z[a] / z[b] if z[b] else None
+    return dict(akkord_13=q("akk13", "n13"), akkord_betont=q("akkbet", "nbet"), reibung=q("reib", "nbet"), konsonanz=q("kons", "n"),
+                groove=q("groove", "n"), wdh=q("wdh", "wdh_n"), treue=tr / trn if trn else None, schritte=q("schr", "schr_n"),
+                register=q("reg", "n"), schluss=q("schluss", "muster"), begruendet=q("begr", "n"), kollision=q("kollision", "n"),
+                hook=q("hook", "hook_n"), motiv=q("motiv", "motiv_n"), anschlaege=z["n"])
+
+
+def _hook_da(mel, ref):
+    """Ist das Haupt-Motiv in dieser Melodie zu erkennen? Gleiche Einsätze (in einem Takt) und gleiche Tonschritte – auch versetzt
+    oder in einer anderen Lage."""
+    if not mel or not ref:
+        return False
+    a = {i % 16 for i in mel}
+    b = {i % 16 for i in ref}
+    rh = len(a & b) / len(a | b)
+    ka, kb = _schrittketten(mel, 2), _schrittketten(ref, 2)
+    iv = len(ka & kb) / max(1, min(len(ka), len(kb)))
+    return rh >= 0.5 and iv >= 0.4 or iv >= 0.75
+
+
+def _schrittketten(mel, laenge=3):
+    no = [mel[i][1] for i in sorted(mel)]
+    iv = [b - a for a, b in zip(no, no[1:])]
+    return {tuple(iv[i:i + laenge]) for i in range(len(iv) - laenge + 1)}
+
+
+# =========================================================================================================
+# Die Melodie-Engine
+#
+# 1. Harmonischer Plan zuerst: Grundton und Akkordfolge stehen (der Bass folgt ihnen). Die Melodie wird relativ zum klingenden
+#    Akkord geschrieben und wandert im Kern „in der Leiter“ mit (folgt = 3): Terz bleibt Terz, Quinte bleibt Quinte – so steht auf
+#    jeder betonten Zählzeit ein Akkordton, egal welcher Akkord gerade liegt. Psy spielt oft über einem Orgelpunkt (Pedalton).
+# 2. Ein Motiv aus der Bibliothek (Stufen relativ zur Tonart) – die Lead-Art des Stils formt daraus die Linie (Rolling-Arp mit
+#    Gate, Acid-Riff mit Slides, Ruf mit Pitchbend, Oktav-Hook, Echo-Antwort, Stabs, Klettermotive, Hupen-Hook …).
+# 3. Phrasen über vier Takte (die Melodie-Spur ist 64 Schritte lang und läuft über zwei Durchläufe des Musters): A B A C,
+#    A A A B, Sequenz, Umkehrung – Takt 2 endet offen, Takt 4 kommt nach Hause.
+# 4. Spannungsbogen über die Liedform: Hauptteil nur der Ruf, Drop mit dem ganzen Hook, Breakdown gehalten, Aufbau steigend,
+#    Gipfel eine Lage höher oder dichter.
+# 5. Jede Note hat einen Grund: auf den Vierteln Akkordtöne, dazwischen Durchgänge, Wechselnoten oder Vorhalte, die sich in
+#    einem Schritt auflösen; chromatische Nebennoten (Dark Psy) lösen sich im Halbton auf. Was keinen Grund hat, rückt auf den
+#    nächsten Akkordton. Über dem rollenden Psy-Bass sitzt keine einzelne Note auf einer Bass-Nebennote.
+# =========================================================================================================
+import re
+import random as _random
+
+MOLL = SKALEN["Moll"]
+
+
+# ---- Schreibweise der Motive ----
+# Je Sechzehntel ein Zeichen (Leerzeichen trennen, „|“ zählt nicht): Stufe 1 = Grundton … 8 = Oktave, 0 = Stufe unter dem Grundton,
+# −2 = Quinte darunter; „.“ Pause, „-“ der Ton davor klingt weiter. Hinter der Stufe: „#“/„b“ ein Halbton höher/tiefer (bezogen
+# auf natürliches Moll – chromatisch), „~“ gleitet hinein, „!“ Akzent, „*“ Wirbel.
+_TOKEN = re.compile(r"^(-?\d+)([#b]?)([~!*]*)$")
+
+
+def lesen(text):
+    """Motiv-Text → Noten [pos, dauer, stufe (0 = Grundton), chrom, akzent, gleiten, wirbel]"""
+    zeichen = [z for z in text.replace("|", " ").split() if z]
+    noten = []
+    for pos, z in enumerate(zeichen):
+        if z == ".":
+            continue
+        if z == "-":
+            if noten and noten[-1][0] + noten[-1][1] == pos:
+                noten[-1][1] += 1
+            continue
+        m = _TOKEN.match(z)
+        if not m:
+            raise ValueError(f"Motiv: unbekanntes Zeichen {z!r}")
+        st = int(m.group(1))
+        chrom = {"#": 1, "b": -1, "": 0}[m.group(2)]
+        noten.append([pos, 1, st - 1, chrom, "!" in m.group(3), "~" in m.group(3), 2 if "*" in m.group(3) else 1])
+    return noten, len(zeichen)
+
+
+class Motiv:
+    def __init__(self, name, text, typ, quelle="eigen"):
+        self.name, self.typ, self.quelle, self.text = name, typ, quelle, text
+        self.noten, self.laenge = lesen(text)
+        self.takte = max(1, self.laenge // 16)
+
+
+def halbton(stufe, chrom, skala):
+    """Stufe (+ chromatischer Halbton) → Halbtöne über dem Grundton in dieser Leiter. Chromatische Noten beziehen sich auf
+    natürliches Moll (so klingt „4#“ in jeder Leiter als übermäßige Quarte); Leitern mit fünf Tönen nehmen den nächsten Leiterton."""
+    st = SKALEN.get(skala) or MOLL
+    if chrom:
+        return (stufe // 7) * 12 + MOLL[stufe % 7] + chrom
+    if len(st) == 7:
+        return (stufe // len(st)) * 12 + st[stufe % len(st)]
+    x = (stufe // 7) * 12 + MOLL[stufe % 7]
+    kand = [o * 12 + s for o in range(-3, 5) for s in st]
+    return min(kand, key=lambda k: (abs(k - x), k > x))
+
+
+AKKORD_STUFEN = (0, 2, 4)
+
+
+def ist_akkordton(stufe, chrom=0):
+    return chrom == 0 and stufe % 7 in AKKORD_STUFEN
+
+
+def naechster_akkordton(stufe, richtung=0):
+    """die nächste Stufe, die zum Akkord gehört (bei Gleichstand: richtung > 0 aufwärts, sonst abwärts)"""
+    kand = [o * 7 + a for o in range(-3, 4) for a in AKKORD_STUFEN]
+    return min(kand, key=lambda k: (abs(k - stufe), (k < stufe) if richtung > 0 else (k > stufe)))
+
+
+def leiter_akkord(k):
+    """k-te Sprosse der Akkord-Leiter (0 = Grundton, 1 = Terz, 2 = Quinte, 3 = Oktave …) als Stufe"""
+    return AKKORD_STUFEN[k % 3] + 7 * (k // 3)
+
+
+def sprosse(stufe):
+    """welche Sprosse der Akkord-Leiter (nächste darunter)"""
+    o, r = divmod(stufe, 7)
+    return o * 3 + max(i for i, a in enumerate(AKKORD_STUFEN) if a <= r)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Die Bibliothek: ausgearbeitete Motive je Familie – alle eigen (für die Tekk-Maschine geschrieben). Typ sagt, wofür ein Motiv
+# taugt: riff (Sechzehntel-Figur) · hook (Achtel, singbar) · lang (lange Töne) · stab (kurz, mit Pausen) · chrom (chromatisch) ·
+# zwitscher (Mikro-Motiv) · hypno (ein bis drei Töne) · hupe (Hupen-Hook) · glocke (luftig, für Glocken/Plucks) · arp (Akkord)
+# ---------------------------------------------------------------------------------------------------------
+_B = {
+    "psy": [
+        ("Rollende Anker", "riff", "1 . 8 . | 1 . 7 8 | 1 . 5 . | 1 . 6 5"),
+        ("Kreisel", "riff", "1 3 5 3 | 1 3 5 3 | 1 3 5 8 | 7 5 3 2"),
+        ("Gate-Treppe", "riff", "1 1 . 1 | 3 3 . 3 | 5 5 . 5 | 3 3 . 3"),
+        ("Sog nach unten", "riff", "8 7 5 . | 8 7 5 . | 8 7 5 3 | 2 1 . ."),
+        ("Phrygische Wende", "riff", "1 . 2 1 | . . 1 . | 1 . 2 1 | . . 5 ."),
+        ("Offbeat-Stich", "riff", ". . 8 . | . . 8 . | . . 5 . | . . 7 8"),
+        ("Wellenlauf", "riff", "1 2 3 5 | 3 2 1 . | 1 2 3 5 | 8 7 5 ."),
+        ("Oktavpendel", "hook", "1 . 8 . | 1 . 8 . | 5 . 12 . | 3 . 10 ."),
+        ("Hüpfer", "hook", "1 . 3 . | 5 . 3 . | 8 . 5 . | 3 . 1 ."),
+        ("Spiegel", "hook", "3 . 5 . | 8 . 5 . | 3 . 1 . | -2 . 1 ."),
+        ("Zwei-Takt-Frage", "hook", "5 . 5 . | 8 . 7 . | 5 . 5 . | 3 . 2 . | 1 . 1 . | 3 . 5 . | 8 . 7 . | 5 . . ."),
+        ("Leiter hinauf", "hook", "1 . 2 . | 3 . 5 . | 8 . 7 . | 5 . 3 ."),
+        ("Ruf und Echo", "lang", "8 - - - | - - 7 - | 5 - - - | . . . . | 3 - - - | - - 2 - | 1 - - - | . . . ."),
+        ("Weiter Bogen", "lang", "5 - - - | - - - - | 8 - - - | - - 7 - | 5 - - - | - - 3 - | 1 - - - | - - - -"),
+        ("Gate-Fläche", "lang", "1 - - - | - - - - | 3 - - - | - - - - | 5 - - - | - - - - | 3 - 2 - | - - - -"),
+    ],
+    "dark": [
+        ("Kletterer", "chrom", "1 . 2 2# | 3 . 4 4# | 5 - . . | 8 . 7 5"),
+        ("Stich und Pause", "stab", "1 . . . | . . 1# . | 1 . . . | . . . . | 5 . . . | . . 5# . | 5 . . . | 3 2 . ."),
+        ("Tritonus-Schatten", "chrom", "1 . . . | . . 5b 5 | 8 . . . | . . 5b 5"),
+        ("Fallende Chromatik", "chrom", "8 7 7b 6 | 5 . . . | . . . . | . . . . | 8 7 7b 6 | 5 4 4b 3 | . . . . | 1 . . ."),
+        ("Stabs", "stab", "1 . 1 . | . . 1 . | 1 . . . | 5 . 6 5"),
+        ("Dunkle Achse", "stab", "1 . . . | . . 2 1 | 1 . . . | . . 6 5"),
+        ("Spinne", "stab", "1 2 1 0 | 1 . . . | 1 2 1 0 | 1 . 3 ."),
+        ("Abgrund", "lang", "8 - - - | . . 7 6 | 5 - - - | . . . ."),
+        ("Ruf aus dem Nebel", "lang", "5 - - - | - - - - | . . . . | . . 5b~ 5 | 1 - - - | - - - - | . . . . | . . 1#~ 1"),
+        ("Tritonus-Ruf", "chrom", "1 - - - | - - 4# 5 | 1 - - - | - - 4# 5"),
+        ("Halbton-Pendel", "stab", "1 . 1# 1 | . . 1 . | 5 . 5# 5 | . . 5 ."),
+        ("Kriecher", "chrom", "1 1# 2 2# | 3 . . . | 3 3# 4 4# | 5 . . ."),
+        ("Schleicher", "riff", ". . 8 . | . . 7 . | . . 6 . | . . 5 ."),
+    ],
+    "core": [
+        ("Fernes Licht", "lang", "5 - - - | - - - - | 3 - - - | - - 2 - | 1 - - - | - - - - | -2 - - - | - - - -"),
+        ("Sturz", "lang", "8 - - - | - - 7 - | 5 - - - | - - 4 - | 3 - - - | - - 2 - | 1 - - - | - - - -"),
+        ("Aufschrei", "lang", "1 - - - | 3 - - - | 5 - - - | 8 - - - | - - - - | - - 7 - | 5 - - - | - - - -"),
+        ("Trauerbogen", "lang", "3 - - - | - - 2 - | 1 - - - | -2 - - - | 1 - - - | - - 2 - | 3 - - - | - - - -"),
+        ("Klage hoch", "lang", "10 - - - | - - 9 - | 8 - - - | - - 7 - | 5 - - - | - - - - | 8 - - - | - - - -"),
+        ("Ostinato der Nacht", "hook", "1 . 3 . | 5 . 3 . | 1 . 3 . | 5 . 6 5"),
+        ("Glockenturm", "hook", "8 . . . | 5 . . . | 3 . . . | 5 . . . | 8 . . . | 5 . . . | 3 . . . | 1 . . ."),
+        ("Pfad", "hook", "1 - 2 - | 3 - - - | 5 - 4 - | 3 - - - | 1 - 2 - | 3 - 2 - | 1 - - - | - - - -"),
+        ("Zwielicht", "lang", "5 - - - | - - 6 - | 5 - - - | - - 3 - | 1 - - - | - - 2 - | 3 - - - | - - - -"),
+        ("Abstieg in Terzen", "hook", "10 - - - | 8 - - - | 5 - - - | 3 - - - | 8 - - - | 5 - - - | 3 - - - | 1 - - -"),
+        ("Wächter", "lang", "1 - - - | - - - - | 1 - - - | - - 2 - | 3 - - - | - - - - | 5 - - - | - - - -"),
+        ("Dämmerfall", "lang", "5 - - - | - - 4 - | 3 - - - | - - 2 - | 1 - - - | - - 0 - | 1 - - - | - - - -"),
+    ],
+    "hitech": [
+        ("Zwitscher", "zwitscher", ". . 8 10 | . . . . | . . 8 10 | . . 12 ."),
+        ("Doppelpiep", "zwitscher", "8* . . . | . . 5 8 | . . . . | 10* . . ."),
+        ("Piepser", "zwitscher", ". . 12 . | 10 . . . | . . 12 . | 8 . . ."),
+        ("Tropfen", "zwitscher", "8 . 5 . | . . 8* . | 3 . . . | . . 5 8"),
+        ("Laser-Hüpfer", "zwitscher", "1 . 8 . | 1 . 8 . | 1 8 1 8 | 12 . . ."),
+        ("Morse", "zwitscher", "5 5 . . | 5 5 . . | 8 8 . . | 5 . . ."),
+        ("Kolibri", "zwitscher", "10 9 8 . | . . . . | 10 9 8 . | . . 5 ."),
+        ("Sprungfeder", "zwitscher", "1 . 8 . | 12 . . . | 1 . 8 . | 10 . . ."),
+        ("Funkenflug", "zwitscher", ". . 3 5 | 8 . . . | . . 5 8 | 10 . . ."),
+        ("Glitzer", "zwitscher", "12* . . . | . . . . | 10 . 8 . | . . . ."),
+        ("Kreisel klein", "zwitscher", "8 10 8 . | 5 . . . | 8 10 8 . | 3 . . ."),
+    ],
+    "techno": [
+        ("Ein Ton", "hypno", "1 . . 1 | . . 1 . | . 1 . . | 1 . 1 ."),
+        ("Zwei Töne", "hypno", "1 . . 5 | . . 1 . | . 5 . . | 1 . . ."),
+        ("Terz-Puls", "hypno", "1 . 3 . | . 1 . 3 | . . 1 . | 3 . . ."),
+        ("Quint-Kreis", "hypno", "1 . . . | 5 . . 1 | . . 5 . | . 8 . ."),
+        ("Moll-Haken", "hypno", "1 . 1 3 | . . 1 . | 1 . 1 3 | . . 7 8"),
+        ("Sekund-Reibung", "hypno", "1 . . 2 | 1 . . . | 1 . . 2 | 1 . . ."),
+        ("Drei auf acht", "hypno", "1 . . 5 | . . 3 . | 1 . . 5 | . . 3 ."),
+        ("Tiefer Puls", "hypno", "-2 . . 1 | . . -2 . | . 1 . . | -2 . 1 ."),
+        ("Stufe", "hook", "1 . 1 . | 3 . 3 . | 5 . 5 . | 3 . 3 ."),
+        ("Bogen", "hypno", "1 . . 3 | . . 5 . | . 3 . . | 1 . . ."),
+    ],
+    "acid": [
+        ("Säure", "riff", "1! . 1 8~ | . 1 . 7~ | 1! . 1 5 | . 3~ 1 ."),
+        ("Gleiter", "riff", "1! 1 3~ 1 | 5! . 1 . | 8~ 7 5 . | 3! . 2~ 1"),
+        ("Gummiband", "riff", "1! . 8~ 1 | . 1 8~ 1 | . 1 . 5~ | 1 . 6 5"),
+        ("Quietscher", "riff", "1! . . 1 | 3~ . 1 . | 5! . 3 1 | . 7~ 8 ."),
+        ("Sprung-Säure", "riff", "1! 8 1 8 | 1! 5~ 3 1 | 1! 8 1 8 | 7~ 5 3 2"),
+        ("Treiber", "riff", "1 1! . 1 | 1 . 3~ . | 1 1! . 1 | 5~ . 3 ."),
+        ("Wurm", "riff", "1! 2~ 3 . | 5! . 3~ 2 | 1! . 0~ 1 | . 3 . ."),
+        ("Pfeife", "riff", "8! . 8 7~ | 5 . 3 . | 1! . 1 . | 3~ 5 7~ 8"),
+        ("Hacken", "riff", "1! . 1 . | 1! . 3~ . | 1! . 1 . | 8~ . 7 5"),
+        ("Zwei-Takt-Säure", "riff", "1! . 1 8~ | 1 . 3 . | 5! . 3~ 1 | . 1 . . | 1! . 1 8~ | 1 . 3 . | 8! 7~ 5 3 | 2 1 . ."),
+        ("Tropfende Säure", "riff", "8! 7~ 5 . | 3 . 1 . | 8! 7~ 5 . | 3~ 2 1 ."),
+    ],
+    "tekk": [
+        ("Hupe", "hupe", ". . 1 - | . . 1 - | . . 1 - | . . 3 -"),
+        ("Hupe hoch", "hupe", ". . 8 - | . . 8 - | . . 7 - | . . 5 -"),
+        ("Doppelhupe", "hupe", ". . 5 5 | . . 5 5 | . . 3 3 | . . 1 1"),
+        ("Rave-Fanfare", "hook", "1 - . 1 | . 1 . . | 3 - . 3 | . 3 . 5"),
+        ("Ohrwurm", "hook", "5 . 5 . | 3 . 1 . | 3 . 3 . | 5 - - - | 5 . 5 . | 8 . 7 . | 5 . 3 . | 1 - - -"),
+        ("Treppe", "hook", "1 . 3 . | 5 . 8 . | 8 . 7 . | 5 . 3 ."),
+        ("Galopp-Hook", "hook", "1 . . 1 | . . 3 . | 5 . . 5 | . . 3 ."),
+        ("Schunkler", "hook", "8 . 5 . | 8 . 5 . | 5 . 6 5 | 3 . . ."),
+        ("Fahnen", "hook", "1 - - 3 | - - 5 - | 3 - - 1 | - - -2 -"),
+        ("Kinderlied", "hook", "3 . 3 4 | 5 . 5 4 | 3 . 3 2 | 1 . . ."),
+        ("Säge", "hupe", "1 1 . 1 | 1 . 1 . | 8 8 . 8 | 8 . 7 5"),
+        ("Stampfer", "hupe", "5 . 5 . | 5 . 5 . | 3 . 3 . | 1 . 3 ."),
+    ],
+    "ambient": [
+        ("Atem", "lang", "5 - - - | - - - - | 3 - - - | - - 2 - | 1 - - - | - - - - | - - - - | - - - -"),
+        ("Morgen", "lang", "1 - - - | 3 - - - | 5 - - - | - - 6 - | 5 - - - | - - - - | 3 - - - | - - - -"),
+        ("Wiegen", "hook", "3 - - 2 | 1 - - - | 3 - - 2 | 1 - - - | 5 - - 4 | 3 - - - | 3 - - 2 | 1 - - -"),
+        ("Glasperlen", "glocke", "8 . . . | . . 5 . | . . . . | 3 . . . | . . 5 . | . . . . | 8 . . . | . . . ."),
+        ("Tropfstein", "glocke", ". . 12 . | . . . . | . . 10 . | . . . . | . . 8 . | . . . . | . . 5 . | . . . ."),
+        ("Schweben", "lang", "3 - - - | - - - - | - - - - | - - 2 - | 1 - - - | - - - - | - - - - | - - - -"),
+        ("Sehnsucht", "lang", "5 - - - | - - 6 - | 5 - - - | 3 - - - | 1 - - - | - - 2 - | 3 - - - | - - - -"),
+        ("Spieluhr", "glocke", "1 . 3 . | 5 . 8 . | 5 . 3 . | 5 . . ."),
+        ("Wellengang", "hook", "1 - 2 - | 3 - - - | 5 - 4 - | 3 - - - | 1 - 2 - | 3 - 2 - | 1 - - - | - - - -"),
+        ("Nebelhorn", "lang", "1 - - - | - - - - | - - - - | - - - - | 5 - - - | - - - - | 3 - - - | - - - -"),
+        ("Lichtung", "lang", "8 - - - | - - 7 - | 5 - - - | - - - - | 3 - - - | - - 2 - | 3 - - - | - - - -"),
+        ("Sternbild", "glocke", ". . 5 . | 8 . . . | . . 10 . | 8 . . . | . . 5 . | 3 . . . | . . 5 . | . . . ."),
+    ],
+    "dub": [
+        ("Ruf der Melodica", "hook", "5 - - 5 | - - 3 - | 1 - - - | . . . . | . . . . | . . . . | . . . . | . . . ."),
+        ("Antwort im Hall", "hook", "3 - - 2 | 1 - - - | 3 - 5 - | . . . . | . . . . | . . . . | . . . . | . . . ."),
+        ("Seufzer", "lang", "8 - - - | - - 7 - | 5 - - 3 | - - - - | . . . . | . . . . | . . . . | . . . ."),
+        ("Wanderer", "hook", "1 - 3 - | 5 - - - | 3 - 1 - | . . . . | . . . . | . . . . | . . . . | . . . ."),
+        ("Sonnenseite", "hook", ". . 5 - | 8 - - - | . . 7 - | 5 - - - | . . . . | . . . . | . . . . | . . . ."),
+        ("Riddim-Pfiff", "hook", "1 . 1 . | 3 - - - | . . . . | . . . . | 1 . 1 . | -2 - - - | . . . . | . . . ."),
+        ("Klage am Hafen", "lang", "5 - - - | - - 4 - | 3 - - - | . . . . | . . . . | . . 2 - | 1 - - - | . . . ."),
+        ("Offbeat-Melodie", "hook", ". . 1 - | . . 3 - | . . 5 - | . . 3 - | . . . . | . . . . | . . . . | . . . ."),
+        ("Echo-Sprung", "hook", "8 - - - | 5 - - - | 3 - 5 - | . . . . | . . . . | . . . . | 3 - - - | 1 - - -"),
+        ("Rocksteady", "hook", "3 . 3 . | 5 - 3 - | 1 - - - | . . . . | . . . . | . . . . | . . . . | . . . ."),
+        ("Bass-Echo", "hook", "1 - - - | 3 - - - | 5 - 3 - | . . . . | . . . . | . . 3 - | 1 - - - | . . . ."),
+    ],
+    "welle": [
+        ("Nachtfahrt", "hook", "5 - - - | 3 - - - | 1 - - - | 3 - 5 - | 8 - - - | - - 7 - | 5 - - - | - - - -"),
+        ("Neon", "hook", "1 . 1 . | 3 . 5 - | - - 5 . | 3 . 1 ."),
+        ("Kassette", "hook", "8 - 7 - | 5 - - - | 3 - 5 - | 1 - - - | 8 - 7 - | 5 - - - | 3 - 2 - | 1 - - -"),
+        ("Horizont", "lang", "3 - - - | - - - - | 5 - - - | - - 4 - | 3 - - - | - - 2 - | 1 - - - | - - - -"),
+        ("Klage", "lang", "5 - - - | - - 4 - | 3 - - - | - - 2 - | 1 - - - | - - 0 - | 1 - - - | - - - -"),
+        ("Fallende Nacht", "lang", "8 - - - | - - 7 - | 5 - - - | - - - - | 3 - - - | - - 2 - | 1 - - - | - - - -"),
+        ("Kaltes Licht", "arp", "1 . 5 . | 8 . 5 . | 1 . 5 . | 8 . 5 ."),
+        ("Uhrwerk", "arp", "1 . 3 . | 5 . 3 . | 1 . 3 . | 5 . 8 ."),
+        ("Spiegelsaal", "arp", "8 . 5 . | 3 . 5 . | 8 . 5 . | 3 . 1 ."),
+        ("Sehnsucht 84", "hook", "3 - 2 - | 1 - - - | 3 - 5 - | 5 - - - | 5 - 6 - | 5 - - - | 3 - 2 - | 1 - - -"),
+        ("Gewitter", "lang", "1 - - - | - - - - | 3 - - - | - - - - | 5 - - - | - - 4 - | 3 - - - | - - - -"),
+        ("Laufband", "arp", "1 3 5 8 | 5 3 1 3 | 5 8 10 8 | 5 3 5 8"),
+    ],
+    "hiphop": [
+        ("Kiste", "hook", "5 . . 3 | . . 1 . | 3 . . 1 | . . -2 ."),
+        ("Staub", "hook", "1 - - 3 | - - 5 - | 3 - - - | . . . ."),
+        ("Rhodes-Gang", "hook", "3 - - - | - - 2 - | 1 - - - | - - -2 -"),
+        ("Glocke", "glocke", "8 . 5 . | 3 . 5 . | 8 . 5 . | 3 . 1 ."),
+        ("Glocke hoch", "glocke", "5 . . 8 | . . 5 . | 3 . . 5 | . . 3 ."),
+        ("Glocke tief", "glocke", "1 . 3 . | 5 . . . | 1 . 3 . | 1 . 0 1"),
+        ("Chip", "arp", "1 3 5 8 | 1 3 5 8 | 1 3 5 8 | 7 5 3 2"),
+        ("Chip hoch", "arp", "8 . 5 3 | 8 . 5 3 | 10 . 8 5 | 3 . 2 ."),
+        ("Loop-Seufzer", "hook", "8 - 7 - | 5 - - - | . . . . | . . . ."),
+        ("Sample-Haken", "hook", "1 . 1 3 | . 5 . 3 | 1 . . . | . . . ."),
+        ("Nachtzug", "hook", "5 - - - | 3 - - - | 1 - - - | - - 2 3"),
+        ("Hüpfball", "riff", "1 . 8 . | . 5 . . | 1 . 8 . | . 3 . ."),
+    ],
+}
+BIBLIOTHEK = {fam: [Motiv(n, t, typ) for n, typ, t in liste] for fam, liste in _B.items()}
+
+# ---------------------------------------------------------------------------------------------------------
+# Zitate: gemeinfreie Melodien (Volkslieder, Kirchengesang, Klassik vor 1929), in die Leiter des Tracks übertragen und im
+# Rhythmus des Genres gespielt („Zitat-Wurf“ – selten, damit es besonders bleibt). Chromatische Töne der Vorlage bleiben.
+# (Name, Herkunft, Familien, Text – je Takt 16 Sechzehntel, Stufen auf das Moll der Vorlage bezogen)
+# ---------------------------------------------------------------------------------------------------------
+ZITATE = [
+    ("In der Halle des Bergkönigs", "Edvard Grieg, Peer Gynt (1875)", ("psy", "dark", "core", "hitech", "acid", "tekk", "hiphop"),
+     "1 . 2 . 3 . 4 . | 5 . 3 . 5 - - . | 4# . 2 . 4# - - . | 4 . 2b . 4 - - . | 1 . 2 . 3 . 4 . | 5 . 3 . 5 . 8 . | 7 . 5 . 3 . 5 . | 7 - - - - - - ."),
+    ("Dies irae", "gregorianische Sequenz (13. Jahrhundert)", ("dark", "core", "techno", "welle", "hiphop", "ambient"),
+     "3 - - . 2 - - . 3 - - . 1 - - . | 2 - - . 0 - - . 1 - - . 1 - - ."),
+    ("Toccata d-Moll", "Johann Sebastian Bach, Toccata und Fuge BWV 565 (um 1705)", ("psy", "dark", "core", "techno"),
+     "5 4 5 - - - - - - - . . . . . . | 4 3 2 1 0# - - - 1 - - - - - - ."),
+    ("Korobeiniki", "russisches Volkslied (1861)", ("tekk", "hitech", "psy", "acid", "hiphop"),
+     "5 - - - 2 - 3 - 4 - - - 3 - 2 - | 1 - - - 1 - 3 - 5 - - - 4 - 3 - | 2 - - - - - 3 - 4 - - - 5 - - - | 3 - - - 1 - - - 1 - - - - - - ."),
+    ("Für Elise", "Ludwig van Beethoven, Bagatelle WoO 59 (1810)", ("welle", "hiphop", "ambient"),
+     "5 4# 5 4# 5 2 4 3 1 - - -4 -2 1 2 - | - -2 0# 2 3 - - . 5 4# 5 4# 5 2 4 3 | 1 - - -4 -2 1 2 - - -2 3 2 1 - - - | 1 - - - . . . . . . . . . . . ."),
+    ("Ode an die Freude", "Ludwig van Beethoven, 9. Sinfonie (1824)", ("welle", "hiphop", "tekk"),
+     "3 - - - 3 - - - 4 - - - 5 - - - | 5 - - - 4 - - - 3 - - - 2 - - - | 1 - - - 1 - - - 2 - - - 3 - - - | 3 - - - - - 2 - 2 - - - - - - ."),
+    ("Kanon in D", "Johann Pachelbel (um 1680)", ("welle", "ambient"),
+     "3 - - - - - - - 2 - - - - - - - | 1 - - - - - - - 0 - - - - - - - | -1 - - - - - - - -2 - - - - - - - | -1 - - - - - - - 0 - - - - - - -"),
+    ("Greensleeves", "englisches Volkslied (16. Jahrhundert)", ("dub", "ambient", "hiphop"),
+     "3 - - - - - - - - - - 4 - - - - | 5 - - - - - - - 6# - - 5 - - - - | 4 - - - - - - - - - - 2 - - - - | 0 - - - - - - - 1 - - 2 - - - -"),
+    ("Gymnopédie Nr. 1", "Erik Satie (1888)", ("ambient",),
+     ". . . . . 3 - - - - - 5 - - - - | 4 - - - - 3 - - - - - 0 - - - - | -1 - - - - 0 - - - - - 1 - - - - | -2 - - - - - - - - - - - - - - -"),
+    ("Kleine Fuge g-Moll", "Johann Sebastian Bach, BWV 578 (um 1707)", ("psy", "techno", "acid"),
+     "1 - - - 5 - - - 3 - - - - - 2 - | 1 - 3 - 2 - 1 - 0# - 2 - -2 - - -"),
+    ("Trauermarsch", "Frédéric Chopin, Sonate b-Moll op. 35 (1839)", ("core", "dark", "welle", "hiphop"),
+     "1 - - - 1 - - 1 1 - - - - - - - | 3 - - - 2 - - 2 1 - - 0# 1 - - -"),
+    ("Mondschein-Arpeggio", "Ludwig van Beethoven, Sonate op. 27 Nr. 2 (1801)", ("welle",),
+     "-2 1 3 -2 1 3 -2 1 3 -2 1 3 -2 1 3 -2 | 1 3 -2 1 3 -2 1 3 -2 1 3 -2 1 3 -2 1"),
+    ("Schwanensee", "Pjotr Tschaikowski (1876)", ("welle", "core"),
+     "-2 - - - - - - - 1 - 2 - 3 - 4 - | 5 - - - - - - - - - - - 3 - - - | 5 - - - - - - - - - - - 3 - - - | 5 - - - - - 1 - 3 - - - 1 - - -"),
+    ("Hava Nagila", "chassidische Volksweise", ("dark", "hitech", "psy"),
+     "1 - - - 1 - 3 - 2 - 1 - - - - - | 3 - - - 3 - 5 - 4 - 3 - - - - - | 4 - - - 4 - 6 - 5 - 4 - - - - - | 3 - 2 - 2 - - - 1 - - - - - - ."),
+    ("Drunken Sailor", "Seemannslied (traditionell)", ("tekk", "dub", "psy"),
+     "5 - 5 5 5 - 5 5 5 - 1 - 3 - 5 - | 4 - 4 4 4 - 4 4 4 - 0 - 2 - 4 - | 5 - 5 5 5 - 5 5 5 - 6 - 7 - 8 - | 7 - 5 - 4 - 2 - 1 - - - 1 - - ."),
+    ("Bruder Jakob", "Volkslied (18. Jahrhundert)", ("hiphop", "dub", "ambient"),
+     "1 - - - 2 - - - 3 - - - 1 - - - | 3 - - - 4 - - - 5 - - - - - - - | 5 - 6 - 5 - 4 - 3 - - - 1 - - - | 1 - - - -2 - - - 1 - - - - - - ."),
+    ("Sakura Sakura", "japanisches Volkslied", ("ambient", "dark", "hitech", "psy"),
+     "1 - - - 1 - - - 2 - - - - - - - | 1 - - - 1 - - - 2 - - - - - - - | 1 - - - 2 - - - 3 - - - 2 - - - | 1 - - - 2 - 1 - -1 - - - - - - -"),
+]
+ZITAT_MOTIVE = {n: Motiv(n, t, "zitat", quelle) for n, quelle, _, t in ZITATE}
+ZITAT_FAM = {n: fam for n, _, fam, _ in ZITATE}
+ZITAT_CHANCE = 0.04                    # etwa jeder 25. Wurf
+ZITAT_ZWANG = None                     # (Hörproben und Tests: dieses Zitat erzwingen)
+
+# Welche Familien der Bibliothek ein Stil nutzt
+STIL_FAMILIEN = {
+    "Psytrance": ("psy",), "Psy-Bounce": ("psy", "tekk"), "Dark Psy": ("dark",), "Psycore": ("core",), "Hi-Tech": ("hitech", "psy"),
+    "Techno": ("techno",), "Acid": ("acid",), "Tekk": ("tekk",), "Hardtekk": ("tekk",), "Ambient-Techno": ("ambient",),
+    "Downtempo": ("ambient", "hiphop"), "Dub": ("dub",), "Dub-Techno": ("ambient", "techno"), "Synthwave": ("welle",),
+    "Darkwave": ("welle",), "Hip-Hop": ("hiphop",), "Dubstep": ("hiphop", "core"), "Glitch-Hop": ("hiphop", "hitech"),
+}
+
+
+def motive_fuer(stil, typen=None):
+    """die Motive der Bibliothek, die ein Stil nutzen kann (nach Typ gefiltert)"""
+    raus = [m for f in STIL_FAMILIEN.get(stil, ("psy",)) for m in BIBLIOTHEK[f]]
+    return [m for m in raus if typen is None or m.typ in typen] or raus
+
+
+def zitate_fuer(stil):
+    fam = set(STIL_FAMILIEN.get(stil, ()))
+    return [n for n, f in ZITAT_FAM.items() if fam & set(f)]
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Lead-Arten: wie ein Motiv gespielt wird. typen = welche Motive passen · fig = Figuration · ziel = mittlere Tonhöhe (MIDI), nach der
+# die Oktavlage des Synths gewählt wird (über dem Bass) · klang = Synth-Werte (Spannen werden gewürfelt; nur für Synth-Melodien)
+# ---------------------------------------------------------------------------------------------------------
+LEADARTEN = {
+    "Rolling-Arp": dict(typen=("hook", "lang"), fig="arp16", ziel=69,
+                        klang=dict(wave=0, cut=(0.44, 0.56), res=(0.45, 0.58), envmod=(0.45, 0.6), fdecay=(0.12, 0.2), decay=0.18, rel=0.04,
+                                   glide=0.0, accent=0.75, dly=0.32, rev=0.2, fat=0.55),
+                        text="gebrochene Akkorde in Sechzehnteln mit Gate – rollt mit dem Bass"),
+    "Acid-Riff": dict(typen=("riff",), fig="motiv", ziel=57, gleiten=0.22,
+                      klang=dict(wave=0, cut=(0.3, 0.42), res=(0.74, 0.86), envmod=(0.55, 0.7), fdecay=(0.2, 0.34), decay=0.45, rel=0.05,
+                                 glide=0.3, accent=0.85, dly=0.3, rev=0.14),
+                      text="303-Riff mit Akzenten und Slides"),
+    "Ruf": dict(typen=("lang", "hook"), fig="ruf", ziel=70,
+                klang=dict(wave=0, cut=(0.46, 0.56), res=(0.32, 0.46), envmod=(0.25, 0.4), fdecay=(0.5, 0.8), decay=0.9, rel=0.3, glide=0.45,
+                           dly=0.45, rev=0.35, fat=0.6),
+                text="lange Rufe, die von unten hineingleiten (Pitchbend)"),
+    "Oktav-Hook": dict(typen=("hook", "riff"), fig="oktav", ziel=64,
+                       klang=dict(wave=1, cut=(0.46, 0.58), res=(0.38, 0.52), envmod=(0.4, 0.55), fdecay=(0.15, 0.25), decay=0.3, rel=0.06,
+                                  glide=0.08, dly=0.38, rev=0.2, fat=0.5),
+                       text="Hook, der zwischen den Oktaven springt"),
+    "Echo-Antwort": dict(typen=("hook", "lang"), fig="echo", ziel=69,
+                         klang=dict(wave=1, cut=(0.5, 0.6), res=(0.32, 0.46), envmod=(0.45, 0.55), fdecay=(0.12, 0.2), decay=0.22, rel=0.05,
+                                    dly=0.55, rev=0.3, fat=0.4),
+                         text="kurzer Ruf, das Echo antwortet in der Pause"),
+    "Gate-Pad": dict(typen=("lang",), fig="gatepad", ziel=64,
+                     klang=dict(wave=0, chord=(5, 6), cut=(0.5, 0.6), res=(0.22, 0.32), envmod=0.2, fdecay=0.4, decay=0.9, rel=0.05, fat=0.8,
+                                dly=0.3, rev=0.4),
+                     text="gegatete Quint-Fläche in Sechzehnteln"),
+    "Stab-Reibung": dict(typen=("stab", "chrom"), fig="stab", ziel=62,
+                         klang=dict(wave=1, cut=(0.4, 0.5), res=(0.5, 0.64), envmod=0.55, fdecay=(0.1, 0.16), decay=0.14, rel=0.03, dly=0.45,
+                                    rev=0.3),
+                         text="kurze, dunkle Stabs mit Pausen und Halbton-Reibung"),
+    "Kletterer": dict(typen=("chrom", "stab"), fig="motiv", ziel=60, gleiten=0.15,
+                      klang=dict(wave=0, cut=(0.34, 0.44), res=(0.68, 0.8), envmod=(0.5, 0.62), fdecay=(0.18, 0.3), decay=0.4, rel=0.05, glide=0.25,
+                                 dly=0.35, rev=0.2),
+                      text="chromatische Klettermotive"),
+    "Rückwärts": dict(typen=("lang", "stab"), fig="rueck", ziel=66,
+                      klang=dict(wave=0, cut=(0.4, 0.5), res=(0.45, 0.6), envmod=0.35, fdecay=(0.5, 0.7), decay=0.8, rel=0.35, glide=0.5, dly=0.4,
+                                 rev=0.45),
+                      text="Töne, die rückwärts anschwellen und hineingleiten"),
+    "Raser": dict(typen=("lang", "hook"), fig="raser", ziel=71,
+                  klang=dict(wave=0, cut=(0.5, 0.6), res=(0.42, 0.56), envmod=(0.5, 0.6), fdecay=(0.1, 0.15), decay=0.16, rel=0.03, dly=0.25,
+                             rev=0.25, fat=0.5),
+                  text="rasende Sechzehntel mit wandernden Akzenten um eine tragende Linie"),
+    "Tragend": dict(typen=("lang", "hook"), fig="tragend", ziel=69,
+                    klang=dict(wave=0, cut=(0.42, 0.52), res=(0.3, 0.45), envmod=(0.2, 0.35), fdecay=(0.4, 0.7), decay=0.9, rel=0.32, glide=0.28,
+                               dly=0.38, rev=0.42, fat=0.45, accent=0.4),
+                    text="lange, singende Töne über dem schnellen Beat"),
+    "Zwitscher": dict(typen=("zwitscher",), fig="zwitscher", ziel=76,
+                      klang=dict(wave=0, cut=(0.4, 0.52), res=(0.78, 0.88), envmod=(0.6, 0.75), fdecay=(0.14, 0.24), decay=0.3, glide=0.4, dly=0.4,
+                                 rev=0.15),
+                      text="zwitschernde Mikro-Motive mit Wirbeln und Oktavsprüngen"),
+    "Hypno": dict(typen=("hypno",), fig="hypno", ziel=58,
+                  klang=dict(wave=1, cut=(0.4, 0.5), res=(0.2, 0.38), envmod=(0.2, 0.35), fdecay=0.25, decay=0.28, glide=0.0, accent=0.5, dly=0.4,
+                             drive=0.15),
+                  text="hypnotische Sequenz aus ein bis drei Tönen, der Filter wandert"),
+    "Hupe": dict(typen=("hupe",), fig="hupe", ziel=62,
+                 klang=dict(wave=1, chord=(0, 5), cut=(0.55, 0.65), res=(0.28, 0.38), envmod=0.3, fdecay=0.25, decay=0.35, rel=0.08, fat=0.5,
+                            glide=0.05),
+                 text="einprägsame Hupen-Hooks auf dem Offbeat"),
+    "Lead-Hook": dict(typen=("hook",), fig="motiv", ziel=66,
+                      klang=dict(wave=1, cut=(0.5, 0.6), res=(0.35, 0.5), envmod=(0.3, 0.45), decay=0.5, rel=0.1, glide=0.12, fat=0.45),
+                      text="singbarer Lead-Hook"),
+    "Melodica": dict(typen=("hook", "lang"), fig="motiv", ziel=67, klang={},
+                     text="sparsame Melodica-Phrasen mit viel Platz fürs Echo"),
+    "Singend": dict(typen=("lang", "hook"), fig="singend", ziel=67,
+                    klang=dict(wave=0, cut=(0.45, 0.55), res=(0.15, 0.3), envmod=0.2, fdecay=0.6, decay=0.9, rel=0.4, glide=0.2, dly=0.4, rev=0.5),
+                    text="gehaltene, singbare Linie"),
+    "Glocken": dict(typen=("glocke", "lang"), fig="glocke", ziel=74,
+                    klang=dict(wave=2, cut=(0.55, 0.65), res=(0.15, 0.3), envmod=0.3, fdecay=0.3, decay=0.5, rel=0.3, dly=0.5, rev=0.5),
+                    text="luftige Glocken-Töne mit Echo"),
+    "Synth-Arp": dict(typen=("arp", "hook"), fig="akkord_arp", ziel=64,
+                      klang=dict(wave=0, cut=(0.5, 0.6), res=(0.3, 0.4), envmod=0.45, fdecay=0.15, decay=0.2, rel=0.05, dly=0.4, rev=0.3),
+                      text="arpeggierte Akkorde"),
+    "Synth-Hook": dict(typen=("hook", "lang"), fig="singend", ziel=69,
+                       klang=dict(wave=0, cut=(0.55, 0.65), res=(0.25, 0.35), envmod=0.3, decay=0.7, rel=0.25, glide=0.2, fat=0.7, dly=0.4, rev=0.4),
+                       text="Lead mit Hook"),
+    "Klage": dict(typen=("lang",), fig="singend", ziel=64, klang={},
+                  text="fallende, klagende Linie"),
+    "Kalt-Arp": dict(typen=("arp",), fig="motiv", ziel=62, klang={},
+                     text="kaltes Achtel-Arpeggio"),
+    "Loop-Motiv": dict(typen=("hook", "riff"), fig="loop", ziel=66, klang={},
+                       text="kurzes Motiv wie aus einer Platte geschnitten, das sich wiederholt"),
+    "Trap-Glocke": dict(typen=("glocke",), fig="motiv", ziel=72, klang={},
+                        text="Glocken-Figur in Achteln"),
+    "Chip-Arp": dict(typen=("arp", "riff"), fig="motiv", ziel=70, klang={},
+                     text="Chip-Arpeggio"),
+}
+
+# Lead-Arten je Stil (Gewichte)
+STIL_LEADS = {
+    "Psytrance": [("Rolling-Arp", 22), ("Acid-Riff", 18), ("Ruf", 14), ("Oktav-Hook", 16), ("Echo-Antwort", 14), ("Gate-Pad", 8)],
+    "Psy-Bounce": [("Acid-Riff", 26), ("Oktav-Hook", 26), ("Echo-Antwort", 18), ("Hupe", 14), ("Rolling-Arp", 16)],
+    "Dark Psy": [("Stab-Reibung", 26), ("Kletterer", 24), ("Rückwärts", 16), ("Echo-Antwort", 12), ("Ruf", 12), ("Rolling-Arp", 10)],
+    "Psycore": [("Raser", 45), ("Tragend", 40), ("Ruf", 15)],
+    "Hi-Tech": [("Zwitscher", 50), ("Oktav-Hook", 18), ("Rolling-Arp", 18), ("Echo-Antwort", 14)],
+    "Techno": [("Hypno", 60), ("Echo-Antwort", 20), ("Oktav-Hook", 20)],
+    "Acid": [("Acid-Riff", 80), ("Hypno", 20)],
+    "Tekk": [("Lead-Hook", 40), ("Hupe", 35), ("Oktav-Hook", 25)],
+    "Hardtekk": [("Lead-Hook", 45), ("Hupe", 40), ("Oktav-Hook", 15)],
+    "Ambient-Techno": [("Singend", 40), ("Glocken", 40), ("Echo-Antwort", 20)],
+    "Downtempo": [("Singend", 50), ("Glocken", 25), ("Loop-Motiv", 25)],
+    "Dub": [("Melodica", 60), ("Echo-Antwort", 25), ("Singend", 15)],
+    "Dub-Techno": [("Glocken", 40), ("Singend", 30), ("Hypno", 30)],
+    "Synthwave": [("Synth-Hook", 60), ("Synth-Arp", 40)],
+    "Darkwave": [("Klage", 50), ("Kalt-Arp", 30), ("Synth-Hook", 20)],
+    "Hip-Hop": [("Loop-Motiv", 60), ("Singend", 20), ("Trap-Glocke", 20)],
+    "Dubstep": [("Trap-Glocke", 50), ("Singend", 50)],
+    "Glitch-Hop": [("Chip-Arp", 50), ("Loop-Motiv", 50)],
+}
+# Bauarten, die sagen, woraus die Melodie besteht → Lead-Art (wenn der Stil sie kennt, sonst die nächstliegende)
+BAU_LEAD = {"Erzähler": ("Tragend", "Ruf", "Singend", "Klage", "Synth-Hook", "Lead-Hook"),
+            "Lauf": ("Raser", "Rolling-Arp", "Acid-Riff", "Chip-Arp", "Kletterer", "Zwitscher"),
+            "Arpeggio": ("Rolling-Arp", "Synth-Arp", "Kalt-Arp", "Chip-Arp", "Gate-Pad"),
+            "Weite": ("Echo-Antwort", "Glocken", "Ruf", "Klage", "Melodica"),
+            "Gesang": ("Synth-Hook", "Singend", "Lead-Hook", "Tragend", "Klage")}
+# Lead-Arten, die ein Instrument (Aufnahme statt Synth) gut spielen kann – schnelle Figuren bleiben dem Synth
+FUER_INSTRUMENT = ("Ruf", "Oktav-Hook", "Echo-Antwort", "Tragend", "Lead-Hook", "Melodica", "Singend", "Glocken", "Synth-Hook", "Klage",
+                   "Loop-Motiv", "Trap-Glocke", "Kalt-Arp", "Hupe", "Stab-Reibung")
+# Familien, deren Bass in Sechzehnteln rollt: dort sitzt keine einzelne Note auf einer Bass-Nebennote
+ROLL_STILE = ("Psytrance", "Dark Psy", "Psycore", "Hi-Tech")
+
+# Formen für vier Takte (A = Motiv, B = zweiter Takt/Fortsetzung, C = Antwort, die nach Hause kommt, A' = A mit offenem Ende,
+# S = Sequenz (A eine Stufe höher), U = Umkehrung)
+FORMEN = {
+    "psy": [("A A A C", 30), ("A B A C", 30), ("A A' A C", 20), ("A S A C", 20)],
+    "techno": [("A A A A'", 45), ("A A A C", 35), ("A A' A A", 20)],
+    "tekk": [("A B A C", 40), ("A A' A C", 30), ("A B A B'", 30)],
+    "ruhig": [("A B A C", 45), ("A B C A'", 25), ("A S A C", 30)],
+    "welle": [("A B A C", 50), ("A A' A C", 30), ("A U A C", 20)],
+    "hiphop": [("A A A C", 50), ("A A' A A", 30), ("A B A C", 20)],
+    "dub": [("A B A C", 50), ("A A' A C", 50)],
+}
+STIL_FORM = {"Psytrance": "psy", "Psy-Bounce": "psy", "Dark Psy": "psy", "Psycore": "ruhig", "Hi-Tech": "psy", "Techno": "techno",
+             "Acid": "techno", "Tekk": "tekk", "Hardtekk": "tekk", "Ambient-Techno": "ruhig", "Downtempo": "ruhig", "Dub": "dub",
+             "Dub-Techno": "techno", "Synthwave": "welle", "Darkwave": "welle", "Hip-Hop": "hiphop", "Dubstep": "hiphop", "Glitch-Hop": "hiphop"}
+
+# Rolle jeder Variation (Platz 0 … 12) im Spannungsbogen
+ROLLEN = {0: "anfang", 1: "keim", 2: "hook", 3: "gehalten", 4: "keim2", 5: "keim3", 6: "hook_var", 7: "hook_dicht", 8: "gipfel",
+          9: "steigend", 10: "anfang", 11: "ausklang", 12: "steigend2"}
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Noten einer Phrase: dict p (Position 0 … 63), d (Dauer), s (Stufe), c (chromatisch), a (Akzent), g (gleitet hinein), w (Wirbel),
+# z (Zitat – Töne bleiben, wie die Vorlage sie hat), grund (warum die Note da ist)
+# ---------------------------------------------------------------------------------------------------------
+def _n(p, d, s, c=0, a=False, g=False, w=1, z=False, grund="motiv"):
+    return {"p": p, "d": d, "s": s, "c": c, "a": a, "g": g, "w": w, "z": z, "grund": grund}
+
+
+def _aus_motiv(m, zitat=False):
+    return [_n(p, d, s, c, a, g, w, zitat) for p, d, s, c, a, g, w in m.noten]
+
+
+def _kopie(noten):
+    return [dict(n) for n in noten]
+
+
+def _takt(noten, t):
+    return [dict(n, p=n["p"] - 16 * t) for n in noten if 16 * t <= n["p"] < 16 * (t + 1)]
+
+
+def _an(noten, ab):
+    return [dict(n, p=n["p"] + ab) for n in noten]
+
+
+def _transp(noten, d):
+    return [dict(n, s=n["s"] + d) for n in noten]
+
+
+def _ende(noten, ziele):
+    """der letzte Ton der Figur auf eine der Stufen ziele (nächste Lage)"""
+    neu = _kopie(noten)
+    if neu:
+        n = max(neu, key=lambda x: x["p"])
+        if not n["z"]:
+            n["s"] = min((o * 7 + z for o in range(-2, 3) for z in ziele), key=lambda k: (abs(k - n["s"]), k))
+            n["c"] = 0
+    return neu
+
+
+def _offen(noten):
+    return _ende(noten, (4, 1))
+
+
+def _zu(noten):
+    return _ende(noten, (0, 2))
+
+
+def _umkehren(noten):
+    if not noten:
+        return noten
+    s0 = noten[0]["s"]
+    return [dict(n, s=2 * s0 - n["s"], c=0) for n in noten]
+
+
+def _antwort(noten, r):
+    """Antwort: der Anfang bleibt, die zweite Hälfte läuft in Schritten nach Hause (Grundton)"""
+    vorn = [dict(n) for n in noten if n["p"] < 8]
+    hinten = sorted({n["p"] for n in noten if n["p"] >= 8}) or [8, 12]
+    if len(hinten) < 2:
+        hinten = sorted(set(hinten) | {12})
+    st = vorn[-1]["s"] if vorn else 4
+    ziel = 0 if st < 5 else 7
+    schritte = len(hinten)
+    raus = vorn
+    for i, p in enumerate(hinten):
+        rest = schritte - 1 - i
+        s = ziel if rest == 0 else ziel + min(rest, max(1, abs(st - ziel) - i)) * (1 if st >= ziel else -1)
+        bis = hinten[i + 1] if i + 1 < len(hinten) else 16
+        raus.append(_n(p, max(1, bis - p), s))
+    return raus
+
+
+def phrase(motiv, form, r, zitat=False):
+    """Motiv + Form → Noten über vier Takte (64 Schritte)"""
+    alle = _aus_motiv(motiv, zitat)
+    if motiv.takte >= 4:                                   # (lange Zitate: so, wie sie sind)
+        return [n for n in alle if n["p"] < 64]
+    A = _takt(alle, 0)
+    B = _takt(alle, 1) if motiv.takte >= 2 else _offen(_transp(A, r.choice([1, -1, 2])))
+    if zitat:
+        B_ = _takt(alle, 1)
+        return A + _an(B_, 16) + _an(A, 32) + _an(_zu(B_), 48)
+    leer_b = motiv.takte >= 2 and not B                     # (zweiter Takt leer – Platz fürs Echo: die Antwort kommt im vierten Takt)
+    teile = {"A": A, "B": _offen(B) if motiv.takte < 2 else B, "C": _zu(_antwort(A, r)) if (motiv.takte < 2 or leer_b) else _zu(B),
+             "A'": _offen(A), "B'": _zu(B), "S": _offen(_transp(A, r.choice([1, 2]))), "U": _offen(_umkehren(A))}
+    raus = []
+    for t, x in enumerate(form.split()):
+        raus += _an(_kopie(teile.get(x, A)), 16 * t)
+    return raus
+
+
+# ---- Figurationen: wie eine Lead-Art das Gerüst spielt ----
+def _klingt(noten, pos):
+    """der Ton, der an dieser Stelle klingt oder zuletzt anschlug"""
+    vor = [n for n in noten if n["p"] <= pos]
+    return max(vor, key=lambda n: n["p"]) if vor else (min(noten, key=lambda n: n["p"]) if noten else None)
+
+
+def _pause_um(noten, pos, weite=4):
+    """liegt die Stelle in einer Pause des Gerüsts (seit „weite“ Schritten klingt nichts, und es schlägt nichts an)?"""
+    for n in noten:
+        if n["p"] <= pos < n["p"] + max(n["d"], 1) or pos <= n["p"] < pos + weite or (n["p"] < pos and pos - (n["p"] + n["d"]) < 1):
+            return False
+    return True
+
+
+ARPS = ([0, 1, 2, 1], [0, 1, 2, 3], [0, 2, 1, 2], [2, 1, 0, 1], [0, 1, 0, 2], [1, 0, 1, 2])
+GATES_ROLL = ("xxxx", "x.xx", "xx.x", "xxx.", "x.x.", "x.xx")
+GATES_8 = ("xx.xx.x.", "x.xxx.x.", "xxx.x.x.", "x.x.xx.x")
+
+
+def _f_arp16(geruest, r, laenge, art_r):
+    figur, gate = art_r["arp"], art_r["gate"]
+    raus = []
+    for b in range(laenge // 4):
+        if _pause_um(geruest, 4 * b, 4):
+            continue
+        n = _klingt(geruest, 4 * b)
+        k0 = sprosse(naechster_akkordton(n["s"]))
+        for j in range(4):
+            if gate[j] != "x":
+                continue
+            raus.append(_n(4 * b + j, 1, leiter_akkord(k0 + figur[j]), a=(j == 0), grund="akkord"))
+    return raus
+
+
+def _f_akkord_arp(geruest, r, laenge, art_r):
+    figur = art_r["arp6"]
+    schritt_ = art_r["arp_schritt"]
+    raus, k0 = [], None
+    for i, pos in enumerate(range(0, laenge, schritt_)):
+        if _pause_um(geruest, pos, 8):
+            continue
+        n = _klingt(geruest, pos)
+        if pos % 16 == 0 or k0 is None:
+            k0 = sprosse(naechster_akkordton(n["s"]))
+        raus.append(_n(pos, 1, leiter_akkord(k0 + figur[i % len(figur)]), a=(pos % 8 == 0), grund="akkord"))
+    return raus
+
+
+def _f_ruf(geruest, r, laenge, art_r):
+    kern = [n for n in geruest if n["p"] % 4 == 0 or n["d"] >= 3 or n["z"]]
+    if len(kern) > laenge / 6 and not any(n["z"] for n in kern):          # (dichte Motive: nur die Töne auf den halben Takten rufen)
+        kern = [n for n in kern if n["p"] % 8 == 0] or kern
+    raus = []
+    for i, n in enumerate(kern):
+        bis = kern[i + 1]["p"] if i + 1 < len(kern) else min(laenge, n["p"] + 12)
+        if bis - n["p"] < 2 and not n["z"]:
+            continue
+        s = n["s"] if n["z"] else naechster_akkordton(n["s"])
+        vor = raus[-1] if raus else None
+        platz = n["p"] >= 2 and (vor is None or n["p"] - 2 - vor["p"] >= 2)
+        if platz and art_r["bend"] and not n["z"] and r.random() < 0.75:
+            if vor is not None:
+                vor["d"] = min(vor["d"], n["p"] - 2 - vor["p"])
+            raus.append(_n(n["p"] - 2, 2, s - 1, grund="vorschlag"))
+            raus.append(_n(n["p"], min(12, bis - n["p"]), s, g=True, grund="akkord"))
+        else:
+            raus.append(_n(n["p"], max(1, min(12, bis - n["p"])), s, c=n["c"] if n["z"] else 0, z=n["z"], grund="akkord"))
+    return raus
+
+
+def _f_oktav(geruest, r, laenge, art_r):
+    raus = _kopie(geruest)
+    wie = art_r["oktav_wie"] if any(n["p"] % 4 == 2 for n in raus) else 0
+    for i, n in enumerate(sorted(raus, key=lambda x: x["p"])):
+        if (wie == 0 and i % 2 == 1) or (wie == 1 and n["p"] % 4 == 2):
+            n["s"] += 7
+            n["grund"] = "oktave"
+        n["d"] = 1
+    return raus
+
+
+def _f_echo(geruest, r, laenge, art_r):
+    """der Ruf in Takt 1 und 3 (die erste Hälfte des Motivs), in Takt 2 und 4 antwortet das Echo: dieselben Töne eine punktierte
+    Achtel später und leiser – das letzte Echo kommt nach Hause"""
+    raus = []
+    for t in range(0, laenge // 16, 2):
+        ruf = [dict(n) for n in geruest if 16 * t <= n["p"] < 16 * t + 10]
+        for n in ruf:
+            n["d"] = min(n["d"], 2)
+            raus.append(n)
+        for j, n in enumerate(ruf[-3:]):
+            p = n["p"] + 16 - (n["p"] - 16 * t) + art_r["echo_ab"] + 3 * j
+            if p < 16 * (t + 2):
+                raus.append(dict(n, p=p, d=1, a=False, grund="echo", v=0.62))
+    if raus:
+        letzt = max(raus, key=lambda n: n["p"])
+        if not letzt["z"]:
+            letzt["s"] = naechster_akkordton(letzt["s"]) if letzt["s"] % 7 not in (0, 2) else letzt["s"]
+    return raus
+
+
+def _f_gatepad(geruest, r, laenge, art_r):
+    raus = []
+    gate = art_r["gate8"]
+    for h in range(laenge // 8):
+        if _pause_um(geruest, 8 * h, 8):
+            continue
+        n = _klingt(geruest, 8 * h)
+        s = naechster_akkordton(n["s"])
+        for j in range(8):
+            if gate[j] == "x":
+                raus.append(_n(8 * h + j, 1, s, a=(j == 0), grund="akkord"))
+    return raus
+
+
+def _f_stab(geruest, r, laenge, art_r):
+    raus = []
+    weg = {k for k in range(16) if r.random() < 0.3}       # (an denselben Stellen jedes Takts – die Figur bleibt erkennbar)
+    for n in geruest:
+        if n["p"] % 4 and n["c"] == 0 and n["p"] % 16 in weg and n["grund"] == "motiv":
+            continue
+        raus.append(dict(n, d=1))
+    return raus
+
+
+def _f_rueck(geruest, r, laenge, art_r):
+    raus = []
+    kern = [n for n in geruest if n["p"] % 8 == 0 or n["d"] >= 4]
+    for i, n in enumerate(kern):
+        bis = kern[i + 1]["p"] if i + 1 < len(kern) else min(laenge, n["p"] + 8)
+        s = n["s"] if n["z"] else naechster_akkordton(n["s"])
+        if n["p"] >= 4 and not any(x["p"] + x["d"] > n["p"] - 4 for x in raus):
+            raus.append(dict(_n(n["p"] - 4, 2, s, grund="anschwellen"), w=2, v=0.45))
+            raus.append(dict(_n(n["p"] - 2, 2, s, grund="anschwellen"), w=3, v=0.7))
+        raus.append(_n(n["p"], max(1, min(8, bis - n["p"])), s, g=True, z=n["z"], grund="akkord"))
+    return raus
+
+
+def _f_raser(geruest, r, laenge, art_r):
+    """Sechzehntel um die tragende Linie: jeder Schlag umspielt den Ton der Linie (Wechselnoten oder gebrochener Akkord), die Akzente
+    wandern im Drei-drei-zwei – schnell, aber man hört die Linie darin"""
+    raus = []
+    figur = art_r["raser"]
+    for b in range(laenge // 4):
+        if _pause_um(geruest, 4 * b, 4):
+            continue
+        n = _klingt(geruest, 4 * b)
+        s = naechster_akkordton(n["s"])
+        for j in range(4):
+            if b % 4 == 3 and j == 3:
+                continue                                    # Atemzug am Ende jedes Takts
+            art, x = figur[j]
+            st = s + x if art == "w" else leiter_akkord(sprosse(s) + x)
+            raus.append(_n(4 * b + j, 1, st, a=((4 * b + j) % 8 in (0, 3, 6)), grund="wechselnote" if art == "w" and x else "akkord"))
+    return raus
+
+
+def _f_tragend(geruest, r, laenge, art_r):
+    kern = [n for n in geruest if n["p"] % 4 == 0 or n["d"] >= 2 or n["z"]]
+    if not kern:
+        kern = geruest
+    raus = []
+    for i, n in enumerate(kern):
+        bis = kern[i + 1]["p"] if i + 1 < len(kern) else laenge
+        s = n["s"] if n["z"] else (naechster_akkordton(n["s"]) if n["p"] % 4 == 0 else n["s"])
+        vor = raus[-1] if raus else None
+        raus.append(_n(n["p"], max(1, min(16, bis - n["p"])), s, c=n["c"] if n["z"] else 0, z=n["z"],
+                       g=bool(vor and abs(vor["s"] - s) <= 2 and vor["p"] + vor["d"] >= n["p"]), grund="akkord" if s % 7 in AKKORD_STUFEN else "durchgang"))
+    return raus
+
+
+def _f_zwitscher(geruest, r, laenge, art_r):
+    raus = _kopie(geruest)
+    sprung = {k for k in range(16) if k % 4 and r.random() < 0.25}            # Oktavsprünge und Wirbel an festen Stellen im Takt
+    wirbel = {k: r.choice([2, 3]) for k in range(16) if r.random() < 0.2}
+    for n in raus:
+        n["d"] = 1
+        if n["p"] % 16 in sprung:
+            n["s"] += 7 if n["s"] < 9 else -7
+            n["grund"] = "oktave"
+        if n["p"] % 16 in wirbel and n["w"] < 2:
+            n["w"] = wirbel[n["p"] % 16]
+    return raus
+
+
+def _f_hupe(geruest, r, laenge, art_r):
+    raus = _kopie(geruest)
+    for n in raus:
+        n["d"] = max(2, min(n["d"], 3))
+        n["a"] = n["a"] or n["p"] % 4 == 2
+    return raus
+
+
+def _f_singend(geruest, r, laenge, art_r):
+    raus = sorted(_kopie(geruest), key=lambda n: n["p"])
+    for i, n in enumerate(raus):
+        bis = raus[i + 1]["p"] if i + 1 < len(raus) else laenge
+        n["d"] = max(n["d"], min(8, bis - n["p"]))
+        if i and abs(raus[i - 1]["s"] - n["s"]) <= 2 and raus[i - 1]["p"] + raus[i - 1]["d"] >= n["p"]:
+            n["g"] = True
+    return raus
+
+
+def _f_glocke(geruest, r, laenge, art_r):
+    raus = []
+    for n in sorted(geruest, key=lambda n: n["p"]):
+        if raus and n["p"] - raus[-1]["p"] < 2:
+            continue
+        raus.append(dict(n, d=min(n["d"], 2), v=0.82))
+    return raus
+
+
+def _f_motiv(geruest, r, laenge, art_r):
+    raus = sorted(_kopie(geruest), key=lambda n: n["p"])
+    for i, n in enumerate(raus):
+        bis = raus[i + 1]["p"] if i + 1 < len(raus) else laenge
+        n["d"] = max(1, min(n["d"], bis - n["p"], art_r["gate_max"]))
+        if art_r["gleiten"] and i and abs(raus[i - 1]["s"] - n["s"]) in (1, 2, 7) and n["p"] % 4 and r.random() < art_r["gleiten"] * 2:
+            n["g"] = True
+    return raus
+
+
+FIGUREN = {"arp16": _f_arp16, "akkord_arp": _f_akkord_arp, "ruf": _f_ruf, "oktav": _f_oktav, "echo": _f_echo, "gatepad": _f_gatepad,
+           "stab": _f_stab, "rueck": _f_rueck, "raser": _f_raser, "tragend": _f_tragend, "zwitscher": _f_zwitscher, "hupe": _f_hupe,
+           "singend": _f_singend, "glocke": _f_glocke, "motiv": _f_motiv, "loop": _f_motiv, "hypno": _f_motiv}
+# Figuren, die ein Zitat so lassen, dass man es erkennt
+ZITAT_FIGUREN = ("motiv", "loop", "hypno", "oktav", "hupe", "singend", "tragend", "glocke", "ruf")
+
+
+# ---- Rollen im Spannungsbogen ----
+def _verdichten(noten):
+    """Durchgangstöne in größere Lücken (die Figur bleibt, sie wird nur flüssiger)"""
+    raus = sorted(_kopie(noten), key=lambda n: n["p"])
+    dazu = []
+    for a, b in zip(raus, raus[1:]):
+        if b["p"] - a["p"] >= 4 and abs(b["s"] - a["s"]) >= 2 and not a["z"]:
+            p = a["p"] + (b["p"] - a["p"]) // 2
+            p -= p % 2
+            if p > a["p"]:
+                a["d"] = min(a["d"], p - a["p"])
+                dazu.append(_n(p, max(1, b["p"] - p), a["s"] + (1 if b["s"] > a["s"] else -1), grund="durchgang"))
+    return sorted(raus + dazu, key=lambda n: n["p"])
+
+
+GEHALTEN_FORMEN = ([(0, 12), (12, 12), (24, 8)], [(0, 8), (8, 8), (16, 8), (24, 8)], [(0, 16), (16, 16)], [(0, 6), (6, 10), (16, 6), (22, 10)],
+                   [(0, 10), (10, 14), (24, 8)], [(0, 14), (14, 10), (24, 8)])
+
+
+def _gehalten(noten, r=None, laenge=64):
+    """Breakdown: die Gerüsttöne des Hooks lang und gebunden – manche ziehen vorgezogen über die Taktgrenze (Haltebogen)"""
+    form = (r or _random).choice(GEHALTEN_FORMEN)
+    raus = []
+    for h in range(0, laenge, 32):
+        for p0, d in form:
+            p = h + p0
+            if _pause_um(noten, p, 8):
+                continue
+            n = _klingt(noten, p)
+            s = n["s"] if n["z"] else naechster_akkordton(n["s"])
+            raus.append(_n(p, d, s, c=n["c"] if n["z"] else 0, z=n["z"], g=bool(raus), grund="akkord"))
+    return _zu(raus) if raus and not raus[-1]["z"] else raus
+
+
+def _steigend(noten, r, dicht=False):
+    """Aufbau: der Anfang des Motivs viermal, jedes Mal eine Akkord-Sprosse höher und dichter – die letzten zwei Schritte bleiben frei"""
+    zelle = [n for n in noten if n["p"] < 8] or sorted(noten, key=lambda n: n["p"])[:2]
+    p0 = min(n["p"] for n in zelle)
+    raus = []
+    for c, hoch in enumerate((0, 2, 4, 7)):
+        for n in zelle:
+            p = 8 * c + n["p"] - p0
+            if p >= 30 or (c < 2 and not dicht and p % 4):
+                continue
+            raus.append(dict(n, p=p, d=1 if dicht else min(n["d"], 2), s=n["s"] + hoch, c=0 if not n["z"] else n["c"], grund="aufbau"))
+    return raus
+
+
+def _atmen(noten, laenge, ab=26):
+    """Atemzug am Ende jeder Zwei-Takt-Phrase (die letzte Viertel bleibt frei): dort antwortet der Bass"""
+    raus = []
+    for n in noten:
+        rel = n["p"] % 32
+        if rel >= ab and not n["z"]:
+            continue
+        n = dict(n)
+        if rel < ab and rel + n["d"] > ab:
+            n["d"] = ab - rel
+        raus.append(n)
+    return raus
+
+
+def _steigend2(noten, roll):
+    k0 = sprosse(naechster_akkordton(min(noten, key=lambda n: n["p"])["s"])) if noten else 0
+    raus = []
+    for i in range(0, 30, 1 if roll else 2):
+        k = k0 + i // 8 + [0, 1, 0, 2][(i if roll else i // 2) % 4]
+        raus.append(_n(i, 1, leiter_akkord(k), a=i % 4 == 0, grund="aufbau"))
+    return raus
+
+
+def rolle_noten(rolle, ger, ger2, r, fig, stil, oktavantwort=False):
+    """→ (Noten, Länge der Melodie-Spur, Figur)"""
+    def takte(noten, welche):
+        return [dict(n) for n in noten if n["p"] // 16 in welche]
+    roll = stil in ROLL_STILE
+    if rolle == "hook":
+        return ger, 64, fig
+    if rolle == "hook_var":
+        neu = _kopie(ger2)
+        if oktavantwort or (r.random() < 0.35 and max(n["s"] for n in neu) <= 7):
+            for n in neu:
+                if n["p"] // 16 in (1, 3):
+                    n["s"] += 7
+        return neu, 64, fig
+    if rolle == "hook_dicht":
+        return _verdichten(ger), 64, fig
+    if rolle == "gipfel":
+        hoch = max(n["s"] for n in ger) <= 7
+        neu = _transp(ger, 7) if hoch else _verdichten(ger)          # (liegt der Hook schon hoch: dichter statt höher)
+        for n in neu:
+            n["a"] = n["a"] or n["p"] % 4 == 0
+        if stil == "Psycore" or (fig == "tragend" and roll):
+            return neu, 64, "raser"
+        return neu, 64, fig
+    if rolle == "keim":
+        return takte(ger, (0, 2)), 64, fig
+    if rolle == "keim2":
+        raus = takte(ger, (0, 2))
+        for t in (1, 3):
+            erst = sorted(takte(ger, (t,)), key=lambda n: n["p"])[:1]
+            raus += [dict(n, d=8) for n in erst]
+        return raus, 64, fig
+    if rolle == "keim3":
+        return [n for n in takte(ger, (0, 2)) if n["p"] % 16 < 8], 64, fig
+    if rolle == "gehalten":
+        return _gehalten(ger, r), 64, "tragend"
+    if rolle == "steigend":
+        return _steigend(ger, r), 32, fig if fig in ("arp16", "raser", "gatepad") else "motiv"
+    if rolle == "steigend2":
+        if fig in ("tragend", "singend", "ruf", "glocke"):
+            return _steigend(ger, r, dicht=True), 32, "motiv"
+        return _steigend2(ger, roll and stil != "Psycore"), 32, "motiv"
+    if rolle == "anfang":
+        if stil in ("Synthwave", "Darkwave"):             # (die Wellen beginnen mit dem ganzen Arpeggio bzw. der ganzen Linie über der Fläche)
+            return _kopie(ger), 64, fig
+        raus = []
+        for t in (0, 1, 2, 3):
+            erst = sorted(takte(ger, (t,)), key=lambda n: n["p"])[:1]
+            raus += [dict(n, d=12) for n in erst]
+        return raus, 64, "tragend"
+    if rolle == "ausklang":
+        raus = takte(ger, (0,))
+        raus.append(_n(16, 14, 0, grund="schluss"))
+        return raus, 32, "singend"
+    return ger, 64, fig
+
+
+# ---- Jede Note hat einen Grund ----
+def richten(noten, skala, roll_bass=None, bass_ton=None, reibt=None):
+    """Betonte Zählzeiten (Viertel) tragen Akkordtöne; dazwischen nur Durchgänge, Wechselnoten und Vorhalte, die sich im nächsten Ton
+    um höchstens zwei Stufen (chromatisch: einen Halbton) auflösen. Was keinen Grund hat, rückt auf den nächsten Akkordton.
+    Vorher: keine einzelne Note auf einem ungeraden Sechzehntel, auf dem der Bass eine Nebennote spielt (über dem rollenden Psy-Bass
+    sonst ein Zufallstreffer zwischen den Bass-Tönen) – sie rückt aufs Achtel. Danach kein Halbton gegen den klingenden Bass auf
+    einem Schlag und die Kontur (kein Sprung über die Quinte außer der Oktave)."""
+    noten = sorted((dict(n) for n in noten), key=lambda n: n["p"])
+    # 1. Raster gegen den Bass
+    if roll_bass:
+        belegt = {n["p"] for n in noten}
+        for n in list(noten):
+            p = n["p"]
+            if p % 2 and (p - 1) not in belegt and (p + 1) not in belegt and (p % 32) in roll_bass and n["grund"] not in ("dreier",) and not n["z"]:
+                for q in (p - 1, p + 1):
+                    if q not in belegt and q >= 0:
+                        belegt.discard(p)
+                        belegt.add(q)
+                        n["p"] = q
+                        break
+                else:
+                    noten.remove(n)
+                    belegt.discard(p)
+        noten.sort(key=lambda n: n["p"])
+    # 2. Gründe
+    for _ in range(2):
+        for i, n in enumerate(noten):
+            if n["z"] or n["grund"] == "reibung":
+                continue
+            stark = n["p"] % 4 == 0
+            if ist_akkordton(n["s"], n["c"]):
+                if n["grund"] in ("motiv", "durchgang", "wechselnote", "vorhalt"):
+                    n["grund"] = "akkord"
+                continue
+            nach = noten[i + 1] if i + 1 < len(noten) else None
+            vor = noten[i - 1] if i else None
+            if not stark:
+                if n["c"]:
+                    if nach and abs(halbton(nach["s"], nach["c"], skala) - halbton(n["s"], n["c"], skala)) == 1:
+                        n["grund"] = "chromatisch"
+                        continue
+                elif nach and abs(nach["s"] - n["s"]) <= 2 and (ist_akkordton(nach["s"], nach["c"]) or nach["z"]):
+                    n["grund"] = "vorhalt" if abs(nach["s"] - n["s"]) == 1 else "durchgang"
+                    continue
+                elif vor and nach and abs(vor["s"] - n["s"]) <= 2 and abs(nach["s"] - n["s"]) <= 2:
+                    n["grund"] = "durchgang"
+                    continue
+            n["s"] = naechster_akkordton(n["s"], 1 if (nach and nach["s"] > n["s"]) else 0)
+            n["c"] = 0
+            n["grund"] = "akkord"
+    # 3. kein Halbton gegen den klingenden Bass auf einem Schlag (der Bass spielt auch Quinten, Septimen, Durchgänge)
+    if bass_ton:
+        if reibt is None:
+            def reibt(ton, b):
+                return (ton - b) % 12 in (1, 11)
+        for n in noten:
+            b = bass_ton.get(n["p"] % 32)
+            if n["z"] or n["grund"] == "reibung" or b is None or n["p"] % 4:
+                continue
+            if reibt(halbton(n["s"], n["c"], skala), b):
+                k = sprosse(naechster_akkordton(n["s"]))
+                for kk in (k + 1, k - 1, k + 2, k - 2):
+                    if not reibt(halbton(leiter_akkord(kk), 0, skala), b):
+                        n["s"], n["c"], n["grund"] = leiter_akkord(kk), 0, "akkord"
+                        break
+    # 4. Kontur
+    vor = None
+    for n in noten:
+        if vor is not None and not n["z"]:
+            d = halbton(n["s"], n["c"], skala) - halbton(vor["s"], vor["c"], skala)
+            while abs(d) > 7 and abs(d) != 12:
+                n["s"] += -7 if d > 0 else 7
+                d = halbton(n["s"], n["c"], skala) - halbton(vor["s"], vor["c"], skala)
+        vor = n
+    return noten
+
+
+def schreiben(mu, noten, laenge, skala, staerke=1.0, lage=0):
+    """Noten in die Melodie-Spur (intern 5) eines Musters – 64 Schritte = vier Takte über zwei Durchläufe"""
+    sp = [None] * len(mu["spuren"][5])
+    ende = laenge
+    noten = sorted(noten, key=lambda n: n["p"])
+    for i, n in enumerate(noten):
+        p = n["p"]
+        if not 0 <= p < ende or sp[p]:
+            continue
+        bis = noten[i + 1]["p"] if i + 1 < len(noten) else ende
+        d = max(1, min(16, n["d"], max(1, bis - p) if n["grund"] != "echo" else n["d"]))
+        v = 116 if p % 16 == 0 else (108 if p % 4 == 0 else (98 if p % 2 == 0 else 90))
+        if n["a"]:
+            v += 8
+        v = int(max(40, min(127, v * staerke * n.get("v", 1.0))))
+        sp[p] = [v, halbton(n["s"], n["c"], skala) + lage, d, 100, int(n["w"]), 1 if n["g"] else 0, 0]
+    mu["spuren"][5] = sp
+    tl = list(mu.get("tlen") or [0] * 8)
+    tl[5] = laenge if laenge != mu["len"] else 0
+    mu["tlen"] = tl
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Harmonischer Plan, Klang, Satz
+# ---------------------------------------------------------------------------------------------------------
+# Wie oft ein Stil über einem Orgelpunkt spielt (der Bass bleibt auf dem Grundton, die Melodie trägt die Bewegung)
+ORGELPUNKT = {"Psytrance": 0.3, "Dark Psy": 0.45, "Psycore": 0.3, "Hi-Tech": 0.35, "Psy-Bounce": 0.2, "Techno": 0.3, "Acid": 0.3,
+              "Dub-Techno": 0.4}
+
+
+def _stufen_wert(skala, i):
+    st = SKALEN.get(skala) or MOLL
+    i %= len(st)
+    return st[i] - (12 if i >= 4 else 0)
+
+
+def harmonie(p, stil, r, zitat=None):
+    """Die Akkordfolge für die Melodie zurechtlegen: Orgelpunkt (Psy, Techno, Zitate – die Vorlage bringt ihre eigene Bewegung) oder die
+    gewürfelte Folge ohne verminderte Akkorde (deren Quinte reibt am Bass)."""
+    ak = p.get("akkorde")
+    if not isinstance(ak, dict):
+        return
+    skala = p.get("skala") or "Moll"
+    st = SKALEN.get(skala) or MOLL
+    if zitat or r.random() < ORGELPUNKT.get(stil, 0.0):
+        ak["stufen"] = [0] * 8
+        ak["n"] = 1
+        return
+    if len(st) != 7:
+        return
+    neu = []
+    for v in ak.get("stufen", [0] * 8):
+        vm = int(v) % 12
+        if vm in st:
+            i = st.index(vm)
+            if (st[(i + 4) % 7] - st[i]) % 12 != 7:                # verminderter Dreiklang: auf die Nachbarstufe mit reiner Quinte
+                for j in (i - 1, i + 1, 0):
+                    if (st[(j + 4) % 7] - st[j % 7]) % 12 == 7:
+                        v = _stufen_wert(skala, j)
+                        break
+        neu.append(int(v))
+    ak["stufen"] = neu
+
+
+def klang_setzen(p, stil, art, r):
+    """Der Lead-Klang passend zur Lead-Art (nur Synth-Melodien) – ohne dem Stil seine Handschrift zu nehmen"""
+    q = p["spuren"][5]["p"]
+    if float(q.get("typ", 0)) < 0.5:
+        return
+    for k, v in (LEADARTEN.get(art, {}).get("klang") or {}).items():
+        if isinstance(v, tuple):
+            v = r.choice(v) if k in ("chord", "wave") else round(r.uniform(*v), 3)
+        q[k] = v
+    if stil == "Acid":                                    # die 303: Resonanz und Gleiten bleiben
+        q.update(res=max(float(q.get("res", 0)), 0.74), glide=max(float(q.get("glide", 0)), 0.28), chord=0)
+    if stil in ("Ambient-Techno", "Dub-Techno"):         # nichts quietscht
+        q["res"] = min(float(q.get("res", 0)), 0.5)
+    if stil == "Techno":
+        q["glide"] = 0.0
+    if stil == "Hi-Tech":
+        q["res"] = max(float(q.get("res", 0)), 0.6)
+
+
+def _okt_und_lage(p, noten, art, skala):
+    """Oktavlage des Synths (bzw. Verschiebung der Töne bei einem Instrument): die Melodie liegt um ihre Ziel-Höhe, deutlich über dem Bass"""
+    if not noten:
+        return 0
+    gt = int(p.get("grundton", 0)) % 12
+    toene = sorted(halbton(n["s"], n["c"], skala) for n in noten)
+    mitte = toene[len(toene) // 2]
+    ziel = LEADARTEN.get(art, {}).get("ziel", 66)
+    q = p["spuren"][5]["p"]
+    if float(q.get("typ", 0)) >= 0.5:
+        okt = max(1, min(3, int(round((ziel - 36 - gt - mitte) / 12.0))))
+        bass_hoch = 36 + gt + 12 * int(float(p["spuren"][4]["p"].get("okt", 0))) + 12
+        while okt < 3 and 36 + gt + 12 * okt + toene[0] < bass_hoch + 7:
+            okt += 1
+        q["okt"] = okt
+        return 0
+    try:
+        import klang
+        import generator
+        m = klang.merkmal(generator._kennung(p["spuren"][5])) or {}
+        basis = float(m.get("ton")) + float(q.get("tune", 0))
+    except Exception:
+        return 0
+    return max(-24, min(24, 12 * int(round((ziel - basis - mitte) / 12.0))))
+
+
+def _lead_waehlen(p, stil, r, synth):
+    arten = list(STIL_LEADS.get(stil) or [("Lead-Hook", 1)])
+    if not synth:
+        arten = [(a, w) for a, w in arten if a in FUER_INSTRUMENT] or [("Singend", 1)]
+    bau = [b for b in str(p.get("bau") or "").split(" + ")]
+    for b in bau:
+        for a in BAU_LEAD.get(b, ()):
+            if a in [x for x, _ in arten] or (a in LEADARTEN and (synth or a in FUER_INSTRUMENT) and a in [x for x, _ in STIL_LEADS.get(stil, [])]):
+                return a
+    return r.choices([a for a, _ in arten], [w for _, w in arten])[0]
+
+
+def _art_wuerfel(r):
+    return dict(arp=r.choice(ARPS), gate=r.choice(GATES_ROLL), arp6=r.choice([[0, 1, 2, 3, 2, 1], [0, 1, 2, 1], [0, 2, 1, 2, 3, 2], [0, 1, 2, 3]]),
+                arp_schritt=r.choice([1, 2, 2]), bend=r.random() < 0.8, oktav_wie=r.choice([0, 1]), echo_ab=r.choice([2, 4, 6]),
+                gate8=r.choice(GATES_8), raser=r.choice([[("w", 0), ("w", 1), ("w", 0), ("w", -1)], [("k", 0), ("k", 1), ("k", 2), ("k", 1)],
+                                                         [("k", 0), ("w", 1), ("k", 0), ("k", 1)], [("k", 2), ("k", 1), ("k", 0), ("w", -1)]]),
+                gate_max=r.choice([2, 3]), gleiten=0.0)
+
+
+def _dreier(noten, roll):
+    """Dreierfigur: die Töne der Linie auf jedes dritte Sechzehntel (über dem rollenden Bass: jede dritte Achtel) – sie verschieben sich
+    gegen den Vierer"""
+    toene = [n for n in sorted(noten, key=lambda n: n["p"])][:6]
+    if len(toene) < 3:
+        return noten
+    schritt_ = 6 if roll else 3
+    raus = []
+    for h in (0, 32):                                      # (je zwei Takte beginnt die Figur neu – so kehrt sie wieder)
+        raus += [dict(toene[i % len(toene)], p=h + p, d=2, grund="dreier") for i, p in enumerate(range(0, 31, schritt_))]
+    return raus
+
+
+RANG_GRUND = {"echo": 0, "anschwellen": 0, "oktave": 1, "durchgang": 1, "wechselnote": 1, "vorhalt": 2, "chromatisch": 2, "vorschlag": 2}
+
+
+def _duennen(noten, hoechstens):
+    """Höchstens so viele Anschläge je Takt, wie die Energie des Platzes erlaubt (Arrangeur): zuerst Echos und Durchgänge, dann was
+    nicht auf einer Achtel liegt – die Zählzeiten und der Schlusston jeder Phrase bleiben"""
+    raus = sorted(noten, key=lambda n: n["p"])
+    for t in range(4):
+        im = [n for n in raus if n["p"] // 16 == t]
+        schluss = max(im, key=lambda n: n["p"]) if im and t % 2 == 1 else None
+        while len(im) > hoechstens:
+            kand = [n for n in im if n["p"] % 16 and n is not schluss] or im
+            weg = min(kand, key=lambda n: (n["p"] % 4 == 0, n["p"] % 2 == 0, RANG_GRUND.get(n["grund"], 3), -n["p"]))
+            raus.remove(weg)
+            im.remove(weg)
+    return raus
+
+
+def _bass_toene(bass, laenge):
+    """welcher Bass-Ton (Halbtöne über dem Grundton) an jeder Stelle klingt"""
+    raus, an = {}, None
+    for k in range(laenge):
+        if bass[k]:
+            an = (k, bass[k])
+        if an and an[0] + max(1, int(an[1][2])) > k:
+            raus[k] = int(an[1][1])
+    return raus
+
+
+def _reibt_fuer(p):
+    """Reibt ein Melodieton (relativ, vor dem Akkord) mit einem Bass-Ton – über irgendeinem Akkord der Folge? (so, wie der Kern beide
+    verschiebt: die Melodie in der Leiter, der Bass parallel)"""
+    ak = p.get("akkorde") or {}
+    n = max(1, int(ak.get("n", 1)))
+    shifts = sorted({int(x) for x in (ak.get("stufen") or [0])[:n]}) or [0]
+    maske = maske_von(p.get("skala") or "Moll")
+    q5, q4 = dict(p["spuren"][5]["p"]), p["spuren"][4]["p"]
+    q5["folgt"] = FOLGT_DIATONISCH if float(q5.get("folgt", 0)) >= 0.5 else 0
+
+    def reibt(ton, b):
+        return any((klingend(q5, ton, sh, maske) - klingend(q4, b, sh, maske)) % 12 in (1, 11) for sh in shifts)
+    return reibt
+
+
+def satz(p, stil, saat=None):
+    """Die Melodie (Spur 6, intern 5) aller Variationen neu setzen. Welche Variationen eine Melodie haben, bleibt, wie Plan, Bauart und
+    Würfel-Art es vorgegeben haben; was sie spielen, kommt von hier. Eigener Würfel – der Rest des Wurfs bleibt, wie er war."""
+    saat = p.get("saat", 0) if saat is None else saat
+    r = _random.Random(f"{stil}/{saat}/melodie")
+    rz = _random.Random(f"{stil}/{saat}/zitat")
+    skala = p.get("skala") or "Moll"
+    sp5 = p["spuren"][5]
+    synth = float(sp5["p"].get("typ", 0)) >= 0.5
+    plaetze = {}
+    for nr, mu in enumerate(p["muster"][:13]):
+        if mu["len"] != 32:
+            continue
+        ks = [k for k in range(mu["len"]) if mu["spuren"][5][k]]
+        if ks:
+            plaetze[nr] = all(k < 16 for k in ks) and len(ks) >= 1
+    if not plaetze:
+        return
+    # Klang, Oktavlage und Akkordplan hängen nur an Stil und Saat (eigener Würfel) – eine Bauart ändert, was gespielt wird, nicht womit
+    rk = _random.Random(f"{stil}/{saat}/melodie-klang")
+    art_klang = _lead_waehlen(dict(p, bau=""), stil, rk, synth)
+    motiv_klang = rk.choice(motive_fuer(stil, LEADARTEN[art_klang]["typen"]))
+    art = _lead_waehlen(p, stil, r, synth) if any(b in BAU_LEAD for b in str(p.get("bau") or "").split(" + ")) else art_klang
+    zitate = zitate_fuer(stil)
+    zitat = ZITAT_ZWANG if ZITAT_ZWANG in ZITAT_MOTIVE else (rz.choice(zitate) if zitate and rz.random() < ZITAT_CHANCE else None)
+    la = LEADARTEN[art]
+    fig = la["fig"]
+    if fig == "raser":                                     # (die Raserei gehört dem Gipfel – davor trägt die Linie in langen Tönen)
+        fig = "tragend"
+    if zitat:
+        motiv = ZITAT_MOTIVE[zitat]
+        if fig not in ZITAT_FIGUREN:
+            fig = "tragend" if fig in ("raser",) else "motiv"
+    elif art == art_klang:
+        motiv = motiv_klang
+    else:
+        motiv = r.choice(motive_fuer(stil, la["typen"]))
+    bau = str(p.get("bau") or "")
+    formen = FORMEN[STIL_FORM.get(stil, "psy")]
+    form = ("A B A B" if motiv.takte >= 2 else "A A A A") if "Hypnose" in bau else r.choices([f for f, _ in formen], [w for _, w in formen])[0]
+    form2 = r.choice([f for f, _ in formen if f != form] or [form])
+    if "Hypnose" in bau:
+        form2 = "A B A B'" if motiv.takte >= 2 else "A A A A'"
+    ger = phrase(motiv, form, r, bool(zitat))
+    ger2 = phrase(motiv, form2, r, bool(zitat)) if not zitat or motiv.takte < 4 else _kopie(ger)
+    art_r = _art_wuerfel(r)
+    art_r["gleiten"] = la.get("gleiten", 0.0)
+    if stil == "Acid":
+        art_r["gleiten"] = max(art_r["gleiten"], 0.2)
+    if fig == "hypno":
+        art_r["gate_max"] = 1
+    harmonie(p, stil, rk, zitat)
+    if int(float(sp5["p"].get("folgt", 0))) == 1:
+        sp5["p"]["folgt"] = FOLGT_DIATONISCH
+    lage = _okt_und_lage(p, ger if zitat else _aus_motiv(motiv_klang), art_klang, skala)
+    klang_setzen(p, stil, art_klang, rk)
+    roll = stil in ROLL_STILE or stil == "Psy-Bounce"
+    try:                                                   # wie dicht die Melodie je Platz sein darf (Energie des Platzes, Arrangeur)
+        import generator as _g
+        lead_ = _g.ARR.get(_g.bau_familie(stil), _g.ARR["tekk"])["lead"]
+        grenze_ = {nr: lead_[_g.ENERGIE.get(nr, 2) - 1] for nr in range(13)}
+    except Exception:
+        grenze_ = {}
+    for nr, nur_t1 in plaetze.items():
+        mu = p["muster"][nr]
+        rolle = ROLLEN.get(nr, "hook")
+        if "Riff" in bau and nr in (1, 4):
+            rolle = "hook"
+        if nr in (p.get("gehalten") or []) and rolle not in ("steigend", "steigend2", "gipfel"):
+            rolle = "gehalten"                             # (wo der Stil gehaltene Melodien vorsieht – Breakdown, Schwebe, Synthwave-Refrain 2 …)
+        noten, laenge, f_ = rolle_noten(rolle, ger, ger2, r, fig, stil, oktavantwort="Oktavantwort" in bau)
+        if zitat and rolle.startswith("hook"):
+            nur_t1 = False
+        if nur_t1 and laenge == 64:                       # (Frage und Antwort: die Melodie fragt im ersten Takt, die Akkorde antworten)
+            noten = [n for n in noten if (n["p"] // 16) % 2 == 0]
+        elif nur_t1:
+            noten = [n for n in noten if n["p"] < 16]
+        if not noten:                                     # (nichts in dieser Rolle: der Anfang des Motivs, damit nie die alte Linie stehen bleibt)
+            noten = [dict(n) for n in ger if n["p"] < 16] or [_n(0, 8, 0)]
+        if "Dreierfigur" in bau and rolle.startswith("hook") and not zitat:
+            noten = _dreier(noten, roll)                   # (die Dreierfigur ist selbst die Figur – aus den Tönen des Gerüsts)
+        else:
+            noten = FIGUREN[f_](noten, r, laenge, art_r)
+        if laenge == 64 and f_ not in ("arp16", "raser", "gatepad", "akkord_arp") and not roll and rolle != "gehalten":
+            noten = _atmen(noten, laenge)
+        bass = mu["spuren"][4]
+        neben = {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}        # Bass-Nebennoten: dort sitzt keine einzelne Note
+        noten = richten(noten, skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p))
+        if grenze_ and nr in grenze_:
+            noten = richten(_duennen(noten, grenze_[nr]), skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p))
+        staerke = {"anfang": 0.82, "ausklang": 0.85, "keim": 0.92, "keim2": 0.92, "keim3": 0.9, "gehalten": 0.88, "steigend": 0.9,
+                   "steigend2": 0.95, "gipfel": 1.05}.get(rolle, 1.0)
+        schreiben(mu, noten, laenge, skala, staerke, lage)
+    p["melodie"] = {"art": art, "motiv": motiv.name, "quelle": motiv.quelle, "form": form, "zitat": zitat,
+                    "text": la.get("text", "")}
+
+
+def neu_wuerfeln(p, nr, saat):
+    """Nur die Melodie einer Variation neu (Spur würfeln): ein anderes Motiv derselben Lead-Art, in der Rolle dieser Variation."""
+    stil = p.get("stil") or "Tekk"
+    r = _random.Random(saat)
+    skala = p.get("skala") or "Moll"
+    art = (p.get("melodie") or {}).get("art") or _lead_waehlen(p, stil, r, float(p["spuren"][5]["p"].get("typ", 0)) >= 0.5)
+    la = LEADARTEN.get(art) or LEADARTEN["Lead-Hook"]
+    motiv = r.choice(motive_fuer(stil, la["typen"]))
+    formen = FORMEN[STIL_FORM.get(stil, "psy")]
+    ger = phrase(motiv, r.choices([f for f, _ in formen], [w for _, w in formen])[0], r)
+    rolle = ROLLEN.get(nr, "hook")
+    noten, laenge, f_ = rolle_noten(rolle, ger, ger, r, la["fig"], stil)
+    mu = p["muster"][nr]
+    laenge = laenge if mu["len"] == 32 else mu["len"]
+    noten = FIGUREN[f_](noten, r, laenge, _art_wuerfel(r))
+    bass = mu["spuren"][4]
+    noten = richten(noten, skala, {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}, _bass_toene(bass, mu["len"]))
+    schreiben(mu, noten, laenge, skala)
+
+
+def _stufe_von(n, skala):
+    """Halbton über dem Grundton → (Stufe, chromatisch): der Leiterton darunter (bzw. genau), der Rest chromatisch"""
+    for d in range(12):
+        for idx in range(-21, 29):
+            if halbton(idx, 0, skala) == n - d:
+                return idx, d
+    return 0, 0
+
+
+def figur_motiv(projekt, muster_nr, nr):
+    """Figur für die Melodie-Spur (Regler „Figur“ im Raster): Motiv nr der Bibliothek des Stils, zwei Takte, gerichtet → (Name, {Schritt: …})"""
+    stil = projekt.get("stil") or "Tekk"
+    skala = projekt.get("skala") if projekt.get("skala") in SKALEN else "Moll"
+    vorrat = motive_fuer(stil)
+    m = vorrat[nr % len(vorrat)]
+    noten = _aus_motiv(m)
+    if m.takte == 1:
+        noten += _an(_zu(_aus_motiv(m)), 16)
+    noten = [n for n in noten if n["p"] < 32]
+    mu = projekt["muster"][muster_nr]
+    bass = mu["spuren"][4]
+    ln = min(32, mu["len"])
+    noten = richten(noten, skala, {k for k in range(ln) if bass[k] and bass[k][0] < 110}, _bass_toene(bass, ln))
+    probe = {"len": 32, "tlen": [0] * 8, "spuren": [[None] * 64 for _ in range(8)]}
+    schreiben(probe, noten, 32, skala)
+    return m.name, {k: s for k, s in enumerate(probe["spuren"][5][:32]) if s}
+
+
+def variation_antwort(projekt, mu, staerke, r):
+    """Variation eines Musters (Würfel „Variation“): der letzte Takt der Melodie wird eine neue Antwort auf den vorletzten – sie
+    beginnt wie die Frage und läuft in Schritten nach Hause."""
+    skala = projekt.get("skala") if projekt.get("skala") in SKALEN else "Moll"
+    L5 = (mu.get("tlen") or [0] * 8)[5] or mu["len"]
+    sp = mu["spuren"][5]
+    if L5 < 32 or not any(sp[:L5]):
+        return
+    frage = [k for k in range(L5 - 32, L5 - 16) if sp[k]]
+    if len(frage) < 2:
+        return
+    noten = []
+    for k in frage:
+        s_, c_ = _stufe_von(sp[k][1], skala)
+        noten.append(_n(k - (L5 - 32), max(1, sp[k][2]), s_, c_, g=bool(sp[k][5]), w=sp[k][4]))
+    neu = _zu(_antwort(noten, r)) if staerke < 3 else _zu(_transp(_antwort(noten, r), r.choice([2, -2])))
+    neu = richten(_an(neu, L5 - 16), skala)
+    for k in range(L5 - 16, L5):
+        sp[k] = None
+    probe = {"len": L5, "tlen": [0] * 8, "spuren": [[None] * 64 for _ in range(8)]}
+    schreiben(probe, neu, L5, skala)
+    for k in range(L5 - 16, L5):
+        sp[k] = probe["spuren"][5][k]

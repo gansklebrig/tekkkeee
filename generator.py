@@ -17,6 +17,10 @@ import geschmack
 import json
 import klang
 import modell
+try:                                     # die Melodie-Engine (ab 1.29) – fehlt sie (ältere Handy-Fassung ohne melodie.py), bleiben die alten Melodien
+    import melodie as melodie_engine
+except ImportError:                      # pragma: no cover
+    melodie_engine = None
 from modell import (NT, P_STANDARD, G_STANDARD, SKALEN, ROLLE, ketten_durchlaeufe, leeres_muster, muster_leer, neues_projekt, schritt)
 
 STILE = {
@@ -918,7 +922,7 @@ def vocal_chop(r, skala):
     return s
 
 
-def an_akkorden_teilen(muster_spuren, laenge, akkorde, spuren):
+def an_akkorden_teilen(muster_spuren, laenge, akkorde, spuren, tlen=None):
     """Lange Töne, die über einen Akkordwechsel hinaus klingen würden, an der Grenze neu anschlagen: die Ton-Maschine setzt den
     Akkord beim Anschlag – ein gehaltener Ton bliebe im alten Akkord stehen und reibt dann am Bass (am häufigsten bei Darkwave)."""
     n, st, stu = akkorde.get("n", 1), akkorde.get("schritte", 16), akkorde.get("stufen", [0] * 8)
@@ -928,15 +932,16 @@ def an_akkorden_teilen(muster_spuren, laenge, akkorde, spuren):
     # ändert, hängt vom Durchlauf ab – darum wird an jeder Akkordgrenze und am Musterende neu angeschlagen.
     for t in spuren:
         sp = muster_spuren[t]
-        for i in range(min(laenge, len(sp))):
+        ln = (tlen[t] if tlen and tlen[t] else 0) or laenge                 # (eine längere Spur – die Melodie über vier Takte – bis zu ihrem Ende)
+        for i in range(min(ln, len(sp))):
             s = sp[i]
             if not s:
                 continue
             ende = i + int(s[2])
-            grenze = min((i // st + 1) * st, laenge)
+            grenze = min((i // st + 1) * st, ln)
             if grenze < ende:
                 s[2] = grenze - i
-                if grenze < laenge and not sp[grenze]:
+                if grenze < ln and not sp[grenze]:
                     sp[grenze] = [max(1, int(s[0]) - 8), s[1], ende - grenze] + list(s[3:])
 
 
@@ -2735,8 +2740,8 @@ def _tempo_anpassen(p, stil, natur, r):
         if st <= -4 and p.get("akkorde") and p["akkorde"].get("schritte", 16) == 32:
             p["akkorde"]["schritte"] = 16
     for mu in p["muster"]:
-        L_ = mu["len"]
         for t_ in range(NT):
+            L_ = (mu.get("tlen") or [0] * NT)[t_] or mu["len"]
             zeile = mu["spuren"][t_]
             t = {k: list(zeile[k]) for k in range(L_) if zeile[k]}
             if not t:
@@ -2814,10 +2819,10 @@ def _platz_fuer_melodie(p, stil):
     for i, mu in enumerate(muster):
         L_ = mu["len"]
         sp = mu["spuren"]
-        mel = {k for k, s in enumerate(sp[5][:L_]) if s}
+        mel = {k % L_ for k, s in enumerate(sp[5][:mu["tlen"][5] or L_]) if s}     # (Melodie über vier Takte: beide Hälften)
         if len(mel) < 3:
             continue
-        vorher = [list(x) for x in sp]
+        vorher = [list(x) if x else x for x in sp]
         # Stab / Arpeggio
         s6 = [k for k, s in enumerate(sp[6][:L_]) if s]
         lang6 = all(sp[6][k][2] >= 6 for k in s6) if s6 else True
@@ -3413,12 +3418,14 @@ def _melodie_luecken(mu, mindest=4):
     sp = mu["spuren"][5]
     belegt = [False] * L_
     toene = []
-    for k in range(L_):
+    lang_ = (mu.get("tlen") or [0] * NT)[5] or L_                        # (Melodie über vier Takte: frei nur, wo beide Hälften schweigen)
+    for k in range(lang_):
         s_ = sp[k]
         if s_:
-            toene.append((k, s_[1]))
-            for j in range(k, min(L_, k + max(1, int(s_[2])))):
-                belegt[j] = True
+            if k < L_:
+                toene.append((k, s_[1]))
+            for j in range(k, min(lang_, k + max(1, int(s_[2])))):
+                belegt[j % L_] = True
     erg, k = [], 0
     while k < L_:
         if belegt[k]:
@@ -3455,7 +3462,8 @@ def _antwort(p, stil, r):
     for nr, mu in enumerate(p["muster"][:13]):
         L_ = mu["len"]
         sp = mu["spuren"]
-        if sum(1 for s_ in sp[5][:L_] if s_) < 3:
+        mel_an = {k % L_ for k in range(mu["tlen"][5] or L_) if sp[5][k]}
+        if len(mel_an) < 3:
             continue
         if fam == "core" and nr == 8:                            # Psycore: der Gipfel rast schon – nicht noch mehr hineinpacken
             continue
@@ -3478,7 +3486,7 @@ def _antwort(p, stil, r):
                 gesetzt = 0
                 for i, n in enumerate(figur):
                     k = start + 2 * i
-                    if k >= bis - 1 or sp[6][k] or sp[5][k]:
+                    if k >= bis - 1 or sp[6][k] or k in mel_an:
                         break
                     sp[6][k] = list(schritt(vel=vel - 6 * i, note=n, laenge=2 if i < len(figur) - 1 else 3))
                     gesetzt += 1
@@ -3491,7 +3499,7 @@ def _antwort(p, stil, r):
             for k, s_ in bass:
                 for j in range(k, min(L_, k + max(1, int(s_[2])))):
                     klingt[j] = True
-            frei = [k for k in range(start, bis - 1) if not klingt[k] and not sp[5][k]]
+            frei = [k for k in range(start, bis - 1) if not klingt[k] and k not in mel_an]
             if not frei:
                 continue
             k = frei[-1] if fam in ("psy", "core") else frei[0]
@@ -3651,7 +3659,7 @@ def _handschrift_muster(p, stil, r):
     # (das Motiv bleibt, gleiche Figur = gleiches Ergebnis)
     import json as _j
     for nr, mu in enumerate(p["muster"][:13]):
-        ks = [k for k in range(mu["len"]) if mu["spuren"][5][k]]
+        ks = [k for k in range(mu["tlen"][5] or mu["len"]) if mu["spuren"][5][k]]
         if len(ks) < 3:
             continue
         vorher = [list(x) if x else x for x in mu["spuren"][5]]
@@ -3904,7 +3912,7 @@ def _gehalten_binden(p, stil):
         return
     for nr in p.get("gehalten") or []:
         sp = p["muster"][nr]["spuren"][5]
-        ks = [k for k in range(32) if sp[k]]
+        ks = [k for k in range(p["muster"][nr]["tlen"][5] or 32) if sp[k]]
         for k in ks[1:]:
             sp[k][5] = 1
 
@@ -4280,14 +4288,18 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     _arrangieren(p, stil, random.Random(f"{stil}/{saat}/arrangeur"))
     _zweiter_takt(p, stil, random.Random(f"{stil}/{saat}/zweiter-takt"))
     _gehalten(p, stil, random.Random(f"{stil}/{saat}/gehalten"))
+    # 1.29: die Melodie-Engine (melodie.py) setzt die Melodie aller Variationen neu – mit harmonischem Plan, Motiv aus der Bibliothek,
+    # Lead-Art des Stils, Phrasen über vier Takte und Spannungsbogen (eigener Würfel: alle anderen Spuren bleiben, wie sie waren)
+    if melodie_engine is not None:
+        melodie_engine.satz(p, stil, saat)
     _platz_fuer_melodie(p, stil)
     _antwort(p, stil, random.Random(f"{stil}/{saat}/antwort"))
     _satt(p, stil, random.Random(f"{stil}/{saat}/satt"))
     if bpm:
         _tempo_anpassen(p, stil, natur, random.Random(f"{stil}/{saat}/tempo"))
-    folgend = [t_ for t_ in range(NT) if p["spuren"][t_]["p"].get("folgt") == 1]
+    folgend = [t_ for t_ in range(NT) if p["spuren"][t_]["p"].get("folgt") in (1, 3)]
     for mu in p["muster"]:
-        an_akkorden_teilen(mu["spuren"], mu["len"], p.get("akkorde") or {}, folgend)
+        an_akkorden_teilen(mu["spuren"], mu["len"], p.get("akkorde") or {}, folgend, mu.get("tlen"))
     _gehalten_binden(p, stil)
     _handschrift_muster(p, stil, random.Random(f"{stil}/{saat}/handschrift-muster"))
     _feinschliff(p, stil)
@@ -4316,6 +4328,9 @@ def spur_wuerfeln(projekt, muster_nr, spur, saat=None):
         sk = "Moll"
     folge = _folge(r, sk)
     syn = projekt["spuren"][spur]["p"].get("typ", 0) >= 0.5
+    if spur == 5 and melodie_engine is not None:       # 1.29: die Melodie kommt aus der Melodie-Engine (Motiv der Bibliothek, Rolle der Variation)
+        melodie_engine.neu_wuerfeln(projekt, muster_nr, r.randrange(10 ** 9))
+        return projekt
     if stil == "Dub":
         art_ = projekt.get("spielart") or dub_spielart(r)
         s = {0: lambda: dub_kick(r, art_), 1: lambda: dub_rim(r, r.random() < 0.3), 2: lambda: dub_hat(r),
@@ -4410,6 +4425,8 @@ def figur(projekt, muster_nr, spur, nr):
             name = f"Stab {nr + 1}"
             s = {t * 16 + p: schritt(vel=[84, 96, 112][(p + t) % 3], note=folge[(t * 16 + p) // 4], laenge=1 + (p % 3 == 0))
                  for t in range(2) for p in FIGUREN_STAB[nr]}
+        elif spur == 5 and melodie_engine is not None:  # 1.29: die Motive der Bibliothek des Stils
+            name, s = melodie_engine.figur_motiv(projekt, muster_nr, nr)
         else:
             name = f"Motiv {nr + 1}"
             s = acid(r, sk, 0.35 + 0.5 * (nr % 6) / 5)
@@ -4491,14 +4508,8 @@ def variation(projekt, quelle, staerke=1, saat=None):
                     sp[i][1] += d if i >= n - 4 or r.random() < 0.5 else 0
 
     def melodie_antwort():
-        t = 5
-        sp = m["spuren"][t]
-        if syn(t) and any(sp):
-            neu = acid(random.Random(r.random()), sk, 0.6)
-            ab = n - 8 * staerke
-            for i in range(max(0, ab), n):
-                q = neu.get(i % L)
-                sp[i] = list(q) if q else None
+        if any(m["spuren"][5]) and melodie_engine is not None:      # 1.29: der letzte Takt wird eine neue Antwort (Melodie-Engine)
+            melodie_engine.variation_antwort(projekt, m, staerke, random.Random(r.random()))
 
     def stab_schieben():
         sp = m["spuren"][6]

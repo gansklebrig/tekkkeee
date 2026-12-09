@@ -2012,6 +2012,8 @@ class App:
         self.melde(f"Neuer Track: {self.projekt['name']}" + (f" ({self.projekt['hiphop_art']})" if self.projekt.get("hiphop_art") not in (None, "", self.projekt.get("stil")) else "") +
                    f" · {self.projekt.get('art', '')}" + (f" · Bauart {bau_}" if bau_ and bau_ != "Grundform" else "") +
                    (f" · Ausreißer: {', '.join(self.projekt['ausreisser'])}" if self.projekt.get("ausreisser") else "") +
+                   (f" · Melodie: {(self.projekt.get('melodie') or {}).get('art')}" if (self.projekt.get("melodie") or {}).get("art") else "") +
+                   (f" · Zitat: {self.projekt['melodie']['zitat']}" if (self.projekt.get("melodie") or {}).get("zitat") else "") +
                    (f" · Lied: {self.projekt['form']}" if self.e.get("lied") and self.projekt.get("form") else "") +
                    f" · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 5)
 
@@ -2149,7 +2151,9 @@ class App:
         z = [{"kopf": True, "text": f"{p.get('name', '')}" + (f" · {p['hiphop_art']}" if p.get("hiphop_art") not in (None, "", p.get("stil")) else "")},
              {"text": "Tempo · Tonart", "wert": lambda: f"{float(g['bpm']):.0f} BPM · {M.tonart_text(p)}"},
              {"text": "Art · Bauart", "wert": lambda: f"{p.get('art', '')} · {p.get('bau', '') or 'Grundform'}"},
-             {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"}]
+             {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"},
+             {"text": "Melodie", "wert": lambda: (lambda m_: f"{m_.get('art', '')} · {m_.get('motiv', '')}" + (f" ({m_.get('quelle')})" if m_.get("zitat") else "")
+                                                  if m_.get("art") else "–")(p.get("melodie") or {})}]
         z.append({"kopf": True, "text": "Klänge"})
         for t_, sp in enumerate(p["spuren"]):
             k_ = sp.get("eigen") or ("Synth" if sp["p"].get("typ", 0) >= 0.5 else klang.NAMEN[int(sp["p"].get("sample", 0))])

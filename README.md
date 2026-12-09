@@ -13,6 +13,7 @@ im Vollbild, ohne Rechner.
 - Synth mit Filter-Hüllkurve, Slide, Sub, Akkorden – von Hüpf-Bass über Acid bis Fläche
 - 20 Bauarten je Wurf (Hypnose, Riff, Frage und Antwort, Dreierfigur, Halbzeit, Bruch, Keim …): derselbe Stil, anders gebaut – je Stil-Familie ein eigener Vorrat
 - Würfel: Tekk, Hardtekk, Techno, Acid, Psy-Bounce, Psytrance, Dark Psy, Hi-Tech, Psycore, Ambient-Techno – je Track zwölf Muster (Intro, Haupt, Voll, Break und acht Variationen)
+- Melodie-Engine (ab 1.29): Melodien mit Grund – Akkordtöne auf den Vierteln, Phrasen über vier Takte, ein Hook, der in allen Teilen wiederkehrt, Lead-Arten je Stil (Rolling-Arp, Acid-Riff, Ruf, Stabs, Raser, Zwitscher, Hupe …), über 130 eigene Motive und seltene Zitat-Würfe aus gemeinfreien Melodien (siehe [GENRES.md](GENRES.md))
 - Beat bauen mit vier Reglern: Figur (80 fertige Rhythmen und Linien) · Dichte · Drehen · Lebendig; Variation und Auto-Fill
 - 7 Werk-Presets (Tekk, Hardtekk, Acid, Dark Psy, Psytrance, Ambient), 16 Synth-Klänge; eigene Klänge und Stimmungen speichern, laden, löschen
 - Regler-Bewegungen aufzeichnen (Automation je Muster), Klänge vom USB-Stick holen

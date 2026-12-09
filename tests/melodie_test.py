@@ -68,7 +68,8 @@ for stil in g.STIL_NAMEN:
         dichte = [sum(len(toene(p["muster"][nr], sp)) for sp in range(8)) for nr in range(13)]
         stufen.append(len(set(dichte)))
         for nr in (2, 6, 7):
-            t = toene(p["muster"][nr])
+            mu_ = p["muster"][nr]
+            t = {k: v for k, v in enumerate(mu_["spuren"][5][:mu_["tlen"][5] or mu_["len"]]) if v}      # (ab 1.29: die ganze Phrase)
             if len(t) >= 3:
                 k = kennzahlen(t)
                 umf.append(k["umfang"])
@@ -79,7 +80,7 @@ for stil in g.STIL_NAMEN:
     pruef(len(ketten) >= 3, f"{stil}: {len(ketten)} verschiedene Ketten-Folgen in {N} Würfen")
     pruef(statistics.mean(stufen) >= 4, f"{stil}: Variationen verschieden dicht (im Mittel {statistics.mean(stufen):.1f} Dichte-Stufen)")
     if versch:
-        mind = 2.5 if stil == "Dubstep" else 3                # (Dubstep: die Wobble-Linie lebt vom Rhythmus, nicht von vielen Tönen)
+        mind = 2.5 if stil in ("Dubstep", "Techno") else 3    # (Dubstep: die Wobble-Linie lebt vom Rhythmus · Techno: hypnotische Sequenz aus ein bis drei Tönen)
         pruef(statistics.mean(versch) >= mind, f"{stil}: Melodie hat mehrere Töne (im Mittel {statistics.mean(versch):.1f})")
         pruef(statistics.mean(umf) <= 20, f"{stil}: Tonumfang der Melodie sinnvoll (im Mittel {statistics.mean(umf):.1f} Halbtöne)")
     if dicht_core:
@@ -128,6 +129,86 @@ for s in range(1, N + 1):
 pruef(schicht == N, f"Downtempo: zweite Flächen-Schicht auf der anderen Seite ({schicht} von {N})")
 pruef(statistics.mean(bass_l[1]) >= statistics.mean(bass_l[0]) + 0.5,
       f"Downtempo: der Bass klingt länger und wärmer (im Mittel {statistics.mean(bass_l[0]):.1f} → {statistics.mean(bass_l[1]):.1f} Schritte)")
+
+# 4. (1.29) Die Melodie-Engine: jede Note hat einen Grund – gemessen so, wie der Klang-Kern die Töne spielt (Akkordfolge, Folgen „in der Leiter“)
+import melodie  # noqa: E402
+
+print("Melodie-Engine: Harmonie, Groove, Motiv")
+GRENZEN = dict(akkord_betont=0.90, begruendet=0.95, groove=0.95, motiv=0.5, hook=0.4, schluss=0.85)
+zitate_gesehen, wuerfe = 0, 0
+for stil in g.STIL_NAMEN:
+    werte = {k: [] for k in list(GRENZEN) + ["reibung", "kollision", "register"]}
+    for s in range(1, 11):
+        art = random.Random(f"art/{stil}/{s}").choices([a for a, _ in g.ART_GEWICHT], [w for _, w in g.ART_GEWICHT])[0]
+        p = g.erzeugen(stil, saat=4000 + 13 * s, art=art)
+        wuerfe += 1
+        if (p.get("melodie") or {}).get("zitat"):
+            zitate_gesehen += 1
+            continue                                         # (ein Zitat behält die Töne der Vorlage – gemessen wird es unten)
+        m = melodie.messen(p)
+        for k in werte:
+            if m.get(k) is not None:
+                werte[k].append(m[k])
+    mi = {k: (statistics.mean(v) if v else None) for k, v in werte.items()}
+    zeile = " · ".join(f"{k} {mi[k]:.0%}" for k in werte if mi[k] is not None)
+    print(f"   {stil}: {zeile}")
+    for k, grenze in GRENZEN.items():
+        if mi[k] is not None:
+            pruef(mi[k] >= grenze, f"{stil}: {k} ≥ {grenze:.0%} ({mi[k]:.0%})")
+    # keine kleine Sekunde (große Septime) gegen den klingenden Bass auf einem Schlag – Dark Psy darf reiben, aber selten und gezählt
+    pruef(mi["reibung"] is None or mi["reibung"] <= (0.05 if stil == "Dark Psy" else 0.01), f"{stil}: Halbton gegen den Bass auf einem Schlag ({(mi['reibung'] or 0):.1%})")
+    pruef(mi["kollision"] is None or mi["kollision"] <= 0.02, f"{stil}: keine Zufallstreffer zwischen den Bass-Tönen ({(mi['kollision'] or 0):.1%})")
+    pruef(mi["register"] is None or mi["register"] <= 0.05, f"{stil}: die Melodie liegt über dem Bass ({(mi['register'] or 0):.1%} näher als eine Oktave)")
+pruef(0 < zitate_gesehen <= 0.12 * wuerfe, f"Zitat-Würfe sind selten: {zitate_gesehen} von {wuerfe}")
+
+# Bibliothek und Lead-Arten
+for stil in g.STIL_NAMEN:
+    pruef(len(melodie.motive_fuer(stil)) >= 8, f"{stil}: {len(melodie.motive_fuer(stil))} Motive in der Bibliothek")
+    pruef(len(melodie.STIL_LEADS.get(stil, [])) >= 2, f"{stil}: {len(melodie.STIL_LEADS.get(stil, []))} Lead-Arten")
+pruef(all(a in melodie.LEADARTEN for v in melodie.STIL_LEADS.values() for a, _ in v), "jede Lead-Art ist beschrieben")
+genres_md = open(os.path.join(os.path.dirname(HIER), "GENRES.md"), encoding="utf-8").read()
+pruef(all(n in genres_md and q in genres_md for n, q, _, _ in melodie.ZITATE), "jedes Zitat steht mit seiner Herkunft in GENRES.md")
+pruef(all(a in genres_md for a in melodie.LEADARTEN), "jede Lead-Art steht in GENRES.md")
+
+# jede Note hat einen Grund: zufällige Noten → richten → betonte Töne sind Akkordtöne, die anderen lösen sich in einem Schritt auf
+rr = random.Random(7)
+schlecht = 0
+for i in range(400):
+    sk = rr.choice(["Moll", "Phrygisch", "Dorisch", "Harmonisch", "Hijaz", "Dur"])
+    noten = [melodie._n(pos, rr.choice([1, 2, 3]), rr.randint(-3, 10), rr.choice([0, 0, 0, 1, -1])) for pos in sorted(rr.sample(range(32), 10))]
+    aus = melodie.richten(noten, sk)
+    for j, n in enumerate(aus):
+        if n["p"] % 4 == 0:
+            schlecht += not melodie.ist_akkordton(n["s"], n["c"])
+        elif not melodie.ist_akkordton(n["s"], n["c"]):
+            nach = aus[j + 1] if j + 1 < len(aus) else None
+            vor = aus[j - 1] if j else None
+            gut = nach is not None and (abs(nach["s"] - n["s"]) <= 2 or abs(melodie.halbton(nach["s"], nach["c"], sk) - melodie.halbton(n["s"], n["c"], sk)) == 1)
+            gut = gut or (vor is not None and nach is not None and abs(vor["s"] - n["s"]) <= 2)
+            schlecht += not gut
+pruef(schlecht == 0, f"richten: jede Note hat einen Grund ({schlecht} ohne)")
+
+# Zitate bleiben erkennbar: im vollen Teil stehen die Töne der Vorlage (in der Leiter des Tracks)
+for name, _, fam, _ in melodie.ZITATE:
+    stil = next(s_ for s_, f_ in melodie.STIL_FAMILIEN.items() if set(f_) & set(fam))
+    melodie.ZITAT_ZWANG = name
+    try:
+        p = g.erzeugen(stil, saat=77)
+    finally:
+        melodie.ZITAT_ZWANG = None
+    mu = p["muster"][2]
+    voll = {k: s_ for k, s_ in enumerate(mu["spuren"][5][:mu["tlen"][5] or mu["len"]]) if s_}
+    vorlage = melodie.ZITAT_MOTIVE[name]
+    soll = {n[0] for n in vorlage.noten if n[0] < 64}
+    da = len(soll & set(voll)) / max(1, len(soll)) if voll else 1.0
+    pruef(p["melodie"]["zitat"] == name and p["akkorde"]["n"] == 1 and (not voll or da >= 0.6),
+          f"Zitat „{name}“ ({stil}): Orgelpunkt, {da:.0%} der Einsätze der Vorlage im vollen Teil")
+
+# Die Melodie läuft über vier Takte, der Kern folgt den Akkorden „in der Leiter“
+p = g.erzeugen("Psytrance", saat=5)
+pruef(p["muster"][2]["tlen"][5] == 64 and p["spuren"][5]["p"]["folgt"] == melodie.FOLGT_DIATONISCH, "Psytrance: Melodie über vier Takte, folgt in der Leiter")
+pruef(melodie.diatonisch(3, -4, melodie.maske_von("Moll")) == 0 and melodie.diatonisch(7, 1, melodie.maske_von("Phrygisch")) == 8,
+      "in der Leiter: die Terz über dem sechsten Akkord ist dessen Terz, die Quinte über dem zweiten dessen Quinte")
 
 if fehler:
     print(f"Melodien: {len(fehler)} Fehler")

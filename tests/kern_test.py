@@ -362,6 +362,27 @@ smp = [n for f, c, n in an if c == 1]
 pruef(smp[:2] == [36 + 7 + 2, 36 + 7 + 4], f"Sample-Spur zieht mit Tonart und Akkord mit: {smp[:2]}")
 kick = [f / schritt_f for f, c, n in an if c == 2][:4]
 pruef(all(abs(a - b) < 0.03 for a, b in zip(kick, [0, 4.5, 7.5, 12])), f"Mikro-Timing: Schläge bei Schritt {[round(x, 2) for x in kick]} (soll 0 · 4,5 · 7,5 · 12)")
+# 1.29: „Akkord in der Leiter“ (folgt = 3) – die Melodie wandert Stufe für Stufe mit dem Akkord (Terz bleibt Terz), Synth und Sample
+p3 = modell.neues_projekt()
+p3["grundton"], p3["skala"] = 2, "Moll"
+p3["g"]["bpm"] = 120
+p3["spuren"][5]["p"].update(typ=1, folgt=3, midich=4, okt=0)
+p3["spuren"][7]["p"].update(typ=0, sample=0, folgt=3, keyref=0, midich=5)
+for i, n_ in ((0, 3), (4, 7), (8, 0), (12, 2)):
+    p3["muster"][0]["spuren"][5][i] = modell.schritt(note=n_)
+    p3["muster"][0]["spuren"][7][i] = modell.schritt(note=n_)
+p3["akkorde"] = {"stufen": [0, -4, 0, 0, 0, 0, 0, 0], "n": 2, "schritte": 16}         # i – VI (D-Moll – B-Dur)
+m = neue_maschine()
+for b in modell.befehle(p3):
+    m.befehl(b)
+m.befehl({"c": "play", "an": 1})
+aus, midi = rechnen(m, 4.0)
+an3 = [(d[0] & 15, d[1]) for f, d in midi if d[0] & 0xF0 == 0x90]
+mel3 = [n for c, n in an3 if c == 3][:8]
+smp3 = [n for c, n in an3 if c == 4][:8]
+# Takt 1 (D-Moll): F A D E · Takt 2 (B-Dur, eine Stufe VI): D F Bb C – Terz, Quinte, Grundton, Sekunde des neuen Akkords, alles in der Leiter
+pruef(mel3 == [41, 45, 38, 40, 38, 41, 34, 36], f"Akkord in der Leiter (Synth): Terz bleibt Terz, Quinte bleibt Quinte: {mel3}")
+pruef([x - smp3[0] for x in smp3] == [x - mel3[0] for x in mel3], f"Akkord in der Leiter (Sample): dieselben Schritte: {smp3}")
 rechnen(m, 0.4)                                     # mitten in den Takt hinein
 m.befehl({"c": "szene", "v": 0b00010001})
 rechnen(m, 0.05)
@@ -389,7 +410,7 @@ for art in (None, 0, 1, 2):
 pruef(all(np.isfinite(x).all() and np.abs(x).max() <= 1.0 for x in klaenge_) and all(float(np.abs(klaenge_[i] - klaenge_[0]).mean()) > 0.002 for i in (1, 2, 3))
       and float(np.abs(klaenge_[1] - klaenge_[3]).mean()) > 0.002, "Phaser, Flanger und Bit-Brecher: sauber, hörbar und voneinander verschieden")
 p = generator.erzeugen("Tekk", saat=3)
-pruef(p["akkorde"]["n"] == 4 and all(p["spuren"][i]["p"]["folgt"] == 1 for i in (4, 5, 6)) and len(p["kette_n"]) == len(p["kette"])
+pruef(p["akkorde"]["n"] == 4 and all(p["spuren"][i]["p"]["folgt"] == 1 for i in (4, 6)) and p["spuren"][5]["p"]["folgt"] in (1, 3) and len(p["kette_n"]) == len(p["kette"])
       and all(s is None or s[1] in (0, 12) for mu in p["muster"] for s in mu["spuren"][4]), "Würfel: vier Akkorde, Bass steht auf dem Grundton und folgt")
 alt_p = modell._packen(p)
 for mu in alt_p["muster"]:

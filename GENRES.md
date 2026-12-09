@@ -34,6 +34,144 @@ es steht im Würfel unter `STILE[stil]["mastering"]` und in jedem Projekt unter 
 - **Synth-Melodien und -Akkorde klingen breit** (Unisono/Verstimmung, „Fett“); Hall und Echo liegen auf Melodie, Akkorden
   und Effekten, nie auf Kick und Sub.
 
+## Melodien (ab 1.29): die Melodie-Engine
+
+Vorher klangen die Leads – besonders über dem rollenden Psy-Bass – oft wahllos: jede fünfte Note hatte keinen Grund (kein Akkordton, kein
+Durchgang), auf Schlag 1 und 3 lag nur in 70–85 % ein Akkordton, im Psycore saß jede fünfte Note einzeln auf einer Nebennote des Basses,
+und die Variationen spielten fremde neue Linien statt des Hooks (das Haupt-Motiv war nur in 30–55 % der Variationen zu erkennen). Ein
+Grund lag im Kern: die Melodie wurde mit dem Akkord parallel verschoben und dann auf die Leiter abgerundet – aus der Terz über einem
+Dur-Akkord wurde so eine Sekunde gegen den Bass. Die Melodie-Engine (`melodie.py`, gerufen von `generator.erzeugen`) setzt die
+Melodie aller Variationen deshalb neu:
+
+1. **Harmonischer Plan zuerst.** Grundton und Akkordfolge stehen, der Bass folgt ihnen. Psy, Techno und Acid spielen oft über einem
+   Orgelpunkt (der Bass bleibt auf dem Grundton, die Melodie trägt die Bewegung); verminderte Akkorde kommen nicht vor. Die Melodie
+   folgt den Akkorden **„in der Leiter“** (Spur-Wert *Folgt* = 3, im Kern `folge_diatonisch`): Terz bleibt Terz, Quinte bleibt
+   Quinte – so steht auf jeder betonten Zählzeit ein Akkordton, egal welcher Akkord gerade liegt.
+2. **Ein Motiv aus der Bibliothek** (Stufen relativ zur Tonart, je Stil 10–27 Motive) – die **Lead-Art** des Stils formt daraus die Linie.
+3. **Phrasen über vier Takte.** Die Melodie-Spur ist 64 Schritte lang und läuft über zwei Durchläufe des Musters (A B A C, A A A C, A A' A C,
+   Sequenz, Umkehrung): Takt 2 endet offen, Takt 4 kommt nach Hause; am Ende jeder Zwei-Takt-Hälfte bleibt ein Atemzug frei – dort
+   antwortet der Bass (Ruf und Antwort).
+4. **Spannungsbogen über die Liedform:** Intro nur ein, zwei lange Töne · Hauptteil nur der Ruf (Takt 1 und 3) · Drop („Voll“) der ganze
+   Hook · „Voll 2“ eine andere Form desselben Hooks (manchmal die Antwort eine Oktave höher) · „Voll 3“ mit Durchgangstönen ·
+   Breakdown gehalten (die Gerüsttöne des Hooks, lang und gebunden) · Aufbau steigend (der Anfang des Motivs viermal, jedes Mal eine
+   Akkord-Sprosse höher) · Gipfel eine Lage höher oder dichter (Psycore: die Raserei) · Outro der Anfang und der Grundton.
+5. **Jede Note hat einen Grund.** Auf den Vierteln Akkordtöne; dazwischen Durchgänge, Wechselnoten und Vorhalte, die sich im nächsten
+   Ton um höchstens zwei Stufen auflösen; chromatische Nebennoten (Dark Psy) lösen sich im Halbton auf. Kein Halbton gegen den
+   klingenden Bass auf einem Schlag (über jedem Akkord der Folge geprüft). Keine einzelne Note auf einem ungeraden Sechzehntel, auf dem
+   der Bass eine Nebennote spielt – sie rückt aufs Achtel (über dem rollenden KBBB-Bass liegt die Lead zwischen den Bass-Akzenten oder
+   bewusst unisono auf den Ankerpunkten). Kein Sprung über die Quinte außer der Oktave. Was keinen Grund hat, rückt auf den nächsten
+   Akkordton.
+6. **Klang passend zur Lead-Art** (nur Synth-Melodien, ohne dem Stil Pflicht oder Verbot zu nehmen): Acid-Riff mit Resonanz und
+   Gleiten, Rolling-Arp kurz und gegatet, Ruf mit Pitchbend, Echo-Antwort als Pluck mit langem Echo, Gate-Pad als Quint-Fläche … Die
+   Oktavlage wird so gewählt, dass die Melodie um ihre Ziel-Höhe liegt und mindestens eine Quinte über dem höchsten Bass-Ton bleibt;
+   sie läuft über den Mastering-Bus „Musik“.
+
+Messen: `python3 werkzeug/melodie_messen.py [Würfe je Stil]` (Akkordton auf Schlag 1/3 und auf allen Vierteln, Anteil begründeter
+Noten, Halbton gegen den Bass, Groove-Bezug, Zufallstreffer zwischen den Bass-Tönen, Motiv-Wiederholung in der Phrase, Haupt-Motiv in
+den Variationen, Register, Schluss). Der Test `tests/melodie_test.py` prüft das je Stil (≥ 90 % Akkordtöne auf den Vierteln, ≥ 95 %
+begründete Noten, Groove-Bezug ≥ 95 %, Motiv kehrt in ≥ 50 % der Phrasen wieder, Haupt-Motiv in ≥ 40 % der Variationen, Halbton gegen
+den Bass auf einem Schlag höchstens 1 % – Dark Psy darf reiben, gezählt, höchstens 5 %).
+
+### Lead-Arten
+
+| Lead-Art | was man hört |
+|---|---|
+| Rolling-Arp | gebrochene Akkorde in Sechzehnteln mit Gate – rollt mit dem Bass |
+| Acid-Riff | 303-Riff mit Akzenten und Slides |
+| Ruf | lange Rufe, die von unten hineingleiten (Pitchbend) |
+| Oktav-Hook | Hook, der zwischen den Oktaven springt |
+| Echo-Antwort | kurzer Ruf, das Echo antwortet in der Pause |
+| Gate-Pad | gegatete Quint-Fläche in Sechzehnteln |
+| Stab-Reibung | kurze, dunkle Stabs mit Pausen und Halbton-Reibung |
+| Kletterer | chromatische Klettermotive |
+| Rückwärts | Töne, die rückwärts anschwellen und hineingleiten |
+| Raser | rasende Sechzehntel mit wandernden Akzenten um eine tragende Linie |
+| Tragend | lange, singende Töne über dem schnellen Beat |
+| Zwitscher | zwitschernde Mikro-Motive mit Wirbeln und Oktavsprüngen |
+| Hypno | hypnotische Sequenz aus ein bis drei Tönen, der Filter wandert |
+| Hupe | einprägsame Hupen-Hooks auf dem Offbeat |
+| Lead-Hook | singbarer Lead-Hook |
+| Melodica | sparsame Melodica-Phrasen mit viel Platz fürs Echo |
+| Singend | gehaltene, singbare Linie |
+| Glocken | luftige Glocken-Töne mit Echo |
+| Synth-Arp | arpeggierte Akkorde |
+| Synth-Hook | Lead mit Hook |
+| Klage | fallende, klagende Linie |
+| Kalt-Arp | kaltes Achtel-Arpeggio |
+| Loop-Motiv | kurzes Motiv wie aus einer Platte geschnitten, das sich wiederholt |
+| Trap-Glocke | Glocken-Figur in Achteln |
+| Chip-Arp | Chip-Arpeggio |
+
+### Lead-Arten je Stil
+
+Gewürfelt nach Gewicht; die Bauarten Erzähler, Lauf, Arpeggio, Weite und Gesang wählen die passende Lead-Art. Spielt ein Instrument
+(Aufnahme) die Melodie, bleiben die schnellen Figuren dem Synth.
+
+| Stil | Lead-Arten |
+|---|---|
+| Psytrance | Rolling-Arp (22) · Acid-Riff (18) · Ruf (14) · Oktav-Hook (16) · Echo-Antwort (14) · Gate-Pad (8) |
+| Psy-Bounce | Acid-Riff (26) · Oktav-Hook (26) · Echo-Antwort (18) · Hupe (14) · Rolling-Arp (16) |
+| Dark Psy | Stab-Reibung (26) · Kletterer (24) · Rückwärts (16) · Echo-Antwort (12) · Ruf (12) · Rolling-Arp (10) |
+| Psycore | Raser (45) · Tragend (40) · Ruf (15) |
+| Hi-Tech | Zwitscher (50) · Oktav-Hook (18) · Rolling-Arp (18) · Echo-Antwort (14) |
+| Techno | Hypno (60) · Echo-Antwort (20) · Oktav-Hook (20) |
+| Acid | Acid-Riff (80) · Hypno (20) |
+| Tekk | Lead-Hook (40) · Hupe (35) · Oktav-Hook (25) |
+| Hardtekk | Lead-Hook (45) · Hupe (40) · Oktav-Hook (15) |
+| Ambient-Techno | Singend (40) · Glocken (40) · Echo-Antwort (20) |
+| Downtempo | Singend (50) · Glocken (25) · Loop-Motiv (25) |
+| Dub | Melodica (60) · Echo-Antwort (25) · Singend (15) |
+| Dub-Techno | Glocken (40) · Singend (30) · Hypno (30) |
+| Synthwave | Synth-Hook (60) · Synth-Arp (40) |
+| Darkwave | Klage (50) · Kalt-Arp (30) · Synth-Hook (20) |
+| Hip-Hop | Loop-Motiv (60) · Singend (20) · Trap-Glocke (20) |
+| Dubstep | Trap-Glocke (50) · Singend (50) |
+| Glitch-Hop | Chip-Arp (50) · Loop-Motiv (50) |
+
+### Die Bibliothek (alle Motive eigen)
+
+Alle Motive der Bibliothek sind für die Tekk-Maschine geschrieben (eigen, keine Melodie eines geschützten Songs). Sie stehen als
+Stufen relativ zur Tonart in `melodie.py`; der Würfel überträgt sie in die Leiter des Tracks, formt sie zu Phrasen und wandelt sie ab.
+
+- **psy** (Psytrance, Psy-Bounce, Hi-Tech): Rollende Anker (riff) · Kreisel (riff) · Gate-Treppe (riff) · Sog nach unten (riff) · Phrygische Wende (riff) · Offbeat-Stich (riff) · Wellenlauf (riff) · Oktavpendel (hook) · Hüpfer (hook) · Spiegel (hook) · Zwei-Takt-Frage (hook) · Leiter hinauf (hook) · Ruf und Echo (lang) · Weiter Bogen (lang) · Gate-Fläche (lang)
+- **dark** (Dark Psy): Kletterer (chrom) · Stich und Pause (stab) · Tritonus-Schatten (chrom) · Fallende Chromatik (chrom) · Stabs (stab) · Dunkle Achse (stab) · Spinne (stab) · Abgrund (lang) · Ruf aus dem Nebel (lang) · Tritonus-Ruf (chrom) · Halbton-Pendel (stab) · Kriecher (chrom) · Schleicher (riff)
+- **core** (Psycore, Dubstep): Fernes Licht (lang) · Sturz (lang) · Aufschrei (lang) · Trauerbogen (lang) · Klage hoch (lang) · Ostinato der Nacht (hook) · Glockenturm (hook) · Pfad (hook) · Zwielicht (lang) · Abstieg in Terzen (hook) · Wächter (lang) · Dämmerfall (lang)
+- **hitech** (Hi-Tech, Glitch-Hop): Zwitscher (zwitscher) · Doppelpiep (zwitscher) · Piepser (zwitscher) · Tropfen (zwitscher) · Laser-Hüpfer (zwitscher) · Morse (zwitscher) · Kolibri (zwitscher) · Sprungfeder (zwitscher) · Funkenflug (zwitscher) · Glitzer (zwitscher) · Kreisel klein (zwitscher)
+- **techno** (Techno, Dub-Techno): Ein Ton (hypno) · Zwei Töne (hypno) · Terz-Puls (hypno) · Quint-Kreis (hypno) · Moll-Haken (hypno) · Sekund-Reibung (hypno) · Drei auf acht (hypno) · Tiefer Puls (hypno) · Stufe (hook) · Bogen (hypno)
+- **acid** (Acid): Säure (riff) · Gleiter (riff) · Gummiband (riff) · Quietscher (riff) · Sprung-Säure (riff) · Treiber (riff) · Wurm (riff) · Pfeife (riff) · Hacken (riff) · Zwei-Takt-Säure (riff) · Tropfende Säure (riff)
+- **tekk** (Psy-Bounce, Tekk, Hardtekk): Hupe (hupe) · Hupe hoch (hupe) · Doppelhupe (hupe) · Rave-Fanfare (hook) · Ohrwurm (hook) · Treppe (hook) · Galopp-Hook (hook) · Schunkler (hook) · Fahnen (hook) · Kinderlied (hook) · Säge (hupe) · Stampfer (hupe)
+- **ambient** (Ambient-Techno, Downtempo, Dub-Techno): Atem (lang) · Morgen (lang) · Wiegen (hook) · Glasperlen (glocke) · Tropfstein (glocke) · Schweben (lang) · Sehnsucht (lang) · Spieluhr (glocke) · Wellengang (hook) · Nebelhorn (lang) · Lichtung (lang) · Sternbild (glocke)
+- **dub** (Dub): Ruf der Melodica (hook) · Antwort im Hall (hook) · Seufzer (lang) · Wanderer (hook) · Sonnenseite (hook) · Riddim-Pfiff (hook) · Klage am Hafen (lang) · Offbeat-Melodie (hook) · Echo-Sprung (hook) · Rocksteady (hook) · Bass-Echo (hook)
+- **welle** (Synthwave, Darkwave): Nachtfahrt (hook) · Neon (hook) · Kassette (hook) · Horizont (lang) · Klage (lang) · Fallende Nacht (lang) · Kaltes Licht (arp) · Uhrwerk (arp) · Spiegelsaal (arp) · Sehnsucht 84 (hook) · Gewitter (lang) · Laufband (arp)
+- **hiphop** (Downtempo, Hip-Hop, Dubstep, Glitch-Hop): Kiste (hook) · Staub (hook) · Rhodes-Gang (hook) · Glocke (glocke) · Glocke hoch (glocke) · Glocke tief (glocke) · Chip (arp) · Chip hoch (arp) · Loop-Seufzer (hook) · Sample-Haken (hook) · Nachtzug (hook) · Hüpfball (riff)
+
+### Zitat-Würfe: gemeinfreie Melodien
+
+Selten (etwa jeder 25. Wurf) wird der Hook eine Abwandlung einer gemeinfreien Melodie – übertragen in die Leiter des
+Tracks (aus Moll wird Phrygisch, Dorisch …), gespielt in der Lead-Art des Stils, über einem Orgelpunkt (die Vorlage bringt ihre eigene
+Bewegung mit). Chromatische Töne der Vorlage bleiben, ihre Töne werden nicht „gerichtet“. Nur Volkslieder, Kirchengesang und Klassik
+lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p["melodie"]["zitat"]`, woher der Hook stammt.
+
+| Melodie | Herkunft | Familien |
+|---|---|---|
+| In der Halle des Bergkönigs | Edvard Grieg, Peer Gynt (1875) | psy, dark, core, hitech, acid, tekk, hiphop |
+| Dies irae | gregorianische Sequenz (13. Jahrhundert) | dark, core, techno, welle, hiphop, ambient |
+| Toccata d-Moll | Johann Sebastian Bach, Toccata und Fuge BWV 565 (um 1705) | psy, dark, core, techno |
+| Korobeiniki | russisches Volkslied (1861) | tekk, hitech, psy, acid, hiphop |
+| Für Elise | Ludwig van Beethoven, Bagatelle WoO 59 (1810) | welle, hiphop, ambient |
+| Ode an die Freude | Ludwig van Beethoven, 9. Sinfonie (1824) | welle, hiphop, tekk |
+| Kanon in D | Johann Pachelbel (um 1680) | welle, ambient |
+| Greensleeves | englisches Volkslied (16. Jahrhundert) | dub, ambient, hiphop |
+| Gymnopédie Nr. 1 | Erik Satie (1888) | ambient |
+| Kleine Fuge g-Moll | Johann Sebastian Bach, BWV 578 (um 1707) | psy, techno, acid |
+| Trauermarsch | Frédéric Chopin, Sonate b-Moll op. 35 (1839) | core, dark, welle, hiphop |
+| Mondschein-Arpeggio | Ludwig van Beethoven, Sonate op. 27 Nr. 2 (1801) | welle |
+| Schwanensee | Pjotr Tschaikowski (1876) | welle, core |
+| Hava Nagila | chassidische Volksweise | dark, hitech, psy |
+| Drunken Sailor | Seemannslied (traditionell) | tekk, dub, psy |
+| Bruder Jakob | Volkslied (18. Jahrhundert) | hiphop, dub, ambient |
+| Sakura Sakura | japanisches Volkslied | ambient, dark, hitech, psy |
+
 ## Tekk
 
 - **Tempo** 166–176 BPM · **Mastering** `Druck`
