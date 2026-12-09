@@ -76,6 +76,10 @@ jobs:
         run: python3 tests/variation_test.py /tmp/tm-fotos
       - name: ✎ Halten – Bearbeiten wie an einem Step-Sequencer (Variation wiederholt sich, Kette wartet und läuft danach weiter, Regie ruht, Zufall)
         run: python3 tests/bearbeiten_test.py /tmp/tm-fotos
+      - name: Tonart folgt der Handpan (Skalen erkennen, Hysterese, aus/vorschlagen/automatisch, Würfel-Vorgabe, Genre-Regeln)
+        run: python3 tests/tonart_handpan_test.py /tmp/tm-fotos
+      - name: Bewertungen (Pad halten → Daumen hoch / Favorit / Daumen runter, Favoriten-Bank, Wurfkarte, Würfel-Gewichtung, Zufall)
+        run: python3 tests/bewertung_test.py /tmp/tm-fotos
       - name: Ton-Fehler-Suche am Klang-Kern (jeder Stil, Stop, gehaltene Effekte, Tausch im Leisen)
         run: python3 tests/ton_test.py
       - name: Klang-Pack (Rezept, Holen aus nachgestelltem privatem Repository, Abbruch und Fortsetzen)

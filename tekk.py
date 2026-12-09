@@ -36,6 +36,7 @@ import bericht  # noqa: E402
 import bild as B  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
+import gehoer  # noqa: E402
 import geschmack  # noqa: E402
 import lieblinge  # noqa: E402
 import mastering  # noqa: E402
@@ -96,7 +97,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True,
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "tonart_handpan": "aus", "tonart_laufend": False, "wuerfel_bewertungen": True, "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True,
             "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen",
             "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft"}
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
@@ -163,6 +164,16 @@ def midi_umstellen(e):
     e["noten_senden"] = False
     e["midi_stumm"] = True
     e["midi_v2"] = True
+    return True
+
+
+def tonart_umstellen(e):
+    """Einmalig (1.31): der alte Schalter „Tonart folgt von selbst“ wird zur Wahl „Tonart folgt der Handpan: aus / vorschlagen /
+    automatisch“. War er an, gilt „automatisch“ samt „auch laufenden Track anpassen“ – so ändert das Update nichts. → True, wenn umgestellt"""
+    if not e.get("tonart_folgt"):
+        return False
+    e["tonart_folgt"] = False
+    e["tonart_handpan"], e["tonart_laufend"] = "automatisch", True
     return True
 
 
@@ -560,7 +571,7 @@ class App:
         os.makedirs(PROJEKTE, exist_ok=True)
         erster_start = not os.path.exists(EINST)
         self.e = json_laden(EINST, STANDARD)
-        if midi_umstellen(self.e):
+        if tonart_umstellen(self.e) | midi_umstellen(self.e):
             json_speichern(EINST, self.e)
         pygame.init()
         pygame.mouse.set_visible(bool(os.environ.get("TM_FENSTER")))
@@ -593,6 +604,14 @@ class App:
         self.alt_fx = set()
         self.wuerfel_druck = 0.0
         self.gehoert = collections.deque(maxlen=48)     # zuletzt gespielte MIDI-Noten: (Note, Zeit)
+        self.ohr = gehoer.Ohr()                         # Gehör für die Handpan: gleitendes Fenster, Grundton + Leiter mit Hysterese
+        self.hp_vorschlag = None                        # „vorschlagen“: was die Leiste gerade zum Antippen anbietet
+        self.hp_abgelehnt = None                        # (Grundton, Leiter), die schon übernommen oder zurückgenommen wurde – nicht nochmal fragen
+        self.hp_laufend = None                          # „auch laufenden Track anpassen“: (Grundton, Leiter) wartet aufs Phrasenende
+        self.hp_hinweis = (0.0, "")                     # kurzer Text in der Leiste (bis wann, was)
+        self.hp_schritt = -1                            # letzter gesehener Schritt (Phrasenende = der Schritt springt zurück)
+        self.track_bewertet = (None, {})                # (Wurf, {"klang" | "melodie" | "struktur": +1 / −1})
+        geschmack.EINFLUSS = bool(self.e.get("wuerfel_bewertungen", True))
         self.dreh_gedreht = [False] * 4
         self.set = None
         self.muster_fx = {}                # im Muster-Fenster gedrückte F-Tasten → was sie gerade halten
@@ -1974,8 +1993,11 @@ class App:
         art_ = self.art()
         if art_ == "Gemischt":
             art_ = generator.art_waehlen(stil=stil_)
-        if any(x in (4, 5, 6) for x in fest) or self.e.get("tonart_folgt") or not self.e.get("tonart_wandert", True):
-            grund_, skala_ = alt["grundton"], (alt.get("skala") if any(x in (4, 5, 6) for x in fest) or self.e.get("tonart_folgt") else None)
+        vorgabe = None if any(x in (4, 5, 6) for x in fest) else self.handpan_vorgabe(stil_, art_)
+        if vorgabe:                                         # „Tonart folgt der Handpan: automatisch“ – Grundton und Leiter als Vorgabe an den Würfel
+            grund_, skala_ = vorgabe[0], vorgabe[1]
+        elif any(x in (4, 5, 6) for x in fest) or not self.e.get("tonart_wandert", True):
+            grund_, skala_ = alt["grundton"], (alt.get("skala") if any(x in (4, 5, 6) for x in fest) else None)
         else:                                               # durch die Tonarten wandern – nur in Sprüngen, die zur laufenden passen
             grund_, skala_ = generator.naechste_tonart(alt["grundton"], alt.get("skala", "Moll"), generator.skalen_fuer(stil_, art_))
         self.wurf_davor = json.dumps(M._packen(alt))          # für „zurück zum letzten Wurf“ (ZS3 + ALT)
@@ -1984,6 +2006,9 @@ class App:
         ziel_bpm = self.wurf_bpm_ziel(alt)                  # Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
         self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_, bpm=ziel_bpm)
         self.festhalten = self.kopie = None
+        if vorgabe:
+            self.hp_laufend = None                          # der neue Track steht schon in der Tonart der Handpan
+            self.hp_hinweis = (time.monotonic() + 8.0, vorgabe[2])
         if fest:
             generator.festhalten(self.projekt, alt, fest)
         self.cur = self.seite = 0
@@ -2099,6 +2124,114 @@ class App:
         self.tonart_zeit = time.monotonic()
         self.tonart(grundton=e_[0], skala=e_[1])
 
+    # ---- Tonart folgt der Handpan: aus / vorschlagen / automatisch (gehoer.py: gleitendes Fenster, Hysterese) ----
+    HANDPAN_ARTEN = ("aus", "vorschlagen", "automatisch")
+
+    def handpan_art(self):
+        return self.e.get("tonart_handpan") if self.e.get("tonart_handpan") in self.HANDPAN_ARTEN else "aus"
+
+    def handpan_art_dreh(self, d=1):
+        a = self.HANDPAN_ARTEN
+        self.e["tonart_handpan"] = a[(a.index(self.handpan_art()) + (1 if (d or 1) > 0 else -1)) % len(a)]
+        json_speichern(EINST, self.e)
+        self.hp_vorschlag = self.hp_laufend = self.hp_abgelehnt = None
+        if self.handpan_art() == "aus":
+            self.ohr.vergessen()
+
+    def handpan_kanal(self):
+        """Der MIDI-Kanal der Handpan aus dem gemeinsamen MIDI-Weg (Thru „Kanal rein“) – 0 = alle Kanäle zählen"""
+        try:
+            return int((getattr(self.gm, "weg", None) or {}).get("thru", (True, 0, 0))[1])
+        except (TypeError, ValueError, IndexError, AttributeError):
+            return 0
+
+    def handpan_note(self, note, kanal=0):
+        """Eine mitgehörte Note: ist „Tonart folgt der Handpan“ an, hört das Gehör mit – sonst geschieht nichts."""
+        art = self.handpan_art()
+        if art == "aus":
+            return
+        soll = self.handpan_kanal()
+        if soll and kanal and kanal != soll:                    # ein anderes Gerät (Keytar …) auf einem anderen Kanal
+            return
+        e_ = self.ohr.note(note, time.monotonic())
+        if not e_:
+            return
+        k = (e_["grund"], e_["skala"])
+        if art == "vorschlagen":
+            passt = k == (int(self.projekt["grundton"]) % 12, self.projekt["skala"])
+            self.hp_vorschlag = None if (passt or k == self.hp_abgelehnt) else e_
+        elif self.e.get("tonart_laufend") and k != self.hp_abgelehnt:
+            self.hp_laufend = k                                 # wird am Phrasenende angewandt (handpan_takt)
+
+    def handpan_vorgabe(self, stil, art):
+        """Für den Würfel (nur „automatisch“): (Grundton, Leiter, Hinweis) – die Leiter der Handpan, oder die nächstliegende,
+        die Stil und Würfel-Art erlauben (Dark Psy bleibt dunkel). None: nichts (sicher) gehört oder ausgeschaltet."""
+        if self.handpan_art() != "automatisch":
+            return None
+        e_ = self.ohr.entscheiden(time.monotonic())
+        if not e_:
+            return None
+        skala, angepasst = gehoer.leiter_fuer_genre(e_["skala"], generator.skalen_fuer(stil, art))
+        n = M.NOTEN[e_["grund"] % 12]
+        hinweis = f"Handpan: {gehoer.text(e_)} – {stil} erlaubt das nicht: {n} {skala}" if angepasst else f"Tonart von der Handpan: {gehoer.text(e_)}"
+        return e_["grund"] % 12, skala, hinweis
+
+    def handpan_text(self):
+        if self.handpan_art() == "aus":
+            return "aus"
+        e_ = self.ohr.entscheiden(time.monotonic())
+        if e_:
+            return f"{gehoer.text(e_)} · sicher {e_['sicher'] * 100:.0f} %"
+        roh = self.ohr.lesen(time.monotonic())
+        return f"vielleicht {gehoer.text(roh)} – hört noch zu" if roh else f"noch zu wenig gehört (ab {gehoer.MIN_TOENE} verschiedenen Tönen)"
+
+    def handpan_leiste(self):
+        """Was die Leiste dezent zeigt → (Zeile 1, Zeile 2, antippbar?) oder None"""
+        v = self.hp_vorschlag
+        if v and self.handpan_art() == "vorschlagen":
+            return f"Handpan: {gehoer.text(v)}", "übernehmen?", True
+        if self.hp_hinweis[1] and time.monotonic() < self.hp_hinweis[0]:
+            return self.hp_hinweis[1], "", False
+        return None
+
+    def handpan_uebernehmen(self):
+        """Antippen des Hinweises (oder der Menüzeile): der laufende Track bekommt Grundton und Leiter der Handpan – mit Rückgängig."""
+        e_ = self.hp_vorschlag or self.ohr.entscheiden(time.monotonic())
+        if not e_:
+            return self.melde("Noch nichts sicher erkannt – spiel ein paar Töne auf der Handpan", 2.5)
+        self.hp_vorschlag = None
+        self.hp_abgelehnt = (e_["grund"], e_["skala"])          # dieselbe Tonart wird nicht nochmal angeboten
+        if self.hp_abgelehnt == (int(self.projekt["grundton"]) % 12, self.projekt["skala"]):
+            return self.melde(f"Passt schon: {gehoer.text(e_)}", 2)
+        self.merken()
+        self.tonart(grundton=e_["grund"], skala=e_["skala"])
+        self.dirty()
+        self.melde(f"Tonart von der Handpan: {gehoer.text(e_)} · Rückgängig nimmt es zurück", 3)
+
+    def handpan_takt(self):
+        """Jedes Bild: wartet eine Tonart auf den laufenden Track („auch laufenden Track anpassen“), kommt sie am Phrasenende
+        (das Muster beginnt von vorn) – steht die Musik, sofort. Mit Rückgängig; dieselbe Tonart kommt danach nicht von selbst wieder."""
+        z = self.z
+        schritt_ = int(z[1]) if (z and z[0] > 0.5) else -1
+        ende = schritt_ < 0 or schritt_ < self.hp_schritt
+        self.hp_schritt = schritt_
+        k = self.hp_laufend
+        if not k or not ende:
+            return
+        self.hp_laufend = None
+        if self.handpan_art() != "automatisch" or not self.e.get("tonart_laufend") or self.ueb or self.wue:
+            return
+        p = self.projekt
+        skala, angepasst = gehoer.leiter_fuer_genre(k[1], generator.skalen_fuer(p.get("stil"), p.get("art")))
+        self.hp_abgelehnt = k
+        if (k[0] % 12, skala) == (int(p["grundton"]) % 12, p["skala"]):
+            return
+        self.merken()
+        self.tonart(grundton=k[0], skala=skala)
+        self.dirty()
+        self.hp_hinweis = (time.monotonic() + 8.0, f"Handpan → {M.NOTEN[k[0] % 12]} {skala}" + (" (Stil-Leiter)" if angepasst else ""))
+        self.melde(f"Tonart folgt der Handpan: {M.NOTEN[k[0] % 12]} {skala} · Rückgängig nimmt es zurück", 3)
+
     # ---- Würfel festhalten ----
     def fest_schalten(self, t=None):
         """Diese Spur bleibt beim Würfeln, wie sie ist (Klang und Schritte) – der Rest wird neu."""
@@ -2154,6 +2287,10 @@ class App:
              {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"},
              {"text": "Melodie", "wert": lambda: (lambda m_: f"{m_.get('art', '')} · {m_.get('motiv', '')}" + (f" ({m_.get('quelle')})" if m_.get("zitat") else "")
                                                   if m_.get("art") else "–")(p.get("melodie") or {})}]
+        z.append({"kopf": True, "text": "Track bewerten (antippen wechselt: gut · schlecht · offen)"})
+        for teil, name_ in geschmack.TRACK_TEILE:
+            z.append({"text": name_, "wert": lambda teil=teil: {1: "+ gut", -1: "− schlecht"}.get(self.track_urteil(teil), "–  offen"),
+                      "ok": lambda teil=teil: self.track_bewerten(teil), "dreh": lambda d=1, teil=teil: self.track_bewerten(teil, 1 if d > 0 else -1)})
         z.append({"kopf": True, "text": "Klänge"})
         for t_, sp in enumerate(p["spuren"]):
             k_ = sp.get("eigen") or ("Synth" if sp["p"].get("typ", 0) >= 0.5 else klang.NAMEN[int(sp["p"].get("sample", 0))])
@@ -2170,6 +2307,36 @@ class App:
         if self.wurf_davor:
             z += [{"kopf": True, "text": "Zurück"}, {"text": "◂ zum Wurf davor", "ok": lambda: (setattr(self, "liste", None), self.wurf_zurueck())}]
         self.liste = B.Liste(self, "Wurfkarte", z)
+
+    def track_urteil(self, teil):
+        """+1 / −1 / 0: wie dieser Teil des Wurfs gerade bewertet ist"""
+        marke, urteile = self.track_bewertet
+        return urteile.get(teil, 0) if marke == (self.projekt.get("name"), self.projekt.get("saat")) else 0
+
+    def track_bewerten(self, teil, wert=None):
+        """Wurfkarte: „Instrumente/Klang“, „Melodie“ oder „Struktur/Aufbau“ bewerten – ein Tipp je Zeile (gut → schlecht → offen;
+        drehen: rechts gut, links schlecht). Gemerkt wird je Stil die Lead-Art (Melodie), die Liedform (Struktur) und die Klänge
+        des Wurfs (Klang); ins Tagebuch kommen dazu Motiv/Zitat, Mastering-Profil und Saat. Die Wurfkarte bleibt offen."""
+        if self.dauertest_sperrt("Bewerten"):
+            return
+        p = self.projekt
+        marke = (p.get("name"), p.get("saat"))
+        if self.track_bewertet[0] != marke:
+            self.track_bewertet = (marke, {})
+        urteile = self.track_bewertet[1]
+        alt_ = urteile.get(teil, 0)
+        neu_ = {0: 1, 1: -1, -1: 0}[alt_] if wert is None else (0 if wert == alt_ else wert)
+        merkmale = geschmack.track_merkmale(p, mastering.aktuelles_profil(self))
+        klaenge = [k for k in (self.spur_kennung(t) for t in range(M.NT)) if k]
+        if alt_:
+            geschmack.track(teil, merkmale, -alt_, klaenge)      # die vorige Meinung zurücknehmen
+        if neu_:
+            geschmack.track(teil, merkmale, neu_, klaenge)
+        urteile[teil] = neu_
+        name_ = dict(geschmack.TRACK_TEILE)[teil]
+        geschmack.notieren(f"track {teil} " + {1: "gut", -1: "schlecht", 0: "offen"}[neu_], p, mehr=merkmale)
+        self.geschmack_geaendert = time.monotonic()
+        self.melde(f"{name_}: " + {1: "gut – gemerkt", -1: "schlecht – gemerkt", 0: "Bewertung zurückgenommen"}[neu_], 1.5)
 
     def uebergang_bewerten(self, gut):
         u = getattr(self, "ueb_zuletzt", None)
@@ -2726,7 +2893,11 @@ class App:
               {"text": "DIN-Buchse", "wert": self.din_text},
               {"text": "Gehört", "wert": self.gehoert_text},
               {"text": "Tonart daraus", "wert": self.tonart_text, "ok": self.tonart_aus_gehoert},
-              {"text": "Tonart folgt von selbst dem, was gespielt wird", "wert": janein("tonart_folgt"), "dreh": schalter("tonart_folgt", False)},
+              {"text": "Tonart folgt der Handpan (vorschlagen = Hinweis oben antippen · automatisch = der nächste Wurf nimmt sie)",
+               "wert": lambda: e.get("tonart_handpan") if e.get("tonart_handpan") in self.HANDPAN_ARTEN else "aus", "dreh": self.handpan_art_dreh},
+              {"text": "… auch laufenden Track anpassen (nur bei „automatisch“: am Phrasenende, mit Rückgängig)", "wert": janein("tonart_laufend"),
+               "dreh": schalter("tonart_laufend", False)},
+              {"text": "Handpan erkannt (antippen = jetzt übernehmen)", "wert": self.handpan_text, "ok": self.handpan_uebernehmen},
               {"text": "Gespielte Noten (Handpan, Keytar …) lösen einen Klang der Maschine aus", "wert": lambda: "aus" if e["midi_stumm"] else "an",
                "dreh": schalter("midi_stumm")},
               {"text": "Instrumente in mehreren Lagen (je Ton die nächste Aufnahme)", "wert": janein("lagen"),
@@ -2749,7 +2920,7 @@ class App:
                "dreh": lambda d=0: (e.__setitem__("aufnahme_quelle", "mikro" if self.aufnahme_quelle() == "ausgang" else "ausgang"), json_speichern(EINST, e))},
               {"text": "Letzte Aufnahme schneiden ▸ (Anfang, Ende, Vorhören, auf ein Pad)", "ok": self.letzte_schneiden},
               {"text": "Neue leere Bank anlegen (Name würfelt die Maschine)", "ok": self.eigene_bank_neu}]
-        if self.pad_bank() not in pads.BAENKE and self.pad_bank() != pads.LIEBLINGE:
+        if self.pad_bank() not in pads.BAENKE and not pads.selbstfuellend(self.pad_bank()):
             z.append({"text": f"Bank {self.pad_bank()} umbenennen (neuer Würfel-Name)", "ok": self.eigene_bank_umbenennen})
             z.append({"text": f"Bank {self.pad_bank()} löschen", "wert": self.loesch_text, "ok": self.eigene_bank_loeschen_tippen, "farbe": B.ROT})
         if getattr(self, "mikro_rueck", None):
@@ -2768,7 +2939,7 @@ class App:
                "ok": self.uebergang_liste},
               {"kopf": True, "text": "Pads und Effekt-Würfe"},
               {"text": "Bühnen-Layout (Spielen → Bühne)", "wert": lambda: dict(self.BUEHNEN_LAYOUTS)[self.buehnen_layout()], "dreh": lambda d: self.buehnen_layout_dreh(d)},
-              {"text": "Ausgeblendete Pads ▸ (Pad 2 s halten = bewerten)", "wert": lambda: str(len(lieblinge.weg_menge(self.bew()))), "ok": self.pad_ausgeblendet_liste},
+              {"text": "Ausgeblendete Pads wieder zeigen ▸ (Pad 2 s halten = bewerten)", "wert": lambda: str(len(lieblinge.weg_menge(self.bew()))), "ok": self.pad_ausgeblendet_liste},
               {"text": "Pad-Bank wählen ▸ (auch REC halten + Regler 3)", "wert": lambda: self.pad_bank_text(), "ok": self.pad_bank_liste},
               {"text": "Pads: Pegel", "wert": lambda: f"{self.pad_wert('pad_laut') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_laut", d)},
               {"text": "Pads: zur Tonart stimmen", "wert": janein("pad_stimmen"), "dreh": schalter("pad_stimmen", False)},
@@ -2780,6 +2951,8 @@ class App:
               {"text": "Hall-Wurf: Stärke", "wert": lambda: f"{self.wurf_staerke('wurf_hall') * 100:.0f} %", "dreh": lambda d: self.wurf_staerke_dreh("wurf_hall", d)},
               {"text": "Akzente in der Lied-Kette (Wirbel, Atemholen, Echo-Wurf an Wendepunkten)", "wert": janein("akzente"), "dreh": schalter("akzente", False)},
               {"text": "Daumen-Tasten im Klang-Fenster (Klänge bewerten)", "wert": janein("daumen"), "dreh": schalter("daumen", False)},
+              {"text": "Bewertungen beeinflussen den Würfel (oft schlecht Bewertetes kommt seltener, Gutes etwas öfter)", "wert": janein("wuerfel_bewertungen"),
+               "dreh": lambda d=0: (schalter("wuerfel_bewertungen", False)(), setattr(geschmack, "EINFLUSS", bool(e["wuerfel_bewertungen"])))},
               {"kopf": True, "text": "Anzeige"},
               {"text": "Halte-Tasten F1–F4 belegen ▸", "wert": lambda: " · ".join(self.F_EFFEKTE[self.f_belegung(f)].split(" ")[0] for f in ("F1", "F2", "F3", "F4")), "ok": self.f_liste},
               {"text": "Hilfs-Anzeige (drehen): Wegweiser = unten steht, was die Tasten gerade tun · Tastenspiegel = alle 20 Tasten rechts im Bild",
@@ -3662,7 +3835,7 @@ class App:
         """mitgelieferte Bänke, dahinter die eigenen Mikro-Aufnahmen (● …) in der Reihenfolge, in der sie entstanden sind"""
         if getattr(self, "_mikro_baenke", None) is None:
             self._mikro_baenke = [n for n, _ in mikro.baenke(DATEN)]
-        vorn = [pads.LIEBLINGE] if self.lieblinge_jetzt() else []
+        vorn = pads.favoriten_baenke(len(self.favoriten_jetzt())) + ([pads.LIEBLINGE] if self.lieblinge_jetzt() else [])
         return vorn + pads.BANK_NAMEN + self._mikro_baenke
 
     # ---- Pad-Bewertungen: zählen, Pluspunkte, „eher nicht“, ausblenden (Pad 2 s halten) ----
@@ -3679,6 +3852,14 @@ class App:
         if getattr(self, "_lieb", (None,))[0] != schl:
             self._lieb = (schl, lieblinge.lieblinge(self.bew()))
         return self._lieb[1]
+
+    def favoriten_jetzt(self):
+        """die Kennungen der Favoriten (Bank „♥ Favoriten“, je acht eine Bank) – neu gerechnet nur, wenn sich eine Bewertung ändert"""
+        self.bew()
+        if getattr(self, "_fav", (None,))[0] != self._bew_stand:
+            nk = pads.nach_kennung()
+            self._fav = (self._bew_stand, tuple(k for k in lieblinge.favoriten(self._bew) if k in nk))
+        return self._fav[1]
 
     def _bew_geaendert(self, sofort=True):
         self._bew_stand = getattr(self, "_bew_stand", 0) + 1
@@ -3711,16 +3892,27 @@ class App:
         e = lieblinge.info(self.bew(), k)
 
         def tun(was):
-            {"plus": lambda: lieblinge.plus(self._bew, k, name), "minus": lambda: lieblinge.minus(self._bew, k, name),
-             "weg": lambda: lieblinge.weg(self._bew, k, name), "neutral": lambda: lieblinge.neutral(self._bew, k)}[was]()
+            if self.dauertest_sperrt("Bewerten"):
+                return
+            fav = None
+            if was == "plus":
+                lieblinge.plus(self._bew, k, name)
+            elif was == "fav":
+                fav = lieblinge.favorit(self._bew, k, name)
+            elif was == "weg":
+                lieblinge.weg(self._bew, k, name)
+            else:
+                lieblinge.neutral(self._bew, k)
             self._bew_geaendert()
             self.liste = None
-            self.melde({"plus": f"„{name}“: {'★' * int(lieblinge.info(self._bew, k).get('plus', 0))}", "minus": f"„{name}“: eher nicht",
-                        "weg": f"„{name}“ ausgeblendet – MENU → Pads → „Ausgeblendete“ holt es zurück", "neutral": f"„{name}“: Bewertung zurückgesetzt"}[was], 2.5)
+            self.melde({"plus": f"„{name}“: Daumen hoch {'★' * int(lieblinge.info(self._bew, k).get('plus', 0))} – gemerkt",
+                        "fav": f"„{name}“ ist Favorit – Bank „{pads.FAVORITEN}“" if fav else f"„{name}“ ist kein Favorit mehr",
+                        "weg": f"„{name}“: Daumen runter – ausgeblendet · MENU → Pads → „Ausgeblendete Pads wieder zeigen“ holt es zurück",
+                        "neutral": f"„{name}“: Bewertung zurückgesetzt"}[was], 2.5)
         plusse = int(e.get("plus", 0))
-        z = [{"text": "+  mag ich" + ("  " + "★" * plusse if plusse else ""), "ok": lambda: tun("plus"), "farbe": B.GRUEN},
-             {"text": "–  eher nicht", "ok": lambda: tun("minus"), "farbe": B.GOLD2 if e.get("minus") else B.CHAMP},
-             {"text": "Ausblenden (ein anderes rückt nach)", "ok": lambda: tun("weg"), "farbe": B.ROT},
+        z = [{"text": "+  Daumen hoch" + ("  " + "★" * plusse if plusse else ""), "ok": lambda: tun("plus"), "farbe": B.GRUEN},
+             {"text": "♥  Favorit" + ("  ✓ (antippen = kein Favorit mehr)" if e.get("fav") else f"  → Bank „{pads.FAVORITEN}“"), "ok": lambda: tun("fav"), "farbe": B.GOLD2},
+             {"text": "−  Daumen runter (ausblenden – ein anderes rückt nach)", "ok": lambda: tun("weg"), "farbe": B.ROT},
              {"text": "Bewertung zurücksetzen", "ok": lambda: tun("neutral")}]
         self.liste = B.Liste(self, f"Pad {i + 1} „{name}“ · {int(e.get('n', 0))}× gespielt", z, 0)
 
@@ -3754,8 +3946,9 @@ class App:
         schluessel = (self.pad_bank(), int(self.projekt.get("grundton", 0)) % 12, self.projekt.get("skala"), bool(self.e.get("pad_stimmen", True)),
                       getattr(self, "_mikro_stand", 0), self._bew_stand, self.lieblinge_jetzt() if self.pad_bank() == pads.LIEBLINGE else ())
         if getattr(self, "_pads", (None,))[0] != schluessel:
-            if schluessel[0] in pads.BAENKE or schluessel[0] == pads.LIEBLINGE:
-                bel = pads.belegung(*schluessel[:4], weg=lieblinge.weg_menge(self._bew), lieblinge=self.lieblinge_jetzt())
+            if schluessel[0] in pads.BAENKE or pads.selbstfuellend(schluessel[0]):
+                selbst = self.favoriten_jetzt() if pads.favoriten_seite(schluessel[0]) is not None else self.lieblinge_jetzt()
+                bel = pads.belegung(*schluessel[:4], weg=lieblinge.weg_menge(self._bew), lieblinge=selbst)
             else:
                 bel = mikro.belegung(DATEN, *schluessel[:4], sprache_weit=pads.SPRACHE_WEIT, pad_db=pads.PAD_DB)
             self._pads = (schluessel, bel)
@@ -4232,7 +4425,7 @@ class App:
     def pad_kategorien(self):
         """→ [(Name, [Bänke])] – nur Kategorien, die es gibt; eigene Mikro-Bänke als „● Eigene“ hinten"""
         namen = self.pad_bank_namen()
-        erg = [(pads.LIEBLINGE, [b for b in namen if b == pads.LIEBLINGE])] + [(k, [b for b in namen if pads.kategorie(b) == k]) for k, _ in pads.KATEGORIEN]
+        erg = [(pads.FAVORITEN, [b for b in namen if pads.favoriten_seite(b) is not None]), (pads.LIEBLINGE, [b for b in namen if b == pads.LIEBLINGE])] + [(k, [b for b in namen if pads.kategorie(b) == k]) for k, _ in pads.KATEGORIEN]
         erg.append((pads.EIGENE, [b for b in namen if pads.kategorie(b) == pads.EIGENE]))
         return [(k, bs) for k, bs in erg if bs]
 
@@ -4525,8 +4718,7 @@ class App:
                     drehungen[int(t[1])] = drehungen.get(int(t[1]), 0) + int(t[2])
                 elif t[0] == "N":                         # eine gespielte Note (Handpan, Tastatur): mithören, Tonart daraus lesen
                     self.gehoert.append((int(t[1]), time.monotonic()))
-                    if self.e.get("tonart_folgt"):
-                        self.tonart_aus_gehoert(still=True)
+                    self.handpan_note(int(t[1]), int(t[3]) if len(t) > 3 else 0)
                 elif t[0] == "R":                         # live gespielte Note → ins Muster, das gerade läuft
                     sp, pos, note, vel = (int(x) for x in t[1:5])
                     m = int(self.z[2]) if self.z else self.projekt["akt"]
@@ -4647,6 +4839,7 @@ class App:
             self.geschmack_geaendert = 0.0
             self.geschmack_senden()
         self.pad_halten_pruefen()                               # Pad (oder REC + Nummer) 2 s gehalten → Bewertungsfeld
+        self.handpan_takt()                                     # Tonart der Handpan wartet aufs Phrasenende (nur „automatisch“ + laufender Track)
         self.ruhe_pruefen(jetzt)                                # Ruhebild nach der eingestellten Zeit ohne Eingabe
         ST.rollen_takt(self)                                    # ▲/▼ in Listen gehalten: immer schneller rollen
         if self.halte_an:

@@ -109,10 +109,23 @@ def tun(i):
         verlauf.append(f"meldung {m!r}")
         melder.sendto(m.encode(), TMP + "/ui.sock")
     else:
-        was = r.choice(["wuerfeln", "werk", "leer", "zurueck", "auto", "hilfe", "lang", "kaputt", "wlan", "passwort", "bluetooth", "schnitt", "bank", "schnitt"])
+        was = r.choice(["wuerfeln", "werk", "leer", "zurueck", "auto", "hilfe", "lang", "kaputt", "wlan", "passwort", "bluetooth", "schnitt", "bank", "schnitt",
+                        "handpan", "bewerten"])
         verlauf.append(f"aktion {was}")
         if was == "wuerfeln":
             app.wuerfeln(r.choice(tekk.generator.STIL_NAMEN))
+        elif was == "handpan":                          # Tonart folgt der Handpan (1.31): Art umstellen, eine Skala spielen, Hinweis antippen
+            app.e["tonart_handpan"] = r.choice(app.HANDPAN_ARTEN)
+            app.e["tonart_laufend"] = r.random() < 0.5
+            app.ohr.halte_s = r.choice([0.0, 6.0])
+            grund_ = r.randint(40, 60)
+            for _ in range(r.randint(0, 40)):
+                app.handpan_note(grund_ + r.choice([0, 0, 7, 8, 10, 12, 14, 15, 17, 19, r.randint(0, 24)]), r.choice([0, 1, 1, 5]))
+            if r.random() < 0.4:
+                app.handpan_uebernehmen()
+        elif was == "bewerten":                         # Pad-Blatt (Daumen hoch / Favorit / Daumen runter), Wurfkarte mit Track-Bewertung
+            [lambda: app.pad_bewerten(r.randint(0, 7)), app.wurfkarte, lambda: app.track_bewerten(r.choice(["klang", "melodie", "struktur"])),
+             app.pad_ausgeblendet_liste][r.randint(0, 3)]()
         elif was == "werk":
             app.werk_laden(r.choice(tekk.PR.WERK_NAMEN))
         elif was == "leer":

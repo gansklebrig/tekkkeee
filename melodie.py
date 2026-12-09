@@ -1353,6 +1353,15 @@ def _okt_und_lage(p, noten, art, skala):
     return max(-24, min(24, 12 * int(round((ziel - basis - mitte) / 12.0))))
 
 
+def _geschmack_gewicht(stil, lead):
+    """Track-Bewertungen „Melodie“ (Wurfkarte): Lead-Arten, die in diesem Stil mehrfach schlecht waren, kommen seltener."""
+    try:
+        import geschmack
+        return float(geschmack.track_gewicht("melodie", stil, lead))
+    except Exception:                                         # (ohne das Modul, z. B. in einem Werkzeug: neutral)
+        return 1.0
+
+
 def _lead_waehlen(p, stil, r, synth):
     arten = list(STIL_LEADS.get(stil) or [("Lead-Hook", 1)])
     if not synth:
@@ -1361,8 +1370,11 @@ def _lead_waehlen(p, stil, r, synth):
     for b in bau:
         for a in BAU_LEAD.get(b, ()):
             if a in [x for x, _ in arten] or (a in LEADARTEN and (synth or a in FUER_INSTRUMENT) and a in [x for x, _ in STIL_LEADS.get(stil, [])]):
+                if _geschmack_gewicht(stil, a) < 0.5 and len(arten) > 1:
+                    continue                                   # in diesem Stil mehrfach schlecht bewertet: die Bauart erzwingt sie nicht mehr
                 return a
-    return r.choices([a for a, _ in arten], [w for _, w in arten])[0]
+    # (ohne Bewertungen sind alle Faktoren 1 – der Würfel rollt dann genau wie bisher)
+    return r.choices([a for a, _ in arten], [w * _geschmack_gewicht(stil, a) for a, w in arten])[0]
 
 
 def _art_wuerfel(r):

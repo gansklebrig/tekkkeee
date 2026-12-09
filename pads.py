@@ -925,6 +925,26 @@ def _verschiebung(kennung, gestimmt, grundton, skala, stimmen):
 
 
 LIEBLINGE = "★ Lieblinge"                                    # füllt sich selbst: die meistgespielten und am besten bewerteten Pads
+FAVORITEN = "♥ Favoriten"                                    # füllt sich selbst: jedes Pad, das als Favorit markiert wurde (je acht eine Bank)
+
+
+def favoriten_baenke(anzahl):
+    """Namen der Favoriten-Bänke für so viele Favoriten: „♥ Favoriten“, „♥ Favoriten 2“ … (keine Favoriten = keine Bank)"""
+    return [FAVORITEN if i == 0 else f"{FAVORITEN} {i + 1}" for i in range((int(anzahl) + 7) // 8)]
+
+
+def favoriten_seite(bank):
+    """„♥ Favoriten 2“ → 1 (die wievielte Achtergruppe) – None, wenn es keine Favoriten-Bank ist"""
+    if bank == FAVORITEN:
+        return 0
+    if isinstance(bank, str) and bank.startswith(FAVORITEN + " ") and bank[len(FAVORITEN) + 1:].isdigit():
+        return max(0, int(bank[len(FAVORITEN) + 1:]) - 1)
+    return None
+
+
+def selbstfuellend(bank):
+    """Bänke, die sich aus den Bewertungen füllen (Lieblinge, Favoriten) – sie lassen sich nicht umbenennen oder löschen"""
+    return bank == LIEBLINGE or favoriten_seite(bank) is not None
 
 
 def _eintrag(name, farbe, anfaenge, gestimmt, grundton, skala, stimmen):
@@ -965,12 +985,15 @@ def belegung(bank, grundton=0, skala=None, stimmen=True, weg=(), lieblinge=()):
     """→ Liste von acht Einträgen: {"name", "farbe", "kennung", "slot", "rate", "gain", "st"} (kennung None, wenn der Klang fehlt;
     st = Verschiebung in Halbtönen). stimmen=False: nur die gestimmten Pads (Chops) folgen der Tonart.
     weg: ausgeblendete Kennungen – an ihre Stelle rückt ein anderer Klang aus derselben Kategorie.
-    lieblinge: Kennungen für die Bank „★ Lieblinge“ (die besten zuerst)."""
+    lieblinge: Kennungen für die Bank „★ Lieblinge“ (die besten zuerst) bzw. für eine Favoriten-Bank (alle Favoriten in
+    ihrer Reihenfolge – die Bank zeigt ihre Achtergruppe)."""
     weg = set(weg or ())
-    if bank == LIEBLINGE:
+    if selbstfuellend(bank):
         nk = nach_kennung()
         raus = []
-        for k in lieblinge or ():
+        seite = favoriten_seite(bank)
+        liste = [k for k in (lieblinge or ()) if k in nk and k not in weg]
+        for k in (liste[seite * 8:] if seite is not None else liste):
             if k in nk and k not in weg and len(raus) < 8:
                 z = nk[k][1]
                 raus.append(_eintrag(z[0], len(raus), z[2], z[3], grundton, skala, stimmen))
@@ -1022,6 +1045,8 @@ def kategorie(bank):
     """zu welcher Kategorie gehört diese Bank? (Mikro-Aufnahmen → „● Eigene“)"""
     if bank == LIEBLINGE:
         return LIEBLINGE
+    if favoriten_seite(bank) is not None:
+        return FAVORITEN
     if bank not in BAENKE:
         return EIGENE
     for name, anfaenge in KATEGORIEN:

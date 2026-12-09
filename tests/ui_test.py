@@ -1085,14 +1085,17 @@ pruef(erk is not None and erk[0] == 2 and erk[1] == "Moll", f"erkannt: {M.NOTEN[
 app.tonart_aus_gehoert()
 pruef(app.projekt["grundton"] % 12 == 2 and app.projekt["skala"] == "Moll", "„Tonart daraus“ stellt den Track auf D Moll")
 app.gehoert.clear()
-app.e["tonart_folgt"] = True
-app.tonart_zeit = 0
+app.e["tonart_handpan"], app.e["tonart_laufend"] = "automatisch", True     # (ab 1.31: „Tonart folgt der Handpan: automatisch“ + laufender Track)
+app.ohr.vergessen()
+app.ohr.halte_s, app.ohr.halte_noten = 0.0, 1                              # (die Hysterese prüft tonart_handpan_test.py)
 for n_ in (45, 52, 57, 58, 60, 62, 64, 45, 52, 57, 58, 60, 64, 62):        # A Phrygisch: A E A Bb C D E
     melder_n.sendto(f"N {n_} 100 1".encode(), os.environ["TM_UI_SOCK"])
     runde(1)                                                   # (die Warteschlange des Sockets fasst nur wenige Meldungen)
 runde(4)
 pruef(app.projekt["grundton"] % 12 == 9 and app.projekt["skala"] == "Phrygisch", f"„folgt von selbst“: jetzt {M.tonart_text(app.projekt)}")
-app.e["tonart_folgt"] = False
+app.e["tonart_handpan"], app.e["tonart_laufend"] = "aus", False
+app.ohr = tekk.gehoer.Ohr()
+app.hp_laufend = app.hp_vorschlag = app.hp_abgelehnt = None
 app.menue()
 foto("30-menue-mitspielen")
 app.liste = None
@@ -2040,6 +2043,7 @@ import numpy as _np  # noqa: E402
 roh = os.path.join(TMP, "roh-test.wav")
 KL.wav_schreiben(roh, _np.concatenate([_np.zeros(48000), KL.wav_lesen(KL.frei_pfad("pad Satz Kopf hoch"), 48000), _np.zeros(48000)]), 48000)
 vorher_ = len(app.pad_bank_namen())
+app.mikro_neu = False                                           # (sonst endet das Warten sofort – die Marke stand noch vom Schnitt davor: Zeit-Wettlauf)
 app.mikro_fertig(roh)
 for _ in range(100):
     if getattr(app, "mikro_neu", False):

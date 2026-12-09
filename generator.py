@@ -2301,7 +2301,8 @@ def form_waehlen(r, stil, art="Klassisch", vermeiden=()):
     mal = {"Minimal": (2.5, 0.3), "Verträumt": (2.5, 0.3), "Wild": (0.3, 2.5), "Dunkel": (1.5, 0.8)}.get(art, (1.0, 1.0))
     v = [(n, w * (mal[0] if n in FORM_RUHIG else mal[1] if n in FORM_DRANG else 1.0)) for n, w, _, _ in formen_fuer(stil)]
     frei = [(n, w) for n, w in v if n not in set(vermeiden or ())] or v
-    return r.choices([n for n, _ in frei], [w for _, w in frei])[0]
+    # Track-Bewertungen „Struktur/Aufbau“: mehrfach schlecht bewertete Formen dieses Stils seltener (ohne Bewertungen: Faktor 1)
+    return r.choices([n for n, _ in frei], [w * geschmack.track_gewicht("struktur", stil, n) for n, w in frei])[0]
 
 
 def _teil_art(name):

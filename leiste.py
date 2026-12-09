@@ -125,7 +125,17 @@ def leiste(app, basis):
     # MIDI-Weg als zwei Lämpchen: Handpan → Streichfett
     f = F.get("midi")
     r = _r(app, 204, 6, 152, 40, basis)
-    if f and isinstance(f.get("wert"), dict):
+    hp = app.handpan_leiste() if not (f and f.get("wichtig", 0) >= 3) else None      # (ein MIDI-Problem geht vor)
+    if hp:                                                # Tonart der Handpan: dezenter Hinweis – antippen übernimmt (kein Dialog)
+        _box(s, r, {"rgb": B.GLUT if hp[2] else B.LINIE, "wichtig": 1})
+        if hp[1]:
+            B.text(s, hp[0], 12, (r.centerx, r.y + S(13)), B.GOLD2, fett=True, max_b=r.w - S(8))
+            B.text(s, hp[1], 11, (r.centerx, r.y + S(29)), B.GLUT, max_b=r.w - S(8))
+        else:
+            B.text(s, hp[0], 11, r.center, B.TX2, max_b=r.w - S(8))
+        if hp[2]:
+            app.zonen.neu(r, tipp=lambda q: app.handpan_uebernehmen())
+    elif f and isinstance(f.get("wert"), dict):
         _box(s, r, f)
         (qn, qf, qrgb), (zn, zf, zrgb) = f["wert"]["quelle"], f["wert"]["ziel"]
         rot = f["wichtig"] >= 3
@@ -138,7 +148,7 @@ def leiste(app, basis):
     else:
         _box(s, r, {"rgb": B.LINIE, "wichtig": 1})
         B.text(s, "MIDI-Thru aus", 11, r.center, B.TX2)
-    if zg.da:
+    if zg.da and not (hp and hp[2]):
         app.zonen.neu(r, tipp=lambda q: app.mixseite_zeigen(2))
     # Tonart (groß) und Name des Wurfs – antippen: Wurfkarte
     r = _r(app, 360, 4, 102, 44, basis)

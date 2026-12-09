@@ -382,7 +382,7 @@ so verschiebt sie sich gegen die anderen und das Muster klingt länger nicht gle
   natürlicher. Von selbst an; abschalten: Einstellungen → „Instrumente in mehreren Lagen“.
 - **Mitspielen (Handpan, Tastatur per MIDI):** Einstellungen → „Mitspielen“. „Gehört“ zeigt die zuletzt gespielten Töne,
   „Tonart daraus“ die erkannte Tonart (tiefster wiederholter Ton = Grundton, engste passende Tonleiter) – antippen stellt den
-  Track darauf um. „Tonart folgt von selbst“ macht das laufend. Ob die gespielten Noten einen
+  Track darauf um. „Tonart folgt der Handpan“ (aus / vorschlagen / automatisch, seit 1.31 – siehe unten) macht das von selbst. Ob die gespielten Noten einen
   Klang der Maschine auslösen, schaltet die Zeile „Gespielte Noten (Handpan, Keytar …) lösen einen Klang der Maschine aus“
   (Standard: aus – nur mithören). Das Tempo kommt wie immer per Tipp auf TEMPO.
 
@@ -1186,7 +1186,8 @@ Unsinn · Paradox · Trance · Weisheit · Balladen · Trash · Effekte). Alles 
 ## Pads bewerten (ab 0.76)
 
 - **Pad 2 Sekunden halten** (Finger auf dem Pad oder REC halten + Nummer-Taste lange drücken) öffnet ein kleines Feld:
-  **+ mag ich** (bis zu drei Pluspunkte, als goldene Punkte oben rechts auf dem Pad), **– eher nicht**,
+  **+ mag ich** (bis zu drei Pluspunkte, als goldene Punkte oben rechts auf dem Pad), **– eher nicht**
+  (seit 1.31 heißt das Blatt: **+ Daumen hoch · ♥ Favorit · − Daumen runter**, siehe „Neu in Version 1.31“),
   **Ausblenden** (an seine Stelle rückt ein anderer Klang aus derselben Kategorie) und **Bewertung zurücksetzen**.
 - Jeder Anschlag wird unsichtbar mitgezählt. Daraus entsteht von selbst die Bank **„★ Lieblinge“** (ganz vorn in der Bank-Leiste):
   die Pads mit Pluspunkten und die oft gespielten. Solange man auf dieser Bank spielt, rutscht nichts herum.
@@ -2194,3 +2195,70 @@ Andre Norton „The Gifts of Asti“ (1948), Mary Shelley „Roger Dodsworth: Th
 „The Answer“ (1959) und „Genesis“ (1951), Nelson S. Bond „Phantom Out of Time“ (1943), Arthur G. Stangland „The House from
 Nowhere“ (1953), William Morrison „Shipping Clerk“ (1952). Wortlaut, Stelle, Werk und Sprecher jedes Satzes stehen in
 `samples/frei/LIZENZ.md`, das Rezept in `werkzeug/rausch.json`. Die Handy-App bekommt die Bänke mit ihrem nächsten Bau.
+
+## Neu in Version 1.31 – Tonart folgt der Handpan · Pads und Track bewerten
+
+### Tonart folgt der Handpan (einschaltbar, Standard: aus)
+
+Die Maschine hört die Handpan über MIDI mit (wie bisher nur mithören, kein eigener Klang) und liest daraus **Grundton und
+Leiter**: der tiefe „Ding“ (tiefster Ton, der wiederkommt) und wie oft ein Ton gespielt wird, ergeben den Grundton; der
+Tonvorrat sucht sich die passende Leiter der Maschine (Moll, Phrygisch, Dorisch, Harmonisch, Hijaz, Pentatonik, Dur).
+D Kurd, Celtic Minor und Integral werden zu D Moll, Hijaz zu Hijaz, Harmonisch-Moll zu Harmonisch. Gesammelt wird über die
+letzten 90 Sekunden. Entschieden wird erst ab **fünf verschiedenen Tönen und zehn Anschlägen**, und eine neue Tonart muss
+sich **sechs Sekunden und sechs Noten** lang halten – einzelne fremde Töne lassen nichts springen. Ist im MIDI-Weg ein
+Kanal für die Handpan eingestellt, zählen nur ihre Noten.
+
+Einstellungen → **Mitspielen**:
+
+| Zeile | Standard | Werte |
+|---|---|---|
+| Tonart folgt der Handpan | aus | aus · vorschlagen · automatisch (drehen) |
+| … auch laufenden Track anpassen | aus | an · aus (wirkt nur bei „automatisch“) |
+| Handpan erkannt | – | zeigt z. B. „D Kurd (Moll) · sicher 86 %“; antippen = jetzt übernehmen |
+
+- **aus:** nichts geschieht, die Maschine hört nicht mit.
+- **vorschlagen:** oben in der Leiste (dort, wo sonst die MIDI-Lämpchen stehen) erscheint dezent
+  **„Handpan: D Kurd – übernehmen?“**. Antippen stellt den Track um – kein Fenster, keine Rückfrage. Rückgängig nimmt es
+  zurück; dieselbe Tonart wird danach nicht nochmal angeboten.
+- **automatisch:** der **nächste Wurf** nimmt Grundton und Leiter der Handpan von selbst (die Leiste zeigt kurz „Tonart von
+  der Handpan: …“). Der laufende Track bleibt, wie er ist – außer „… auch laufenden Track anpassen“ ist an: dann zieht er
+  **am Phrasenende** (wenn das Muster von vorn beginnt) mit; Rückgängig nimmt es zurück, und dieselbe Tonart kommt danach
+  nicht von selbst wieder.
+- **Die Regeln der Stile bleiben:** erlaubt ein Stil die Leiter der Handpan nicht (Dark Psy kennt nur dunkle Leitern), nimmt
+  der Würfel die nächstliegende erlaubte und sagt es: „Handpan: D Kurd (Moll) – Dark Psy erlaubt das nicht: D Phrygisch“.
+  Der Grundton bleibt immer der der Handpan. Eine festgehaltene Bass-, Acid- oder Stab-Spur geht vor (die Tonart bleibt).
+- Wer den alten Schalter „Tonart folgt von selbst“ an hatte, hat jetzt „automatisch“ mit „laufenden Track anpassen“.
+- Keine neue Taste, kein neues Licht: alles liegt im Menü und in der Leiste.
+
+### Pads bewerten: Daumen hoch · Favorit · Daumen runter
+
+Ein kurzer Tipp spielt das Pad wie immer sofort. **Pad 2 s gedrückt halten** (am Zynthian auch **REC halten + Nummern-Taste
+2 s**) öffnet das Bewertungsblatt; es schließt nach der Wahl oder mit BACK:
+
+- **+ Daumen hoch** – wird gemerkt (bis zu drei Sterne); das Pad rückt in „★ Lieblinge“ nach vorn.
+- **♥ Favorit** – das Pad kommt in die Bank **„♥ Favoriten“**, die sich von selbst füllt (ganz vorn, eigener Reiter; ab neun
+  Favoriten gibt es „♥ Favoriten 2“ …). Nochmal antippen = kein Favorit mehr.
+- **− Daumen runter** – der Satz fällt aus den Bänken (ausgeblendet, nie gelöscht; ein anderer rückt nach). Zurückholen:
+  Einstellungen → Pads → **„Ausgeblendete Pads wieder zeigen“**.
+- **Bewertung zurücksetzen.**
+
+(Die Stimm-Effekte liegen weiter auf REC halten + Regler 1/2 – das Halten eines Pads kommt ihnen nicht in die Quere.)
+
+### Track bewerten (Wurfkarte)
+
+Tipp auf den Namen oben → Wurfkarte. Unter den Angaben stehen drei Zeilen: **Instrumente / Klang**, **Melodie**,
+**Struktur / Aufbau**. Ein Tipp je Zeile wechselt **gut → schlecht → offen** (drehen: rechts gut, links schlecht); die Karte
+bleibt offen. Die Bewertung des ganzen Wurfs und des Übergangs steht wie bisher darunter.
+
+Gespeichert wird jede Bewertung mit Stil, Lead-Art, Motiv/Zitat, Liedform, Mastering-Profil und Saat
+(`geschmack_tagebuch.jsonl`, Stand in `geschmack.json`, Pads in `pad_bewertung.json` – alles im Daten-Ordner, übersteht
+Updates). Ist „Bewertungen mitsenden“ an (Standard), geht das zehn Minuten nach der letzten Bewertung mit dem
+Bewertungs-Bericht ins private Diagnose-Repository – derselbe Weg wie die Übergangs-Bewertung; im Auftritts-Modus nie von selbst.
+
+**Der Würfel lernt daraus – dezent** (Einstellungen → Pads und Effekt-Würfe → „Bewertungen beeinflussen den Würfel“,
+Standard an): eine Lead-Art oder Liedform, die in einem Stil **mehrfach** schlecht bewertet wurde (ab zwei Minuspunkten),
+kommt dort deutlich seltener, gut Bewertetes etwas öfter (höchstens 1,5-fach); „Klang“ gibt den Klängen des Wurfs einen
+halben Plus- oder Minuspunkt. Einmal schlecht ändert nichts. Aus = der Würfel rollt, als gäbe es keine Punkte (ausdrücklich
+verbannte Klänge bleiben draußen).
+
+Tests: `tests/tonart_handpan_test.py`, `tests/bewertung_test.py`.

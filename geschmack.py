@@ -8,6 +8,8 @@ import time
 
 DATEN = os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine")
 _stand = None
+EINFLUSS = True          # Einstellung „Bewertungen beeinflussen den Würfel“: aus = Punkte aus bewerteten Würfen/Tracks zählen nicht
+                         # (ausdrücklich Verbanntes bleibt draußen, ausdrücklich gute Klänge kommen weiter öfter)
 _sperre = threading.Lock()
 
 
@@ -25,9 +27,11 @@ def laden(neu=False):
                       "punkte": {str(k): float(v) for k, v in dict(d.get("punkte", {})).items()},
                       "arten": {str(k): float(v) for k, v in dict(d.get("arten", {})).items()},
                       "einst": {str(k): dict(v) for k, v in dict(d.get("einst", {})).items() if isinstance(v, dict)},
-                      "wuerfe": {str(k): int(v) for k, v in dict(d.get("wuerfe", {"gut": 0, "schlecht": 0})).items()}}
+                      "wuerfe": {str(k): int(v) for k, v in dict(d.get("wuerfe", {"gut": 0, "schlecht": 0})).items()},
+                      "track": {t: {str(k): float(v) for k, v in dict(dict(d.get("track", {})).get(t, {})).items()} for t in ("melodie", "struktur", "klang")}}
         except (OSError, ValueError, TypeError, AttributeError):
-            _stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "einst": {}, "wuerfe": {"gut": 0, "schlecht": 0}}
+            _stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "einst": {}, "wuerfe": {"gut": 0, "schlecht": 0},
+                      "track": {"melodie": {}, "struktur": {}, "klang": {}}}
     return _stand
 
 
@@ -117,6 +121,8 @@ def wurf(klaenge, stil, art, gut_):
 
 def art_gewicht(stil, art):
     """Faktor für die Auslosung der Würfel-Art bei „Gemischt“: 0,3 (oft daneben) … 3 (oft gut)."""
+    if not EINFLUSS:
+        return 1.0
     p = laden()["arten"].get(f"{stil}/{art}", 0.0)
     return max(0.3, min(3.0, 1.0 + 0.4 * p)) if p >= 0 else max(0.3, 1.0 / (1.0 - 0.45 * p))
 
@@ -125,7 +131,8 @@ def filtern(liste):
     """Für den Würfel: Verbanntes raus (außer es bliebe nichts übrig), Gutes mehrfach – so wird es öfter gezogen.
     Punkte aus bewerteten Würfen verschieben die Chancen sanft (¼- bis 3-fach)."""
     s = laden()
-    if not s["raus"] and not s["gut"] and not s["punkte"]:
+    punkte_ = s["punkte"] if EINFLUSS else {}
+    if not s["raus"] and not s["gut"] and not punkte_:
         return list(liste)
     raus_ = set(s["raus"])
     bleibt = [k for k in liste if k not in raus_]
@@ -133,10 +140,60 @@ def filtern(liste):
         return list(liste)
     aus = []
     for k in bleibt:
-        p = s["punkte"].get(k, 0.0)
+        p = punkte_.get(k, 0.0)
         faktor = (1.0 + 0.5 * p) if p >= 0 else 1.0 / (1.0 - 0.75 * p)          # +4 → ×3 · −4 → ×¼
         aus += [k] * max(1, int(round(4 * faktor * (1 + 2 * min(3, s["gut"].get(k, 0))))))
     return aus
+
+
+# ---- Track bewerten (Wurfkarte): Instrumente/Klang · Melodie · Struktur/Aufbau ----
+# Gemerkt wird je Stil, was bewertet wurde: die Lead-Art (Melodie), die Liedform (Struktur), das Mastering-Profil und die Klänge
+# (Klang). Der Würfel meidet, was mehrfach schlecht war (ab zwei Minuspunkten), und zieht Gutes etwas öfter – dezent.
+TRACK_TEILE = (("klang", "Instrumente / Klang"), ("melodie", "Melodie"), ("struktur", "Struktur / Aufbau"))
+
+
+def track_merkmale(p, mastering_profil=""):
+    """Was zu einer Track-Bewertung gehört: Genre, Lead-Art, Motiv/Zitat, Liedform, Mastering-Profil, Saat (und Art, Bauart)."""
+    m = p.get("melodie") or {}
+    return {"stil": p.get("stil", ""), "art": p.get("art", ""), "bau": p.get("bau", ""), "lead": m.get("art", ""), "motiv": m.get("motiv", ""),
+            "zitat": m.get("zitat") or "", "quelle": m.get("quelle", "") if m.get("zitat") else "", "form": p.get("form", ""),
+            "mastering": mastering_profil or "", "saat": p.get("saat")}
+
+
+def _track_schluessel(teil, m):
+    wert = {"melodie": m.get("lead"), "struktur": m.get("form"), "klang": m.get("mastering")}.get(teil)
+    return f"{m.get('stil', '')}/{wert}" if wert else None
+
+
+def track(teil, merkmale, d, klaenge=()):
+    """Eine Track-Bewertung zählen (d = +1 gut, −1 schlecht; die Gegenrichtung nimmt sie zurück). „Klang“ gibt zusätzlich jedem
+    Klang des Wurfs einen halben Punkt – wie beim ganzen Wurf, nur sanfter."""
+    s = laden()
+    if teil not in ("melodie", "struktur", "klang"):
+        return
+    s.setdefault("track", {}).setdefault(teil, {})
+    key = _track_schluessel(teil, merkmale)
+    if key:
+        s["track"][teil][key] = max(-5.0, min(5.0, s["track"][teil].get(key, 0.0) + d))
+        if abs(s["track"][teil][key]) < 0.01:
+            del s["track"][teil][key]
+    if teil == "klang":
+        for k in set(klaenge):
+            s["punkte"][k] = max(-4.0, min(4.0, s["punkte"].get(k, 0.0) + 0.5 * d))
+            if abs(s["punkte"][k]) < 0.01:
+                del s["punkte"][k]
+    _sichern()
+
+
+def track_gewicht(teil, stil, wert):
+    """Faktor für den Würfel: Lead-Art (teil „melodie“) oder Liedform („struktur“) in diesem Stil. Einmal schlecht ändert
+    nichts; ab zwei Minuspunkten wird gemieden (×0,35 … ×0,15), Gutes kommt leicht öfter (bis ×1,5). Aus = immer 1."""
+    if not EINFLUSS or not wert:
+        return 1.0
+    p = (laden().get("track") or {}).get(teil, {}).get(f"{stil}/{wert}", 0.0)
+    if p <= -2.0:
+        return max(0.15, 0.35 - 0.1 * (-p - 2.0))
+    return min(1.5, 1.0 + 0.125 * p) if p > 0 else 1.0
 
 
 # ---- Tagebuch der Bewertungen: was wurde wann wie bewertet – mit allem Drumherum (Stil, Art, Tempo, Tonart, Klänge) ----
@@ -151,6 +208,7 @@ def eintrag(was, projekt, spur=None, kennung=None, mehr=None):
     p = projekt
     e = {"zeit": time.strftime("%Y-%m-%d %H:%M:%S"), "was": was, "stil": p.get("stil", ""), "art": p.get("art", ""), "bau": p.get("bau", ""),
          "form": p.get("form", ""), "saat": p.get("saat"), "spielart": p.get("hiphop_art", ""), "ausreisser": list(p.get("ausreisser") or []),
+         "lead": (p.get("melodie") or {}).get("art", ""), "motiv": (p.get("melodie") or {}).get("motiv", ""), "zitat": (p.get("melodie") or {}).get("zitat") or "",
          "bpm": round(float(p["g"].get("bpm", 0))), "grundton": int(p.get("grundton", 0)) % 12, "skala": p.get("skala", ""),
          "muster": p.get("titel", [""] * 16)[int(p.get("akt", 0)) % 16] if p.get("titel") else int(p.get("akt", 0)),
          "klaenge": [(sp.get("eigen") or ("synth" if sp["p"].get("typ", 0) >= 0.5 else f"werk/{int(sp['p'].get('sample', 0))}")) for sp in p["spuren"]]}
@@ -163,7 +221,8 @@ def eintrag(was, projekt, spur=None, kennung=None, mehr=None):
 
 
 def notieren(was, projekt, spur=None, kennung=None, mehr=None):
-    """was: „wurf gut“, „wurf schlecht“, „klang gut“, „klang raus“, „klang neutral“, „übergang gut“, „übergang schlecht“"""
+    """was: „wurf gut“, „wurf schlecht“, „klang gut“, „klang raus“, „klang neutral“, „übergang gut“, „übergang schlecht“,
+    „track klang|melodie|struktur gut|schlecht|offen“ (mit Lead-Art, Motiv/Zitat, Liedform, Mastering-Profil, Saat)"""
     try:
         zeile = json.dumps(eintrag(was, projekt, spur, kennung, mehr), ensure_ascii=False) + "\n"
 
@@ -192,7 +251,7 @@ def bericht_text(seit_zeile=0):
     """Für das Diagnose-Repository: der ganze Stand in Kurzform und die neuen Tagebuch-Zeilen."""
     s = laden()
     neu, gesamt = tagebuch_neu(seit_zeile)
-    teile = ["Bewertungen der Tekk-Maschine (gut/raus je Klang, Punkte aus bewerteten Würfen, Stil+Art)", "",
-             "--- Stand (geschmack.json) ---", json.dumps({k: s.get(k) for k in ("gut", "raus", "punkte", "arten", "wuerfe", "einst")}, ensure_ascii=False, indent=0, sort_keys=True), "",
+    teile = ["Bewertungen der Tekk-Maschine (gut/raus je Klang, Punkte aus bewerteten Würfen, Stil+Art, Track: Klang/Melodie/Struktur)", "",
+             "--- Stand (geschmack.json) ---", json.dumps({k: s.get(k) for k in ("gut", "raus", "punkte", "arten", "wuerfe", "track", "einst")}, ensure_ascii=False, indent=0, sort_keys=True), "",
              f"--- Tagebuch: {len(neu)} neue Einträge (von {gesamt}) ---"] + neu
     return "\n".join(teile), gesamt
