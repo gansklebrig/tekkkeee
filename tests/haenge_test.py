@@ -97,19 +97,30 @@ def ablauf():
         print("Ton-Maschine bleibt stehen")
         pid = app.ton.proc.pid
         os.kill(pid, signal.SIGSTOP)
+        t_stopp = time.monotonic()
         for i in range(400):                               # währenddessen kräftig bedienen: nichts darf blockieren
             app.spur_aendern(i % 8, "cut", wert=(i % 100) / 100)
-        time.sleep(2.0)
+        # „kurz“ heißt: deutlich unter der Neustart-Grenze der Oberfläche (4 s ohne Lebenszeichen). Fest 2 s schlafen
+        # plus 400 Befehle reichte auf einem langsamen CI-Rechner manchmal bis an die Grenze (Zeit-Wettlauf).
+        time.sleep(max(0.0, 1.5 - (time.monotonic() - t_stopp)))
         wartend = len(app.ton.wartend)
         os.kill(pid, signal.SIGCONT)
+        print(f"   (Maschine stand {time.monotonic() - t_stopp:.2f} s)")
         time.sleep(1.5)
         pruef(laengste() < 0.5, "Oberfläche läuft weiter, während die Maschine steht")
         pruef(app.ton.proc.pid == pid and not app.ton.wartend, f"kurzer Stillstand: {wartend} Befehle haben gewartet und sind danach angekommen")
         os.kill(pid, signal.SIGSTOP)
         t0 = time.time()
-        while app.ton.proc is not None and app.ton.proc.pid == pid and time.time() - t0 < 12:
+
+        def jetzige_pid():
+            p_ = app.ton.proc                              # einmal lesen: der Oberflächen-Faden tauscht proc gerade aus
+            return p_.pid if p_ is not None else None
+        # Zwischen beenden_hart() (proc = None) und starten() (neuer proc) ist proc kurz None. Die alte Schleife brach
+        # genau dann ab und meldete „langer Stillstand: nicht neu gestartet“ (wackelig in der CI). Jetzt: warten, bis es
+        # einen NEUEN Prozess gibt.
+        while jetzige_pid() in (None, pid) and time.time() - t0 < 12:
             time.sleep(0.1)
-        neu_pid = app.ton.proc.pid if app.ton.proc else None
+        neu_pid = jetzige_pid()
         pruef(neu_pid not in (None, pid), f"langer Stillstand: Maschine nach {time.time() - t0:.1f} s neu gestartet")
         t0 = time.time()
         while not app.ton.bereit and time.time() - t0 < 30:
