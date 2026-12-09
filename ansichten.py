@@ -798,7 +798,8 @@ def _kategorie_reiter(app, x, y, w, h):
         B.kasten(s, B.misch(B.KARTE2, farbe, 0.55) if an else B.KARTE2, r, 6)
         B.kasten(s, farbe if an else B.LINIE, r, 6, 1)
         eng = r.w <= S(44)
-        B.text(s, k if not eng else {"Stimmen": "Stimme", "Griechen": "Grieche", "Nietzsche": "Nietz.", "Effekte": "FX", "Feminismus": "Femin."}.get(k, k),
+        B.text(s, k if not eng else {"Stimmen": "Stimme", "Griechen": "Grieche", "Nietzsche": "Nietz.", "Effekte": "FX", "Feminismus": "Femin.",
+                                     "Rausch & Visionen": "Rausch"}.get(k, k),
                9 if eng else 11, r.center, (255, 250, 240) if an else B.CHAMP, fett=an and not eng, max_b=r.w - S(2))
         app.zonen.neu(r, tipp=lambda q, k=k: app.pad_kategorie_tipp(k))
 

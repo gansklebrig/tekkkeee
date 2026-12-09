@@ -2102,3 +2102,32 @@ Wie an einem Step-Sequencer (z. B. TR-8S): die Maschine bleibt in der Variation,
   Steht die Variation nicht in der Kette, spielt sie zu Ende, dann kommt der nächste Eintrag.
 - War eine Variation festgehalten (Gold mit Schloss), wird sie mit ✎ Halten zur gespielten.
 - Die Handy-App (ab 1.51) hat denselben Schalter „✎ Halten“ im Raster und verhält sich gleich.
+
+## Neu in Version 1.28 – Rausch & Visionen: 80 neue Sätze für die Pads
+
+Eine neue Pad-Kategorie **„Rausch & Visionen“** mit 80 kurzen, für sich stehenden Sätzen über Drogen, Rausch, Euphorie,
+Bewusstsein, Träume und Wahrnehmung – echte englische Lesungen von LibriVox (gemeinfrei), zum Einwerfen über den Beat.
+
+- **Wo:** Spielen → über den Pads der Reiter **„Rausch & Visionen“** (in engen Leisten kurz „Rausch“). Antippen = in die
+  Kategorie, nochmal = nächste Bank darin. Auch im Bank-Menü als Überbegriff, und im Klang-Regal unter „Sprüche & Hupen“.
+- **Zehn Bänke zu je acht Pads:**
+  - **Rausch 1–3:** „A drug is a kind of magic wand“, „There is always soma, delicious soma“, „Hedonism is the law of the
+    land“, „How can we sink when we can fly?“, „Better than you can imagine“, „Drug as contemptible anodyne, drug as
+    gateway to higher reality“ …
+  - **Visionen 1–5:** „One big dream, one big mind asleep and dreaming all the time“, „It was strange being integrated“,
+    „Great universes stretched on and on without end“, „If this was death, it was actually a pleasurable experience“,
+    „There are colors that we cannot see“, „Whether the events of that night were of reality or illusion, I shall never
+    ascertain“ …
+  - **Opium 1–2** (aus „Drugging a Nation“, 1908): „What was it that drove me into the habitual use of opium?“ –
+    „Misery. Blank desolation. Settled and abiding darkness.“, „He becomes frantic for opium“, „Six truths cannot overtake
+    one lie“ …
+- **Wie die anderen Lesungs-Pads geschnitten:** meist 2–4 Sekunden, einzelne starke Sätze bis gut 7 s (keiner über 8,5 s);
+  immer nur ein Satz, in der Atempause geschnitten – ohne Einatmer, ohne Nachgeräusch; jeder Schnitt wurde ein zweites Mal
+  abgeschrieben, damit kein Wort fehlt. Alle stehen gleich laut wie die übrigen Pads (−20 LUFS in der Datei).
+- **Nur auf den Pads:** wie alles Gesprochene kommen sie nie von selbst in einen gewürfelten Track.
+- **Woher:** Robert Silverberg „Drug Themes in Science Fiction“ (1974), Samuel Merwin „Drugging a Nation“ (1908),
+  C. C. MacApp „The Drug“ (1961), Clare Winger Harris „The Diabolical Drug“ (1929), A. W. Kapfer „The Phantom Drug“ (1926),
+  H. P. Lovecraft „The Moon-Bog“ und „The Rats in the Walls“, Bram Stoker „Dracula's Guest“, Ambrose Bierce „The Damned
+  Thing“, E. Thayles Emmons „Two Hours of Death“, Galen C. Colin „Teeth“. Jeder Satz mit Wortlaut, Stelle und Sprecher
+  steht in `samples/frei/LIZENZ.md`; das Rezept in `werkzeug/rausch.json` (gebaut mit `werkzeug/rausch_bauen.py`).
+- Die Handy-App bekommt die neuen Bänke mit ihrem nächsten Bau (sie holt Klänge und Bänke vom Zweig `main`).

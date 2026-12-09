@@ -1698,3 +1698,102 @@ Gebaut von `werkzeug/trash_bauen.py`. Echte Aufnahmen, CC0 1.0: rhasspy, dataset
 Diese Klänge hat `werkzeug/bass_bauen.py` errechnet (Sinus, Sägezahn, FM, Rauschen, Filter, Hall, Bit-Reduktion) – keine fremden Aufnahmen. Sie stehen ebenfalls unter CC0.
 
 kick Dubstep 1, kick Dubstep 2, kick Dubstep 3, kick Dubstep 4, snare Dubstep 1, snare Dubstep 2, snare Dubstep 3, snare Dubstep 4, snare Dubstep Clap 1, snare Dubstep Clap 2, hat Dubstep zu 1, hat Dubstep zu 2, hat Dubstep zu 3, hat Dubstep offen 1, hat Dubstep offen 2, fx Riser 1, fx Riser 2, fx Riser 3, fx Impact 1, fx Impact 2, fx Impact 3, fx Sub Drop 1, fx Sub Drop 2, bass Growl 1, bass Growl 2, bass Growl 3, bass Growl 4, bass Reese 1, bass Reese 2, atmo Dubstep Fläche 1, atmo Dubstep Fläche 2, fx Yoi 1, fx Yoi 2, kick Glitch 1, kick Glitch 2, kick Glitch 3, snare Glitch 1, snare Glitch 2, snare Glitch 3, snare Glitch 4, hat Glitch zu 1, hat Glitch zu 2, hat Glitch zu 3, perc Glitch Blip 1, perc Glitch Blip 2, perc Glitch Blip 3, perc Glitch Blip 4, perc Glitch Blip 5, perc Glitch Blip 6, fx Glitch Stotter 1, fx Glitch Stotter 2, fx Glitch Stotter 3, bass Glitch Talk 1, bass Glitch Talk 2, ton Chip 1, ton Chip 2, kick Satt 1, kick Satt 2, kick Satt 3, kick Satt 4, snare Satt 1, snare Satt 2, snare Satt 3, snare Satt 4, bass Satt 1, bass Satt 2, atmo Satt Fläche 1, atmo Satt Fläche 2, atmo Satt Fläche 3
+
+## Rausch & Visionen (LibriVox)
+
+Gebaut von `werkzeug/rausch_bauen.py` nach dem Rezept `werkzeug/rausch.json`. Alle LibriVox-Aufnahmen sind gemeinfrei (Public Domain, https://librivox.org); die Texte sind in den USA gemeinfrei (bis 1930 erschienen, ohne verlängertes Copyright oder als Veröffentlichung der US-Regierung). Echte Aufnahmen, nur zugeschnitten und etwas verdichtet.
+
+- Robert Silverberg, „Drug Themes in Science Fiction“ (1974, National Institute on Drug Abuse – Veröffentlichung der US-Regierung) – LibriVox – gelesen von Ben Tucker
+- A. W. Kapfer, „The Phantom Drug“ (Weird Tales, April 1926) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Dale Grothmann
+- Clare Winger Harris, „The Diabolical Drug“ (Amazing Stories, Mai 1929) – LibriVox „Short Science Fiction Collection 108“ – gelesen von Kelly Hess
+- C. C. MacApp, „The Drug“ (Galaxy, Februar 1961, Copyright nicht verlängert) – LibriVox „Short Science Fiction Collection 065“ – gelesen von Dale Grothmann
+- Bram Stoker, „Dracula's Guest“ (1914) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von thesecond
+- E. Thayles Emmons, „Two Hours of Death“ (Weird Tales, Mai 1923) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Dale Grothmann
+- Galen C. Colin, „Teeth“ (Weird Tales, April 1926) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Dale Grothmann
+- H. P. Lovecraft, „The Moon-Bog“ (Weird Tales, Juni 1926) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Andy Sames
+- H. P. Lovecraft, „The Rats in the Walls“ (Weird Tales, März 1924) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Andy Sames
+- Ambrose Bierce, „The Damned Thing“ (1893) – LibriVox „Short Ghost and Horror Collection 060“ – gelesen von Lee Vogler
+- Samuel Merwin, „Drugging a Nation – The Story of China and the Opium Curse“ (1908) – LibriVox – gelesen von Edmund Bloxam
+
+| Klang | Wortlaut | Stelle |
+|---|---|---|
+| pad Lesung Silverberg Magic Wand | A drug is a kind of magic wand. | `drugthemesinscifi_01_silverberg_64kb.mp3` 102.28–104.21 s |
+| pad Lesung Silverberg Delicious Soma | There is always soma, delicious soma | `drugthemesinscifi_01_silverberg_64kb.mp3` 559.56–562.55 s |
+| pad Lesung Silverberg Gorgeous East | Half a gram for half a holiday, a gram for a weekend, two grams for a trip to the gorgeous east | `drugthemesinscifi_01_silverberg_64kb.mp3` 562.83–569.11 s |
+| pad Lesung Silverberg Wondrous Drug | Restlessness is cured by a wondrous drug called soma. | `drugthemesinscifi_01_silverberg_64kb.mp3` 547.81–551.02 s |
+| pad Lesung Silverberg Utopiate | A drug called soma serves as the utopiate of the masses | `drugthemesinscifi_02_silverberg_64kb.mp3` 161.53–165.41 s |
+| pad Lesung Silverberg Hedonism | Hedonism is the law of the land. | `drugthemesinscifi_03_silverberg_64kb.mp3` 1056.00–1057.82 s |
+| pad Lesung Silverberg So High | It makes everyone so high that no one wants to give it up | `drugthemesinscifi_03_silverberg_64kb.mp3` 481.29–484.18 s |
+| pad Lesung Silverberg Secret Desires | It takes the bonds off secret desires. | `drugthemesinscifi_02_silverberg_64kb.mp3` 327.65–330.08 s |
+| pad Lesung Silverberg Release The Emotions | What it does is to release the emotions from a lifetime of civilized control and suppression. | `drugthemesinscifi_02_silverberg_64kb.mp3` 321.50–326.54 s |
+| pad Lesung Silverberg Stunning Ecstasy | After a descent marked by moments of stunning ecstasy | `drugthemesinscifi_04_silverberg_64kb.mp3` 1095.80–1098.81 s |
+| pad Lesung Silverberg Sink Or Fly | How can we sink when we can fly? | `drugthemesinscifi_04_silverberg_64kb.mp3` 1106.57–1108.39 s |
+| pad Lesung Silverberg Perpetual Trip | All of Europe finds itself on a perpetual LSD trip | `drugthemesinscifi_04_silverberg_64kb.mp3` 876.13–879.39 s |
+| pad Lesung Kapfer Intoxicated | I became intoxicated with the thought of the strength I now possessed. | `ghohor060_phantomdrug_kapfer_dg_64kb.mp3` 903.37–907.42 s |
+| pad Lesung Harris Wonderful Potion | It's the most wonderful potion ever concocted by the hand of man | `shortsciencefictioncollection108_10_various_64kb.mp3` 176.73–180.75 s |
+| pad Lesung MacApp Strong Hallucinations | Well, it's a drug that causes strong hallucinations. | `ssf065_04_various_64kb.mp3` 164.03–167.04 s |
+| pad Lesung MacApp Yielded | I yielded to temptation. | `ssf065_04_various_64kb.mp3` 964.72–966.56 s |
+| pad Lesung MacApp Better Than You Imagine | Better than you can imagine | `ssf065_04_various_64kb.mp3` 990.83–992.31 s |
+| pad Lesung MacApp Buoyant | In general, he felt buoyant | `ssf065_04_various_64kb.mp3` 1493.06–1494.93 s |
+| pad Lesung Silverberg Reality Revealer | The moksha medicine, the reality revealer, the truth and beauty pill. | `drugthemesinscifi_01_silverberg_64kb.mp3` 681.16–685.79 s |
+| pad Lesung Silverberg Gateway | Drug as contemptible anodyne, drug as gateway to higher reality. | `drugthemesinscifi_01_silverberg_64kb.mp3` 707.06–711.74 s |
+| pad Lesung Silverberg Daily Nightmare | LSD and marijuana are the best available escapes from the daily nightmare that is life. | `drugthemesinscifi_01_silverberg_64kb.mp3` 925.60–930.26 s |
+| pad Lesung Silverberg Chemical Assistance | That fortitude is not enough. That chemical assistance will be needed. | `drugthemesinscifi_01_silverberg_64kb.mp3` 950.39–954.92 s |
+| pad Lesung Silverberg Ecstasy Inducing | From the plausible to the fantastic, from the horrifying to the ecstasy inducing. | `drugthemesinscifi_01_silverberg_64kb.mp3` 962.68–967.48 s |
+| pad Lesung Silverberg Opium Like Visions | The flowers of this plant give off a fragrance that induces intoxication, coma, and opium-like visions. | `drugthemesinscifi_03_silverberg_64kb.mp3` 213.98–220.44 s |
+| pad Lesung Silverberg One Big Dream | One big dream. One big mind asleep and dreaming all the time | `drugthemesinscifi_04_silverberg_64kb.mp3` 1937.98–1942.36 s |
+| pad Lesung Silverberg Shared Dreams | He has a vision of a time when everyone is linked through shared metamorphium dreams. | `drugthemesinscifi_04_silverberg_64kb.mp3` 1933.25–1937.52 s |
+| pad Lesung Silverberg Reality Testers | Drugs as reality testers. | `drugthemesinscifi_01_silverberg_64kb.mp3` 251.88–253.77 s |
+| pad Lesung Silverberg Real Realities | Drugs which permit the user to penetrate the real realities beyond the surface manifestations of daily life. | `drugthemesinscifi_01_silverberg_64kb.mp3` 254.43–261.41 s |
+| pad Lesung Silverberg Higher Phase | Enter into a new and higher phase of existence. | `drugthemesinscifi_01_silverberg_64kb.mp3` 319.11–321.63 s |
+| pad Lesung Silverberg Soaring Visionary | It is a soaring visionary experience in which he perceives the birth and death of the solar system. | `drugthemesinscifi_04_silverberg_64kb.mp3` 507.87–512.93 s |
+| pad Lesung Silverberg Union With Cosmos | Stated powers of this drug are to provide sensations of mastery and union with cosmos | `drugthemesinscifi_04_silverberg_64kb.mp3` 1076.13–1081.24 s |
+| pad Lesung Silverberg Epidemic Of Sanity | Causing an epidemic of sanity | `drugthemesinscifi_04_silverberg_64kb.mp3` 1784.39–1786.26 s |
+| pad Lesung MacApp Unconscious Mind | But beyond that there's a control, and it's the unconscious mind. | `ssf065_04_various_64kb.mp3` 1049.61–1053.63 s |
+| pad Lesung MacApp Broke Down Barriers | That drug broke down some barriers | `ssf065_04_various_64kb.mp3` 1059.48–1061.31 s |
+| pad Lesung MacApp Other 99 Percent | What would happen if something removed the wall and woke up the other 99 percent? | `ssf065_04_various_64kb.mp3` 1075.90–1080.54 s |
+| pad Lesung MacApp Integrated | It was strange being integrated. | `ssf065_04_various_64kb.mp3` 1392.29–1393.90 s |
+| pad Lesung MacApp Two Levels | Amos found he was aware on two levels simultaneously. | `ssf065_04_various_64kb.mp3` 1394.14–1397.40 s |
+| pad Lesung MacApp Understanding Came | But in a flash, understanding came. | `ssf065_04_various_64kb.mp3` 1646.81–1649.37 s |
+| pad Lesung Harris What Is Life | What is life but the sum total of our forces that resist death? | `shortsciencefictioncollection108_10_various_64kb.mp3` 308.30–312.39 s |
+| pad Lesung Harris Pleasurable | If this was death, it was actually a pleasurable experience. | `shortsciencefictioncollection108_10_various_64kb.mp3` 1223.38–1227.78 s |
+| pad Lesung Kapfer Something Snapped | Then something snapped, and I knew no more. | `ghohor060_phantomdrug_kapfer_dg_64kb.mp3` 848.20–852.10 s |
+| pad Lesung Kapfer Blackness | I was swallowed into blackness. | `ghohor060_phantomdrug_kapfer_dg_64kb.mp3` 1278.19–1279.94 s |
+| pad Lesung Kapfer Consciousness | Consciousness came back slowly. | `ghohor060_phantomdrug_kapfer_dg_64kb.mp3` 1286.07–1287.99 s |
+| pad Lesung Stoker Vague Beginning | Gradually there came a sort of vague beginning of consciousness. | `ghohor060_draculasguest_stoker_ts_64kb.mp3` 1068.07–1071.81 s |
+| pad Lesung Stoker Senses Returned | For a time I remembered nothing, but slowly my senses returned. | `ghohor060_draculasguest_stoker_ts_64kb.mp3` 1075.65–1079.40 s |
+| pad Lesung Emmons Strange Comprehension | My senses I had left behind with my physical self, and they were replaced by a strange comprehension of everything about me. | `ghohor060_twohoursdeath_emmons_dg_64kb.mp3` 935.14–942.49 s |
+| pad Lesung Emmons Soul Is Material | Nobody will say that the soul is material | `ghohor060_twohoursdeath_emmons_dg_64kb.mp3` 468.90–471.24 s |
+| pad Lesung Colin Mind Stimulated | While every muscle was paralyzed, his mind seemed stimulated to a greater degree. | `ghohor060_teeth_colin_dg_64kb.mp3` 290.72–296.36 s |
+| pad Lesung Harris Rates Of Vibration | Rates of vibration are relative. | `shortsciencefictioncollection108_10_various_64kb.mp3` 633.91–635.72 s |
+| pad Lesung Harris Fast And Slow | If we seem fast to you, you are extremely slow to us. | `shortsciencefictioncollection108_10_various_64kb.mp3` 636.22–640.41 s |
+| pad Lesung Harris Interstellar Space | He felt as if he were falling through interstellar space. | `shortsciencefictioncollection108_10_various_64kb.mp3` 1093.38–1097.40 s |
+| pad Lesung Harris Great Universes | Great universes stretched on and on without end. | `shortsciencefictioncollection108_10_various_64kb.mp3` 1103.52–1106.99 s |
+| pad Lesung Harris Microscope | I am going, not the way of the telescope, but of the microscope. | `shortsciencefictioncollection108_10_various_64kb.mp3` 1123.79–1128.49 s |
+| pad Lesung Harris Grain Of Sand | Our Earth in the ether of space is as but a grain of sand upon the seashore. | `shortsciencefictioncollection108_10_various_64kb.mp3` 1140.28–1145.36 s |
+| pad Lesung Harris Molecule | Our universes may be but a molecule in a greater universe | `shortsciencefictioncollection108_10_various_64kb.mp3` 1146.09–1149.66 s |
+| pad Lesung Harris Other Universes | There may be other universes which, while I have talked to you, have come into being and vanished. | `shortsciencefictioncollection108_10_various_64kb.mp3` 1163.82–1170.06 s |
+| pad Lesung Lovecraft No Reality | I became sure that there was no reality in what I thought I had seen. | `ghohor060_moonbog_lovecraft_as_64kb.mp3` 773.23–777.52 s |
+| pad Lesung Lovecraft Strange Phantasms | I am given to strange phantasms, yet I am never weak enough to believe in them. | `ghohor060_moonbog_lovecraft_as_64kb.mp3` 778.51–783.92 s |
+| pad Lesung Lovecraft Reality Or Illusion | Whether the events of that night were of reality or illusion, I shall never ascertain. | `ghohor060_moonbog_lovecraft_as_64kb.mp3` 871.55–878.24 s |
+| pad Lesung Lovecraft Transcended | Certainly they transcended anything we dream of in nature and the universe. | `ghohor060_moonbog_lovecraft_as_64kb.mp3` 878.87–883.45 s |
+| pad Lesung Lovecraft Mad Or Sane | Not knowing whether I was mad or sane, sleeping or waking. | `ghohor060_moonbog_lovecraft_as_64kb.mp3` 1261.72–1265.43 s |
+| pad Lesung Lovecraft Ecstatic Fear | And I had a moment of ecstatic fear | `ghohor060_ratsinthewalls_hplovecraft_as_64kb.mp3` 3333.64–3335.81 s |
+| pad Lesung Bierce Imperfect Instrument | The human eye is an imperfect instrument. | `ghohor060_damnedthing_bierce_lv_64kb.mp3` 1297.71–1300.30 s |
+| pad Lesung Bierce Colors We Cannot See | There are colors that we cannot see. | `ghohor060_damnedthing_bierce_lv_64kb.mp3` 1306.90–1309.80 s |
+| pad Lesung Merwin Beautiful Dreams | I heard little about the beautiful dreams and visions which opium is supposed to bring. | `drugginganation_01_merwin_64kb.mp3` 509.01–512.47 s |
+| pad Lesung Merwin Habitual Use | What was it that drove me into the habitual use of opium? | `drugginganation_02_merwin_64kb.mp3` 813.21–817.92 s |
+| pad Lesung Merwin Abiding Darkness | Misery. Blank desolation. Settled and abiding darkness. | `drugginganation_02_merwin_64kb.mp3` 818.77–824.76 s |
+| pad Lesung Merwin Black Wave | Its product, opium, has run over China like a black wave | `drugginganation_02_merwin_64kb.mp3` 2163.48–2166.82 s |
+| pad Lesung Merwin Odds Are On The Drug | The Chinese race is engaged in a fight to a finish with a drug, and the odds are on the drug. | `drugginganation_01_merwin_64kb.mp3` 778.00–785.15 s |
+| pad Lesung Merwin Frantic | He becomes frantic for opium. | `drugginganation_03_merwin_64kb.mp3` 1083.05–1084.65 s |
+| pad Lesung Merwin Moral Sense | His moral sense is destroyed. | `drugginganation_03_merwin_64kb.mp3` 1088.59–1090.32 s |
+| pad Lesung Merwin Agony | He must begin smoking again, or he will suffer an agony of physical and mental torture. | `drugginganation_03_merwin_64kb.mp3` 1043.55–1048.25 s |
+| pad Lesung Merwin Keep Himself Alive | He is buying opium now, not so much to gratify his selfish vice, as to keep himself alive. | `drugginganation_03_merwin_64kb.mp3` 1075.96–1081.77 s |
+| pad Lesung Merwin Clamor | His body at once begins to clamor for more opium. | `drugginganation_03_merwin_64kb.mp3` 1038.80–1042.07 s |
+| pad Lesung Merwin Give It Up | Everybody would like to give it up. | `drugginganation_03_merwin_64kb.mp3` 712.14–713.88 s |
+| pad Lesung Merwin Lie And Steal | If opium is denied him, he will lie and steal in order to obtain it. | `drugginganation_01_merwin_64kb.mp3` 568.34–573.11 s |
+| pad Lesung Merwin Six Truths | Six truths cannot overtake one lie. | `drugginganation_02_merwin_64kb.mp3` 211.88–214.21 s |
+| pad Lesung Merwin Triumph Of Balance Sheet | It was the triumph of the balance sheet over a common humanity. | `drugginganation_01_merwin_64kb.mp3` 699.64–702.65 s |
+| pad Lesung Merwin No Humanity | It has no patriotism. No morals. No humanity. | `drugginganation_02_merwin_64kb.mp3` 80.20–85.28 s |
+| pad Lesung Merwin Economic Waste | The opium curse in China is a dreadful example of the economic waste of evil. | `drugginganation_08_merwin_64kb.mp3` 156.00–160.46 s |

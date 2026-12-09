@@ -75,3 +75,33 @@ assert _lb.lieblinge(_d) == (_b[2]["kennung"], _b[0]["kennung"]), _lb.lieblinge(
 _l = pads.belegung(pads.LIEBLINGE, lieblinge=_lb.lieblinge(_d))
 assert [e["kennung"] for e in _l[:2]] == list(_lb.lieblinge(_d)) and _l[2]["kennung"] is None
 print("Ausblenden und Lieblinge: in Ordnung")
+
+# „Rausch & Visionen“ (ab 1.28): eigene Kategorie, jeder Satz liegt auf einer Bank, ist kurz, sauber geschnitten und gleich laut
+import json as _json  # noqa: E402
+import wave as _wave  # noqa: E402
+_rz = _json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "werkzeug", "rausch.json"), encoding="utf-8"))
+assert 40 <= len(_rz) <= 80, len(_rz)
+assert "Rausch & Visionen" in dict(pads.KATEGORIEN)
+_rb = [b for b in pads.BANK_NAMEN if pads.kategorie(b) == "Rausch & Visionen"]
+assert len(_rb) * 8 >= len(_rz) and {pads.gruppe(b) for b in _rb} == {"Rausch", "Visionen", "Opium"}, _rb
+_auf = {e["kennung"] for b in _rb for e in pads.belegung(b)}
+assert len(_auf) == len(_rb) * 8, "kein Rausch-Pad doppelt"
+for _e in _rz:
+    _n = "pad Lesung " + _e["name"]
+    assert "frei/" + _n in _auf, ("liegt auf keiner Bank", _n)
+    assert _e["text"] and _e["werk"] and _e["sprecher"] and 0.5 < _e["bis"] - _e["von"] <= 8.5, _e
+    with _wave.open(klang.frei_pfad(_n)) as _w:
+        _d = _w.getnframes() / float(_w.getframerate())
+    assert 0.5 < _d <= 8.5, ("zu lang", _n, _d)
+    _m = klang.merkmal("frei/" + _n)
+    assert _m and abs(_m["lufs"] + 20.0) < 0.6, ("nicht gleich laut", _n, _m)
+    assert _n in klang.frei_liste() and "frei/" + _n in klang.auswahl("pad"), ("nicht im Klang-Regal", _n)
+# Gesprochenes kommt nie von selbst in einen Wurf: kein Rausch-Satz in einem gewürfelten Projekt
+_rk = {"frei/pad Lesung " + _e["name"] for _e in _rz}
+_rs = {klang.platz(k)[0] for k in _rk}
+for stil in generator.STILE:
+    for saat in range(2):
+        _p = generator.erzeugen(stil, saat=saat)
+        for _sp in _p["spuren"]:
+            assert _sp.get("eigen") not in _rk and (_sp.get("p") or {}).get("sample") not in _rs, ("Rausch-Satz im Wurf", stil, _sp.get("name"))
+print(f"Rausch & Visionen: {len(_rz)} Sätze auf {len(_rb)} Bänken, alle ≤ 8,5 s und gleich laut")

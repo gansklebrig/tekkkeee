@@ -18,7 +18,7 @@ im Vollbild, ohne Rechner.
 - Regler-Bewegungen aufzeichnen (Automation je Muster), Klänge vom USB-Stick holen
 - USB-Mikros werden beim Einstecken erkannt und auf den Eingang gelegt (für fast alle Mikros: Rate, Kanäle, Ausweichwege)
 - Mikro auf die Pads: aufnehmen, automatisch zuschneiden und zerteilen, jede Aufnahme eine eigene Bank; Singen mit Stimm-Korrektur („Autotune“) am Eingang
-- Bühne mit acht Pads in vielen Bänken (Ansagen, Sätze, Weisheiten, Philosophie-Lesungen, Chops, Hupen, Effekte, Laser – auf die nächste Achtel), Wurfkarte mit Bewertung von Wurf und Übergang, Lied als Zeitleiste
+- Bühne mit acht Pads in vielen Bänken (Ansagen, Sätze, Weisheiten, Philosophie-Lesungen, „Rausch & Visionen“ (Sätze über Drogen, Rausch und Bewusstsein aus LibriVox-Lesungen), Chops, Hupen, Effekte, Laser – auf die nächste Achtel), Wurfkarte mit Bewertung von Wurf und Übergang, Lied als Zeitleiste
 - Halte-Ebenen auf den Tasten (Stumm, Spur, Muster, Bauen, Pads, Schnellgriffe) mit passendem Tastenlicht und Tastenkarte im Bild
 - Wächter gegen Hänger: nichts blockiert die Oberfläche; steht sie doch, startet sie allein neu, der Ton läuft weiter
 - Akkordfolge (Bass, Acid, Stabs und tonale Samples wandern mit), Lied-Kette mit Wiederholungen, acht Stumm-Szenen im Takt,

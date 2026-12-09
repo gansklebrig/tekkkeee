@@ -7,6 +7,7 @@ Lautheit wie in lautheit_messen.py (BS.1770: K-Filter, 400-ms-Blöcke, Pausen z�
 −0,5 dBFS kämen, fängt ein weicher Begrenzer (5 ms Anlauf, 80 ms Erholung) ab – ohne Knacks.
 
   python3 werkzeug/pads_angleichen.py      (nach kerne_schneiden.py; danach klang_messen.py und lautheit_messen.py)
+  python3 werkzeug/pads_angleichen.py --rausch      nur die Pads aus werkzeug/rausch.json (die anderen Dateien bleiben unberührt)
 """
 import os
 import sys
@@ -48,11 +49,13 @@ def schreiben(pfad, x, sr):
     os.replace(pfad + ".neu", pfad)
 
 
-def main():
+def main(nur=None):
     ordner = klang.FREI_ORDNER
     n = 0
     for f in sorted(os.listdir(ordner)):
         if not (f.startswith("pad ") and f.endswith(".wav")):
+            continue
+        if nur is not None and f[:-4] not in nur:
             continue
         pfad = os.path.join(ordner, f)
         with wave.open(pfad) as w:
@@ -70,4 +73,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--rausch" in sys.argv:
+        import rausch_bauen
+        main(set(rausch_bauen.namen()))
+    else:
+        main()

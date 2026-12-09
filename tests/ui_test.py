@@ -1815,6 +1815,17 @@ pruef(app.pad_bank().startswith("Nietzsche") and app.pad_bank() != _t1, "nochmal
 app.pad_kategorie_tipp("Trash")
 app.pad_kategorie_tipp("Nietzsche")
 pruef(app.pad_bank() == [b for b in app.pad_bank_namen() if b.startswith("Nietzsche")][1], "zurück zu Nietzsche: dort, wo man zuletzt war")
+app.pad_kategorie_tipp("Rausch & Visionen")                # ab 1.28: Sätze über Drogen, Rausch und Bewusstsein
+pruef(pads.kategorie(app.pad_bank()) == "Rausch & Visionen" and app.pad_bank() == "Rausch", "Reiter „Rausch & Visionen“ springt in die Rausch-Bänke")
+pruef(all(e["kennung"] for e in app.pad_belegung()), "Rausch-Bank: alle acht Pads da")
+for _lay in ("pads", "regal", "klassisch"):
+    app.e["buehne_layout"] = _lay
+    app.buehne_zeigen()
+    foto("36l-rausch-" + _lay)
+app.pad_kategorie_tipp("Rausch & Visionen")
+pruef(app.pad_bank() == "Rausch 2", "nochmal „Rausch & Visionen“ = nächste Bank darin")
+app.e["buehne_layout"] = "pads"
+app.buehne_zeigen()
 app.stimm_fx_setzen(3)
 pruef(app.stimm_fx() == 3, "Effekt-Feld: Tief an")
 app.stimm_fx_setzen(0)

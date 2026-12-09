@@ -120,10 +120,12 @@ def main(sicherung):
     dec = Decoder(samprate=16000, bestpath=False, loglevel="FATAL")
     rezept = {e["name"]: e for e in json.load(open(REZEPT, encoding="utf-8"))}
     aufschrift = {}
+    import rausch_bauen                                            # „Rausch & Visionen“ ist schon kurz geschnitten – bleibt, wie es ist
+    rausch = set(rausch_bauen.namen())
     for zeilen in pads.BAENKE.values():
         for z in zeilen:
             k = pads._finden(z[2])
-            if k and k.startswith("frei/pad Lesung "):
+            if k and k.startswith("frei/pad Lesung ") and "pad Lesung " + k[16:] not in rausch:
                 aufschrift.setdefault(k[16:], z[0])
     os.makedirs(sicherung, exist_ok=True)
     kerne, lang = {}, []

@@ -5889,6 +5889,26 @@
 "sicher": 0.7,
 "ton": 67.19
 },
+"frei/pad Lesung Bierce Colors We Cannot See": {
+"flach": 0.001,
+"hell": 281,
+"lang": 2.799,
+"laut": -16.5,
+"lufs": -20.0,
+"radio": -10.5,
+"sicher": 0.98,
+"ton": 49.43
+},
+"frei/pad Lesung Bierce Imperfect Instrument": {
+"flach": 0.002,
+"hell": 326,
+"lang": 2.476,
+"laut": -15.7,
+"lufs": -20.0,
+"radio": -11.06,
+"sicher": 0.5,
+"ton": 56.33
+},
 "frei/pad Lesung Carroll Absolute Blank": {
 "flach": 0.01,
 "hell": 1073,
@@ -6849,6 +6869,36 @@
 "sicher": 0.5,
 "ton": 64.84
 },
+"frei/pad Lesung Colin Mind Stimulated": {
+"flach": 0.005,
+"hell": 948,
+"lang": 5.405,
+"laut": -11.8,
+"lufs": -20.0,
+"radio": -0.62,
+"sicher": 0.6,
+"ton": 46.29
+},
+"frei/pad Lesung Emmons Soul Is Material": {
+"flach": 0.006,
+"hell": 1037,
+"lang": 2.153,
+"laut": -12.7,
+"lufs": -20.0,
+"radio": -0.71,
+"sicher": 0.6,
+"ton": 48.06
+},
+"frei/pad Lesung Emmons Strange Comprehension": {
+"flach": 0.002,
+"hell": 829,
+"lang": 6.979,
+"laut": -12.4,
+"lufs": -20.0,
+"radio": -0.03,
+"sicher": 0.5,
+"ton": 45.56
+},
 "frei/pad Lesung Empedokles Breathe": {
 "flach": 0.0,
 "hell": 309,
@@ -7458,6 +7508,116 @@
 "radio": -3.29,
 "sicher": 0.5,
 "ton": 56.0
+},
+"frei/pad Lesung Harris Fast And Slow": {
+"flach": 0.003,
+"hell": 587,
+"lang": 4.042,
+"laut": -12.3,
+"lufs": -20.0,
+"radio": -3.08,
+"sicher": 0.5,
+"ton": 56.88
+},
+"frei/pad Lesung Harris Grain Of Sand": {
+"flach": 0.003,
+"hell": 666,
+"lang": 4.996,
+"laut": -13.2,
+"lufs": -20.0,
+"radio": -1.61,
+"sicher": 0.77,
+"ton": 56.09
+},
+"frei/pad Lesung Harris Great Universes": {
+"flach": 0.004,
+"hell": 755,
+"lang": 3.371,
+"laut": -14.6,
+"lufs": -20.01,
+"radio": -1.61,
+"sicher": 0.5,
+"ton": 56.97
+},
+"frei/pad Lesung Harris Interstellar Space": {
+"flach": 0.002,
+"hell": 620,
+"lang": 3.909,
+"laut": -13.1,
+"lufs": -20.0,
+"radio": -1.57,
+"sicher": 0.81,
+"ton": 57.3
+},
+"frei/pad Lesung Harris Microscope": {
+"flach": 0.004,
+"hell": 777,
+"lang": 4.351,
+"laut": -11.8,
+"lufs": -20.0,
+"radio": -1.28,
+"sicher": 0.87,
+"ton": 54.94
+},
+"frei/pad Lesung Harris Molecule": {
+"flach": 0.0,
+"hell": 457,
+"lang": 3.486,
+"laut": -11.7,
+"lufs": -20.0,
+"radio": -2.21,
+"sicher": 0.5,
+"ton": 57.75
+},
+"frei/pad Lesung Harris Other Universes": {
+"flach": 0.002,
+"hell": 630,
+"lang": 6.149,
+"laut": -13.6,
+"lufs": -20.0,
+"radio": -1.65,
+"sicher": 0.99,
+"ton": 56.08
+},
+"frei/pad Lesung Harris Pleasurable": {
+"flach": 0.003,
+"hell": 643,
+"lang": 4.105,
+"laut": -12.3,
+"lufs": -20.0,
+"radio": -1.7,
+"sicher": 0.67,
+"ton": 57.55
+},
+"frei/pad Lesung Harris Rates Of Vibration": {
+"flach": 0.007,
+"hell": 1128,
+"lang": 1.676,
+"laut": -12.3,
+"lufs": -20.0,
+"radio": -1.1,
+"sicher": 0.5,
+"ton": 58.01
+},
+"frei/pad Lesung Harris What Is Life": {
+"flach": 0.005,
+"hell": 773,
+"lang": 4.015,
+"laut": -12.0,
+"lufs": -20.0,
+"radio": -1.2,
+"sicher": 0.82,
+"ton": 52.95
+},
+"frei/pad Lesung Harris Wonderful Potion": {
+"flach": 0.001,
+"hell": 530,
+"lang": 3.903,
+"laut": -12.5,
+"lufs": -20.0,
+"radio": -2.64,
+"sicher": 0.64,
+"ton": 54.7
 },
 "frei/pad Lesung Heraklit After Death": {
 "flach": 0.002,
@@ -8129,6 +8289,206 @@
 "sicher": 0.63,
 "ton": 41.69
 },
+"frei/pad Lesung Kapfer Blackness": {
+"flach": 0.002,
+"hell": 710,
+"lang": 1.568,
+"laut": -12.9,
+"lufs": -20.0,
+"radio": -0.37,
+"sicher": 0.6,
+"ton": 48.38
+},
+"frei/pad Lesung Kapfer Consciousness": {
+"flach": 0.003,
+"hell": 1042,
+"lang": 1.737,
+"laut": -13.0,
+"lufs": -20.0,
+"radio": -0.84,
+"sicher": 0.94,
+"ton": 50.53
+},
+"frei/pad Lesung Kapfer Intoxicated": {
+"flach": 0.003,
+"hell": 904,
+"lang": 3.902,
+"laut": -10.5,
+"lufs": -20.0,
+"radio": -0.12,
+"sicher": 0.6,
+"ton": 51.0
+},
+"frei/pad Lesung Kapfer Something Snapped": {
+"flach": 0.004,
+"hell": 1200,
+"lang": 2.805,
+"laut": -12.6,
+"lufs": -20.0,
+"radio": -1.14,
+"sicher": 0.58,
+"ton": 46.9
+},
+"frei/pad Lesung Lovecraft Ecstatic Fear": {
+"flach": 0.004,
+"hell": 682,
+"lang": 2.055,
+"laut": -14.3,
+"lufs": -20.0,
+"radio": -4.15,
+"sicher": 0.5,
+"ton": 46.88
+},
+"frei/pad Lesung Lovecraft Mad Or Sane": {
+"flach": 0.002,
+"hell": 420,
+"lang": 3.584,
+"laut": -14.6,
+"lufs": -20.0,
+"radio": -3.83,
+"sicher": 0.5,
+"ton": 48.75
+},
+"frei/pad Lesung Lovecraft No Reality": {
+"flach": 0.001,
+"hell": 322,
+"lang": 4.19,
+"laut": -14.3,
+"lufs": -20.0,
+"radio": -6.56,
+"sicher": 0.6,
+"ton": 52.54
+},
+"frei/pad Lesung Lovecraft Reality Or Illusion": {
+"flach": 0.001,
+"hell": 299,
+"lang": 6.189,
+"laut": -15.0,
+"lufs": -20.01,
+"radio": -6.93,
+"sicher": 0.58,
+"ton": 45.97
+},
+"frei/pad Lesung Lovecraft Strange Phantasms": {
+"flach": 0.001,
+"hell": 319,
+"lang": 5.26,
+"laut": -13.4,
+"lufs": -20.0,
+"radio": -7.26,
+"sicher": 0.5,
+"ton": 52.39
+},
+"frei/pad Lesung Lovecraft Transcended": {
+"flach": 0.001,
+"hell": 272,
+"lang": 4.459,
+"laut": -14.6,
+"lufs": -20.0,
+"radio": -6.94,
+"sicher": 0.5,
+"ton": 50.78
+},
+"frei/pad Lesung MacApp Better Than You Imagine": {
+"flach": 0.003,
+"hell": 1284,
+"lang": 1.241,
+"laut": -13.9,
+"lufs": -20.0,
+"radio": 1.5,
+"sicher": 0.6,
+"ton": 54.32
+},
+"frei/pad Lesung MacApp Broke Down Barriers": {
+"flach": 0.003,
+"hell": 1229,
+"lang": 1.757,
+"laut": -13.5,
+"lufs": -20.0,
+"radio": 1.59,
+"sicher": 0.49,
+"ton": 80.06
+},
+"frei/pad Lesung MacApp Buoyant": {
+"flach": 0.002,
+"hell": 919,
+"lang": 1.736,
+"laut": -11.1,
+"lufs": -20.01,
+"radio": 0.39,
+"sicher": 0.67,
+"ton": 49.33
+},
+"frei/pad Lesung MacApp Integrated": {
+"flach": 0.003,
+"hell": 1471,
+"lang": 1.483,
+"laut": -14.0,
+"lufs": -20.0,
+"radio": 1.37,
+"sicher": 0.79,
+"ton": 49.6
+},
+"frei/pad Lesung MacApp Other 99 Percent": {
+"flach": 0.001,
+"hell": 846,
+"lang": 4.296,
+"laut": -12.5,
+"lufs": -20.0,
+"radio": 0.72,
+"sicher": 0.5,
+"ton": 52.31
+},
+"frei/pad Lesung MacApp Strong Hallucinations": {
+"flach": 0.003,
+"hell": 1072,
+"lang": 2.883,
+"laut": -12.1,
+"lufs": -20.0,
+"radio": 0.28,
+"sicher": 0.54,
+"ton": 54.42
+},
+"frei/pad Lesung MacApp Two Levels": {
+"flach": 0.002,
+"hell": 1090,
+"lang": 3.075,
+"laut": -11.7,
+"lufs": -20.0,
+"radio": 0.93,
+"sicher": 0.5,
+"ton": 54.33
+},
+"frei/pad Lesung MacApp Unconscious Mind": {
+"flach": 0.003,
+"hell": 1142,
+"lang": 3.546,
+"laut": -12.5,
+"lufs": -20.0,
+"radio": 0.83,
+"sicher": 0.49,
+"ton": 50.83
+},
+"frei/pad Lesung MacApp Understanding Came": {
+"flach": 0.005,
+"hell": 1504,
+"lang": 1.853,
+"laut": -13.1,
+"lufs": -20.0,
+"radio": 1.22,
+"sicher": 0.64,
+"ton": 49.9
+},
+"frei/pad Lesung MacApp Yielded": {
+"flach": 0.002,
+"hell": 946,
+"lang": 1.634,
+"laut": -12.5,
+"lufs": -20.0,
+"radio": -0.27,
+"sicher": 0.49,
+"ton": 46.09
+},
 "frei/pad Lesung Menschlich All Human Beings Alike": {
 "flach": 0.0,
 "hell": 320,
@@ -8338,6 +8698,166 @@
 "radio": -6.53,
 "sicher": 0.6,
 "ton": 50.41
+},
+"frei/pad Lesung Merwin Abiding Darkness": {
+"flach": 0.007,
+"hell": 963,
+"lang": 4.599,
+"laut": -10.1,
+"lufs": -20.0,
+"radio": -2.14,
+"sicher": 0.36,
+"ton": 39.86
+},
+"frei/pad Lesung Merwin Agony": {
+"flach": 0.004,
+"hell": 533,
+"lang": 4.577,
+"laut": -12.9,
+"lufs": -20.01,
+"radio": -5.62,
+"sicher": 0.5,
+"ton": 48.68
+},
+"frei/pad Lesung Merwin Beautiful Dreams": {
+"flach": 0.004,
+"hell": 489,
+"lang": 3.294,
+"laut": -15.4,
+"lufs": -20.01,
+"radio": -3.49,
+"sicher": 0.6,
+"ton": 51.35
+},
+"frei/pad Lesung Merwin Black Wave": {
+"flach": 0.001,
+"hell": 366,
+"lang": 3.213,
+"laut": -10.2,
+"lufs": -20.0,
+"radio": -3.6,
+"sicher": 0.22,
+"ton": 87.8
+},
+"frei/pad Lesung Merwin Clamor": {
+"flach": 0.003,
+"hell": 448,
+"lang": 3.16,
+"laut": -13.9,
+"lufs": -20.0,
+"radio": -5.31,
+"sicher": 0.55,
+"ton": 44.5
+},
+"frei/pad Lesung Merwin Economic Waste": {
+"flach": 0.001,
+"hell": 394,
+"lang": 4.382,
+"laut": -11.5,
+"lufs": -20.01,
+"radio": -2.08,
+"sicher": 0.87,
+"ton": 46.51
+},
+"frei/pad Lesung Merwin Frantic": {
+"flach": 0.003,
+"hell": 617,
+"lang": 1.475,
+"laut": -13.9,
+"lufs": -20.01,
+"radio": -4.99,
+"sicher": 0.6,
+"ton": 46.52
+},
+"frei/pad Lesung Merwin Give It Up": {
+"flach": 0.001,
+"hell": 490,
+"lang": 1.658,
+"laut": -11.0,
+"lufs": -20.0,
+"radio": -3.08,
+"sicher": 0.47,
+"ton": 39.52
+},
+"frei/pad Lesung Merwin Habitual Use": {
+"flach": 0.004,
+"hell": 763,
+"lang": 4.405,
+"laut": -11.2,
+"lufs": -20.01,
+"radio": -4.89,
+"sicher": 0.6,
+"ton": 43.06
+},
+"frei/pad Lesung Merwin Keep Himself Alive": {
+"flach": 0.017,
+"hell": 1274,
+"lang": 5.373,
+"laut": -12.8,
+"lufs": -20.0,
+"radio": -3.56,
+"sicher": 0.58,
+"ton": 42.51
+},
+"frei/pad Lesung Merwin Lie And Steal": {
+"flach": 0.002,
+"hell": 601,
+"lang": 4.557,
+"laut": -13.7,
+"lufs": -20.0,
+"radio": -2.01,
+"sicher": 0.45,
+"ton": 44.13
+},
+"frei/pad Lesung Merwin Moral Sense": {
+"flach": 0.015,
+"hell": 2017,
+"lang": 1.604,
+"laut": -13.1,
+"lufs": -20.0,
+"radio": -5.24,
+"sicher": 0.74,
+"ton": 47.48
+},
+"frei/pad Lesung Merwin No Humanity": {
+"flach": 0.0,
+"hell": 235,
+"lang": 3.665,
+"laut": -14.7,
+"lufs": -20.0,
+"radio": -6.25,
+"sicher": 0.5,
+"ton": 50.06
+},
+"frei/pad Lesung Merwin Odds Are On The Drug": {
+"flach": 0.003,
+"hell": 677,
+"lang": 5.759,
+"laut": -13.7,
+"lufs": -20.0,
+"radio": -1.87,
+"sicher": 0.73,
+"ton": 55.21
+},
+"frei/pad Lesung Merwin Six Truths": {
+"flach": 0.003,
+"hell": 521,
+"lang": 2.155,
+"laut": -13.3,
+"lufs": -20.0,
+"radio": -5.39,
+"sicher": 0.6,
+"ton": 50.07
+},
+"frei/pad Lesung Merwin Triumph Of Balance Sheet": {
+"flach": 0.003,
+"hell": 780,
+"lang": 2.866,
+"laut": -14.0,
+"lufs": -20.0,
+"radio": -0.77,
+"sicher": 0.5,
+"ton": 47.19
 },
 "frei/pad Lesung Miller A Fad": {
 "flach": 0.003,
@@ -9248,6 +9768,286 @@
 "radio": -7.94,
 "sicher": 0.62,
 "ton": 47.92
+},
+"frei/pad Lesung Silverberg Chemical Assistance": {
+"flach": 0.005,
+"hell": 657,
+"lang": 4.061,
+"laut": -10.3,
+"lufs": -20.01,
+"radio": -2.31,
+"sicher": 0.41,
+"ton": 77.33
+},
+"frei/pad Lesung Silverberg Daily Nightmare": {
+"flach": 0.005,
+"hell": 944,
+"lang": 4.524,
+"laut": -10.5,
+"lufs": -20.0,
+"radio": -0.78,
+"sicher": 0.6,
+"ton": 47.31
+},
+"frei/pad Lesung Silverberg Delicious Soma": {
+"flach": 0.006,
+"hell": 788,
+"lang": 2.278,
+"laut": -13.4,
+"lufs": -20.01,
+"radio": -1.34,
+"sicher": 0.6,
+"ton": 51.34
+},
+"frei/pad Lesung Silverberg Ecstasy Inducing": {
+"flach": 0.002,
+"hell": 714,
+"lang": 4.224,
+"laut": -10.9,
+"lufs": -20.0,
+"radio": 0.14,
+"sicher": 0.5,
+"ton": 41.96
+},
+"frei/pad Lesung Silverberg Epidemic Of Sanity": {
+"flach": 0.007,
+"hell": 1035,
+"lang": 1.689,
+"laut": -8.5,
+"lufs": -20.0,
+"radio": -1.81,
+"sicher": 0.62,
+"ton": 47.95
+},
+"frei/pad Lesung Silverberg Gateway": {
+"flach": 0.001,
+"hell": 572,
+"lang": 4.512,
+"laut": -9.7,
+"lufs": -20.01,
+"radio": -0.23,
+"sicher": 0.44,
+"ton": 53.57
+},
+"frei/pad Lesung Silverberg Gorgeous East": {
+"flach": 0.001,
+"hell": 602,
+"lang": 5.488,
+"laut": -11.8,
+"lufs": -20.0,
+"radio": 0.04,
+"sicher": 0.64,
+"ton": 47.45
+},
+"frei/pad Lesung Silverberg Hedonism": {
+"flach": 0.003,
+"hell": 802,
+"lang": 1.638,
+"laut": -10.6,
+"lufs": -20.0,
+"radio": -1.43,
+"sicher": 0.6,
+"ton": 45.86
+},
+"frei/pad Lesung Silverberg Higher Phase": {
+"flach": 0.002,
+"hell": 749,
+"lang": 2.383,
+"laut": -12.0,
+"lufs": -20.0,
+"radio": -1.73,
+"sicher": 0.69,
+"ton": 46.0
+},
+"frei/pad Lesung Silverberg Magic Wand": {
+"flach": 0.001,
+"hell": 622,
+"lang": 1.735,
+"laut": -11.0,
+"lufs": -20.0,
+"radio": -0.08,
+"sicher": 0.6,
+"ton": 48.4
+},
+"frei/pad Lesung Silverberg One Big Dream": {
+"flach": 0.005,
+"hell": 729,
+"lang": 4.007,
+"laut": -12.6,
+"lufs": -20.0,
+"radio": -2.02,
+"sicher": 0.85,
+"ton": 51.98
+},
+"frei/pad Lesung Silverberg Opium Like Visions": {
+"flach": 0.004,
+"hell": 762,
+"lang": 6.192,
+"laut": -8.2,
+"lufs": -20.0,
+"radio": -0.7,
+"sicher": 0.5,
+"ton": 48.02
+},
+"frei/pad Lesung Silverberg Perpetual Trip": {
+"flach": 0.003,
+"hell": 704,
+"lang": 3.156,
+"laut": -11.2,
+"lufs": -20.0,
+"radio": -1.46,
+"sicher": 0.73,
+"ton": 43.91
+},
+"frei/pad Lesung Silverberg Real Realities": {
+"flach": 0.003,
+"hell": 683,
+"lang": 6.593,
+"laut": -7.4,
+"lufs": -20.01,
+"radio": -1.95,
+"sicher": 0.48,
+"ton": 44.62
+},
+"frei/pad Lesung Silverberg Reality Revealer": {
+"flach": 0.001,
+"hell": 585,
+"lang": 4.314,
+"laut": -11.1,
+"lufs": -20.0,
+"radio": -2.04,
+"sicher": 0.43,
+"ton": 44.47
+},
+"frei/pad Lesung Silverberg Reality Testers": {
+"flach": 0.001,
+"hell": 753,
+"lang": 1.76,
+"laut": -11.7,
+"lufs": -20.0,
+"radio": 1.33,
+"sicher": 0.6,
+"ton": 46.61
+},
+"frei/pad Lesung Silverberg Release The Emotions": {
+"flach": 0.005,
+"hell": 915,
+"lang": 4.896,
+"laut": -9.9,
+"lufs": -20.01,
+"radio": -1.13,
+"sicher": 0.6,
+"ton": 46.78
+},
+"frei/pad Lesung Silverberg Secret Desires": {
+"flach": 0.006,
+"hell": 932,
+"lang": 2.278,
+"laut": -12.8,
+"lufs": -20.0,
+"radio": -0.11,
+"sicher": 0.5,
+"ton": 52.42
+},
+"frei/pad Lesung Silverberg Shared Dreams": {
+"flach": 0.001,
+"hell": 628,
+"lang": 4.146,
+"laut": -10.9,
+"lufs": -20.0,
+"radio": -0.83,
+"sicher": 0.5,
+"ton": 43.91
+},
+"frei/pad Lesung Silverberg Sink Or Fly": {
+"flach": 0.015,
+"hell": 1591,
+"lang": 1.715,
+"laut": -12.2,
+"lufs": -20.01,
+"radio": -4.42,
+"sicher": 0.7,
+"ton": 51.48
+},
+"frei/pad Lesung Silverberg So High": {
+"flach": 0.002,
+"hell": 840,
+"lang": 2.784,
+"laut": -10.7,
+"lufs": -20.0,
+"radio": -0.23,
+"sicher": 0.74,
+"ton": 44.34
+},
+"frei/pad Lesung Silverberg Soaring Visionary": {
+"flach": 0.01,
+"hell": 956,
+"lang": 4.969,
+"laut": -10.9,
+"lufs": -20.0,
+"radio": -1.0,
+"sicher": 0.6,
+"ton": 51.71
+},
+"frei/pad Lesung Silverberg Stunning Ecstasy": {
+"flach": 0.005,
+"hell": 900,
+"lang": 2.887,
+"laut": -12.1,
+"lufs": -20.0,
+"radio": -1.04,
+"sicher": 0.6,
+"ton": 46.79
+},
+"frei/pad Lesung Silverberg Union With Cosmos": {
+"flach": 0.006,
+"hell": 849,
+"lang": 4.988,
+"laut": -11.5,
+"lufs": -20.01,
+"radio": -2.09,
+"sicher": 0.58,
+"ton": 46.31
+},
+"frei/pad Lesung Silverberg Utopiate": {
+"flach": 0.006,
+"hell": 974,
+"lang": 3.559,
+"laut": -11.1,
+"lufs": -20.0,
+"radio": -1.2,
+"sicher": 0.59,
+"ton": 45.44
+},
+"frei/pad Lesung Silverberg Wondrous Drug": {
+"flach": 0.001,
+"hell": 652,
+"lang": 3.086,
+"laut": -9.8,
+"lufs": -20.0,
+"radio": -1.1,
+"sicher": 0.5,
+"ton": 48.03
+},
+"frei/pad Lesung Stoker Senses Returned": {
+"flach": 0.004,
+"hell": 753,
+"lang": 3.64,
+"laut": -14.5,
+"lufs": -20.0,
+"radio": -4.59,
+"sicher": 0.98,
+"ton": 58.26
+},
+"frei/pad Lesung Stoker Vague Beginning": {
+"flach": 0.002,
+"hell": 509,
+"lang": 3.572,
+"laut": -12.8,
+"lufs": -20.0,
+"radio": -5.08,
+"sicher": 0.8,
+"ton": 60.23
 },
 "frei/pad Lesung Thales At His Feet": {
 "flach": 0.011,
