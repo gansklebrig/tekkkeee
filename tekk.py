@@ -155,6 +155,53 @@ def version():
         return "?"
 
 
+START_MARKE = os.path.join(DATEN, "start-versuche")       # zählt Starts, die nicht bis zu einem ruhigen Lauf kamen
+NOTSTART_AB = 2                                            # so viele missglückte Starts hintereinander, dann der Notstart
+
+
+def notstart_pruefen():
+    """Stürzt die Oberfläche zweimal hintereinander gleich nach dem Start ab, liegt es fast immer an einer gespeicherten Datei
+    (Einstellungen, letzter Stand), die diese Version nicht verträgt – dann käme man ohne Rechner nie wieder hinein: jeder
+    Start endet im Mischpult. Der dritte Start legt beide Dateien beiseite (….beschaedigt.json, nichts wird gelöscht) und
+    beginnt mit den Grundeinstellungen. Die Marke verschwindet, sobald die Oberfläche einige Sekunden ruhig lief.
+    → Hinweis für den Bildschirm oder None"""
+    try:
+        with open(START_MARKE, encoding="utf-8") as f:
+            n = int(f.read().strip() or 0)
+    except (OSError, ValueError):
+        n = 0
+    hinweis = None
+    if n >= NOTSTART_AB:
+        weg = []
+        for pfad in (EINST, AKTUELL):
+            try:
+                os.replace(pfad, pfad[:-5] + ".beschaedigt.json")
+                weg.append(os.path.basename(pfad))
+            except OSError:
+                pass
+        n = 0
+        if weg:
+            protokoll(f"Notstart: die Oberfläche kam {NOTSTART_AB}-mal nicht hoch – {' und '.join(weg)} beiseitegelegt (….beschaedigt.json), Start mit Grundeinstellungen")
+            hinweis = "Notstart: die Tekk-Maschine kam nicht hoch – Einstellungen und letzter Stand sind beiseitegelegt, es geht mit den Grundwerten weiter"
+    try:
+        os.makedirs(DATEN, exist_ok=True)
+        with open(START_MARKE, "w", encoding="utf-8") as f:
+            f.write(str(n + 1))
+    except OSError:
+        pass
+    return hinweis
+
+
+def start_geglueckt():
+    """die Oberfläche läuft: die Marke kann weg (eigener Faden – nichts an der Karte hält die Oberfläche auf)"""
+    def weg():
+        try:
+            os.remove(START_MARKE)
+        except OSError:
+            pass
+    threading.Thread(target=weg, daemon=True, name="tm-startmarke").start()
+
+
 def midi_umstellen(e):
     """Einmalig (1.04): ältere Einstellungen auf den sicheren MIDI-Stand bringen. Auf der Bühne spielte die Handpan wahllos und
     laut die gewählte Spur. Jetzt: gespielte Noten nur mithören, keine Noten der
@@ -191,6 +238,12 @@ def json_laden(pfad, standard):
     for k, v in neu.items():
         if k in standard and not _typ_passt(standard[k], v):
             continue
+        if isinstance(v, float) and not (v == v and abs(v) < 1e12):     # NaN/unendlich stehen nie zu Recht in der Datei
+            continue
+        if k in standard and isinstance(standard[k], int) and not isinstance(standard[k], bool) and isinstance(v, float):
+            if v != int(v):                                # Zähler und Nummern (Stotter-Art, Kanal …) sind ganze Zahlen: 3.7 wäre später ein Absturz
+                continue
+            v = int(v)
         e[k] = v
     return e
 
@@ -659,6 +712,8 @@ class App:
         self.regler_fx, self.regler_fx_an = "stutter", False
         if self.e.get("regler_stand") != self.REGLER_STAND:    # die Auswahl der Drehregler wurde neu geordnet – alte Wahl verwerfen
             self.e["regler_wahl"], self.e["regler_stand"] = {}, self.REGLER_STAND
+        self.e["regler_wahl"] = {k_: v_ for k_, v_ in self.e["regler_wahl"].items()         # (beschädigte Datei: nur echte Nummern bleiben)
+                                 if isinstance(v_, int) and not isinstance(v_, bool) and v_ > 0}
         if self.e.get("ueb_stand") != 2:                       # seit 0.27 gibt es die weichen Übergänge: einmalig auf „von selbst“ stellen
             self.e["ueb_art"], self.e["ueb_stand"] = "", 2
         self.rec = False
@@ -700,10 +755,19 @@ class App:
         self.ruhe_dreh_bis = 0.0           # nach dem Wecken per Drehregler: die restlichen Rasten kurz schlucken
         self.ruhe_wunsch = 0.0             # „Ruhebild jetzt zeigen“ (Menü oder Hotkey): kommt, sobald nichts mehr gehalten wird
         self.ruhe_sofort = False           # … dann darf die Party gleich kommen, wenn Musik läuft
+        start_hinweis = None
         try:
             self.projekt = M.laden(AKTUELL)
-        except (OSError, ValueError, KeyError, TypeError):
+        except OSError:
             self.projekt = PR.werk("Hüpfburg")
+        except (ValueError, KeyError, TypeError) as e_:        # beschädigter Zwischenstand: beiseitelegen (nicht überschreiben), neu anfangen
+            self.projekt = PR.werk("Hüpfburg")
+            try:
+                os.replace(AKTUELL, os.path.join(DATEN, "aktuell.beschaedigt.json"))
+            except OSError:
+                pass
+            protokoll(f"Oberfläche: der letzte Stand (aktuell.json) ließ sich nicht lesen ({e_}) – liegt jetzt als aktuell.beschaedigt.json da")
+            start_hinweis = "Der letzte Stand ließ sich nicht lesen – es geht mit „Hüpfburg“ weiter (die Datei liegt als aktuell.beschaedigt.json da)"
         try:
             os.remove(UI_SOCK)
         except OSError:
@@ -723,6 +787,8 @@ class App:
         elif erster_start:
             json_speichern(EINST, self.e)
             self.melde("Willkommen! PLAY startet das Preset „Hüpfburg“ · MENU → Kurzanleitung erklärt alles", 12)
+        if start_hinweis:
+            self.melde(start_hinweis, 12)
 
     # ------------------------------------------------------------------ Grundlagen
     def bild_neu(self):
@@ -1555,6 +1621,7 @@ class App:
         if an and self.dauertest_sperrt("Mitschnitt"):
             return
         self.mitschnitt = an
+        self.mitschnitt_zeit = time.monotonic()
         self.ton.cmd(c="mitschnitt", an=an)
         if an:
             self.melde("Mitschnitt läuft (WAV in „aufnahmen“)")
@@ -2971,15 +3038,15 @@ class App:
               {"text": "Nach Updates suchen", "wert": self.update_text, "ok": lambda: self.update_ok() or self.update_suchen()},
               {"text": "Update-Kanal", "wert": lambda: "Test (immer das Neueste)" if e["update_kanal"] == "test" else "Stabil (geprüft)", "dreh": wahl("update_kanal", ["stabil", "test"], False)},
               {"text": "Beim Start nach Updates suchen", "wert": janein("update_check"), "dreh": schalter("update_check", False)},
-              {"text": "Alte Update-Dateien aufräumen", "wert": self.aufraeum_text, "ok": self.aufraeumen},
+              {"text": "Alte Update-Dateien aufräumen", "wert": lambda: self.spaet_wert("aufraeumen", self.aufraeum_text), "ok": self.aufraeumen},
               {"kopf": True, "text": "Gerät"},
               netzwahl.menue_zeile(self),
               bluetoothwahl.menue_zeile(self),
               {"text": "Protokoll (was dem Ton zuletzt passiert ist)", "ok": self.protokoll_liste},
-              {"text": "Fehlerberichte an GitHub (antippen = Test senden)", "wert": self.bericht_text, "ok": self.bericht_test},
+              {"text": "Fehlerberichte an GitHub (antippen = Test senden)", "wert": lambda: self.spaet_wert("bericht", self.bericht_text), "ok": self.bericht_test},
               {"text": "Bewertungen mitsenden – hilft, den Würfel zu verbessern (antippen = jetzt senden)", "wert": janein("bewertungen_senden"), "dreh": schalter("bewertungen_senden", False),
                "ok": lambda: self.geschmack_senden(sofort=True)},
-              {"text": "Klang-Pack: eigene gekaufte Klänge für Dark Psy und Psycore (antippen = holen)", "wert": self.pack_text, "ok": self.pack_holen},
+              {"text": "Klang-Pack: eigene gekaufte Klänge für Dark Psy und Psycore (antippen = holen)", "wert": lambda: self.spaet_wert("pack", self.pack_text, 2.0), "ok": self.pack_holen},
               {"text": "Kurzanleitung", "ok": lambda: (setattr(self, "liste", None), setattr(self, "hilfe", True))},
               {"text": "Neu starten", "ok": lambda: self.programm([BEFEHL, "neustart"], "Neustart")},
               {"text": "Ausschalten", "farbe": B.ROT, "ok": lambda: self.programm([BEFEHL, "aus"], "Ausschalten")}]
@@ -3010,7 +3077,7 @@ class App:
             zeilen.append({"text": "MIDI-Weg wird gelesen …", "farbe": B.TX2})
         zeilen.append({"text": "MIDI-Weg als Bild ▸", "ok": lambda: self.mixseite_zeigen(2)})
         zeilen.append({"text": "Bühnen-Check ▸ (spielt einen Testton)", "ok": lambda: self.mixseite_zeigen(1)})
-        zeilen.append({"text": "Gemeinsame Bibliothek", "wert": lambda: zg.herkunft(), "farbe": B.TX2})
+        zeilen.append({"text": "Gemeinsame Bibliothek", "wert": lambda: self.spaet_wert("zg", zg.herkunft, 30.0), "farbe": B.TX2})
         return zeilen
 
     def mixseite_zeigen(self, n):
@@ -3233,12 +3300,51 @@ class App:
             return True
         return False
 
+    def spaet_wert(self, name, rechnen, alle=4.0):
+        """Wert einer Menü-Zeile, für den die Karte gelesen werden muss (Update-Reste zählen, Berichte, Klang-Pack): ein
+        Hintergrund-Faden rechnet ihn höchstens alle paar Sekunden, die Zeile zeigt den letzten Stand. Die Zeilen-Werte werden
+        bei JEDEM Bild gefragt – bis 1.30 las das Menü dabei jedes Mal die Karte (mit einer liegengebliebenen Update-Datei
+        prüfte es sie bei jedem Bild ganz durch: das Menü stockte, Lied-Kette und Regie kamen zu spät)."""
+        alle_ = self.__dict__.setdefault("_spaet", {})
+        c = alle_.get(name)
+        if c is None:
+            c = alle_[name] = {"text": "…", "zeit": -1e9, "lauf": False}
+        if not c["lauf"] and time.monotonic() - c["zeit"] > alle:
+            c["lauf"] = True
+
+            def lauf():
+                try:
+                    c["text"] = str(rechnen())
+                except Exception as e:
+                    c["text"] = "?"
+                    print("Menü-Wert", name, repr(e), file=sys.stderr)
+                c["zeit"] = time.monotonic()
+                c["lauf"] = False
+            threading.Thread(target=lauf, daemon=True, name="tm-wert-" + name).start()
+        return c["text"]
+
+    def spaet_neu(self, name):
+        """nach einer Aktion: den Wert gleich neu rechnen lassen"""
+        c = self.__dict__.get("_spaet", {}).get(name)
+        if c:
+            c["zeit"] = -1e9
+
     def aufraeum_text(self):
         weg = akt.bestand()["weg"]
         return "nichts zu tun" if not weg else f"{len(weg)} Dinge · {akt.groesse_text(sum(g for _, g, _ in weg))}"
 
     def aufraeumen(self):
-        self.melde(f"{akt.groesse_text(akt.aufraeumen(akt.bestand()['weg']))} freigegeben")
+        if getattr(self, "aufraeum_lauf", None) and self.aufraeum_lauf.is_alive():
+            return
+
+        def lauf():                                         # Löschen von 150 MB auf der Karte kann Sekunden dauern: nie im Faden der Oberfläche
+            try:
+                self.melde(f"{akt.groesse_text(akt.aufraeumen(akt.bestand()['weg']))} freigegeben")
+            except Exception as e:
+                self.melde(f"Aufräumen ging nicht: {e}"[:80], 5)
+            self.spaet_neu("aufraeumen")
+        self.aufraeum_lauf = threading.Thread(target=lauf, daemon=True, name="tm-aufraeumen")
+        self.aufraeum_lauf.start()
 
     def sichern(self):
         """Zwischenstand des Tracks – der eigene Schreib-Faden bringt ihn auf die Karte, die Oberfläche wartet nie darauf."""
@@ -4861,6 +4967,10 @@ class App:
         if self.ton.neu:
             self.ton.neu = False
             self.alles_senden()
+            if self.mitschnitt:                             # der Ton musste neu starten, während der Mitschnitt lief: in einer neuen Datei weiter
+                self.mitschnitt_zeit = jetzt                # (bis 1.30 stand weiter „läuft“ da, aufgenommen wurde aber nichts mehr)
+                self.ton.cmd(c="mitschnitt", an=True)
+                self.melde("Mitschnitt läuft in einer neuen Datei weiter (der Ton war neu gestartet)", 6)
             if getattr(self.ton, "spielte", False):         # der Ton musste mitten im Spiel neu starten: von selbst weiterspielen
                 self.ton.spielte = False
                 self.play(True)
@@ -4894,6 +5004,10 @@ class App:
             self.geheilt = self.z[40]
             self.melde("Der Klang-Kern hat sich nach einem Rechenfehler selbst zurückgesetzt – ein Bericht wird gesendet", 8)
             bericht.anlegen_spaeter(DATEN, "kern-geheilt", "Der Klang-Kern hat einen Rechenfehler (NaN/Überlauf) bemerkt und sich zurückgesetzt.", version(), self.lage_text())
+        if self.mitschnitt and self.z and not self.z[69] and self.ton.bereit and not self.ton.wartend and jetzt - getattr(self, "mitschnitt_zeit", 0.0) > 3.0:
+            self.mitschnitt = False                         # die Ton-Maschine nimmt nicht (mehr) auf – z. B. Karte voll: Anzeige und REC-Licht folgen
+            if jetzt >= self.toast[1]:
+                self.melde("Mitschnitt ist beendet – die Ton-Maschine nimmt nicht mehr auf", 6)
         if self.z and self.z[63] > self.werk[0]:
             self.werk = (self.z[63], self.werk[1])
         if self.ton.neu:
@@ -5069,13 +5183,38 @@ class App:
         if not os.environ.get("TM_KEINE_BERICHTE"):
             bericht.starten(DATEN)
             threading.Timer(25.0, lambda: self.pack_holen(leise=True)).start()     # fehlt nach einem Update etwas vom Klang-Pack: still nachholen
+        fehler_zeiten = []
         while self.laeuft:
             try:
                 self.bild(ansichten)
-            except Exception:                               # Absturz der Oberfläche: Bericht schreiben, dann wie bisher enden (der Dienst startet neu)
+                if self.bilder == 150:                      # einige Sekunden ruhig gelaufen: der Start ist geglückt (siehe notstart_pruefen)
+                    start_geglueckt()
+            except Exception:
+                # Fehler in der Oberfläche. Bis 1.30 endete sie hier sofort – und mit ihr die Ton-Maschine: die Musik riss ab.
+                # Jetzt: Bericht schreiben, alles Offene schließen (Liste, Hilfe, gehaltene Tasten und Effekte) und weiterlaufen.
+                # Erst wenn es gleich wieder und wieder passiert (dreimal in 20 s), enden wie bisher – dann hilft nur der Neustart.
                 import traceback
-                bericht.anlegen(DATEN, "absturz", "Die Oberfläche ist abgestürzt:\n" + traceback.format_exc()[-6000:], version(), self._lage_sicher())
-                raise
+                tb = traceback.format_exc()
+                jetzt = time.monotonic()
+                fehler_zeiten = [t for t in fehler_zeiten if jetzt - t < 20.0] + [jetzt]
+                print(tb, file=sys.stderr)
+                if len(fehler_zeiten) >= 3 or self.bilder < 5:
+                    bericht.anlegen(DATEN, "absturz", "Die Oberfläche ist abgestürzt:\n" + tb[-6000:], version(), self._lage_sicher())
+                    raise
+                bericht.anlegen_spaeter(DATEN, "absturz", "Fehler in der Oberfläche – abgefangen, die Musik lief weiter:\n" + tb[-6000:], version(), self._lage_sicher())
+                protokoll("Oberfläche: Fehler abgefangen, läuft weiter – " + tb.strip().splitlines()[-1][:160])
+                self.fehler_abgefangen = getattr(self, "fehler_abgefangen", 0) + 1
+                try:
+                    self.liste, self.hilfe, self.halt, self.rec_halt, self.rollen = None, False, None, None, None
+                    self.zonen.aktiv = None
+                    self.gedrueckt.clear()
+                    self.alles_loslassen()
+                except Exception:
+                    pass
+                self.melde("Ein Fehler in der Oberfläche wurde abgefangen – die Musik läuft weiter, ein Bericht wird gesendet", 8)
+                self.bild_zeit = time.monotonic()
+                self.uhr.tick(30)
+                continue
             mastering.pruefen(self)                         # Stil gewechselt oder Last zu hoch: Mastering nachführen (nie blockierend)
             # volle Bildrate nur, wenn etwas passiert: es läuft Musik, jemand bedient, eine Meldung steht da
             jetzt = time.monotonic()
@@ -5084,6 +5223,10 @@ class App:
         self.ende()
 
     def ende(self):
+        try:                                                    # sauber beendet: kein missglückter Start
+            os.remove(START_MARKE)
+        except OSError:
+            pass
         _sync_letzt.clear()                                     # beim Beenden: der letzte Stand wird sicher auf die Karte gezwungen
         self.sichern()
         json_speichern(EINST, self.e)
@@ -5102,7 +5245,10 @@ class App:
 
 def main():
     import signal
+    hinweis = notstart_pruefen()
     app = App()
+    if hinweis:
+        app.melde(hinweis, 15)
     signal.signal(signal.SIGTERM, lambda *a: setattr(app, "laeuft", False))
     app.lauf()
 

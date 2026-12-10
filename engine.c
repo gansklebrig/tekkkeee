@@ -369,6 +369,10 @@ static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_ab
         float m = midi_abs ? note : E.g[G_ROOT] + E.g[G_TRANSPOSE] + note + 12.0f * t->p[P_OCT];
         m += t->p[P_TUNE];
         float f = 440.0f * powf(2.0f, (m - 69.0f) / 12.0f);
+        /* nie über ein Fünftel der Abtastrate (9,6 kHz): höher gestimmt (hohe MIDI-Note + Oktave + Stimmung + Akkord) liefe die
+           Welle schneller als die Abtastung – die Phase wüchse ohne Grenze und die Spur gäbe riesige Werte in die Summe */
+        if (!(f < 0.2f * (float)E.sr)) f = 0.2f * (float)E.sr;
+        if (f < 1.0f) f = 1.0f;
         t->ftarget = f; t->lastmidi = m;
         if (!(slide && t->gate && t->active)) {
             if (t->p[P_GLIDE] < 0.01f || !t->active) t->freq = f;
@@ -1442,7 +1446,10 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         float ig = E.g[G_IN_GAIN], mon = E.g[G_IN_MON], idl = E.g[G_IN_DLY], irv = E.g[G_IN_REV]; float tune = E.g[G_IN_TUNE];
         float vg = E.g[G_IN_VOR];
         for (int i = 0; i < n; i++) {
-            float l = weich_grenze(inL[off + i] * vg) * ig, r = weich_grenze((inR ? inR[off + i] : inL[off + i]) * vg) * ig, m = 0.5f * (l + r);
+            float el = inL[off + i], er = inR ? inR[off + i] : el;
+            if (!(el > -64.0f && el < 64.0f)) el = 0;               /* NaN/unendlich von einem kaputten Gerät: nie in die Summe (sonst schweigt alles) */
+            if (!(er > -64.0f && er < 64.0f)) er = 0;
+            float l = weich_grenze(el * vg) * ig, r = weich_grenze(er * vg) * ig, m = 0.5f * (l + r);
             if (tune > 0.001f) { m = at_schritt(m, tune); l = r = m; }     /* gestimmte Stimme: mono, auf beide Seiten */
             float a = fabsf(m); if (a > E.inpeak) E.inpeak = a;
             oL[off + i] += l * mon; oR[off + i] += r * mon; sd[i] += m * idl; sr_[i] += m * irv;
@@ -1787,10 +1794,25 @@ static void heilen(void) {
     for (int i = 0; i < NT; i++) {
         Trk *t = &E.t[i]; t->f.ic1 = t->f.ic2 = 0; t->active = 0; t->gate = 0; t->aenv = t->fenv = 0; t->sv[0].on = t->sv[1].on = 0;
         t->cut_s = t->p[P_CUT]; t->vol_s = t->p[P_VOL]; t->freq = t->ftarget = 110; t->peak = 0;
+        t->hf.ic1 = t->hf.ic2 = 0;
     }
+    memset(&AT, 0, sizeof(AT));
     ms_leeren();
     regie_leeren();
     E.geheilt++;
+}
+
+/* Der Ausgang ist immer auf ±1 begrenzt – ein aufgeschaukelter Zustand im Inneren (Filter bei 1e20, ein NaN im Pegelmesser)
+   fiele dort nicht auf, klänge aber als Dauer-Knacken oder Stille und bliebe bis zum Neustart. Darum je Block ein Blick auf
+   die Zustände der Summe (ein paar Vergleiche): gesund liegen sie weit unter 100. */
+static inline int ok_(float x, float g) { return x > -g && x < g; }
+static int innen_kaputt(void) {
+    for (int c = 0; c < 2; c++) {
+        if (!ok_(E.mf[c].ic1, 1e6f) || !ok_(E.mf[c].ic2, 1e6f) || !ok_(E.bf[c].ic1, 1e6f) || !ok_(E.bf[c].ic2, 1e6f)) return 1;
+        if (!ok_(E.gx[c], 1e6f) || !ok_(E.gy[c], 1e6f) || !ok_(E.dlp[c], 1e6f) || !ok_(E.dhp[c], 1e6f)) return 1;
+        for (int j = 0; j < 4; j++) if (!ok_(E.cst[c][j], 1e6f)) return 1;
+    }
+    return !ok_(E.kdet, 1e12f) || !ok_(E.kmit, 300.0f) || !ok_(E.kgr, 300.0f) || !ok_(AT.lp, 1e6f) || !ok_(AT.halbton, 1e3f);
 }
 
 static void verarbeiten(int n, const float *inL, const float *inR, float *oL, float *oR, const MEv *mi, int nmi, MEv *mo, int *nmo, int maxmo) {
@@ -1842,6 +1864,7 @@ void tm_process(int n, const float *inL, const float *inR, float *oL, float *oR,
     verarbeiten(n, inL, inR, oL, oR, mi, nmi, mo, nmo, maxmo);
     int kaputt = 0;
     for (int i = 0; i < n; i++) if (!(oL[i] >= -1.0f && oL[i] <= 1.0f) || !(oR[i] >= -1.0f && oR[i] <= 1.0f)) { kaputt = 1; break; }
+    if (!kaputt && innen_kaputt()) kaputt = 1;
     if (kaputt) {                                               /* darf nie passieren – falls doch: einen Block Stille, alles frisch, weiter */
         memset(oL, 0, n * sizeof(float)); memset(oR, 0, n * sizeof(float));
         heilen();

@@ -168,6 +168,41 @@ time.sleep(2.5)
 pruef(zustand()[0] == 0, "Slave: fremdes Stop hält an")
 pruef(zustand()[66] == 0 or True, f"Aussetzer: {zustand()[66]}")
 
+# Ein MIDI-Gerät wird aus- und wieder eingesteckt (Kabel gewackelt, TR-8S aus- und eingeschaltet): sein Anschluss kommt mit
+# demselben Namen wieder. Eingang UND Ausgang müssen von selbst wieder verbunden sein – bis 1.31 blieb der Eingang tot
+# (kein Takt, keine Noten), bis die Ton-Maschine neu startete.
+def _geraet():
+    g = jack.Client("steckgeraet", no_start_server=True)
+    q_ = g.midi_outports.register("in-hw-2-0-0-TR-8S", is_physical=True, is_terminal=True)
+    z_ = g.midi_inports.register("out-hw-2-0-0-TR-8S", is_physical=True, is_terminal=True)
+    g.activate()
+    return g, q_, z_
+
+
+def _verbunden(g, port, sek=9.0):
+    ende_ = time.time() + sek
+    while time.time() < ende_:
+        try:
+            if any(x.name.startswith("tekk:") for x in g.get_all_connections(port)):
+                return True
+        except jack.JackError:
+            pass
+        time.sleep(0.2)
+    return False
+
+
+g_, q_, z_ = _geraet()
+pruef(_verbunden(g_, q_) and _verbunden(g_, z_), "eingestecktes Gerät: Eingang und Ausgang werden verbunden")
+for runde_ in (1, 2):
+    g_.deactivate()
+    g_.close()
+    time.sleep(3.0)
+    g_, q_, z_ = _geraet()
+    pruef(_verbunden(g_, q_), f"aus- und wieder eingesteckt ({runde_}): der Eingang ist wieder verbunden (Takt und Noten kommen wieder an)")
+    pruef(_verbunden(g_, z_), f"aus- und wieder eingesteckt ({runde_}): der Ausgang ist wieder verbunden")
+g_.deactivate()
+g_.close()
+
 cmd(c="ende")
 try:
     proc.wait(timeout=5)

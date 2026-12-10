@@ -352,29 +352,79 @@ def _packen(projekt):
     return p
 
 
+# Form der Angaben, die außer Mustern, Spuren und Reglern im Projekt stehen (alles, was Würfel und Regie dazulegen).
+# str/int/float = so ein Wert · [x] = Liste aus x · {…} = Verzeichnis mit diesen Schlüsseln · None erlaubt, wo es dabeisteht.
+_ZAHL = (int, float)
+_FORM = {"name": str, "stil": str, "skala": str, "art": str, "bau": str, "form": str, "spielart": str, "hiphop_art": str, "mastering": str,
+         "saat": int, "grundton": int, "titel": [str], "formen_zuletzt": [str], "ausreisser": [str], "folge": [int], "kette_teil": [int],
+         "kette_teil_zu": [int], "gehalten": [int], "teile": [{"name": str, "rolle": str, "energie": _ZAHL, "takte": int}],
+         "melodie": {"art": (str, type(None)), "form": (str, type(None)), "motiv": (str, type(None)), "quelle": (str, type(None)),
+                     "text": (str, type(None)), "zitat": (str, type(None))}}
+
+
+def _form_passt(v, form):
+    if isinstance(form, list):
+        return isinstance(v, list) and all(_form_passt(x, form[0]) for x in v)
+    if isinstance(form, dict):
+        return isinstance(v, dict) and all(_form_passt(v[k], f) for k, f in form.items() if k in v)
+    if isinstance(v, bool) or (isinstance(v, float) and (v != v or abs(v) > 1e9)):
+        return False
+    return isinstance(v, form)
+
+
+def _zahl_oder(v, std):
+    """eine brauchbare Zahl – sonst der Grundwert (eine beschädigte Datei darf nie „schnell“ als Tempo liefern)"""
+    return v if isinstance(v, _ZAHL) and not isinstance(v, bool) and v == v and abs(v) < 1e9 else std
+
+
 def _entpacken(p):
+    """Gespeichertes Projekt → vollständiges Projekt. Verträgt ältere Dateien (fehlende Angaben = Grundwert) und beschädigte:
+    was die falsche Form hat, fällt auf den Grundwert zurück oder wird weggelassen – nie kommt ein Projekt heraus, an dem
+    später die Oberfläche abstürzt (bis 1.30 genügte ein falscher Wert in aktuell.json, und das Programm startete nie mehr)."""
+    if not isinstance(p, dict):
+        raise ValueError("keine Projekt-Datei")
     basis = neues_projekt()
     for k, v in p.items():
-        if k not in ("muster", "spuren", "g"):
+        if k not in ("muster", "spuren", "g") and (k not in _FORM or _form_passt(v, _FORM[k])):
             basis[k] = v
-    basis["g"].update({k: v for k, v in (p.get("g") or {}).items() if k in G_STANDARD})
-    for i, sp in enumerate((p.get("spuren") or [])[:NT]):
+    basis["grundton"] = int(basis["grundton"]) % 12
+    if basis["skala"] not in SKALEN:
+        basis["skala"] = "Moll"
+    g_ = p.get("g") if isinstance(p.get("g"), dict) else {}
+    basis["g"].update({k: _zahl_oder(v, G_STANDARD[k]) for k, v in g_.items() if k in G_STANDARD})
+    spuren_ = p.get("spuren") if isinstance(p.get("spuren"), list) else []
+    for i, sp in enumerate(spuren_[:NT]):
+        if not isinstance(sp, dict):
+            continue
         basis["spuren"][i]["name"] = str(sp.get("name", basis["spuren"][i]["name"]))[:12]
-        basis["spuren"][i]["eigen"] = str(sp.get("eigen", ""))
-        basis["spuren"][i]["p"].update({k: v for k, v in (sp.get("p") or {}).items() if k in P_STANDARD})
-    for i, m in enumerate((p.get("muster") or [])[:NPAT]):
+        basis["spuren"][i]["eigen"] = sp.get("eigen", "") if isinstance(sp.get("eigen", ""), str) else ""
+        p_ = sp.get("p") if isinstance(sp.get("p"), dict) else {}
+        basis["spuren"][i]["p"].update({k: _zahl_oder(v, basis["spuren"][i]["p"][k]) for k, v in p_.items() if k in P_STANDARD})
+    muster_ = p.get("muster") if isinstance(p.get("muster"), list) else []
+    for i, m in enumerate(muster_[:NPAT]):
+        if not isinstance(m, dict):
+            continue
+        m = dict(m)
+        m["len"] = _zahl_oder(m.get("len", 16), 16)
+        m["tlen"] = [_zahl_oder(x, 0) for x in m["tlen"]] if isinstance(m.get("tlen"), list) else []
+        m["dichte"] = [_zahl_oder(x, 100) for x in m["dichte"]] if isinstance(m.get("dichte"), list) else []
+        if not isinstance(m.get("auto"), dict):
+            m["auto"] = {}
+        if not isinstance(m.get("spuren"), list):
+            m["spuren"] = []
         ziel = basis["muster"][i]
         ziel["len"] = max(1, min(NSTEP, int(m.get("len", 16))))
         ziel["tlen"] = ([max(0, min(NSTEP, int(x))) for x in m.get("tlen", [])] + [0] * NT)[:NT]
         ziel["dichte"] = ([max(5, min(100, int(x))) for x in m.get("dichte", [])] + [100] * NT)[:NT]
         for key, werte in (m.get("auto") or {}).items():
             if auto_ziel(key) and isinstance(werte, dict):
-                ziel["auto"][key] = {str(int(k)): float(v) for k, v in werte.items() if str(k).isdigit() and int(k) < NSTEP}
+                ziel["auto"][key] = {str(int(k)): float(v) for k, v in werte.items()
+                                     if str(k).isdigit() and int(k) < NSTEP and _zahl_oder(v, None) is not None}
         for t, sp in enumerate((m.get("spuren") or [])[:NT]):
             for k, s in (sp.items() if isinstance(sp, dict) else []):
-                if str(k).isdigit() and int(k) < NSTEP and isinstance(s, list) and s:
-                    ziel["spuren"][t][int(k)] = voll(s)
-    basis["akt"] = max(0, min(NPAT - 1, int(basis.get("akt", 0))))
+                if str(k).isdigit() and int(k) < NSTEP and isinstance(s, list) and s and all(_zahl_oder(x, None) is not None for x in s[:7]):
+                    ziel["spuren"][t][int(k)] = [int(x) for x in voll(s)]
+    basis["akt"] = max(0, min(NPAT - 1, int(_zahl_oder(basis.get("akt", 0), 0))))
     basis["kette"] = [int(x) for x in basis.get("kette", []) if isinstance(x, int) and 0 <= x < NPAT][:32]
     kn = basis.get("kette_n") if isinstance(basis.get("kette_n"), list) else []
     basis["kette_n"] = ([max(1, min(16, int(x))) if isinstance(x, int) else 1 for x in kn] + [1] * 32)[:len(basis["kette"])]
@@ -402,8 +452,19 @@ def speichern(pfad, projekt):
 
 
 def laden(pfad):
+    """→ Projekt. Lässt sich die Datei nicht lesen oder ist sie beschädigt: OSError oder ValueError – nie etwas anderes."""
     with open(pfad, encoding="utf-8") as f:
-        return _entpacken(json.load(f))
+        roh = json.load(f)
+    try:
+        p = _entpacken(roh)
+        for _ in befehle(p):                           # Probe: lässt sich alles an die Ton-Maschine schicken und wieder speichern?
+            pass
+        _packen(p)
+    except ValueError:
+        raise
+    except Exception as e:                             # (AttributeError, TypeError, struct.error … – alles heißt: beschädigt)
+        raise ValueError(f"Projekt-Datei beschädigt ({type(e).__name__}: {e})")
+    return p
 
 
 def projekte(ordner):

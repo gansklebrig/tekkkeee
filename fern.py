@@ -36,6 +36,8 @@ def stand(app):
 def ausfuehren(app, b):
     """Ein Befehl vom Handy – läuft im Faden der Oberfläche."""
     c, v = b.get("c"), b.get("v")
+    if isinstance(v, float) and not (v == v and abs(v) < 1e9):   # NaN/unendlich: kein Wert (sonst spränge z. B. die Lautstärke auf voll)
+        return
     if c == "play":
         app.play()
     elif c == "stop":

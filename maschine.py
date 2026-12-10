@@ -160,6 +160,7 @@ class Kern:
         self._stumm = np.zeros(8192, np.float32)
 
     je_block = 1 << 30                      # mit JACK: 48 (siehe jack_starten)
+    befehl_fehler = 0                       # Befehle, die im Ton-Faden eine Ausnahme warfen (übersprungen, der Ton lief weiter)
 
     def befehl(self, f, *a):
         self.q.append((f, a))
@@ -187,7 +188,12 @@ class Kern:
             if not q:
                 break
             f, a = q.popleft()
-            f(*a)
+            try:
+                f(*a)
+            except Exception as e:          # ein Befehl mit unpassenden Werten darf nie den Block kosten (der Rückruf gäbe sonst Stille aus)
+                self.befehl_fehler += 1
+                if self.befehl_fehler <= 5:
+                    log("Befehl im Ton-Faden:", getattr(f, "__name__", f), a[:3], repr(e))
         nmi = 0
         for off, d in midi_ein:
             if nmi >= 256 or not d or len(d) > 3:
@@ -449,6 +455,7 @@ class Maschine:
         self._thru_n_alt = 0
         self.zg_anschluss = {}                     # JACK-Portname einer Quelle → Anschluss im MIDI-Weg („din“, „usb:tr-8s“ …) für die Lämpchen
         self.testton = None                        # Bühnen-Check: 1 s leiser Testton am Ausgang (im Ton-Faden, siehe _lauf)
+        self.ton_fertig = False                    # der Kern hat den laufenden Block schon gerechnet
         self.ui = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
         self.ui.setblocking(False)             # hängt die Oberfläche, darf die Maschine nie mit hängen
         self.block_nr = 0
@@ -608,6 +615,7 @@ class Maschine:
             if len(d_) == 3 and d_[0] & 0xF0 == 0x90 and d_[2] > 0 and len(self.melde_q) < 64:
                 self.melde_q.append("N %d %d %d" % (d_[1], d_[2], (d_[0] & 15) + 1))
         raus = self.kern.block(n, ein_l, ein_r, aus_l, aus_r, midi)
+        self.ton_fertig = True                                  # ab hier ist der Block gerechnet (siehe Rückruf: ein Fehler danach macht ihn nicht stumm)
         if self.testton is not None:
             self._testton_block(n, aus_l, aus_r)
         if self.rec_q is not None:
@@ -678,6 +686,7 @@ class Maschine:
                     self.einstieg_spitze = sp
                 if sp > 0.5:
                     self.einstieg_spaet += 1
+                self.ton_fertig = False
                 lauf(frames)
             except Exception as e:                         # nie den Ton-Faden sterben lassen
                 self.rueckruf_fehler += 1
@@ -685,8 +694,9 @@ class Maschine:
                     import traceback
                     notiz("Fehler im Ton-Rückruf: " + traceback.format_exc()[-600:].replace("\n", " | "))
                     log("Rückruf:", repr(e))
-                for p in self.aus:
-                    p.get_array().fill(0)
+                if not self.ton_fertig:                    # der Kern hat den Block nicht gerechnet: Stille statt Müll.
+                    for p in self.aus:                     # War er schon fertig (Fehler erst bei Anzeige/MIDI/Mitschnitt), bleibt der Ton
+                        p.get_array().fill(0)
 
         def lauf(frames):
             midi, thru = [], []
@@ -937,7 +947,19 @@ class Maschine:
         while self.laeuft:
             try:
                 for q in self.c.get_ports(is_midi=True, is_output=True):
-                    if q.name in self.midi_ports or q.name.startswith("tekk:") or "through" in q.name.lower() or self._sackgasse(q):
+                    if q.name in self.midi_ports:
+                        # Gerät war kurz weg (Kabel gewackelt, aus- und eingeschaltet): sein Anschluss kommt mit demselben Namen
+                        # wieder, die Verbindung zu uns ist aber fort – bis 1.30 blieb der Eingang (Takt der TR-8S, Noten der
+                        # Handpan) dann tot, bis die Ton-Maschine neu startete. Der Ausgang wurde schon immer neu verbunden.
+                        try:
+                            port = self.midi_ports[q.name][0]
+                            if not any(p.name == q.name for p in self.c.get_all_connections(port)):
+                                self.c.connect(q, port)
+                                notiz(f"MIDI-Eingang wieder verbunden: {self._anzeige(q)}")
+                        except Exception:
+                            pass
+                        continue
+                    if q.name.startswith("tekk:") or "through" in q.name.lower() or self._sackgasse(q):
                         continue
                     n += 1
                     port = self.c.midi_inports.register(f"midi_{n}")
@@ -1250,7 +1272,10 @@ class Maschine:
             while self.laeuft:
                 self._lauf(self.block, None, None, a, b, [])
                 naechster += self.block / self.rate
-                time.sleep(max(0.0, naechster - time.monotonic()))
+                jetzt = time.monotonic()
+                if jetzt - naechster > 0.1:                     # der Rechner stockte: die Zeit ist verloren, wie bei einer echten Soundkarte –
+                    naechster = jetzt                           # nie im Zeitraffer aufholen (dann liefen in den Tests ganze Takte in einem
+                time.sleep(max(0.0, naechster - jetzt))         # Augenblick durch, und Lied-Kette und Übergänge kamen nicht hinterher)
         threading.Thread(target=lauf, daemon=True).start()
 
     # ---- Geräte ----
@@ -1323,22 +1348,43 @@ class Maschine:
             self.rec_datei = os.path.join(ordner, time.strftime("Tekk %Y-%m-%d %H.%M.%S.wav"))
             q = queue.Queue(maxsize=4000)
 
-            def schreiben(q=q, pfad=self.rec_datei):
-                with wave.open(pfad, "wb") as w:
-                    w.setnchannels(2)
-                    w.setsampwidth(2)
-                    w.setframerate(self.rate)
-                    while True:
-                        b = q.get()
-                        if b is None:
-                            break
-                        w.writeframes((np.clip(b, -1, 1) * 32767).astype("<i2").tobytes())
+            ende = threading.Event()
+
+            def schreiben(q=q, pfad=self.rec_datei, ende=ende):
+                try:
+                    with wave.open(pfad, "wb") as w:
+                        w.setnchannels(2)
+                        w.setsampwidth(2)
+                        w.setframerate(self.rate)
+                        while True:
+                            try:
+                                b = q.get(timeout=0.5)
+                            except queue.Empty:
+                                if ende.is_set():           # (die Ende-Marke passte nicht mehr in die volle Schlange)
+                                    break
+                                continue
+                            if b is None:
+                                break
+                            w.writeframes((np.clip(b, -1, 1) * 32767).astype("<i2").tobytes())
+                except Exception as e:                      # Karte voll, Karte weg, Datei über 4 GB: aufhören und es sagen –
+                    if self.rec_q is q:                     # bis 1.30 starb hier nur der Faden, die Anzeige „Mitschnitt läuft“ blieb,
+                        self.rec_q = None                   # und das Beenden hielt später die ganze Befehls-Schleife an
+                    notiz(f"Mitschnitt abgebrochen: {e}")
+                    voll = isinstance(e, OSError) and e.errno == 28
+                    self.melde_q.append("F Mitschnitt abgebrochen – " + ("die Karte ist voll" if voll else f"Schreibfehler ({e})")[:120])
+                    return
                 self.melden("A " + pfad)
             threading.Thread(target=schreiben, daemon=True).start()
+            self.rec_ende = ende
             self.rec_q = q
         elif not an and self.rec_q is not None:
             q, self.rec_q = self.rec_q, None
-            q.put(None)
+            try:
+                q.put_nowait(None)                          # nie warten: ist die Schlange voll (Karte steht), hinge sonst die Befehls-Schleife
+            except queue.Full:
+                pass
+            if getattr(self, "rec_ende", None) is not None:
+                self.rec_ende.set()
 
     # ---- Mikro-Aufnahme für die Pads (höchstens 60 s; fertig = Meldung „M <pfad>“, die Oberfläche zerteilt sie) ----
     mik_q = None
@@ -1365,19 +1411,27 @@ class Maschine:
                         if n >= grenze and self.mik_q is q:        # 60 s voll: von selbst fertig
                             self.mik_q = None
                             break
-                x = np.concatenate(teile) if teile else np.zeros(1, np.float32)
-                spitze = float(np.abs(x).max()) or 1.0
-                with wave.open(pfad, "wb") as w:
-                    w.setnchannels(1)
-                    w.setsampwidth(2)
-                    w.setframerate(rate)
-                    w.writeframes((np.clip(x / spitze * 0.89, -1, 1) * 32767).astype("<i2").tobytes())
+                try:
+                    x = np.concatenate(teile) if teile else np.zeros(1, np.float32)
+                    spitze = float(np.abs(x).max()) or 1.0
+                    with wave.open(pfad, "wb") as w:
+                        w.setnchannels(1)
+                        w.setsampwidth(2)
+                        w.setframerate(rate)
+                        w.writeframes((np.clip(x / spitze * 0.89, -1, 1) * 32767).astype("<i2").tobytes())
+                except Exception as e:                      # Karte voll: sagen, statt dass die Aufnahme spurlos verschwindet
+                    notiz(f"Mikro-Aufnahme ließ sich nicht speichern: {e}")
+                    self.melde_q.append("F Aufnahme nicht gespeichert – " + ("die Karte ist voll" if isinstance(e, OSError) and e.errno == 28 else f"Schreibfehler ({e})")[:120])
+                    return
                 self.melden("M " + pfad)
             threading.Thread(target=sammeln, daemon=True).start()
             self.mik_q = q
         elif not an and self.mik_q is not None:
             q, self.mik_q = self.mik_q, None
-            q.put(None)
+            try:
+                q.put_nowait(None)                          # nie warten (siehe Mitschnitt)
+            except queue.Full:
+                pass
 
     # ---- Befehle der Oberfläche ----
     def befehl(self, b):

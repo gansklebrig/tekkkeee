@@ -2262,3 +2262,32 @@ halben Plus- oder Minuspunkt. Einmal schlecht ändert nichts. Aus = der Würfel 
 verbannte Klänge bleiben draußen).
 
 Tests: `tests/tonart_handpan_test.py`, `tests/bewertung_test.py`.
+
+## Neu in Version 1.32 – Fehlersuche: was auf der Bühne schiefgehen kann
+
+Eine gezielte Suche nach Fehlermöglichkeiten (Karte voll, Gerät aus- und eingesteckt, beschädigte Dateien, Fehler mitten
+im Spiel). Gefunden und behoben – man merkt davon nur, dass diese Dinge nicht mehr passieren:
+
+- **MIDI-Gerät kurz weg (Kabel gewackelt, aus- und eingeschaltet):** sein Eingang wird wieder verbunden. Bisher kam danach
+  kein Takt der TR-8S und keine Note der Handpan mehr an, bis die Ton-Maschine neu startete (der Ausgang ging schon immer).
+- **Mitschnitt und volle Karte:** ist die Karte voll oder steht sie, hört der Mitschnitt auf und sagt es („Mitschnitt
+  abgebrochen – die Karte ist voll“); Anzeige und REC-Licht gehen aus. Bisher stand weiter „läuft“ da, und beim Beenden
+  blieb die Ton-Maschine für alle Befehle taub (Play, Stop, Regler – der Ton lief, ließ sich aber nicht mehr bedienen).
+  Startet der Ton mitten im Mitschnitt neu, nimmt er von selbst in einer neuen Datei weiter auf.
+- **Ein Fehler in der Oberfläche beendet nicht mehr die Musik.** Bisher endete bei jedem unerwarteten Fehler die Oberfläche
+  und mit ihr der Ton. Jetzt wird er abgefangen: Menü zu, gehaltene Effekte los, oben steht eine Meldung, ein Bericht geht
+  hinaus – die Musik läuft weiter. Nur wenn es dreimal in 20 Sekunden passiert, endet das Programm wie bisher.
+- **Notstart:** kam die Tekk-Maschine zweimal hintereinander nicht hoch (jeder Start endete im Mischpult), legt der dritte
+  Start Einstellungen und letzten Stand beiseite (`einstellungen.beschaedigt.json`, `aktuell.beschaedigt.json` im
+  Daten-Ordner – nichts wird gelöscht) und beginnt mit den Grundwerten. Ein beschädigter letzter Stand allein wird genauso
+  beiseitegelegt; verbogene Werte in Projekt-Dateien fallen auf den Grundwert zurück.
+- **Sehr hohe Töne** (Oktave, Stimmung und Transponieren ganz oben, dazu eine hohe Note): die Synth-Spur gab dann riesige
+  Werte in die Summe – lautes Krachen, bis der Ton ausklang. Die Tonhöhe ist jetzt bei 9,6 kHz gedeckelt.
+- **Menü stockt nicht mehr im Abschnitt Update:** die Zeilen „Alte Update-Dateien aufräumen“, „Fehlerberichte“ und
+  „Klang-Pack“ lasen bei jedem Bild die Karte; lag eine Update-Datei herum, wurde sie bei jedem Bild ganz geprüft – das Menü
+  ruckelte, Lied-Kette und Regie kamen zu spät. Die Werte kommen jetzt aus dem Hintergrund; auch das Aufräumen selbst.
+- Der Klang-Kern prüft nach jedem Block auch seine inneren Zustände (nicht nur den Ausgang) und setzt sich bei einem
+  Rechenfehler zurück; ein kaputter Wert am Eingang (NaN von einem defekten Gerät) kommt nicht mehr in die Summe.
+
+Test: `tests/robust_test.py`; der Härtetest des Klang-Kerns (`tests/kernfuzz.c`) spielt jetzt auch Pads mit allen Stimm-Effekten,
+tauscht Klänge im Lauf, schickt kaputte Eingangswerte und prüft die inneren Zustände.

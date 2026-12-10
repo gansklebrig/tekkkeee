@@ -23,7 +23,7 @@ jobs:
       - name: Klang-Kern unter Dauerfeuer (Speicher- und Rechen-Prüfung)
         run: |
           gcc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -o /tmp/kernfuzz tests/kernfuzz.c -lm
-          for s in 1 2 3; do /tmp/kernfuzz $s 20000; /tmp/kernfuzz $s 40000 echt; done
+          for s in 1 2 3 4 5 6; do /tmp/kernfuzz $s 20000; /tmp/kernfuzz $s 30000 echt; done
       - name: Klang-Kern
         run: python3 tests/kern_test.py
       - name: Mastering (nie über −1 dBTP, Lautheit ±1 LU, kein Gleichanteil, Bass mono, knackfrei, Rechenlast)
@@ -40,6 +40,8 @@ jobs:
         run: python3 tests/fuzz.py 2500 7
       - name: Speichern und Laden (Rundlauf über gewürfelte Projekte aller Stile und Arten – nichts geht verloren)
         run: python3 tests/rundlauf_test.py 6
+      - name: Fehlermöglichkeiten (Karte voll/steht beim Mitschnitt, kaputter Befehl im Ton-Faden, beschädigte Projekte und Einstellungen, Notstart, Fehler im Bild, Menü ohne Kartenzugriff)
+        run: python3 tests/robust_test.py
       - name: Hänger-Test (blockierte Sockets, Meldungsflut, stehende Ton-Maschine, Wächter)
         run: python3 tests/haenge_test.py
       - name: Fehlerberichte (Warteliste, Hochladen an ein nachgestelltes GitHub)

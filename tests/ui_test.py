@@ -41,6 +41,9 @@ def pruef(ok, text):
 app = tekk.App()
 
 
+stau = {"laengste": 0.0, "zuletzt": 0.0}                  # längste Pause zwischen zwei Bildern, seit zuletzt nachgesehen wurde
+
+
 def runde(n=1, pause=0.0):
     for _ in range(n):
         app.meldungen()
@@ -50,6 +53,25 @@ def runde(n=1, pause=0.0):
         pygame.display.flip()
         if pause:
             time.sleep(pause)
+        jetzt_ = time.monotonic()
+        if stau["zuletzt"]:
+            stau["laengste"] = max(stau["laengste"], jetzt_ - stau["zuletzt"])
+        stau["zuletzt"] = jetzt_
+
+
+def ungestoert(szenario, versuche=4, grenze=0.3):
+    """Für Prüfungen, die an echter Zeit hängen: die Ton-Maschine spielt in Echtzeit, der Test schaut ihr Bild für Bild zu und
+    greift im richtigen Takt ein. Stand der Test-Rechner dabei länger als `grenze` Sekunden (voller Rechner in der CI), sagt das
+    Ergebnis nichts über das Programm – dann noch einmal. Ein ungestörter Lauf zählt; waren alle gestört, zählt der letzte.
+    szenario() → Ergebnis; es darf selbst „gestört“ melden, indem es stau["laengste"] hochsetzt (z. B. zu spät im Takt)."""
+    ergebnis = None
+    for v_ in range(versuche):
+        stau["laengste"], stau["zuletzt"] = 0.0, 0.0
+        ergebnis = szenario()
+        if stau["laengste"] <= grenze:
+            break
+        print(f"     (der Test-Rechner stockte {stau['laengste']:.2f} s – {'nochmal' if v_ < versuche - 1 else 'letzter Versuch zählt'})")
+    return ergebnis
 
 
 def foto(name):
@@ -627,43 +649,70 @@ app.kette_tipp(0)
 app.kette_tipp(0)
 app.kette_schieben(1)
 pruef(app.projekt["kette"] == [1, 0, 2] and app.projekt["kette_n"] == [3, 4, 2], "Eintrag nochmal antippen schaltet die Wiederholungen weiter, „schieben“ versetzt ihn")
-app.mitschreiben_schalten()
-app.glob_aendern("bpm", wert=240)
-app.muster_wahl(1)
-app.play(True)
-t0 = time.time()
-while time.time() - t0 < 9 and not (app.z and app.z[0] > 0.5 and int(app.z[2]) == 1 and int(app.z[18]) >= 3):
-    runde(1, 0.02)
-app.muster_wahl(2)
-t0 = time.time()
-while time.time() - t0 < 6 and not (int(app.z[2]) == 2 and int(app.z[18]) >= 1):
-    runde(1, 0.02)
-tt("STOP")
-runde(5, 0.02)
-app.mitschreiben_schalten()
-pruef(app.projekt["kette"] == [1, 2] and app.projekt["kette_n"][0] == 2 and app.projekt["kette_n"][1] == 1, f"Mitschreiben notiert Reihenfolge und Durchläufe: {app.projekt['kette']} {app.projekt['kette_n']}")
+
+
+def _mitschreiben():
+    """A2 (zwei Takte lang) zweimal spielen, im vierten Takt A3 vormerken, dort einen Takt bleiben, Stop.
+    Der Wechsel muss in der ersten Hälfte des vierten Takts hinausgehen – sonst käme er erst nach dem Musterende an."""
+    if app.mitschreiben:
+        app.mitschreiben_schalten()
+    tt("STOP")
+    runde(3, 0.02)
+    app.mitschreiben_schalten()
+    app.glob_aendern("bpm", wert=240)
+    app.muster_wahl(1)
+    app.play(True)
+    t0_ = time.time()
+    while time.time() - t0_ < 9 and not (app.z and app.z[0] > 0.5 and int(app.z[2]) == 1 and int(app.z[18]) >= 3):
+        runde(1, 0.02)
+    if not (app.z and int(app.z[2]) == 1 and int(app.z[18]) == 3 and int(app.z[1]) % 16 < 8):
+        stau["laengste"] = 9.0                              # zu spät dran (oder gar nicht angekommen): dieser Lauf sagt nichts
+    app.muster_wahl(2)
+    t0_ = time.time()
+    while time.time() - t0_ < 6 and not (int(app.z[2]) == 2 and int(app.z[18]) >= 1):
+        runde(1, 0.02)
+    tt("STOP")
+    runde(5, 0.02)
+    app.mitschreiben_schalten()
+    return list(app.projekt["kette"]), list(app.projekt["kette_n"])
+
+
+_mk, _mn = ungestoert(_mitschreiben)
+pruef(_mk == [1, 2] and _mn[0] == 2 and _mn[1] == 1, f"Mitschreiben notiert Reihenfolge und Durchläufe: {_mk} {_mn}")
 app.glob_aendern("bpm", wert=172)
 foto("22-lied")
-app.e["lied"] = True
-app.var_start = None                                    # (wie zweimal STOP: die zuletzt gewählte Variation zählt nicht – das Lied beginnt vorn)
-app.play(True)
-verlauf, t0 = [], time.time()
-zl_falsch, zl_vor, zl_rueck, zl_letzt = 0, 0, 0, -1.0
-while time.time() - t0 < 14 and verlauf.count(2) < 1:
-    runde(1, 0.02)
-    if app.z and app.z[0] > 0.5 and app.kette_pos >= 0:        # Zeitleiste: zeigt, was klingt – nie schon den nächsten Eintrag
-        kp, kr = app.kette_anzeige()
-        zl_falsch += app.projekt["kette"][kp] != int(app.z[2])
-        zl_vor += (app.kette_pos, app.kette_rest) != (kp, kr)
-        ln_ = app.projekt["muster"][app.projekt["kette"][kp]]["len"]
-        wo = sum(app.projekt["kette_n"][i] * app.projekt["muster"][app.projekt["kette"][i]]["len"] for i in range(kp)) \
-            + (app.projekt["kette_n"][kp] - kr) * ln_ + int(app.z[1]) % ln_
-        zl_rueck += wo < zl_letzt
-        zl_letzt = wo
-    if app.z and app.z[0] > 0.5 and (not verlauf or verlauf[-1] != (int(app.z[2]), int(app.z[18]))):
-        verlauf.append((int(app.z[2]), int(app.z[18])))
-    if any(v[0] == 2 for v in verlauf):
-        break
+
+
+def _kette_spielen():
+    """Die Kette [A2 × 2, A3] von vorn: Bild für Bild mitschreiben, was klingt und was die Zeitleiste zeigt."""
+    tt("STOP")
+    tt("STOP")
+    runde(3, 0.02)
+    app.e["lied"] = True
+    app.var_start = None                                # (wie zweimal STOP: die zuletzt gewählte Variation zählt nicht – das Lied beginnt vorn)
+    app.kette_halt = None
+    app.play(True)
+    verlauf_, t0_ = [], time.time()
+    falsch_, vor_, rueck_, letzt_ = 0, 0, 0, -1.0
+    while time.time() - t0_ < 14 and verlauf_.count(2) < 1:
+        runde(1, 0.02)
+        if app.z and app.z[0] > 0.5 and app.kette_pos >= 0:    # Zeitleiste: zeigt, was klingt – nie schon den nächsten Eintrag
+            kp, kr = app.kette_anzeige()
+            falsch_ += app.projekt["kette"][kp] != int(app.z[2])
+            vor_ += (app.kette_pos, app.kette_rest) != (kp, kr)
+            ln_ = app.projekt["muster"][app.projekt["kette"][kp]]["len"]
+            wo = sum(app.projekt["kette_n"][i] * app.projekt["muster"][app.projekt["kette"][i]]["len"] for i in range(kp)) \
+                + (app.projekt["kette_n"][kp] - kr) * ln_ + int(app.z[1]) % ln_
+            rueck_ += wo < letzt_
+            letzt_ = wo
+        if app.z and app.z[0] > 0.5 and (not verlauf_ or verlauf_[-1] != (int(app.z[2]), int(app.z[18]))):
+            verlauf_.append((int(app.z[2]), int(app.z[18])))
+        if any(v[0] == 2 for v in verlauf_):
+            break
+    return verlauf_, falsch_, vor_, rueck_
+
+
+verlauf, zl_falsch, zl_vor, zl_rueck = ungestoert(_kette_spielen)
 pruef(zl_falsch == 0, f"Zeitleiste zeigt immer den Eintrag, der gerade klingt ({zl_falsch} Bilder daneben)")
 pruef(zl_rueck == 0, f"Zeitleiste läuft nur vorwärts ({zl_rueck} Sprünge zurück)")
 pruef(zl_vor > 0, "Test greift: die Kette hat vor der Eins schon weitergezählt, die Anzeige nicht")
