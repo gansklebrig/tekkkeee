@@ -258,6 +258,32 @@ def uebergang_bewerten(p, gut, u):
         return None
 
 
+def track_bewerten(p, teil, alt, neu):
+    """Wurfkarte (wie Tekk-Maschine 1.31): „klang“, „melodie“ oder „struktur“ bewerten. alt/neu = +1 gut, −1 schlecht, 0 offen –
+    die vorige Meinung wird zurückgenommen. Gemerkt je Stil: Lead-Art (Melodie), Liedform (Struktur), Klänge (Klang); ins
+    Tagebuch dazu Motiv/Zitat, Mastering-Profil und Saat."""
+    alt, neu = int(alt or 0), int(neu or 0)
+    merkmale = geschmack.track_merkmale(p, mastering.profil_fuer(p.get("stil")))
+    klaenge = [k for k in (spur_kennung(p, t) for t in range(M.NT)) if k]
+    if alt:
+        geschmack.track(teil, merkmale, -alt, klaenge)
+    if neu:
+        geschmack.track(teil, merkmale, neu, klaenge)
+    name = dict(geschmack.TRACK_TEILE).get(teil, teil)
+    try:
+        eintrag = geschmack.eintrag(f"track {teil} " + {1: "gut", -1: "schlecht", 0: "offen"}[neu], p, mehr=merkmale)
+    except Exception:
+        eintrag = None
+    return {"text": f"{name}: " + {1: "gut – gemerkt", -1: "schlecht – gemerkt", 0: "Bewertung zurückgenommen"}[neu],
+            "geschmack": geschmack.laden(), "eintrag": eintrag}
+
+
+def einfluss(an):
+    """Schalter „Bewertungen beeinflussen den Würfel“ (Standard an)"""
+    geschmack.EINFLUSS = bool(an)
+    return bool(an)
+
+
 def geschmack_stand():
     return geschmack.laden()
 
@@ -466,7 +492,7 @@ def wechsel_ende():
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
                                     kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand,
-                                    pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten,
+                                    pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 
 

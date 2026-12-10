@@ -132,20 +132,28 @@ function fxChipZeigen() {                          // ohne alles neu zu zeichnen
 }
 function stimmFxSt() { const v = T.e.stimm_fx_st; return v == null || !(v >= 0) ? 0.5 : Math.min(1, +v); }
 function padSend() { ton({ c: "pad_send", echo: padWert("pad_echo"), hall: padWert("pad_hall") }); ton({ c: "pad_fx", art: stimmFx(), st: stimmFxSt() }); }
-/* ---- Pad-Bewertungen (wie am Zynthian): jeder Anschlag wird gezählt; Pad 2 s halten = + mag ich / – eher nicht / ausblenden.
-   Ausgeblendetes wird nie gelöscht (☰ → „Ausgeblendete Pads“). Daraus entsteht die Bank „★ Lieblinge“. Geht mit „Bewertungen hochladen“ mit. */
+/* ---- Pad-Bewertungen (wie am Zynthian, Tekk-Maschine 1.31): jeder Anschlag wird gezählt; Pad 2 s halten = Daumen hoch / Favorit /
+   Daumen runter. Daumen runter blendet aus – nie gelöscht (☰ → „Ausgeblendete Pads wieder zeigen“). Favoriten füllen die Bank
+   „♥ Favoriten“ (je acht eine Bank), Gemochtes und oft Gespieltes die Bank „★ Lieblinge“. Geht mit „Bewertungen hochladen“ mit. */
 const LIEBLINGE = "★ Lieblinge";
+const FAVORITEN = "♥ Favoriten";
+function padFavoriten() {                          // in der Reihenfolge, in der sie dazukamen – so rutscht auf der Bank nichts herum
+  const d = padBew().pads;
+  return Object.keys(d).filter((k) => d[k].fav && !d[k].weg).sort((a, b) => (+d[a].fav_zeit || 0) - (+d[b].fav_zeit || 0) || (a < b ? -1 : 1));
+}
+function favBaenke() { const n = Math.ceil(padFavoriten().length / 8), b = []; for (let i = 0; i < n; i++) b.push(i ? FAVORITEN + " " + (i + 1) : FAVORITEN); return b; }
+function favSeite(b) { return b === FAVORITEN ? 0 : (String(b).startsWith(FAVORITEN + " ") && /^\d+$/.test(String(b).slice(FAVORITEN.length + 1)) ? Math.max(0, +String(b).slice(FAVORITEN.length + 1) - 1) : null); }
 function padBew() { if (!T.padBew) { T.padBew = lager("tekk.padbew", null); if (!T.padBew || typeof T.padBew.pads !== "object") T.padBew = { pads: {} }; } return T.padBew; }
 function padBewSichern() { lagern("tekk.padbew", padBew()); T.padBewGesichert = Date.now(); }
 function padBewE(k, name) { const d = padBew().pads; if (!d[k]) d[k] = { n: 0 }; if (name) d[k].name = name; return d[k]; }
 function padBewGeaendert() { T.padBewStand = (T.padBewStand | 0) + 1; T.padLieb = null; padBewSichern(); bewertungenBald(); }
 function bewertungenBald() { clearTimeout(tagebuchMerken.uhr); tagebuchMerken.uhr = setTimeout(() => { tagebuchMerken.uhr = 0; bewertungenSenden(false); }, 10 * 60 * 1000); }
-function padPunkte(e) { return e.weg || e.minus ? -1 : 10 * (e.plus | 0) + 3 * Math.log2(1 + (e.n | 0)); }
+function padPunkte(e) { return e.weg || e.minus ? -1 : (e.fav ? 15 : 0) + 10 * (e.plus | 0) + 3 * Math.log2(1 + (e.n | 0)); }
 function padWeg() { return Object.keys(padBew().pads).filter((k) => padBew().pads[k].weg).sort(); }
 function padLieblinge() {                          // die besten acht: mindestens ein Pluspunkt oder fünfmal gespielt
   if (T.padLieb && (T.e.pad_bank === LIEBLINGE || Date.now() - T.padLieb.zeit < 5000)) return T.padLieb.k;
   const d = padBew().pads;
-  const k = Object.keys(d).filter((x) => ((d[x].plus | 0) > 0 || (d[x].n | 0) >= 5) && padPunkte(d[x]) > 0)
+  const k = Object.keys(d).filter((x) => ((d[x].plus | 0) > 0 || d[x].fav || (d[x].n | 0) >= 5) && padPunkte(d[x]) > 0)
     .sort((a, b) => padPunkte(d[b]) - padPunkte(d[a]) || (a < b ? 1 : -1)).slice(0, 8);
   T.padLieb = { k, zeit: Date.now() };
   return k;
@@ -153,11 +161,11 @@ function padLieblinge() {                          // die besten acht: mindesten
 function padKurz(k) { return String(k).split("/").pop().replace(/^pad (Lesung )?/, ""); }
 function padBaenke() {
   if (!T.padBaenke) T.padBaenke = py("pad_baenke");
-  return (padLieblinge().length ? [LIEBLINGE] : []).concat(T.padBaenke);
+  return favBaenke().concat(padLieblinge().length ? [LIEBLINGE] : [], T.padBaenke);
 }
 function padBank() { const b = T.e.pad_bank || "Stimmen"; return padBaenke().includes(b) ? b : "Stimmen"; }
 function padBelegung() {
-  const stimmen = T.e.pad_stimmen !== false, lieb = padBank() === LIEBLINGE ? padLieblinge() : [];
+  const stimmen = T.e.pad_stimmen !== false, lieb = favSeite(padBank()) != null ? padFavoriten() : (padBank() === LIEBLINGE ? padLieblinge() : []);
   const schluessel = padBank() + "|" + ((T.p.grundton | 0) % 12) + "|" + T.p.skala + "|" + stimmen + "|" + (T.padBewStand | 0) + "|" + lieb.join(",");
   if (!T.pads || T.pads.schluessel !== schluessel) T.pads = { schluessel, bel: py("pad_belegung", padBank(), T.p.grundton | 0, T.p.skala || null, stimmen, padWeg(), lieb) };
   return T.pads.bel;
@@ -168,16 +176,16 @@ function padBewertBlatt(i) {
   T.padBewPad = { k: pd.kennung, name: pd.name };
   const e = padBew().pads[pd.kennung] || {};
   blatt(`<div class="blatt-kopf"><b>Pad ${i + 1} „${esc(pd.name)}“ · ${e.n | 0}× gespielt</b><button data-a="blattZu">Fertig</button></div>
-    <div class="liste bewerten"><button data-a="padBewerten" data-v="plus" style="color:var(--gruen)">+ mag ich ${"★".repeat(e.plus | 0)}</button>
-    <button data-a="padBewerten" data-v="minus"${e.minus ? ' class="an"' : ""}>– eher nicht</button>
-    <button data-a="padBewerten" data-v="weg" style="color:var(--rot)">Ausblenden (ein anderes rückt nach)</button>
+    <div class="liste bewerten"><button data-a="padBewerten" data-v="plus" style="color:var(--gruen)">+ Daumen hoch ${"★".repeat(e.plus | 0)}</button>
+    <button data-a="padBewerten" data-v="fav"${e.fav ? ' class="an"' : ""} style="color:var(--hell)">♥ Favorit${e.fav ? " ✓ (antippen = kein Favorit mehr)" : " → Bank „" + FAVORITEN + "“"}</button>
+    <button data-a="padBewerten" data-v="weg" style="color:var(--rot)">− Daumen runter (ausblenden)</button>
     <button data-a="padBewerten" data-v="neutral" class="leise">Bewertung zurücksetzen</button></div>`, "padbew");
 }
 function padAusgeblendetBlatt() {
   const w = padWeg();
   blatt(`<div class="blatt-kopf"><b>Ausgeblendete Pads</b><button data-a="blattZu">Fertig</button></div>` +
     (w.length ? `<p class="leise">Antippen holt es zurück.</p><div class="liste">` + w.map((k) => `<button data-a="padZurueck" data-v="${esc(k)}">${esc(padBew().pads[k].name || padKurz(k))} <small class="leise">${esc(padKurz(k))}</small></button>`).join("") + `</div>`
-      : `<p class="leise">Nichts ausgeblendet. Ein Pad 2 Sekunden halten = bewerten oder ausblenden.</p>`), "padweg");
+      : `<p class="leise">Nichts ausgeblendet. Ein Pad 2 Sekunden halten = bewerten (Daumen runter blendet aus).</p>`), "padweg");
 }
 function padSpielen(i) {
   const pd = padBelegung()[i];
@@ -225,6 +233,11 @@ function zeitleisteTakt(z) {
   st.style.display = "";
   st.style.left = (100 * Math.min(1, hier / +st.dataset.ganz)) + "%";
 }
+/* Track bewerten (wie Tekk-Maschine 1.31): Instrumente/Klang · Melodie · Struktur/Aufbau – je Daumen hoch/runter. Gespeichert mit
+   Stil, Lead-Art, Motiv/Zitat, Liedform, Mastering-Profil und Saat; der Würfel meidet, was in einem Stil mehrfach schlecht war. */
+const TRACK_TEILE = [["klang", "Instrumente / Klang"], ["melodie", "Melodie"], ["struktur", "Struktur / Aufbau"]];
+function trackUrteil(teil) { const u = T.trackUrteil; return u && u.marke === T.p.name + "|" + T.p.saat ? (u.urteile[teil] | 0) : 0; }
+function wuerfelEinfluss() { return T.e.wuerfel_bewertungen !== false; }
 function wurfkarte() {
   const p = T.p, u = T.uebZuletzt, ausr = p.ausreisser || [];
   const kurz = (sp) => sp.eigen ? sp.eigen.split("/").pop() : (sp.p.typ >= 0.5 ? "Synth" : (T.klaenge.werk[sp.p.sample | 0] || "Werk"));
@@ -234,6 +247,10 @@ function wurfkarte() {
     <div class="reihe" style="margin-top:10px"><span class="leise">Wurf:</span>
     <button class="chip gruen${wurfUrteil() === true ? " an" : ""}" data-a="wurfUrteil" data-v="1">+ passt</button>
     <button class="chip rot${wurfUrteil() === false ? " an" : ""}" data-a="wurfUrteil" data-v="0">– nein, neu würfeln</button></div>`;
+  h += `<div class="leise" style="margin-top:12px">Track bewerten – ein Tipp je Zeile (nochmal antippen = offen):</div>` +
+    TRACK_TEILE.map(([teil, name]) => `<div class="reihe trackurteil" style="margin-top:6px"><span style="flex:1">${name}</span>
+      <button class="chip gruen${trackUrteil(teil) === 1 ? " an" : ""}" data-a="trackUrteil" data-t="${teil}" data-v="1" aria-label="${name}: gut">+ gut</button>
+      <button class="chip rot${trackUrteil(teil) === -1 ? " an" : ""}" data-a="trackUrteil" data-t="${teil}" data-v="-1" aria-label="${name}: schlecht">− schlecht</button></div>`).join("");
   if (u && u.nach_name === p.name) {
     h += `<div class="reihe" style="margin-top:8px"><span class="leise">Übergang hierher: ${esc(u.name || u.art)}${u.von ? " (aus " + esc(u.von) + ")" : ""}</span>
       <button class="chip gruen${u.bewertet === true ? " an" : ""}" data-a="uebUrteil" data-v="1">+ war gut</button>
@@ -379,7 +396,8 @@ function blatt(html, name, voll) {
 // Bank-Menü: oben die Überbegriffe (Tao, Griechen, Feminismus …), darunter die Bänke des gewählten – antippen = laden
 function padKategorien() {
   if (!T.padKats) { try { T.padKats = py("pad_kategorien"); } catch (e) { return [["Alle", padBaenke()]]; } }
-  return padLieblinge().length ? [[LIEBLINGE, [LIEBLINGE]]].concat(T.padKats) : T.padKats;
+  const fav = favBaenke();
+  return (fav.length ? [[FAVORITEN, fav]] : []).concat(padLieblinge().length ? [[LIEBLINGE, [LIEBLINGE]]] : [], T.padKats);
 }
 function padGruppe(b) { return String(b).replace(/\s+\d+$/, ""); }
 function padBankBlatt() {
@@ -454,7 +472,8 @@ function menue() {
   }
   if (korb.length) h += `<div class="liste"><button data-a="zurueckholen" class="leise">Gelöschtes zurückholen (${korb.length})</button></div>`;
   h += updateHTML();
-  h += `<div class="liste"><button data-a="padAusgeblendet" class="leise">Ausgeblendete Pads (${padWeg().length}) · Pad 2 s halten = bewerten</button></div>`;
+  h += `<div class="liste"><button data-a="padAusgeblendet" class="leise">Ausgeblendete Pads wieder zeigen (${padWeg().length}) · Pad 2 s halten = bewerten</button></div>`;
+  h += `<div class="reihe" style="margin-top:8px"><button class="chip gruen${wuerfelEinfluss() ? " an" : ""}" data-a="wuerfelEinfluss">Bewertungen beeinflussen den Würfel</button></div>`;
   h += klapp("menue:teilen", "Bewertungen hochladen", teilenHTML, teilenKurz());
   h += klapp("menue:werk", "Fertige Tracks", () => `<div class="reihe">` + I().werk.map((n) => `<button class="chip" data-a="werk" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`, I().werk.length + " Stück");
   h += `<div class="reihe" style="margin-top:8px"><span class="leise">App startet mit:</span>` + Object.entries(SEITEN_NAMEN).map(([k, n]) =>
@@ -542,7 +561,7 @@ function b64(text) { const b = new TextEncoder().encode(text); let s = ""; for (
 function padBericht() {                          // Pads: wie oft gespielt, Pluspunkte, ausgeblendet – die meistgemochten zuerst
   const d = padBew().pads, ks = Object.keys(d).sort((a, b) => padPunkte(d[b]) - padPunkte(d[a]) || (d[b].n | 0) - (d[a].n | 0));
   return [`--- Pads: ${ks.length} bewertet oder gespielt, ${ks.reduce((a, k) => a + (d[k].n | 0), 0)} Anschläge insgesamt ---`].concat(ks.map((k) => {
-    const e = d[k], m = "+".repeat(e.plus | 0) + (e.minus ? " eher nicht" : "") + (e.weg ? " AUSGEBLENDET" : "");
+    const e = d[k], m = "+".repeat(e.plus | 0) + (e.fav ? " FAVORIT" : "") + (e.minus ? " eher nicht" : "") + (e.weg ? " AUSGEBLENDET" : "");
     return `${String(e.n | 0).padStart(5)}×  ${k}  (${e.name || ""})${m ? "  " + m : ""}  zuletzt ${e.zuletzt || "–"}`;
   })).join("\n");
 }
@@ -561,8 +580,8 @@ async function bewertungenSenden(vonHand) {
     const g = lager("tekk.geschmack", {});
     const text = [`Tekk-Maschine Handy ${T.klaenge.version} (Kern ${T.klaenge.kern_version}) · bewertungen`, zeit.replace("_", " "),
       `Gerät ${s.id} · ${T.web ? "Web-App" : "Android-App"}`, "",
-      "Bewertungen der Tekk-Maschine (gut/raus je Klang, Punkte aus bewerteten Würfen, Stil+Art)", "",
-      "--- Stand (geschmack.json) ---", JSON.stringify({ gut: g.gut, raus: g.raus, punkte: g.punkte, arten: g.arten, wuerfe: g.wuerfe }), "",
+      "Bewertungen der Tekk-Maschine (gut/raus je Klang, Punkte aus bewerteten Würfen, Stil+Art, Track: Klang/Melodie/Struktur)", "",
+      "--- Stand (geschmack.json) ---", JSON.stringify({ gut: g.gut, raus: g.raus, punkte: g.punkte, arten: g.arten, wuerfe: g.wuerfe, track: g.track }), "",
       `--- Tagebuch: ${neu.length} neue Einträge (von ${liste.length}) ---`].concat(neu.map((e) => JSON.stringify(e)), ["", padBericht()]).join("\n");
     const name = `${zeit}_bewertungen_${s.id}.txt`;
     const r = await fetch(`https://api.github.com/repos/${s.repo}/contents/tekk-handy/${name}`, { method: "PUT",
@@ -970,11 +989,13 @@ const A = {
     const p = T.padBewPad; if (!p) return;
     const e = padBewE(p.k, p.name), was = el.dataset.v;
     if (was === "plus") { e.plus = Math.min(3, (e.plus | 0) + 1); delete e.minus; }
-    else if (was === "minus") { e.minus = true; delete e.plus; }
-    else if (was === "weg") e.weg = true;
-    else { delete e.plus; delete e.minus; delete e.weg; }
+    else if (was === "fav") {                       // Favorit an/aus – ein Favorit ist nie ausgeblendet
+      if (e.fav) { delete e.fav; delete e.fav_zeit; } else { e.fav = true; e.fav_zeit = Math.round(Date.now() / 10) / 100; delete e.weg; delete e.minus; }
+    } else if (was === "weg") { e.weg = true; delete e.fav; delete e.fav_zeit; }
+    else { delete e.plus; delete e.minus; delete e.weg; delete e.fav; delete e.fav_zeit; }
     padBewGeaendert(); blattZu(); zeichnen();
-    melde({ plus: `„${p.name}“: ${"★".repeat(e.plus | 0)}`, minus: `„${p.name}“: eher nicht`, weg: `„${p.name}“ ausgeblendet – ☰ → „Ausgeblendete Pads“ holt es zurück`, neutral: `„${p.name}“: zurückgesetzt` }[was], 2.5);
+    melde({ plus: `„${p.name}“: Daumen hoch ${"★".repeat(e.plus | 0)} – gemerkt`, fav: e.fav ? `„${p.name}“ ist Favorit – Bank „${FAVORITEN}“` : `„${p.name}“ ist kein Favorit mehr`,
+      weg: `„${p.name}“: Daumen runter – ausgeblendet · ☰ → „Ausgeblendete Pads wieder zeigen“ holt es zurück`, neutral: `„${p.name}“: zurückgesetzt` }[was], 2.5);
   },
   padAusgeblendet() { padAusgeblendetBlatt(); },
   padZurueck(el) { const e = padBew().pads[el.dataset.v]; if (e) delete e.weg; padBewGeaendert(); padAusgeblendetBlatt(); zeichnen(); melde("wieder da", 1.2); },
@@ -1021,6 +1042,23 @@ const A = {
   art(el) { T.e.art = el.dataset.v; geaendert(); kopfZeichnen(); blattNeu(); },
   imTakt() { T.e.im_takt = !T.e.im_takt; geaendert(); blattNeu(); },
   weich() { T.e.weich = T.e.weich === false; geaendert(); blattNeu(); },
+  trackUrteil(el) {
+    const teil = el.dataset.t, alt = trackUrteil(teil), neu = alt === +el.dataset.v ? 0 : +el.dataset.v;
+    let r;
+    try { r = py("track_bewerten", T.p, teil, alt, neu); } catch (e) { return melde("Das kann der Würfel dieser Fassung noch nicht", 2); }
+    if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
+    tagebuchMerken(r.eintrag);
+    if (!T.trackUrteil || T.trackUrteil.marke !== T.p.name + "|" + T.p.saat) T.trackUrteil = { marke: T.p.name + "|" + T.p.saat, urteile: {} };
+    T.trackUrteil.urteile[teil] = neu;
+    melde(r.text, 1.5);
+    el.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("an", +b.dataset.v === neu));   // nur die zwei Knöpfe ändern sich
+  },
+  wuerfelEinfluss() {
+    T.e.wuerfel_bewertungen = !wuerfelEinfluss();
+    try { py("einfluss", wuerfelEinfluss()); } catch (e) { /* älterer Würfel: kennt den Schalter noch nicht */ }
+    lagern("tekk.e", T.e); blattNeu();
+    melde(wuerfelEinfluss() ? "Bewertungen beeinflussen den Würfel" : "Der Würfel rollt ohne Bewertungen", 2);
+  },
   teilenAn() { const s = teilenLesen(); s.an = !s.an; lagern("tekk.teilen", s); blattNeu(); },
   teilenJetzt() { bewertungenSenden(true); },
   wurfUrteil(el) {

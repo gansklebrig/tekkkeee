@@ -55,6 +55,7 @@ async function starten(melden) {
   pyodide.runPython("import sys\nsys.path.insert(0, '/app')\nimport api");
   pyRuf = pyodide.runPython("api.ruf");
   T.info = py("info");
+  try { py("einfluss", T.e.wuerfel_bewertungen !== false); } catch (e) { /* älterer Würfel ohne den Schalter */ }
   T.GI = {}; T.info.G.forEach((n, i) => { T.GI[n] = i; });
   T.PI = {}; T.info.P.forEach((n, i) => { T.PI[n] = i; });
   melden("Klänge", 0.85);

@@ -15,6 +15,7 @@ Bau auch in der App.
 - Melodie-Engine (wie am Zynthian ab 1.29): jede Note mit Grund, Phrasen über vier Takte (Melodie-Spur 64 Schritte), Motive, die wiederkommen, Lead-Arten je Stil; neuer Wert „Akkord in der Leiter“ beim Regler *Folgt*
 - Pads mit vielen Bänken, darunter der Reiter „Rausch & Visionen“: 112 kurze Sätze über Drogen, Rausch, Bewusstsein und Visionen aus LibriVox-Lesungen (14 Bänke, wie am Zynthian ab 1.30)
 - ✎ Halten im Raster: Bearbeiten wie an einem Step-Sequencer – die Variation wiederholt sich, Lied-Kette und Regie warten; Variationen wechseln, Spur leeren, Variation kopieren/einfügen, Seite folgt (wie am Zynthian ab 1.27)
+- Bewertungen (wie am Zynthian ab 1.31): Pad 2 s halten = Daumen hoch / Favorit / Daumen runter (Bank „♥ Favoriten“ füllt sich selbst, Ausgeblendetes holt ☰ zurück); Wurfkarte mit „Instrumente / Klang“, „Melodie“, „Struktur / Aufbau“ – der Würfel meidet, was in einem Stil mehrfach schlecht war (☰ → „Bewertungen beeinflussen den Würfel“)
 - Bauen ohne Tippen: Figuren, Dichte, Drehen, Lebendig, Spur würfeln
 - Mischer mit 8 Fadern (Pegel, Pan, Filter, Delay, Hall, Pumpen, Psy-Effekt, Zerre), Stumm, Solo, 8 Stumm-Szenen
 - Muster: Kopie, Variation, Lied-Kette, Übergang, Tonart, Akkordfolge, Auto-Fill
@@ -24,7 +25,8 @@ Bau auch in der App.
 - nie still, solange Musik läuft: die Lückenfahne des Klang-Kerns (Tekk-Maschine 1.18) hält Dub-Lücken und Drop-outs hörbar
 - läuft ohne Internet, hoch und quer
 
-Noch nicht in der Handy-Version: MIDI (Clock, Noten – deshalb auch kein „wartet auf Takt“), Audio-Eingang (damit auch
+Noch nicht in der Handy-Version: MIDI (Clock, Noten – deshalb auch kein „wartet auf Takt“ und keine „Tonart folgt der
+Handpan“ aus Tekk-Maschine 1.31: ohne MIDI-Eingang hört die App keine Handpan), Audio-Eingang (damit auch
 Mikro-Gain, Autotune, Aufnahmen schneiden und eigene Pad-Bänke aus Aufnahmen, Tekk-Maschine 1.08), Mitschnitt, eigene
 WAV-Klänge, Aufzeichnen von Regler-Bewegungen (abgespielt werden sie), Set-Liste, Stimmungen.
 
@@ -42,7 +44,7 @@ Installationsdateien weg (`Aktualisierer.java`). Obtainium geht ebenfalls. Gespe
 | `kern/` | Hülle, mit der `engine.c` unverändert als WebAssembly gebaut wird |
 | `werkzeug/` | `bauen.py` baut den App-Inhalt nach `dist/www`, `kern_bauen.sh` den Kern |
 | `android/` | die Android-Hülle (eine Activity mit Web-Ansicht, keine Bibliotheken) |
-| `tests/` | Code-Prüfung, Kern-Vergleich, die ganze App im Handy-Format durchgespielt, Zufallstest |
+| `tests/` | Code-Prüfung, Kern-Vergleich, die ganze App im Handy-Format durchgespielt, Zufallstest, Bewertungen (`bewertung_test.js`) |
 
 Bauen und Testen am Rechner (braucht clang mit wasm-ld, ffmpeg, Python mit numpy, Node mit Playwright):
 

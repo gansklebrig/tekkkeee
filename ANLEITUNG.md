@@ -13,10 +13,11 @@
 
 ## Pads bewerten (ab 1.32)
 
-- **Ein Pad 2 Sekunden halten** öffnet ein kleines Feld: **+ mag ich** (bis zu drei Pluspunkte, als goldene Punkte oben rechts
-  auf dem Pad), **– eher nicht**, **Ausblenden** (ein anderer Klang aus derselben Kategorie rückt nach) und **zurücksetzen**.
-- Jeder Anschlag wird unsichtbar mitgezählt. Daraus entsteht von selbst die Bank **„★ Lieblinge“** (ganz vorn im Bank-Menü).
-- Nichts wird gelöscht: **☰ → „Ausgeblendete Pads“** zeigt alles Ausgeblendete, antippen holt es zurück.
+- **Ein Pad 2 Sekunden halten** öffnet ein kleines Feld (seit 1.53): **+ Daumen hoch** (bis zu drei Pluspunkte, als goldene
+  Punkte oben rechts auf dem Pad), **♥ Favorit** (Bank „♥ Favoriten“, füllt sich von selbst), **− Daumen runter** (ausblenden –
+  ein anderer Klang aus derselben Kategorie rückt nach) und **zurücksetzen**. Ein kurzer Tipp spielt wie immer sofort.
+- Jeder Anschlag wird unsichtbar mitgezählt. Daraus entsteht von selbst die Bank **„★ Lieblinge“** (vorn im Bank-Menü).
+- Nichts wird gelöscht: **☰ → „Ausgeblendete Pads wieder zeigen“** zeigt alles Ausgeblendete, antippen holt es zurück.
 - Zähler und Bewertungen gehen mit **„Bewertungen hochladen“** mit – so lässt sich ablesen, welche Samples gefallen.
 
 ## Eine Seite zum Spielen (ab 1.4)
@@ -402,3 +403,26 @@ Alles, was am Zynthian seit 1.27 dazukam, ist jetzt auch in der App:
   jedes Satzes stehen in der Lizenz-Datei der Klänge (`KLAENGE-LIZENZ.md`).
 - Der Test `ui_test.js` öffnet jetzt auch den Reiter „Rausch & Visionen“, lädt die Bänke Rausch 4 und Visionen 8 und spielt dort
   ein Pad an.
+
+## Neu in 1.53 (Kern der Tekk-Maschine 1.31)
+
+- **Pads bewerten – Daumen hoch · Favorit · Daumen runter.** Ein kurzer Tipp spielt das Pad wie immer sofort. **Pad
+  2 Sekunden halten** öffnet das Bewertungsblatt; es schließt nach der Wahl oder mit „Fertig“:
+  - **+ Daumen hoch** – wird gemerkt (bis zu drei Sterne), das Pad rückt in „★ Lieblinge“ nach vorn.
+  - **♥ Favorit** – das Pad kommt in die Bank **„♥ Favoriten“**. Sie füllt sich von selbst und steht ganz vorn (eigener
+    Überbegriff im Bank-Menü; ab neun Favoriten gibt es „♥ Favoriten 2“). Nochmal antippen = kein Favorit mehr.
+  - **− Daumen runter** – der Satz fällt aus den Bänken (ausgeblendet, nie gelöscht; ein anderer rückt nach).
+    Zurückholen: ☰ → **„Ausgeblendete Pads wieder zeigen“**.
+- **Track bewerten.** Tipp auf den Namen oben öffnet die Wurfkarte. Neu sind drei Zeilen: **Instrumente / Klang**,
+  **Melodie**, **Struktur / Aufbau** – je „+ gut“ oder „− schlecht“, ein Tipp je Zeile (denselben Knopf nochmal = wieder
+  offen). Die Karte bleibt dabei offen. Die Bewertung des ganzen Wurfs und des Übergangs steht wie bisher daneben.
+- **Was gespeichert wird:** jede Bewertung mit Stil, Lead-Art, Motiv/Zitat, Liedform, Mastering-Profil und Saat – auf dem
+  Gerät, übersteht Updates. Ist „Bewertungen hochladen“ eingerichtet, geht alles (auch Favoriten und Ausgeblendetes) wie
+  bisher mit dem Bewertungs-Bericht ins private Repository.
+- **Der Würfel lernt daraus – dezent.** Eine Lead-Art oder Liedform, die in einem Stil mehrfach schlecht bewertet wurde
+  (ab zwei Minuspunkten), kommt dort deutlich seltener, gut Bewertetes etwas öfter; einmal schlecht ändert nichts.
+  Abschalten: ☰ → **„Bewertungen beeinflussen den Würfel“** (Standard: an).
+- **Nicht in der App:** „Tonart folgt der Handpan“ (Tekk-Maschine 1.31) – die App hat keinen MIDI-Eingang und hört
+  deshalb keine Handpan. Die Tonart stellst du wie bisher von Hand ein.
+- Neuer Test `bewertung_test.js` (Halten/kurzer Tipp, Favoriten-Bank, Ausblenden, Wurfkarte, Würfel-Gewichtung, Bericht,
+  Neuladen, Zufall).
