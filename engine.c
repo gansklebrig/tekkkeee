@@ -606,7 +606,8 @@ static void pad_faellig(int64_t schritt) {
 #define PAD_RADIO_ST2 0.74f
 static inline float pad_weich(float x) { x = clampf(x, -3, 3); return x * (27 + x * x) / (27 + 9 * x * x); }   /* wie tanh */
 static inline float pad_lesen(const float *d, int len, double p) {
-    if (p < 0) p = 0;
+    if (len < 2) return 0;                                              /* (ein Klang mit weniger als zwei Werten – oder gerade getauscht: nichts lesen; gefunden vom Kern-Zufallstest, 1.35) */
+    if (!(p > 0)) p = 0;
     if (p > len - 2) p = len - 2;
     int ip = (int)p; float fr = (float)(p - ip);
     return d[ip] + (d[ip + 1] - d[ip]) * fr;
@@ -1505,7 +1506,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         be_c1 = cosf(w1); be_s1 = sinf(w1); be_c2 = cosf(w2); be_s2 = sinf(w2);
         if (BE.x1 * BE.x1 + BE.y1 * BE.y1 < 0.5f || BE.x1 * BE.x1 + BE.y1 * BE.y1 > 2.0f) { BE.x1 = 1; BE.y1 = 0; }
         if (BE.x2 * BE.x2 + BE.y2 * BE.y2 < 0.5f || BE.x2 * BE.x2 + BE.y2 * BE.y2 > 2.0f) { BE.x2 = 1; BE.y2 = 0; }
-        if (dt > E.dn - 64) dt = E.dn - 64;
+        { int dmax = (int)((float)E.dn * 0.99f) - 64; if (dt > dmax) dt = dmax; if (dt < 64) dt = 64; }   /* (Platz für die Schwankung des Bandlaufs) */
     }
     float fb = clampf(E.g[G_DLY_FB] + 0.25f * RV(NT, RV_DLY), 0, 0.93f), dmix = E.g[G_DLY_MIX], rmix = E.g[G_REV_MIX] * (1.0f + RV(NT, RV_REV));
     float room = 0.7f + 0.28f * clampf(E.g[G_REV_SIZE] + 0.6f * rk_hall, 0, 1), damp = 0.1f + 0.7f * clampf(E.g[G_REV_DAMP], 0, 1);
@@ -1533,7 +1534,8 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             nx = BE.x2 * be_c2 - BE.y2 * be_s2; BE.y2 = BE.x2 * be_s2 + BE.y2 * be_c2; BE.x2 = nx;
             float dtf = (float)dt * (1.0f + 0.0025f * BE.y1 + 0.0002f * BE.y2), rpf = (float)E.dw - dtf;
             if (rpf < 0) rpf += (float)E.dn;
-            int r0 = (int)rpf; float fr = rpf - (float)r0; if (r0 >= E.dn) r0 -= E.dn;
+            if (!(rpf >= 0)) rpf = 0;
+            int r0 = (int)rpf; float fr = rpf - (float)r0; if (r0 >= E.dn) { r0 = E.dn - 1; fr = 0; }
             int r1 = r0 + 1; if (r1 >= E.dn) r1 = 0;
             float in[2] = { E.dl[r0] + (E.dl[r1] - E.dl[r0]) * fr, E.dr[r0] + (E.dr[r1] - E.dr[r0]) * fr }, out[2];
             for (int c = 0; c < 2; c++) {
