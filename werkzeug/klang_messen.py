@@ -172,9 +172,15 @@ TROMMELN = ("kick", "snare", "hat", "perc", "clap", "rim", "tom")
 BEKANNT = {**{f"ton Glocke weich {i + 1}": 60 + 12 * i for i in range(3)},
            **{f"ton Lofi Akkord {n}": 60 for n in ("Dur7", "Moll11", "Moll7", "Moll9", "Sus")},
            # der Sänger der vocobox-Aufnahmen singt gut einen Halbton höher als der Dateiname sagt
-           **{f"stimme Gesang {i + 1}": m + 1 for i, m in enumerate((38, 40, 42, 44, 48, 50, 52, 54, 56))}}
-OHNE_TON = {f"fx Scratch {i}" for i in (1, 2, 3)}
+           **{f"stimme Gesang {i + 1}": m + 1 for i, m in enumerate((38, 40, 42, 44, 48, 50, 52, 54, 56))},
+           # Welt-Klänge (werkzeug/welt_bauen.py): berechnete Töne und gemischte Skank-Akkorde stehen fest, die Sitar laut ihrer .sfz
+           **{f"ton Skank {n}": 60 for n in ("Orgel 1", "Orgel 2", "Klavier 1", "Klavier 2", "Gitarre 1", "Gitarre 2", "Klavier Orgel 1")},
+           **{f"ton Klangschale {i + 1}": m for i, m in enumerate((60, 67, 72))}, **{f"ton Zungentrommel {i + 1}": m for i, m in enumerate((50, 57, 62))},
+           "saite Tanpura 1": 48, "saite Tanpura 2": 48, "bass Dub rund 1": 36, "bass Dub rund 2": 36,
+           **{f"saite Sitar Raga {i + 1}": m for i, m in enumerate((48, 55, 60, 67))}}
+OHNE_TON = {f"fx Scratch {i}" for i in (1, 2, 3)} | {f"blas Didgeridoo Phrase {i}" for i in range(1, 6)} | {"saite Sitar Gleiten 1", "fx Gong Kratzen 1"}
 OHNE_TON_ANFANG = ("stimme Ruf ", "stimme Ausruf ", "stimme Growl ")   # gesprochen und geschrien: nicht in die Tonart ziehen
+TON_FEST_ANFANG = ("ton Skank ", "ton Klangschale ", "saite Tanpura ")   # Akkorde und Teilton-Klänge: Ton und Oktave stehen fest (BEKANNT)
 
 
 def ist_tonal(name):
@@ -254,6 +260,8 @@ if __name__ == "__main__":
         raus["frei/" + name] = messen(klang.wav_lesen(klang.frei_pfad(name), SR), soll.get(name), ist_tonal("frei/" + name))
         if name in OHNE_TON or name.startswith(OHNE_TON_ANFANG):
             raus["frei/" + name].update(ton=None, sicher=0.0)
+        if name.startswith(TON_FEST_ANFANG) and name in BEKANNT:
+            raus["frei/" + name].update(ton=float(BEKANNT[name]), sicher=0.9)
     with open(os.path.join(hier, "samples", "merkmale.json"), "w", encoding="utf-8") as f:
         json.dump(raus, f, ensure_ascii=False, indent=0, sort_keys=True, allow_nan=False)
     print(len(raus), "Klänge vermessen")

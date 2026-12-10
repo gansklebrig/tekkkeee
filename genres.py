@@ -321,7 +321,7 @@ profil("Psycore", [("200–228 BPM", _bpm(196, 232)), _GERADE, ("rollender Bass"
        [_KEIN_SWING, ("Dur", lambda f: f["_skala"] in ("Dur", "Mixolydisch"))])
 profil("Downtempo", [("84–104 BPM", _bpm(82, 106)), ("Swing", lambda f: f["swing"] >= 0.08), ("Snare auf Zwei und Vier", lambda f: f["snare_24"] >= 0.4)],
        [_KEIN_PSY, _KEIN_WOBBLE, ("Kick gerade durch wie im Techno", lambda f: f["kick_vier"] > 0.6)])
-profil("Dub", [("66–80 BPM", _bpm(64, 82)), ("Rim/Snare auf der Drei (One Drop, Rockers, Steppers)", lambda f: f["snare_3"] >= 0.6),
+profil("Dub", [("124–150 BPM (in Vierteln gezählt – gefühlt halb so schnell)", _bpm(122, 152)), ("Rim/Snare auf der Drei (Roots, Steppers, Ethno-Dub, Digital)", lambda f: f["snare_3"] >= 0.6),
                ("Skank neben dem Schlag", lambda f: f["skank"] >= 0.6), ("der Bass atmet (mindestens ein Viertel Pause)", lambda f: f["bass_still"] >= 0.25),
                ("Echo-Würfe des Dub-Mischers", lambda f: f["echo_wurf"] >= 0.5), ("lange Echos", lambda f: f["echos"] >= 0.55)],
        [_KEIN_PSY, _KEIN_WOBBLE, ("Snare auf Zwei und Vier", lambda f: f["snare_24"] > 0.15), ("Synth-Melodie", lambda f: f["mel_synth"] == 1),

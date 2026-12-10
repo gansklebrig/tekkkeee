@@ -519,6 +519,22 @@
 "sicher": 0.95,
 "ton": 36.03
 },
+"frei/bass Dub rund 1": {
+"flach": 0.0,
+"hell": 66,
+"lang": 1.984,
+"laut": -10.6,
+"sicher": 0.95,
+"ton": 36.04
+},
+"frei/bass Dub rund 2": {
+"flach": 0.0,
+"hell": 66,
+"lang": 1.978,
+"laut": -10.6,
+"sicher": 0.95,
+"ton": 36.04
+},
 "frei/bass E-Bass 1": {
 "flach": 0.0,
 "hell": 143,
@@ -1295,6 +1311,54 @@
 "sicher": 0.88,
 "ton": 37.52
 },
+"frei/blas Didgeridoo Bordun 1": {
+"flach": 0.0,
+"hell": 450,
+"lang": 3.965,
+"laut": -12.9,
+"sicher": 0.88,
+"ton": 37.52
+},
+"frei/blas Didgeridoo Phrase 1": {
+"flach": 0.0,
+"hell": 512,
+"lang": 3.952,
+"laut": -13.3,
+"sicher": 0.0,
+"ton": null
+},
+"frei/blas Didgeridoo Phrase 2": {
+"flach": 0.0,
+"hell": 414,
+"lang": 3.921,
+"laut": -13.0,
+"sicher": 0.0,
+"ton": null
+},
+"frei/blas Didgeridoo Phrase 3": {
+"flach": 0.0,
+"hell": 630,
+"lang": 3.937,
+"laut": -8.6,
+"sicher": 0.0,
+"ton": null
+},
+"frei/blas Didgeridoo Phrase 4": {
+"flach": 0.0,
+"hell": 399,
+"lang": 3.901,
+"laut": -12.9,
+"sicher": 0.0,
+"ton": null
+},
+"frei/blas Didgeridoo Phrase 5": {
+"flach": 0.0,
+"hell": 476,
+"lang": 3.963,
+"laut": -13.4,
+"sicher": 0.0,
+"ton": null
+},
 "frei/blas Didgeridoo Stoß 1": {
 "flach": 0.0,
 "hell": 697,
@@ -1847,6 +1911,38 @@
 "sicher": 1.0,
 "ton": 82.01
 },
+"frei/blas Shehnai 1": {
+"flach": 0.0,
+"hell": 2733,
+"lang": 2.49,
+"laut": -8.8,
+"sicher": 0.99,
+"ton": 66.96
+},
+"frei/blas Shehnai 2": {
+"flach": 0.0,
+"hell": 2430,
+"lang": 2.49,
+"laut": -6.5,
+"sicher": 0.98,
+"ton": 72.22
+},
+"frei/blas Shehnai 3": {
+"flach": 0.0,
+"hell": 1862,
+"lang": 2.489,
+"laut": -5.4,
+"sicher": 1.0,
+"ton": 79.04
+},
+"frei/blas Shehnai 4": {
+"flach": 0.0,
+"hell": 2467,
+"lang": 2.49,
+"laut": -4.3,
+"sicher": 0.99,
+"ton": 84.12
+},
 "frei/blas Sopranflöte 1": {
 "flach": 0.0,
 "hell": 1059,
@@ -2341,6 +2437,14 @@
 "sicher": 0.33,
 "ton": 38.58
 },
+"frei/fx Gong Kratzen 1": {
+"flach": 0.0,
+"hell": 707,
+"lang": 2.936,
+"laut": -10.1,
+"sicher": 0.0,
+"ton": null
+},
 "frei/fx Handsirene 1": {
 "flach": 0.015,
 "hell": 715,
@@ -2416,6 +2520,22 @@
 "laut": -11.1,
 "sicher": 0.23,
 "ton": 81.99
+},
+"frei/fx Ozeantrommel 1": {
+"flach": 0.037,
+"hell": 2197,
+"lang": 3.99,
+"laut": -9.8,
+"sicher": 0.35,
+"ton": 91.18
+},
+"frei/fx Ozeantrommel 2": {
+"flach": 0.071,
+"hell": 2890,
+"lang": 3.985,
+"laut": -10.7,
+"sicher": 0.12,
+"ton": 49.72
 },
 "frei/fx Paukenwirbel 1": {
 "flach": 0.0,
@@ -3062,6 +3182,14 @@
 "laut": -18.0,
 "sicher": 0.07,
 "ton": 66.8
+},
+"frei/hat Fingerzimbel 1": {
+"flach": 0.002,
+"hell": 3445,
+"lang": 1.168,
+"laut": -13.9,
+"sicher": 0.56,
+"ton": 41.66
 },
 "frei/hat Gem": {
 "flach": 0.3,
@@ -12353,6 +12481,22 @@
 "sicher": 0.61,
 "ton": 47.58
 },
+"frei/perc Darbuka leise 1": {
+"flach": 0.001,
+"hell": 185,
+"lang": 0.163,
+"laut": -13.6,
+"sicher": 0.97,
+"ton": 49.9
+},
+"frei/perc Didgeridoo Klopfen 1": {
+"flach": 0.0,
+"hell": 243,
+"lang": 0.225,
+"laut": -12.4,
+"sicher": 0.62,
+"ton": 33.06
+},
 "frei/perc Djembe 1": {
 "flach": 0.002,
 "hell": 211,
@@ -12536,6 +12680,22 @@
 "laut": -10.4,
 "sicher": 0.36,
 "ton": 64.06
+},
+"frei/perc Gong 1": {
+"flach": 0.0,
+"hell": 293,
+"lang": 3.964,
+"laut": -10.8,
+"sicher": 0.75,
+"ton": 36.96
+},
+"frei/perc Gong 2": {
+"flach": 0.0,
+"hell": 287,
+"lang": 3.919,
+"laut": -9.9,
+"sicher": 0.65,
+"ton": 64.03
 },
 "frei/perc Guiro 1": {
 "flach": 0.095,
@@ -12809,6 +12969,22 @@
 "sicher": 0.35,
 "ton": 26.24
 },
+"frei/perc Maultrommel 1": {
+"flach": 0.0,
+"hell": 1687,
+"lang": 0.869,
+"laut": -11.7,
+"sicher": 0.96,
+"ton": 43.04
+},
+"frei/perc Maultrommel 2": {
+"flach": 0.0,
+"hell": 821,
+"lang": 0.859,
+"laut": -11.1,
+"sicher": 0.94,
+"ton": 42.96
+},
 "frei/perc Metall 1": {
 "flach": 0.0,
 "hell": 539,
@@ -12840,6 +13016,30 @@
 "laut": -9.9,
 "sicher": 0.6,
 "ton": 74.65
+},
+"frei/perc Nepal-Glocke 1": {
+"flach": 0.0,
+"hell": 2055,
+"lang": 0.628,
+"laut": -8.4,
+"sicher": 0.75,
+"ton": 53.98
+},
+"frei/perc Nepal-Glocke 2": {
+"flach": 0.0,
+"hell": 2551,
+"lang": 0.321,
+"laut": -10.8,
+"sicher": 0.83,
+"ton": 58.08
+},
+"frei/perc Nepal-Glocke 3": {
+"flach": 0.0,
+"hell": 1949,
+"lang": 1.28,
+"laut": -8.2,
+"sicher": 0.86,
+"ton": 94.63
 },
 "frei/perc Pauke 2": {
 "flach": 0.0,
@@ -12936,6 +13136,38 @@
 "laut": -14.4,
 "sicher": 0.74,
 "ton": 44.75
+},
+"frei/perc Rahmentrommel Hand 1": {
+"flach": 0.096,
+"hell": 423,
+"lang": 0.733,
+"laut": -12.6,
+"sicher": 0.8,
+"ton": 41.72
+},
+"frei/perc Rahmentrommel Hand 2": {
+"flach": 0.191,
+"hell": 1115,
+"lang": 0.668,
+"laut": -13.4,
+"sicher": 0.32,
+"ton": 81.22
+},
+"frei/perc Rahmentrommel gedämpft 1": {
+"flach": 0.003,
+"hell": 208,
+"lang": 0.215,
+"laut": -15.0,
+"sicher": 0.84,
+"ton": 42.58
+},
+"frei/perc Rahmentrommel gedämpft 2": {
+"flach": 0.001,
+"hell": 456,
+"lang": 0.235,
+"laut": -14.9,
+"sicher": 0.58,
+"ton": 44.88
 },
 "frei/perc Rhythm King Bongo": {
 "flach": 0.0,
@@ -13488,6 +13720,30 @@
 "laut": -14.1,
 "sicher": 0.36,
 "ton": 71.39
+},
+"frei/perc Udu 1": {
+"flach": 0.0,
+"hell": 108,
+"lang": 0.717,
+"laut": -12.3,
+"sicher": 0.98,
+"ton": 44.53
+},
+"frei/perc Udu 2": {
+"flach": 0.0,
+"hell": 94,
+"lang": 0.875,
+"laut": -9.7,
+"sicher": 0.84,
+"ton": 42.73
+},
+"frei/perc Udu 3": {
+"flach": 0.0,
+"hell": 134,
+"lang": 0.186,
+"laut": -12.9,
+"sicher": 0.98,
+"ton": 45.25
 },
 "frei/perc Vibraslap V 1": {
 "flach": 0.042,
@@ -14657,6 +14913,46 @@
 "sicher": 1.0,
 "ton": 61.96
 },
+"frei/saite Sitar Gleiten 1": {
+"flach": 0.0,
+"hell": 2528,
+"lang": 1.636,
+"laut": -7.6,
+"sicher": 0.0,
+"ton": null
+},
+"frei/saite Sitar Raga 1": {
+"flach": 0.0,
+"hell": 898,
+"lang": 2.716,
+"laut": -10.4,
+"sicher": 0.97,
+"ton": 48.18
+},
+"frei/saite Sitar Raga 2": {
+"flach": 0.0,
+"hell": 1412,
+"lang": 2.5,
+"laut": -10.6,
+"sicher": 0.99,
+"ton": 55.2
+},
+"frei/saite Sitar Raga 3": {
+"flach": 0.0,
+"hell": 1319,
+"lang": 2.501,
+"laut": -8.8,
+"sicher": 0.99,
+"ton": 60.12
+},
+"frei/saite Sitar Raga 4": {
+"flach": 0.0,
+"hell": 2068,
+"lang": 1.704,
+"laut": -8.4,
+"sicher": 1.0,
+"ton": 67.13
+},
 "frei/saite Stahlgitarre 1": {
 "flach": 0.0,
 "hell": 264,
@@ -14768,6 +15064,22 @@
 "laut": -7.8,
 "sicher": 0.99,
 "ton": 74.07
+},
+"frei/saite Tanpura 1": {
+"flach": 0.0,
+"hell": 791,
+"lang": 3.952,
+"laut": -9.3,
+"sicher": 0.9,
+"ton": 48.0
+},
+"frei/saite Tanpura 2": {
+"flach": 0.0,
+"hell": 911,
+"lang": 3.97,
+"laut": -10.5,
+"sicher": 0.9,
+"ton": 48.0
 },
 "frei/saite Volksharfe 1": {
 "flach": 0.0,
@@ -18271,6 +18583,30 @@
 "sicher": 0.84,
 "ton": 43.0
 },
+"frei/ton Klangschale 1": {
+"flach": 0.0,
+"hell": 333,
+"lang": 3.833,
+"laut": -8.1,
+"sicher": 0.9,
+"ton": 60.0
+},
+"frei/ton Klangschale 2": {
+"flach": 0.0,
+"hell": 499,
+"lang": 3.932,
+"laut": -7.4,
+"sicher": 0.9,
+"ton": 67.0
+},
+"frei/ton Klangschale 3": {
+"flach": 0.0,
+"hell": 665,
+"lang": 3.928,
+"laut": -7.5,
+"sicher": 0.9,
+"ton": 72.0
+},
 "frei/ton Lofi Akkord Dur7": {
 "flach": 0.0,
 "hell": 300,
@@ -18447,6 +18783,62 @@
 "sicher": 0.9,
 "ton": 52.0
 },
+"frei/ton Skank Gitarre 1": {
+"flach": 0.001,
+"hell": 1203,
+"lang": 0.128,
+"laut": -11.3,
+"sicher": 0.9,
+"ton": 60.0
+},
+"frei/ton Skank Gitarre 2": {
+"flach": 0.001,
+"hell": 1484,
+"lang": 0.107,
+"laut": -9.2,
+"sicher": 0.9,
+"ton": 60.0
+},
+"frei/ton Skank Klavier 1": {
+"flach": 0.0,
+"hell": 639,
+"lang": 0.446,
+"laut": -9.3,
+"sicher": 0.9,
+"ton": 60.0
+},
+"frei/ton Skank Klavier 2": {
+"flach": 0.0,
+"hell": 525,
+"lang": 0.488,
+"laut": -9.4,
+"sicher": 0.9,
+"ton": 60.0
+},
+"frei/ton Skank Klavier Orgel 1": {
+"flach": 0.0,
+"hell": 552,
+"lang": 0.432,
+"laut": -11.2,
+"sicher": 0.9,
+"ton": 60.0
+},
+"frei/ton Skank Orgel 1": {
+"flach": 0.0,
+"hell": 498,
+"lang": 0.384,
+"laut": -10.6,
+"sicher": 0.9,
+"ton": 60.0
+},
+"frei/ton Skank Orgel 2": {
+"flach": 0.0,
+"hell": 384,
+"lang": 0.429,
+"laut": -11.0,
+"sicher": 0.9,
+"ton": 60.0
+},
 "frei/ton Triangle": {
 "flach": 0.0,
 "hell": 6839,
@@ -18518,6 +18910,30 @@
 "laut": -7.7,
 "sicher": 0.76,
 "ton": 91.02
+},
+"frei/ton Zungentrommel 1": {
+"flach": 0.0,
+"hell": 156,
+"lang": 2.928,
+"laut": -8.7,
+"sicher": 0.99,
+"ton": 50.02
+},
+"frei/ton Zungentrommel 2": {
+"flach": 0.0,
+"hell": 233,
+"lang": 2.918,
+"laut": -8.3,
+"sicher": 0.99,
+"ton": 57.01
+},
+"frei/ton Zungentrommel 3": {
+"flach": 0.0,
+"hell": 311,
+"lang": 2.92,
+"laut": -7.5,
+"sicher": 1.0,
+"ton": 62.01
 },
 "fx/Crash": {
 "flach": 0.427,

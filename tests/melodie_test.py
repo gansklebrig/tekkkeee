@@ -113,7 +113,7 @@ for stil in ("Downtempo", "Synthwave", "Tekk", "Hip-Hop", "Dub", "Psycore"):
             still_mehr += sum(1 for k in range(mb["len"]) if mb["spuren"][5][k]) - sum(1 for k in range(ma["len"]) if ma["spuren"][5][k])
     pruef(auf_mel == 0, f"{stil}: Antworten fallen nie auf einen Melodie-Anschlag ({dazu} Antwort-Töne)")
     pruef(still_mehr == 0, f"{stil}: die Melodie selbst bleibt unverändert")
-    if stil != "Psycore":
+    if stil not in ("Psycore", "Dub"):                    # (Dub ab 1.35: der Bass ist ein ausgeschriebener Riddim – er antwortet nicht, er trägt)
         pruef(dazu >= N, f"{stil}: Bass/Arp antworten in den Pausen der Melodie (im Mittel {dazu / N:.1f} Töne je Wurf)")
     if stil in ("Downtempo", "Hip-Hop", "Tekk", "Dub"):
         pruef(geist >= 2 * N, f"{stil}: leise Ghost-Notes zwischen den Hi-Hats (im Mittel {geist / N:.1f} je Wurf)")

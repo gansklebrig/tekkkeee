@@ -773,8 +773,11 @@ pruef(all({4, 12, 20} <= {k for k, s_ in enumerate(p_["muster"][2]["spuren"][1][
 _dub = [generator.erzeugen("Dub", saat=s) for s in range(20)]
 _skank = all(k % 8 != 0 for p_ in _dub for mu in p_["muster"][:13] for k in range(32) if mu["spuren"][6][k])
 pruef(_skank, "Dub: der Skank sitzt immer neben dem Schlag (Zwei und Vier oder das „und“), nie auf Eins oder Drei")
-pruef(all(any(w in (p_["spuren"][5].get("eigen") or "") for w in ("Melodica", "Posaune", "Trompete", "sax", "Saxello", "Horn", "Bläser", "Mundharmonika", "Orgel", "Chop")) for p_ in _dub
-          if p_["spuren"][5].get("eigen")), "Dub: Melodica, Bläser oder Orgel singen")
+_dub_stimmen = ("Melodica", "Posaune", "Trompete", "sax", "Saxello", "Horn", "Bläser", "Mundharmonika", "Chromonika", "Orgel", "Chop", "flöte", "Flöte", "Okarina",
+                "Shehnai", "Sitar", "Kalimba", "Mbira", "Balafon", "Handpan", "Zungentrommel", "Dan Tranh", "Koto")
+pruef(all(any(w in (p_["spuren"][5].get("eigen") or "") for w in _dub_stimmen) for p_ in _dub
+          if p_["spuren"][5].get("eigen") and p_["spuren"][5]["name"] not in p_["ausreisser"]),
+      "Dub: Melodica, Bläser, Flöte oder Orgel singen – im Ethno-Dub Shehnai, Sitar, Kalimba, Handpan, Zither")
 pruef(sum(any("p:6:dly" in (mu.get("auto") or {}) for mu in p_["muster"]) for p_ in _dub) >= 12, "Dub: Echo-Würfe auf dem Skank")
 _amb = [generator.erzeugen("Ambient-Techno", saat=s) for s in range(20)]
 pruef(sum(p_["spuren"][5]["p"]["typ"] < 0.5 for p_ in _amb) >= 16, "Ambient-Techno: ein weiches Instrument statt der Acid-Linie")

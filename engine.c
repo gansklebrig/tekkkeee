@@ -26,7 +26,7 @@ enum { P_VOL, P_PAN, P_MUTE, P_DLY, P_REV, P_CUT, P_RES, P_DRIVE, P_DECAY, P_TUN
 enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV_MIX, G_REV_DAMP, G_FILTER, G_FRES,
        G_DRIVE, G_SC_TIME, G_IN_GAIN, G_IN_DLY, G_IN_REV, G_CLOCK_SRC, G_CLOCK_OUT, G_STUTTER, G_BREAKMASK, G_FILL,
        G_BUILD, G_ROOT, G_METRO, G_IN_MON, G_MIDI_TRACK, G_MIDI_CH, G_TRANSPOSE, G_REC, G_SOLOMASK, G_NOTES_OUT,
-       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, G_KICKSUB, G_KLEBER, G_LEBEN, G_IN_TUNE, G_IN_VOR, NG };
+       G_SCALE, G_FOLGE_N, G_FOLGE_STEPS, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_FX2_MIX, G_F0, G_F1, G_F2, G_F3, G_F4, G_F5, G_F6, G_F7, G_KICKSUB, G_KLEBER, G_LEBEN, G_IN_TUNE, G_IN_VOR, G_DLY_ART, NG };
 
 typedef struct { uint8_t flags, vel; int8_t note; uint8_t len, prob, ratch; int8_t mt; } Step;   /* flags: 1 an, 2 slide · mt: Versatz in % eines Schritts */
 typedef struct { uint32_t off; uint8_t len, d[3]; } MEv;
@@ -490,6 +490,8 @@ static void fire_step(int64_t k, uint32_t off) {
         }
     }
 }
+
+static struct { float x1, y1, x2, y2, lp[2], lp2[2], hp[2]; } BE = { 1, 0, 1, 0, {0, 0}, {0, 0}, {0, 0} };   /* Bandecho (siehe Delay) */
 
 /* ---- Ton für n Rahmen ab Versatz off ---- */
 /* Pads: acht Knöpfe auf der Live-Seite spielen einzelne Klänge (Stimmen, Rufe, Effekte) – mit eigenen Stimmen neben den acht
@@ -1490,6 +1492,21 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     }
     /* Delay (Ping-Pong, im Takt) */
     int dt = (int)(E.g[G_DLY_TIME] / E.inc); if (dt < 64) dt = 64; if (dt > E.dn - 1) dt = E.dn - 1;
+    /* Bandecho (G_DLY_ART = 1, ab 1.35): jede Wiederholung läuft noch einmal über das „Band“ – Höhen und Tiefen gehen verloren
+       (Tiefpass 3,4 kHz und 5,5 kHz hintereinander, Hochpass 170 Hz), das Band sättigt weich (auch eine hohe Rückkopplung schaukelt
+       sich nur bis zu einem warmen Dröhnen auf), und der Bandlauf schwankt leicht (langsam ±0,25 %, schnell ±0,02 %): die Echos
+       verstimmen sich ein paar Cent gegeneinander. Kostet je Wert zwei Sinus-Schritte (als Drehung gerechnet), sechs Filter-Schritte
+       und zwei Divisionen – kein Speicher, keine Verzweigung in der Schleife außer der Art selbst. */
+    int band = E.g[G_DLY_ART] > 0.5f;
+    float be_a1 = 0, be_a2 = 0, be_ah = 0, be_c1 = 1, be_s1 = 0, be_c2 = 1, be_s2 = 0;
+    if (band) {
+        be_a1 = 1.0f - expf(-2.0f * PI * 3400.0f / sr); be_a2 = 1.0f - expf(-2.0f * PI * 5500.0f / sr); be_ah = 1.0f - expf(-2.0f * PI * 170.0f / sr);
+        float w1 = 2.0f * PI * 0.55f / sr, w2 = 2.0f * PI * 6.1f / sr;
+        be_c1 = cosf(w1); be_s1 = sinf(w1); be_c2 = cosf(w2); be_s2 = sinf(w2);
+        if (BE.x1 * BE.x1 + BE.y1 * BE.y1 < 0.5f || BE.x1 * BE.x1 + BE.y1 * BE.y1 > 2.0f) { BE.x1 = 1; BE.y1 = 0; }
+        if (BE.x2 * BE.x2 + BE.y2 * BE.y2 < 0.5f || BE.x2 * BE.x2 + BE.y2 * BE.y2 > 2.0f) { BE.x2 = 1; BE.y2 = 0; }
+        if (dt > E.dn - 64) dt = E.dn - 64;
+    }
     float fb = clampf(E.g[G_DLY_FB] + 0.25f * RV(NT, RV_DLY), 0, 0.93f), dmix = E.g[G_DLY_MIX], rmix = E.g[G_REV_MIX] * (1.0f + RV(NT, RV_REV));
     float room = 0.7f + 0.28f * clampf(E.g[G_REV_SIZE] + 0.6f * rk_hall, 0, 1), damp = 0.1f + 0.7f * clampf(E.g[G_REV_DAMP], 0, 1);
     float hf = 0.35f * rk_hall;                                /* Hall-Fahne: die ganze Mischung schwimmt in den Hall */
@@ -1510,11 +1527,32 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             mdr = E.drive_s; mg = 1.0f + mdr * 5.0f;
         }
         mvol += (E.g[G_VOL] - mvol) * 0.002f;
-        int rp = E.dw - dt; if (rp < 0) rp += E.dn;
-        float dl = E.dl[rp], dR = E.dr[rp];
-        E.dlp[0] += (dl - E.dlp[0]) * 0.45f; E.dlp[1] += (dR - E.dlp[1]) * 0.45f;
-        E.dhp[0] += (E.dlp[0] - E.dhp[0]) * 0.02f; E.dhp[1] += (E.dlp[1] - E.dhp[1]) * 0.02f;
-        E.dl[E.dw] = sd[i] + fb * (E.dlp[1] - E.dhp[1]); E.dr[E.dw] = fb * (E.dlp[0] - E.dhp[0]);
+        float dl, dR;
+        if (band) {
+            float nx = BE.x1 * be_c1 - BE.y1 * be_s1; BE.y1 = BE.x1 * be_s1 + BE.y1 * be_c1; BE.x1 = nx;      /* Bandlauf: zwei langsame Drehzeiger */
+            nx = BE.x2 * be_c2 - BE.y2 * be_s2; BE.y2 = BE.x2 * be_s2 + BE.y2 * be_c2; BE.x2 = nx;
+            float dtf = (float)dt * (1.0f + 0.0025f * BE.y1 + 0.0002f * BE.y2), rpf = (float)E.dw - dtf;
+            if (rpf < 0) rpf += (float)E.dn;
+            int r0 = (int)rpf; float fr = rpf - (float)r0; if (r0 >= E.dn) r0 -= E.dn;
+            int r1 = r0 + 1; if (r1 >= E.dn) r1 = 0;
+            float in[2] = { E.dl[r0] + (E.dl[r1] - E.dl[r0]) * fr, E.dr[r0] + (E.dr[r1] - E.dr[r0]) * fr }, out[2];
+            for (int c = 0; c < 2; c++) {
+                BE.lp[c] += (in[c] - BE.lp[c]) * be_a1; BE.lp2[c] += (BE.lp[c] - BE.lp2[c]) * be_a2;
+                BE.hp[c] += (BE.lp2[c] - BE.hp[c]) * be_ah;
+                float x = (BE.lp2[c] - BE.hp[c]) * 1.25f;                                          /* Bandsättigung (weich, ohne tanh) */
+                if (x > 3.0f) x = 3.0f; else if (x < -3.0f) x = -3.0f;
+                out[c] = x * (27.0f + x * x) / (27.0f + 9.0f * x * x) * 0.8f;
+                if (!(out[c] > -4.0f && out[c] < 4.0f)) { out[c] = 0; BE.lp[c] = BE.lp2[c] = BE.hp[c] = 0; }
+            }
+            dl = out[0]; dR = out[1];
+            E.dl[E.dw] = sd[i] + fb * dR; E.dr[E.dw] = fb * dl;
+        } else {
+            int rp = E.dw - dt; if (rp < 0) rp += E.dn;
+            dl = E.dl[rp]; dR = E.dr[rp];
+            E.dlp[0] += (dl - E.dlp[0]) * 0.45f; E.dlp[1] += (dR - E.dlp[1]) * 0.45f;
+            E.dhp[0] += (E.dlp[0] - E.dhp[0]) * 0.02f; E.dhp[1] += (E.dlp[1] - E.dhp[1]) * 0.02f;
+            E.dl[E.dw] = sd[i] + fb * (E.dlp[1] - E.dhp[1]); E.dr[E.dw] = fb * (E.dlp[0] - E.dhp[0]);
+        }
         if (++E.dw >= E.dn) E.dw = 0;
         float rin = (sr_[i] + 0.3f * (dl + dR) * dmix + hf * (oL[off + i] + oR[off + i])) * 0.25f, rv[2];
         for (int c = 0; c < 2; c++) {

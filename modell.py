@@ -19,12 +19,13 @@ P = ["vol", "pan", "mute", "dly", "rev", "cut", "res", "drive", "decay", "tune",
 G = ["bpm", "swing", "vol", "dly_time", "dly_fb", "dly_mix", "rev_size", "rev_mix", "rev_damp", "filter", "fres",
      "drive", "sc_time", "in_gain", "in_dly", "in_rev", "clock_src", "clock_out", "stutter", "breakmask", "fill",
      "build", "root", "metro", "in_mon", "midi_track", "midi_ch", "transpose", "rec", "solomask", "notes_out",
-     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "kicksub", "kleber", "leben", "in_tune", "in_vor"]
+     "scale", "folge_n", "folge_steps", "fx2_art", "fx2_rate", "fx2_tiefe", "fx2_mix", "f0", "f1", "f2", "f3", "f4", "f5", "f6", "f7", "kicksub", "kleber", "leben", "in_tune", "in_vor", "dly_art"]
 PI = {n: i for i, n in enumerate(P)}
 GI = {n: i for i, n in enumerate(G)}
 SCHRITT = struct.Struct("<BBbBBBb")
 SCHRITT_STD = [100, 0, 1, 100, 1, 0, 0]          # vel, note, länge, chance, wirbel, slide, versatz (% eines Schritts, − früher / + später)
 FX2_ARTEN = ["Phaser", "Flanger", "Bit-Brecher"]
+ECHO_ARTEN = ["Digital", "Bandecho"]             # Bandecho (ab 1.35): Filter und Sättigung in der Rückkopplung, der Bandlauf schwankt leicht
 FOLGE_SCHRITTE = [(8, "½ Takt"), (16, "1 Takt"), (32, "2 Takte"), (64, "4 Takte")]
 
 NOTEN = ["C", "Cis", "D", "Es", "E", "F", "Fis", "G", "As", "A", "B", "H"]
@@ -107,12 +108,13 @@ GLOBAL_REGLER = {
     "in_rev": ("Eingang→Hall", 0, 1, 0.02, _pz), "transpose": ("Transponieren", -12, 12, 1, lambda v: f"{int(v):+d}"),
     "fx2_art": ("Psy-Effekt", 0, 2, 1, lambda v: FX2_ARTEN[int(v)]), "fx2_rate": ("Effekt-Tempo", 0, 1, 0.02, _pz),
     "fx2_tiefe": ("Effekt-Tiefe", 0, 1, 0.02, _pz), "fx2_mix": ("Effekt-Pegel", 0, 1.5, 0.02, _pz),
+    "dly_art": ("Echo-Art", 0, 1, 1, lambda v: ECHO_ARTEN[int(v)]),
     "kicksub": ("Kick-Sub", 0, 1, 0.02, _pz), "kleber": ("Kleber", 0, 1, 0.02, _pz), "leben": ("Lebendigkeit", 0, 1, 0.02, _pz),
 }
 G_STANDARD = {"bpm": 170, "swing": 0.0, "vol": 0.8, "dly_time": 3, "dly_fb": 0.45, "dly_mix": 1.0, "rev_size": 0.6,
               "rev_mix": 1.0, "rev_damp": 0.4, "filter": 0.5, "fres": 0.25, "drive": 0.0, "sc_time": 0.3,
               "in_gain": 0.0, "in_dly": 0.0, "in_rev": 0.2, "in_tune": 0.0, "transpose": 0, "fx2_art": 0, "fx2_rate": 0.35, "fx2_tiefe": 0.6, "fx2_mix": 1.0,
-              "kicksub": 0.0, "kleber": 0.6, "leben": 0.0}
+              "kicksub": 0.0, "kleber": 0.6, "leben": 0.0, "dly_art": 0}
 P_STANDARD = {"vol": 0.8, "pan": 0, "mute": 0, "dly": 0, "rev": 0, "cut": 1.0, "res": 0.1, "drive": 0, "decay": 1.0,
               "tune": 0, "sc": 0, "typ": 0, "wave": 0, "envmod": 0.3, "fdecay": 0.3, "glide": 0, "okt": 0, "midich": 0,
               "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6, "var": 0, "fx2": 0, "folgt": 0, "keyref": 0, "grund": 0, "tief": 0, "wob": 0, "fan": 0}
@@ -434,6 +436,8 @@ def _entpacken(p):
                             "n": max(1, min(8, int(ak.get("n", 1)))), "schritte": int(ak.get("schritte", 16)) if int(ak.get("schritte", 16)) in (8, 16, 32, 64) else 16}
     except (TypeError, ValueError):
         basis["akkorde"] = {"stufen": [0] * 8, "n": 1, "schritte": 16}
+    if ak.get("fest") is True:                         # (Dub ab 1.35: die Folge gehört zu einem ausgeschriebenen Riddim – die Melodie-Engine lässt sie stehen)
+        basis["akkorde"]["fest"] = True
     if "start_var" in basis:                           # wo das nächste Play beginnt (von Hand gewählte Variation) – je Projekt gespeichert
         sv = basis["start_var"]
         basis["start_var"] = sv if (isinstance(sv, int) and not isinstance(sv, bool) and 0 <= sv < NPAT) else None
@@ -500,7 +504,7 @@ def befehle_spur(projekt, t):
 
 
 # Aufgezeichnete Regler-Bewegungen: muster["auto"] = {"p:5:cut": {"3": 0.42, …}, "g:filter": {…}}  (Schritt → Wert)
-AUTO_NICHT = {"bpm", "midich", "typ", "sample", "mute", "folgt", "keyref", "fx2_art", "grund", "tief"}
+AUTO_NICHT = {"bpm", "midich", "typ", "sample", "mute", "folgt", "keyref", "fx2_art", "grund", "tief", "dly_art"}
 
 
 def auto_ziel(key):

@@ -21,6 +21,10 @@ try:                                     # die Melodie-Engine (ab 1.29) – fehl
     import melodie as melodie_engine
 except ImportError:                      # pragma: no cover
     melodie_engine = None
+try:
+    import dub
+except ImportError:                      # (Handy-Fassung, solange dub.py dort noch nicht in der Dateiliste steht: Dub würfelt dann als Dub-Techno)
+    dub = None
 from modell import (NT, P_STANDARD, G_STANDARD, SKALEN, ROLLE, ketten_durchlaeufe, leeres_muster, muster_leer, neues_projekt, schritt)
 
 STILE = {
@@ -58,7 +62,7 @@ STILE = {
 STILE.update({
     "Downtempo": dict(bpm=(84, 104), swing=0.14, kick=[], kickdrive=0.0, bass="dub", acid=0.6, stab=1.0, snare="weich", hat="locker",
                       hall=0.55, zerre=0.0, ruhig=1, skalen=["Moll", "Dorisch", "Dorisch", "Dur", "Mixolydisch"]),
-    "Dub": dict(bpm=(66, 80), swing=0.1, kick=[], kickdrive=0.0, bass="dub", acid=0.5, stab=1.0, snare="onedrop", hat="locker",
+    "Dub": dict(bpm=(124, 150), swing=0.1, kick=[], kickdrive=0.0, bass="dub", acid=0.5, stab=1.0, snare="onedrop", hat="locker",
                 hall=0.85, zerre=0.0, ruhig=2, skalen=["Moll", "Moll", "Dorisch", "Phrygisch"]),
     "Dub-Techno": dict(bpm=(114, 124), swing=0.06, kick=[], kickdrive=0.0, bass="tief", acid=0.4, stab=1.0, snare="rim", hat="off",
                        hall=0.95, zerre=0.0, ruhig=3, skalen=["Moll", "Moll", "Dorisch"]),
@@ -1068,11 +1072,12 @@ HART_FX = ("Crash", "Laser", "Wumms", "Sirene", "Rückwärts", "Swoosh", "Swash"
 AMBIENT_RAUS = ("Trap", "Linn", "CR78", "505", "Rhythm King", "Boom Bap", "Gate", "Psy", "Hitech", "Psycore", "Mess", "Rost", "Konzert",
                 "Pauke", "Franken", "Peitsche", "Hard", "Hart", "Welle", "Zap", "Noiz")
 AMBIENT_PERC = ("Holz", "Tropfen", "Shaker", "Claves", "Perc Tap", "Plip", "Wood", "Bongo", "Conga", "Rahmentrommel", "Schlitztrommel",
-                "Triangel", "Kalimba", "Cabasa")
-AMBIENT_FX = ("Chimes", "Swoosh", "Regen", "Meer", "Echo Tropfen", "Vogel", "Gong", "Federhall", "Sog", "Swash", "Wind", "Glas")
+                "Triangel", "Kalimba", "Cabasa", "Udu", "Tabla", "Darbuka leise", "Nepal-Glocke")
+AMBIENT_FX = ("Chimes", "Swoosh", "Regen", "Meer", "Echo Tropfen", "Vogel", "Gong", "Federhall", "Sog", "Swash", "Wind", "Glas", "Ozeantrommel")
 # Ambient-Techno: statt der quietschenden Acid-Linie singt ein weiches Instrument mit viel Echo
 AMBIENT_MELODIE = ["ton Glocke weich", "ton Kalimba", "ton Kalimba weich", "ton Vibraphon", "ton Glöckchen weich", "taste Rhodes", "taste E-Piano",
-                   "taste Celesta", "ton Marimba", "ton Handpan weich", "taste Lofi Keys", "ton Mbira", "saite Harfe", "taste Vibraphon weich"]
+                   "taste Celesta", "ton Marimba", "ton Handpan weich", "taste Lofi Keys", "ton Mbira", "saite Harfe", "taste Vibraphon weich",
+                   "ton Zungentrommel", "ton Klangschale"]              # (Welt-Klänge, ab 1.35)
 
 
 def _wort(k):
@@ -1115,7 +1120,7 @@ def _nimm(r, liste, gruppe=None, zufall=0.0):
     """Einen vorhandenen Klang aus der Liste; mit Wahrscheinlichkeit „zufall“ irgendeinen aus der ganzen Gruppe."""
     liste = ohne_geschrei(liste)
     da = set(ohne_geschrei(klang.auswahl(gruppe))) if gruppe else None
-    alle = [k for g_, _ in klang.GRUPPEN for k in klang.auswahl(g_)]
+    alle = {k for g_, _ in klang.GRUPPEN for k in klang.auswahl(g_)}
     gut = [k for k in liste if k in alle]
     if gruppe and da and (not gut or r.random() < zufall):
         return r.choice(geschmack.filtern(sorted(da)))
@@ -1297,6 +1302,8 @@ def _ausreisser(projekt, stil):
         q = sp[i]["p"]
         if r.random() >= AUSREISSER or q.get("typ", 0) >= 0.5:
             continue
+        if stil == "Dub" and i == 3 and sp[i]["name"] == "Bubble":     # (die Orgel-Bubble bleibt eine Orgel – sie spielt Töne, keine Trommel)
+            continue
         if gruppe is None:
             gruppe = "hat" if sp[i]["name"] == "Offen" else "perc"
         if gruppe == "tonal":                          # ein anderes Instrument – aber gestimmt und in der Lage der Melodie
@@ -1375,7 +1382,7 @@ def _klaenge_grund(r, projekt, stil):
         _klaenge_hiphop(r, projekt, stil, setz)
         return setz
     if stil == "Dub":
-        _klaenge_dub(r, projekt, stil, setz)
+        dub.klaenge(r, projekt, setz)
         return setz
     if d.get("ruhig"):
         _klaenge_ruhig(r, projekt, stil, setz)
@@ -1657,11 +1664,13 @@ RUHIG = {
             fl=["ton Dub Akkord"]),
 }
 RUHIG_PERC = ["perc Conga V", "perc Bongo hoch", "perc Bongo tief", "perc Shaker V", "perc Tamburin V", "perc Djembe", "perc Darbuka S", "perc Cajon G", "perc Bobobo",
-              "perc Dub Tom", "perc Tropfen", "perc Holz weich", "perc Guiro V", "perc Claves V", "perc Tumba", "perc Agogo V", "perc Triangel V", "perc Cabasa V"]
+              "perc Dub Tom", "perc Tropfen", "perc Holz weich", "perc Guiro V", "perc Claves V", "perc Tumba", "perc Agogo V", "perc Triangel V", "perc Cabasa V",
+              "perc Udu", "perc Tabla Tun", "perc Rahmentrommel Hand", "perc Darbuka leise", "perc Maultrommel"]     # (Welt-Klänge, ab 1.35)
 RUHIG_BASS = ["bass Sub", "bass Dub", "bass Warm", "bass Reese weich", "bass Kontrabass", "bass E-Bass", "bass Jazzbass", "bass FM Tief"]
 RUHIG_MELODIE = ["taste Rhodes", "taste E-Piano", "taste Flügel", "taste Klavier", "taste Wurli", "taste Clavi", "taste Digitalpiano", "saite Zupfer", "saite Gitarre",
                  "saite Harfe", "saite E-Gitarre", "saite Stahlgitarre", "saite Jazzgitarre", "saite Volksharfe", "saite Psalter", "saite Dan Tranh", "blas Tenorsax",
-                 "blas Altsax", "blas Okarina", "blas Mundharmonika", "blas Blockflöte", "ton Kalimba", "ton Glöckchen weich", "ton Vibraphon", "ton Marimba", "ton Mbira"]
+                 "blas Altsax", "blas Okarina", "blas Mundharmonika", "blas Blockflöte", "ton Kalimba", "ton Glöckchen weich", "ton Vibraphon", "ton Marimba", "ton Mbira",
+                 "saite Sitar Raga", "blas Shehnai", "ton Zungentrommel", "ton Handpan weich", "blas Panflöte"]                    # (Welt-Klänge, ab 1.35)
 RUHIG_FX = ["fx Vinyl Knistern", "fx Regen", "fx Meer", "fx Vogel", "fx Echo Tropfen", "fx Dub Sirene", "fx Handsirene", "fx Bandstopp"]
 # Dub: Melodica, Bläser und Orgel singen – kein Psalter und keine Harfe; Effekte sind Sirene, Federhall, Echo-Tropfen
 DUB_MELODIE = ["blas Melodica", "blas Posaune", "blas Trompete", "blas Tenorsax", "blas Altsax", "blas Horn", "blas Mundharmonika", "taste Dub Orgel",
@@ -1870,9 +1879,8 @@ BAU_VORRAT = {
              ("Dreierfigur", 7), ("Peitsche", 10), ("Oktavantwort", 7)],
     "ruhig": [("Grundform", 28), ("Arpeggio", 14), ("Frage und Antwort", 14), ("Weite", 12), ("Halbzeit", 10), ("Hypnose", 10), ("Luftloch", 6), ("Hymne", 6),
               ("Bruch", 10), ("Langer Atem", 6), ("Versetzt", 12), ("Keim", 9), ("Oktavantwort", 7)],
-    # Dub: der Riddim bleibt, die Bauart ändert, wie er zerlegt wird – Pausen (Luftloch), Echo-Melodie (Weite), gedrehte Takte
-    "dub": [("Grundform", 30), ("Hypnose", 14), ("Frage und Antwort", 12), ("Luftloch", 14), ("Langer Atem", 10), ("Weite", 12), ("Keim", 8),
-            ("Hymne", 6)],
+    # Dub: der Riddim bleibt unangetastet (er ist ausgeschrieben) – die Bauart ändert nur Melodie (Weite, Keim) und Besetzung (Langer Atem, Luftloch)
+    "dub": [("Grundform", 56), ("Weite", 16), ("Keim", 12), ("Langer Atem", 8), ("Luftloch", 8)],
     "hiphop": [("Grundform", 34), ("Hypnose", 14), ("Frage und Antwort", 10), ("Langer Atem", 10), ("Luftloch", 10), ("Keim", 8), ("Halbzeit", 5),
                ("Versetzt", 5), ("Oktavantwort", 4)],
     "welle": [("Grundform", 28), ("Gesang", 14), ("Erzähler", 12), ("Frage und Antwort", 12), ("Halbzeit", 12), ("Hypnose", 10), ("Luftloch", 8), ("Weite", 4),
@@ -2220,17 +2228,28 @@ FORMEN = {
         ("Ebbe und Flut", 20, "Intro:I8 | Groove:H16 | Refrain:V16 | Breakdown:B8 N8 | Aufbau:Z H6 | Refrain 2:V16 | Outro:N8 O8", "füllt sich, läuft leer, füllt sich wieder"),
         ("Kaltstart", 10, "Refrain:V16 | Strophe:H16 | Bridge:B8 | Aufbau:A N6 | Refrain 2:G16 V8 | Outro:O8", "gleich mit dem Refrain"),
     ],
+    # Dub (1.35): die Variationen sind Mischpult-Zustände; „#1/14 #4/2“ = vierzehn Takte Riddim, dann zwei Takte Version – der Echo-Wurf am
+    # Ende der Phrase (auch „#1/6 #4/2“). Ebenso „#2/14 #7/2“ (Melodie, ihr letzter Ton fliegt) und „#10/14 #12/2“ (Drum & Bass, Filter-Fahrt).
+    # Höchstens 16 Ketten-Einträge je Form.
     "Dub": [
-        ("Platte und Version", 34, "Intro:I4 | Riddim:#1/8 | Vokal:#2/8 #6/8 | Echo-Loch:B4 | Version:#4/8 #5/8 | Hall-Fahne:#9/2 | Alle:#10/8 #12/2 | Vokal 2:#7/8 | Outro:O8",
+        ("Platte und Version", 34, "Intro:I4 | Riddim:#1/14 #4/2 | Vokal:#2/14 #7/2 | Echo-Loch:B4 | Drum & Bass:#10/8 | Version:#5/14 #4/2 | Hall-Fahne:#9/2 | "
+         "Alle:#8/16 | Vokal 2:#2/14 #7/2 | Drum & Bass 2:#10/14 #12/2 | Outro:O8",
          "erst die Platte mit Melodie, dann die Version auf der B-Seite: zerlegt, im Echo"),
-        ("Sitzung", 20, "Intro:I4 | Riddim:#1/8 #10/8 | Vokal:#2/8 | Version:#4/8 | Echo-Loch:B4 | Hall-Fahne:#9/2 | Alle:#8/8 #6/8 | Outro:O8",
+        ("Sitzung", 20, "Intro:I4 | Riddim:#1/14 #4/2 #10/8 | Vokal:#2/14 #7/2 | Version:#5/8 #1/6 #4/2 | Echo-Loch:B4 | Hall-Fahne:#9/2 | "
+         "Alle:#8/8 #6/6 #7/2 | Drum & Bass:#10/8 | Outro:O8",
          "lange im Riddim, der Mischer spielt"),
-        ("Schleife", 16, "Riddim:#10/8 #1/8 | Version:#4/8 #5/8 | Echo-Loch:B4 | Riddim 2:#1/8 | Filter-Fahrt:#12/2 | Vokal:#2/8 | Outro:O8",
+        ("Schleife", 16, "Riddim:#10/4 #1/10 #4/2 | Version:#5/8 #1/6 #4/2 | Echo-Loch:B4 | Filter-Fahrt:#12/2 | Vokal:#2/14 #7/2 | Drum & Bass:#10/8 | "
+         "Alle:#8/16 #6/14 #7/2 | Outro:O8",
          "kreist um den Riddim – wenig Auf und Ab"),
-        ("Ebbe und Flut", 14, "Intro:I4 | Riddim:#1/8 | Vokal:#2/8 | Echo-Loch:B8 | Version:#5/8 | Hall-Fahne:#9/2 | Alle:#8/8 | Drum & Bass:#10/4 | Outro:O8",
+        ("Ebbe und Flut", 14, "Intro:I4 | Riddim:#1/6 #4/2 | Vokal:#2/14 #7/2 | Echo-Loch:B4 | Version:#5/16 | Hall-Fahne:#9/2 | Alle:#8/8 #2/6 #7/2 | "
+         "Drum & Bass:#10/6 #12/2 | Vokal 2:#6/14 #7/2 | Outro:O8",
          "füllt sich, läuft leer, füllt sich wieder"),
-        ("Bogen", 12, "Intro:I4 | Riddim:#1/8 | Vokal:#2/8 #6/8 | Echo-Loch:B4 | Filter-Fahrt:#12/2 | Alle:#8/8 | Version:#4/8 | Outro:O8",
+        ("Bogen", 12, "Intro:I4 | Riddim:#1/14 #4/2 | Vokal:#2/8 #6/6 #7/2 | Echo-Loch:B4 | Filter-Fahrt:#12/2 | Alle:#8/8 #2/6 #7/2 | "
+         "Version:#10/16 #5/14 #4/2 | Outro:O8",
          "der Bogen: einmal voll, einmal zerlegt"),
+        ("Soundsystem", 10, "Riddim:#10/8 #1/6 #4/2 | Alle:#8/8 #2/6 #7/2 | Echo-Loch:B4 | Version:#5/8 #1/6 #4/2 | Filter-Fahrt:#12/2 | Alle 2:#8/16 | "
+         "Drum & Bass:#10/8 | Vokal:#2/14 #7/2 | Outro:O8",
+         "gleich mit Trommeln und Bass – wie eine Platte auf dem Soundsystem"),
     ],
     "Dub-Techno": [
         ("Nebelbank", 26, "Intro:N16 | Groove:H16 H16 | Breakdown:B8 | Schwebe:A N6 | Höhepunkt:V16 V16 | Outro:O16", "lange im Nebel, ein weiter Höhepunkt"),
@@ -2278,7 +2297,7 @@ FORMEN = {
 }
 FORM_RUHIG = ("Langer Atem", "Sitzung", "Schleife", "Ebbe und Flut", "Langes Intro", "Nachtfahrt", "Gezeiten", "Nebelbank", "Hypnose", "DJ-Werkzeug",
               "Halbzeit-Reise", "Langer Anlauf")
-FORM_DRANG = ("Kaltstart", "Doppel-Drop", "Dauerdruck", "Tür ins Haus", "Dauerfeuer", "Sturm")
+FORM_DRANG = ("Kaltstart", "Doppel-Drop", "Dauerdruck", "Tür ins Haus", "Dauerfeuer", "Sturm", "Soundsystem")
 FORM_VORRAT = {stil: [(n, w) for n, w, _, _ in f] for stil, f in FORMEN.items()}
 LIEDFORMEN = {}
 for _f in FORMEN.values():
@@ -2969,343 +2988,9 @@ def _ruf_setzen(p):
 
 
 # =========================================================================================================
-# Dub (seit 1.12 von Grund auf neu): ein Riddim und ein Mischpult, das ihn zerlegt.
-#   Schlagzeug   One Drop (Kick und Rim nur auf der Drei, die Eins bleibt leer) · Rockers (Kick auf Eins und Drei) ·
-#                Steppers (Kick auf jeder Viertel) – die Snare/Rim schlägt in allen dreien auf der Drei, nie auf Zwei und Vier
-#   Bass         die Leitstimme: tief und rund, eine zweitaktige Figur mit Pausen (Frage im ersten, Antwort im zweiten Takt)
-#   Skank        kurze Akkorde auf Zwei und Vier (oder auf jedem „und“), dazu die Orgel-Bubble auf den Sechzehnteln dazwischen
-#   Bläser       Melodica oder Bläser, sparsam: wenige Töne, dann übernimmt das Echo
-#   Mischpult    die Variationen sind „Versionen“ desselben Riddims: Spuren fallen heraus und kommen wieder, Echo-Würfe auf
-#                Skank, Rim und Melodica, Federhall-Schläge, Filterfahrten, ein Echo-Loch, in dem nur noch die Fahne klingt
+# Dub: seit 1.35 in dub.py (Riddim-Sammlung, Spielarten, Mischpult, Timing). Hier bleiben nur die Würfel-Arten.
 # =========================================================================================================
-DUB_SPIELARTEN = [("One Drop", 45), ("Rockers", 30), ("Steppers", 25)]
-# Bass-Rhythmen (ein Takt: (Stelle, Länge) in Sechzehnteln) – jeder lässt mindestens ein Viertel des Takts frei
-DUB_BASS_RHYTHMEN = [[(2, 2), (4, 2), (8, 3), (14, 2)], [(0, 3), (6, 2), (8, 4), (14, 1)], [(0, 4), (6, 1), (7, 3), (12, 2)],
-                     [(2, 1), (3, 3), (8, 2), (10, 4)], [(0, 6), (8, 2), (11, 3)], [(4, 2), (6, 2), (8, 6)],
-                     [(0, 2), (3, 1), (4, 2), (10, 2), (12, 4)], [(0, 3), (3, 3), (8, 3), (12, 2), (14, 1)], [(0, 2), (6, 2), (10, 2), (12, 3)]]
-DUB_TITEL = {"Intro": "Intro", "Haupt": "Riddim", "Voll": "Vokal", "Break": "Echo-Loch", "Haupt 2": "Version", "Haupt 3": "Version 2",
-             "Voll 2": "Vokal 2", "Voll 3": "Vokal 3", "Gipfel": "Alle", "Aufbau": "Hall-Fahne", "Nackt": "Drum & Bass", "Outro": "Outro",
-             "Aufbau 2": "Filter-Fahrt"}
-DUB_SKANK = ["ton Dub Akkord", "taste Dub Orgel 2", "taste Dub Orgel 3", "saite E-Gitarre kurz", "taste Clavi"]
-DUB_BUBBLE = ["taste Dub Orgel", "taste Orgel 1", "taste Orgel 2", "taste Orgel 3"]
-DUB_PERC = ["perc Dub Tom", "perc Bongo tief", "perc Bongo hoch", "perc Shaker V", "perc Rahmentrommel"]
-DUB_MELODICA = ["blas Melodica"]
-DUB_BLAESER = ["blas Posaune", "blas Trompete", "blas Horn", "blas Tenorsax", "blas Altsax", "blas Saxello", "blas Bläsersatz", "blas Trompete Dämpfer"]
-DUB_BASS_KLANG = ["bass Dub", "bass Sub", "bass Warm", "bass E-Bass", "bass Orgelbass", "bass Jazzbass"]
-
-
-def dub_spielart(r):
-    return r.choices([a for a, _ in DUB_SPIELARTEN], [w for _, w in DUB_SPIELARTEN])[0]
-
-
-def dub_kick(r, spielart):
-    if spielart == "One Drop":                         # die Eins bleibt leer – „One Drop“: Kick und Rim fallen zusammen auf die Drei
-        s = {8: 118, 24: 118}
-    elif spielart == "Rockers":                        # Eins und Drei, manchmal ein Vorschlag vor der Drei des zweiten Takts
-        s = {0: 116, 8: 110, 16: 116, 24: 110}
-        if r.random() < 0.4:
-            s[22] = 82
-    else:                                              # Steppers: jede Viertel – marschiert
-        s = {i: (114 if i % 16 == 0 else 104) for i in range(0, L, 4)}
-    return {k: schritt(vel=v) for k, v in s.items()}
-
-
-def dub_rim(r, fuellen=False):
-    """Rim auf der Drei (immer), dazu ein, zwei leise Geister – nie auf Zwei und Vier"""
-    s = {8: schritt(vel=110), 24: schritt(vel=114)}
-    for i in r.sample([3, 6, 14, 19, 22, 30], r.randint(1, 2)):
-        s[i] = schritt(vel=r.choice([44, 52, 60]), prob=r.choice([100, 80, 65]))
-    if fuellen:                                        # am Ende der Phrase: ein kleiner Rim-Lauf, wie ein Schlagzeuger, der übergibt
-        for i, v in ((28, 70), (29, 62), (30, 84), (31, 96)):
-            s[i] = schritt(vel=v)
-    return s
-
-
-def dub_hat(r, form=None):
-    form = form or r.choice(["achtel", "achtel", "sechzehntel", "und", "offen-und"])
-    s = {}
-    for i in range(L):
-        if form == "achtel" and i % 2 == 0:            # Achtel, das „und“ betont – mit Swing wird daraus der Shuffle
-            s[i] = schritt(vel=86 if i % 4 == 2 else 58)
-        elif form == "sechzehntel":                    # dichte, leise Sechzehntel, die „und“ hervor
-            s[i] = schritt(vel=[60, 40, 84, 44][i % 4], prob=100 if i % 2 == 0 else 75)
-        elif form in ("und", "offen-und") and i % 4 == 2:
-            s[i] = schritt(vel=88)
-        elif form == "offen-und" and i % 8 == 0:
-            s[i] = schritt(vel=56)
-    return s
-
-
-def dub_bass(r, skala, rh=None, antwort=True):
-    """Der Bass singt: eine Figur aus Grundton, Terz, Quarte, Quinte und der Septime darunter, zwei Takte (Frage, Antwort)."""
-    n = len(SKALEN[skala])
-    rh = rh or r.choice(DUB_BASS_RHYTHMEN)
-    erlaubt = [-3, -1, 0, 1, 2, 3, 4, n]               # Stufen: Quinte und Septime unten … Oktave
-    st, linie = 0, []
-    for i in range(len(rh)):
-        if i == 0:
-            st = r.choice([0, 0, 0, 4 - n, 2])
-        else:
-            w = r.random()
-            if w < 0.5:                                # Schritt
-                kand = [x for x in erlaubt if 0 < abs(x - st) <= 1]
-            elif w < 0.85:                             # Sprung auf einen Akkordton
-                kand = [x for x in (0, 2, 4, n, 4 - n) if x != st]
-            else:
-                kand = [st]
-            st = r.choice(kand or [0])
-        linie.append(st)
-    offen = r.choice([4, 2, -1, 4 - n])
-    linie[-1] = offen if len(linie) > 1 else linie[-1]
-    s = {}
-    rh2 = rh if (not antwort or r.random() < 0.7) else r.choice(DUB_BASS_RHYTHMEN)
-    linie2 = list(linie[:len(rh2)]) + [0] * max(0, len(rh2) - len(linie))
-    linie2[-1] = r.choice([0, 0, -1, n])               # die Antwort kommt nach Hause (oder lehnt sich in den Grundton)
-    if len(linie2) >= 3 and r.random() < 0.5:
-        linie2[-2] = r.choice([1, 2, -1])
-    for takt, (rhy, lin) in enumerate(((rh, linie), (rh2, linie2))):
-        for j, ((pos, ln), stufe) in enumerate(zip(rhy, lin)):
-            s[takt * 16 + pos] = schritt(vel=112 if j == 0 else (100 if ln >= 2 else 90), note=_grad(skala, stufe), laenge=ln)
-    return s
-
-
-def dub_skank(r, spielart):
-    """Skank: kurz auf Zwei und Vier (One Drop, Rockers), bei Steppers auch auf jedem „und“; „doppelt“ = chk-chk"""
-    form = r.choice(["zwei-vier", "zwei-vier", "doppelt"] + (["und", "und"] if spielart != "One Drop" else []))
-    s = {}
-    for i in range(L):
-        if form == "und" and i % 4 == 2:
-            s[i] = schritt(vel=96 if i % 8 == 6 else 84, laenge=1)
-        elif form != "und" and i % 16 in (4, 12):
-            s[i] = schritt(vel=r.choice([96, 102]), laenge=1)
-            if form == "doppelt":
-                s[i + 1] = schritt(vel=66, laenge=1)
-    return s
-
-
-def dub_bubble(r):
-    """Orgel-Bubble: auf dem „und“ und dem Sechzehntel danach – Grundton, oben ab und zu die Oktave"""
-    form = r.choice(["bubble", "bubble", "galopp"])
-    s = {}
-    for i in range(L):
-        if i % 4 == 2:
-            s[i] = schritt(vel=76, note=0, laenge=1)
-        elif i % 4 == 3 and form == "bubble":
-            s[i] = schritt(vel=54, note=12 if i % 8 == 7 else 0, laenge=1)
-        elif i % 4 == 1 and form == "galopp":
-            s[i] = schritt(vel=50, note=0, laenge=1)
-    return s
-
-
-def dub_perc(r):
-    """Handtrommel / Dub-Tom: wenige Schläge, am Ende der Phrase ein fallender Lauf"""
-    s = {i: schritt(vel=r.choice([60, 70]), prob=r.choice([100, 80])) for i in r.sample([2, 6, 10, 14, 18, 22], 2)}
-    for j, i in enumerate((26, 28, 29, 30)):
-        s[i] = schritt(vel=96 - 6 * j, note=[7, 5, 3, 0][j], prob=70)
-    return s
-
-
-def dub_melodie(r, skala, blaeser=False):
-    """Melodica oder Bläser: eine luftige Linie im ersten Takt, im zweiten nur noch ihr Anfang (das Echo erzählt den Rest) –
-    Bläser spielen stattdessen kurze Stöße neben dem Schlag"""
-    if blaeser and r.random() < 0.6:
-        n = len(SKALEN[skala])
-        stufen = r.choice([[4, 2, 0], [n, 4, 4], [2, 4, 2], [0, 2, 4]])
-        orte = r.choice([[6, 7, 14], [2, 6, 14], [10, 11, 14], [6, 14, 15]])
-        s = {o: schritt(vel=104 - 6 * j, note=_grad(skala, st), laenge=2 if j == len(orte) - 1 else 1) for j, (o, st) in enumerate(zip(orte, stufen))}
-        if r.random() < 0.6:                           # im zweiten Takt dieselben Stöße, der letzte fällt weg
-            s.update({o + 16: list(v) for o, v in list(s.items())[:-1]})
-        return s
-    s = melodie(r, skala, r.choice([0.25, 0.35, 0.5]))
-    zwei = sorted(k for k in s if k >= 16)
-    if zwei and r.random() < 0.45:                     # Echo-Takt: nur die ersten Töne kehren wieder, länger gehalten
-        for k in zwei[3:]:
-            s.pop(k)
-        for k in zwei[:3]:
-            s[k][2] = min(8, s[k][2] + 2)
-    return s
-
-
-def _dub_teile(r, skala, spielart, bubble):
-    kick_ = dub_kick(r, spielart)
-    hat_a = dub_hat(r)
-    hat_b = dub_hat(r, r.choice(["achtel", "sechzehntel", "und"]))
-    if hat_b == hat_a:
-        hat_b = dub_hat(r, "und" if len(hat_a) > 8 else "sechzehntel")
-    bass_a = dub_bass(r, skala)
-    bass_b = dub_bass(r, skala, rh=r.choice(DUB_BASS_RHYTHMEN))
-    return dict(kick=kick_, rim=dub_rim(r), rim_f=dub_rim(r, fuellen=True), hat=hat_a, hat_b=hat_b, bass=bass_a, bass_b=bass_b,
-                skank=dub_skank(r, spielart), skank_b=dub_skank(r, spielart), drei=bubble and dub_bubble(r) or dub_perc(r),
-                mel=None, mel_b=None)
-
-
-def _dub_plan(r, t, sk):
-    """Die dreizehn Plätze als Dub-Versionen desselben Riddims (Titel siehe DUB_TITEL)"""
-    def takt(s, nr):
-        return {k: v for k, v in s.items() if nr * 16 <= k < nr * 16 + 16}
-
-    kick_, rim, hat_, bass_, sk_, drei, mel = t["kick"], t["rim"], t["hat"], t["bass"], t["skank"], t["drei"], t["mel"]
-    eins = {0: schritt(vel=96)}
-    pl = {
-        # Intro: das Schlagzeug zählt ein, der Bass kommt erst im zweiten Takt, der Skank klingt schon im Echo
-        "Intro": {0: kick_, 1: rim, 2: hat_, 4: takt(bass_, 1), 6: takt(sk_, 1)},
-        "Haupt": {0: kick_, 1: rim, 2: hat_, 3: drei, 4: bass_, 6: sk_},                                    # Riddim
-        "Voll": {0: kick_, 1: rim, 2: hat_, 3: drei, 4: bass_, 5: mel, 6: sk_, 7: eins},                     # Vokal (Melodica/Bläser)
-        # Echo-Loch: alles bricht weg, nur ein Skank, ein Ton und der Rim stehen im Echo – der Bass kommt im zweiten Takt zurück
-        "Break": {1: {8: schritt(vel=112)}, 4: takt(bass_, 1), 5: {k: v for k, v in mel.items() if k < 4} or {0: schritt(vel=100)},
-                  6: {4: schritt(vel=104)}},
-        # Version: Gesang weg, der Skank fällt im ersten Takt heraus und kommt im zweiten mit Echo zurück
-        "Haupt 2": {0: kick_, 1: rim, 2: t["hat_b"], 4: bass_, 6: takt(t["skank_b"], 1)},
-        # Version 2: die Kick fällt heraus – nur Bass, Rim, Hat und die Bubble
-        "Haupt 3": {1: rim, 2: hat_, 3: drei, 4: t["bass_b"], 6: takt(sk_, 0)},
-        "Voll 2": {0: kick_, 1: rim, 2: t["hat_b"], 3: drei, 4: bass_, 5: mel, 6: t["skank_b"]},
-        "Voll 3": {0: kick_, 1: t["rim_f"], 2: hat_, 4: t["bass_b"], 5: t["mel_b"], 6: sk_, 3: drei},
-        "Gipfel": {0: kick_, 1: t["rim_f"], 2: t["hat_b"], 3: drei, 4: bass_, 5: t["mel_b"], 6: t["skank_b"], 7: {0: schritt(vel=104), 24: schritt(vel=90)}},
-        # Hall-Fahne: Kick und Bass weg, Skank und Melodica schwimmen im Hall, der Rim schlägt in die Feder
-        "Aufbau": {1: {8: schritt(vel=100), 24: schritt(vel=112)}, 2: takt(hat_, 1), 5: takt(mel, 0), 6: sk_, 7: {16: schritt(vel=92)}},
-        "Nackt": {0: kick_, 1: rim, 2: hat_, 4: bass_},                                                    # Drum & Bass
-        "Outro": {0: takt(kick_, 0), 1: rim, 2: hat_, 6: sk_, 3: takt(drei, 0)},
-        # Filter-Fahrt: der ganze Riddim hinter einem Tiefpass, der langsam aufgeht
-        "Aufbau 2": {0: kick_, 1: t["rim_f"], 2: hat_, 4: t["bass_b"], 6: t["skank_b"], 3: drei},
-    }
-    return pl
-
-
-def _dub_mischer(p, r):
-    """Das Mischpult spielt mit: Echo-Würfe (das Echo einer Spur kurz ganz auf), Federhall-Schläge auf den Rim, Echo-Fahnen
-    (die Rückkopplung hoch), Filterfahrten – als eingebaute Bewegungen in den Variationen. Dazu die Effekte (Sirene, Feder,
-    Echo-Tropfen) an den Enden der Phrasen. Hängt nur an der Saat, nicht an Liedform oder Bauart."""
-    sp = p["spuren"]
-    g = p["g"]
-    fb0 = float(g.get("dly_fb", 0.6))
-    rv0 = float(g.get("rev_mix", 1.0))
-
-    def bahn(basis, werte):
-        return {str(i): round(float(werte.get(i, basis)), 3) for i in range(L)}
-
-    def wurf(nr, t, von, bis, hoch=0.95):
-        mu = p["muster"][nr]
-        if not any(mu["spuren"][t][:L]):
-            return
-        b = float(sp[t]["p"].get("dly", 0.3))
-        mu.setdefault("auto", {})[f"p:{t}:dly"] = bahn(b, {i: hoch for i in range(von, bis)})
-
-    def feder(nr, stelle):
-        mu = p["muster"][nr]
-        if mu["spuren"][1][stelle]:
-            b = float(sp[1]["p"].get("rev", 0.3))
-            mu.setdefault("auto", {})["p:1:rev"] = bahn(b, {i: 0.95 for i in range(stelle, min(L, stelle + 4))})
-
-    def fahne(nr, von, bis, hoch=0.8):
-        p["muster"][nr].setdefault("auto", {})["g:dly_fb"] = bahn(fb0, {i: hoch for i in range(von, bis)})
-
-    def letzter(nr, t, takt_=1):
-        ks = [k for k in range(takt_ * 16, takt_ * 16 + 16) if p["muster"][nr]["spuren"][t][k]]
-        return ks[-1] if ks else None
-
-    # Effekte nur an Phrasen-Enden (vorher hat der Arrangeur sie auf die Eins gelegt)
-    fx_orte = {2: {0: 90}, 3: {16: 88}, 8: {0: 104, 24: 92}, 9: {16: 92}, 6: {24: 84} if r.random() < 0.6 else {}, 11: {16: 80}}
-    for nr, mu in enumerate(p["muster"][:13]):
-        mu["spuren"][7] = [None] * len(mu["spuren"][7])
-        for k, v in fx_orte.get(nr, {}).items():
-            mu["spuren"][7][k] = list(schritt(vel=v, prob=100 if nr in (3, 8, 9) else 75))
-    # Riddim: manchmal ein Wurf auf den letzten Skank
-    k_ = letzter(1, 6)
-    if k_ is not None and r.random() < 0.5:
-        wurf(1, 6, k_, min(L, k_ + 3))
-    # Vokal-Teile: am Ende der Melodica-Phrase geht das Echo auf
-    for nr in (2, 6, 7, 8):
-        k_ = letzter(nr, 5, 0)
-        if k_ is not None:
-            wurf(nr, 5, k_, min(16, k_ + 3), 0.9)
-    # Echo-Loch: alles im Echo, die Fahne steht über dem ersten Takt
-    for t_ in (5, 6, 1):
-        wurf(3, t_, 0, 14, 0.95)
-    fahne(3, 0, 14, 0.82)
-    # Versionen: der Skank kehrt mit Echo zurück, der Rim schlägt in die Feder
-    k_ = letzter(4, 6)
-    if k_ is not None:
-        wurf(4, 6, k_, min(L, k_ + 4))
-    feder(4, 24)
-    wurf(5, 1, 22, 26, 0.85)
-    fahne(5, 22, 30, 0.75)
-    feder(10, 24 if r.random() < 0.5 else 8)
-    wurf(7, 6, 28, 31)
-    wurf(8, 6, 12, 14)
-    wurf(8, 7, 0, L, 0.8)
-    # Hall-Fahne: Hall und Echo wachsen über zwei Takte
-    mu9 = p["muster"][9].setdefault("auto", {})
-    mu9["g:rev_mix"] = bahn(rv0, {i: rv0 + 0.4 * i / (L - 1) for i in range(L)})
-    mu9["g:dly_fb"] = bahn(fb0, {i: fb0 + (0.8 - fb0) * i / (L - 1) for i in range(L)})
-    feder(9, 24)
-    # Outro: die Echos werden länger, der Tiefpass schließt sich
-    mu11 = p["muster"][11].setdefault("auto", {})
-    mu11["g:dly_fb"] = bahn(fb0, {i: fb0 + (0.8 - fb0) * min(1.0, i / 16.0) for i in range(L)})
-    mu11["g:filter"] = bahn(0.5, {i: 0.5 - 0.22 * (i / (L - 1)) ** 1.5 for i in range(L)})
-    wurf(11, 6, 16, L, 0.9)
-    # Filter-Fahrt: der Riddim hinter dem Tiefpass, der aufgeht; die Resonanz singt dabei etwas mehr
-    mu12 = p["muster"][12].setdefault("auto", {})
-    mu12["g:filter"] = bahn(0.5, {i: 0.16 + 0.34 * (i / (L - 1)) ** 1.3 for i in range(L)})
-    mu12["g:fres"] = bahn(float(g.get("fres", 0.25)), {i: 0.45 for i in range(L - 2)})
-    # Intro: Tiefpass öffnet sich
-    p["muster"][0]["auto"] = {"g:filter": bahn(0.5, {i: 0.26 + 0.24 * i / (L - 1) for i in range(L)})}
-
-
-def _klaenge_dub(r, projekt, stil, setz):
-    """Dub: runder Kick, trockener Rim, Hat, Orgel-Bubble (oder Handtrommel), ein tiefer runder Bass, Melodica oder Bläser,
-    der Skank und die Effekte des Dub-Mischers (Sirene, Federhall, Echo-Tropfen)."""
-    grundton = int(projekt.get("grundton", 0)) % 12
-
-    def da(namen):                                       # („kick Dub“ meint nicht „kick Dubstep“)
-        return [k for k in _da(namen) if "Dubstep" not in k]
-
-    def nimm(namen, ersatz):
-        vorrat = da(namen)
-        return r.choice(vorrat) if vorrat else ersatz
-
-    def lage(namen, von, bis):
-        raus = []
-        for k in da(namen):
-            m, st = klang.merkmal(k), klang.stimmung(k, grundton)
-            if m and st is not None and von <= m["ton"] + st <= bis:
-                raus.append(k)
-        return raus
-
-    setz(0, "Kick", nimm(RUHIG[2]["kick"], "kick/Weich"), "kick", decay=1.0, mal=1.1)
-    setz(1, "Rim", nimm(RUHIG[2]["snare"], "snare/Rim"), "snare", mal=0.95, rev=0.35, dly=0.2)
-    setz(2, "Hat", nimm(RUHIG[2]["hat"], "hat/Zu"), "hat", pan=-0.2, cut=0.85, var=0.2, sc=0.05)
-    orgel = lage(DUB_BUBBLE, 43, 64)
-    bubble = bool(orgel) and r.random() < 0.65
-    if bubble:
-        setz(3, "Bubble", r.choice(orgel), "ton", mal=0.9, decay=0.35, pan=0.3, rev=0.15, dly=0.0, sc=0.1)
-    else:
-        setz(3, "Perc", nimm(DUB_PERC, "perc/Rim"), "perc", pan=0.25, rev=0.35, dly=0.3, var=0.2)
-    projekt["_dub_bubble"] = bubble
-    baesse = lage(DUB_BASS_KLANG, 24, 46)
-    runde = [k for k in baesse if any(w in k for w in ("bass Dub", "bass Sub", "bass Warm"))]
-    if baesse and r.random() < 0.8:
-        setz(4, "Bass", r.choice(runde if (runde and r.random() < 0.75) else baesse), "ton", mal=1.3, sc=0.05, cut=0.62, decay=1.0)
-    else:                                                # Sinus mit Sub: rund, nichts klirrt
-        setz(4, "Bass", typ=1, wave=2, okt=0, cut=0.32, res=0.05, envmod=0.08, fdecay=0.4, decay=0.9, rel=0.22, sub=0.85, vol=0.95, sc=0.05, glide=0.08)
-    melodica = lage(DUB_MELODICA, 52, 82)
-    blaeser = lage(DUB_BLAESER, 50, 80)
-    if melodica and (r.random() < 0.55 or not blaeser):
-        setz(5, "Melodica", r.choice(melodica), "ton", mal=1.3, rev=0.35, dly=0.45, pan=r.uniform(-0.3, -0.1), sc=0.1)
-    elif blaeser:
-        setz(5, "Bläser", r.choice(blaeser), "ton", mal=1.35, rev=0.4, dly=0.45, pan=r.uniform(-0.3, -0.1), sc=0.1)
-    else:
-        setz(5, "Melodie", nimm(DUB_MELODIE, "perc/Handpan"), "ton", mal=1.3, rev=0.4, dly=0.45, sc=0.1)
-    skank = [k for k in da(DUB_SKANK) if klang.stimmung(k, grundton) is not None]
-    if skank and r.random() < 0.8:
-        setz(6, "Skank", r.choice(skank), "ton", mal=1.2, decay=0.45, rev=0.3, dly=0.45, pan=0.2, cut=0.9, sc=0.05)
-    else:                                                # Synth-Skank: kurzer Moll-Akkord mit Rechteck
-        setz(6, "Skank", typ=1, wave=1, okt=1, chord=1, cut=0.5, res=0.2, envmod=0.4, fdecay=0.15, decay=0.18, rel=0.08, fat=0.5,
-             vol=0.5, dly=0.45, rev=0.3, pan=0.2, sc=0.05)
-    setz(7, "Dub-FX", nimm(DUB_FX, "fx/Crash"), "fx", mal=0.95, rev=0.6, dly=0.7, pan=r.uniform(-0.3, 0.3))
-    q7 = projekt["spuren"][7]                            # Effekte bleiben Hintergrund: höchstens 0,6, rauschende (Sog) leiser
-    q7["p"]["vol"] = round(min(0.6, float(q7["p"]["vol"]) * (0.45 if klang.rauschig(q7.get("eigen") or "") else 1.0)), 3)
-    projekt["g"].update(dly_fb=round(r.uniform(0.58, 0.7), 2), dly_time=r.choice([3, 3, 2]), dly_mix=1.1, rev_damp=0.45,
-                        rev_size=round(r.uniform(0.82, 0.92), 2))
+DUB_SPIELARTEN = dub.SPIELARTEN if dub is not None else []
 
 
 def _art_klaenge_dub(r, projekt, art, melodie_instr, akkord_instr):
@@ -3921,6 +3606,8 @@ def _gehalten_binden(p, stil):
 def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None, bpm=None):
     if stil not in STILE:
         stil = "Tekk"
+    if stil == "Dub" and dub is None:
+        stil = "Dub-Techno"
     if art not in ARTEN or art == "Gemischt":
         art = art_waehlen(stil=stil) if art == "Gemischt" else "Klassisch"
     saat = random.randrange(1, 10 ** 6) if saat is None else int(saat)
@@ -3947,6 +3634,10 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         if art == "Verträumt":
             tempo = (tempo[0], (tempo[0] + tempo[1]) // 2)
         p["g"].update(bpm=rh.randint(*tempo), swing=round(rh.uniform(*sw), 3))
+    if stil == "Dub":                                  # Dub (1.35): Spielart, Tempo, Swing und der Riddim stehen vor den Klängen fest
+        p["spielart"], tempo_, swing_ = dub.anlage(stil, saat, art)
+        p["g"].update(bpm=tempo_, swing=swing_)
+        p["riddim"] = random.Random(f"{stil}/{saat}/riddim").choice(dub.riddims_fuer(p["spielart"], p["skala"]))["name"]
     natur = float(p["g"]["bpm"])                       # das Tempo, das der Stil selbst gewürfelt hätte
     if bpm:                                            # Tempo-Ziel: ab hier wird für dieses Tempo gerechnet (Liedlänge, Dichte, Akkordwechsel)
         p["g"]["bpm"] = max(40, min(300, int(round(float(bpm)))))
@@ -3990,6 +3681,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         grade = r.choice([[0, 0, 5, 6], [0, 5, 3, 6], [0, 0, 5, 4], [0, 3, 5, 6], [0, 0, 0, 5], [0, 0, 1, 0] if sk == "Phrygisch" else [0, 0, 5, 5]])
     p["akkorde"] = {"stufen": [(_grad(sk, d_ % len(st_)) - (12 if d_ % len(st_) >= 4 else 0)) for d_ in grade] + [0] * 4, "n": 4,
                     "schritte": 32 if d.get("psy") or d.get("ruhig") or d.get("hiphop") or stil == "Ambient-Techno" else 16}
+    if stil == "Dub":                                  # der Riddim bringt seine Akkorde mit (je Takt einer, die Folge ist ein Muster lang)
+        p["akkorde"] = dub.akkorde(next(x for x in dub.RIDDIMS if x["name"] == p["riddim"]), sk)
     _folge(r, sk)
     folge = [0] * 8
     p["folge"] = list(folge)
@@ -4066,13 +3759,14 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
             teile[6] = {0: schritt(vel=96)}
             teile[7] = {pos: schritt(vel=r.choice([80, 92]), note=r.choice([0, 0, -5, 7]), prob=r.choice([100, 70, 50])) for pos in r.sample([6, 14, 22, 27, 30], 2)}
     dub_t = None
-    if stil == "Dub":                                  # Dub: der Riddim (eigener Würfel) – Spielart, Trommeln, Bass, Skank, Bubble, Bläser
-        rd = random.Random(f"{stil}/{saat}/riddim")
-        p["spielart"] = dub_spielart(rd)
-        dub_t = _dub_teile(rd, sk, p["spielart"], p.pop("_dub_bubble", False))
-        blaeser = p["spuren"][5]["name"] == "Bläser"
-        dub_t["mel"], dub_t["mel_b"] = dub_melodie(rd, sk, blaeser), dub_melodie(rd, sk, blaeser)
-        teile = {0: dub_t["kick"], 1: dub_t["rim"], 2: dub_t["hat"], 3: dub_t["drei"], 4: dub_t["bass"], 5: dub_t["mel"], 6: dub_t["skank"], 7: {}}
+    if stil == "Dub":                                  # Dub: der Riddim aus der Sammlung (dub.py) – Trommeln, Bass, Skank, Bubble oder Handtrommel
+        rd = random.Random(f"{stil}/{saat}/riddim-teile")
+        dub_rd = next(x for x in dub.RIDDIMS if x["name"] == p["riddim"])
+        dub_t = dub.teile(rd, dub_rd, p["spielart"], sk, p.pop("_dub_bubble", False))
+        teile = {0: dub_t["kick"], 1: dub_t["rim"], 2: dub_t["hat"], 3: dub_t["drei"], 4: dub_t["bass"], 5: {0: schritt(vel=100, laenge=3)},
+                 6: {k_: schritt(vel=v_[0], laenge=v_[1]) for k_, v_ in dub_t["skank"].items()}, 7: {}}
+        for i_ in (4, 6):
+            p["spuren"][i_]["p"]["folgt"] = 2
     kick2 = dict(teile[0])
     kick2.pop(L - 2, None)
     # ---- zwölf Muster aus demselben Stoff: vier Grundmuster und acht Variationen; die Reihe D bleibt frei ----
@@ -4150,8 +3844,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     psy_ = d.get("psy", 0)
     if dub_t is not None:
         # Dub: die Variationen sind Versionen desselben Riddims – der Mischer nimmt Spuren heraus und wirft sie ins Echo
-        pl = _dub_plan(rd, dub_t, sk)
-        umbenannt = dict(DUB_TITEL)
+        pl = dub.plan(rd, dub_t, dub_rd, sk)
+        umbenannt = dict(dub.TITEL)
     elif welle:
         # Strophe und Refrain: das Intro gehört Fläche und Arpeggio, die Strophe trägt der Bass, erst der Refrain bringt die Melodie
         pl["Intro"] = {5: {k_: v_ for k_, v_ in teile[5].items() if k_ < 16}, 6: teile[6]}
@@ -4286,27 +3980,31 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p["form"], p["kette"], p["kette_n"], p["kette_teil"], p["teile"] = lf["form"], lf["kette"], lf["kette_n"], lf["kette_teil"], lf["teile"]
     p["kette_teil_zu"] = list(p["kette"])                # (die Teile gelten für genau diese Kette – wird sie von Hand umgebaut, zählen die Rollen)
     p["formen_zuletzt"] = zuletzt
-    _arrangieren(p, stil, random.Random(f"{stil}/{saat}/arrangeur"))
-    _zweiter_takt(p, stil, random.Random(f"{stil}/{saat}/zweiter-takt"))
+    if stil != "Dub":                                  # (Dub: der Riddim ist ausgeschrieben – kein Arrangeur, keine Abwandlung des zweiten Takts)
+        _arrangieren(p, stil, random.Random(f"{stil}/{saat}/arrangeur"))
+        _zweiter_takt(p, stil, random.Random(f"{stil}/{saat}/zweiter-takt"))
     _gehalten(p, stil, random.Random(f"{stil}/{saat}/gehalten"))
     # 1.29: die Melodie-Engine (melodie.py) setzt die Melodie aller Variationen neu – mit harmonischem Plan, Motiv aus der Bibliothek,
     # Lead-Art des Stils, Phrasen über vier Takte und Spannungsbogen (eigener Würfel: alle anderen Spuren bleiben, wie sie waren)
     if melodie_engine is not None:
         melodie_engine.satz(p, stil, saat)
     _platz_fuer_melodie(p, stil)
-    _antwort(p, stil, random.Random(f"{stil}/{saat}/antwort"))
-    _satt(p, stil, random.Random(f"{stil}/{saat}/satt"))
+    if stil != "Dub":
+        _antwort(p, stil, random.Random(f"{stil}/{saat}/antwort"))
+        _satt(p, stil, random.Random(f"{stil}/{saat}/satt"))
     if bpm:
         _tempo_anpassen(p, stil, natur, random.Random(f"{stil}/{saat}/tempo"))
     folgend = [t_ for t_ in range(NT) if p["spuren"][t_]["p"].get("folgt") in (1, 3)]
     for mu in p["muster"]:
         an_akkorden_teilen(mu["spuren"], mu["len"], p.get("akkorde") or {}, folgend, mu.get("tlen"))
     _gehalten_binden(p, stil)
-    _handschrift_muster(p, stil, random.Random(f"{stil}/{saat}/handschrift-muster"))
+    if stil != "Dub":
+        _handschrift_muster(p, stil, random.Random(f"{stil}/{saat}/handschrift-muster"))
     _feinschliff(p, stil)
-    if stil == "Dub":
-        _dub_mischer(p, random.Random(f"{stil}/{saat}/dubwurf"))
-    _groove(p, stil, random.Random(f"{stil}/{saat}/groove"))
+    if stil == "Dub":                                  # Dub: Mischpult-Bewegungen und das zurückgelehnte Timing (dub.py)
+        dub.fertig(p, saat)
+    else:
+        _groove(p, stil, random.Random(f"{stil}/{saat}/groove"))
     _anschlag(p, stil, random.Random(f"{stil}/{saat}/anschlag"))
     _handschrift(p, stil, random.Random(f"{stil}/{saat}/handschrift"))
     _wobble(p, saat)
@@ -4332,12 +4030,8 @@ def spur_wuerfeln(projekt, muster_nr, spur, saat=None):
     if spur == 5 and melodie_engine is not None:       # 1.29: die Melodie kommt aus der Melodie-Engine (Motiv der Bibliothek, Rolle der Variation)
         melodie_engine.neu_wuerfeln(projekt, muster_nr, r.randrange(10 ** 9))
         return projekt
-    if stil == "Dub":
-        art_ = projekt.get("spielart") or dub_spielart(r)
-        s = {0: lambda: dub_kick(r, art_), 1: lambda: dub_rim(r, r.random() < 0.3), 2: lambda: dub_hat(r),
-             3: lambda: dub_bubble(r) if projekt["spuren"][3].get("name") == "Bubble" else dub_perc(r), 4: lambda: dub_bass(r, sk),
-             5: lambda: dub_melodie(r, sk, projekt["spuren"][5].get("name") == "Bläser"), 6: lambda: dub_skank(r, art_),
-             7: lambda: {r.choice([16, 24, 28]): schritt(vel=90)}}[spur]()
+    if stil == "Dub" and dub is not None:              # Dub: eine andere Fassung aus dem Vorrat der Spielart (der Bass: ein anderer Riddim über denselben Akkorden)
+        s = dub.spur(projekt, spur, r)
     elif spur == 0:
         s = kick(r, stil)
     elif spur == 1:

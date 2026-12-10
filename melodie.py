@@ -641,6 +641,8 @@ LEADARTEN = {
                       text="singbarer Lead-Hook"),
     "Melodica": dict(typen=("hook", "lang"), fig="motiv", ziel=67, klang={},
                      text="sparsame Melodica-Phrasen mit viel Platz fürs Echo"),
+    "Bläsersatz": dict(typen=("hook",), fig="motiv", ziel=67, klang={},
+                       text="kurze, gemeinsame Phrasen des Bläsersatzes – Posaune, Trompete, Saxofon antworten dem Riddim"),
     "Singend": dict(typen=("lang", "hook"), fig="singend", ziel=67,
                     klang=dict(wave=0, cut=(0.45, 0.55), res=(0.15, 0.3), envmod=0.2, fdecay=0.6, decay=0.9, rel=0.4, glide=0.2, dly=0.4, rev=0.5),
                     text="gehaltene, singbare Linie"),
@@ -678,7 +680,7 @@ STIL_LEADS = {
     "Hardtekk": [("Lead-Hook", 45), ("Hupe", 40), ("Oktav-Hook", 15)],
     "Ambient-Techno": [("Singend", 40), ("Glocken", 40), ("Echo-Antwort", 20)],
     "Downtempo": [("Singend", 50), ("Glocken", 25), ("Loop-Motiv", 25)],
-    "Dub": [("Melodica", 60), ("Echo-Antwort", 25), ("Singend", 15)],
+    "Dub": [("Melodica", 45), ("Echo-Antwort", 20), ("Singend", 15), ("Bläsersatz", 12), ("Glocken", 8)],
     "Dub-Techno": [("Glocken", 40), ("Singend", 30), ("Hypno", 30)],
     "Synthwave": [("Synth-Hook", 60), ("Synth-Arp", 40)],
     "Darkwave": [("Klage", 50), ("Kalt-Arp", 30), ("Synth-Hook", 20)],
@@ -686,6 +688,13 @@ STIL_LEADS = {
     "Dubstep": [("Trap-Glocke", 50), ("Singend", 50)],
     "Glitch-Hop": [("Chip-Arp", 50), ("Loop-Motiv", 50)],
 }
+# Dub: Bläser spielen Sätze, Gezupftes und Geschlagenes klingt aus (keine langen Haltetöne), Flöte und Shehnai singen
+DUB_LEADS = {"Melodica": [("Melodica", 60), ("Echo-Antwort", 25), ("Singend", 15)],
+             "Bläser": [("Bläsersatz", 50), ("Melodica", 30), ("Echo-Antwort", 20)],
+             "Flöte": [("Singend", 40), ("Melodica", 40), ("Echo-Antwort", 20)], "Shehnai": [("Singend", 45), ("Melodica", 35), ("Echo-Antwort", 20)],
+             "Harmonika": [("Melodica", 60), ("Singend", 25), ("Echo-Antwort", 15)], "Orgel": [("Melodica", 60), ("Echo-Antwort", 40)],
+             "Sitar": [("Melodica", 50), ("Echo-Antwort", 30), ("Glocken", 20)], "Kalimba": [("Glocken", 40), ("Melodica", 35), ("Echo-Antwort", 25)],
+             "Handpan": [("Glocken", 40), ("Melodica", 35), ("Echo-Antwort", 25)], "Zither": [("Melodica", 45), ("Echo-Antwort", 30), ("Glocken", 25)]}
 # Bauarten, die sagen, woraus die Melodie besteht → Lead-Art (wenn der Stil sie kennt, sonst die nächstliegende)
 BAU_LEAD = {"Erzähler": ("Tragend", "Ruf", "Singend", "Klage", "Synth-Hook", "Lead-Hook"),
             "Lauf": ("Raser", "Rolling-Arp", "Acid-Riff", "Chip-Arp", "Kletterer", "Zwitscher"),
@@ -693,7 +702,7 @@ BAU_LEAD = {"Erzähler": ("Tragend", "Ruf", "Singend", "Klage", "Synth-Hook", "L
             "Weite": ("Echo-Antwort", "Glocken", "Ruf", "Klage", "Melodica"),
             "Gesang": ("Synth-Hook", "Singend", "Lead-Hook", "Tragend", "Klage")}
 # Lead-Arten, die ein Instrument (Aufnahme statt Synth) gut spielen kann – schnelle Figuren bleiben dem Synth
-FUER_INSTRUMENT = ("Ruf", "Oktav-Hook", "Echo-Antwort", "Tragend", "Lead-Hook", "Melodica", "Singend", "Glocken", "Synth-Hook", "Klage",
+FUER_INSTRUMENT = ("Ruf", "Oktav-Hook", "Echo-Antwort", "Tragend", "Lead-Hook", "Melodica", "Bläsersatz", "Singend", "Glocken", "Synth-Hook", "Klage",
                    "Loop-Motiv", "Trap-Glocke", "Kalt-Arp", "Hupe", "Stab-Reibung")
 # Familien, deren Bass in Sechzehnteln rollt: dort sitzt keine einzelne Note auf einer Bass-Nebennote
 ROLL_STILE = ("Psytrance", "Dark Psy", "Psycore", "Hi-Tech")
@@ -1284,7 +1293,7 @@ def harmonie(p, stil, r, zitat=None):
     """Die Akkordfolge für die Melodie zurechtlegen: Orgelpunkt (Psy, Techno, Zitate – die Vorlage bringt ihre eigene Bewegung) oder die
     gewürfelte Folge ohne verminderte Akkorde (deren Quinte reibt am Bass)."""
     ak = p.get("akkorde")
-    if not isinstance(ak, dict):
+    if not isinstance(ak, dict) or ak.get("fest"):          # („fest“: die Folge gehört zu einem ausgeschriebenen Riddim – Dub ab 1.35)
         return
     skala = p.get("skala") or "Moll"
     st = SKALEN.get(skala) or MOLL
@@ -1364,6 +1373,8 @@ def _geschmack_gewicht(stil, lead):
 
 def _lead_waehlen(p, stil, r, synth):
     arten = list(STIL_LEADS.get(stil) or [("Lead-Hook", 1)])
+    if stil == "Dub":                                      # Dub (1.35): die Lead-Art richtet sich nach dem Instrument, das die Melodie spielt
+        arten = DUB_LEADS.get(str(p["spuren"][5].get("name")), DUB_LEADS["Melodica"])
     if not synth:
         arten = [(a, w) for a, w in arten if a in FUER_INSTRUMENT] or [("Singend", 1)]
     bau = [b for b in str(p.get("bau") or "").split(" + ")]
@@ -1467,6 +1478,8 @@ def satz(p, stil, saat=None):
     art = _lead_waehlen(p, stil, r, synth) if any(b in BAU_LEAD for b in str(p.get("bau") or "").split(" + ")) else art_klang
     zitate = zitate_fuer(stil)
     zitat = ZITAT_ZWANG if ZITAT_ZWANG in ZITAT_MOTIVE else (rz.choice(zitate) if zitate and rz.random() < ZITAT_CHANCE else None)
+    if zitat and zitat != ZITAT_ZWANG and (p.get("akkorde") or {}).get("fest") and int((p.get("akkorde") or {}).get("n", 1)) > 1:
+        zitat = None                                       # ein Zitat bringt seine eigene Harmonie mit – über einem Riddim mit Akkordwechsel reibt es
     la = LEADARTEN[art]
     fig = la["fig"]
     if fig == "raser":                                     # (die Raserei gehört dem Gipfel – davor trägt die Linie in langen Tönen)

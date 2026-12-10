@@ -120,7 +120,7 @@ Gewürfelt nach Gewicht; die Bauarten Erzähler, Lauf, Arpeggio, Weite und Gesan
 | Hardtekk | Lead-Hook (45) · Hupe (40) · Oktav-Hook (15) |
 | Ambient-Techno | Singend (40) · Glocken (40) · Echo-Antwort (20) |
 | Downtempo | Singend (50) · Glocken (25) · Loop-Motiv (25) |
-| Dub | Melodica (60) · Echo-Antwort (25) · Singend (15) |
+| Dub | je nach Instrument – Melodica/Mundharmonika: Melodica (60) · Echo-Antwort (25) · Singend (15); Bläser: Bläsersatz (50) · Melodica (30) · Echo-Antwort (20); Flöte/Shehnai: Singend · Melodica · Echo-Antwort; Sitar/Kalimba/Handpan/Zither: Melodica · Echo-Antwort · Glocken |
 | Dub-Techno | Glocken (40) · Singend (30) · Hypno (30) |
 | Synthwave | Synth-Hook (60) · Synth-Arp (40) |
 | Darkwave | Klage (50) · Kalt-Arp (30) · Synth-Hook (20) |
@@ -262,39 +262,90 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
 
 ## Dub
 
-Von Grund auf neu in Version 1.12: ein **Riddim** und ein **Mischpult**, das ihn zerlegt.
+**Von Grund auf neu in Version 1.35** (`dub.py`): Riddims aus der Hand, vier Spielarten, das Mischpult als Dramaturgie.
 
-- **Tempo** 66–80 BPM (Halbtakt-Gefühl) · **Mastering** `Dub`
-- **Spielarten** (je Wurf eine): **One Drop** (die Eins bleibt leer, Kick und Rim fallen zusammen auf die Drei) ·
-  **Rockers** (Kick auf Eins und Drei) · **Steppers** (Kick auf jeder Viertel). Die Rim schlägt in allen dreien auf der Drei.
-- **Bass als Leitstimme:** tief und rund (Dub-, Sub-, warme Bässe oder ein Sinus mit Sub), eine zweitaktige Figur mit
-  **Pausen** – Frage im ersten Takt, Antwort im zweiten, aus Grundton, Terz, Quarte, Quinte und der Septime darunter.
-- **Skank:** kurze Akkorde auf Zwei und Vier (bei Rockers/Steppers auch auf jedem „und“, oder „chk-chk“ doppelt) · dazu die
-  **Orgel-Bubble** auf den Sechzehnteln dazwischen (oder eine Handtrommel mit fallendem Lauf).
-- **Melodica oder Bläser**, sparsam: eine luftige Linie, im zweiten Takt oft nur ihr Anfang (das Echo erzählt den Rest);
-  Bläser spielen kurze Stöße neben dem Schlag.
-- **Das Mischpult spielt mit** (eingebaute Bewegungen in den Variationen): **Echo-Würfe** (das Echo einer Spur kurz ganz
-  auf – Skank, Rim, Melodica), **Federhall-Schläge** auf die Rim, **Echo-Fahnen** (die Rückkopplung des Echos geht hoch),
-  **Filterfahrten** (Tiefpass auf, Resonanz singt), Sirene und Feder an den Enden der Phrasen.
-- **Variationen = Versionen desselben Riddims:** Intro (Schlagzeug zählt ein, der Bass kommt im zweiten Takt) · **Riddim** ·
-  **Vokal** (mit Melodica/Bläsern) · **Echo-Loch** (alles bricht weg, nur ein Skank, ein Ton und die Rim stehen im Echo, der
-  Bass kommt im zweiten Takt zurück) · **Version** (der Skank fällt heraus und kommt mit Echo wieder) · **Version 2** (die Kick
-  fällt heraus) · Vokal 2 und 3 · **Alle** (mit Sirene) · **Hall-Fahne** (Kick und Bass weg, alles schwimmt im Hall) ·
-  **Drum & Bass** · Outro (die Echos werden länger, der Tiefpass schließt sich) · **Filter-Fahrt**.
-- **Ketten:** „**Platte und Version**“ (erst die Platte mit Melodie, dann die Version auf der B-Seite) am häufigsten, dazu
-  Sitzung, Schleife, Ebbe und Flut, Bogen.
-- **Bauarten:** Grundform, Hypnose, Frage und Antwort, Luftloch, Langer Atem, Weite, Keim, Hymne.
-- **Klänge:** runde Dub-Kick, Rim/Rimshot, Staub- und Rost-Hats, Dub-Orgel, Dub-Akkord, kurze E-Gitarre oder Clavi,
-  Melodica, Posaune, Trompete, Saxofone, Bläsersatz; Effekte: Dub-Sirene, Handsirene, Federhall, Echo-Tropfen, Bandstopp.
-  Echo auf punktierte Achtel oder Achtel, viel Rückkopplung.
-- **Würfel-Arten** färben nur die Bläser-Stimme (Orchester = Hörner und Posaunen, Verträumt = Melodica, Rhodes, Vibraphon,
-  Dunkel = Baritonsax, Tuba) – Skank, Orgel und Bass bleiben.
-- **Pflicht:** Rim auf der Drei · Skank neben dem Schlag · der Bass atmet (mindestens ein Viertel Pause) · Echo-Würfe ·
-  lange Echos
-- **Verbote:** Snare auf Zwei und Vier (Downtempo, Hip-Hop) · Wobble (Dubstep) · Synth-Melodie · Hat-Wirbel · Psy-Effekt
-- **Abgrenzung:** gegen **Downtempo** (Snare auf Zwei und Vier, Swing, Flächen), gegen **Dubstep** (140, Wobble-Bass,
-  Sub-Drops, keine Skanks), gegen **Dub-Techno** (gerade Kick, 114–124, Akkord-Stabs im Nebel).
-- **Übergänge:** Kaskade, Echo-Brücke („dub“), Abbau
+**Was Dub ausmacht – die Analyse, nach der gebaut wurde**
+
+- **Tempo:** Dub wird in Vierteln bei **124–150 BPM** gezählt (gefühlt halb so schnell: 62–75). Ein Takt hat 16 Schritte: Rim/Snare
+  auf der **Drei**, der Skank auf **Zwei und Vier**, die Hats in Achteln mit betontem „und“. Roots-Platten (King Tubby, Lee Perry,
+  Augustus Pablo) liegen meist bei 125–140, UK-Steppers (Jah Shaka, Iration Steppas, Alpha & Omega) bei 135–145, digitaler Dub
+  etwas darüber, Ethno-/Psydub (Ott und Verwandte) im selben Feld mit Halbtakt-Gefühl.
+- **Schlagzeug-Grammatik:** *One Drop* – Kick und Rim fallen zusammen auf die Drei, die Eins bleibt leer · *Rockers* – Kick auf Eins
+  und Drei · *Steppers* – Kick auf jeder Viertel, Rim auf der Drei · *gebrochen* (Psydub) – Kick auf der Eins und synkopiert um die
+  Drei. Leise Ghost-Notes auf der Rim, am Phrasenende der Timbale-Lauf; die Hat spielt Achtel mit betontem „und“, den Shuffle
+  („ts – ts-t“), nur das „und“ oder die offene Hat auf Zwei und Vier („Flying Cymbal“).
+- **Bass:** die Leitstimme. Ein **Riddim** ist eine feste, zweitaktige Figur: Grundton auf der Eins, Dreiklangstöne, Achtel und
+  punktierte Achtel, Pausen (meist um die Drei), der zweite Takt antwortet dem ersten. Tief (Grundton 49–92 Hz), rund, ohne
+  Klick, trocken und mittig.
+- **Harmonik:** ein oder zwei Moll-Akkorde je zwei Takte – i–iv, i–VII, i–v, i–VI, phrygisch i–♭II – oder ein Orgelpunkt.
+- **Skank und Bubble:** der Skank ist ein kurzer Akkord auf Zwei und Vier (Klavier und Orgel zusammen, Orgel, Gitarre), als
+  „chk-a“ doppelt, bei Steppers auf jedem „und“; die Orgel-Bubble spielt links–rechts–links auf den Achteln dazwischen.
+- **Melodie:** Melodica, Bläsersatz, Flöte, Mundharmonika – sparsam, mit Platz für das Echo.
+- **Arrangement = Mix-Performance:** das Pult ist das Instrument. Spuren fallen heraus (Drum & Bass, Version ohne Kick), ein
+  einzelner Schlag fliegt ins Bandecho (der letzte Skank, der letzte Melodieton, die Rim der letzten Drei), die Rim schlägt in den
+  Federhall, die Rückkopplung steigt, der Tiefpass fährt – **am Ende einer Phrase von acht oder sechzehn Takten**, nie gestreut.
+- **Aufbau über 3–5 Minuten:** erst die „Platte“ (Riddim, dann mit Melodie), dann die „Version“ (zerlegt: Drum & Bass, Echo-Loch,
+  Hall-Fahne, Filter-Fahrt), am Ende wieder alle.
+- **Klangbild:** warm, tief, räumlich – gedämpfte Höhen, Bandecho auf der punktierten Achtel, langer dunkler Hall.
+
+**Warum der Dub bis 1.30 schlecht klang** (gemessen an zwei Würfen, siehe ANLEITUNG „Dub neu“): Er spielte das richtige Raster im
+**halben Tempo** (66–80 BPM): ein Skank alle 1,6 s, die Drei nur alle 3,3 s – der Riddim kroch. Die Bass-Figuren waren **gewürfelt**
+(Zufallsstufen auf neun Rhythmen) und wurden danach noch von Arrangeur, „zweitem Takt“, „Antwort“ und „Handschrift“ verändert –
+kein wiedererkennbarer Riddim. Bass, Kick, Skank-Akkord und Orgel waren **berechnete** Klänge; der Skank klang dünn (ein Ton
+oder ein Synth-Akkord). Die Echo-Würfe steckten in fast jeder Variation und kamen so alle zwei Takte – kein Ereignis mehr; das
+Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzte Becken und Rückwärts-Becken an die Übergänge.
+
+**So ist der neue Dub gebaut**
+
+- **Tempo** 124–150 BPM · **Mastering** `Dub` · Tonleitern Moll, Dorisch, Phrygisch
+- **Spielarten** (je Wurf eine):
+  - **Roots** (124–140, viel Swing): One Drop oder Rockers, echter E-Bass mit zugedrehten Höhen oder der runde Dub-Bass,
+    Klavier-Orgel-Skank, Orgel-Bubble oder Nyabinghi-Herzschlag, Melodica/Bläsersatz/Flöte, Federhall und Sirene.
+  - **Steppers** (134–146): Kick auf jeder Viertel, kreisender Sub-Bass, Orgel-Skank (auch auf jedem „und“), Hat nur auf dem „und“,
+    Sirene, Phaser auf Hat und Skank.
+  - **Ethno-Dub** (126–142): Handtrommel-Muster (Maqsum, Baladi, Keherwa, Ayub) auf Tabla, Darbuka, Djembe, Udu, Rahmentrommel,
+    Conga; Shaker statt Hi-Hat; Darbuka/Tabla/Rahmentrommel als „Rim“; Sub-Bass, der gleitet; Melodie auf Shehnai, Sitar, Flöten,
+    Kalimba, Handpan, Zungentrommel, Dan Tranh, Koto; auf Spur 8 oft ein **Bordun** (Didgeridoo, Tanpura) oder Gong,
+    Klangschale, Nepal-Glocke, Ozeantrommel.
+  - **Digital** (138–150, fast ohne Swing): Trommelmaschinen (Linn, 505, CR-78, Rhythm King), der Bass pulst in Achteln
+    (Rechteck-Synth), Synth- oder Dub-Akkord, Kuhglocke und Maschinen-Conga, Melodica.
+- **Die Riddim-Sammlung** (22 ausgeschriebene Riddims – Bass, Trommel-Spielweise, Skank, Hat und Akkorde gehören zusammen; der
+  Würfel wählt, stimmt in die Tonart und lässt den Bass unangetastet): Steinweg · Tiefer Fluss · Wurzelgrund · Morgenland ·
+  Langer Atem · Treppe · Hinterhof (Roots) · Marsch · Zion-Tor · Unterstrom · Krieger · Tiefland (Steppers) · Karawane ·
+  Tempelhof · Wüstenwind · Mondfähre · Basar · Lehmkrug (Ethno-Dub) · Schaltkreis · Kassette · Neonlicht · Funkturm (Digital).
+  „Spur würfeln“ auf dem Bass gibt die Figur eines anderen Riddims über denselben Akkorden.
+- **Der Skank als voller Klang:** eine Sample-Spur spielt nur einen Ton zugleich – deshalb sind die Skanks fertige Moll-Dreiklänge
+  aus echten Aufnahmen (Klavier, Orgel, E-Gitarre; `ton Skank …`). Über Dur-Akkorden (VII, VI, ♭II) spielt der Skank den
+  Moll-Dreiklang eine kleine Terz tiefer (über dem Bass klingt das als Dur mit Sexte): alle Töne bleiben in der Tonleiter.
+- **Timing („laid back“):** die Kick sitzt; die Rim der Drei liegt rund 16 % eines Sechzehntels dahinter, der Skank 12 %, der Bass
+  6 %, die Hat-„und“ 10 % – fest je Stelle wie bei einem Schlagzeuger, mit wenig Streuung; dazu Swing je Spielart. Digital bleibt
+  Maschine.
+- **Variationen = Zustände des Mischpults:** Intro (Skank und Hat im Echo, der Rim-Lauf ruft die Band) · **Riddim** · **Vokal**
+  (mit Melodie; der Skank darunter schlicht auf Zwei und Vier) · **Echo-Loch** (ein Skank, ein Ton und die Rim im Echo, der Bass
+  kommt im zweiten Takt zurück) · **Version** (das Phrasenende: die Trommeln setzen auf der letzten Drei aus, die Rim schlägt in
+  die Feder, der letzte Skank fliegt ins Echo, die Rückkopplung steigt bis zur Eins) · **Version 2** (ohne Kick) · Vokal 2 ·
+  **Vokal 3** (Phrasenende der Melodie: ihr letzter Ton fliegt) · **Alle** · **Hall-Fahne** · **Drum & Bass** · Outro ·
+  **Filter-Fahrt**. Riddim, Vokal und Drum & Bass bleiben trocken – der Wurf ist ein Ereignis.
+- **Liedformen** setzen die Zustände taktgenau zu Phrasen von acht oder sechzehn Takten: „vierzehn Takte Riddim, zwei Takte
+  Version“, „vierzehn Takte Vokal, zwei Takte Vokal 3“, „Drum & Bass, am Ende die Filter-Fahrt“. Formen: **Platte und Version** (am häufigsten), Sitzung, Schleife,
+  Ebbe und Flut, Bogen, Soundsystem.
+- **Bandecho** (Klang-Kern, neue Echo-Art): Tiefpässe und Hochpass in der Rückkopplung (jede Wiederholung dunkler und dünner),
+  weiche Bandsättigung (hohe Rückkopplung dröhnt warm statt zu übersteuern), leicht schwankender Bandlauf (die Echos verstimmen
+  sich um ein paar Cent). Echo-Zeit punktierte Achtel, manchmal Viertel oder punktierte Viertel.
+- **Pausen ohne Abriss:** in Echo-Loch, Hall-Fahne und am Phrasenende trägt die Echo-Fahne (Rückkopplung 0,8–0,84) über die Lücke;
+  die Lückenfahne des Kerns (1.18) bleibt nur das Netz darunter.
+- **Bauarten:** Grundform, Weite, Keim, Langer Atem, Luftloch (der Riddim selbst bleibt immer unangetastet).
+- **Würfel-Arten** färben nur die Melodie-Stimme (Orchester = Hörner und Posaunen, Verträumt = Melodica, Rhodes, Vibraphon,
+  Dunkel = Baritonsax, Tuba).
+- **Pflicht:** 124–150 BPM · Rim auf der Drei · Skank neben dem Schlag · der Bass atmet (mindestens ein Viertel Pause) ·
+  Echo-Würfe · lange Echos. (Geändert gegenüber 1.12: das Tempo – 66–80 war das halbe Tempo eines Riddims; alles andere gilt
+  weiter und wird jetzt von der Riddim-Sammlung selbst eingehalten.)
+- **Verbote:** Snare auf Zwei und Vier (Downtempo, Hip-Hop) · Wobble (Dubstep) · Synth-Melodie · Hat-Wirbel · Psy-Effekt auf der
+  Melodie (der Phaser gehört im Dub Hat und Skank)
+- **Abgrenzung:** gegen **Dub-Techno** (gerade Kick bei 114–124, Akkorde im Nebel statt eines Riddims, kein Rim auf der Drei),
+  gegen **Dubstep** (Wobble-Bass, Sub-Drops, keine Skanks), gegen **Downtempo** (Snare auf Zwei und Vier, Flächen), gegen
+  **Techno** (auch Steppers hat die Rim auf der Drei, den Skank und einen Bass, der atmet).
+- **Übergänge der Regie:** ein Schlag Stille, Bandstopp, Hall-Fahne – keine Becken.
 
 ## Dub-Techno
 
@@ -485,13 +536,16 @@ Höhepunkt = sanfter Drop, Refrain/Hook = Drop, Strophe = Groove, Bridge = Break
 
 ### Dub – Liedformen, Fills, Übergänge
 
-- **Platte und Version** – erst die Platte mit Melodie, dann die Version auf der B-Seite: zerlegt, im Echo: Intro (4) · Riddim (8) · Vokal (16) · Echo-Loch (4) · Version (16) · Hall-Fahne (2) · Alle (10) · Vokal 2 (8) · Outro (8)
-- **Sitzung** *(ruhig)* – lange im Riddim, der Mischer spielt: Intro (4) · Riddim (16) · Vokal (8) · Version (8) · Echo-Loch (4) · Hall-Fahne (2) · Alle (16) · Outro (8)
-- **Schleife** *(ruhig)* – kreist um den Riddim – wenig Auf und Ab: Riddim (16) · Version (16) · Echo-Loch (4) · Riddim 2 (8) · Filter-Fahrt (2) · Vokal (8) · Outro (8)
-- **Ebbe und Flut** *(ruhig)* – füllt sich, läuft leer, füllt sich wieder: Intro (4) · Riddim (8) · Vokal (8) · Echo-Loch (8) · Version (8) · Hall-Fahne (2) · Alle (8) · Drum & Bass (4) · Outro (8)
-- **Bogen** – der Bogen: einmal voll, einmal zerlegt: Intro (4) · Riddim (8) · Vokal (16) · Echo-Loch (4) · Filter-Fahrt (2) · Alle (8) · Version (8) · Outro (8)
-- **Fills** (Phrasen 4/8/16 Takte): klein Rim-Lauf, Echo-Wurf, Atemholen · mittel Echo-Wurf, Rim-Lauf, Drop-out · groß großer Echo-Wurf, Pause und Becken, Rückwärts und Becken
-- **Übergänge** – in den Drop: ein Schlag Stille, Becken oder Rückwärts-Becken, Becken oder Rauschfahne, Bandstopp, Einschlag; in den Breakdown: Bandstopp, Hall-Fahne oder Hall-Fahne, Rauschfahne abwärts, Becken; in den Aufbau: Rückwärts-Becken; in Groove/Strophe: Rückwärts-Becken, Becken oder Hall-Fahne, Rückwärts-Becken; ins Outro: Hall-Fahne, Becken; zurück ins Intro: Rückwärts-Becken
+(Takte bei 124–150 BPM; „Riddim (14+2)“ = vierzehn Takte Riddim, zwei Takte Version mit dem Echo-Wurf. Höchstens 16 Ketten-Einträge.)
+
+- **Platte und Version** – erst die Platte mit Melodie, dann die Version auf der B-Seite: zerlegt, im Echo: Intro (4) · Riddim (14+2) · Vokal (14+2) · Echo-Loch (4) · Drum & Bass (8) · Version (14+2) · Hall-Fahne (2) · Alle (16) · Vokal 2 (14+2) · Drum & Bass 2 (14+2) · Outro (8)
+- **Sitzung** *(ruhig)* – lange im Riddim, der Mischer spielt: Intro (4) · Riddim (14+2+8) · Vokal (14+2) · Version (8+6+2) · Echo-Loch (4) · Hall-Fahne (2) · Alle (8+6+2) · Drum & Bass (8) · Outro (8)
+- **Schleife** *(ruhig)* – kreist um den Riddim – wenig Auf und Ab: Riddim (4+10+2) · Version (8+6+2) · Echo-Loch (4) · Filter-Fahrt (2) · Vokal (14+2) · Drum & Bass (8) · Alle (16+14+2) · Outro (8)
+- **Ebbe und Flut** *(ruhig)* – füllt sich, läuft leer, füllt sich wieder: Intro (4) · Riddim (6+2) · Vokal (14+2) · Echo-Loch (4) · Version (16) · Hall-Fahne (2) · Alle (8+6+2) · Drum & Bass (6+2) · Vokal 2 (14+2) · Outro (8)
+- **Bogen** – der Bogen: einmal voll, einmal zerlegt: Intro (4) · Riddim (14+2) · Vokal (8+6+2) · Echo-Loch (4) · Filter-Fahrt (2) · Alle (8+6+2) · Version (16+14+2) · Outro (8)
+- **Soundsystem** *(drängend)* – gleich mit Trommeln und Bass: Riddim (8+6+2) · Alle (8+6+2) · Echo-Loch (4) · Version (8+6+2) · Filter-Fahrt (2) · Alle 2 (16) · Drum & Bass (8) · Vokal (14+2) · Outro (8)
+- **Fills** (Phrasen 8/16/32 Takte – die großen Würfe stehen schon in den Variationen, die Regie setzt die kleinen dazwischen): klein Rim-Lauf, Atemholen, Ghost-Notes · mittel Rim-Lauf, Echo-Wurf, Drop-out · groß großer Echo-Wurf, Drop-out, Rim-Lauf
+- **Übergänge** – in den Drop: ein Schlag Stille oder Hall-Fahne oder Bandstopp und Hall-Fahne; in den Breakdown: Bandstopp und Hall-Fahne oder Hall-Fahne; in den Aufbau: Hall-Fahne; in Groove/Strophe: Hall-Fahne oder ein Schlag Stille; ins Outro: Hall-Fahne; zurück ins Intro: Hall-Fahne (keine Becken, keine Rauschfahnen)
 - **Gehaltene Melodie:** Aufbau, Outro
 
 ### Dub-Techno – Liedformen, Fills, Übergänge

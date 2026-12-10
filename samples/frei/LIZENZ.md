@@ -1842,3 +1842,80 @@ Gebaut von `werkzeug/rausch_bauen.py` nach dem Rezept `werkzeug/rausch.json`. Al
 | pad Lesung Merwin Triumph Of Balance Sheet | It was the triumph of the balance sheet over a common humanity. | `drugginganation_01_merwin_64kb.mp3` 699.64–702.65 s |
 | pad Lesung Merwin No Humanity | It has no patriotism. No morals. No humanity. | `drugginganation_02_merwin_64kb.mp3` 80.20–85.28 s |
 | pad Lesung Merwin Economic Waste | The opium curse in China is a dreadful example of the economic waste of evil. | `drugginganation_08_merwin_64kb.mp3` 156.00–160.46 s |
+
+## Welt: Trommeln und Instrumente anderer Kulturen
+
+Gebaut mit `werkzeug/welt_bauen.py` (Version 1.35). Alle Quellen stehen unter **CC0 1.0** bzw. sind selbst berechnet.
+
+### VCSL
+
+https://github.com/sgossner/VCSL – CC0 1.0 (LICENSE im Repo)
+
+| Klang | Datei |
+|---|---|
+| blas Didgeridoo Phrase 1 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Phrase1_Main.wav` |
+| blas Didgeridoo Phrase 2 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Phrase3_Main.wav` |
+| blas Didgeridoo Phrase 3 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Phrase5_Main.wav` |
+| blas Didgeridoo Phrase 4 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Phrase6_Main.wav` |
+| blas Didgeridoo Phrase 5 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Phrase8_Main.wav` |
+| blas Didgeridoo Bordun 1 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Sus8_Main.wav` |
+| perc Didgeridoo Klopfen 1 | `Aerophones/Lip Aerophones/Didgeridoo/Didgeridoo1_Tap1_Main_rr16.wav` |
+| perc Rahmentrommel Hand 1 | `Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hand_rr1_Sum.wav` |
+| perc Rahmentrommel Hand 2 | `Membranophones/Struck Membranophones/Frame Drum/HDrumS_Hand_v1_rr1_Sum.wav` |
+| perc Rahmentrommel gedämpft 1 | `Membranophones/Struck Membranophones/Frame Drum/HDrumL_HitMuted_v3_rr1_Sum.wav` |
+| perc Rahmentrommel gedämpft 2 | `Membranophones/Struck Membranophones/Frame Drum/HDrumS_HitMuted_v3_rr1_Sum.wav` |
+| perc Darbuka leise 1 | `Membranophones/Struck Membranophones/Darbuka/Darbuka_3_hit_vl1_rr2.wav` |
+| perc Nepal-Glocke 1 | `Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav` |
+| perc Nepal-Glocke 2 | `Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_2.wav` |
+| perc Nepal-Glocke 3 | `Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_3.wav` |
+| hat Fingerzimbel 1 | `Idiophones/Struck Idiophones/Finger Cymbals/Fing_Cymb.wav` |
+| perc Gong 1 | `Idiophones/Struck Idiophones/Gong 1/gong_mf.wav` |
+| perc Gong 2 | `Idiophones/Struck Idiophones/Gong 1/gong_2_mp.wav` |
+| fx Gong Kratzen 1 | `Idiophones/Struck Idiophones/Gong 1/gong_scrape_mf.wav` |
+| fx Ozeantrommel 1 | `Membranophones/Other Membranophones/Ocean Drum/OceanDrum_Sus_1_Mid.wav` |
+| fx Ozeantrommel 2 | `Membranophones/Other Membranophones/Ocean Drum/OceanDrum_Sus_3_Mid.wav` |
+
+### Sitar und Shehnai (Dr. Narayan Bhagawan Raikar)
+
+https://github.com/sfzinstruments/Discord-SFZ-GM-Bank – Aufnahmen von Dr. Narayan Bhagawan Raikar, **CC0** (Lizenzzeile in `105-Sitar/Sitar.sfz` und `112-Shanai/Shanai.sfz`, dazu die `readme.md` der beiden Instrumente). Die übrigen Instrumente dieser Sammlung wurden nicht benutzt.
+
+| Klang | Datei |
+|---|---|
+| saite Sitar Raga 1 | `Discord GM/Melodic/105-Sitar/Str08.flac` |
+| saite Sitar Raga 2 | `Discord GM/Melodic/105-Sitar/Str12.flac` |
+| saite Sitar Raga 3 | `Discord GM/Melodic/105-Sitar/Str15.flac` |
+| saite Sitar Raga 4 | `Discord GM/Melodic/105-Sitar/Str19.flac` |
+| saite Sitar Gleiten 1 | `Discord GM/Melodic/105-Sitar/Ssld10.flac` |
+| blas Shehnai 1 | `Discord GM/Melodic/112-Shanai/Shn12.flac` |
+| blas Shehnai 2 | `Discord GM/Melodic/112-Shanai/Shn15.flac` |
+| blas Shehnai 3 | `Discord GM/Melodic/112-Shanai/Shn19.flac` |
+| blas Shehnai 4 | `Discord GM/Melodic/112-Shanai/Shn22.flac` |
+
+### Selbst berechnet oder aus vorhandenen CC0-Aufnahmen gemischt
+
+Für Klangschale, Zungentrommel, Udu, Tanpura und Maultrommel gab es in den erreichbaren Quellen keine Aufnahme mit klarer freier Lizenz; sie sind berechnet (gemeinfrei, CC0). Die Skank-Akkorde sind aus Aufnahmen dieses Ordners gemischt.
+
+| Klang | Herkunft |
+|---|---|
+| ton Klangschale 1 | Klangschale (berechnet: fünf Teiltöne mit Schwebung, Filzklöppel) |
+| ton Klangschale 2 | Klangschale (berechnet: fünf Teiltöne mit Schwebung, Filzklöppel) |
+| ton Klangschale 3 | Klangschale (berechnet: fünf Teiltöne mit Schwebung, Filzklöppel) |
+| ton Zungentrommel 1 | Zungentrommel/Steel Tongue (berechnet) |
+| ton Zungentrommel 2 | Zungentrommel/Steel Tongue (berechnet) |
+| ton Zungentrommel 3 | Zungentrommel/Steel Tongue (berechnet) |
+| perc Udu 1 | Udu, Tonkrug (berechnet: Luft-Resonanz, „bass“) |
+| perc Udu 2 | Udu, Tonkrug (berechnet: Luft-Resonanz, „offen“) |
+| perc Udu 3 | Udu, Tonkrug (berechnet: Luft-Resonanz, „tek“) |
+| saite Tanpura 1 | Tanpura-Bordun Pa–Sa–Sa–Sa (berechnet: wandernde Obertöne) |
+| saite Tanpura 2 | Tanpura-Bordun Ma–Sa–Sa–Sa (berechnet) |
+| perc Maultrommel 1 | Maultrommel (berechnet: Zunge und wandernde Mund-Resonanz) |
+| perc Maultrommel 2 | Maultrommel (berechnet) |
+| bass Dub rund 1 | runder Dub-Bass (berechnet: Sinus, weicher Anschlag) |
+| bass Dub rund 2 | runder Dub-Bass, etwas wärmer (berechnet) |
+| ton Skank Orgel 1 | Moll-Dreiklang, gemischt aus „taste Orgel leise 2“ |
+| ton Skank Orgel 2 | Moll-Dreiklang (Umkehrung), gemischt aus „taste Orgel leise 2“ |
+| ton Skank Klavier 1 | Moll-Dreiklang, gemischt aus „taste Klavier alt 3“ |
+| ton Skank Klavier 2 | Moll-Dreiklang (Umkehrung), gemischt aus „taste Klavier alt 3“ |
+| ton Skank Gitarre 1 | Moll-Dreiklang, gemischt aus „saite E-Gitarre kurz 3“ |
+| ton Skank Gitarre 2 | Moll-Dreiklang (hoch), gemischt aus „saite E-Gitarre kurz 3“ |
+| ton Skank Klavier Orgel 1 | Moll-Dreiklang, Klavier und Orgel zusammen – der klassische Roots-Skank |

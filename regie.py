@@ -83,6 +83,10 @@ BUENDEL = {
     "break_runter": [("rauschen_runter", 0, 0, 64, 0.9), ("kick_aus", 1, 8, 8, 1.0)],
     "break_sanft": [("hallfahne", 0, 0, 32, 0.6), ("rueckwaerts", 1, 8, 8, 0.5)],
     "break_stopp": [("stille", 1, 12, 4, 1.0), ("hallfahne", 0, 0, 16, 0.7)],
+    # Dub: Griffe am Mischpult statt Becken
+    "dub_stille": [("stille", 1, 12, 4, 1.0)],
+    "dub_hall": [("hallfahne", 0, 0, 32, 0.8)],
+    "dub_band": [("bandstopp", 1, 8, 8, 1.0), ("hallfahne", 0, 0, 32, 0.7)],
     # in einen Aufbau, ins Groove, ins Outro, aus dem Intro
     "weiter_becken": [("fill_gross", 1, 0, 16, 1.0), ("becken", 0, 0, 1, 0.8)],
     "weiter_rueck": [("rueckwaerts", 1, 8, 8, 0.8), ("becken", 0, 0, 1, 0.6)],
@@ -134,10 +138,12 @@ PROFIL = {
                     {"drop": [("weiter_rueck", 3), ("aufbau_sanft", 2), ("aufbau_kurz", 1)], "breakdown": [("break_sanft", 3), ("break_hall", 2)],
                      "aufbau": [("weiter_rueck", 2)], "groove": [("weiter_becken", 2), ("weiter_rueck", 2)], "outro": [("outro_hall", 2)], "intro": [("weiter_sanft", 1)]},
                     dict(raum=1.2, flaeche=1.3)),
-    "Dub": _p((4, 8, 16), 0.85, [("rim_lauf", 3), ("echo_wurf", 3), ("luft", 1)], [("echo_wurf", 3), ("rim_lauf", 2), ("pause", 2)],
-              [("echo_wurf_lang", 3), ("pause_becken", 1), ("rueckwaerts_becken", 1)],
-              {"drop": [("aufbau_stopp", 2), ("weiter_rueck", 2), ("aufbau_band", 1)], "breakdown": [("break_band", 3), ("break_hall", 3)],
-               "aufbau": [("weiter_sanft", 2)], "groove": [("weiter_rueck", 2), ("break_sanft", 1)], "outro": [("outro_hall", 3)], "intro": [("weiter_sanft", 1)]},
+    # Dub (1.35): keine Becken und keine Rauschfahnen – Übergänge sind Griffe am Mischpult (ein Schlag Stille, Bandstopp, Hall-Fahne);
+    # die großen Echo-Würfe stehen schon in den Variationen (Ende der Sechzehn-Takt-Phrase); die Regie setzt die kleinen dazwischen
+    "Dub": _p((8, 16, 32), 0.85, [("rim_lauf", 3), ("luft", 2), ("geister", 1)], [("rim_lauf", 3), ("echo_wurf", 2), ("pause", 1)],
+              [("echo_wurf_lang", 3), ("pause", 2), ("rim_lauf", 1)],
+              {"drop": [("dub_stille", 3), ("dub_hall", 2), ("dub_band", 1)], "breakdown": [("dub_band", 3), ("dub_hall", 3)],
+               "aufbau": [("dub_hall", 2)], "groove": [("dub_hall", 2), ("dub_stille", 2)], "outro": [("dub_hall", 3)], "intro": [("dub_hall", 1)]},
               dict(raum=1.5, dichte=0.6)),
     "Dub-Techno": _p((8, 16, 32), 0.65, [("geister", 2), ("offen", 2), ("echo_wurf", 2)], [("kick_aus", 3), ("rueckwaerts", 2), ("echo_wurf", 2)],
                      [("rueckwaerts_becken", 3), ("kick_aus_becken", 2)],

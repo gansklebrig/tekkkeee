@@ -19,7 +19,14 @@ EIGENE_AB = 4096
 EIGENE_PLAETZE = 320
 GRUPPEN = [("kick", "Kicks"), ("snare", "Snares & Claps"), ("hat", "Hats & Becken"), ("perc", "Percussion"),
            ("bass", "Bass"), ("ton", "Töne"), ("atmo", "Flächen & Dunkles"), ("psy", "Psy"), ("taste", "Tasten"), ("saite", "Saiten"), ("streich", "Streicher"), ("blas", "Bläser"), ("stimme", "Stimmen"),
-           ("fx", "Effekte"), ("pad", "Sprüche & Hupen")]
+           ("welt", "Welt"), ("fx", "Effekte"), ("pad", "Sprüche & Hupen")]
+# Die Familie „Welt“ (ab 1.35): Trommeln und Instrumente anderer Kulturen. Kein eigener Ordner und kein eigener Namens-Anfang –
+# die Klänge behalten ihr Fach (perc, hat, ton, saite, blas, fx) und stehen im Regal zusätzlich unter „Welt“ beisammen.
+WELT = ("perc Tabla", "perc Darbuka", "perc Djembe", "perc Udu", "perc Conga", "perc Bongo", "perc Bobobo", "perc Rahmentrommel", "perc Cajon",
+        "perc Maultrommel", "perc Gong", "perc Nepal-Glocke", "perc Tumba", "perc Timbales", "perc Guiro", "perc Agogo", "perc Cuica", "perc Schlitztrommel",
+        "perc Didgeridoo", "hat Shaker", "hat Cabasa", "hat Fingerzimbel", "hat Schellen", "ton Kalimba", "ton Mbira", "ton Balafon", "ton Handpan",
+        "ton Zungentrommel", "ton Klangschale", "saite Sitar", "saite Koto", "saite Dan Tranh", "saite Tanpura", "blas Didgeridoo", "blas Shehnai",
+        "blas Panflöte", "blas Okarina", "taste Steeldrum", "fx Ozeantrommel", "fx Gong")
 
 
 def _t(sek, rate):
@@ -358,6 +365,8 @@ def frei_slot(name):
 
 def auswahl(gruppe):
     """Alle Klänge einer Gruppe als Kennung: „kick/Tekk Hart“ (berechnet) oder „frei/kick Tek“ (mitgeliefert)."""
+    if gruppe == "welt":
+        return ["frei/" + n for n in frei_liste() if n.startswith(WELT)]
     return [n for n in NAMEN if n.startswith(gruppe + "/")] + ["frei/" + n for n in frei_liste() if n.startswith(gruppe + " ")]
 
 

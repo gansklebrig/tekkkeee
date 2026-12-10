@@ -2320,3 +2320,54 @@ Test: `tests/robust_test.py` (Speichern bei stehender und voller Karte, Tasten-H
 
 Der Zufallstest läuft bei jedem Hochladen jetzt mit neun Saaten (vorher einer), der Härtetest des Klang-Kerns prüft bei
 echten Werten jeden Ausgabewert gegen die Decke von −1 dBFS.
+
+## Neu in Version 1.35: Dub neu
+
+Der Dub ist von Grund auf neu gebaut (`dub.py`) – nach einer Analyse dessen, wie Dub gemacht wird (ausführlich in `GENRES.md`
+unter „Dub“). Dazu kommt die Klang-Familie **Welt**: Trommeln und Instrumente anderer Kulturen.
+
+**Warum der alte Dub schlecht klang** (gemessen an 20 Würfen und zwei Hörproben):
+
+| | bis 1.34 | ab 1.35 |
+|---|---|---|
+| Tempo | 66–80 BPM – das Dub-Raster in **halbem Tempo** | 124–150 BPM (gefühlt halb: 62–75) |
+| Abstand von Skank zu Skank im Riddim | im Mittel 2,4 s | 0,7 s |
+| Abstand von Drei zu Drei (Rim) | 3,9 s | 1,8 s |
+| Anschläge je Sekunde im Riddim | 7 | 16 |
+| Bass | gewürfelte Stufen auf neun Rhythmen, danach von vier weiteren Würfel-Stufen verändert | 22 ausgeschriebene Riddims, Ton für Ton unangetastet |
+| Bass-Pause im Riddim | 36 % | 31 % (jeder Riddim mindestens 28 %) |
+| Timing | nur Rim (+18 ms) und Hat (+8 ms) liegen hinten; Skank und Bass starr | Rim +13 ms, Skank +9 ms, Bass +5 ms, Hat +5 ms (Mittel; Roots mehr, Digital fast nichts), Kick sitzt |
+| Skank-Klang | ein einzelner Ton oder Synth-Akkord | Moll-Dreiklang aus echten Aufnahmen (Klavier, Orgel, Gitarre) |
+| Echo-Würfe | in 9 von 13 Variationen – alle zwei Takte, 72 % der Liedzeit | nur am Phrasenende und in den Löchern; Riddim, Vokal, Drum & Bass trocken |
+| Echo | sauber, jede Wiederholung gleich hell | Bandecho: dunkler, gesättigt, leicht schwankend |
+| Übergänge | Becken, Rückwärts-Becken, Rauschfahne | ein Schlag Stille, Bandstopp, Hall-Fahne |
+| Liedlänge | 3,0–4,4 min | 2,6–3,9 min (gleich viele Phrasen, doppelt so schnell gezählt) |
+
+**Was du hörst**
+
+- **Vier Spielarten** – der Würfel nimmt je Wurf eine: **Roots** (One Drop/Rockers, E-Bass, Klavier-Orgel-Skank, Orgel-Bubble,
+  Melodica oder Bläser), **Steppers** (Kick auf jeder Viertel, Sub-Bass, Sirene), **Ethno-Dub** (Handtrommeln, Shaker, Sitar,
+  Shehnai, Flöten, Kalimba, Handpan – oft mit Didgeridoo- oder Tanpura-Bordun) und **Digital** (Trommelmaschine, pulsender
+  Synth-Bass).
+- **Riddims mit Namen** (Steinweg, Tiefer Fluss, Zion-Tor, Karawane …): Bass, Trommel-Spielweise, Skank und Akkorde gehören
+  zusammen und bleiben das ganze Stück. „Spur würfeln“ auf dem Bass gibt die Figur eines anderen Riddims über denselben Akkorden.
+- **Das Mischpult spielt in Phrasen** von acht oder sechzehn Takten: Riddim, am Ende zwei Takte „Version“ – die Trommeln setzen auf der letzten Drei
+  aus, die Rim schlägt in den Federhall, der letzte Skank fliegt ins Bandecho. Mit Melodie genauso: ihr letzter Ton fliegt.
+  Dazwischen Echo-Loch, Drum & Bass, Hall-Fahne und Filter-Fahrt.
+- **Bandecho** ist eine neue Echo-Art des Klang-Kerns (Einstellung „Echo-Art“: Digital · Bandecho). Der Dub stellt sie von
+  selbst ein; alle anderen Stile bleiben beim bisherigen Echo. Du kannst sie in jedem Projekt umstellen.
+- **Pausen:** in den Löchern trägt die Echo-Fahne – der Ton reißt nicht ab, ohne dass alles im Dauer-Hall schwimmt.
+
+**Klang-Familie „Welt“** – im Klang-Regal ein eigenes Fach, in dem alles beisammen steht (die Klänge bleiben auch in ihren
+alten Fächern): Tabla, Darbuka, Djembe, Udu, Conga, Bongo, Rahmentrommel, Cajon, Maultrommel, Gong, Nepal-Glocken, Shaker,
+Fingerzimbel, Kalimba, Mbira, Balafon, Handpan, Zungentrommel, Klangschale, Sitar, Koto, Dan Tranh, Tanpura, Didgeridoo,
+Shehnai, Panflöte, Okarina, Steeldrum, Ozeantrommel. Neu dazugekommen sind 52 Klänge (rund 10 MB): echte Aufnahmen aus der
+Versilian Community Sample Library (Didgeridoo-Phrasen und -Bordun, Rahmentrommel mit der Hand, Darbuka leise, Nepal-Glocken,
+Fingerzimbel, Gong, Ozeantrommel) und von Dr. Narayan Bhagawan Raikar (Sitar, Shehnai) – alles CC0, Herkunft in
+`samples/frei/LIZENZ.md`. Für Klangschale, Zungentrommel, Udu, Tanpura und Maultrommel gab es keine frei nutzbare Aufnahme; sie
+sind berechnet (und so in der Lizenzdatei gekennzeichnet). Die Welt-Klänge spielen im Ethno-Dub und – als Percussion, Melodie
+oder Effekt – auch in Downtempo und Ambient-Techno mit.
+
+**Für die Handy-Fassung** (Zweig `android`, wird dort nachgezogen): die neue Datei `dub.py` gehört in die Dateilisten
+(`werkzeug/bauen.py` `PY_DATEIEN` und `web/kern.js`) – solange sie fehlt, würfelt „Dub“ dort als Dub-Techno statt abzustürzen;
+der Klang-Kern hat einen neuen globalen Regler `dly_art` (Nummer 51, hinter `in_vor`); die neuen Klänge kommen mit `samples/frei`.

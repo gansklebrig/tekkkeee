@@ -65,11 +65,69 @@ for stil in generator.STIL_NAMEN:
     pruef(not zu_oft and not verb, f"{stil}: {len(genres.PROFILE[stil]['pflicht'])} Pflichten, {len(genres.PROFILE[stil]['verbote'])} Verbote"
           + (f" – Pflicht verfehlt: {zu_oft}" if zu_oft else "") + (f" – Verbot gebrochen: {dict(verb)}" if verb else ""))
 
-print("3. Dub: Riddim, Versionen, Mischpult")
+print("3. Dub (neu in 1.35): Riddim-Sammlung, Spielarten, Mischpult")
+import dub as dub_  # noqa: E402
+import modell  # noqa: E402
 dub = [generator.erzeugen("Dub", saat=7000 + s, art=a) for s in range(20) for a in ("Klassisch", "Instrumente")]
-pruef({p["spielart"] for p in dub} == {"One Drop", "Rockers", "Steppers"}, "drei Spielarten: One Drop, Rockers, Steppers")
-od = [p for p in dub if p["spielart"] == "One Drop"]
+pruef({p["spielart"] for p in dub} == set(dub_.SPIELART_NAMEN) and len(dub_.SPIELART_NAMEN) == 4, "vier Spielarten: Roots, Steppers, Ethno-Dub, Digital")
+pruef(len(dub_.RIDDIMS) >= 16 and len(set(dub_.RIDDIM_NAMEN)) == len(dub_.RIDDIMS) and all(sum(sa in rd["arten"] for rd in dub_.RIDDIMS) >= 4 for sa in dub_.SPIELART_NAMEN),
+      f"die Riddim-Sammlung: {len(dub_.RIDDIMS)} ausgeschriebene Riddims, je Spielart mindestens vier")
+
+
+def _luft(rd):
+    b = dub_.bass(rd, "Moll")
+    return 1 - len({j for k, s_ in b.items() for j in range(k, min(32, k + s_[2]))}) / 32.0
+
+
+pruef(all(_luft(rd) >= 0.25 for rd in dub_.RIDDIMS), "jeder Riddim atmet: mindestens ein Viertel des Basses ist Pause")
+pruef(all(any(k % 16 == 0 or k % 16 == 2 for k in dub_.bass(rd, "Moll")) and all(0 < s_[2] <= 8 for s_ in dub_.bass(rd, "Moll").values()) for rd in dub_.RIDDIMS),
+      "jeder Riddim setzt am Taktanfang an; kein Ton länger als eine halbe Note")
+pruef(all(p["riddim"] in dub_.RIDDIM_NAMEN and p["spielart"] in next(rd for rd in dub_.RIDDIMS if rd["name"] == p["riddim"])["arten"] for p in dub),
+      "jeder Wurf spielt einen Riddim der Sammlung, der zu seiner Spielart gehört")
+pruef(len({p["riddim"] for p in dub}) >= 10, f"die Würfe nutzen die Sammlung breit ({len({p['riddim'] for p in dub})} verschiedene Riddims in 40 Würfen)")
+
+
+def _bass_gleich(p):
+    rd = next(x for x in dub_.RIDDIMS if x["name"] == p["riddim"])
+    soll = dub_.bass(rd, p["skala"])
+    ist = {k: s_ for k, s_ in enumerate(p["muster"][1]["spuren"][4][:32]) if s_}
+    return set(ist) == set(soll) and all(ist[k][1] == soll[k][1] and ist[k][2] == soll[k][2] for k in soll)
+
+
+pruef(all(_bass_gleich(p) for p in dub if "Langer Atem" not in p["bau"] and "Luftloch" not in p["bau"]),
+      "der Bass im Riddim ist Ton für Ton die Figur aus der Sammlung (nichts würfelt daran herum)")
+pruef(all(122 <= p["g"]["bpm"] <= 152 and dub_.TEMPO[p["spielart"]][0] <= p["g"]["bpm"] <= dub_.TEMPO[p["spielart"]][1] for p in dub),
+      "Tempo 124–150 (in Vierteln gezählt), je Spielart ihr Bereich")
+od = [p for p in dub if next(rd for rd in dub_.RIDDIMS if rd["name"] == p["riddim"])["kick"] == "onedrop" and "Luftloch" not in p["bau"]]
 pruef(od and all(not p["muster"][1]["spuren"][0][0] and p["muster"][1]["spuren"][0][8] for p in od), "One Drop: die Eins bleibt leer, die Kick fällt auf die Drei")
+stp = [p for p in dub if next(rd for rd in dub_.RIDDIMS if rd["name"] == p["riddim"])["kick"] == "steppers" and "Luftloch" not in p["bau"]]
+pruef(stp and all(all(p["muster"][1]["spuren"][0][k] for k in range(0, 32, 4)) for p in stp), "Steppers: die Kick auf jeder Viertel")
+
+
+def _skank_stimmt(p):
+    st = set(modell.SKALEN[p["skala"]])
+    return all({(s_[1]) % 12, (s_[1] + 3) % 12, (s_[1] + 7) % 12} <= st for mu in p["muster"][:13] for s_ in mu["spuren"][6][:32] if s_)
+
+
+pruef(all(_skank_stimmt(p) for p in dub), "der Skank (Moll-Dreiklang als ein Klang) bleibt mit allen drei Tönen in der Tonleiter – auch über Dur-Akkorden")
+pruef(all(p["akkorde"].get("fest") and p["akkorde"]["n"] * p["akkorde"]["schritte"] == 32 for p in dub), "die Akkordfolge des Riddims ist genau ein Muster lang (ein oder zwei Akkorde je zwei Takte)")
+pruef(all(not p["muster"][1]["auto"] and not p["muster"][2]["auto"] for p in dub), "Riddim und Vokal bleiben trocken – kein gestreuter Wurf")
+pruef(all("p:6:dly" in p["muster"][4]["auto"] and min(int(k) for k, v in p["muster"][4]["auto"]["p:6:dly"].items() if v > 0.9) >= 24 for p in dub
+          if any(p["muster"][4]["spuren"][6][:32]) and "Luftloch" not in p["bau"]),
+      "Version: der Echo-Wurf sitzt am Phrasenende (letzter Skank), nicht irgendwo")
+pruef(all(any(v_[0] == 1 and v_[1] == 4 for v_ in zip(p["kette"], p["kette"][1:])) for p in dub),
+      "Liedformen: auf den Riddim folgt die Version mit dem Wurf (Phrasenende)")
+pruef(all(8 <= len(p["kette"]) <= 16 for p in dub), "höchstens 16 Ketten-Einträge je Lied")
+rt = [p for p in dub if p["spielart"] == "Roots" and "Langer Atem" not in p["bau"]]
+pruef(rt and all(max((s_[6] for s_ in p["muster"][1]["spuren"][1][:32] if s_ and s_[0] >= 100), default=0) >= 8
+                 and all(not s_ or s_[6] == 0 for s_ in p["muster"][1]["spuren"][0][:32]) for p in rt),
+      "Roots: die Kick sitzt, die Rim auf der Drei liegt hörbar dahinter (Mikro-Versatz)")
+eth = [p for p in dub if p["spielart"] == "Ethno-Dub"]
+WELT = ("tabla", "darbuka", "djembe", "udu", "conga", "rahmentrommel", "bobobo", "maultrommel", "shehnai", "sitar", "panflöte", "altflöte", "flöte", "okarina", "kalimba",
+        "mbira", "balafon", "handpan", "zungentrommel", "dan tranh", "koto", "didgeridoo", "tanpura", "gong", "klangschale", "nepal", "ozeantrommel", "shaker", "cabasa")
+pruef(eth and all(sum(any(w in (p["spuren"][t_].get("eigen") or "").lower() for w in WELT) for t_ in (1, 2, 3, 5, 7)) >= 2 for p in eth),
+      "Ethno-Dub: mindestens zwei Stimmen sind Klänge der Familie „Welt“ (Handtrommel, Shaker, Flöte, Sitar, Bordun …)")
+pruef(all(p["g"].get("dly_art") == 1 for p in dub), "Dub spielt über das Bandecho")
 pruef(all(p["titel"][1] == "Riddim" and p["titel"][3] == "Echo-Loch" and p["titel"][10] == "Drum & Bass" and p["titel"][4] == "Version" for p in dub),
       "die Variationen heißen wie Dub-Versionen (Riddim, Version, Echo-Loch, Drum & Bass …)")
 pruef(all(not any(p["muster"][5]["spuren"][0][:32]) and any(p["muster"][5]["spuren"][4][:32]) for p in dub), "„Version 2“: die Kick fällt heraus, der Bass bleibt")
@@ -79,9 +137,9 @@ pruef(all("g:filter" in p["muster"][12]["auto"] and min(p["muster"][12]["auto"][
 pruef(all(p["spuren"][4]["p"]["dly"] == 0 and p["spuren"][4]["p"]["rev"] <= 0.05 for p in dub), "der Sub-Bass bleibt trocken – die Echos gehören Skank, Rim und Melodica")
 pruef(all(not any(s_ and s_[0] >= 80 and k % 16 in (4, 12) for mu in p["muster"][:13] for k, s_ in enumerate(mu["spuren"][1][:32])) for p in dub),
       "die Rim schlägt nie laut auf Zwei und Vier (das wäre Downtempo oder Hip-Hop)")
-pruef(all(any(w in (p["spuren"][7].get("eigen") or "").lower() for w in ("sirene", "federhall", "echo tropfen", "bandstopp", "sog")) for p in dub
+pruef(all(any(w in (p["spuren"][7].get("eigen") or "").lower() for w in ("sirene", "federhall", "echo tropfen")) for p in dub
           if p["spuren"][7]["name"] == "Dub-FX" and "Dub-FX" not in p["ausreisser"]),
-      "Effekte des Dub-Mischers: Sirene, Federhall, Echo-Tropfen, Bandstopp")
+      "Effekte des Dub-Mischers: Sirene, Federhall, Echo-Tropfen")
 pruef(all(p["form"] in [n for n, _ in generator.FORM_VORRAT["Dub"]] for p in dub) and sum(p["form"] == "Platte und Version" for p in dub) >= 6,
       "eigene Ketten-Folgen, am häufigsten „Platte und Version“")
 pruef(all(generator.erzeugen("Dub", saat=7000 + s)["muster"] == generator.erzeugen("Dub", saat=7000 + s, form="Sitzung")["muster"] for s in range(5)),
