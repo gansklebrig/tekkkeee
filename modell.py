@@ -355,7 +355,7 @@ def _packen(projekt):
 # Form der Angaben, die außer Mustern, Spuren und Reglern im Projekt stehen (alles, was Würfel und Regie dazulegen).
 # str/int/float = so ein Wert · [x] = Liste aus x · {…} = Verzeichnis mit diesen Schlüsseln · None erlaubt, wo es dabeisteht.
 _ZAHL = (int, float)
-_FORM = {"name": str, "stil": str, "skala": str, "art": str, "bau": str, "form": str, "spielart": str, "hiphop_art": str, "mastering": str,
+_FORM = {"name": str, "datei": str, "stil": str, "skala": str, "art": str, "bau": str, "form": str, "spielart": str, "hiphop_art": str, "mastering": str,
          "saat": int, "grundton": int, "titel": [str], "formen_zuletzt": [str], "ausreisser": [str], "folge": [int], "kette_teil": [int],
          "kette_teil_zu": [int], "gehalten": [int], "teile": [{"name": str, "rolle": str, "energie": _ZAHL, "takte": int}],
          "melodie": {"art": (str, type(None)), "form": (str, type(None)), "motiv": (str, type(None)), "quelle": (str, type(None)),
@@ -480,8 +480,9 @@ def projekte(ordner):
     return sorted(raus, key=lambda x: -x[2])
 
 
-def freier_name(ordner, basis):
-    vorhanden = {n for n, _, _ in projekte(ordner)}
+def freier_name(ordner, basis, ausser=()):
+    """ausser: Namen, die schon vergeben, aber vielleicht noch nicht auf der Karte sind (der Schreib-Faden ist unterwegs)"""
+    vorhanden = {n for n, _, _ in projekte(ordner)} | set(ausser)
     for i in range(1, 1000):
         n = f"{basis} {i}"
         if n not in vorhanden:

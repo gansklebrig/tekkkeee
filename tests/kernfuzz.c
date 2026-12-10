@@ -39,6 +39,14 @@ int main(int argc, char **argv) {
         }
         tm_set_p(5, P_TYPE, 0); tm_set_p(5, P_OCT, 0); tm_set_p(5, P_TUNE, 0); tm_set_p(5, P_CHORD, 0); tm_set_p(5, P_FAT, 0); tm_set_g(G_TRANSPOSE, 0);
     }
+    {   /* Dauerbetrieb: Zähler kurz vor ihrem Überlauf (so stehen sie nach 12 Stunden Spiel bzw. gut zwei Tagen mit „Stimme stimmen“) –
+           bis 1.32 lief der Schreib-Zeiger der Ton-Erkennung dann ins Negative und schrieb vor seinen Puffer */
+        AT.dw = AT_D - 3; E.glatt = 0x7FFFFFF0 & 0xFFFF;
+        tm_set_g(G_IN_GAIN, 1); tm_set_g(G_IN_TUNE, 0.8f); tm_set_g(G_IN_MON, 1);
+        for (int b = 0; b < 40; b++) { for (int i = 0; i < 256; i++) inL[i] = inR[i] = 0.4f * sinf(0.02f * (float)(b * 256 + i)); int nmo = 0; tm_process(256, inL, inR, oL, oR, mi, 0, mo, &nmo, 256); }
+        if (AT.dw < 0 || AT.dw >= AT_D || E.glatt < 0) { printf("ZÄHLER läuft aus dem Ring (%d, %d)\n", AT.dw, E.glatt); return 9; }
+        tm_set_g(G_IN_TUNE, 0); tm_set_g(G_IN_GAIN, 0);
+    }
     tm_play(1);
     if (z & 1) tm_master(MA_AN, 1);                   /* jede zweite Saat mit Mastering */
     int echt = argc > 3;                              /* nur Werte, wie sie die Oberfläche wirklich schickt */

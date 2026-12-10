@@ -2291,3 +2291,18 @@ im Spiel). Gefunden und behoben – man merkt davon nur, dass diese Dinge nicht 
 
 Test: `tests/robust_test.py`; der Härtetest des Klang-Kerns (`tests/kernfuzz.c`) spielt jetzt auch Pads mit allen Stimm-Effekten,
 tauscht Klänge im Lauf, schickt kaputte Eingangswerte und prüft die inneren Zustände.
+
+## Neu in Version 1.33 – Fehlersuche, zweiter Teil
+
+- **„Speichern“ wartet nicht mehr auf die Karte.** Der Track geht über denselben Schreib-Faden wie der Zwischenstand; bisher
+  schrieb „Speichern“ im Faden der Oberfläche (eine müde Karte hielt das Bild sekundenlang an, über 6 s startete der Wächter
+  die Oberfläche neu). Ist die Karte voll, steht das jetzt oben im Bild („Speichern ging nicht … – die Karte ist voll“) –
+  auch für den Zwischenstand, Klänge und Stimmungen; vorher merkte man es erst nach dem Ausschalten.
+- **Tasten-Helfer:** endet das kleine Programm, das Tasten, Drehregler und Lichter bedient, wird es neu gestartet. Bisher
+  blieben dann alle Tasten tot, bis die Tekk-Maschine neu startete.
+- **Beschädigte Update-Datei:** bestimmte Schäden ließen die Update-Suche für immer auf „sucht …“ stehen; jetzt gilt jede
+  solche Datei als beschädigt und lässt sich mit „Alte Update-Dateien aufräumen“ entfernen.
+- Dauerbetrieb: zwei Zähler im Klang-Kern laufen nicht mehr über (einer davon nach gut zwei Tagen mit „Stimme stimmen“).
+- Lassen sich die eingebauten Klänge nicht bauen (Karte voll), lädt die Ton-Maschine die, die schon da sind, und sagt es.
+
+Test: `tests/robust_test.py` (Speichern bei stehender und voller Karte, Tasten-Helfer, 401 verbogene Update-Dateien).

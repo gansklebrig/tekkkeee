@@ -152,8 +152,8 @@ def zip_version(p):
             for n in namen:
                 if n.count("/") <= 1 and n.endswith("VERSION"):
                     return z.read(n).decode("utf-8", "replace").strip()
-    except (OSError, zipfile.BadZipFile, RuntimeError):
-        return None
+    except Exception:                 # auch zlib.error, EOFError, KeyError … – jede beschädigte Datei gilt als beschädigt (und lässt sich
+        return None                   # aufräumen); bis 1.32 blieb die Update-Suche dann für immer auf „sucht …“ stehen
     return None
 
 

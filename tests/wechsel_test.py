@@ -128,6 +128,7 @@ for i, art in enumerate(["schicht", "filter", "break", "duenn", "echo", "schnitt
     runden(0.4)
     f = stimmt()
     pruef(ok and not f and app.spielt() and dauer > 0.3, f"{wechsel.NAMEN[art]}: {ende} Takte, {dauer:.1f} s, danach steht der neue Track vollständig {f[:3] if f else ''}")
+    runden(6, lambda: abs(app.z[4] - app.projekt["g"]["bpm"]) < 0.6)      # (auf vollem Test-Rechner braucht der letzte Befehl einen Augenblick länger)
     pruef(abs(app.z[4] - app.projekt["g"]["bpm"]) < 0.6, f"   Tempo angekommen: {app.z[4]:.0f} BPM")
 print("Weiche Übergänge: nichts wird laut getauscht, das Tempo ruckt nicht")
 PAARE = [("Tekk", "Tekk", None), ("Tekk", "Hardtekk", None), ("Dub", "Psycore", None), ("Psycore", "Downtempo", None), ("Synthwave", "Hi-Tech", None),

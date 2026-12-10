@@ -1334,7 +1334,11 @@ class Maschine:
             p.wait()
         except OSError as e:
             log("Klänge bauen:", e)
-            klang.werk_bauen(DATEN, self.rate)
+            try:
+                klang.werk_bauen(DATEN, self.rate)
+            except Exception as e2:                             # Karte voll: mit den Klängen weiter, die schon da sind (statt ganz ohne)
+                notiz(f"Klänge ließen sich nicht bauen: {e2}")
+                self.melden("F Klänge ließen sich nicht bauen – " + ("die Karte ist voll" if getattr(e2, "errno", 0) == 28 else str(e2)[:60]))
         for i in range(len(klang.NAMEN)):
             self.sample_laden(i, klang.pfad(DATEN, i))
         self.werk_stand = 1.0

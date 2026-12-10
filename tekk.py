@@ -314,6 +314,7 @@ def _schreiber():
             os.replace(pfad + ".neu", pfad)
         except OSError as e:
             schreib_stand["fehler"] = str(e)
+            schreib_stand["neu"] = ("die Karte ist voll" if e.errno == 28 else str(e)[:60], os.path.basename(pfad))   # (die Oberfläche sagt es, siehe schritt_zeit)
             print("Speichern ging nicht:", e, file=sys.stderr)
         d = time.monotonic() - t0
         if d > schreib_stand["laengste"]:
@@ -1950,7 +1951,10 @@ class App:
 
     def klang_speichern(self):
         sp = self.projekt["spuren"][self.spur]
-        name = PR.speichern(DATEN, "klang", PR.klang_von(sp), sp["name"])
+        try:
+            name = PR.speichern(DATEN, "klang", PR.klang_von(sp), sp["name"])
+        except OSError as e:
+            return self.melde("Speichern ging nicht – " + ("die Karte ist voll" if e.errno == 28 else str(e)[:60]), 6)
         self.liste = None
         self.melde(f"Klang gespeichert als „{name}“", 4)
 
@@ -1966,7 +1970,10 @@ class App:
         self.vorhoer_aus = (time.monotonic() + 0.3, self.spur)
 
     def stimmung_speichern(self):
-        name = PR.speichern(DATEN, "stimmung", PR.stimmung_von(self.projekt), self.projekt.get("stil", ""))
+        try:
+            name = PR.speichern(DATEN, "stimmung", PR.stimmung_von(self.projekt), self.projekt.get("stil", ""))
+        except OSError as e:
+            return self.melde("Speichern ging nicht – " + ("die Karte ist voll" if e.errno == 28 else str(e)[:60]), 6)
         self.liste = None
         self.melde(f"Stimmung gespeichert als „{name}“ (alle 8 Klänge, Effekte, Tempo)", 4)
 
@@ -2781,9 +2788,19 @@ class App:
             return
         p = self.projekt
         if neu or not p.get("datei"):
-            p["datei"] = M.freier_name(PROJEKTE, p.get("stil", "Track"))
+            vergeben = self.__dict__.setdefault("namen_vergeben", set())    # (zweimal „neu speichern“, bevor die Karte fertig ist: nie derselbe Name)
+            p["datei"] = M.freier_name(PROJEKTE, p.get("stil", "Track"), vergeben)
+            vergeben.add(p["datei"])
         p["name"] = p["datei"]
-        M.speichern(os.path.join(PROJEKTE, p["datei"] + ".json"), p)
+        # über den Schreib-Faden (wie der Zwischenstand): bis 1.32 schrieb „Speichern“ im Faden der Oberfläche und wartete auf die
+        # Karte (fsync: 2–6 s, länger als 6 s = Wächter-Neustart); war sie voll, stürzte die Oberfläche ab
+        pfad = os.path.join(PROJEKTE, p["datei"] + ".json")
+        try:
+            text = json.dumps(M._packen(p), ensure_ascii=False, separators=(",", ":"))
+        except (TypeError, ValueError) as e:
+            return self.melde(f"Speichern ging nicht: {e}"[:80], 5)
+        _sync_letzt.pop(pfad, None)                             # von Hand gespeichert: sicher auf die Karte zwingen
+        spaeter_schreiben(pfad, text, sync=True)
         self.melde(f"Gespeichert als „{p['datei']}“")
 
     def laden(self, pfad):
@@ -3248,8 +3265,12 @@ class App:
         self.update = {"stand": "sucht", "zeit": time.monotonic()}
 
         def lauf():
-            st = akt.pruefen()
-            st["bereit"] = akt.bestand(st.get("neueste"))["bereit"]
+            try:
+                st = akt.pruefen()
+                st["bereit"] = akt.bestand(st.get("neueste"))["bereit"]
+            except Exception as e:                              # (nie auf „sucht …“ stehen bleiben)
+                st = {"installiert": akt.installiert(), "neueste": None, "verfuegbar": False, "fehler": f"Suche ging nicht ({type(e).__name__})", "zweig": "", "zeit": time.time(),
+                      "bereit": None}
             self.update = {"stand": st, "zeit": time.monotonic()}
         threading.Thread(target=lauf, daemon=True).start()
 
@@ -5004,6 +5025,26 @@ class App:
             self.geheilt = self.z[40]
             self.melde("Der Klang-Kern hat sich nach einem Rechenfehler selbst zurückgesetzt – ein Bericht wird gesendet", 8)
             bericht.anlegen_spaeter(DATEN, "kern-geheilt", "Der Klang-Kern hat einen Rechenfehler (NaN/Überlauf) bemerkt und sich zurückgesetzt.", version(), self.lage_text())
+        if self.tasten_proc is not None and jetzt - getattr(self, "tasten_schau", 0.0) > 2.0:
+            self.tasten_schau = jetzt                           # der Tasten-Helfer (eigener Prozess) ist beendet: neu starten – bis 1.32 blieben
+            rc_ = self.tasten_proc.poll()                       # dann alle Tasten, Drehregler und Lichter tot, bis das Programm neu startete
+            if rc_ is not None:
+                self.tasten_starts = getattr(self, "tasten_starts", 0) + 1
+                if self.tasten_starts <= 20:
+                    protokoll(f"Oberfläche: der Tasten-Helfer ist beendet (Rückgabewert {rc_}) – wird neu gestartet (Nr. {self.tasten_starts})")
+                    self.tasten_proc = self._tasten_starten()
+                    self.led_alt.clear()                        # alle Lichter neu schicken
+                    self.tasten_schau = jetzt + 3.0             # (nicht im Kreis: frühestens in 5 s wieder nachsehen)
+                    if self.tasten_starts == 1:
+                        bericht.anlegen_spaeter(DATEN, "tasten-helfer", f"Der Tasten-Helfer ist beendet (Rückgabewert {rc_}) und wurde neu gestartet.", version())
+                else:
+                    self.tasten_proc = None
+                    self.melde("Die Tasten antworten nicht mehr – bitte die Tekk-Maschine neu starten (Menü antippen → Gerät)", 20)
+        if schreib_stand.get("neu") and jetzt - getattr(self, "schreib_gemeldet", -1e9) > 60.0:
+            grund_, datei_ = schreib_stand.pop("neu")           # der Schreib-Faden kam nicht auf die Karte: sagen (höchstens einmal je Minute) –
+            self.schreib_gemeldet = jetzt                       # sonst merkt man erst nach dem Ausschalten, dass nichts gespeichert wurde
+            self.melde(f"Speichern ging nicht ({datei_}) – {grund_}", 8)
+            protokoll(f"Oberfläche: Speichern ging nicht ({datei_}) – {grund_}")
         if self.mitschnitt and self.z and not self.z[69] and self.ton.bereit and not self.ton.wartend and jetzt - getattr(self, "mitschnitt_zeit", 0.0) > 3.0:
             self.mitschnitt = False                         # die Ton-Maschine nimmt nicht (mehr) auf – z. B. Karte voll: Anzeige und REC-Licht folgen
             if jetzt >= self.toast[1]:

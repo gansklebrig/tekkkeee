@@ -438,6 +438,119 @@ aktualisieren.aufraeumen = echt_aufr
 app.liste = None
 zu(app)
 
+print("Update: beschädigte Update-Dateien")
+os.makedirs(aktualisieren.CACHE, exist_ok=True)
+heil = os.path.join(TMP, "heil.zip")
+with zipfile.ZipFile(heil, "w", zipfile.ZIP_DEFLATED) as z_:
+    z_.writestr("t/tekk.py", "x = 1\n" * 5000)
+    z_.writestr("t/VERSION", "99.9")
+    z_.writestr("t/samples/a.wav", os.urandom(100000))
+    z_.writestr("t/b.py", "abc" * 30000)
+with open(heil, "rb") as f:
+    roh_zip = f.read()
+kaputt_zip = os.path.join(aktualisieren.CACHE, "tekk-99.9.zip")
+ausnahmen, als_kaputt = collections.Counter(), 0
+for i in range(400):                                            # (Saat 1: darunter die Verbiegung, die zlib.error wirft)
+    b_ = bytearray(roh_zip)
+    art_ = r.choice(["kipp", "kurz", "null"])
+    if art_ == "kipp":
+        for _ in range(r.randint(1, 4)):
+            b_[r.randrange(len(b_))] ^= 1 << r.randrange(8)
+    elif art_ == "kurz":
+        b_ = b_[:r.randrange(len(b_))]
+    else:
+        a_ = r.randrange(len(b_))
+        b_[a_:a_ + 200] = bytes(200)
+    with open(kaputt_zip, "wb") as f:
+        f.write(b_)
+    try:
+        als_kaputt += aktualisieren.zip_version(kaputt_zip) is None
+        aktualisieren.bestand("99.9")
+    except Exception as ex:
+        ausnahmen[f"{type(ex).__name__}: {ex}"[:70]] += 1
+with open(kaputt_zip, "wb") as f:                               # und die eine, die sicher zlib.error wirft: gültiger Kopf, Inhalt Müll
+    k_ = roh_zip.index(b"t/samples/a.wav") + len(b"t/samples/a.wav")
+    f.write(roh_zip[:k_] + bytes(60000) + roh_zip[k_ + 60000:])
+try:
+    v_ = aktualisieren.zip_version(kaputt_zip)
+    weg_ = aktualisieren.bestand("99.9")["weg"]
+except Exception as ex:
+    ausnahmen[f"{type(ex).__name__}: {ex}"[:70]] += 1
+    v_, weg_ = "?", []
+pruef(not ausnahmen and als_kaputt > 300 and v_ is None and any("beschädigt" in g_ for _, _, g_ in weg_),
+      f"401 verbogene Update-Dateien: jede gilt als „beschädigte Datei“ und lässt sich aufräumen, nie eine Ausnahme {dict(ausnahmen) or ''}")
+os.remove(kaputt_zip)
+
+print("Oberfläche: der Tasten-Helfer stirbt")
+import subprocess  # noqa: E402
+app = tekk.App()
+runde(app, 2)
+helfer = []
+
+
+def helfer_starten():
+    helfer.append(subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"]))
+    return helfer[-1]
+
+
+app._tasten_starten = helfer_starten
+app.tasten_proc = subprocess.Popen([sys.executable, "-c", "raise SystemExit(3)"])       # der Helfer ist abgestürzt
+app.tasten_proc.wait()
+app.led_alt["PLAY"] = (1, 2, 3)
+app.tasten_schau = 0.0
+runde(app, 2)
+pruef(len(helfer) == 1 and app.tasten_proc is helfer[0] and not app.led_alt.get("PLAY") == (1, 2, 3),
+      "Tasten-Helfer beendet: er wird neu gestartet, alle Lichter gehen neu hinaus (bis 1.32 blieben Tasten und Regler tot)")
+runde(app, 3)
+pruef(len(helfer) == 1, "… läuft er, wird nichts doppelt gestartet")
+for h_ in helfer:
+    h_.kill()
+app.tasten_proc = None
+
+print("Oberfläche: „Speichern“, wenn die Karte steht oder voll ist")
+app = tekk.App()
+runde(app, 2)
+echt_fsync = os.fsync
+tekk.os.fsync = lambda fd: (time.sleep(2.0), echt_fsync(fd))    # die Karte braucht 2 s je Datei
+t0 = time.time()
+app.speichern(neu=True)
+name1 = app.projekt["datei"]
+app.wuerfeln(app.projekt.get("stil", "Tekk"))                   # derselbe Stil: der Name würde derselbe, läge der erste schon auf der Karte … tut er aber nicht
+app.speichern(neu=True)
+name2 = app.projekt["datei"]
+d_ = time.time() - t0
+pruef(d_ < 1.0, f"zweimal „Speichern“ bei stehender Karte hält die Oberfläche nicht auf ({d_:.2f} s; die Karte braucht 4 s) – bis 1.32 wartete sie auf jede Datei")
+pruef(name1 != name2, f"… und zwei neue Tracks bekommen zwei Namen, auch wenn der erste noch nicht auf der Karte liegt ({name1}, {name2})")
+tekk.schreiben_abwarten(15)
+tekk.os.fsync = echt_fsync
+p1, p2 = (os.path.join(tekk.PROJEKTE, n_ + ".json") for n_ in (name1, name2))
+pruef(os.path.exists(p1) and os.path.exists(p2) and M._packen(M.laden(p1)) != M._packen(M.laden(p2)) and M._packen(M.laden(p2)) == M._packen(app.projekt),
+      "beide liegen danach vollständig auf der Karte")
+echt_open_ = open
+
+
+def volle_karte(pfad_, *a_, **k_):
+    if str(pfad_).endswith(".neu") and a_ and "w" in a_[0]:
+        raise OSError(28, "No space left on device")
+    return echt_open_(pfad_, *a_, **k_)
+
+
+tekk.open = volle_karte                                         # (gilt nur im Modul tekk: der Schreib-Faden)
+tekk.PR.open = volle_karte
+app.toast = ("", 0.0)
+app.speichern(neu=True)
+tekk.schreiben_abwarten(5)
+runde(app, 2)
+pruef("Speichern ging nicht" in app.toast[0] and "voll" in app.toast[0], f"Karte voll: die Oberfläche läuft weiter und sagt es: „{app.toast[0]}“")
+app.toast = ("", 0.0)
+app.klang_speichern()
+pruef("Speichern ging nicht" in app.toast[0], f"Klang speichern bei voller Karte: Meldung statt Absturz: „{app.toast[0]}“")
+app.stimmung_speichern()
+pruef("Speichern ging nicht" in app.toast[0], "Stimmung speichern ebenso")
+del tekk.open
+del tekk.PR.open
+zu(app)
+
 print("Oberfläche: Mitschnitt-Anzeige folgt der Ton-Maschine")
 # eine Attrappe statt der Ton-Maschine: Zustand im gemeinsamen Speicher, ein Socket, der die Befehle schluckt
 attrappe = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)

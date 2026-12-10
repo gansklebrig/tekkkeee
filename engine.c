@@ -720,7 +720,7 @@ static inline float at_lesen(float verz) {
 static float at_schritt(float x, float staerke) {
     AT.buf[AT.w] = x; AT.w = (AT.w + 1) & (AT_N - 1);
     AT.lp += 0.45f * (x - AT.lp); AT.acc += AT.lp;              /* einfach geglättet und je vier zu einem zusammengefasst */
-    if (++AT.an == 4) { AT.dec[AT.dw % AT_D] = AT.acc * 0.25f; AT.dw++; AT.acc = 0; AT.an = 0; }
+    if (++AT.an == 4) { AT.dec[AT.dw] = AT.acc * 0.25f; AT.dw = (AT.dw + 1) % AT_D; AT.acc = 0; AT.an = 0; }   /* (Zähler bleibt im Ring: lief sonst nach gut zwei Tagen über – dann ein Schreiben vor den Puffer) */
     if (++AT.seit >= 256) {
         AT.seit = 0;
         at_erkennen();
@@ -1497,7 +1497,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     float katk = 1.0f - expf(-1.0f / (sr * 0.012f)), krel = 1.0f - expf(-1.0f / (sr * 0.2f)), kmk = 2.0f * kl, kmc = 1.0f - expf(-1.0f / (sr * 3.0f));
     float gsp = 1.0f - 2.0f * PI * 8.0f / sr;                 /* Gleichanteil-Sperre: Hochpass bei 8 Hz */
     for (int i = 0; i < n; i++) {
-        if ((E.glatt++ & 15) == 0 || i == 0) {                  /* Master-Regler gleiten in 16-Sample-Schritten nach */
+        if ((E.glatt = (E.glatt + 1) & 0xFFFF, (E.glatt & 15) == 1) || i == 0) {                  /* Master-Regler gleiten in 16-Sample-Schritten nach */
             E.fk_s += (E.g[G_FILTER] - E.fk_s) * 0.06f; E.drive_s += (E.g[G_DRIVE] - E.drive_s) * 0.06f;
             float fk = clampf(E.fk_s + RV(NT, RV_CUT), 0, 1);
             lpc = fk < 0.48f ? 0.25f + fk / 0.48f * 0.75f : 1.0f;

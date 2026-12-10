@@ -1787,6 +1787,7 @@ while time.time() - t0 < 12 and not gesehen >= {0, 1}:
 pruef(gesehen >= {0, 1}, f"Kette läuft durch die Muster ({sorted(gesehen)})")
 tt("STOP")
 app.speichern()
+tekk.schreiben_abwarten(10)                              # (Speichern geht über den Schreib-Faden, nie im Faden der Oberfläche)
 name = app.projekt["datei"]
 kopie = M._packen(app.projekt)
 app.wuerfeln("Acid")
