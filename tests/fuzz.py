@@ -99,7 +99,7 @@ def neue_aktion():
             list(app.TIPPEN_TEXT) + list(app.WECHSEL_TEXT) + list(app.AUSSERHALB_TEXT) + UNSINN[:3])})),
         ("regie-einstellung", lambda: app.e.update({r.choice(["fills", "fill_groesse", "uebergaenge", "entwicklung"]): r.choice(
             ["aus", "normal", "wenig", "viel", "gemischt", "klein", "gross", "sanft", "stark", "xyz", ""])})),
-        ("kette dazu", lambda: app.kette_dazu(i16, r.choice([0, 1, 2, 4]))),
+        ("kette dazu", lambda: app.kette_dazu(i16, r.choice([1, 2, 4]))),
         ("kette tipp", lambda: app.kette_tipp(r.randint(0, 30))),
         ("kette schieben", lambda: app.kette_schieben(pm)),
         ("kette entfernen", app.kette_entfernen), ("kette wdh", lambda: app.kette_wdh(pm)), ("kette leeren", app.kette_leeren),

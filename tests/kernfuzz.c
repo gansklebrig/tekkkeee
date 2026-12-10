@@ -138,6 +138,8 @@ int main(int argc, char **argv) {
         tm_process(n, rnd() % 4 ? inL : 0, rnd() % 4 ? inR : 0, oL, oR, mi, nmi, mo, &nmo, 256);
         for (int i = 0; i < n; i++) if (!(oL[i] >= -1.0f && oL[i] <= 1.0f && oR[i] >= -1.0f && oR[i] <= 1.0f)) { printf("KAPUTTER TON in Runde %ld (Wert %f) nach Aktion %d\n", r, oL[i], was); return 2; }
         float st_[64]; if (rnd() % 16 == 0) tm_state(st_);
+        if (echt) for (int i = 0; i < n; i++) if (fabsf(oL[i]) > 0.8915f || fabsf(oR[i]) > 0.8915f) {   /* Begrenzer: mit echten Werten nie über −1 dBFS – auch nicht, wenn die Lückenfahne dazukommt */
+            printf("ÜBER DER DECKE in Runde %ld: %.4f / %.4f (%.2f dBFS), Mastering %s\n", r, oL[i], oR[i], 20 * log10f(fabsf(oL[i]) > fabsf(oR[i]) ? fabsf(oL[i]) : fabsf(oR[i])), MS.aktiv ? "an" : "aus"); return 10; }
         if (echt && krank()) { printf("INNEN KAPUTT in Runde %ld: %s (mit echten Werten)\n", r, krank()); return 6; }
     }
     /* Lebenszeichen: nach allem Unsinn muss die Maschine mit sauberem Eingang sofort wieder gesund klingen – nichts Kaputtes

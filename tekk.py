@@ -5252,6 +5252,12 @@ class App:
                     self.alles_loslassen()
                 except Exception:
                     pass
+                try:                                        # lief gerade ein Würfel-Übergang oder ein Sprung: abbrechen und der
+                    if self.wue or self.ueb or self.sprung:  # Ton-Maschine den ganzen Track neu schicken (kein halber Zustand)
+                        self.wue = self.ueb = self.sprung = None
+                        self.alles_senden()
+                except Exception:
+                    pass
                 self.melde("Ein Fehler in der Oberfläche wurde abgefangen – die Musik läuft weiter, ein Bericht wird gesendet", 8)
                 self.bild_zeit = time.monotonic()
                 self.uhr.tick(30)

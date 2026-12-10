@@ -2306,3 +2306,17 @@ tauscht Klänge im Lauf, schickt kaputte Eingangswerte und prüft die inneren Zu
 - Lassen sich die eingebauten Klänge nicht bauen (Karte voll), lädt die Ton-Maschine die, die schon da sind, und sagt es.
 
 Test: `tests/robust_test.py` (Speichern bei stehender und voller Karte, Tasten-Helfer, 401 verbogene Update-Dateien).
+
+## Neu in Version 1.34 – Fehlersuche, dritter Teil
+
+- **Begrenzer:** die Hall-Fahne, die Lücken füllt („nie still“), kam hinter dem Begrenzer dazu. Kehrte die Musik laut zurück,
+  während sie noch ausklang, lag die Summe kurz bei −0,6 dBFS statt höchstens −1. Die Fahne bekommt jetzt nur den Platz, der
+  unter der Decke frei ist.
+- Wechsel der Pad-Bank und Tausch von Klängen: der alte Klang wird nicht mehr im Ton-Rückruf freigegeben (acht Speicherblöcke
+  von mehreren MB in einem Block – ein möglicher Knackser bei hoher Last).
+- Scheitert ein Würfel-Übergang an einem Fehler, wird er abgebrochen und der Track neu geschickt (statt dreimal zu scheitern
+  und die Oberfläche zu beenden).
+- Bewertungs-Tagebuch: mehrere Bewertungen kurz hintereinander stehen jetzt immer in ihrer Reihenfolge in der Datei.
+
+Der Zufallstest läuft bei jedem Hochladen jetzt mit neun Saaten (vorher einer), der Härtetest des Klang-Kerns prüft bei
+echten Werten jeden Ausgabewert gegen die Decke von −1 dBFS.

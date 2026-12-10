@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Daumen hoch / Daumen runter für Klänge: was du „raus“ schickst, nimmt der Würfel nie wieder; was du „gut“ nennst,
 kommt öfter. Liegt in <daten>/geschmack.json und überlebt jedes Update."""
+import collections
 import json
 import os
 import threading
@@ -224,17 +225,33 @@ def notieren(was, projekt, spur=None, kennung=None, mehr=None):
     """was: „wurf gut“, „wurf schlecht“, „klang gut“, „klang raus“, „klang neutral“, „übergang gut“, „übergang schlecht“,
     „track klang|melodie|struktur gut|schlecht|offen“ (mit Lead-Art, Motiv/Zitat, Liedform, Mastering-Profil, Saat)"""
     try:
-        zeile = json.dumps(eintrag(was, projekt, spur, kennung, mehr), ensure_ascii=False) + "\n"
+        _tb_zeilen.append(json.dumps(eintrag(was, projekt, spur, kennung, mehr), ensure_ascii=False) + "\n")
+        if _tb_faden[0] is None or not _tb_faden[0].is_alive():
+            _tb_faden[0] = threading.Thread(target=_tb_schreiber, daemon=True, name="tm-tagebuch")
+            _tb_faden[0].start()
+        _tb_da.set()
+    except Exception:
+        pass
 
-        def tun():
+
+# Das Tagebuch schreibt EIN Faden, Zeile für Zeile in der Reihenfolge der Bewertungen. Bis 1.33 bekam jede Zeile ihren eigenen
+# Faden – kamen mehrere kurz hintereinander (gut → schlecht → offen), standen sie manchmal vertauscht in der Datei.
+_tb_zeilen = collections.deque()
+_tb_da = threading.Event()
+_tb_faden = [None]
+
+
+def _tb_schreiber():
+    while True:
+        _tb_da.wait()
+        _tb_da.clear()
+        while _tb_zeilen:
+            zeile = _tb_zeilen.popleft()
             try:
                 with open(tagebuch_datei(), "a", encoding="utf-8") as f:
                     f.write(zeile)
             except OSError:
                 pass
-        threading.Thread(target=tun, daemon=True).start()
-    except Exception:
-        pass
 
 
 def tagebuch_neu(seit_zeile):

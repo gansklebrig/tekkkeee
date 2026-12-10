@@ -153,6 +153,7 @@ class Kern:
             raise RuntimeError("Kern: zu wenig Speicher")
         self.q = collections.deque()
         self.samples = {}
+        self.muell = collections.deque(maxlen=64)               # ersetzte Klänge: werden außerhalb des Ton-Rückrufs freigegeben (siehe Maschine.lauf)
         self.mi = (MEv * 256)()
         self.mo = (MEv * 256)()
         self.nmo = ctypes.c_int(0)
@@ -178,8 +179,11 @@ class Kern:
             for stufe, h in enumerate((h1, h2)):
                 if h is not None:
                     self.lib.tm_set_mip(slot, stufe, h.ctypes.data, len(h) - 4)
+            alt = self.samples.get(slot)
             self.samples[slot] = (daten, h1, h2)                # festhalten: die Ton-Maschine liest direkt aus diesem Speicher
-        self.q.append((tun, ()))
+            if alt is not None:                                 # den alten Klang nicht HIER freigeben (das läuft im Ton-Rückruf: bei einem
+                self.muell.append(alt)                          # Bank-Wechsel wären das acht Speicherblöcke von mehreren MB in einem Block) –
+        self.q.append((tun, ()))                                # die Befehls-Schleife räumt ihn weg (siehe Maschine.lauf)
 
     def block(self, n, ein_l, ein_r, aus_l, aus_r, midi_ein):
         """midi_ein: [(versatz, bytes)] → Liste [(versatz, bytes)] für MIDI raus"""
@@ -1614,6 +1618,11 @@ class Maschine:
                     pass
             while self.melde_q:
                 self.melden(self.melde_q.popleft())
+            while self.kern.muell:                              # ersetzte Klänge hier freigeben, nicht im Ton-Rückruf
+                try:
+                    self.kern.muell.popleft()
+                except IndexError:
+                    break
             if time.monotonic() - lage > 5.0:
                 lage = time.monotonic()
                 self.lage_pruefen()

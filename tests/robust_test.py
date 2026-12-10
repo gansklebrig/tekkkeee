@@ -362,6 +362,16 @@ def ablauf():
         ergebnis["zu"] = app.liste is None and app.halt is None
         ergebnis["meldung"] = "abgefangen" in app.toast[0]
         time.sleep(0.3)
+        b1 = app.bilder                                         # ein Würfel-Übergang, dessen Schritt bei jedem Bild scheitert:
+        echt_schritt = tekk.wechsel.schritt                     # er wird abgebrochen (sonst käme der Fehler dreimal → Ende der Musik)
+
+        def schritt_kaputt(a_):
+            raise KeyError("absichtlicher Fehler im Übergang")
+        tekk.wechsel.schritt = schritt_kaputt
+        app.wue = {"art": "schicht", "ende": 4}
+        ergebnis["uebergang"] = warten_bis(lambda: app.wue is None and app.bilder > b1 + 8 and getattr(app, "fehler_abgefangen", 0) == 2, 10)
+        tekk.wechsel.schritt = echt_schritt
+        time.sleep(0.3)
         wurf["immer"] = True                                    # jetzt bei jedem Bild: nach dem dritten Mal ist Schluss (wie bisher)
         time.sleep(3.0)
     finally:
@@ -378,6 +388,7 @@ ansichten.zeichnen = echt_zeichnen
 pruef(ergebnis.get("weiter") and ergebnis.get("zu") and ergebnis.get("meldung"),
       f"ein Fehler in einem Bild: abgefangen, Liste und gehaltene Ebene geschlossen, Meldung im Bild, die Oberfläche läuft weiter {ergebnis}")
 pruef("absturz" in berichte, "… ein Fehlerbericht wird angelegt")
+pruef(ergebnis.get("uebergang"), "ein Würfel-Übergang, der bei jedem Bild scheitert, wird abgebrochen – ein Fehler, nicht drei (die Oberfläche läuft weiter)")
 pruef(ende_ausnahme is not None and "absturz (Ende)" in berichte, "passiert es bei jedem Bild (dreimal in 20 s), endet die Oberfläche wie bisher mit Bericht – keine Endlos-Schleife")
 zu(app)
 
@@ -437,6 +448,29 @@ pruef(warten_bis(lambda: "freigegeben" in app.toast[0], 8) and not os.path.exist
 aktualisieren.aufraeumen = echt_aufr
 app.liste = None
 zu(app)
+
+print("Bewertungs-Tagebuch: Reihenfolge")
+import geschmack  # noqa: E402
+try:
+    os.remove(geschmack.tagebuch_datei())
+except OSError:
+    pass
+probe_p = PR.werk("Hüpfburg")
+for i in range(60):                                             # sechzig Bewertungen so schnell es geht (gut → schlecht → offen …)
+    geschmack.notieren(f"probe {i}", probe_p)
+
+
+def tagebuch_zeilen():
+    try:
+        with open(geschmack.tagebuch_datei(), encoding="utf-8") as f:
+            return [json.loads(z_)["was"] for z_ in f.read().splitlines() if z_.startswith("{") and '"probe ' in z_]
+    except (OSError, ValueError):
+        return []
+
+
+warten_bis(lambda: len(tagebuch_zeilen()) >= 60, 10)
+pruef(tagebuch_zeilen() == [f"probe {i}" for i in range(60)],
+      "60 Einträge kurz hintereinander stehen in ihrer Reihenfolge im Tagebuch (bis 1.33 je Zeile ein eigener Faden: manchmal vertauscht – daran scheiterte bewertung_test)")
 
 print("Update: beschädigte Update-Dateien")
 os.makedirs(aktualisieren.CACHE, exist_ok=True)

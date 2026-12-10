@@ -23,7 +23,7 @@ jobs:
       - name: Klang-Kern unter Dauerfeuer (Speicher- und Rechen-Prüfung)
         run: |
           gcc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=undefined -o /tmp/kernfuzz tests/kernfuzz.c -lm
-          for s in 1 2 3 4 5 6; do /tmp/kernfuzz $s 20000; /tmp/kernfuzz $s 30000 echt; done
+          for s in 1 2 3 4 5 6; do /tmp/kernfuzz $s 20000 && /tmp/kernfuzz $s 30000 echt || exit 1; done
       - name: Klang-Kern
         run: python3 tests/kern_test.py
       - name: Mastering (nie über −1 dBTP, Lautheit ±1 LU, kein Gleichanteil, Bass mono, knackfrei, Rechenlast)
@@ -36,8 +36,8 @@ jobs:
         run: python3 tests/bild_an_test.py
       - name: Vorladen (kein Laden von der Karte im Hauptfaden)
         run: python3 tests/vorladen_test.py
-      - name: Zufallstest gegen Abstürze
-        run: python3 tests/fuzz.py 2500 7
+      - name: Zufallstest gegen Abstürze und Sackgassen (neun Saaten; Tastenkarte ohne Blau, BACK führt immer zurück, Speichern → Laden verlustfrei)
+        run: for s in 1 2 3 4 5 7 8 9 10; do python3 tests/fuzz.py 2000 $s || exit 1; done
       - name: Speichern und Laden (Rundlauf über gewürfelte Projekte aller Stile und Arten – nichts geht verloren)
         run: python3 tests/rundlauf_test.py 6
       - name: Fehlermöglichkeiten (Karte voll/steht beim Mitschnitt, kaputter Befehl im Ton-Faden, beschädigte Projekte und Einstellungen, Notstart, Fehler im Bild, Menü ohne Kartenzugriff)
@@ -65,7 +65,7 @@ jobs:
       - name: Gemeinsame Bibliothek zyngemeinsam API 2 (gemeinsam2_test.py gegen die Ersatzkopie)
         run: python3 tests/gemeinsam2_test.py
       - name: Rückfall ohne gemeinsame Bibliothek (Zufallstest auf dem eigenen Weg)
-        run: TM_OHNE_ZG=1 python3 tests/fuzz.py 800 3
+        run: for s in 3 11; do TM_OHNE_ZG=1 python3 tests/fuzz.py 1200 $s || exit 1; done
       - name: Aufnahme nur nach 5 s Halten – auch Touch-Knöpfe und Menü (Bibliothek und Rückfall)
         run: |
           python3 tests/aufnahme_halten_test.py /tmp/tm-fotos

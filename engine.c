@@ -1220,7 +1220,11 @@ static inline void luecke(float *l, float *r) {
     if (LF.g > 1e-4f) {                                       /* nie lauter als die Fahne sein soll – auch wenn die Musik zurückkommt */
         float g = LF.g, gk = sqrtf(2.0f * LF_SOLL / (LF.es + 1e-12f)); if (gk < g) g = gk;
         float o = clampf(acc * g, -0.06f, 0.06f), mi = 0.5f * (LF.eml + LF.emr) + 1e-9f;      /* ganz still: in der Mitte */
-        *l += o * sqrtf((LF.eml + 1e-9f) / mi); *r += o * sqrtf((LF.emr + 1e-9f) / mi);
+        /* Die Fahne kommt HINTER dem Begrenzer dazu: kehrt die Musik laut zurück, während sie noch ausklingt (gut 0,1 s), läge die
+           Summe sonst über der Decke (bis 1.33: bis −0,6 dBFS statt höchstens −1). Sie bekommt nur den Platz, der unter der Decke frei ist. */
+        float decke = MS.aktiv ? MS.decke : 0.89f;
+        float fl = decke - fabsf(*l), fr = decke - fabsf(*r); if (fl < 0) fl = 0; if (fr < 0) fr = 0;
+        *l += clampf(o * sqrtf((LF.eml + 1e-9f) / mi), -fl, fl); *r += clampf(o * sqrtf((LF.emr + 1e-9f) / mi), -fr, fr);
     }
 }
 
