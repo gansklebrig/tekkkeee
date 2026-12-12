@@ -31,7 +31,7 @@ enum { G_BPM, G_SWING, G_VOL, G_DLY_TIME, G_DLY_FB, G_DLY_MIX, G_REV_SIZE, G_REV
 typedef struct { uint8_t flags, vel; int8_t note; uint8_t len, prob, ratch; int8_t mt; } Step;   /* flags: 1 an, 2 slide · mt: Versatz in % eines Schritts */
 typedef struct { uint32_t off; uint8_t len, d[3]; } MEv;
 typedef struct { float ic1, ic2; } Svf;
-typedef struct { double pos; float rate, gain, env, fade; int on, slot; } SVoice;
+typedef struct { double pos; float rate, gain, env, fade; int on, slot; float ton, tz; int ein; } SVoice;   /* ton, tz, ein: Leben in den Drums (ab 1.39) */
 #define NLAGE 8
 typedef struct { uint64_t at; uint8_t type, track, vel, flags; int8_t note; uint32_t serial; } Pend;
 
@@ -76,6 +76,10 @@ static struct {
     float kdet, kgr, kmit;                         /* Kleber: Bus-Kompressor auf der Summe (kmit: mittlerer Pegel in dB) */ float fk_s, vol_s, drive_s; int glatt; int geheilt;
     int mute_q, seg; float shift;
     float fl[2048]; int flw; float ap_x[4], ap_y[4], fx_fb, fx_halt; int fx_n; double fx_ph; float fx_a, fx_d;
+    /* Raum (ab 1.39): Vorverzögerung und zwei Allpässe vor dem Hall · Breite: ein gemeinsamer Verzögerungs-Weg für die Seite */
+    float *rvz; int rvn, rvw; float *rdf[2]; int rdn[2], rdi[2];
+    float *brz; int brn, brw; float *brap; int brapn, brapi; float br_hp;
+    int64_t dl_k; int dl_z[NT];                                /* Leben in den Drums: Schritt und Zähler je Spur für den festen Zufall */
 } E;
 
 static inline float frand(void) { E.rnd ^= E.rnd << 13; E.rnd ^= E.rnd >> 17; E.rnd ^= E.rnd << 5; return (E.rnd & 0xFFFFFF) / 8388608.0f - 1.0f; }
@@ -328,6 +332,21 @@ static void regie_gleiten(int n) {
     for (int t = 0; t <= NT; t++) for (int k = 0; k < RV_N; k++) rv_ist[t][k] += (rv_soll[t][k] - rv_ist[t][k]) * a;
 }
 
+static uint32_t dl_saat(void);
+/* ---- Leben in den Drums (ab 1.39) ----
+   Snare, Hats und Percussion (Spur 1–3, nur Samples) klingen nie zweimal genau gleich – wie ein Schlagzeuger oder ein Sampler mit
+   mehreren Aufnahmen je Schlag (Round-Robin): ein paar Cent höher oder tiefer, ein Hauch heller oder dunkler, minimal lauter oder
+   leiser, der Anfang um Bruchteile einer Millisekunde versetzt. Dazu (je Stil, MA_DZEIT) ein kleiner Verzug im Timing.
+   Kein echter Zufall: die Werte hängen nur an Saat, Spur, Schritt und Zähler – dieselbe Saat klingt bei jedem Abspielen gleich. */
+static float dl_staerke(void);
+static float dl_verzug(void);
+static inline uint32_t dl_hash(int ti, uint32_t salz) {
+    uint32_t h = dl_saat() * 0x9E3779B1u + (uint32_t)ti * 0x85EBCA6Bu + (uint32_t)E.dl_k * 0xC2B2AE35u + (uint32_t)E.dl_z[ti] * 0x27D4EB2Fu + salz * 0x165667B1u;
+    h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; h *= 0x297A2D39u; h ^= h >> 15;
+    return h;
+}
+static inline float dl_pm(uint32_t h) { return (float)(h & 0xFFFF) / 32768.0f - 1.0f; }      /* −1 … 1 */
+
 /* ---- eine Spur anschlagen ---- */
 static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_abs) {
     Trk *t = &E.t[ti];
@@ -354,7 +373,18 @@ static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_ab
                 beste = weg; slot = ls; lg = t->lgain[i]; halb = t->p[P_TUNE] + (midi_abs ? note - 60 : note) - t->lbasis[i];
             }
         }
-        n->on = 1; n->pos = 0; n->fade = 0; n->env = 1.0f; n->slot = slot;
+        n->on = 1; n->pos = 0; n->fade = 0; n->env = 1.0f; n->slot = slot; n->ton = 1.0f; n->tz = 0; n->ein = 8;
+        float dl_g = 1.0f, dl = (ti >= 1 && ti <= 3) ? dl_staerke() : 0.0f;
+        if (dl > 0.001f) {
+            static const float CENT[4] = { 0, 4.0f, 14.0f, 6.0f }, LAUT[4] = { 0, 0.04f, 0.08f, 0.07f }, TON[4] = { 0, 0.08f, 0.2f, 0.18f };
+            uint32_t h = dl_hash(ti, 1), h2 = dl_hash(ti, 2);
+            halb += dl * CENT[ti] * 0.01f * dl_pm(h);
+            dl_g = 1.0f + dl * LAUT[ti] * (vel >= 110 ? 0.5f : 1.0f) * dl_pm(h >> 16);
+            n->ton = 1.0f - clampf(dl * TON[ti] * (0.5f + 0.5f * dl_pm(h2)), 0, 0.5f);
+            int vor = (int)(dl * 0.0004f * (float)E.sr * (0.5f + 0.5f * dl_pm(h2 >> 16)));
+            if (vor > 0 && vor < E.slen[slot] / 8) { n->pos = vor; n->ein = 0; }
+            E.dl_z[ti]++;
+        }
         n->rate = powf(2.0f, halb / 12.0f);
         /* Sub-Schicht: ein Sinus eine (oder zwei) Oktaven unter dem gespielten Ton, zwischen 30 und 62 Hz – nie im Einklang mit dem
            Grundton der Aufnahme (ein paar Cent daneben gäbe ein langsames Schweben). Kennt die Spur den Ton ihrer Aufnahme nicht: keine. */
@@ -364,7 +394,7 @@ static void trig(int ti, int note, int vel, int slide, uint32_t off, int midi_ab
             while (fs > 62.0f) fs *= 0.5f;
             if (fs >= 30.0f) t->subf = fs;
         }
-        n->gain = lg * v * v * (vel >= 110 ? 1.0f + 0.35f * t->p[P_ACCENT] : 1.0f);
+        n->gain = dl_g * lg * v * v * (vel >= 110 ? 1.0f + 0.35f * t->p[P_ACCENT] : 1.0f);
     } else {                                                 /* Synth */
         float m = midi_abs ? note : E.g[G_ROOT] + E.g[G_TRANSPOSE] + note + 12.0f * t->p[P_OCT];
         m += t->p[P_TUNE];
@@ -428,6 +458,8 @@ static void fire_step(int64_t k, uint32_t off) {
     int brk = (int)E.g[G_BREAKMASK], solo = (int)E.g[G_SOLOMASK];
     if (E.g[G_METRO] > 0.5f && (rel % 4) == 0) { E.metro = 1.0f; E.metro_f = (rel % 16) == 0 ? 1760 : 1320; }
     regie_schritt(k);
+    E.dl_k = k; for (int i = 0; i < NT; i++) E.dl_z[i] = 0;
+    float dl_zeit = dl_verzug();      /* Leben in den Drums: größter Verzug in Werten */
     int zu_jetzt = zu_drin(k), zu_dann = zu_drin(k + 1);
     zu_still = 0;
     if (zu_jetzt) for (int ti = 0; ti < NT; ti++)
@@ -478,7 +510,11 @@ static void fire_step(int64_t k, uint32_t off) {
         }
         if (!on || stumm) continue;
         int slide = (s->flags & 2) != 0;
-        if (s->mt > 0) pend_add(E.frame + off + (uint64_t)(steplen * (s->mt > 90 ? 90 : s->mt) / 100.0), 1, ti, note, vel, slide ? 2 : 0, 0);
+        /* Leben in den Drums: Snare, Hats und Percussion kommen einen Hauch später (0 … dl_zeit, fest je Saat und Schritt) – die Kick
+           und alles Tonale bleiben genau; Akzente nur halb so weit */
+        uint64_t spaet = 0;
+        if (dl_zeit >= 1.0f && sample && ti >= 1 && ti <= 3) spaet = (uint64_t)(dl_zeit * (vel >= 110 ? 0.25f : 0.5f) * (1.0f + dl_pm(dl_hash(ti, 3))));
+        if (s->mt > 0 || spaet > 0) pend_add(E.frame + off + spaet + (uint64_t)(s->mt > 0 ? steplen * (s->mt > 90 ? 90 : s->mt) / 100.0 : 0.0), 1, ti, note, vel, slide ? 2 : 0, 0);
         else trig(ti, note, vel, slide, off, 0);
         for (int r = 1; r < ratch; r++)
             pend_add(E.frame + off + (uint64_t)(steplen * r / ratch), 1, ti, note, vel * 0.8f, 0, 0);
@@ -492,6 +528,14 @@ static void fire_step(int64_t k, uint32_t off) {
 }
 
 static struct { float x1, y1, x2, y2, lp[2], lp2[2], hp[2]; } BE = { 1, 0, 1, 0, {0, 0}, {0, 0}, {0, 0} };   /* Bandecho (siehe Delay) */
+
+/* Mess-Zähler (ab 1.39, für werkzeug/abgleich.py): Energie je Spur hinter Pegel und Sidechain, vor den Bussen – wer trägt wie viel
+   zur Mischung bei (Kick / Bass / Melodie / Rest). Ein Addieren je Spur und Block; tm_spur_energie liest und nullt. */
+static double sp_energie[NT], sp_aktiv[NT];
+void tm_spur_energie(double *o) { for (int i = 0; i < NT; i++) { o[i] = sp_energie[i]; sp_energie[i] = 0; } }
+/* … und die Summe der vierten Potenzen: Σx⁴ / Σx² ist die Leistung der Spur, gewichtet mit ihrer Leistung – also wie laut sie ist,
+   WENN sie spielt (Pausen und leise Ausklänge zählen kaum). Dieselbe Zahl steht je Klang in samples/merkmale.json („ew“). */
+void tm_spur_aktiv(double *o) { for (int i = 0; i < NT; i++) { o[i] = sp_aktiv[i]; sp_aktiv[i] = 0; } }
 
 /* ---- Ton für n Rahmen ab Versatz off ---- */
 /* Pads: acht Knöpfe auf der Live-Seite spielen einzelne Klänge (Stimmen, Rufe, Effekte) – mit eigenen Stimmen neben den acht
@@ -752,7 +796,12 @@ float tm_in_tune_halbton(void) { return AT.halbton; }
    Der Begrenzer sitzt hinter dem Überblenden: auch ausgeschaltet und beim Umschalten bleibt alles unter −1 dBTP (Decke −1,4).
    Profil-Werte gleiten (rund 3 s): ein Stilwechsel morpht den Klang, er springt nie. */
 enum { MA_AN, MA_ZIEL, MA_WAERME, MA_BREITE, MA_TIEF, MA_MITTE, MA_LUFT, MA_KLEBER, MA_MEHRBAND, MA_SAETT, MA_OBERTON,
-       MA_DUCK, MA_MONO, MA_PBREITE, MA_STUFE, MA_N };
+       MA_DUCK, MA_MONO, MA_PBREITE, MA_STUFE,
+       /* ab 1.39 – Feinschliff (gehören zur Mischung, wirken auch bei ausgeschaltetem Mastering):
+          Raum: Anteil des Hall-Rückwegs (1 = wie gemischt), Vorverzögerung (ms), Hochpass (Hz), Ducking durch die Kick (0 … 1)
+          Breite je Rolle: Hats/Percussion, Fläche/Akkorde (die Melodie ein Drittel davon), Effekte – als dekorrelierte Seite (mono-fest)
+          Leben in den Drums: Stärke (0 … 1, 0,5 = Grundwert), größter Timing-Verzug (ms), Saat des Tracks (fester Zufall) */
+       MA_RAUM, MA_RVOR, MA_RHP, MA_RDUCK, MA_BR_DRUMS, MA_BR_MUSIK, MA_BR_FX, MA_DLEBEN, MA_DZEIT, MA_SAAT, MA_N };
 typedef struct { float b0, b1, b2, a1, a2; } Bq;
 typedef struct { float z1, z2; } BqZ;
 static inline float bq(const Bq *c, BqZ *s, float x) {
@@ -789,6 +838,7 @@ static struct {
     float ziel[MA_N], ist[MA_N]; int aktiv; float mix, stufe;
     /* Busse */
     float kick[CH], kenv, kref; BqZ bmono[2]; Bq lr120h;
+    float kduck[CH]; Bq rhp; BqZ rhpz; float rhp_stand; float br[NT]; double hall_e;   /* Raum und Breite (ab 1.39) */
     /* Lautheit (K-Gewichtung, 100-ms-Blöcke) */
     Bq k1, k2; BqZ kein[2][2], kaus[2][2]; double e_ein, e_aus; int bn, blen;
     float bl_aus[30], bl_ein[4]; int bi, bv, bj; float lufs_st, lufs_mom, lein_lang; int lein_da; float korr, g_db, g_lin, g_schritt, schnell;
@@ -802,7 +852,7 @@ static struct {
     float hb[MS_OS]; float osx[2][MS_OS], ose[2][MS_OS], oso[2][MS_OS]; int osi; float dcx[2], dcy[2];
     float s_d, s_b, s_n, s_a;
     /* Breite */
-    Bq w200; BqZ wz[5]; Bq w120; float breite;
+    Bq w200; BqZ wz[5]; Bq w120; float breite; float wm, ws, wg;      /* wm, ws, wg: Mono-Wächter (ab 1.39) */
     /* Begrenzer */
     float tp[3][MS_TPN]; float tp_summe; Bq nyq; BqZ nyqz[2]; float lx[2][MS_TPN]; int L; float ldl[2][MS_LMAX + 8]; int lw; float hq_v[MS_LMAX + 2]; long long hq_i[MS_LMAX + 2]; int hq_a, hq_e; long long lpos;
     float box[MS_LMAX]; double box_s; int box_i; float lenv, lrel, decke, l_gr_max, spitze;
@@ -812,13 +862,23 @@ static struct {
 } MS;
 
 static void ms_leeren(void);
+static void ms_rollen(void);
+/* Breite je Spur aus den Rollen-Werten: Kick und Bass nie, Snare kaum, Hats und Percussion, Melodie wenig, Fläche/Akkorde, Effekte.
+   Der Regler „Breite“ (0 … 1, 0,5 = Grundwert) dreht alles gemeinsam von aus bis doppelt. */
+static void ms_rollen(void) {
+    float b = 2.0f * MS.ist[MA_BREITE], d = MS.ist[MA_BR_DRUMS] * b, m = MS.ist[MA_BR_MUSIK] * b, f = MS.ist[MA_BR_FX] * b;
+    MS.br[0] = 0; MS.br[1] = 0.25f * d; MS.br[2] = d; MS.br[3] = d; MS.br[4] = 0; MS.br[5] = 0.33f * m; MS.br[6] = m; MS.br[7] = f;
+    for (int i = 0; i < NT; i++) MS.br[i] = clampf(MS.br[i], 0, 0.9f);
+}
 static void ms_init(double sr) {
     float s = (float)sr;
     memset(&MS, 0, sizeof(MS));
     MS.sr = s;
-    float std[MA_N] = { 0, -12, 0.5f, 0.5f, 1.5f, -1.5f, 1.5f, 0.5f, 0.5f, 0.35f, 0.4f, 2.0f, 1.0f, 1.1f, 1 };
+    float std[MA_N] = { 0, -12, 0.5f, 0.5f, 1.5f, -1.5f, 1.5f, 0.5f, 0.5f, 0.35f, 0.4f, 2.0f, 1.0f, 1.1f, 1,
+                        1.0f, 12.0f, 180.0f, 0.3f, 0.3f, 0.45f, 0.5f, 0.5f, 2.0f, 1.0f };
     memcpy(MS.ziel, std, sizeof(std)); memcpy(MS.ist, std, sizeof(std));
-    MS.stufe = 1; MS.lufs_st = MS.lufs_mom = -70; MS.g_lin = 1; MS.kref = 0.05f; MS.ob_env = 0.01f;
+    MS.stufe = 1; MS.lufs_st = MS.lufs_mom = -70; MS.g_lin = 1; MS.kref = 0.05f; MS.ob_env = 0.01f; MS.rhp_stand = -1;
+    ms_rollen();
     /* K-Gewichtung (ITU-R BS.1770) für jede Abtastrate */
     { float K = tanf(PI * 1681.9744510f / s), Vh = db_zu(3.99984385f), Vb = powf(Vh, 0.49966677f), Q = 0.70717524f, a0 = 1 + K / Q + K * K;
       MS.k1.b0 = (Vh + Vb * K / Q + K * K) / a0; MS.k1.b1 = 2 * (K * K - Vh) / a0; MS.k1.b2 = (Vh - Vb * K / Q + K * K) / a0;
@@ -845,7 +905,7 @@ static void ms_init(double sr) {
        Blackman über ±8,5 Werte) – die drei Zwischenwerte zwischen x[7] und x[8]. tp_summe = Σ|h| der ungünstigsten Phase:
        liegt das Fenster darunter sicher unter der Decke, braucht es die Zwischenwerte gar nicht (spart Rechenzeit). */
     MS.tp_summe = 1.0f;
-    MS.nyq = bq_entwurf(0, 20000, 0.70710678f, 0, s);      /* vor dem Begrenzer: nichts dicht an der Nyquist-Grenze – dort wären die Zwischenwerte am größten und am schwersten zu schätzen */
+    MS.nyq = bq_entwurf(0, 19000, 0.70710678f, 0, s);      /* vor dem Begrenzer: nichts dicht an der Nyquist-Grenze – dort wären die Zwischenwerte am größten und am schwersten zu schätzen */
     for (int p = 0; p < 3; p++) {
         float fr = 0.25f * (p + 1), sum = 0, betrag = 0;
         for (int j = 0; j < MS_TPN; j++) { float t = fr - (float)(j - 7), u = t / 8.5f;
@@ -855,7 +915,8 @@ static void ms_init(double sr) {
         if (betrag > MS.tp_summe) MS.tp_summe = betrag;
     }
     MS.L = (int)(s * 0.0015f + 0.5f); if (MS.L < 8) MS.L = 8; if (MS.L > MS_LMAX) MS.L = MS_LMAX;
-    MS.lrel = 1.0f - expf(-1.0f / (s * 0.08f)); MS.lenv = 1; MS.decke = 0.85f;           /* −1,4 dBTP: 0,4 dB Reserve unter −1 dBTP (Messfilter, MP3, Wandler) */
+    MS.lrel = 1.0f - expf(-1.0f / (s * 0.08f)); MS.lenv = 1; MS.decke = 0.845f;          /* −1,46 dBTP: gut 0,4 dB Reserve unter −1 dBTP (Messfilter, MP3, Wandler; ab 1.39 eine Spur mehr –
+                                                                                             die helleren Mischungen haben mehr Anteile dicht an der Nyquist-Grenze, dort schätzt der Begrenzer knapper) */
     for (int i = 0; i < MS.L; i++) MS.box[i] = 1.0f;
     MS.box_s = MS.L;
     MS.vlat = MS_OSD;                                         /* der unbearbeitete Weg wartet auf die Sättigung, dann gemeinsam in den Begrenzer */
@@ -879,36 +940,54 @@ static void ms_leeren(void) {
     memset(MS.osx, 0, sizeof(MS.osx)); memset(MS.ose, 0, sizeof(MS.ose)); memset(MS.oso, 0, sizeof(MS.oso));
     memset(MS.dcx, 0, sizeof(MS.dcx)); memset(MS.dcy, 0, sizeof(MS.dcy)); memset(MS.lx, 0, sizeof(MS.lx)); memset(MS.ldl, 0, sizeof(MS.ldl));
     memset(MS.vd, 0, sizeof(MS.vd)); memset(MS.nyqz, 0, sizeof(MS.nyqz)); MS.kl_det = MS.kl_gr = 0; MS.kenv = 0;
+    memset(&MS.rhpz, 0, sizeof(MS.rhpz)); memset(MS.kduck, 0, sizeof(MS.kduck));
     for (int b = 0; b < 3; b++) { MS.bdet[b] = 0; MS.bgr[b] = 0; MS.bg[b] = 1; MS.bgs[b] = 0; MS.bmit[b] = -40; }
     MS.hq_a = MS.hq_e = 0; MS.lpos = 0; for (int i = 0; i < MS.L; i++) MS.box[i] = 1.0f;
-    MS.box_s = MS.L; MS.box_i = 0; MS.lenv = 1; MS.kl_g = 1; MS.kl_gs = 0;
+    MS.box_s = MS.L; MS.box_i = 0; MS.lenv = 1; MS.kl_g = 1; MS.kl_gs = 0; MS.wm = MS.ws = 0; MS.wg = 1;
 }
 void tm_master(int id, float v) {
     if (id < 0 || id >= MA_N || !(v > -1e6f && v < 1e6f)) return;
-    static const float LO[MA_N] = { 0, -24, 0, 0, -3, -6, -3, 0, 0, 0, 0, 0, 0, 0.5f, 0 };
-    static const float HI[MA_N] = { 1, -6, 1, 1, 6, 0, 6, 1, 1, 1, 1, 8, 1, 1.6f, 1 };
+    static const float LO[MA_N] = { 0, -24, 0, 0, -3, -6, -3, 0, 0, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    static const float HI[MA_N] = { 1, -6, 1, 1, 6, 0, 6, 1, 1, 1, 1, 8, 1, 1.6f, 1, 2, 120, 600, 1, 0.9f, 0.9f, 0.9f, 1, 12, 16777215.0f };
     v = clampf(v, LO[id], HI[id]);
+    if (id == MA_SAAT) { MS.ziel[id] = MS.ist[id] = floorf(v); return; }   /* die Saat gleitet nicht */
+    if (!MS.aktiv && id != MA_AN && id != MA_STUFE) MS.ist[id] = v;        /* vor dem ersten Einschalten: gleich am Ziel (kein Morphen vom Grundwert) */
     if (id == MA_AN) { v = v > 0.5f ? 1.0f : 0.0f; MS.aktiv = 1; }
     if (id == MA_STUFE) v = v > 0.5f ? 1.0f : 0.0f;                     /* 1 = voll (überabgetastet, drei Bänder), 0 = einfach */
     MS.ziel[id] = v;
 }
 float tm_master_get(int id) { return (id >= 0 && id < MA_N) ? MS.ist[id] : 0; }
+static uint32_t dl_saat(void) { return (uint32_t)MS.ist[MA_SAAT]; }
+static float dl_staerke(void) { return 2.0f * MS.ist[MA_DLEBEN]; }                       /* 0 … 2, Grundwert 1 */
+static float dl_verzug(void) { return 2.0f * MS.ist[MA_DLEBEN] * MS.ist[MA_DZEIT] * 0.001f * MS.sr; }
+double tm_hall_energie(void) { double e = MS.hall_e; MS.hall_e = 0; return e; }           /* Mess-Zähler: Energie des Hall-Rückwegs */
+/* Hochpass vor dem Hall neu entwerfen, wenn sich die Frequenz geändert hat (je Block, nicht je Wert) */
+static void ms_raum_block(void) {
+    float f = MS.ist[MA_RHP];
+    if (fabsf(f - MS.rhp_stand) > 0.5f) { MS.rhp = bq_entwurf(1, f < 20.0f ? 20.0f : f, 0.70710678f, 0, MS.sr); MS.rhp_stand = f; }
+    bq_null(&MS.rhpz);
+}
 
 /* Bus-Stufe: Bass und Musik nach den Spuren – Kick-Ducking, Bass unter 120 Hz mono. m = wie viel Mastering (0 … 1). */
 static void ms_busse(int n, float *bassL, float *bassR, float *musL, float *musR, float *oL, float *oR) {
     float m = MS.mix;
+    float bpm = E.g[G_BPM] > 40 ? E.g[G_BPM] : 120, rel = expf(-1.0f / (MS.sr * 0.3f * 60.0f / bpm));
+    float att = 1.0f - expf(-1.0f / (MS.sr * 0.0015f));
+    for (int i = 0; i < n; i++) {                              /* Hüllkurve der Kick (0 … 1): für Bass, Musik und den Hall-Rückweg */
+        float a = MS.kick[i] < 4.0f ? MS.kick[i] : 4.0f;
+        if (a > MS.kenv) MS.kenv += (a - MS.kenv) * att; else MS.kenv *= rel;
+        if (MS.kenv > MS.kref) MS.kref = MS.kenv; else MS.kref *= 0.99998f;
+        float e = MS.kenv / (MS.kref + 1e-4f); MS.kduck[i] = e > 1 ? 1 : e;
+    }
+    if (MS.kref < 0.02f) MS.kref = 0.02f;
+    if (MS.kenv < 1e-12f) MS.kenv = 0;
     if (m <= 0.0f) {
         for (int i = 0; i < n; i++) { oL[i] += bassL[i] + musL[i]; oR[i] += bassR[i] + musR[i]; }
         return;
     }
-    float bpm = E.g[G_BPM] > 40 ? E.g[G_BPM] : 120, rel = expf(-1.0f / (MS.sr * 0.3f * 60.0f / bpm));
-    float att = 1.0f - expf(-1.0f / (MS.sr * 0.0015f));
     float tief = (1.0f - db_zu(-MS.ist[MA_DUCK])) * m, mono = MS.ist[MA_MONO] * m;   /* der Bass weicht ganz aus, die Musik nur zu 40 % */
     for (int i = 0; i < n; i++) {
-        float a = MS.kick[i] < 4.0f ? MS.kick[i] : 4.0f;
-        if (a > MS.kenv) MS.kenv += (a - MS.kenv) * att; else MS.kenv *= rel;
-        if (MS.kenv > MS.kref) MS.kref = MS.kenv; else MS.kref *= 0.99998f;
-        float e = MS.kenv / (MS.kref + 1e-4f); if (e > 1) e = 1;
+        float e = MS.kduck[i];
         float g = 1.0f - tief * e, gm = 1.0f - 0.4f * tief * e;
         float l = bassL[i], r = bassR[i], si = 0.5f * (l - r);
         float hs = bq(&MS.lr120h, &MS.bmono[1], bq(&MS.lr120h, &MS.bmono[0], si));     /* Seite ohne Tiefen (Linkwitz-Riley) */
@@ -916,7 +995,6 @@ static void ms_busse(int n, float *bassL, float *bassR, float *musL, float *musR
         float mi = 0.5f * (l + r);
         oL[i] += (mi + si) * g + musL[i] * gm; oR[i] += (mi - si) * g + musR[i] * gm;
     }
-    if (MS.kref < 0.02f) MS.kref = 0.02f;
     bq_null(&MS.bmono[0]); bq_null(&MS.bmono[1]);
 }
 
@@ -924,7 +1002,7 @@ static void ms_busse(int n, float *bassL, float *bassR, float *musL, float *musR
 static void ms_regeln(void) {
     float k = 1.0f - expf(-(float)MS_KT / (MS.sr * 1.2f));                  /* Profil gleitet mit rund 1,2 s (≈ 3–4 s bis fast ganz) */
     for (int i = 0; i < MA_N; i++) {
-        if (i == MA_AN || i == MA_STUFE) continue;
+        if (i == MA_AN || i == MA_STUFE || i == MA_SAAT) continue;
         float d = MS.ziel[i] - MS.ist[i];
         MS.ist[i] = fabsf(d) < 1e-4f ? MS.ziel[i] : MS.ist[i] + d * k;
     }
@@ -970,6 +1048,15 @@ static void ms_regeln(void) {
         MS.s_n = 1.0f / (d1 > 0.05f ? d1 : 0.05f);
     }
     MS.breite = MS.ist[MA_PBREITE] * (0.6f + 0.8f * MS.ist[MA_BREITE]);
+    ms_rollen();
+    {   /* Mono-Wächter: Ziel-Verstärkung der Seite (schnell zurück, langsam wieder auf) */
+        float ziel = MS.ws > 0.5f * MS.wm && MS.ws > 1e-12f ? sqrtf(0.5f * MS.wm / MS.ws) : 1.0f;
+        float a = ziel < MS.wg ? 1.0f - expf(-(float)MS_KT / (MS.sr * 0.06f)) : 1.0f - expf(-(float)MS_KT / (MS.sr * 0.6f));
+        MS.wg += (ziel - MS.wg) * a;
+        if (!(MS.wg > 0.05f && MS.wg <= 1.0f)) MS.wg = MS.wg > 1.0f ? 1.0f : 0.05f;
+        if (MS.wm < 1e-20f) MS.wm = 0;
+        if (MS.ws < 1e-20f) MS.ws = 0;
+    }
     bq_null(&MS.eq[0][0]); bq_null(&MS.eq[1][0]); for (int c = 0; c < 2; c++) for (int j = 0; j < 4; j++) bq_null(&MS.eq[c][j]);
     for (int c = 0; c < 2; c++) { for (int j = 0; j < 9; j++) bq_null(&MS.xz[c][j]); bq_null(&MS.obz[c]); for (int j = 0; j < 2; j++) { bq_null(&MS.kein[c][j]); bq_null(&MS.kaus[c][j]); } }
     for (int j = 0; j < 5; j++) bq_null(&MS.wz[j]);
@@ -1122,6 +1209,11 @@ static inline void ms_kette(float *pl, float *pr) {
         float hs = bq(&MS.w120, &MS.wz[3], bq(&MS.w120, &MS.wz[2], bq(&MS.w120, &MS.wz[1], bq(&MS.w120, &MS.wz[0], si))));
         si += MS.ist[MA_MONO] * (hs - si);
         si += (MS.breite - 1.0f) * bq(&MS.w200, &MS.wz[4], si);
+        /* Mono-Wächter (ab 1.39): die Seite darf die Mitte nie einholen. Mitte und Seite werden über rund 0,4 s gemittelt; wird die
+           Seite stärker als −3 dB unter der Mitte (das entspräche einer Stereo-Korrelation unter etwa 0,3), nimmt der Regeltakt
+           sie weich zurück. So bleibt jeder Track mono-fest – egal wie viel Hall, Breite und Echo zusammenkommen. */
+        MS.wm += (mi * mi - MS.wm) * 5.2e-5f; MS.ws += (si * si - MS.ws) * 5.2e-5f;
+        si *= MS.wg;
         l = mi + si; r = mi - si;
     }
     *pl = l; *pr = r;
@@ -1232,10 +1324,10 @@ static inline void luecke(float *l, float *r) {
 }
 
 static void render(int n, int off, const float *inL, const float *inR, float *oL, float *oR) {
-    static float b[CH], sd[CH], sr_[CH], sx[CH];
+    static float b[CH], sd[CH], sr_[CH], sx[CH], sb[CH];      /* sb: Breiten-Weg (ab 1.39) */
     static float busB[2][CH], busM[2][CH];                     /* Bus-Gruppen fürs Mastering: Bass (Spur 5) und Musik (Spur 6, 7) */
     float sr = E.sr;
-    memset(sd, 0, n * sizeof(float)); memset(sr_, 0, n * sizeof(float)); memset(sx, 0, n * sizeof(float));
+    memset(sd, 0, n * sizeof(float)); memset(sr_, 0, n * sizeof(float)); memset(sx, 0, n * sizeof(float)); memset(sb, 0, n * sizeof(float));
     memset(busB, 0, sizeof(busB)); memset(busM, 0, sizeof(busM)); memset(MS.kick, 0, n * sizeof(float));
     for (int i = 0; i < n; i++) { oL[off + i] = 0; oR[off + i] = 0; }
     float sc_coef = expf(-1.0f / (sr * (0.03f + 0.4f * E.g[G_SC_TIME])));
@@ -1269,6 +1361,8 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                         float mf = (float)(mp - mi); x = md[mi] + (md[mi + 1] - md[mi]) * mf;
                     } else { float fr = (float)(s->pos - ip); x = d[ip] + (d[ip + 1] - d[ip]) * fr; }
                     float gn = s->gain * s->env;
+                    if (s->ton < 0.999f) { s->tz += (x - s->tz) * s->ton; x = s->tz; }     /* Leben in den Drums: ein Hauch dunkler */
+                    if (s->ein < 8) gn *= (float)(++s->ein) * 0.125f;                      /* versetzter Anfang: acht Werte einblenden */
                     if (s->fade > 0) { gn *= s->fade; s->fade -= 1.0f / (0.004f * sr); if (s->fade <= 0) { s->on = 0; b[i] += x * gn * 0; break; } }
                     b[i] += x * gn; s->env *= dc; s->pos += s->rate;
                     if (s->env < 1e-4f) { s->on = 0; break; }
@@ -1380,7 +1474,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         }
         pan = clampf(pan, -1, 1);
         float pl = sqrtf(0.5f * (1 - pan)) * 1.4142f, pr = sqrtf(0.5f * (1 + pan)) * 1.4142f;
-        float sca = t->p[P_SC], sc = sc0, pk = t->peak, vol = t->vol_s, xs = t->p[P_FX2];
+        float sca = t->p[P_SC], sc = sc0, pk = t->peak, vol = t->vol_s, xs = t->p[P_FX2]; float e4 = 0; float en = 0, bw = MS.br[ti];
         if ((zu_still_vorher >> ti & 1) && !(zu_still >> ti & 1)) vol = vziel;      /* nach der Stille kommt der Einsatz mit voller Kraft */
         float *zl = oL + off, *zr = oR + off;                   /* Drums (0–3) und FX (7) direkt, Bass und Musik in ihren Bus */
         if (ti == 4) { zl = busB[0]; zr = busB[1]; } else if (ti == 5 || ti == 6) { zl = busM[0]; zr = busM[1]; }
@@ -1388,14 +1482,35 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             vol += (vziel - vol) * 0.002f;                      /* Pegel gleitet (rund 10 ms) */
             float x = b[i] * (1.0f - sca * sc) * vol; sc *= sc_coef;
             float a = fabsf(x); if (a > pk) pk = a;
-            zl[i] += x * pl; zr[i] += x * pr; sd[i] += x * ds; sr_[i] += x * rs; sx[i] += x * xs;
+            zl[i] += x * pl; zr[i] += x * pr; sd[i] += x * ds; sr_[i] += x * rs; sx[i] += x * xs; sb[i] += x * bw;
             if (ti == 0) MS.kick[i] = a;
+            { float q = x * x; en += q; e4 += q * q; }
         }
+        sp_energie[ti] += en; sp_aktiv[ti] += e4;
         t->vol_s = vol;
         t->peak = pk;
     }
     zu_still_vorher = zu_still;
     ms_busse(n, busB[0], busB[1], busM[0], busM[1], oL + off, oR + off);
+    /* Breite (ab 1.39): was die Spuren je nach Rolle hineingeben (Hats, Percussion, Flächen, Effekte – Kick, Bass nie, Snare und
+       Melodie kaum), kommt 11 ms später und durch einen Allpass verwischt NUR auf die Seite (links plus, rechts minus). Das macht
+       breit, ohne dass sich in Mono etwas ändert: die Seite hebt sich dort genau auf. Unter 200 Hz bleibt alles in der Mitte. */
+    if (E.brz && (MS.br[1] + MS.br[2] + MS.br[3] + MS.br[5] + MS.br[6] + MS.br[7] > 0.001f || E.br_hp != 0.0f)) {
+        float hpk = 1.0f - expf(-2.0f * PI * 200.0f / sr), hp = E.br_hp;
+        int vz = (int)(0.011f * sr); if (vz > E.brn - 1) vz = E.brn - 1;
+        float *zl = oL + off, *zr = oR + off;
+        for (int i = 0; i < n; i++) {
+            hp += (sb[i] - hp) * hpk;
+            E.brz[E.brw] = sb[i] - hp;
+            int rp = E.brw - vz; if (rp < 0) rp += E.brn;
+            if (++E.brw >= E.brn) E.brw = 0;
+            float x = E.brz[rp], bo = E.brap[E.brapi], y = bo - 0.5f * x;
+            E.brap[E.brapi] = x + 0.5f * y;
+            if (++E.brapi >= E.brapn) E.brapi = 0;
+            zl[i] += y; zr[i] -= y;
+        }
+        E.br_hp = fabsf(hp) < 1e-15f ? 0.0f : hp;
+    }
     /* Pads – erst in einen eigenen Bus, dort die Stimm-Effekte, dann in den Mix */
     {
         static float bus[4096];
@@ -1513,6 +1628,13 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     float fb = clampf(E.g[G_DLY_FB] + 0.25f * RV(NT, RV_DLY), 0, 0.93f), dmix = E.g[G_DLY_MIX], rmix = E.g[G_REV_MIX] * (1.0f + RV(NT, RV_REV));
     float room = 0.7f + 0.28f * clampf(E.g[G_REV_SIZE] + 0.6f * rk_hall, 0, 1), damp = 0.1f + 0.7f * clampf(E.g[G_REV_DAMP], 0, 1);
     float hf = 0.35f * rk_hall;                                /* Hall-Fahne: die ganze Mischung schwimmt in den Hall */
+    /* Raum (ab 1.39): ein gemeinsamer Raum je Stil. Vor dem Hall ein Hochpass (kein Mulm im Rückweg – der Hall ist linear, vorn
+       gefiltert klingt wie hinten gefiltert und braucht nur ein Filter statt zwei), eine Vorverzögerung (der Anschlag bleibt vorn,
+       der Raum kommt danach) und zwei Allpässe (die Fahne wird dicht statt zu flattern). Der Rückweg duckt sich unter der Kick. */
+    ms_raum_block();
+    float r_an = MS.ist[MA_RAUM], r_duck = MS.ist[MA_RDUCK], r_hp = MS.ist[MA_RHP];
+    float r_vz = MS.ist[MA_RVOR] * 0.001f * sr; if (r_vz > (float)(E.rvn - 2)) r_vz = (float)(E.rvn - 2); if (r_vz < 0) r_vz = 0;
+    int r_vi = (int)r_vz; float r_vf = r_vz - (float)r_vi; double hall_e = 0;
     /* Master-Filter: unter 0,5 Tiefpass zu, über 0,5 Hochpass auf; Aufbau schiebt den Hochpass hoch */
     float lpc = 1.0f, hpc = 0.0f, g1 = 0, k1 = 1, g2 = 0, k2 = 1;
     float mdr = E.drive_s, mg = 1.0f + mdr * 5.0f, mvol = E.vol_s;
@@ -1559,6 +1681,20 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         }
         if (++E.dw >= E.dn) E.dw = 0;
         float rin = (sr_[i] + 0.3f * (dl + dR) * dmix + hf * (oL[off + i] + oR[off + i])) * 0.25f, rv[2];
+        if (r_hp >= 20.0f) rin = bq(&MS.rhp, &MS.rhpz, rin);
+        if (E.rvz) {
+            E.rvz[E.rvw] = rin;
+            int rp = E.rvw - r_vi; if (rp < 0) rp += E.rvn;
+            int rq = rp - 1; if (rq < 0) rq += E.rvn;
+            rin = E.rvz[rp] + (E.rvz[rq] - E.rvz[rp]) * r_vf;
+            if (++E.rvw >= E.rvn) E.rvw = 0;
+            for (int j = 0; j < 2; j++) {
+                float bo = E.rdf[j][E.rdi[j]], y = bo - 0.6f * rin;
+                E.rdf[j][E.rdi[j]] = rin + 0.6f * y;
+                if (++E.rdi[j] >= E.rdn[j]) E.rdi[j] = 0;
+                rin = y;
+            }
+        }
         for (int c = 0; c < 2; c++) {
             float acc = 0;
             for (int j = 0; j < 4; j++) {
@@ -1576,7 +1712,8 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             }
             rv[c] = acc;
         }
-        float l = oL[off + i] + dl * dmix + rv[0] * rmix, r = oR[off + i] + dR * dmix + rv[1] * rmix;
+        { float rg = rmix * r_an * (1.0f - r_duck * MS.kduck[i]); rv[0] *= rg; rv[1] *= rg; hall_e += rv[0] * rv[0] + rv[1] * rv[1]; }
+        float l = oL[off + i] + dl * dmix + rv[0], r = oR[off + i] + dR * dmix + rv[1];
         if (E.g[G_BUILD] > 0.5f) {                               /* Rauschen, das mit dem Aufbau anschwillt */
             E.noise_lp += (frand() - E.noise_lp) * (0.05f + 0.5f * E.build);
             float nz = (frand() - E.noise_lp) * E.build * E.build * 0.16f; l += nz; r += nz;
@@ -1652,6 +1789,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         oL[off + i] = clampf(l, -1, 1); oR[off + i] = clampf(r, -1, 1);
     }
     E.vol_s = mvol;
+    MS.hall_e += 0.5 * hall_e;
 }
 
 static void do_play(int on, uint32_t off) {
@@ -1729,6 +1867,14 @@ int tm_init(double sr) {
         for (int j = 0; j < 4; j++) { E.cn[c][j] = (int)((CB[j] + c * 23) * sr / 44100.0); E.comb[c][j] = calloc(E.cn[c][j], sizeof(float)); }
         for (int j = 0; j < 2; j++) { E.an[c][j] = (int)((AP[j] + c * 23) * sr / 44100.0); E.ap[c][j] = calloc(E.an[c][j], sizeof(float)); }
     }
+    /* Raum und Breite (ab 1.39): Vorverzögerung bis 125 ms, zwei Allpässe (3,4 und 4,8 ms), Breiten-Weg 16 ms + Allpass 3,7 ms.
+       Fehlt dafür der Speicher, läuft der Kern ohne sie weiter (die Zeiger bleiben leer und werden überall geprüft). */
+    E.rvn = (int)(sr * 0.125) + 4; E.rvz = calloc(E.rvn, sizeof(float));
+    E.rdn[0] = (int)(149 * sr / 44100.0); E.rdn[1] = (int)(211 * sr / 44100.0);
+    E.rdf[0] = calloc(E.rdn[0], sizeof(float)); E.rdf[1] = calloc(E.rdn[1], sizeof(float));
+    if (!E.rvz || !E.rdf[0] || !E.rdf[1]) { free(E.rvz); free(E.rdf[0]); free(E.rdf[1]); E.rvz = 0; E.rdf[0] = E.rdf[1] = 0; }
+    E.brn = (int)(sr * 0.016) + 4; E.brz = calloc(E.brn, sizeof(float)); E.brapn = (int)(163 * sr / 44100.0); E.brap = calloc(E.brapn, sizeof(float));
+    if (!E.brz || !E.brap) { free(E.brz); free(E.brap); E.brz = 0; E.brap = 0; }
     if (!E.dl || !E.dr || !E.st[0] || !E.st[1]) return 0;
     for (int p = 0; p < NPAT; p++) E.plen[p] = 16;
     for (int i = 0; i < NT; i++) {
@@ -1742,6 +1888,13 @@ int tm_init(double sr) {
     E.inc = 170.0 / 60.0 * 4.0 / sr;
     regie_leeren();
     ms_init(sr);
+    /* auch alles, was außerhalb von E steht, beginnt frisch (ab 1.39): ein zweiter Kern im selben Prozess (Werkzeuge, Tests) klingt
+       sonst je nach Vorgeschichte anders – gleiche Saat soll Wert für Wert denselben Ton geben */
+    LF.sr = 0; BE.x1 = 1; BE.y1 = 0; BE.x2 = 1; BE.y2 = 0; BE.lp[0] = BE.lp[1] = BE.lp2[0] = BE.lp2[1] = BE.hp[0] = BE.hp[1] = 0;
+    memset(padv, 0, sizeof(padv)); memset(padq, 0, sizeof(padq)); memset(pad_rf, 0, sizeof(pad_rf));
+    pad_fx = 0; pad_fx_st = 0.5f; pad_tief_s = 1.0f; pad_r_ein = 1e-6f; pad_r_g = 1.0f; pad_radio_naechst = 1.0f;
+    zu_still = zu_still_vorher = 0;
+    for (int i = 0; i < NT; i++) sp_energie[i] = sp_aktiv[i] = 0;
     return NT;
 }
 void tm_set_g(int id, float v) {
@@ -1834,6 +1987,9 @@ static void heilen(void) {
         E.mf[c].ic1 = E.mf[c].ic2 = E.bf[c].ic1 = E.bf[c].ic2 = 0; E.dlp[c] = E.dhp[c] = 0;
     }
     memset(E.fl, 0, sizeof(E.fl)); memset(E.ap_x, 0, sizeof(E.ap_x)); memset(E.ap_y, 0, sizeof(E.ap_y));
+    if (E.rvz) { memset(E.rvz, 0, E.rvn * sizeof(float)); memset(E.rdf[0], 0, E.rdn[0] * sizeof(float)); memset(E.rdf[1], 0, E.rdn[1] * sizeof(float)); }
+    if (E.brz) { memset(E.brz, 0, E.brn * sizeof(float)); memset(E.brap, 0, E.brapn * sizeof(float)); }
+    E.br_hp = 0;
     E.gx[0] = E.gx[1] = E.gy[0] = E.gy[1] = 0;
     memset(padv, 0, sizeof(padv)); memset(padq, 0, sizeof(padq)); pad_fx = 0; pad_fx_st = 0.5f; pad_tief_s = 1.0f; memset(pad_rf, 0, sizeof(pad_rf)); pad_r_ein = 1e-6f; pad_r_g = 1.0f;
     E.fx_fb = E.fx_halt = 0; E.ks_on = 0; E.kgr = 0; E.kdet = 0; E.kmit = -20.0f; E.lim = 1; E.sc = 0; E.metro = 0; E.noise_lp = 0; E.fk_s = 0.5f; E.vol_s = E.g[G_VOL]; E.drive_s = 0; E.build = 0;
@@ -1858,6 +2014,7 @@ static int innen_kaputt(void) {
         if (!ok_(E.gx[c], 1e6f) || !ok_(E.gy[c], 1e6f) || !ok_(E.dlp[c], 1e6f) || !ok_(E.dhp[c], 1e6f)) return 1;
         for (int j = 0; j < 4; j++) if (!ok_(E.cst[c][j], 1e6f)) return 1;
     }
+    if (!ok_(E.br_hp, 1e6f) || !ok_(MS.rhpz.z1, 1e6f) || !ok_(MS.rhpz.z2, 1e6f)) return 1;
     return !ok_(E.kdet, 1e12f) || !ok_(E.kmit, 300.0f) || !ok_(E.kgr, 300.0f) || !ok_(AT.lp, 1e6f) || !ok_(AT.halbton, 1e3f);
 }
 

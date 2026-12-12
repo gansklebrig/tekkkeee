@@ -19,6 +19,49 @@ echten Klang: `python3 werkzeug/genre_klang.py`.
 Das Feld **Mastering** nennt das Profil der Summen-Kette im Ton-Kern (EQ, Kompressor, Sättigung, Begrenzer – siehe `mastering.py`);
 es steht im Würfel unter `STILE[stil]["mastering"]` und in jedem Projekt unter `p["mastering"]`.
 
+## Für alle Stile: Feinschliff (ab 1.39)
+
+Jeder Stil hat am Ende seines Abschnitts den Absatz **„Mischung · Raum · Breite · Timing“**. Die Zahlen stehen in `schliff.py`
+(`ZIEL`, `RAUM`), geprüft wird mit `python3 werkzeug/abgleich.py` gegen die Zielkorridore in `werkzeug/abgleich_ziele.py`.
+
+- **Mischung:** der Pegel jeder Rolle steht im Verhältnis zur Kick dort, wo der Stil sie braucht (dB gegen die Kick, gemessen
+  als Pegel der Spur, wenn sie spielt). Die Kick selbst liegt auf dem Nenn-Pegel ihres Stils, klingt nicht länger als ihr Platz
+  im Takt und bringt nie mehr Tiefbass-Energie mit, als die Mischung trägt. Unter Fläche und Effekten bleibt der Platz von Kick
+  und Bass frei (Hochpass 85 bzw. 110 Hz).
+- **Raum:** ein gemeinsamer Hall je Stil – Kick und Bass trocken, Hats ein wenig, Snare und Percussion etwas, Melodie, Flächen
+  und Effekte mehr. Vorverzögerung (der Anschlag bleibt vorn), Hochpass im Rückweg (kein Mulm), Ducking durch die Kick, Dämpfung.
+- **Breite:** unter 120 Hz mono; Hats/Percussion, Fläche/Akkorde und Effekte bekommen eine dekorrelierte Seite, die sich in Mono
+  genau aufhebt; Kick, Bass mittig, Snare und Melodie fast. Ein Mono-Wächter hält die Stereo-Korrelation im Plus.
+- **Timing:** „Leben in den Drums“ – jeder Schlag von Snare, Hats und Percussion ein wenig anders (Tonhöhe, Farbe, Pegel,
+  Anfang), dazu je Stil ein Verzug von 0 bis 5 ms. Fest je Saat. Groove, Swing, Ghost-Notes und Akzente der Stil-Familie
+  (Abschnitt „wie ein fertiges Lied“) bleiben.
+
+**Zielkorridore** (Anteil an der Summe in dB, Mittel über die lauten Teile; „tief“ = alles unter 200 Hz):
+
+| Stil | tief | Präsenz 2–5 k | Höhen 5–10 k | Luft 10–20 k | Spanne (LU) | warum |
+|---|---|---|---|---|---|---|
+| Tekk | −3,0 … −0,6 | −22,0 … −14,5 | −26,5 … −18,0 | −30,5 … −21,0 | 1,5 … 6,5 | laut und dicht, klare Hats |
+| Hardtekk | −3,0 … −0,6 | −21,5 … −14,5 | −26,0 … −17,5 | −29,0 … −20,0 | 1,5 … 6,5 | laut und dicht |
+| Techno | −3,0 … −0,5 | −25,0 … −15,0 | −28,5 … −19,5 | −32,0 … −22,5 | 1,5 … 6,5 | dunkel, voller Bass |
+| Acid | −3,0 … −0,5 | −23,0 … −12,5 | −27,0 … −16,5 | −31,0 … −20,0 | 1,5 … 6,0 | die 303 in den Mitten |
+| Psy-Bounce | −3,5 … −0,7 | −21,0 … −14,0 | −26,0 … −18,0 | −30,5 … −21,5 | 2,0 … 7,5 | hüpfender Bass, klare Lead |
+| Ambient-Techno | −4,5 … −1,0 | −27,0 … −17,0 | −34,0 … −22,0 | −36,0 … −25,0 | 1,5 … 7,0 | breit, dynamisch, weiche Höhen |
+| Psytrance | −4,5 … −0,9 | −21,5 … −13,0 | −25,5 … −18,5 | −29,0 … −22,0 | 3,5 … 9,0 | straffer Sub (zusätzlich Sub −12 … −4), Präsenz |
+| Dark Psy | −4,5 … −0,9 | −22,5 … −15,0 | −27,5 … −18,5 | −30,5 … −22,0 | 2,5 … 9,0 | wie Psytrance, dunkler |
+| Hi-Tech | −4,5 … −1,2 | −18,5 … −11,0 | −23,5 … −16,0 | −26,5 … −19,5 | 2,5 … 9,0 | hell und schnell |
+| Psycore | −4,0 … −0,5 | −23,0 … −14,0 | −27,0 … −18,5 | −31,0 … −21,5 | 2,5 … 8,0 | dunkel, die Melodie trägt |
+| Downtempo | −3,5 … −0,5 | −24,5 … −15,5 | −31,0 … −20,0 | −37,0 … −24,5 | 1,0 … 6,0 | warm, Melodie vorn, weiche Höhen |
+| Dub | −4,5 … −0,5 | −27,0 … −14,0 | −36,0 … −17,0 | −41,0 … −24,0 | 0,8 … 6,5 | tiefer warmer Bass, gedämpfte Höhen, viel Raum |
+| Dub-Techno | −3,0 … −0,4 | −28,5 … −16,0 | −33,5 … −20,0 | −36,0 … −24,0 | 1,0 … 5,5 | tief und dunkel |
+| Synthwave | −4,5 … −1,2 | −21,0 … −14,0 | −25,5 … −17,0 | −27,5 … −20,0 | 1,5 … 6,0 | hell und breit |
+| Darkwave | −4,5 … −1,2 | −25,0 … −13,5 | −29,5 … −19,0 | −31,0 … −22,5 | 1,5 … 6,0 | kalt und weit |
+| Hip-Hop | −5,0 … −0,4 | −28,0 … −11,0 | −33,0 … −14,0 | −39,5 … −22,0 | 1,5 … 8,5 | drei Spielarten – darum weit |
+| Dubstep | −3,5 … −0,6 | −21,5 … −15,5 | −31,0 … −20,5 | −38,0 … −24,5 | 2,0 … 9,0 | Wobble-Bass und Snare vorn |
+| Glitch-Hop | −3,5 … −0,7 | −21,0 … −9,5 | −24,0 … −13,5 | −32,5 … −19,5 | 2,0 … 8,5 | knackig und hell |
+
+Für alle: −12 LUFS (± 1), nie über −1 dBTP, kein Gleichanteil, Seite unter 120 Hz mindestens 25 dB unter der Mitte,
+Korrelation im Mittel ≥ 0,35, die Kick höchstens drei Viertel der Mischung, Schärfe (6–10 kHz) höchstens −16 dB.
+
 ## Für alle Stile: Melodie und Bass
 
 - **Melodie = Motiv.** Ein kurzer Haken, der wiederkehrt (Frage und Antwort, Sequenz); auf den betonten Zählzeiten stehen
@@ -180,6 +223,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
 - **Verbote:** Swing · Psy-Effekt · rollender Psy-Bass · Halbtakt-Snare (keine Bauart „Halbzeit“)
 - **Bauarten:** Familie „tekk“ ohne Halbzeit · **Ketten:** Bogen, Kaltstart, Zwei Gipfel, Wellen, Langer Anlauf, Tür ins Haus
 - **Übergänge:** Aufbau, Bass-Tausch, Morphen, Wirbel
+- **Mischung · Raum · Breite · Timing (ab 1.39):** laut und dicht – die Kick trägt, Bass und Lead stehen dicht dahinter, die Hats klar darüber. Kurzer, trockener Raum, damit bei 170 BPM nichts verschmiert. *Pegel gegen die Kick (dB):* Snare −6,5 · Hats −13,0 · Bass −3,0 · Melodie −4,5 · Akkorde/Fläche −8,5. *Raum:* Vorverzögerung 10 ms, Hochpass 260 Hz, Ducking 50 %, Dämpfung 45 %, Hats 5 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 40 %, Effekte 50 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* fast starr – Snare, Hats, Percussion bis 0,6 ms später.
 
 ## Hardtekk
 
@@ -188,6 +232,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   eine Lead-Figur, die sich wiederholt
 - **Verbote:** Swing · Psy-Effekt · hüpfende Kick wie im Tekk · rollender Psy-Bass · Bauarten Halbzeit und Bruch
 - **Übergänge:** Aufbau, Wirbel, Bass-Tausch
+- **Mischung · Raum · Breite · Timing (ab 1.39):** noch dichter: die verzerrte Kick vorn, die Lead-Figur fast gleichauf. Sehr trockener Raum mit starkem Ducking – nichts hängt zwischen den Schlägen. *Pegel gegen die Kick (dB):* Snare −5,0 · Hats −12,0 · Bass −2,0 · Melodie −4,5 · Akkorde/Fläche −7,5. *Raum:* Vorverzögerung 8 ms, Hochpass 300 Hz, Ducking 60 %, Dämpfung 45 %, Hats 4 % im Raum. *Breite:* Hats/Percussion 25 %, Fläche/Akkorde 35 %, Effekte 50 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,3 ms später.
 
 ## Techno
 
@@ -196,6 +241,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   („Rumpeln“) · eine kurze, trockene **Sequenz** (wenig Resonanz) statt Acid-Linie, Stabs mit Echo
 - **Verbote:** Psy-Effekt · rollender Bass · **gleitende Töne** (das ist Acid)
 - **Übergänge:** Filter-Tunnel, Morphen, Staffel
+- **Mischung · Raum · Breite · Timing (ab 1.39):** dunkel und hypnotisch – der Bass fast so laut wie die Kick, die Höhen zurückgenommen. Mittelgroßer, dunkler Raum auf Clap, Sequenz und Akkorden. *Pegel gegen die Kick (dB):* Snare −7,0 · Hats −12,5 · Bass −3,3 · Melodie −3,8 · Akkorde/Fläche −7,5. *Raum:* Vorverzögerung 16 ms, Hochpass 230 Hz, Ducking 50 %, Dämpfung 50 %, Hats 7 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 45 %, Effekte 55 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* fast starr – Snare, Hats, Percussion bis 1,0 ms später.
 
 ## Acid
 
@@ -204,6 +250,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   wie „Instrumente“ legen ihr Instrument auf die Akkord-Spur, nie an die Stelle der 303 · Hats in Sechzehnteln
 - **Verbote:** ein Instrument statt der 303 · Psy-Effekt · rollender Psy-Bass
 - **Übergänge:** Filter-Tunnel, Wechselspiel, Wurzel
+- **Mischung · Raum · Breite · Timing (ab 1.39):** die 303 ist der Star: vorn, mittig, fast trocken (vorher lag sie gut 3 dB zu tief); der Bass tritt hinter sie. Eine reine Sub-Kick bekommt Obertöne und einen kürzeren Ausklang. *Pegel gegen die Kick (dB):* Snare −7,5 · Hats −13,5 · Bass −4,5 · Melodie −4,0 · Akkorde/Fläche −10,5. *Raum:* Vorverzögerung 12 ms, Hochpass 250 Hz, Ducking 45 %, Dämpfung 40 %, Hats 6 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 35 %, Effekte 50 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* fast starr – Snare, Hats, Percussion bis 1,0 ms später.
 
 ## Psy-Bounce
 
@@ -212,6 +259,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   höher · **Psy-Effekt** (Phaser/Flanger) auf Linie und Akkorden – auch wenn ein Instrument spielt
 - **Verbote:** Swing · der volle KBBB-Rollbass (das ist Psytrance) · Bauart Halbzeit
 - **Übergänge:** Aufbau, Bass-Tausch, Morphen
+- **Mischung · Raum · Breite · Timing (ab 1.39):** Kick und hüpfender Bass trocken und mittig, Lead und Psy-Effekt im Raum; Bass und Lead je gut 1,5 dB weiter vorn als bisher. *Pegel gegen die Kick (dB):* Snare −7,5 · Hats −13,5 · Bass −3,2 · Melodie −5,0 · Akkorde/Fläche −10,0. *Raum:* Vorverzögerung 14 ms, Hochpass 300 Hz, Ducking 55 %, Dämpfung 35 %, Hats 5 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 60 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,3 ms später.
 
 ## Ambient-Techno
 
@@ -220,6 +268,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   Instrument statt Acid
 - **Verbote:** Psy-Effekt · Acid-Linie · Zerre · Bauarten Halbzeit, Bruch, Versetzt
 - **Übergänge:** Abbau, Kaskade, lange Blenden
+- **Mischung · Raum · Breite · Timing (ab 1.39):** breit und dynamisch – Flächen und Raum tragen, die Kick ist weich und nicht mehr als ein Viertel der Mischung, die Melodie klar hörbar (vorher 18 dB unter der Kick). Großer Raum mit langer Vorverzögerung; der Mono-Wächter hält die Summe mono-fest. *Pegel gegen die Kick (dB):* Snare −9,5 · Hats −15,5 · Bass −7,0 · Melodie −9,0 · Akkorde/Fläche −11,0. *Raum:* Vorverzögerung 32 ms, Hochpass 170 Hz, Ducking 25 %, Dämpfung 50 %, Hats 12 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 30 %, Effekte 40 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* leicht zurückgelehnt – Snare, Hats, Percussion bis 2,0 ms später.
 
 ## Psytrance
 
@@ -228,6 +277,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   eher hell: Moll und Dorisch, auch Phrygisch
 - **Verbote:** Swing · Halbtakt-Snare
 - **Ketten:** Reise, Bogen, Langer Anlauf, Zwei Gipfel · **Übergänge:** Aufbau, Bass-Tausch, Vorbote
+- **Mischung · Raum · Breite · Timing (ab 1.39):** straffer Sub (Kick und rollender Bass trocken, mittig, zusammen höchstens zwei Drittel der Energie) und Präsenz für Lead und Hats. Der Raum liegt nur auf Lead, Fläche und Effekten – mit hohem Hochpass und starkem Ducking, damit zwischen Kick und Bass nichts mulmt. *Pegel gegen die Kick (dB):* Snare −7,7 · Hats −10,5 · Bass −2,4 · Melodie −4,8 · Akkorde/Fläche −7,5. *Raum:* Vorverzögerung 20 ms, Hochpass 320 Hz, Ducking 60 %, Dämpfung 30 %, Hats 5 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 60 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,0 ms später.
 
 ## Dark Psy
 
@@ -238,6 +288,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
 - **Übergänge:** Bass-Tausch, Morphen, Wechselspiel
 - **Effekt-Spur (ab 1.37):** Zen, Alien, Kreisch, Quetscher, Glitch, Tropfen, Blubber, Grollen, Zap – die schrillen (Alien,
   Kreisch, Kettensäge, Quetscher) mit halbem Gewicht, also etwa 23 % statt 45 % der Würfe; ruhige (Blubber, Tropfen, Zap) rund 45 %
+- **Mischung · Raum · Breite · Timing (ab 1.39):** wie Psytrance, aber der Raum ist größer und dunkler, die Fläche steht tief hinten, die Effekte breit am Rand. *Pegel gegen die Kick (dB):* Snare −8,5 · Hats −12,5 · Bass −2,5 · Melodie −3,7 · Akkorde/Fläche −13,0. *Raum:* Vorverzögerung 26 ms, Hochpass 300 Hz, Ducking 55 %, Dämpfung 40 %, Hats 6 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 60 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,0 ms später.
 
 ## Hi-Tech
 
@@ -246,6 +297,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   Psy-Effekt
 - **Verbote:** Swing · Dur
 - **Übergänge:** Wirbel, Morphen, Aufbau
+- **Mischung · Raum · Breite · Timing (ab 1.39):** trocken, hell, schnell – der kürzeste Raum aller Stile; die zwitschernde Lead direkt hinter der Kick. *Pegel gegen die Kick (dB):* Snare −6,0 · Hats −10,5 · Bass −2,0 · Melodie −3,9 · Akkorde/Fläche −11,5. *Raum:* Vorverzögerung 8 ms, Hochpass 360 Hz, Ducking 60 %, Dämpfung 30 %, Hats 4 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 45 %, Effekte 60 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,0 ms später.
 
 ## Psycore
 
@@ -258,6 +310,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   (Alien, Kreisch, Kettensäge) mit halbem Gewicht: etwa 19 % statt 53 % der Auswahl. Grund: in den Bewertungen vom
   10./11.12.2026 wurde 21-mal „klang raus“ gedrückt, fast nur auf diese Effekte. Dazu gilt für alle Stile: sind aus einer
   Unterfamilie („psy Alien“) drei oder mehr Klänge verbannt, kommt der Rest davon nur noch ein Viertel so oft
+- **Mischung · Raum · Breite · Timing (ab 1.39):** unten rast der Beat trocken, darüber steht die tragende Melodie vorn (2 dB mehr als bisher) in einem dunklen Raum. *Pegel gegen die Kick (dB):* Snare −7,5 · Hats −12,5 · Bass −3,0 · Melodie −5,0 · Akkorde/Fläche −10,5. *Raum:* Vorverzögerung 18 ms, Hochpass 330 Hz, Ducking 60 %, Dämpfung 40 %, Hats 4 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 50 %, Effekte 60 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,0 ms später.
 
 ## Downtempo
 
@@ -265,6 +318,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
 - **Pflicht:** Swing · Snare auf Zwei und Vier · satte Kick, warmer Bass, breite Fläche in zwei Schichten
 - **Verbote:** Kick gerade durch · Psy-Effekt · Wobble · Bauart Halbzeit (die Snare auf der Drei gehört Dub und Dubstep)
 - **Übergänge:** Abbau, Kaskade, Übergabe
+- **Mischung · Raum · Breite · Timing (ab 1.39):** warm und satt – tiefer Bass, die Melodie deutlich vorn (vorher 14 dB unter der Kick), die zweite Flächen-Schicht hörbar statt nur gerechnet. Gedämpfter, mittelgroßer Raum. *Pegel gegen die Kick (dB):* Snare −6,5 · Hats −14,0 · Bass −3,5 · Melodie −7,5 · Akkorde/Fläche −13,0. *Raum:* Vorverzögerung 22 ms, Hochpass 170 Hz, Ducking 25 %, Dämpfung 55 %, Hats 10 % im Raum. *Breite:* Hats/Percussion 40 %, Fläche/Akkorde 55 %, Effekte 55 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* zurückgelehnt – Snare, Hats, Percussion bis 4,0 ms später.
 
 ## Dub
 
@@ -352,6 +406,7 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
   gegen **Dubstep** (Wobble-Bass, Sub-Drops, keine Skanks), gegen **Downtempo** (Snare auf Zwei und Vier, Flächen), gegen
   **Techno** (auch Steppers hat die Rim auf der Drei, den Skank und einen Bass, der atmet).
 - **Übergänge der Regie:** ein Schlag Stille, Bandstopp, Hall-Fahne – keine Becken.
+- **Mischung · Raum · Breite · Timing (ab 1.39):** tiefer, warmer Bass, der trägt (eine dünne Kick bekommt die Sub-Schicht), gedämpfte Höhen, viel Raum mit langer Vorverzögerung und kaum Ducking. Die Pegel von Skank, Bubble, Melodie und Trommeln stellt weiter das Dub-Mischpult (dub.py). *Pegel gegen die Kick (dB):* Bass −4,8. *Raum:* Vorverzögerung 34 ms, Hochpass 200 Hz, Ducking 20 %, Dämpfung wie gewürfelt, Hats 8 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 40 %, Effekte 50 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* zurückgelehnt – Snare, Hats, Percussion bis 5,0 ms später.
 
 ## Dub-Techno
 
@@ -359,6 +414,7 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
 - **Pflicht:** gerade, weiche Kick · **Dub-Akkorde neben dem Schlag** mit langem Echo · viel Hall
 - **Verbote:** Psy-Effekt · Acid-Linie · Bauarten Halbzeit und Bruch
 - **Übergänge:** Kaskade, Abbau, Nebel
+- **Mischung · Raum · Breite · Timing (ab 1.39):** tief und dunkel – die Akkorde sind der Klang des Stils und stehen jetzt 7 dB weiter vorn im großen, gedämpften Raum; die Kick weich darunter. *Pegel gegen die Kick (dB):* Snare −10,0 · Hats −14,5 · Bass −4,0 · Melodie −10,5 · Akkorde/Fläche −8,5. *Raum:* Vorverzögerung 28 ms, Hochpass 180 Hz, Ducking 35 %, Dämpfung 60 %, Hats 10 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 55 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* leicht zurückgelehnt – Snare, Hats, Percussion bis 2,0 ms später.
 
 ## Synthwave
 
@@ -367,6 +423,7 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
   Arpeggio oder klagende Melodie, breite Fläche · Moll, Dorisch, auch Dur
 - **Verbote:** Swing · Psy-Effekt · dunkle Tonleitern (die gehören dem Darkwave) · Bauart Halbzeit
 - **Ketten:** Strophe und Refrain, Brücke, Bogen · **Übergänge:** Vorbote, Staffel, Abbau
+- **Mischung · Raum · Breite · Timing (ab 1.39):** hell und breit, große Gate-Snare, der Lead singt vorn (3 dB mehr). Die Flächen sind schon breit – die Breite hält sich zurück. *Pegel gegen die Kick (dB):* Snare −6,0 · Hats −11,5 · Bass −2,5 · Melodie −6,0 · Akkorde/Fläche −9,5. *Raum:* Vorverzögerung 24 ms, Hochpass 200 Hz, Ducking 30 %, Dämpfung 40 %, Hats 8 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 30 %, Effekte 40 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,5 ms später.
 
 ## Darkwave
 
@@ -374,6 +431,7 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
 - **Pflicht:** **sturer Achtel-Bass wie eine Maschine** (Post-Punk) · Moll oder dunkler · kalte Arpeggien, Gate-Snare
 - **Verbote:** Swing · Psy-Effekt · Oktav-Hüpfer im Bass (das ist Synthwave) · Dur
 - **Übergänge:** Vorbote, Nebel, Abbau
+- **Mischung · Raum · Breite · Timing (ab 1.39):** kalt und weit: Gate-Snare groß, die klagende Melodie vorn, Flächen breit, dunkler Hall. *Pegel gegen die Kick (dB):* Snare −6,2 · Hats −12,5 · Bass −2,6 · Melodie −5,5 · Akkorde/Fläche −10,5. *Raum:* Vorverzögerung 28 ms, Hochpass 200 Hz, Ducking 30 %, Dämpfung 50 %, Hats 8 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 30 %, Effekte 40 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,5 ms später.
 
 ## Hip-Hop
 
@@ -382,6 +440,7 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
   Platz für die Stimme
 - **Verbote:** Kick gerade durch · Psy-Effekt · Wobble
 - **Ketten:** Strophe und Refrain, Brücke · **Übergänge:** Übergabe, Puzzle, Abbau
+- **Mischung · Raum · Breite · Timing (ab 1.39):** die Snare knallt, der Bass ist rund (eine lange 808 tritt etwas zurück, ein gezupfter Kontrabass kommt vor), die Melodie 3 dB weiter vorn. Kleiner, trockener Raum. *Pegel gegen die Kick (dB):* Snare −3,5 · Hats −14,0 · Bass −2,7 · Melodie −8,0 · Akkorde/Fläche −11,5. *Raum:* Vorverzögerung 10 ms, Hochpass 220 Hz, Ducking 30 %, Dämpfung 55 %, Hats 6 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 40 %, Effekte 45 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* zurückgelehnt – Snare, Hats, Percussion bis 5,0 ms später (Trap: bis 1 ms).
 
 ## Dubstep
 
@@ -389,6 +448,7 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
 - **Pflicht:** Snare auf der Drei (halbes Tempo) · **immer der Wobble-Bass** (die Rate wechselt von Ton zu Ton)
 - **Verbote:** Swing · Psy-Effekt · **Hat-Wirbel** (die gehören dem Trap – Dubstep setzt versetzte Einzelschläge)
 - **Übergänge:** Aufbau, Bass-Tausch
+- **Mischung · Raum · Breite · Timing (ab 1.39):** Wobble-Bass und riesige Snare vorn, die Melodie ist Nebenrolle, steht aber nicht mehr im Keller; mittlerer Raum mit Ducking. *Pegel gegen die Kick (dB):* Snare −5,5 · Hats −15,0 · Bass −4,0 · Melodie −10,0 · Akkorde/Fläche −13,0. *Raum:* Vorverzögerung 18 ms, Hochpass 250 Hz, Ducking 50 %, Dämpfung 45 %, Hats 6 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 60 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* fast starr – Snare, Hats, Percussion bis 1,0 ms später.
 
 ## Glitch-Hop
 
@@ -396,6 +456,8 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
 - **Pflicht:** **Snare-Stotter** in jedem vollen Teil · sprechender, hüpfender Bass · Blips
 - **Verbote:** Kick gerade durch · Psy-Effekt
 - **Übergänge:** Puzzle, Morphen, Übergabe
+- **Mischung · Raum · Breite · Timing (ab 1.39):** knackige Snare, das Chip-Arpeggio vorn (vorher 13 dB unter der Kick), klare Hats; kurzer Raum. *Pegel gegen die Kick (dB):* Snare −5,5 · Hats −14,5 · Bass −3,4 · Melodie −8,5 · Akkorde/Fläche −11,0. *Raum:* Vorverzögerung 10 ms, Hochpass 280 Hz, Ducking 45 %, Dämpfung 40 %, Hats 5 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 60 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* leicht zurückgelehnt – Snare, Hats, Percussion bis 2,0 ms später.
+
 ## Für alle Stile: wie ein fertiges Lied (ab 1.15)
 
 Ab Version 1.15 klingt ein gewürfelter Track wie ein fertiges Lied. Sechs Dinge greifen ineinander:

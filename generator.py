@@ -25,6 +25,10 @@ try:
     import dub
 except ImportError:                      # (Handy-Fassung, solange dub.py dort noch nicht in der Dateiliste steht: Dub würfelt dann als Dub-Techno)
     dub = None
+try:
+    import schliff                       # Feinschliff (ab 1.39): Mischregeln aus dem Mess-Abgleich als letzter Schritt des Würfels
+except ImportError:                      # pragma: no cover
+    schliff = None
 from modell import (NT, P_STANDARD, G_STANDARD, SKALEN, ROLLE, ketten_durchlaeufe, leeres_muster, muster_leer, neues_projekt, schritt)
 
 STILE = {
@@ -4126,6 +4130,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p.pop("_akkord", None)
     p.pop("_beginn", None)
     _synth_geschmack(p, stil)                          # ganz am Schluss: erst jetzt steht der Lead-Klang fest (melodie.klang_setzen)
+    if schliff is not None:
+        schliff.fertig(p, stil, saat)                  # Feinschliff: Kick-Maß, Pegel je Rolle, Platz im Spektrum, Raum (schliff.py)
     return p
 
 

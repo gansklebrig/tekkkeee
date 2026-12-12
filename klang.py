@@ -385,6 +385,38 @@ def platz(kennung):
 # Vermessene Klänge (samples/merkmale.json, gebaut von werkzeug/klang_messen.py): danach wird gewählt, gepegelt, gestimmt
 # ---------------------------------------------------------------------------------------------------------
 _merkmale = None
+_geraet = {}                                            # am Gerät gemessene Tonhöhen (stimmen.py): eigene Aufnahmen, Pack-Klänge ohne Messwerte
+_gegenprobe = None                                      # samples/stimmung.json: Gegenprobe der Tonhöhen (werkzeug/stimmung_pruefen.py)
+STIMMEN = True                                          # Einstellung „Klänge stimmen“ (mastering.py setzt sie aus den Einstellungen)
+
+
+def geraet_merkmale(d):
+    """Die am Gerät gemessenen Tonhöhen übernehmen (Kennung → {"ton", "sicher"}) – sie gelten nur, wo nichts mitgeliefert ist."""
+    global _geraet
+    _geraet = dict(d or {})
+
+
+def mitgeliefert():
+    """Kennungen, zu denen Messwerte mitkamen (Repo und Pack-Rezept)"""
+    merkmal("")
+    return set(_merkmale or ())
+
+
+def gegenprobe(kennung):
+    """Was die Gegenprobe zu diesem Klang sagt: "ok" (zwei unabhängige Messungen einig), "unsicher" (uneinig – wird nicht gestimmt)
+    oder None (nicht tonal oder nicht geprüft)."""
+    global _gegenprobe
+    if _gegenprobe is None:
+        try:
+            import json
+            with open(os.path.join(HIER, "samples", "stimmung.json"), encoding="utf-8") as f:
+                _gegenprobe = json.load(f).get("klaenge", {})
+        except (OSError, ValueError, AttributeError):
+            _gegenprobe = {}
+    e = _gegenprobe.get(kennung)
+    return e[3] if isinstance(e, list) and len(e) > 3 else None
+
+
 ROLLE_DB = {"kick": 0.0, "snare": -4.5, "hat": -10.5, "offen": -12.0, "perc": -8.0, "fx": -9.0, "ton": -8.0}
 KICK_BEZUG = -10.0                                      # so laut ist eine typische Kick bei Pegel 1,0
 
@@ -405,7 +437,11 @@ def merkmal(kennung):
                     _merkmale.setdefault(k_, v_)
         except (OSError, ValueError):
             pass
-    return _merkmale.get(kennung)
+    m = _merkmale.get(kennung)
+    if m is None and kennung in _geraet:                    # nur am Gerät gemessen: Tonhöhe ja, Pegel und Farbe unbekannt
+        g = _geraet[kennung]
+        return {"ton": g.get("ton"), "sicher": g.get("sicher", 0.0) if g.get("sicher", 0.0) >= 0.6 else 0.0, "laut": -12.0, "hell": 1500, "lang": 0.5, "flach": 0.0, "geraet": True}
+    return m
 
 
 def becken(art):
@@ -488,13 +524,20 @@ def stimmung(kennung, grundton, ziele=(0,), weit=6.0, sicher=0.55):
     """Um wie viele Halbtöne (mit Nachkomma) muss der Klang verschoben werden, damit sein Ton auf dem Grundton der
     Tonart liegt (oder auf einem der „ziele“ = Halbtöne über dem Grundton)? None, wenn er keinen klaren Ton hat."""
     m = merkmal(kennung)
-    if not m or m["ton"] is None or m["sicher"] < sicher:
+    if not m or m["ton"] is None or m["sicher"] < sicher or gegenprobe(kennung) == "unsicher":
         return None
+    if not STIMMEN:
+        # „Klänge stimmen“ aus: Melodie-Instrumente werden nur in ganzen Halbtönen in die Tonart gesetzt (ohne Cent-Korrektur –
+        # sonst könnten sie gar keine Melodie spielen); Kicks, Toms und Percussion bleiben, wie sie aufgenommen sind
+        if weit < 6.0 or tuple(ziele) != (0,):
+            return None
     beste = None
     for z in ziele:
         d = ((grundton + z) - m["ton"] + 6) % 12 - 6          # kürzester Weg zur Zielklasse
         if beste is None or abs(d) < abs(beste):
             beste = d
+    if not STIMMEN:
+        beste = float(round(beste))
     return round(beste, 2) if abs(beste) <= weit else None
 
 

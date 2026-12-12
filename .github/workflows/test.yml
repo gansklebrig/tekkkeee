@@ -28,6 +28,12 @@ jobs:
         run: python3 tests/kern_test.py
       - name: Mastering (nie über −1 dBTP, Lautheit ±1 LU, kein Gleichanteil, Bass mono, knackfrei, Rechenlast)
         run: python3 tests/mastering_test.py
+      - name: Klänge stimmen (Tonhöhen-Messung, Hintergrund-Faden und Zwischenspeicher am Gerät, Schalter, Tabelle mit Gegenprobe, gewürfelte Tracks auf den Cent in der Tonart)
+        run: python3 tests/stimmen_test.py
+      - name: Feinschliff am Kern (ein gemeinsamer Raum, Breite mono-fest mit Mono-Wächter, Leben in den Drums fest je Saat, Einstellungen, Mischregeln, Rechenlast)
+        run: python3 tests/schliff_test.py
+      - name: Mess-Abgleich je Genre (zwei Saaten je Stil gegen die Zielkorridore – Lautheit, True Peak, Bänder, Korrelation, Anteil von Kick und Melodie)
+        run: python3 tests/abgleich_test.py
       - name: Oberfläche durchspielen (ohne Bildschirm)
         run: python3 tests/ui_test.py /tmp/tm-fotos
       - name: Ruhebild (ohne Bildschirm, beide Größen, Zeichenzeit, erste Eingabe weckt nur)

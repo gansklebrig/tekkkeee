@@ -2474,3 +2474,103 @@ das hat die Tekk-Maschine bisher nie geprüft.
 
 Nur ein Test berichtigt (er las das Bewertungs-Tagebuch, bevor die Zeile geschrieben war) – am Gerät ändert sich gegenüber
 1.37 nichts.
+
+## Neu in Version 1.39 – Feinschliff: klingt fertig produziert
+
+Viele Würfe klangen schon gut – es fehlte das letzte bisschen, das eine Produktion von einer Skizze trennt. 1.39 bringt es in
+fünf Teilen. Alles ist **ab Werk an**; einstellen lässt es sich unter **MENU → „Klang – der Feinschliff“** (gleich unter dem
+Mastering). Drehen ändert, **drücken (SEL, Regler oder antippen) stellt den Grundwert wieder her**.
+
+| Zeile | Grundwert | Bereich | was sie tut |
+|---|---|---|---|
+| **Klänge stimmen** | an | an / aus | jeder Klang mit klarem Ton liegt auf den Cent in der Tonart |
+| **Raum** | mittel · 50 % | aus … viel (5-%-Schritte) | Anteil des gemeinsamen Halls; 50 % = wie gemischt, 100 % = +4 dB |
+| **Breite** | mittel · 50 % | schmal … viel | Hats, Flächen, Effekte breit – Bass, Kick, Melodie mittig |
+| **Leben in den Drums** | mittel · 50 % | aus … viel | kein Schlag wie der andere (fest je Saat) |
+
+Die vier stehen auch auf der Handy-Fernbedienung (Mastering) und in der Handy-App (☰).
+
+### 1. Klänge stimmen
+
+- Jeder mitgelieferte Klang mit klarem Ton hat eine **gemessene Tonhöhe** (`samples/merkmale.json`, Felder „ton“ und „sicher“).
+  Neu ist die **Gegenprobe** (`werkzeug/stimmung_pruefen.py` → `samples/stimmung.json`: Note, Cent-Abweichung, Sicherheit, Urteil):
+  eine zweite, unabhängige Messung (YIN über den *stabilen* Teil des Klangs plus Autokorrelation, `stimmen.py`). 687 von 1459
+  tonalen Klängen sind von beiden bestätigt (im Mittel 3 Cent auseinander), **256 wurden verfeinert** (41 davon um 10 Cent und
+  mehr: gezupfte und geschlagene Töne liegen direkt nach dem Anschlag höher als im Ausklang – sie wurden bisher zu tief
+  gestimmt), **20 mit widersprüchlicher Messung werden nicht mehr gestimmt** (lieber unberührt als falsch).
+- **Beim Würfeln und im Klang-Regal** wird wie bisher gestimmt: Melodie, Bass, Flächen auf den Grundton (in ganzen Lagen, auf den
+  Cent), Trommeln mit Ton auf den nächsten Leiterton, **die Kick auf Grundton oder Quinte – höchstens 3 Halbtöne weit**, sonst
+  bleibt sie.
+- **Eigene Aufnahmen und Pack-Klänge ohne Messwerte** misst jetzt ein **Hintergrund-Faden** auf dem Gerät (er wartet, solange
+  Musik läuft oder der Auftritts-Modus an ist, und hält nichts auf) und merkt sie sich in `stimmung.json` im Daten-Ordner. Legt
+  man eine eigene Aufnahme mit klarem Ton auf eine Spur, wird sie in die Tonart gestimmt („auf D gestimmt (−3,00 Halbtöne)“).
+  Unsichere Messungen gelten als „nicht tonal“ – solche Klänge werden nie angefasst.
+- **Schalter aus:** Melodie-Klänge werden nur noch in ganzen Halbtönen in die Tonart gesetzt (ohne Cent-Korrektur), Kicks, Toms
+  und Percussion bleiben, wie sie aufgenommen sind. Das Umschalten wirkt sofort auf den laufenden Track.
+
+### 2. Ein gemeinsamer Raum
+
+Der Hall war schon da (ein Send je Spur, Kick und Bass trocken). Neu im Klang-Kern – ohne zweiten Hall, fast ohne Rechenzeit:
+
+- **Hochpass im Rückweg** (je Stil 170–360 Hz): kein Mulm mehr aus dem Hall.
+- **Vorverzögerung** (8–34 ms): der Anschlag bleibt vorn, der Raum kommt danach – größere Räume, ohne dass es schwimmt.
+- **Diffusion** (zwei Allpässe vor dem Hall): die Fahne von Snare und Percussion wird dicht statt zu flattern.
+- **Ducking durch die Kick** (20–60 %): der Raum atmet mit dem Beat.
+- **Die Hats bekommen ihren kleinen Anteil** (4–12 %) – sie standen bisher ganz trocken neben dem Raum der anderen.
+- **Dämpfung je Stil** (Psy hell, Dub-Techno und Downtempo dunkel).
+
+### 3. Bass und Breite
+
+- Unter 120 Hz war die Summe schon mono (Bus und Mastering) – das bleibt und wird im Test geprüft.
+- Neu: **Breite je Rolle**. Was Hats, Percussion, Flächen/Akkorde und Effekte in den Breiten-Weg geben, kommt 11 ms später und
+  verwischt **nur auf die Seite** (links plus, rechts minus). In Mono hebt sich das genau auf – die Mono-Summe ist Wert für Wert
+  dieselbe wie ohne Breite. Kick und Bass nie, Snare und Melodie kaum; die Melodie steht jetzt auch im Panorama mittig.
+- Neu: **Mono-Wächter** im Mastering. Kommt so viel Hall, Echo und Breite zusammen, dass die Seite die Mitte einholt (Stereo-
+  Korrelation unter etwa 0,3), nimmt er die Seite weich zurück. Ambient-Techno, Synthwave und Darkwave hatten vorher Stellen
+  mit *negativer* Korrelation (in Mono löschte sich dort etwas aus) – jetzt nicht mehr.
+
+### 4. Mess-Abgleich je Genre
+
+`python3 werkzeug/abgleich.py` würfelt je Stil 12 Tracks, rechnet sie am echten Kern (Lied-Kette, Regie, Mastering „Auftritt“)
+und misst Lautheit (LUFS), True Peak, Crest, Lautheits-Spanne, sieben Bänder plus Schärfe, Stereo-Korrelation und Breite je
+Band, den Anteil und den Pegel jeder Spur, Gleichanteil und Clipping – gegen die **Zielkorridore je Stil**
+(`werkzeug/abgleich_ziele.py`, begründet in GENRES.md). Was dabei herauskam, ist jetzt Würfel-Regel (`schliff.py`):
+
+- **Die Kick hat ein Maß.** Die Kicks eines Stils lagen bis zu 7 dB auseinander; eine lange 808 oder eine reine Sub-Kick war bis
+  zu 90 % der Energie, das Mastering zog alles andere um 15 dB herunter („nur Wumms, darüber dünn“). Jetzt: Nenn-Pegel je Stil
+  (± 1,5 dB), ein Ausklang, der in den Takt passt, eine Obergrenze für die Tiefbass-Energie und etwas Sättigung für reine
+  Sub-Kicks (in Dub, Downtempo und Hip-Hop bleibt die tiefe Kick, wie sie ist).
+- **Die Melodie steht vorn.** In Downtempo, Ambient-Techno, Dub-Techno, Glitch-Hop, Dubstep und Synthwave lag sie 9–18 dB unter
+  der Kick – jetzt je Stil dort, wo sie hingehört (Tabelle in GENRES.md). Die Dub-Techno-Akkorde und die zweite Flächen-Schicht im
+  Downtempo sind hörbar statt nur gerechnet; die 303 im Acid ist der Star.
+- **Hats** in den dumpfen Stilen 1–3,5 dB lauter – die Höhen kommen aus der Mischung, nicht aus dem Summen-EQ.
+- **Ein lang stehender Bass** (808, Sub) tritt etwas zurück, ein gezupfter (Kontrabass, E-Bass) kommt vor.
+- **Unten gehört der Platz Kick und Bass:** Flächen und Effekte bekommen einen Hochpass (85 bzw. 110 Hz) – ein Dröhnen oder
+  Grollen legte sonst einen dritten Sub unter die Mischung.
+- **Platz im Spektrum:** liegt eine helle Fläche im Bereich der Melodie, wird sie etwas dunkler und tritt 2 dB zurück.
+- Was der Nutzer als „gut“ mit eigenen Einstellungen gemerkt hat, bleibt, wie er es wollte; Effekte werden nie hochgezogen.
+
+Ein Test in der CI (`tests/abgleich_test.py`) prüft je Stil zwei Saaten gegen die Korridore.
+
+### 5. Leben in den Drums
+
+- Groove und Ghost-Notes je Stil-Familie gab es schon (zurückgelehnt in Dub, Downtempo, Hip-Hop; Psy als Maschine).
+- Neu im Kern: **kein Schlag klingt wie der andere.** Snare, Hats und Percussion bekommen je Anschlag ein paar Cent Tonhöhe
+  (Hats ± 14), einen Hauch Klangfarbe, ± 0,7 dB Pegel und einen um Bruchteile einer Millisekunde versetzten Anfang – wie ein
+  Sampler mit mehreren Aufnahmen je Schlag (Round-Robin). Dazu je Stil ein kleiner **Timing-Verzug** (Psy, Hardtekk 0–0,3 ms;
+  Dub, Hip-Hop bis 5 ms). Die Kick und alles Tonale bleiben genau.
+- **Kein echter Zufall:** die Werte hängen nur an Saat, Spur und Schritt – dieselbe Saat klingt bei jedem Abspielen Wert für
+  Wert gleich.
+
+### Was sich sonst ändert
+
+- Alte Projekte laden wie bisher. Raum, Breite und Leben wirken auch auf sie (sie stehen im Kern, nicht im Projekt); die
+  Mischregeln gelten für neue Würfe. **Dieselbe Saat klingt anders als in 1.38** (anders gemischt, dieselben Noten und Klänge).
+- Rechenlast des Kerns: rund 4 % mehr (am PC gemessen, sechs Stile, Muster „Voll“: im Median 127 → 133 µs je Block von 5333 µs). Am
+  Zynthian selbst ist das noch nicht gemessen – die Last-Anzeige oben im Bild zeigt es.
+- Der Begrenzer hält eine Spur mehr Reserve (Decke intern −1,46 statt −1,41 dBTP, Tiefpass davor bei 19 statt 20 kHz): die helleren
+  Mischungen haben mehr Anteile dicht an der Nyquist-Grenze, dort schätzt er die Zwischenwerte knapper. −1 dBTP gilt weiter.
+- Ein frisch gestarteter Kern beginnt immer im selben Zustand (auch Lückenfahne, Bandecho, Pads) – gleiche Saat = Wert für Wert
+  derselbe Ton, auch in Werkzeugen und Tests mit mehreren Kernen in einem Prozess.
+- **Für die Handy-Fassung:** neu sind `schliff.py` und `stimmen.py` (Dateiliste und Ladeliste) und `samples/stimmung.json`;
+  `mastering.werte()` nimmt das Projekt als viertes Argument (Saat, Raum des Stils); die vier Einstellungen brauchen Zeilen in ☰.

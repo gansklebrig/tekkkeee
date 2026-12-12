@@ -154,7 +154,10 @@ for stil in generator.STIL_NAMEN:
             noten_ = [s_[1] for mu in pf["muster"] for s_ in mu["spuren"][t_] if s_]
             if q.get("tief") and noten_ and (q.get("typ", 0) >= 0.5 or q.get("grund")):   # (Effekte ohne Ton: fester Hochpass bei 140 Hz)
                 ton_ = (q["grund"] + q.get("tune", 0)) if q.get("typ", 0) < 0.5 else (36 + pf["grundton"] % 12 + 12 * q.get("okt", 0) + q.get("tune", 0))
-                if q["tief"] > 0.71 * 440 * 2 ** ((ton_ + min(noten_) - 69) / 12) + 0.5 or q["tief"] > 180:
+                # (ab 1.39: unter Fläche und Effekten hält der Feinschliff den Platz von Kick und Bass frei – Hochpass bei 85 bzw. 110 Hz,
+                #  auch wenn der Grundton eines Dröhnens tiefer liegt; siehe schliff._unten_frei)
+                frei_ = (110.0 if generator.bau_familie(stil) in ("psy", "core", "tekk", "techno") else 85.0) if (t_ in (6, 7) and q.get("typ", 0) < 0.5 and stil != "Dub") else 0.0
+                if (q["tief"] > 0.71 * 440 * 2 ** ((ton_ + min(noten_) - 69) / 12) + 0.5 and q["tief"] > frei_ + 0.01) or q["tief"] > 180:
                     _fs.append((stil, saat, t_, q["tief"]))
         if not (0 <= pf["g"]["kicksub"] <= 0.5 and pf["g"]["kleber"] in (0.6, 0.8) and (q4.get("typ", 0) < 0.5 or q4["sub"] >= 0.25)):
             _fs.append((stil, saat, "global", pf["g"]["kicksub"], pf["g"]["kleber"], q4.get("sub")))
@@ -475,7 +478,9 @@ for stil in generator.STIL_NAMEN:
                 if naechster > 0.06:
                     schief.append((stil, saat, sp["name"], kennung, round(naechster, 2)))
 pruef(geprueft > 25 and not schief, f"{geprueft} tonale Klänge in {3 * len(generator.STIL_NAMEN)} Würfen: alle auf die Tonart gestimmt {schief[:3]}")
-pruef(np.std(snare_db) < 2.0 and np.std(hat_db) < 2.5 and np.mean(kick_db) - np.mean(snare_db) > 3.5 and np.mean(snare_db) - np.mean(hat_db) > 4,
+# (ab 1.39 hat die Snare je Stil ihren eigenen Platz – Dubstep und Glitch-Hop lauter, Dub-Techno leiser –, und die Kick liegt auf
+#  einem Nenn-Pegel mit Tiefbass-Maß: darum etwas mehr Streuung und ein kleinerer Abstand als mit einem Pegel für alle)
+pruef(np.std(snare_db) < 2.6 and np.std(hat_db) < 2.8 and np.mean(kick_db) - np.mean(snare_db) > 2.0 and np.mean(snare_db) - np.mean(hat_db) > 4,
       f"Lautheit: Kick {np.mean(kick_db):.1f} dB · Snare {np.mean(snare_db):.1f} ± {np.std(snare_db):.1f} · Hat {np.mean(hat_db):.1f} ± {np.std(hat_db):.1f}")
 pruef(len(klang.becken("zu")) >= 12 and len(klang.becken("offen")) >= 8 and len(klang.snares()) >= 12,
       f"zur Auswahl: {len(klang.becken('zu'))} geschlossene Hats, {len(klang.becken('offen'))} offene, {len(klang.snares())} Snares/Claps")

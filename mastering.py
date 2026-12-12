@@ -16,8 +16,19 @@ import json
 import sys
 import time
 
+try:
+    import schliff
+except ImportError:                                    # (eine Fassung ohne schliff.py: der Kern nimmt seine Grundwerte)
+    schliff = None
+try:
+    import klang
+except ImportError:
+    klang = None
+
 # Nummern wie im Kern (enum MA_…)
 AN, ZIEL, WAERME, BREITE, TIEF, MITTE, LUFT, KLEBER, MEHRBAND, SAETT, OBERTON, DUCK, MONO, PBREITE, STUFE = range(15)
+# ab 1.39 – Feinschliff: ein gemeinsamer Raum, Breite je Rolle, Leben in den Drums (die Werte je Stil stehen in schliff.py)
+RAUM, RVOR, RHP, RDUCK, BR_DRUMS, BR_MUSIK, BR_FX, DLEBEN, DZEIT, SAAT = range(15, 25)
 
 LAUTHEIT = [("auftritt", "Auftritt", -12.0), ("zuhause", "Zuhause", -14.0), ("club", "Club", -9.0)]
 LAUT_WERT = {k: v for k, _, v in LAUTHEIT}
@@ -69,6 +80,16 @@ def profil_fuer(stil):
     return profil_name(d.get("mastering")) or NACH_STIL.get(stil) or "Ausgewogen"
 
 
+def raum_faktor(raum):
+    """Regler „Raum“ 0 … 1 → Anteil des Hall-Rückwegs: 0 = aus, 0,5 = wie gemischt, 1 = viel (+4 dB)"""
+    return 2.0 * raum if raum <= 0.5 else 1.0 + 1.2 * (raum - 0.5)
+
+
+def schliff_einstellung(e):
+    """(Klänge stimmen, Raum 0…1, Leben in den Drums 0…1) – Grundwerte: an, 50 %, 50 %"""
+    return (bool(e.get("klaenge_stimmen", True)), _zahl(e.get("raum"), 0.5), _zahl(e.get("drum_leben"), 0.5))
+
+
 def einstellung(e):
     """(an, lautheit, wärme, breite, profil-wahl) aus den Einstellungen – mit Standardwerten (an, Auftritt)"""
     laut = e.get("master_laut", "auftritt")
@@ -89,19 +110,32 @@ def aktuelles_profil(app):
     return profil_fuer(app.projekt.get("stil")) if wahl == "auto" else wahl
 
 
-def werte(e, stil, stufe=1):
-    """alle Werte für den Kern → [[nummer, wert], …]"""
+def werte(e, stil, stufe=1, projekt=None):
+    """alle Werte für den Kern → [[nummer, wert], …]. projekt: für die Saat (fester Zufall im „Leben in den Drums“) und
+    den Raum des Tracks (Dub: die Spielart)."""
     an, laut, waerme, breite, wahl = einstellung(e)
     p = PROFILE[profil_fuer(stil) if wahl == "auto" else wahl]
-    return [[ZIEL, LAUT_WERT[laut]], [WAERME, waerme], [BREITE, breite], [TIEF, p["tief"]], [MITTE, p["mitte"]], [LUFT, p["luft"]],
-            [KLEBER, p["kleber"]], [MEHRBAND, p["mehrband"]], [SAETT, p["saett"]], [OBERTON, p["oberton"]], [DUCK, p["duck"]],
-            [MONO, 1.0], [PBREITE, p["breite"]], [STUFE, stufe], [AN, 1.0 if an else 0.0]]
+    w = [[ZIEL, LAUT_WERT[laut]], [WAERME, waerme], [BREITE, breite], [TIEF, p["tief"]], [MITTE, p["mitte"]], [LUFT, p["luft"]],
+         [KLEBER, p["kleber"]], [MEHRBAND, p["mehrband"]], [SAETT, p["saett"]], [OBERTON, p["oberton"]], [DUCK, p["duck"]],
+         [MONO, 1.0], [PBREITE, p["breite"]], [STUFE, stufe]]
+    if schliff is not None:
+        _, raum, leben = schliff_einstellung(e)
+        r = schliff.raum_fuer(stil, projekt)
+        try:
+            saat = float(int((projekt or {}).get("saat") or 0) % 16777216)
+        except (TypeError, ValueError):
+            saat = 0.0
+        w += [[RAUM, raum_faktor(raum)], [RVOR, r["vor"]], [RHP, r["hp"]], [RDUCK, r["duck"]], [BR_DRUMS, r["breite"][0]], [BR_MUSIK, r["breite"][1]],
+              [BR_FX, r["breite"][2]], [DLEBEN, leben], [DZEIT, r["zeit"]], [SAAT, saat]]
+    return w + [[AN, 1.0 if an else 0.0]]
 
 
 # ---------------------------------------------------------------- Oberfläche
 def senden(app, erzwingen=False):
     """Werte an die Ton-Maschine – nur wenn sich etwas geändert hat (oder erzwungen)"""
-    w = werte(app.e, app.projekt.get("stil"), getattr(app, "_ms_stufe", 1))
+    w = werte(app.e, app.projekt.get("stil"), getattr(app, "_ms_stufe", 1), app.projekt)
+    if klang is not None:                              # „Klänge stimmen“ gilt für den Würfel und das Klang-Regal
+        klang.STIMMEN = schliff_einstellung(app.e)[0]
     sig = json.dumps(w)
     if erzwingen or sig != getattr(app, "_ms_gesendet", None):
         app._ms_gesendet = sig
@@ -114,6 +148,9 @@ def pruefen(app):
     if jetzt - getattr(app, "_ms_zeit", 0.0) < 0.5:
         return
     app._ms_zeit = jetzt
+    if not getattr(app, "_stimmen_faden", False):       # einmal: Klänge, die nur am Gerät liegen, im Hintergrund vermessen
+        app._stimmen_faden = True
+        stimmen_starten(app)
     z = getattr(app, "z", None)
     try:
         last = float(z[67]) if z is not None and len(z) > 67 else 0.0
@@ -144,6 +181,109 @@ def wert_dreh(app, key, d):
     i = 2 if key == "master_waerme" else 3
     app.e[key] = round(min(1.0, max(0.0, einstellung(app.e)[i] + 0.05 * (d or 1))), 2)
     _speichern(app)
+
+
+GRUNDWERTE = {"master_waerme": 0.5, "master_breite": 0.5, "raum": 0.5, "drum_leben": 0.5}
+
+
+def schliff_dreh(app, key, d):
+    """Raum und Leben in den Drums: 0 … 100 % in Schritten von 5 %"""
+    app.e[key] = round(min(1.0, max(0.0, _zahl(app.e.get(key), 0.5) + 0.05 * (d or 1))), 2)
+    _speichern(app)
+
+
+def grundwert(app, key):
+    """Regler drücken = zurück auf den Grundwert"""
+    app.e[key] = GRUNDWERTE[key]
+    _speichern(app)
+
+
+def stimmen_schalten(app, d=0):
+    """„Klänge stimmen“ an/aus – wirkt sofort auf den laufenden Track (die Stimmung der Sample-Spuren wird neu gesetzt)"""
+    app.e["klaenge_stimmen"] = not schliff_einstellung(app.e)[0]
+    if klang is not None:
+        klang.STIMMEN = app.e["klaenge_stimmen"]
+    if schliff is not None:
+        try:
+            import modell
+            for t, v in schliff.stimmung_neu(app.projekt):
+                app.ton.cmd(c="p", t=t, k=modell.PI["tune"], v=v)
+        except Exception:
+            pass
+    _speichern(app)
+
+
+def _daten_ordner():
+    for name in ("tekk", "__main__"):
+        m = sys.modules.get(name)
+        if m is not None and hasattr(m, "DATEN"):
+            return m.DATEN
+    return None
+
+
+def stimmen_starten(app):
+    """Der Hintergrund-Faden, der eigene Aufnahmen und Pack-Klänge ohne Messwerte vermisst (stimmen.py). Er wartet, solange Musik
+    läuft oder der Auftritts-Modus an ist, und hält die Oberfläche nie auf."""
+    daten = _daten_ordner()
+    if not daten:
+        return
+
+    def beschaeftigt():
+        z = getattr(app, "z", None)
+        try:
+            if z is not None and len(z) > 0 and float(z[0]) > 0.5:
+                return True
+            m = sys.modules.get("tekk") or sys.modules.get("__main__")
+            return bool(m is not None and hasattr(m, "auftritt_an") and m.auftritt_an())
+        except Exception:
+            return False
+
+    def lauf():                                        # (auch das Laden des Moduls geschieht im Hintergrund – nie im Bild-Faden von der Karte lesen)
+        try:
+            import stimmen
+            stimmen.starten(daten, beschaeftigt)
+        except Exception:
+            pass
+    import threading
+    threading.Thread(target=lauf, daemon=True, name="tm-stimmen-start").start()
+
+
+def eigen_einpassen(app, t, name):
+    """Eine eigene Aufnahme wurde von Hand auf Spur t gelegt: hat sie einen klaren Ton (am Gerät gemessen), wird sie in die Tonart
+    gestimmt. → Halbtöne oder None (dann bleibt alles, wie es ist)"""
+    try:
+        import modell
+        stimmen = sys.modules.get("stimmen")            # (vom Hintergrund-Faden geladen; fehlt es noch, bleibt die Spur unberührt)
+        if stimmen is None:
+            return None
+        sp = app.projekt["spuren"][t]
+        st = stimmen.eigen_einpassen(sp, name, app.projekt.get("grundton", 0), schliff_einstellung(app.e)[0])
+        if st is None:
+            return None
+        for k_ in ("tune", "keyref", "folgt", "grund"):
+            app.ton.cmd(c="p", t=t, k=modell.PI[k_], v=float(sp["p"][k_]))
+        app.melde(f"auf {modell.NOTEN[int(app.projekt.get('grundton', 0)) % 12]} gestimmt ({st:+.2f} Halbtöne)".replace(".", ","), 1.5)
+        return st
+    except Exception:
+        return None
+
+
+def stufen_text(x, aus="aus", worte=("wenig", "mittel", "viel")):
+    """0…1 → „aus“ · „wenig 25 %“ · „mittel 50 %“ · „viel 100 %“"""
+    if x <= 0.001:
+        return aus
+    return f"{worte[0] if x < 0.38 else worte[1] if x < 0.68 else worte[2]} · {x * 100:.0f} %"
+
+
+def stimmen_text(e):
+    an = schliff_einstellung(e)[0]
+    t = ""
+    try:
+        st = sys.modules.get("stimmen")                # (nur wenn der Hintergrund-Faden es schon geladen hat)
+        t = st.text() if st is not None else ""
+    except Exception:
+        pass
+    return ("an" if an else "aus") + (" · " + t if t else "")
 
 
 def profil_dreh(app, d=1):
@@ -192,18 +332,28 @@ def menue_zeilen(app):
     return [{"kopf": True, "text": "Mastering – klingt wie fertig produziert"},
             {"text": "Mastering", "wert": lambda: "an" if einstellung(e)[0] else "aus", "dreh": lambda d=0: umschalten(app, d), "ok": lambda: umschalten(app)},
             {"text": "Lautheit (am Band-Mischer: Auftritt)", "wert": lambda: laut_text(e), "dreh": lambda d=1: laut_dreh(app, d), "ok": lambda: laut_dreh(app, 1)},
-            {"text": "Wärme (Band, Bass-Obertöne, weichere Höhen)", "wert": lambda: f"{einstellung(e)[2] * 100:.0f} %", "dreh": lambda d=1: wert_dreh(app, "master_waerme", d)},
-            {"text": "Breite (Stereo über 200 Hz, Bass bleibt mono)", "wert": lambda: f"{einstellung(e)[3] * 100:.0f} %", "dreh": lambda d=1: wert_dreh(app, "master_breite", d)},
+            {"text": "Wärme (Band, Bass-Obertöne, weichere Höhen)", "wert": lambda: f"{einstellung(e)[2] * 100:.0f} %", "dreh": lambda d=1: wert_dreh(app, "master_waerme", d),
+             "ok": lambda: grundwert(app, "master_waerme")},
             {"text": "Profil", "wert": lambda: profil_text(app), "dreh": lambda d=1: profil_dreh(app, d)},
-            {"text": "Jetzt", "wert": lambda: mess_text(getattr(app, "z", None))}]
+            {"text": "Jetzt", "wert": lambda: mess_text(getattr(app, "z", None))},
+            {"kopf": True, "text": "Klang – der Feinschliff (drücken = Grundwert)"},
+            {"text": "Klänge stimmen (auf den Cent in die Tonart, Kick auf Grundton/Quinte)", "wert": lambda: stimmen_text(e),
+             "dreh": lambda d=0: stimmen_schalten(app, d), "ok": lambda: stimmen_schalten(app)},
+            {"text": "Raum (ein gemeinsamer Hall je Stil)", "wert": lambda: stufen_text(schliff_einstellung(e)[1]),
+             "dreh": lambda d=1: schliff_dreh(app, "raum", d), "ok": lambda: grundwert(app, "raum")},
+            {"text": "Breite (Hats, Flächen, Effekte breit – Bass, Kick, Melodie mittig)", "wert": lambda: stufen_text(einstellung(e)[3], "schmal"),
+             "dreh": lambda d=1: wert_dreh(app, "master_breite", d), "ok": lambda: grundwert(app, "master_breite")},
+            {"text": "Leben in den Drums (kein Schlag wie der andere)", "wert": lambda: stufen_text(schliff_einstellung(e)[2]),
+             "dreh": lambda d=1: schliff_dreh(app, "drum_leben", d), "ok": lambda: grundwert(app, "drum_leben")}]
 
 
 # ---------------------------------------------------------------- Fernbedienung (Handy)
 def fern_stand(app):
     an, laut, waerme, breite, _ = einstellung(app.e)
     z = getattr(app, "z", None)
+    stimmen_an, raum, leben = schliff_einstellung(app.e)
     return {"an": an, "laut": laut, "lauten": [[k, n, v] for k, n, v in LAUTHEIT], "waerme": waerme, "breite": breite,
-            "profil": aktuelles_profil(app), "mess": mess_text(z)}
+            "profil": aktuelles_profil(app), "mess": mess_text(z), "raum": raum, "drum_leben": leben, "klaenge_stimmen": stimmen_an}
 
 
 def vom_handy(app, b):
@@ -214,6 +364,12 @@ def vom_handy(app, b):
         app.e["master_laut"] = b["laut"]
     elif v in ("waerme", "breite") and isinstance(b.get("x"), (int, float)):
         app.e["master_" + v] = round(_zahl(b["x"], 0.5), 2)
+    elif v in ("raum", "drum_leben") and isinstance(b.get("x"), (int, float)):
+        app.e[v] = round(_zahl(b["x"], 0.5), 2)
+    elif v == "klaenge_stimmen" and isinstance(b.get("an"), bool):
+        if b["an"] != schliff_einstellung(app.e)[0]:
+            stimmen_schalten(app)
+        return
     else:
         return
     _speichern(app)

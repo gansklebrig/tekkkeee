@@ -1,0 +1,8805 @@
+{
+"hinweis": "Gegenprobe der Tonhöhen – gebaut von werkzeug/stimmung_pruefen.py: Kennung → [Note, Cent, Sicherheit, Urteil]",
+"klaenge": {
+"frei/atmo Abgrund 2": [
+"D#1",
+3,
+0.73,
+"ok"
+],
+"frei/atmo Chor 1": [
+"C3",
+3,
+0.98,
+"ok"
+],
+"frei/atmo Chor 2": [
+"C4",
+2,
+1.0,
+"ok"
+],
+"frei/atmo Chor 3": [
+"G3",
+-1,
+0.99,
+"ok"
+],
+"frei/atmo Dark Woosh": [
+"C#1",
+4,
+0.68,
+"allein"
+],
+"frei/atmo Drone": [
+"C3",
+19,
+0.9,
+"ok"
+],
+"frei/atmo Dröhnen 1": [
+"A1",
+6,
+0.72,
+"allein"
+],
+"frei/atmo Dröhnen 2": [
+"E1",
+12,
+0.79,
+"ok"
+],
+"frei/atmo Dröhnen 3": [
+"G1",
+7,
+0.61,
+"allein"
+],
+"frei/atmo Dröhnen 4": [
+"D1",
+7,
+0.75,
+"ok"
+],
+"frei/atmo Dröhnen 6": [
+"E1",
+6,
+0.6,
+"allein"
+],
+"frei/atmo Dröhnen 7": [
+"F1",
+41,
+0.6,
+"allein"
+],
+"frei/atmo Dröhnen 8": [
+"C1",
+-32,
+0.63,
+"allein"
+],
+"frei/atmo Dubstep Fläche 1": [
+"C2",
+0,
+0.87,
+"ok"
+],
+"frei/atmo Dubstep Fläche 2": [
+"C2",
+0,
+0.89,
+"ok"
+],
+"frei/atmo Fläche Glas 1": [
+"C4",
+-2,
+0.94,
+"ok"
+],
+"frei/atmo Fläche Glas 2": [
+"C4",
+1,
+1.0,
+"ok"
+],
+"frei/atmo Fläche warm 1": [
+"C2",
+-2,
+0.94,
+"ok"
+],
+"frei/atmo Fläche warm 2": [
+"C2",
+-3,
+0.93,
+"ok"
+],
+"frei/atmo Fläche warm 3": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/atmo Fläche warm 4": [
+"C3",
+2,
+0.98,
+"ok"
+],
+"frei/atmo Geisterchor 1": [
+"A2",
+13,
+0.75,
+"ok"
+],
+"frei/atmo Geisterchor 2": [
+"G2",
+12,
+0.8,
+"ok"
+],
+"frei/atmo Geisterchor 3": [
+"C3",
+11,
+0.8,
+"ok"
+],
+"frei/atmo Glass Hum": [
+"A2",
+12,
+0.98,
+"ok"
+],
+"frei/atmo Glass Rub": [
+"F#5",
+-5,
+0.99,
+"ok"
+],
+"frei/atmo Haunted Hum": [
+"C#2",
+49,
+0.86,
+"allein"
+],
+"frei/atmo Metall 1": [
+"E3",
+-45,
+0.73,
+"allein"
+],
+"frei/atmo Metall 2": [
+"H3",
+-48,
+0.9,
+"allein"
+],
+"frei/atmo Metall 3": [
+"C3",
+47,
+0.6,
+"ok"
+],
+"frei/atmo Psalter Bogen 1": [
+"C5",
+2,
+0.97,
+"ok"
+],
+"frei/atmo Psalter Bogen 2": [
+"D5",
+1,
+0.98,
+"ok"
+],
+"frei/atmo Satt Fläche 1": [
+"C2",
+1,
+0.9,
+"ok"
+],
+"frei/atmo Satt Fläche 2": [
+"C2",
+-4,
+0.78,
+"ok"
+],
+"frei/atmo Satt Fläche 3": [
+"C2",
+-1,
+0.93,
+"ok"
+],
+"frei/atmo Soft Buzz": [
+"G1",
+-41,
+0.85,
+"ok"
+],
+"frei/atmo Streicher weich 1": [
+"C3",
+-1,
+0.99,
+"ok"
+],
+"frei/atmo Streicher weich 2": [
+"C3",
+-1,
+0.98,
+"ok"
+],
+"frei/atmo Weinglas 1": [
+"D#5",
+25,
+1.0,
+"bekannt"
+],
+"frei/atmo Weinglas 2": [
+"D#5",
+35,
+1.0,
+"bekannt"
+],
+"frei/atmo Weinglas 3": [
+"D#5",
+27,
+1.0,
+"bekannt"
+],
+"frei/atmo Weinglas 4": [
+"D#5",
+32,
+1.0,
+"bekannt"
+],
+"frei/atmo Wind 2": [
+"G#4",
+5,
+0.72,
+"allein"
+],
+"frei/bass 808 Zerre 1": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/bass 808 kurz 1": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/bass 808 lang 1": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/bass 808 sauber 1": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/bass Dnb F": [
+"F1",
+-11,
+0.83,
+"ok"
+],
+"frei/bass Drop C": [
+"C2",
+-25,
+0.88,
+"allein"
+],
+"frei/bass Dub 1": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/bass Dub 2": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/bass Dub 3": [
+"C2",
+1,
+0.95,
+"ok"
+],
+"frei/bass Dub 4": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/bass Dub rund 1": [
+"C2",
+4,
+0.95,
+"bekannt"
+],
+"frei/bass Dub rund 2": [
+"C2",
+4,
+0.95,
+"bekannt"
+],
+"frei/bass E-Bass 1": [
+"C#1",
+24,
+0.77,
+"ok"
+],
+"frei/bass E-Bass 2": [
+"F#1",
+6,
+0.84,
+"ok"
+],
+"frei/bass E-Bass F 1": [
+"E1",
+32,
+0.87,
+"ok"
+],
+"frei/bass E-Bass F 2": [
+"G1",
+-3,
+0.9,
+"ok"
+],
+"frei/bass E-Bass L 1": [
+"C#1",
+19,
+0.82,
+"ok"
+],
+"frei/bass E-Bass L 2": [
+"G1",
+21,
+0.91,
+"ok"
+],
+"frei/bass E-Bass S 1": [
+"C#1",
+19,
+0.8,
+"ok"
+],
+"frei/bass E-Bass T 1": [
+"C#1",
+11,
+0.83,
+"ok"
+],
+"frei/bass E-Bass T 2": [
+"E1",
+7,
+0.87,
+"ok"
+],
+"frei/bass E-Bass kurz 2": [
+"F1",
+-39,
+0.82,
+"ok"
+],
+"frei/bass FM Knurr 1": [
+"A1",
+0,
+0.91,
+"ok"
+],
+"frei/bass FM Knurr 2": [
+"A1",
+0,
+0.89,
+"ok"
+],
+"frei/bass FM Knurr 3": [
+"A1",
+0,
+0.92,
+"ok"
+],
+"frei/bass FM Tief 1": [
+"C1",
+2,
+0.81,
+"ok"
+],
+"frei/bass FM Tief 2": [
+"G#1",
+1,
+0.92,
+"ok"
+],
+"frei/bass Glitch Talk 1": [
+"C2",
+3,
+0.95,
+"ok"
+],
+"frei/bass Glitch Talk 2": [
+"C2",
+1,
+0.95,
+"allein"
+],
+"frei/bass Growl 1": [
+"C1",
+0,
+0.74,
+"ok"
+],
+"frei/bass Growl 2": [
+"C1",
+2,
+0.56,
+"ok"
+],
+"frei/bass Growl 3": [
+"C1",
+0,
+0.79,
+"ok"
+],
+"frei/bass Growl 4": [
+"C#4",
+44,
+0.73,
+"allein"
+],
+"frei/bass Hard C": [
+"C1",
+-9,
+0.73,
+"ok"
+],
+"frei/bass Jazzbass 1": [
+"G1",
+3,
+0.86,
+"ok"
+],
+"frei/bass Jazzbass 2": [
+"A#1",
+-12,
+0.9,
+"ok"
+],
+"frei/bass Jazzbass 3": [
+"A2",
+2,
+0.97,
+"ok"
+],
+"frei/bass Kontrabass 1": [
+"D#2",
+-3,
+0.89,
+"ok"
+],
+"frei/bass Kontrabass 2": [
+"A1",
+-1,
+0.89,
+"ok"
+],
+"frei/bass Kontrabass 3": [
+"D#2",
+7,
+0.94,
+"ok"
+],
+"frei/bass Kontrabass 4": [
+"F#2",
+5,
+0.82,
+"ok"
+],
+"frei/bass Kontrabass Bogen 1": [
+"D#1",
+-20,
+0.83,
+"ok"
+],
+"frei/bass Kontrabass Bogen 2": [
+"A1",
+-2,
+0.92,
+"ok"
+],
+"frei/bass Kontrabass Bogen 3": [
+"D#2",
+0,
+0.95,
+"ok"
+],
+"frei/bass Kontrabass Pizzicato 1": [
+"E2",
+-29,
+0.6,
+"allein"
+],
+"frei/bass Kontrabass Pizzicato 2": [
+"A2",
+-24,
+0.95,
+"ok"
+],
+"frei/bass Kontrabass Pizzicato 3": [
+"E3",
+8,
+0.58,
+"allein"
+],
+"frei/bass Kontrabass gestrichen 2": [
+"A2",
+-1,
+0.98,
+"ok"
+],
+"frei/bass Kontrabass gestrichen 3": [
+"C#3",
+0,
+0.81,
+"ok"
+],
+"frei/bass Kontrabass kurz 1": [
+"E2",
+-8,
+0.83,
+"ok"
+],
+"frei/bass Kontrabass kurz 2": [
+"C#3",
+14,
+0.98,
+"ok"
+],
+"frei/bass Orgelbass 1": [
+"C1",
+-2,
+0.81,
+"ok"
+],
+"frei/bass Orgelbass 2": [
+"G1",
+0,
+0.91,
+"ok"
+],
+"frei/bass Orgelpedal 1": [
+"D#2",
+-4,
+0.73,
+"ok"
+],
+"frei/bass Orgelpedal 2": [
+"A2",
+-4,
+0.87,
+"ok"
+],
+"frei/bass Psy Kurz 1": [
+"A1",
+-34,
+0.9,
+"ok"
+],
+"frei/bass Psy Kurz 2": [
+"G#1",
+36,
+0.75,
+"ok"
+],
+"frei/bass Psy Kurz 3": [
+"A1",
+-19,
+0.92,
+"ok"
+],
+"frei/bass Psy Kurz 4": [
+"G#1",
+0,
+0.61,
+"ok"
+],
+"frei/bass Reese 1": [
+"C1",
+1,
+0.79,
+"ok"
+],
+"frei/bass Reese 2": [
+"C1",
+15,
+0.75,
+"ok"
+],
+"frei/bass Reese weich 1": [
+"C2",
+6,
+0.86,
+"ok"
+],
+"frei/bass Reese weich 2": [
+"C2",
+7,
+0.68,
+"ok"
+],
+"frei/bass Satt 1": [
+"C2",
+-1,
+0.95,
+"ok"
+],
+"frei/bass Satt 2": [
+"C2",
+-1,
+0.95,
+"ok"
+],
+"frei/bass Sub 1": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/bass Sub 2": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/bass Sub 3": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/bass Sub Schlag 1": [
+"E1",
+0,
+0.88,
+"ok"
+],
+"frei/bass Sub Schlag 2": [
+"A1",
+0,
+0.93,
+"ok"
+],
+"frei/bass Thick C": [
+"C2",
+-9,
+0.95,
+"ok"
+],
+"frei/bass Trance C": [
+"C2",
+-6,
+0.93,
+"ok"
+],
+"frei/bass Voxy C": [
+"C2",
+5,
+0.94,
+"ok"
+],
+"frei/bass Voxy Hit C": [
+"C2",
+-1,
+0.91,
+"ok"
+],
+"frei/bass Warm 1": [
+"C1",
+-2,
+0.8,
+"ok"
+],
+"frei/bass Warm 2": [
+"C1",
+-4,
+0.8,
+"ok"
+],
+"frei/bass Woodsy C": [
+"C2",
+-6,
+0.95,
+"ok"
+],
+"frei/blas Altflöte 1": [
+"E5",
+5,
+1.0,
+"ok"
+],
+"frei/blas Altflöte 2": [
+"C6",
+2,
+1.0,
+"ok"
+],
+"frei/blas Altsax 1": [
+"G4",
+0,
+1.0,
+"ok"
+],
+"frei/blas Altsax 2": [
+"C5",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Altsax 3": [
+"E5",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Baritonsax 1": [
+"A2",
+17,
+0.95,
+"ok"
+],
+"frei/blas Baritonsax 2": [
+"E3",
+8,
+0.97,
+"ok"
+],
+"frei/blas Baritonsax 3": [
+"A3",
+31,
+0.97,
+"ok"
+],
+"frei/blas Baritonsax 4": [
+"E4",
+14,
+0.99,
+"ok"
+],
+"frei/blas Bassflöte 1": [
+"C4",
+1,
+0.99,
+"ok"
+],
+"frei/blas Bassflöte 2": [
+"G4",
+-18,
+1.0,
+"ok"
+],
+"frei/blas Basstuba 1": [
+"F2",
+-7,
+0.96,
+"ok"
+],
+"frei/blas Basstuba 2": [
+"A#2",
+-1,
+0.98,
+"ok"
+],
+"frei/blas Basstuba 3": [
+"F3",
+0,
+0.99,
+"ok"
+],
+"frei/blas Basstuba kurz 1": [
+"A2",
+41,
+0.96,
+"ok"
+],
+"frei/blas Blockflöte 1": [
+"C5",
+3,
+1.0,
+"ok"
+],
+"frei/blas Blockflöte 2": [
+"G5",
+2,
+1.0,
+"ok"
+],
+"frei/blas Bläsersatz 1": [
+"C3",
+-1,
+0.98,
+"ok"
+],
+"frei/blas Bläsersatz 2": [
+"G3",
+-1,
+0.99,
+"ok"
+],
+"frei/blas Bläsersatz 3": [
+"C4",
+-1,
+0.99,
+"ok"
+],
+"frei/blas Bläsersatz 4": [
+"G4",
+-1,
+0.99,
+"ok"
+],
+"frei/blas Chromonika 1": [
+"C5",
+-1,
+0.99,
+"ok"
+],
+"frei/blas Chromonika 2": [
+"G5",
+1,
+0.99,
+"ok"
+],
+"frei/blas Chromonika 3": [
+"C6",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Didgeridoo 1": [
+"C#2",
+0,
+0.91,
+"ok"
+],
+"frei/blas Didgeridoo 3": [
+"C#2",
+48,
+0.88,
+"ok"
+],
+"frei/blas Didgeridoo Bordun 1": [
+"C#2",
+48,
+0.88,
+"ok"
+],
+"frei/blas Didgeridoo Stoß 1": [
+"F5",
+-28,
+0.86,
+"ok"
+],
+"frei/blas Fagott 1": [
+"C3",
+2,
+0.99,
+"ok"
+],
+"frei/blas Fagott 2": [
+"G3",
+1,
+0.99,
+"ok"
+],
+"frei/blas Fagott 3": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/blas Fagott 4": [
+"G4",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Fagott kurz 1": [
+"E3",
+-1,
+0.99,
+"ok"
+],
+"frei/blas Fagott kurz 2": [
+"C4",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Flöte weich 1": [
+"C4",
+1,
+0.99,
+"ok"
+],
+"frei/blas Flöte weich 2": [
+"G4",
+1,
+1.0,
+"ok"
+],
+"frei/blas Flöte weich 3": [
+"C5",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Flöte weich 4": [
+"G5",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Horn 1": [
+"F3",
+-4,
+0.99,
+"ok"
+],
+"frei/blas Horn 2": [
+"C4",
+2,
+0.99,
+"ok"
+],
+"frei/blas Horn 3": [
+"D5",
+5,
+1.0,
+"ok"
+],
+"frei/blas Horn gestopft 1": [
+"D#4",
+1,
+1.0,
+"ok"
+],
+"frei/blas Horn kurz 1": [
+"C4",
+2,
+0.99,
+"ok"
+],
+"frei/blas Klarinette 1": [
+"G3",
+0,
+0.99,
+"ok"
+],
+"frei/blas Klarinette 2": [
+"D4",
+0,
+1.0,
+"ok"
+],
+"frei/blas Klarinette 3": [
+"G4",
+0,
+1.0,
+"ok"
+],
+"frei/blas Klarinette B 1": [
+"D4",
+5,
+0.99,
+"ok"
+],
+"frei/blas Klarinette B 2": [
+"F4",
+1,
+1.0,
+"ok"
+],
+"frei/blas Klarinette B 3": [
+"A#4",
+5,
+1.0,
+"ok"
+],
+"frei/blas Klarinette B 4": [
+"F5",
+2,
+0.75,
+"ok"
+],
+"frei/blas Klarinette B 5": [
+"D6",
+4,
+1.0,
+"ok"
+],
+"frei/blas Klarinette B kurz 1": [
+"F4",
+-18,
+0.99,
+"allein"
+],
+"frei/blas Klarinette B kurz 2": [
+"D5",
+-16,
+0.99,
+"ok"
+],
+"frei/blas Klarinette B kurz 3": [
+"A#5",
+-5,
+0.95,
+"ok"
+],
+"frei/blas Melodica 1": [
+"C4",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Melodica 2": [
+"G4",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Melodica 3": [
+"C5",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Mundharmonika 1": [
+"C5",
+-1,
+0.99,
+"ok"
+],
+"frei/blas Mundharmonika 2": [
+"G5",
+0,
+0.98,
+"ok"
+],
+"frei/blas Mundharmonika 3": [
+"C6",
+-3,
+0.99,
+"ok"
+],
+"frei/blas Mundharmonika Vibrato 1": [
+"C5",
+0,
+0.99,
+"ok"
+],
+"frei/blas Mundharmonika Vibrato 2": [
+"C6",
+-2,
+0.99,
+"ok"
+],
+"frei/blas Oboe 1": [
+"A#4",
+-2,
+1.0,
+"ok"
+],
+"frei/blas Oboe 2": [
+"F6",
+5,
+0.97,
+"ok"
+],
+"frei/blas Oboe 3": [
+"A#5",
+0,
+1.0,
+"ok"
+],
+"frei/blas Oboe 4": [
+"F6",
+-4,
+1.0,
+"ok"
+],
+"frei/blas Oboe kurz 1": [
+"D5",
+-1,
+0.99,
+"ok"
+],
+"frei/blas Oboe kurz 2": [
+"F5",
+-3,
+0.73,
+"ok"
+],
+"frei/blas Oboe kurz 3": [
+"D6",
+-2,
+1.0,
+"ok"
+],
+"frei/blas Okarina 1": [
+"E5",
+2,
+1.0,
+"ok"
+],
+"frei/blas Okarina 2": [
+"A5",
+7,
+1.0,
+"ok"
+],
+"frei/blas Okarina 3": [
+"C6",
+14,
+0.99,
+"ok"
+],
+"frei/blas Okarina Vibrato 1": [
+"F#5",
+13,
+1.0,
+"ok"
+],
+"frei/blas Okarina Vibrato 2": [
+"A#5",
+3,
+1.0,
+"ok"
+],
+"frei/blas Okarina klein 1": [
+"C6",
+-2,
+1.0,
+"ok"
+],
+"frei/blas Okarina klein 2": [
+"G5",
+3,
+1.0,
+"ok"
+],
+"frei/blas Panflöte 1": [
+"C4",
+10,
+0.79,
+"ok"
+],
+"frei/blas Panflöte 2": [
+"G4",
+-5,
+0.83,
+"ok"
+],
+"frei/blas Panflöte 3": [
+"D5",
+4,
+0.72,
+"ok"
+],
+"frei/blas Piccolo 1": [
+"C6",
+1,
+1.0,
+"ok"
+],
+"frei/blas Posaune 3": [
+"F4",
+0,
+1.0,
+"ok"
+],
+"frei/blas Posaune kurz 1": [
+"A#3",
+-1,
+0.99,
+"ok"
+],
+"frei/blas Posaune kurz 2": [
+"F4",
+1,
+1.0,
+"ok"
+],
+"frei/blas Querflöte 1": [
+"C5",
+3,
+1.0,
+"ok"
+],
+"frei/blas Querflöte 2": [
+"A5",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Querflöte 3": [
+"C6",
+-3,
+1.0,
+"ok"
+],
+"frei/blas Querflöte 4": [
+"A6",
+-1,
+0.9,
+"allein"
+],
+"frei/blas Querflöte gerade 1": [
+"E5",
+1,
+1.0,
+"ok"
+],
+"frei/blas Querflöte gerade 2": [
+"C6",
+0,
+1.0,
+"ok"
+],
+"frei/blas Querflöte kurz 1": [
+"A5",
+-1,
+0.99,
+"allein"
+],
+"frei/blas Querflöte kurz 2": [
+"C6",
+5,
+1.0,
+"allein"
+],
+"frei/blas Querflöte kurz 3": [
+"A5",
+6,
+0.73,
+"allein"
+],
+"frei/blas Saxello 1": [
+"A#4",
+1,
+1.0,
+"ok"
+],
+"frei/blas Saxello 2": [
+"F#5",
+1,
+1.0,
+"ok"
+],
+"frei/blas Saxello 3": [
+"A#5",
+1,
+1.0,
+"ok"
+],
+"frei/blas Shehnai 1": [
+"G4",
+7,
+0.99,
+"ok"
+],
+"frei/blas Shehnai 2": [
+"C5",
+20,
+0.98,
+"ok"
+],
+"frei/blas Shehnai 3": [
+"G5",
+4,
+1.0,
+"ok"
+],
+"frei/blas Shehnai 4": [
+"C6",
+10,
+0.99,
+"ok"
+],
+"frei/blas Sopranflöte 1": [
+"C6",
+0,
+1.0,
+"ok"
+],
+"frei/blas Sopranflöte 2": [
+"G5",
+3,
+1.0,
+"allein"
+],
+"frei/blas Tenorsax 1": [
+"F#3",
+1,
+0.99,
+"ok"
+],
+"frei/blas Tenorsax 2": [
+"D4",
+0,
+1.0,
+"ok"
+],
+"frei/blas Tenorsax 3": [
+"F#4",
+0,
+1.0,
+"ok"
+],
+"frei/blas Tenorsax 4": [
+"C5",
+0,
+1.0,
+"ok"
+],
+"frei/blas Tenorsax Vibrato 1": [
+"C4",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Tenorsax Vibrato 2": [
+"F#4",
+-12,
+1.0,
+"ok"
+],
+"frei/blas Tenorsax kurz 1": [
+"G#3",
+4,
+0.98,
+"ok"
+],
+"frei/blas Tenorsax kurz 2": [
+"G#4",
+2,
+0.99,
+"ok"
+],
+"frei/blas Trompete 1": [
+"A#4",
+2,
+1.0,
+"ok"
+],
+"frei/blas Trompete 2": [
+"D5",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Trompete 3": [
+"A5",
+1,
+1.0,
+"ok"
+],
+"frei/blas Trompete 4": [
+"C6",
+1,
+1.0,
+"ok"
+],
+"frei/blas Trompete Dämpfer 1": [
+"D5",
+-4,
+1.0,
+"ok"
+],
+"frei/blas Trompete Dämpfer 2": [
+"A5",
+3,
+0.98,
+"ok"
+],
+"frei/blas Trompete kurz 1": [
+"A#4",
+-1,
+0.99,
+"ok"
+],
+"frei/blas Trompete kurz 2": [
+"A5",
+-6,
+1.0,
+"ok"
+],
+"frei/blas Trompete kurz 3": [
+"C6",
+-1,
+1.0,
+"ok"
+],
+"frei/blas Tuba 1": [
+"E2",
+7,
+0.97,
+"ok"
+],
+"frei/blas Tuba 2": [
+"A2",
+-2,
+0.98,
+"ok"
+],
+"frei/blas Tuba 3": [
+"E3",
+2,
+0.95,
+"ok"
+],
+"frei/fx Aufbau 3": [
+"E3",
+22,
+0.6,
+"allein"
+],
+"frei/fx Cineboom": [
+"G1",
+-32,
+0.6,
+"allein"
+],
+"frei/fx Dub Sirene 3": [
+"G2",
+35,
+0.6,
+"allein"
+],
+"frei/fx Echo Tropfen 1": [
+"C5",
+0,
+1.0,
+"allein"
+],
+"frei/fx Echo Tropfen 2": [
+"G5",
+0,
+0.99,
+"allein"
+],
+"frei/fx Echo Tropfen 3": [
+"C4",
+1,
+0.99,
+"allein"
+],
+"frei/fx Einschlag 1": [
+"F#1",
+18,
+0.83,
+"allein"
+],
+"frei/fx Einschlag 2": [
+"D#1",
+-7,
+0.78,
+"ok"
+],
+"frei/fx Einschlag 3": [
+"A#1",
+37,
+0.6,
+"allein"
+],
+"frei/fx Einschlag 4": [
+"C1",
+23,
+0.63,
+"allein"
+],
+"frei/fx Einschlag 5": [
+"G#1",
+-20,
+0.6,
+"allein"
+],
+"frei/fx Sog 1": [
+"F#1",
+0,
+0.72,
+"allein"
+],
+"frei/fx Vogel 2": [
+"G6",
+-27,
+0.59,
+"allein"
+],
+"frei/fx Vogel 3": [
+"G#6",
+-37,
+0.66,
+"allein"
+],
+"frei/fx Yoi 1": [
+"D3",
+7,
+0.9,
+"ok"
+],
+"frei/fx Yoi 2": [
+"E3",
+1,
+0.93,
+"ok"
+],
+"frei/hat 505 Ride": [
+"F#5",
+-35,
+0.64,
+"ok"
+],
+"frei/hat Akustik 4": [
+"E4",
+-34,
+0.69,
+"allein"
+],
+"frei/hat Becken 1": [
+"A0",
+42,
+0.63,
+"allein"
+],
+"frei/hat Becken 3": [
+"A#2",
+-42,
+0.65,
+"allein"
+],
+"frei/hat Besen offen 1": [
+"H4",
+39,
+0.58,
+"allein"
+],
+"frei/hat Besen offen 2": [
+"C5",
+-28,
+0.6,
+"allein"
+],
+"frei/hat CR78 Metall": [
+"H4",
+-11,
+0.97,
+"allein"
+],
+"frei/hat CR78 Tamburin": [
+"G6",
+6,
+0.86,
+"ok"
+],
+"frei/hat CR78 Tamburin lang": [
+"G6",
+-4,
+0.83,
+"ok"
+],
+"frei/hat Fingerzimbel 1": [
+"F#2",
+-34,
+0.56,
+"allein"
+],
+"frei/hat Lofi 4": [
+"E4",
+-19,
+0.63,
+"allein"
+],
+"frei/hat Perc Hat": [
+"F#3",
+-45,
+0.62,
+"allein"
+],
+"frei/hat Psy 3": [
+"E6",
+16,
+0.56,
+"allein"
+],
+"frei/hat Psy 5": [
+"E6",
+20,
+0.66,
+"ok"
+],
+"frei/hat Rost offen 2": [
+"E5",
+34,
+0.61,
+"allein"
+],
+"frei/hat Schellen": [
+"E6",
+-36,
+0.79,
+"ok"
+],
+"frei/hat Staub offen 1": [
+"G2",
+-49,
+0.56,
+"allein"
+],
+"frei/hat Staub offen 3": [
+"G2",
+-49,
+0.56,
+"allein"
+],
+"frei/hat Triangel 1": [
+"C6",
+-4,
+0.65,
+"allein"
+],
+"frei/kick 808": [
+"D#1",
+23,
+0.59,
+"allein"
+],
+"frei/kick 808 Boom 1": [
+"F1",
+0,
+0.89,
+"ok"
+],
+"frei/kick 808 Boom 2": [
+"F1",
+0,
+0.89,
+"ok"
+],
+"frei/kick 808 Boom 3": [
+"A#1",
+0,
+0.94,
+"ok"
+],
+"frei/kick 808 Boom 4": [
+"G1",
+0,
+0.91,
+"ok"
+],
+"frei/kick Ada": [
+"G#1",
+15,
+0.65,
+"allein"
+],
+"frei/kick Akustik 1": [
+"E2",
+-36,
+0.88,
+"ok"
+],
+"frei/kick Akustik 2": [
+"E2",
+36,
+0.87,
+"allein"
+],
+"frei/kick Bass Hard": [
+"C#2",
+47,
+0.56,
+"allein"
+],
+"frei/kick Bass Soft": [
+"F1",
+2,
+0.65,
+"allein"
+],
+"frei/kick Boom": [
+"A#1",
+46,
+0.94,
+"ok"
+],
+"frei/kick Boom Bap 1": [
+"A1",
+16,
+0.8,
+"ok"
+],
+"frei/kick Boom Bap 2": [
+"H1",
+-33,
+0.81,
+"ok"
+],
+"frei/kick Boom Bap 3": [
+"G#1",
+-48,
+0.79,
+"ok"
+],
+"frei/kick Boom Bap 4": [
+"C2",
+5,
+0.82,
+"ok"
+],
+"frei/kick Boom Bap 5": [
+"G#1",
+21,
+0.8,
+"ok"
+],
+"frei/kick Boom Bap 6": [
+"A#1",
+11,
+0.93,
+"ok"
+],
+"frei/kick CR78 1": [
+"H1",
+-48,
+0.91,
+"ok"
+],
+"frei/kick CR78 2": [
+"H1",
+-45,
+0.91,
+"ok"
+],
+"frei/kick Cajon 1": [
+"A2",
+43,
+0.7,
+"allein"
+],
+"frei/kick Cajon 2": [
+"A2",
+-42,
+0.76,
+"allein"
+],
+"frei/kick Dub 1": [
+"F#1",
+-7,
+0.72,
+"allein"
+],
+"frei/kick Dub 2": [
+"E1",
+0,
+0.64,
+"allein"
+],
+"frei/kick Dub 3": [
+"G#1",
+-18,
+0.79,
+"allein"
+],
+"frei/kick Dub 4": [
+"F1",
+-33,
+0.64,
+"allein"
+],
+"frei/kick Dubstep 1": [
+"G#1",
+4,
+0.8,
+"ok"
+],
+"frei/kick Dubstep 2": [
+"G1",
+7,
+0.79,
+"unsicher",
+30.65,
+0.855
+],
+"frei/kick Dubstep 3": [
+"A1",
+28,
+0.8,
+"ok"
+],
+"frei/kick Dubstep 4": [
+"G#1",
+-21,
+0.79,
+"allein"
+],
+"frei/kick Dunkel 1": [
+"E1",
+-2,
+0.62,
+"allein"
+],
+"frei/kick Dunkel 2": [
+"D1",
+16,
+0.6,
+"allein"
+],
+"frei/kick Dunkel 3": [
+"F#1",
+-50,
+0.63,
+"allein"
+],
+"frei/kick Dunkel 4": [
+"D#1",
+25,
+0.62,
+"allein"
+],
+"frei/kick Fat": [
+"A1",
+-45,
+0.59,
+"allein"
+],
+"frei/kick Gas": [
+"G#1",
+-49,
+0.87,
+"ok"
+],
+"frei/kick Glitch 1": [
+"A1",
+45,
+0.93,
+"ok"
+],
+"frei/kick Glitch 2": [
+"H1",
+-34,
+0.94,
+"ok"
+],
+"frei/kick Glitch 3": [
+"G#1",
+3,
+0.92,
+"ok"
+],
+"frei/kick Haus": [
+"A1",
+-3,
+0.77,
+"ok"
+],
+"frei/kick Hitech 1": [
+"C#2",
+-21,
+0.76,
+"allein"
+],
+"frei/kick Hitech 2": [
+"D2",
+-30,
+0.76,
+"allein"
+],
+"frei/kick Hitech 3": [
+"C2",
+30,
+0.73,
+"allein"
+],
+"frei/kick Hitech 4": [
+"D2",
+24,
+0.76,
+"allein"
+],
+"frei/kick Hitech 5": [
+"C#2",
+31,
+0.75,
+"allein"
+],
+"frei/kick Hitech 6": [
+"C2",
+-14,
+0.72,
+"allein"
+],
+"frei/kick Hitech 7": [
+"D#2",
+-37,
+0.75,
+"allein"
+],
+"frei/kick Hitech 8": [
+"C2",
+30,
+0.78,
+"allein"
+],
+"frei/kick Hollow Kick": [
+"H1",
+32,
+0.73,
+"allein"
+],
+"frei/kick Jazz": [
+"F1",
+-20,
+0.8,
+"ok"
+],
+"frei/kick Klub": [
+"G#1",
+-10,
+0.92,
+"ok"
+],
+"frei/kick Konzert 1": [
+"F#2",
+35,
+0.81,
+"allein"
+],
+"frei/kick Lofi 1": [
+"D#2",
+-49,
+0.74,
+"ok"
+],
+"frei/kick Lofi 2": [
+"D#2",
+-22,
+0.6,
+"allein"
+],
+"frei/kick Mehackit": [
+"E1",
+-3,
+0.6,
+"allein"
+],
+"frei/kick Mess Deep 3": [
+"A1",
+-9,
+0.76,
+"allein"
+],
+"frei/kick Mess Distorted 1": [
+"A1",
+-36,
+0.65,
+"allein"
+],
+"frei/kick Mess Distorted 2": [
+"A#1",
+14,
+0.6,
+"allein"
+],
+"frei/kick Pauke dumpf 1": [
+"F1",
+-23,
+0.7,
+"ok"
+],
+"frei/kick Pauke dumpf 3": [
+"E1",
+-19,
+0.82,
+"ok"
+],
+"frei/kick Psy 1": [
+"G#1",
+18,
+0.91,
+"ok"
+],
+"frei/kick Psy 10": [
+"A1",
+40,
+0.91,
+"ok"
+],
+"frei/kick Psy 2": [
+"A1",
+16,
+0.91,
+"ok"
+],
+"frei/kick Psy 3": [
+"G1",
+-17,
+0.78,
+"allein"
+],
+"frei/kick Psy 4": [
+"A#1",
+0,
+0.89,
+"ok"
+],
+"frei/kick Psy 5": [
+"G1",
+44,
+0.91,
+"ok"
+],
+"frei/kick Psy 6": [
+"F#1",
+-9,
+0.77,
+"allein"
+],
+"frei/kick Psy 7": [
+"H1",
+22,
+0.63,
+"ok"
+],
+"frei/kick Psy 8": [
+"A1",
+-9,
+0.91,
+"ok"
+],
+"frei/kick Psy 9": [
+"G1",
+-46,
+0.78,
+"allein"
+],
+"frei/kick Psycore 1": [
+"C2",
+34,
+0.75,
+"allein"
+],
+"frei/kick Psycore 10": [
+"H1",
+-45,
+0.66,
+"allein"
+],
+"frei/kick Psycore 2": [
+"D2",
+-36,
+0.8,
+"allein"
+],
+"frei/kick Psycore 3": [
+"H1",
+20,
+0.71,
+"unsicher",
+34.68,
+0.799
+],
+"frei/kick Psycore 4": [
+"C#2",
+-48,
+0.79,
+"allein"
+],
+"frei/kick Psycore 5": [
+"A#1",
+-1,
+0.79,
+"ok"
+],
+"frei/kick Psycore 6": [
+"D#2",
+22,
+0.71,
+"allein"
+],
+"frei/kick Psycore 7": [
+"C#2",
+25,
+0.68,
+"allein"
+],
+"frei/kick Psycore 8": [
+"C2",
+-36,
+0.68,
+"allein"
+],
+"frei/kick Psycore 9": [
+"D2",
+25,
+0.71,
+"allein"
+],
+"frei/kick Pure": [
+"F#1",
+17,
+0.9,
+"ok"
+],
+"frei/kick Rhythm King": [
+"C#2",
+-27,
+0.81,
+"allein"
+],
+"frei/kick Rost 1": [
+"H0",
+-48,
+0.68,
+"allein"
+],
+"frei/kick Rost 2": [
+"A#0",
+4,
+0.59,
+"allein"
+],
+"frei/kick Samt 1": [
+"A1",
+30,
+0.8,
+"allein"
+],
+"frei/kick Samt 2": [
+"H1",
+-29,
+0.81,
+"ok"
+],
+"frei/kick Samt 3": [
+"G1",
+-12,
+0.79,
+"allein"
+],
+"frei/kick Satt 1": [
+"F#1",
+28,
+0.8,
+"allein"
+],
+"frei/kick Satt 2": [
+"G#1",
+-7,
+0.79,
+"allein"
+],
+"frei/kick Satt 3": [
+"F#1",
+-34,
+0.77,
+"allein"
+],
+"frei/kick Satt 4": [
+"G#1",
+27,
+0.67,
+"allein"
+],
+"frei/kick Soft Kick": [
+"E2",
+49,
+0.58,
+"allein"
+],
+"frei/kick Sone": [
+"C#2",
+43,
+0.6,
+"allein"
+],
+"frei/kick Staub 1": [
+"G#1",
+49,
+0.8,
+"allein"
+],
+"frei/kick Staub 2": [
+"G#1",
+48,
+0.8,
+"allein"
+],
+"frei/kick Tek": [
+"H1",
+19,
+0.78,
+"allein"
+],
+"frei/kick Welle 1": [
+"G#1",
+25,
+0.67,
+"allein"
+],
+"frei/kick Welle 2": [
+"G1",
+11,
+0.78,
+"allein"
+],
+"frei/kick Welle 3": [
+"A1",
+42,
+0.68,
+"allein"
+],
+"frei/kick Welle 4": [
+"F#1",
+14,
+0.78,
+"allein"
+],
+"frei/kick Welle 5": [
+"G#1",
+-46,
+0.67,
+"allein"
+],
+"frei/kick Welle 6": [
+"F#1",
+-31,
+0.65,
+"allein"
+],
+"frei/pad Alarm": [
+"A#5",
+-1,
+0.86,
+"ok"
+],
+"frei/pad Ansage Begin": [
+"F2",
+32,
+0.6,
+"allein"
+],
+"frei/pad Ansage Choose Your Character": [
+"C3",
+34,
+0.83,
+"allein"
+],
+"frei/pad Ansage Congratulations F": [
+"F#4",
+-12,
+0.99,
+"allein"
+],
+"frei/pad Ansage Congratulations M": [
+"G#3",
+20,
+0.79,
+"allein"
+],
+"frei/pad Ansage Correct M": [
+"D4",
+28,
+0.68,
+"allein"
+],
+"frei/pad Ansage Drei Zwei Eins Go F": [
+"C#4",
+27,
+0.8,
+"allein"
+],
+"frei/pad Ansage Drei Zwei Eins Go M": [
+"D#4",
+-30,
+0.99,
+"allein"
+],
+"frei/pad Ansage Flawless Victory": [
+"D#2",
+17,
+0.6,
+"allein"
+],
+"frei/pad Ansage Go Go Go M": [
+"F4",
+-4,
+0.86,
+"ok"
+],
+"frei/pad Ansage Hurry Up M": [
+"E4",
+-25,
+0.8,
+"allein"
+],
+"frei/pad Ansage Level Up F": [
+"F#4",
+21,
+0.58,
+"allein"
+],
+"frei/pad Ansage Level Up M": [
+"C#4",
+11,
+0.74,
+"allein"
+],
+"frei/pad Ansage Mission Completed F": [
+"G4",
+-6,
+0.68,
+"allein"
+],
+"frei/pad Ansage Objective Achieved M": [
+"H3",
+-23,
+0.6,
+"allein"
+],
+"frei/pad Ansage Ready": [
+"E2",
+-12,
+0.66,
+"allein"
+],
+"frei/pad Ansage Ready F": [
+"C4",
+-39,
+0.94,
+"ok"
+],
+"frei/pad Ansage Set M": [
+"D#4",
+23,
+0.58,
+"allein"
+],
+"frei/pad Ansage Time Over M": [
+"C#4",
+-35,
+0.76,
+"allein"
+],
+"frei/pad Ansage Wrong M": [
+"A#3",
+-31,
+0.6,
+"allein"
+],
+"frei/pad Ansage You Win M": [
+"D#4",
+34,
+0.7,
+"allein"
+],
+"frei/pad Computer": [
+"A5",
+-25,
+0.71,
+"allein"
+],
+"frei/pad Dreiklang": [
+"D4",
+-4,
+0.71,
+"ok"
+],
+"frei/pad Großer Laser": [
+"G#2",
+10,
+0.89,
+"ok"
+],
+"frei/pad Kraftfeld": [
+"C#3",
+-7,
+0.96,
+"ok"
+],
+"frei/pad Lesung Adler Change Places": [
+"D3",
+45,
+0.6,
+"allein"
+],
+"frei/pad Lesung Adler Divine Completeness": [
+"C3",
+-7,
+0.78,
+"allein"
+],
+"frei/pad Lesung Adler Fallen As He Did": [
+"H2",
+13,
+0.95,
+"allein"
+],
+"frei/pad Lesung Adler Far More": [
+"G3",
+0,
+0.99,
+"allein"
+],
+"frei/pad Lesung Adler Forgiveness": [
+"A#2",
+1,
+0.6,
+"allein"
+],
+"frei/pad Lesung Adler Good And Goodness": [
+"D#3",
+-49,
+0.96,
+"allein"
+],
+"frei/pad Lesung Adler Great Secret": [
+"C#3",
+34,
+0.6,
+"allein"
+],
+"frei/pad Lesung Adler Human Shape": [
+"H2",
+-34,
+0.69,
+"allein"
+],
+"frei/pad Lesung Adler Nirvana": [
+"D3",
+-43,
+0.72,
+"allein"
+],
+"frei/pad Lesung Adler Sin In The Abstract": [
+"D#3",
+-39,
+0.83,
+"allein"
+],
+"frei/pad Lesung Adler The Contradiction": [
+"C#3",
+-12,
+0.77,
+"allein"
+],
+"frei/pad Lesung Adler Theory In The Air": [
+"E3",
+-26,
+0.6,
+"allein"
+],
+"frei/pad Lesung Adler Thy Last Hour": [
+"G#3",
+13,
+0.72,
+"ok"
+],
+"frei/pad Lesung Adler To The Finish": [
+"G2",
+-13,
+0.6,
+"allein"
+],
+"frei/pad Lesung Adler Tough Fibre": [
+"D#3",
+-30,
+0.78,
+"allein"
+],
+"frei/pad Lesung Adler Truly Two": [
+"C#3",
+30,
+0.96,
+"allein"
+],
+"frei/pad Lesung Adler Ultimate End": [
+"D#3",
+44,
+0.79,
+"allein"
+],
+"frei/pad Lesung Adler What We Have Been": [
+"C3",
+-8,
+0.93,
+"allein"
+],
+"frei/pad Lesung Anaxagoras All Together": [
+"A2",
+35,
+0.75,
+"allein"
+],
+"frei/pad Lesung Anaxagoras Hair": [
+"C#3",
+-28,
+0.77,
+"allein"
+],
+"frei/pad Lesung Anaxagoras Mingling": [
+"H2",
+13,
+0.74,
+"allein"
+],
+"frei/pad Lesung Anaxagoras Portion Of Everything": [
+"A#2",
+14,
+0.6,
+"allein"
+],
+"frei/pad Lesung Anaxagoras Vision Of The Unseen": [
+"H2",
+40,
+0.7,
+"allein"
+],
+"frei/pad Lesung Ballade Any Food": [
+"H3",
+28,
+0.6,
+"allein"
+],
+"frei/pad Lesung Ballade Apollo": [
+"A#3",
+-36,
+0.84,
+"allein"
+],
+"frei/pad Lesung Ballade Beg Your Bacon": [
+"F#3",
+-41,
+0.9,
+"allein"
+],
+"frei/pad Lesung Ballade Bloody Wars": [
+"G3",
+30,
+0.63,
+"allein"
+],
+"frei/pad Lesung Ballade Box Of Gold": [
+"A3",
+24,
+0.94,
+"allein"
+],
+"frei/pad Lesung Ballade Breakfast": [
+"A3",
+32,
+0.99,
+"ok"
+],
+"frei/pad Lesung Ballade Bushy Tail": [
+"C4",
+-19,
+0.77,
+"allein"
+],
+"frei/pad Lesung Ballade Ding Dong": [
+"E4",
+4,
+0.72,
+"allein"
+],
+"frei/pad Lesung Ballade Ghosts And Shadows": [
+"A#3",
+-11,
+0.82,
+"allein"
+],
+"frei/pad Lesung Ballade Hey Down": [
+"C4",
+-16,
+0.98,
+"unsicher",
+61.27,
+0.893
+],
+"frei/pad Lesung Ballade Horse Of Air": [
+"H3",
+-47,
+0.6,
+"allein"
+],
+"frei/pad Lesung Ballade Injure Nothing": [
+"F#3",
+-24,
+0.6,
+"allein"
+],
+"frei/pad Lesung Ballade Moustache": [
+"A2",
+-3,
+0.6,
+"allein"
+],
+"frei/pad Lesung Ballade Never Despair": [
+"G3",
+-20,
+0.98,
+"allein"
+],
+"frei/pad Lesung Ballade Never Waked": [
+"A#3",
+37,
+0.98,
+"allein"
+],
+"frei/pad Lesung Ballade Three Ravens": [
+"G#3",
+33,
+0.99,
+"unsicher",
+57.55,
+0.879
+],
+"frei/pad Lesung Ballade Tom Rhinoceros": [
+"A#3",
+50,
+0.79,
+"allein"
+],
+"frei/pad Lesung Ballade Twinkydoodle": [
+"G#3",
+37,
+0.6,
+"allein"
+],
+"frei/pad Lesung Ballade Wholesome Hunger": [
+"A3",
+-9,
+0.74,
+"unsicher",
+59.82,
+0.802
+],
+"frei/pad Lesung Ballade Will Decay": [
+"G#3",
+4,
+0.77,
+"allein"
+],
+"frei/pad Lesung Ballade World's End": [
+"C4",
+41,
+0.99,
+"allein"
+],
+"frei/pad Lesung Ballade Yo Ho Ho": [
+"G4",
+19,
+0.7,
+"allein"
+],
+"frei/pad Lesung Bierce Colors We Cannot See": [
+"C#3",
+43,
+0.98,
+"ok"
+],
+"frei/pad Lesung Bond No Emptiness": [
+"H3",
+-17,
+0.6,
+"allein"
+],
+"frei/pad Lesung Bond Our Universe": [
+"C4",
+44,
+0.69,
+"ok"
+],
+"frei/pad Lesung Bond Out Of The Silence": [
+"H3",
+-25,
+0.6,
+"allein"
+],
+"frei/pad Lesung Bova Many Voices": [
+"D3",
+45,
+0.59,
+"allein"
+],
+"frei/pad Lesung Bova Strangely Real": [
+"H2",
+-14,
+0.81,
+"allein"
+],
+"frei/pad Lesung Bova Weird Sense": [
+"G#2",
+7,
+0.83,
+"allein"
+],
+"frei/pad Lesung Carroll Absolute Blank": [
+"G#2",
+39,
+0.62,
+"allein"
+],
+"frei/pad Lesung Carroll Absolute Prostration": [
+"D3",
+0,
+0.84,
+"allein"
+],
+"frei/pad Lesung Carroll An Idiot": [
+"A2",
+36,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll Boojum": [
+"D#2",
+30,
+0.61,
+"allein"
+],
+"frei/pad Lesung Carroll But A Thought": [
+"F3",
+40,
+0.83,
+"allein"
+],
+"frei/pad Lesung Carroll But The Brain": [
+"C2",
+-34,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll Cheese Of Chalk": [
+"C#4",
+-16,
+0.96,
+"allein"
+],
+"frei/pad Lesung Carroll Choose The Sea": [
+"C#3",
+-6,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll Courage Is Perfect": [
+"A#2",
+45,
+0.75,
+"allein"
+],
+"frei/pad Lesung Carroll Engaging": [
+"A#3",
+-37,
+0.99,
+"allein"
+],
+"frei/pad Lesung Carroll Failed Entirely": [
+"A2",
+-11,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll Forgotten His Name": [
+"C#3",
+-40,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll Full Of Blubber": [
+"H2",
+-21,
+0.85,
+"allein"
+],
+"frei/pad Lesung Carroll Gibber": [
+"D4",
+-46,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll Guilty": [
+"C3",
+-4,
+0.62,
+"allein"
+],
+"frei/pad Lesung Carroll Have I Slept": [
+"F4",
+-6,
+0.72,
+"allein"
+],
+"frei/pad Lesung Carroll Jubjub": [
+"C#2",
+-5,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll Little Souls": [
+"D4",
+-41,
+0.71,
+"allein"
+],
+"frei/pad Lesung Carroll Saddest Music": [
+"A#2",
+47,
+0.6,
+"unsicher",
+48.48,
+0.8
+],
+"frei/pad Lesung Carroll Sailed Backwards": [
+"C3",
+48,
+0.7,
+"allein"
+],
+"frei/pad Lesung Carroll Sensation": [
+"C3",
+-5,
+0.98,
+"allein"
+],
+"frei/pad Lesung Carroll Seventy Years": [
+"C3",
+-25,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll Silence Supreme": [
+"F2",
+-38,
+0.93,
+"ok"
+],
+"frei/pad Lesung Carroll Strangeness": [
+"E4",
+-38,
+0.98,
+"allein"
+],
+"frei/pad Lesung Carroll Striking A Light": [
+"D2",
+42,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll The More Exceeds": [
+"A#3",
+-22,
+0.86,
+"ok"
+],
+"frei/pad Lesung Carroll Three Times": [
+"F3",
+45,
+0.68,
+"allein"
+],
+"frei/pad Lesung Carroll Toasted Cheese": [
+"D#2",
+-18,
+0.66,
+"allein"
+],
+"frei/pad Lesung Carroll Toothache": [
+"C4",
+9,
+0.66,
+"allein"
+],
+"frei/pad Lesung Carroll Try All That You Don't": [
+"E2",
+-10,
+0.85,
+"allein"
+],
+"frei/pad Lesung Carroll Unpleasant People": [
+"F#3",
+-22,
+0.77,
+"allein"
+],
+"frei/pad Lesung Carroll Utter Inanity": [
+"A#2",
+36,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll Vanish Away": [
+"E2",
+-24,
+0.6,
+"allein"
+],
+"frei/pad Lesung Carroll What's O'Clock": [
+"C4",
+-25,
+0.99,
+"allein"
+],
+"frei/pad Lesung Carroll Wings": [
+"F#4",
+-38,
+0.8,
+"allein"
+],
+"frei/pad Lesung Carroll X Squared": [
+"F#3",
+10,
+0.68,
+"allein"
+],
+"frei/pad Lesung Causey Splendid Dream": [
+"D3",
+27,
+0.84,
+"allein"
+],
+"frei/pad Lesung Causey Strip A Man": [
+"F#3",
+37,
+0.78,
+"allein"
+],
+"frei/pad Lesung Chesterton A Drum": [
+"C3",
+-23,
+0.66,
+"allein"
+],
+"frei/pad Lesung Chesterton A Good Murder": [
+"D3",
+33,
+0.73,
+"allein"
+],
+"frei/pad Lesung Chesterton A Hundred Arts": [
+"H2",
+24,
+0.6,
+"allein"
+],
+"frei/pad Lesung Chesterton A Toy And A Trick": [
+"C3",
+-45,
+0.75,
+"allein"
+],
+"frei/pad Lesung Chesterton Abolishes Something": [
+"F#3",
+-39,
+0.97,
+"allein"
+],
+"frei/pad Lesung Chesterton Beetroots": [
+"F3",
+-19,
+0.78,
+"unsicher",
+55.08,
+0.897
+],
+"frei/pad Lesung Chesterton Cosmic Conspirators": [
+"F3",
+32,
+0.57,
+"allein"
+],
+"frei/pad Lesung Chesterton Easy To Please": [
+"F#3",
+18,
+0.6,
+"allein"
+],
+"frei/pad Lesung Chesterton Extraordinary Visions": [
+"H2",
+26,
+0.7,
+"allein"
+],
+"frei/pad Lesung Chesterton Has Shape": [
+"E3",
+-46,
+0.6,
+"allein"
+],
+"frei/pad Lesung Chesterton Humorous": [
+"E3",
+-2,
+0.6,
+"allein"
+],
+"frei/pad Lesung Chesterton Laughable Whale": [
+"A3",
+19,
+0.81,
+"allein"
+],
+"frei/pad Lesung Chesterton Like An Eagle": [
+"E3",
+2,
+0.74,
+"allein"
+],
+"frei/pad Lesung Chesterton No Metaphors": [
+"E3",
+-18,
+0.81,
+"allein"
+],
+"frei/pad Lesung Chesterton Not Been Granted": [
+"F3",
+20,
+0.64,
+"allein"
+],
+"frei/pad Lesung Chesterton Order Stars": [
+"F3",
+-14,
+0.93,
+"allein"
+],
+"frei/pad Lesung Chesterton Pagoda Of Hats": [
+"H3",
+47,
+0.6,
+"allein"
+],
+"frei/pad Lesung Chesterton Paint Before Draw": [
+"D3",
+29,
+0.6,
+"allein"
+],
+"frei/pad Lesung Chesterton Pigs Can Fly": [
+"D#3",
+-43,
+0.6,
+"allein"
+],
+"frei/pad Lesung Chesterton Powers Of A Saint": [
+"G3",
+13,
+0.96,
+"ok"
+],
+"frei/pad Lesung Chesterton Price Of Humility": [
+"A#3",
+3,
+0.83,
+"allein"
+],
+"frei/pad Lesung Chesterton Proper Use": [
+"E3",
+23,
+0.6,
+"allein"
+],
+"frei/pad Lesung Chesterton Ten Hats": [
+"A#3",
+15,
+0.6,
+"allein"
+],
+"frei/pad Lesung Chesterton The Nursery": [
+"E3",
+0,
+0.85,
+"allein"
+],
+"frei/pad Lesung Chesterton Unable To Wander": [
+"F3",
+-37,
+0.79,
+"allein"
+],
+"frei/pad Lesung Colin Mind Stimulated": [
+"A#2",
+29,
+0.6,
+"allein"
+],
+"frei/pad Lesung Del Rey Weary Of Earth": [
+"E3",
+24,
+0.67,
+"allein"
+],
+"frei/pad Lesung Emmons Soul Is Material": [
+"C3",
+6,
+0.6,
+"allein"
+],
+"frei/pad Lesung Empedokles Solitude": [
+"F2",
+-34,
+0.77,
+"allein"
+],
+"frei/pad Lesung Empedokles Strange Place": [
+"G2",
+-1,
+0.61,
+"allein"
+],
+"frei/pad Lesung Empedokles Will Of Chance": [
+"C#3",
+7,
+0.76,
+"allein"
+],
+"frei/pad Lesung Feminismus Arranged To Suit Men": [
+"F#3",
+-38,
+0.86,
+"allein"
+],
+"frei/pad Lesung Feminismus Bald Headed": [
+"C#3",
+-44,
+0.64,
+"allein"
+],
+"frei/pad Lesung Feminismus Better Not Worse": [
+"E4",
+15,
+0.69,
+"allein"
+],
+"frei/pad Lesung Feminismus Complementary Halves": [
+"C4",
+-31,
+0.6,
+"allein"
+],
+"frei/pad Lesung Feminismus Divided Whole": [
+"A3",
+1,
+0.97,
+"allein"
+],
+"frei/pad Lesung Feminismus Do Not Want Pockets": [
+"G3",
+-24,
+0.6,
+"allein"
+],
+"frei/pad Lesung Feminismus Economic Basis": [
+"H2",
+-23,
+0.73,
+"allein"
+],
+"frei/pad Lesung Feminismus Enslaved": [
+"F3",
+7,
+0.83,
+"allein"
+],
+"frei/pad Lesung Feminismus Equal Not Slave": [
+"C#4",
+0,
+0.73,
+"allein"
+],
+"frei/pad Lesung Feminismus Equal Of Any Poet": [
+"G3",
+-13,
+0.72,
+"ok"
+],
+"frei/pad Lesung Feminismus Equal Terms": [
+"A#3",
+48,
+0.6,
+"allein"
+],
+"frei/pad Lesung Feminismus Except A Man": [
+"F#3",
+5,
+0.75,
+"allein"
+],
+"frei/pad Lesung Feminismus Free Creature": [
+"D#3",
+19,
+0.79,
+"allein"
+],
+"frei/pad Lesung Feminismus In No Way Inferior": [
+"A3",
+21,
+0.99,
+"allein"
+],
+"frei/pad Lesung Feminismus Infallibility": [
+"G3",
+-27,
+0.82,
+"allein"
+],
+"frei/pad Lesung Feminismus Jobs Back": [
+"F#3",
+17,
+0.72,
+"allein"
+],
+"frei/pad Lesung Feminismus Keep A Secret": [
+"D#4",
+-38,
+0.74,
+"allein"
+],
+"frei/pad Lesung Feminismus Law Unaltered": [
+"A3",
+11,
+0.85,
+"allein"
+],
+"frei/pad Lesung Feminismus Longing To Be Free": [
+"E3",
+15,
+0.89,
+"allein"
+],
+"frei/pad Lesung Feminismus Manly Man": [
+"F#4",
+11,
+0.94,
+"allein"
+],
+"frei/pad Lesung Feminismus Men Triumph": [
+"E3",
+25,
+0.6,
+"allein"
+],
+"frei/pad Lesung Feminismus Merely A Thing": [
+"C#4",
+34,
+0.64,
+"allein"
+],
+"frei/pad Lesung Feminismus Never Be Slaves": [
+"H3",
+-20,
+0.81,
+"allein"
+],
+"frei/pad Lesung Feminismus No Home": [
+"F#3",
+-9,
+0.67,
+"allein"
+],
+"frei/pad Lesung Feminismus Not Inferior": [
+"C#3",
+5,
+0.71,
+"allein"
+],
+"frei/pad Lesung Feminismus Not The Train": [
+"C#3",
+37,
+0.84,
+"allein"
+],
+"frei/pad Lesung Feminismus Pardoned Crook": [
+"G#2",
+-48,
+0.6,
+"allein"
+],
+"frei/pad Lesung Feminismus Patriotic Angels": [
+"D3",
+36,
+0.72,
+"allein"
+],
+"frei/pad Lesung Feminismus Price Of Pride": [
+"A2",
+8,
+0.82,
+"allein"
+],
+"frei/pad Lesung Feminismus Sex War": [
+"A3",
+-1,
+0.95,
+"allein"
+],
+"frei/pad Lesung Feminismus Soul Of Sappho": [
+"H3",
+44,
+0.6,
+"allein"
+],
+"frei/pad Lesung Feminismus The Armory": [
+"F#3",
+-13,
+0.6,
+"allein"
+],
+"frei/pad Lesung Feminismus The Word Different": [
+"H3",
+-36,
+0.69,
+"allein"
+],
+"frei/pad Lesung Feminismus Thinking Animal": [
+"A3",
+-49,
+0.64,
+"allein"
+],
+"frei/pad Lesung Feminismus Three Times": [
+"A3",
+6,
+0.94,
+"allein"
+],
+"frei/pad Lesung Feminismus Tyrannies Afar": [
+"G#3",
+-16,
+0.6,
+"allein"
+],
+"frei/pad Lesung Feminismus Unfit For Government": [
+"H3",
+-17,
+0.93,
+"allein"
+],
+"frei/pad Lesung Feminismus What Is Feminism": [
+"F#3",
+-18,
+0.6,
+"allein"
+],
+"frei/pad Lesung Feminismus What Men Believe": [
+"G#3",
+4,
+0.7,
+"allein"
+],
+"frei/pad Lesung Hall Artificial Flesh": [
+"A2",
+2,
+0.6,
+"allein"
+],
+"frei/pad Lesung Hall Consciousness": [
+"H2",
+2,
+0.6,
+"allein"
+],
+"frei/pad Lesung Harris Grain Of Sand": [
+"G#3",
+9,
+0.77,
+"allein"
+],
+"frei/pad Lesung Harris Interstellar Space": [
+"A3",
+30,
+0.81,
+"ok"
+],
+"frei/pad Lesung Harris Microscope": [
+"G3",
+-6,
+0.87,
+"allein"
+],
+"frei/pad Lesung Harris Other Universes": [
+"G#3",
+8,
+0.99,
+"allein"
+],
+"frei/pad Lesung Harris Pleasurable": [
+"A#3",
+-45,
+0.67,
+"allein"
+],
+"frei/pad Lesung Harris What Is Life": [
+"F3",
+-5,
+0.82,
+"allein"
+],
+"frei/pad Lesung Harris Wonderful Potion": [
+"G3",
+-30,
+0.64,
+"allein"
+],
+"frei/pad Lesung Harrison One Universe": [
+"C3",
+34,
+0.76,
+"allein"
+],
+"frei/pad Lesung Harrison Subjective": [
+"C#3",
+5,
+0.84,
+"allein"
+],
+"frei/pad Lesung Heraklit All Things Are One": [
+"D#3",
+-13,
+0.6,
+"allein"
+],
+"frei/pad Lesung Heraklit Bad Witnesses": [
+"C#3",
+26,
+0.79,
+"ok"
+],
+"frei/pad Lesung Heraklit Beautiful Harmony": [
+"D3",
+-39,
+0.66,
+"allein"
+],
+"frei/pad Lesung Heraklit Beginning And End": [
+"D3",
+-12,
+0.6,
+"allein"
+],
+"frei/pad Lesung Heraklit Bow And Lyre": [
+"C3",
+34,
+0.6,
+"allein"
+],
+"frei/pad Lesung Heraklit Character": [
+"D#3",
+19,
+0.56,
+"allein"
+],
+"frei/pad Lesung Heraklit Child Playing": [
+"C#3",
+-7,
+0.96,
+"allein"
+],
+"frei/pad Lesung Heraklit Death Of Earth": [
+"E3",
+-5,
+0.79,
+"allein"
+],
+"frei/pad Lesung Heraklit Dogs Bark": [
+"D3",
+28,
+0.95,
+"ok"
+],
+"frei/pad Lesung Heraklit Exchanged For Fire": [
+"C3",
+12,
+0.6,
+"ok"
+],
+"frei/pad Lesung Heraklit Gold Seekers": [
+"C#3",
+-12,
+0.6,
+"unsicher",
+53.72,
+0.854
+],
+"frei/pad Lesung Heraklit If You Do Not Hope": [
+"D#3",
+-8,
+0.75,
+"allein"
+],
+"frei/pad Lesung Heraklit Immortals Are Mortal": [
+"D#3",
+-17,
+0.78,
+"allein"
+],
+"frei/pad Lesung Heraklit Limits Of The Soul": [
+"D#3",
+9,
+0.56,
+"allein"
+],
+"frei/pad Lesung Heraklit Neither Plainly": [
+"D3",
+1,
+0.89,
+"allein"
+],
+"frei/pad Lesung Heraklit One Day": [
+"D3",
+48,
+0.93,
+"unsicher",
+50.09,
+0.762
+],
+"frei/pad Lesung Heraklit One End": [
+"F3",
+-29,
+0.66,
+"allein"
+],
+"frei/pad Lesung Heraklit One Wisdom": [
+"F3",
+-25,
+0.6,
+"allein"
+],
+"frei/pad Lesung Heraklit One World": [
+"H2",
+20,
+0.67,
+"allein"
+],
+"frei/pad Lesung Heraklit Same River": [
+"G3",
+41,
+0.73,
+"allein"
+],
+"frei/pad Lesung Heraklit Sickness": [
+"H2",
+44,
+0.6,
+"allein"
+],
+"frei/pad Lesung Heraklit Strife Is Right": [
+"D3",
+35,
+0.6,
+"allein"
+],
+"frei/pad Lesung Heraklit Sun Is New": [
+"D#3",
+-3,
+0.64,
+"allein"
+],
+"frei/pad Lesung Heraklit War Is The Father": [
+"C#3",
+-17,
+0.97,
+"allein"
+],
+"frei/pad Lesung Heraklit Way Up And Down": [
+"C3",
+26,
+0.71,
+"ok"
+],
+"frei/pad Lesung Heraklit We Are And Are Not": [
+"A#2",
+30,
+0.6,
+"ok"
+],
+"frei/pad Lesung Hume Abstract Reasoning": [
+"E3",
+35,
+0.6,
+"allein"
+],
+"frei/pad Lesung Hume Glide Away": [
+"E2",
+31,
+0.85,
+"allein"
+],
+"frei/pad Lesung Hume Inflamed Imagination": [
+"C#4",
+37,
+0.6,
+"allein"
+],
+"frei/pad Lesung Hume Matter Of Fact": [
+"G#2",
+10,
+0.6,
+"ok"
+],
+"frei/pad Lesung Hume Theatre": [
+"G2",
+6,
+0.6,
+"allein"
+],
+"frei/pad Lesung Hume True Sceptic": [
+"D3",
+-19,
+0.6,
+"unsicher",
+49.15,
+0.792
+],
+"frei/pad Lesung Hypnose Beings All About": [
+"F#2",
+50,
+0.6,
+"allein"
+],
+"frei/pad Lesung Hypnose Believe Anything": [
+"A2",
+-26,
+0.6,
+"ok"
+],
+"frei/pad Lesung Hypnose Consciousness Lost": [
+"H2",
+-2,
+0.62,
+"allein"
+],
+"frei/pad Lesung Hypnose Imaginary Beings": [
+"G#2",
+-47,
+0.89,
+"allein"
+],
+"frei/pad Lesung Hypnose Intensely Cold": [
+"C3",
+-11,
+0.69,
+"allein"
+],
+"frei/pad Lesung Hypnose Intoxication": [
+"A2",
+4,
+0.72,
+"allein"
+],
+"frei/pad Lesung Hypnose Mesmerism": [
+"G#2",
+-12,
+0.66,
+"allein"
+],
+"frei/pad Lesung Hypnose Mighty Chord": [
+"F2",
+30,
+0.6,
+"allein"
+],
+"frei/pad Lesung Hypnose Obey Suggestions": [
+"D3",
+21,
+0.6,
+"allein"
+],
+"frei/pad Lesung Hypnose Stand Still": [
+"F#2",
+-31,
+0.63,
+"allein"
+],
+"frei/pad Lesung Kapfer Blackness": [
+"C3",
+38,
+0.6,
+"allein"
+],
+"frei/pad Lesung Kapfer Consciousness": [
+"D#3",
+-47,
+0.94,
+"allein"
+],
+"frei/pad Lesung Kapfer Intoxicated": [
+"D#3",
+0,
+0.6,
+"allein"
+],
+"frei/pad Lesung Kapfer Something Snapped": [
+"H2",
+-10,
+0.58,
+"allein"
+],
+"frei/pad Lesung Lovecraft No Reality": [
+"F3",
+-46,
+0.6,
+"allein"
+],
+"frei/pad Lesung Lovecraft Reality Or Illusion": [
+"A#2",
+-3,
+0.58,
+"allein"
+],
+"frei/pad Lesung MacApp Better Than You Imagine": [
+"F#3",
+32,
+0.6,
+"allein"
+],
+"frei/pad Lesung MacApp Buoyant": [
+"C#3",
+33,
+0.67,
+"allein"
+],
+"frei/pad Lesung MacApp Integrated": [
+"D3",
+-40,
+0.79,
+"allein"
+],
+"frei/pad Lesung MacApp Understanding Came": [
+"D3",
+-10,
+0.64,
+"allein"
+],
+"frei/pad Lesung Menschlich All Human Beings Alike": [
+"C#3",
+20,
+0.6,
+"allein"
+],
+"frei/pad Lesung Menschlich Before We Observe It": [
+"D3",
+21,
+0.67,
+"allein"
+],
+"frei/pad Lesung Menschlich Being Different": [
+"D3",
+-18,
+0.6,
+"allein"
+],
+"frei/pad Lesung Menschlich Equal Rights": [
+"D#3",
+-45,
+0.6,
+"allein"
+],
+"frei/pad Lesung Menschlich Football For Women": [
+"G#3",
+-29,
+0.85,
+"allein"
+],
+"frei/pad Lesung Menschlich Human Kindness": [
+"E4",
+36,
+0.71,
+"allein"
+],
+"frei/pad Lesung Menschlich Mantle Of Glory": [
+"D3",
+-4,
+0.6,
+"allein"
+],
+"frei/pad Lesung Menschlich Responded To The Need": [
+"E4",
+0,
+0.66,
+"allein"
+],
+"frei/pad Lesung Menschlich Rights Of The Few": [
+"C#3",
+-13,
+0.79,
+"allein"
+],
+"frei/pad Lesung Menschlich Self-Evident": [
+"D#3",
+16,
+0.62,
+"allein"
+],
+"frei/pad Lesung Menschlich Some Talent": [
+"C3",
+6,
+0.61,
+"allein"
+],
+"frei/pad Lesung Menschlich Uncommonly Glad": [
+"D#4",
+5,
+0.94,
+"allein"
+],
+"frei/pad Lesung Menschlich Unity": [
+"C#3",
+-44,
+0.6,
+"allein"
+],
+"frei/pad Lesung Menschlich Without Pay": [
+"A#2",
+23,
+0.6,
+"ok"
+],
+"frei/pad Lesung Menschlich Women Will Go On": [
+"F#4",
+30,
+0.59,
+"allein"
+],
+"frei/pad Lesung Menschlich Wooden Fences": [
+"H3",
+27,
+0.71,
+"allein"
+],
+"frei/pad Lesung Menschlich Worth His Salt": [
+"D3",
+41,
+0.6,
+"allein"
+],
+"frei/pad Lesung Merwin Beautiful Dreams": [
+"D#3",
+35,
+0.6,
+"allein"
+],
+"frei/pad Lesung Merwin Clamor": [
+"G#2",
+50,
+0.55,
+"allein"
+],
+"frei/pad Lesung Merwin Economic Waste": [
+"H2",
+-49,
+0.87,
+"allein"
+],
+"frei/pad Lesung Merwin Frantic": [
+"H2",
+-48,
+0.6,
+"allein"
+],
+"frei/pad Lesung Merwin Habitual Use": [
+"G2",
+6,
+0.6,
+"allein"
+],
+"frei/pad Lesung Merwin Keep Himself Alive": [
+"G2",
+-49,
+0.58,
+"allein"
+],
+"frei/pad Lesung Merwin Moral Sense": [
+"H2",
+48,
+0.74,
+"allein"
+],
+"frei/pad Lesung Merwin Odds Are On The Drug": [
+"G3",
+21,
+0.73,
+"allein"
+],
+"frei/pad Lesung Merwin Six Truths": [
+"D3",
+7,
+0.6,
+"allein"
+],
+"frei/pad Lesung Miller A Fad": [
+"H3",
+-28,
+0.6,
+"allein"
+],
+"frei/pad Lesung Miller Afraid Of Mice": [
+"F3",
+-48,
+0.72,
+"allein"
+],
+"frei/pad Lesung Miller Beautiful Present": [
+"D3",
+33,
+0.6,
+"allein"
+],
+"frei/pad Lesung Miller Behave As If": [
+"H3",
+-16,
+0.99,
+"allein"
+],
+"frei/pad Lesung Miller Cease To Be": [
+"H3",
+-19,
+0.72,
+"allein"
+],
+"frei/pad Lesung Miller Corrupt Politics": [
+"D#3",
+-10,
+0.78,
+"allein"
+],
+"frei/pad Lesung Miller Face Of Nature": [
+"F#3",
+-20,
+0.6,
+"unsicher",
+52.32,
+0.791
+],
+"frei/pad Lesung Miller Hip Hip Hooray": [
+"F#3",
+2,
+0.77,
+"allein"
+],
+"frei/pad Lesung Miller Naughty Surd": [
+"D#3",
+44,
+0.71,
+"allein"
+],
+"frei/pad Lesung Miller Never Algebra": [
+"D#3",
+-19,
+0.71,
+"allein"
+],
+"frei/pad Lesung Miller No One Knows": [
+"E3",
+-27,
+0.6,
+"allein"
+],
+"frei/pad Lesung Miller No Poise": [
+"D#3",
+-8,
+0.61,
+"allein"
+],
+"frei/pad Lesung Miller Pockets": [
+"G3",
+-46,
+0.83,
+"ok"
+],
+"frei/pad Lesung Miller Reached On Foot": [
+"F#3",
+15,
+0.8,
+"allein"
+],
+"frei/pad Lesung Miller The Oak Tree": [
+"D4",
+-22,
+0.66,
+"allein"
+],
+"frei/pad Lesung Miller The Residue": [
+"F#3",
+27,
+0.97,
+"allein"
+],
+"frei/pad Lesung Miller Too Emotional": [
+"E4",
+24,
+0.93,
+"allein"
+],
+"frei/pad Lesung Miller Very Human Beings": [
+"E3",
+29,
+0.94,
+"allein"
+],
+"frei/pad Lesung Miller We Feel": [
+"F4",
+-26,
+0.66,
+"allein"
+],
+"frei/pad Lesung Miller You Know What": [
+"D#3",
+-2,
+0.6,
+"unsicher",
+51.94,
+0.774
+],
+"frei/pad Lesung Morrison Morphine": [
+"H2",
+20,
+0.97,
+"allein"
+],
+"frei/pad Lesung Morrison Spurious Happiness": [
+"D3",
+-35,
+0.8,
+"allein"
+],
+"frei/pad Lesung Nietzsche A Prison": [
+"G3",
+-30,
+0.6,
+"allein"
+],
+"frei/pad Lesung Nietzsche Abyss": [
+"A3",
+37,
+0.67,
+"ok"
+],
+"frei/pad Lesung Nietzsche Bad Character": [
+"A3",
+0,
+0.86,
+"allein"
+],
+"frei/pad Lesung Nietzsche Beyond Good And Evil": [
+"A3",
+11,
+0.84,
+"allein"
+],
+"frei/pad Lesung Nietzsche Cause And Effect": [
+"G3",
+-34,
+0.6,
+"allein"
+],
+"frei/pad Lesung Nietzsche Conserve Oneself": [
+"A#3",
+20,
+0.98,
+"allein"
+],
+"frei/pad Lesung Nietzsche Desires": [
+"H3",
+-47,
+0.99,
+"allein"
+],
+"frei/pad Lesung Nietzsche Echo": [
+"A#3",
+35,
+0.75,
+"allein"
+],
+"frei/pad Lesung Nietzsche Explained": [
+"E4",
+-14,
+0.99,
+"allein"
+],
+"frei/pad Lesung Nietzsche Falseness": [
+"D4",
+31,
+0.82,
+"allein"
+],
+"frei/pad Lesung Nietzsche Fetters": [
+"C4",
+-11,
+0.99,
+"allein"
+],
+"frei/pad Lesung Nietzsche Free Spirits": [
+"F3",
+36,
+0.82,
+"allein"
+],
+"frei/pad Lesung Nietzsche From Within": [
+"A#3",
+0,
+0.66,
+"allein"
+],
+"frei/pad Lesung Nietzsche Good Is No Longer Good": [
+"A#3",
+-6,
+0.6,
+"allein"
+],
+"frei/pad Lesung Nietzsche Goodness In Craft": [
+"H3",
+28,
+0.7,
+"unsicher",
+59.97,
+0.895
+],
+"frei/pad Lesung Nietzsche Great Sentiments": [
+"A#3",
+-37,
+0.77,
+"allein"
+],
+"frei/pad Lesung Nietzsche Interpretation": [
+"A#3",
+-27,
+0.6,
+"allein"
+],
+"frei/pad Lesung Nietzsche Knowledge": [
+"H3",
+-47,
+0.99,
+"allein"
+],
+"frei/pad Lesung Nietzsche Love Every Fate": [
+"C4",
+26,
+0.85,
+"allein"
+],
+"frei/pad Lesung Nietzsche Loves The Mask": [
+"C#4",
+41,
+0.82,
+"allein"
+],
+"frei/pad Lesung Nietzsche Mighty Unity": [
+"G#3",
+36,
+0.65,
+"allein"
+],
+"frei/pad Lesung Nietzsche Monsters": [
+"G#3",
+32,
+0.6,
+"allein"
+],
+"frei/pad Lesung Nietzsche Moral Phenomena": [
+"H3",
+18,
+0.84,
+"ok"
+],
+"frei/pad Lesung Nietzsche Music": [
+"C4",
+-40,
+0.73,
+"allein"
+],
+"frei/pad Lesung Nietzsche My Opinion": [
+"D4",
+-29,
+0.7,
+"allein"
+],
+"frei/pad Lesung Nietzsche Mythology": [
+"F#3",
+44,
+0.68,
+"allein"
+],
+"frei/pad Lesung Nietzsche Needs A Mask": [
+"G#3",
+17,
+0.85,
+"allein"
+],
+"frei/pad Lesung Nietzsche No Arguments": [
+"G#3",
+45,
+0.71,
+"allein"
+],
+"frei/pad Lesung Nietzsche Own Liberation": [
+"C#4",
+-46,
+0.99,
+"ok"
+],
+"frei/pad Lesung Nietzsche Own Tests": [
+"G3",
+-26,
+0.98,
+"ok"
+],
+"frei/pad Lesung Nietzsche Platonism": [
+"F#3",
+-19,
+0.6,
+"allein"
+],
+"frei/pad Lesung Nietzsche Refutable": [
+"G#3",
+6,
+0.69,
+"allein"
+],
+"frei/pad Lesung Nietzsche Stoicism": [
+"F3",
+-12,
+0.6,
+"allein"
+],
+"frei/pad Lesung Nietzsche The Devil": [
+"A3",
+-39,
+0.74,
+"allein"
+],
+"frei/pad Lesung Nietzsche The Very Few": [
+"G3",
+-30,
+0.56,
+"ok"
+],
+"frei/pad Lesung Nietzsche Ticklish": [
+"A#3",
+46,
+0.98,
+"allein"
+],
+"frei/pad Lesung Nietzsche Truth Is A Woman": [
+"D4",
+31,
+0.81,
+"allein"
+],
+"frei/pad Lesung Nietzsche Tyrannical Impulse": [
+"A3",
+-48,
+0.88,
+"allein"
+],
+"frei/pad Lesung Nietzsche Understood": [
+"H3",
+-43,
+0.98,
+"ok"
+],
+"frei/pad Lesung Nietzsche Untruth": [
+"G3",
+-4,
+0.6,
+"allein"
+],
+"frei/pad Lesung Nietzsche Wander": [
+"C#4",
+-31,
+0.99,
+"ok"
+],
+"frei/pad Lesung Nietzsche Will To Power": [
+"C4",
+50,
+0.97,
+"allein"
+],
+"frei/pad Lesung Nietzsche Will To Truth": [
+"H3",
+-13,
+0.6,
+"ok"
+],
+"frei/pad Lesung Norton Now He Awakens": [
+"A3",
+26,
+0.98,
+"allein"
+],
+"frei/pad Lesung Norton Second Life": [
+"D#4",
+-36,
+0.83,
+"allein"
+],
+"frei/pad Lesung Parmenides Borrowed Light": [
+"C#3",
+-48,
+0.6,
+"ok"
+],
+"frei/pad Lesung Parmenides Night And Day": [
+"C3",
+3,
+0.6,
+"allein"
+],
+"frei/pad Lesung Parmenides Thought And Being": [
+"G#2",
+48,
+0.91,
+"allein"
+],
+"frei/pad Lesung Piper Escaped Reality": [
+"A#3",
+-19,
+0.97,
+"allein"
+],
+"frei/pad Lesung Piper Whole Galaxies": [
+"D4",
+25,
+0.98,
+"allein"
+],
+"frei/pad Lesung Pythagoras Harmony And Number": [
+"C3",
+9,
+0.93,
+"allein"
+],
+"frei/pad Lesung Pythagoras Rhythm And Melody": [
+"C#3",
+29,
+0.84,
+"allein"
+],
+"frei/pad Lesung Pythagoras Sound And Silence": [
+"C3",
+-8,
+0.62,
+"allein"
+],
+"frei/pad Lesung Shelley Finger On His Lips": [
+"H2",
+-20,
+0.81,
+"allein"
+],
+"frei/pad Lesung Silverberg Daily Nightmare": [
+"H2",
+31,
+0.6,
+"allein"
+],
+"frei/pad Lesung Silverberg Delicious Soma": [
+"D#3",
+34,
+0.6,
+"allein"
+],
+"frei/pad Lesung Silverberg Epidemic Of Sanity": [
+"C3",
+-5,
+0.62,
+"allein"
+],
+"frei/pad Lesung Silverberg Gorgeous East": [
+"H2",
+45,
+0.64,
+"allein"
+],
+"frei/pad Lesung Silverberg Hedonism": [
+"A#2",
+-14,
+0.6,
+"allein"
+],
+"frei/pad Lesung Silverberg Higher Phase": [
+"A#2",
+0,
+0.69,
+"allein"
+],
+"frei/pad Lesung Silverberg Magic Wand": [
+"C3",
+40,
+0.6,
+"allein"
+],
+"frei/pad Lesung Silverberg One Big Dream": [
+"E3",
+-2,
+0.85,
+"allein"
+],
+"frei/pad Lesung Silverberg Perpetual Trip": [
+"G#2",
+-9,
+0.73,
+"allein"
+],
+"frei/pad Lesung Silverberg Reality Testers": [
+"H2",
+-39,
+0.6,
+"allein"
+],
+"frei/pad Lesung Silverberg Release The Emotions": [
+"H2",
+-22,
+0.6,
+"allein"
+],
+"frei/pad Lesung Silverberg Sink Or Fly": [
+"D#3",
+48,
+0.7,
+"allein"
+],
+"frei/pad Lesung Silverberg So High": [
+"G#2",
+34,
+0.74,
+"allein"
+],
+"frei/pad Lesung Silverberg Soaring Visionary": [
+"E3",
+-29,
+0.6,
+"allein"
+],
+"frei/pad Lesung Silverberg Stunning Ecstasy": [
+"H2",
+-21,
+0.6,
+"unsicher",
+47.14,
+0.772
+],
+"frei/pad Lesung Silverberg Union With Cosmos": [
+"A#2",
+31,
+0.58,
+"allein"
+],
+"frei/pad Lesung Silverberg Utopiate": [
+"A2",
+44,
+0.59,
+"allein"
+],
+"frei/pad Lesung Stangland Sleeping Pills": [
+"D3",
+17,
+0.85,
+"allein"
+],
+"frei/pad Lesung Stoker Senses Returned": [
+"A#3",
+26,
+0.98,
+"allein"
+],
+"frei/pad Lesung Stoker Vague Beginning": [
+"C4",
+23,
+0.8,
+"allein"
+],
+"frei/pad Lesung Warfield A Mind": [
+"A2",
+-25,
+0.6,
+"allein"
+],
+"frei/pad Lesung Warfield Appalling Spectacle": [
+"H2",
+33,
+0.95,
+"allein"
+],
+"frei/pad Lesung Warfield Die Not": [
+"A#2",
+-16,
+0.81,
+"allein"
+],
+"frei/pad Lesung Warfield Digestion": [
+"G2",
+22,
+0.6,
+"allein"
+],
+"frei/pad Lesung Warfield Give Us Life": [
+"A#2",
+-14,
+0.69,
+"allein"
+],
+"frei/pad Lesung Warfield Great Harvest": [
+"H2",
+22,
+0.82,
+"ok"
+],
+"frei/pad Lesung Warfield Greatly True": [
+"A#2",
+46,
+0.6,
+"allein"
+],
+"frei/pad Lesung Warfield In Our Sins": [
+"G2",
+-1,
+0.77,
+"allein"
+],
+"frei/pad Lesung Warfield Prayer Meeting": [
+"A2",
+34,
+0.7,
+"allein"
+],
+"frei/pad Lesung Warfield Repair Thou It": [
+"H2",
+-39,
+0.74,
+"ok"
+],
+"frei/pad Lesung Warfield Steam In It": [
+"A#2",
+-38,
+0.82,
+"allein"
+],
+"frei/pad Lesung Warfield Sucking The Honey": [
+"C3",
+24,
+0.85,
+"ok"
+],
+"frei/pad Lesung Xenophanes In The Beginning": [
+"A#3",
+45,
+0.98,
+"allein"
+],
+"frei/pad Lesung Xenophanes Incomprehensible": [
+"D3",
+-19,
+0.64,
+"allein"
+],
+"frei/pad Lesung Xenophanes Mind And Thought": [
+"C#3",
+45,
+0.81,
+"ok"
+],
+"frei/pad Lesung Xenophanes Their Gods": [
+"C#3",
+47,
+0.79,
+"allein"
+],
+"frei/pad Lesung Xenophanes Without Beginning": [
+"F#3",
+-36,
+0.6,
+"allein"
+],
+"frei/pad Lesung Zenon Nothing": [
+"C3",
+44,
+0.7,
+"allein"
+],
+"frei/pad Lufthorn 1": [
+"G2",
+4,
+0.58,
+"ok"
+],
+"frei/pad Lufthorn 2": [
+"D#2",
+2,
+0.75,
+"ok"
+],
+"frei/pad Lufthorn kurz": [
+"G#2",
+-7,
+0.62,
+"ok"
+],
+"frei/pad Phaser Auf": [
+"D5",
+-5,
+0.6,
+"ok"
+],
+"frei/pad Power Up 1": [
+"A#5",
+6,
+0.83,
+"allein"
+],
+"frei/pad Power Up 2": [
+"F#3",
+1,
+0.8,
+"allein"
+],
+"frei/pad Satz Der Arzt schwieg": [
+"D3",
+35,
+0.6,
+"allein"
+],
+"frei/pad Satz Irgendwoher": [
+"G#3",
+-2,
+0.6,
+"allein"
+],
+"frei/pad Satz Komm geh weg": [
+"H3",
+-46,
+0.97,
+"allein"
+],
+"frei/pad Satz Kurz und schmerzlos": [
+"H3",
+-34,
+0.68,
+"allein"
+],
+"frei/pad Satz Nein du Genie": [
+"E3",
+27,
+0.6,
+"allein"
+],
+"frei/pad Satz Neues Zeitalter": [
+"G3",
+28,
+0.93,
+"allein"
+],
+"frei/pad Satz Oh oh oh": [
+"G#3",
+-6,
+0.57,
+"allein"
+],
+"frei/pad Satz Pinocchio": [
+"A#3",
+-30,
+0.77,
+"allein"
+],
+"frei/pad Satz Poetisch": [
+"F#3",
+3,
+0.86,
+"unsicher",
+55.0,
+0.804
+],
+"frei/pad Satz Um Mitternacht": [
+"F#3",
+45,
+0.6,
+"ok"
+],
+"frei/pad Satz Weder noch": [
+"G#3",
+37,
+0.6,
+"allein"
+],
+"frei/pad Satz Wieder atmen": [
+"A3",
+-44,
+0.8,
+"allein"
+],
+"frei/pad Satz Woher das Geld": [
+"F3",
+48,
+0.94,
+"unsicher",
+53.99,
+0.756
+],
+"frei/pad Satz Zombie": [
+"E3",
+26,
+0.79,
+"ok"
+],
+"frei/pad Trash Alles Leben auslöschen": [
+"G3",
+27,
+0.83,
+"allein"
+],
+"frei/pad Trash Berühren sich nicht": [
+"G3",
+1,
+0.69,
+"allein"
+],
+"frei/pad Trash Biomüll": [
+"G3",
+9,
+0.87,
+"allein"
+],
+"frei/pad Trash Canyons": [
+"F#3",
+17,
+0.62,
+"allein"
+],
+"frei/pad Trash Chill-Out-Schiene": [
+"F3",
+1,
+0.6,
+"allein"
+],
+"frei/pad Trash Der Embryo ist gekrümmt": [
+"F3",
+-24,
+0.6,
+"allein"
+],
+"frei/pad Trash Der Stöpsel": [
+"F3",
+-28,
+0.94,
+"allein"
+],
+"frei/pad Trash Die Band löste sich auf": [
+"F3",
+41,
+0.6,
+"ok"
+],
+"frei/pad Trash Die Diskussionen dauern an": [
+"F#3",
+23,
+0.82,
+"allein"
+],
+"frei/pad Trash Die jungen Leute gehen weg": [
+"F#3",
+12,
+0.84,
+"allein"
+],
+"frei/pad Trash Europa hilfreich": [
+"D#3",
+-39,
+0.6,
+"allein"
+],
+"frei/pad Trash Frau Kommissionspräsidentin": [
+"F#3",
+49,
+0.93,
+"allein"
+],
+"frei/pad Trash Frau Oomen-Ruijten bitte": [
+"G#3",
+-11,
+0.6,
+"allein"
+],
+"frei/pad Trash Fräsmaschine": [
+"A#3",
+-10,
+0.79,
+"allein"
+],
+"frei/pad Trash Gespött der Medien": [
+"F#3",
+-28,
+0.67,
+"allein"
+],
+"frei/pad Trash Getriebeöl": [
+"F#3",
+43,
+0.68,
+"allein"
+],
+"frei/pad Trash Herausforderungen": [
+"C4",
+12,
+0.83,
+"allein"
+],
+"frei/pad Trash Herzlichen Glückwunsch": [
+"A#3",
+29,
+0.6,
+"allein"
+],
+"frei/pad Trash Ich verstehe das nicht": [
+"A#3",
+-44,
+0.6,
+"allein"
+],
+"frei/pad Trash Kein Bezugspunkt": [
+"F3",
+6,
+0.79,
+"allein"
+],
+"frei/pad Trash Keine Trumpffarbe": [
+"D3",
+38,
+0.6,
+"allein"
+],
+"frei/pad Trash Keinerlei Entscheidung": [
+"H3",
+42,
+0.84,
+"allein"
+],
+"frei/pad Trash Kofferraum": [
+"G#3",
+44,
+0.6,
+"allein"
+],
+"frei/pad Trash Lautstärkeregler": [
+"E3",
+-46,
+0.6,
+"allein"
+],
+"frei/pad Trash Logik modifiziert": [
+"G3",
+-35,
+0.71,
+"allein"
+],
+"frei/pad Trash Mogli weigert sich": [
+"F3",
+20,
+0.69,
+"allein"
+],
+"frei/pad Trash Myon-Kammern": [
+"F3",
+6,
+0.68,
+"allein"
+],
+"frei/pad Trash Neujahr in Bangladesch": [
+"F3",
+-41,
+0.6,
+"allein"
+],
+"frei/pad Trash Neunkirchen-Seelscheid": [
+"F#3",
+9,
+0.79,
+"allein"
+],
+"frei/pad Trash Nicht alleine gewinnen": [
+"G3",
+-34,
+0.83,
+"allein"
+],
+"frei/pad Trash Politischer Wille": [
+"F#3",
+41,
+0.6,
+"ok"
+],
+"frei/pad Trash Raus aus meinem Laden": [
+"A#3",
+-5,
+0.6,
+"allein"
+],
+"frei/pad Trash Repetitive Gesten": [
+"A#3",
+15,
+0.6,
+"allein"
+],
+"frei/pad Trash Schweröl": [
+"G#3",
+-31,
+0.92,
+"allein"
+],
+"frei/pad Trash Selten fertiggestellt": [
+"A3",
+-41,
+0.89,
+"allein"
+],
+"frei/pad Trash Staubfäden": [
+"G3",
+8,
+0.75,
+"allein"
+],
+"frei/pad Trash Tanz subventionieren": [
+"F#3",
+-27,
+0.67,
+"allein"
+],
+"frei/pad Trash Teufelskreis": [
+"F3",
+-22,
+0.6,
+"ok"
+],
+"frei/pad Trash Tüte Süßigkeiten": [
+"A#3",
+37,
+0.68,
+"allein"
+],
+"frei/pad Trash Verzögert epigäisch": [
+"G3",
+-24,
+0.81,
+"allein"
+],
+"frei/pad Trash Voll und ganz": [
+"A3",
+20,
+0.72,
+"allein"
+],
+"frei/pad Trash Was ist in Interlaken passiert": [
+"G3",
+0,
+0.74,
+"allein"
+],
+"frei/pad Trash Wichtige Richtlinie": [
+"G3",
+-8,
+0.6,
+"allein"
+],
+"frei/pad Trash Zeit zum Nachdenken": [
+"E3",
+46,
+0.6,
+"allein"
+],
+"frei/pad Trash Zu bescheiden": [
+"G#3",
+3,
+0.6,
+"allein"
+],
+"frei/pad Trash Zu nobel": [
+"G#3",
+33,
+0.94,
+"ok"
+],
+"frei/pad Trash Zukunft der Menschheit": [
+"G3",
+32,
+0.87,
+"allein"
+],
+"frei/pad Trash Zutiefst human": [
+"F#3",
+21,
+0.91,
+"allein"
+],
+"frei/pad Trash Zwei Dinge": [
+"F3",
+-12,
+0.6,
+"allein"
+],
+"frei/pad Trash Zwei Euro pro Paar": [
+"F#3",
+-17,
+0.9,
+"ok"
+],
+"frei/pad Trash Überwiegend olivbraun": [
+"A3",
+-33,
+0.74,
+"allein"
+],
+"frei/pad Trillerpfeife": [
+"F#6",
+-24,
+0.91,
+"ok"
+],
+"frei/pad Trillerpfeife Dreifach": [
+"F#6",
+-23,
+0.89,
+"ok"
+],
+"frei/pad Weisheit Alles fließt": [
+"G2",
+36,
+0.61,
+"allein"
+],
+"frei/pad Weisheit Alles ist Schwingung": [
+"C#3",
+12,
+0.69,
+"ok"
+],
+"frei/pad Weisheit Atme": [
+"G2",
+49,
+0.77,
+"allein"
+],
+"frei/pad Weisheit Der Weg ist das Ziel": [
+"G2",
+11,
+0.75,
+"ok"
+],
+"frei/pad Weisheit Drittes Auge": [
+"G2",
+35,
+0.85,
+"allein"
+],
+"frei/pad Weisheit Du bist das Universum": [
+"A2",
+-48,
+0.84,
+"allein"
+],
+"frei/pad Weisheit Folge dem Klang": [
+"F#2",
+49,
+0.62,
+"allein"
+],
+"frei/pad Weisheit Hör auf den Bass": [
+"G2",
+41,
+0.95,
+"allein"
+],
+"frei/pad Weisheit Lass los": [
+"G#2",
+-17,
+0.94,
+"allein"
+],
+"frei/pad Weisheit Nichts ist wie es scheint": [
+"G2",
+-4,
+0.6,
+"allein"
+],
+"frei/pad Weisheit Spür die Frequenz": [
+"G#2",
+24,
+0.6,
+"allein"
+],
+"frei/pad Weisheit Stille zwischen den Tönen": [
+"G2",
+-10,
+0.97,
+"allein"
+],
+"frei/pad Weisheit Tanz ist Meditation": [
+"A#2",
+-24,
+0.63,
+"allein"
+],
+"frei/pad Weisheit Zeit ist Illusion": [
+"F#2",
+-9,
+0.76,
+"allein"
+],
+"frei/pad Weltraumschrott": [
+"C5",
+-38,
+0.79,
+"allein"
+],
+"frei/pad Zap Ab": [
+"A#3",
+-1,
+0.85,
+"ok"
+],
+"frei/pad Zap Auf": [
+"D#4",
+-4,
+0.86,
+"ok"
+],
+"frei/perc 505 Conga hoch": [
+"F#4",
+12,
+0.61,
+"allein"
+],
+"frei/perc 505 Conga tief": [
+"E4",
+-22,
+0.94,
+"ok"
+],
+"frei/perc 505 Kuhglocke hoch": [
+"E5",
+46,
+0.92,
+"allein"
+],
+"frei/perc 505 Kuhglocke tief": [
+"A#4",
+0,
+0.96,
+"ok"
+],
+"frei/perc 505 Timbal": [
+"D2",
+-32,
+0.76,
+"allein"
+],
+"frei/perc 505 Tom": [
+"H2",
+-47,
+0.98,
+"ok"
+],
+"frei/perc 505 Tom hoch": [
+"E3",
+49,
+0.98,
+"ok"
+],
+"frei/perc 505 Tom tief": [
+"F2",
+-46,
+0.82,
+"ok"
+],
+"frei/perc Agogo 1": [
+"F#6",
+18,
+0.72,
+"allein"
+],
+"frei/perc Agogo 2": [
+"F5",
+0,
+0.98,
+"ok"
+],
+"frei/perc Agogo V 2": [
+"G5",
+-21,
+0.72,
+"ok"
+],
+"frei/perc Amboss 1": [
+"A#4",
+2,
+0.91,
+"ok"
+],
+"frei/perc Amboss 3": [
+"H3",
+1,
+0.56,
+"allein"
+],
+"frei/perc Blip": [
+"D5",
+14,
+0.9,
+"ok"
+],
+"frei/perc Blip2": [
+"D5",
+-12,
+0.97,
+"ok"
+],
+"frei/perc Blup": [
+"F#3",
+21,
+0.66,
+"allein"
+],
+"frei/perc Bobobo hoch 1": [
+"F#2",
+-9,
+0.71,
+"ok"
+],
+"frei/perc Bobobo hoch 2": [
+"A#3",
+-31,
+0.83,
+"ok"
+],
+"frei/perc Bobobo tief 1": [
+"D#3",
+-37,
+0.92,
+"ok"
+],
+"frei/perc Bobobo tief 2": [
+"D#3",
+-22,
+0.92,
+"ok"
+],
+"frei/perc Bong": [
+"D#3",
+-2,
+0.78,
+"allein"
+],
+"frei/perc Bongo 1": [
+"A#4",
+-31,
+0.71,
+"allein"
+],
+"frei/perc Bongo 3": [
+"D#3",
+-25,
+0.58,
+"ok"
+],
+"frei/perc Bongo 4": [
+"C3",
+11,
+0.76,
+"allein"
+],
+"frei/perc Bongo S tief 1": [
+"A#3",
+32,
+0.92,
+"allein"
+],
+"frei/perc Bongo tief 1": [
+"C4",
+-35,
+0.92,
+"ok"
+],
+"frei/perc Bongo tief 2": [
+"C4",
+-50,
+0.83,
+"allein"
+],
+"frei/perc Bremstrommel 1": [
+"C6",
+11,
+0.64,
+"allein"
+],
+"frei/perc Bremstrommel 2": [
+"E3",
+-40,
+0.81,
+"allein"
+],
+"frei/perc Bremstrommel 3": [
+"F4",
+48,
+0.82,
+"ok"
+],
+"frei/perc CR78 Bongo hoch": [
+"D5",
+6,
+0.99,
+"allein"
+],
+"frei/perc CR78 Bongo tief": [
+"G3",
+-17,
+0.93,
+"allein"
+],
+"frei/perc CR78 Conga": [
+"G3",
+3,
+0.99,
+"ok"
+],
+"frei/perc CR78 Kuhglocke": [
+"C4",
+4,
+0.89,
+"allein"
+],
+"frei/perc Cajon 1": [
+"E2",
+-44,
+0.65,
+"allein"
+],
+"frei/perc Cajon 4": [
+"E1",
+18,
+0.58,
+"allein"
+],
+"frei/perc Cajon G 1": [
+"C#2",
+-5,
+0.78,
+"allein"
+],
+"frei/perc Cajon G 2": [
+"C#2",
+22,
+0.74,
+"allein"
+],
+"frei/perc Cajon G 3": [
+"C#2",
+36,
+0.72,
+"allein"
+],
+"frei/perc Cajon G 4": [
+"C#3",
+41,
+0.84,
+"allein"
+],
+"frei/perc Conga V 1": [
+"E2",
+-21,
+0.89,
+"allein"
+],
+"frei/perc Conga V 2": [
+"E2",
+-49,
+0.95,
+"ok"
+],
+"frei/perc Conga V 3": [
+"E3",
+-7,
+0.96,
+"ok"
+],
+"frei/perc Conga echt 1": [
+"E2",
+-10,
+0.82,
+"ok"
+],
+"frei/perc Conga echt 2": [
+"A3",
+-42,
+0.97,
+"ok"
+],
+"frei/perc Conga echt 3": [
+"E2",
+31,
+0.83,
+"allein"
+],
+"frei/perc Conga echt 4": [
+"C#2",
+26,
+0.85,
+"ok"
+],
+"frei/perc Cowbell": [
+"G5",
+44,
+0.6,
+"allein"
+],
+"frei/perc Cuica 1": [
+"D#3",
+-42,
+0.99,
+"allein"
+],
+"frei/perc Cuica 2": [
+"E5",
+-28,
+0.6,
+"allein"
+],
+"frei/perc Darbuka 1": [
+"D3",
+-36,
+0.99,
+"ok"
+],
+"frei/perc Darbuka 2": [
+"D2",
+-3,
+0.85,
+"allein"
+],
+"frei/perc Darbuka 3": [
+"D3",
+-11,
+0.96,
+"ok"
+],
+"frei/perc Darbuka 4": [
+"D3",
+-26,
+0.98,
+"ok"
+],
+"frei/perc Darbuka 5": [
+"D3",
+-18,
+0.7,
+"ok"
+],
+"frei/perc Darbuka S 2": [
+"H1",
+38,
+0.63,
+"allein"
+],
+"frei/perc Darbuka S 3": [
+"C3",
+-42,
+0.61,
+"allein"
+],
+"frei/perc Darbuka leise 1": [
+"D3",
+-10,
+0.97,
+"allein"
+],
+"frei/perc Didgeridoo Klopfen 1": [
+"A1",
+6,
+0.62,
+"ok"
+],
+"frei/perc Djembe 1": [
+"C4",
+21,
+0.64,
+"allein"
+],
+"frei/perc Djembe 2": [
+"C2",
+48,
+0.73,
+"allein"
+],
+"frei/perc Djembe 3": [
+"C#2",
+44,
+0.92,
+"ok"
+],
+"frei/perc Dub Tom 1": [
+"G2",
+13,
+0.98,
+"ok"
+],
+"frei/perc Dub Tom 2": [
+"C3",
+15,
+0.99,
+"ok"
+],
+"frei/perc Dub Tom 3": [
+"E3",
+14,
+0.99,
+"ok"
+],
+"frei/perc FM Tom 1": [
+"C#3",
+31,
+0.99,
+"ok"
+],
+"frei/perc FM Tom 2": [
+"G3",
+39,
+0.85,
+"allein"
+],
+"frei/perc FM Tom 3": [
+"G2",
+-33,
+0.97,
+"ok"
+],
+"frei/perc FM Tom 4": [
+"C3",
+6,
+0.85,
+"ok"
+],
+"frei/perc Flip": [
+"C3",
+47,
+0.81,
+"allein"
+],
+"frei/perc Fuzz Tom": [
+"E2",
+-4,
+0.96,
+"ok"
+],
+"frei/perc Glitch Blip 1": [
+"C6",
+0,
+1.0,
+"ok"
+],
+"frei/perc Glitch Blip 2": [
+"G5",
+4,
+0.98,
+"ok"
+],
+"frei/perc Glitch Blip 3": [
+"G5",
+2,
+0.99,
+"allein"
+],
+"frei/perc Glitch Blip 4": [
+"C5",
+3,
+0.98,
+"ok"
+],
+"frei/perc Glitch Blip 5": [
+"E6",
+-7,
+0.98,
+"ok"
+],
+"frei/perc Glitch Blip 6": [
+"E5",
+2,
+0.99,
+"ok"
+],
+"frei/perc Gong 1": [
+"C#2",
+-4,
+0.75,
+"ok"
+],
+"frei/perc Gong 2": [
+"E4",
+3,
+0.65,
+"allein"
+],
+"frei/perc Holz weich 1": [
+"G#4",
+20,
+1.0,
+"allein"
+],
+"frei/perc Holz weich 2": [
+"D#5",
+-6,
+1.0,
+"allein"
+],
+"frei/perc Holz weich 3": [
+"D#4",
+-6,
+1.0,
+"ok"
+],
+"frei/perc Holzblock 1": [
+"F6",
+-45,
+0.88,
+"allein"
+],
+"frei/perc Holzblock 2": [
+"F6",
+-20,
+0.83,
+"allein"
+],
+"frei/perc Kesselpauke 2": [
+"C#2",
+31,
+0.82,
+"ok"
+],
+"frei/perc Klick 1": [
+"D#6",
+8,
+0.98,
+"allein"
+],
+"frei/perc Klick 2": [
+"G#6",
+5,
+0.98,
+"allein"
+],
+"frei/perc Klick 3": [
+"D6",
+37,
+1.0,
+"allein"
+],
+"frei/perc Klick 4": [
+"G6",
+35,
+0.97,
+"allein"
+],
+"frei/perc Kuhglocke 1": [
+"H4",
+-14,
+0.8,
+"ok"
+],
+"frei/perc Kuhglocke 2": [
+"F5",
+-29,
+0.96,
+"ok"
+],
+"frei/perc Kuhglocke S 1": [
+"A#4",
+18,
+0.89,
+"allein"
+],
+"frei/perc Kuhglocke V 1": [
+"F5",
+1,
+0.99,
+"ok"
+],
+"frei/perc Linn Conga": [
+"A3",
+30,
+0.9,
+"allein"
+],
+"frei/perc Linn Conga hoch": [
+"E4",
+-50,
+0.89,
+"ok"
+],
+"frei/perc Linn Conga sehr hoch": [
+"H4",
+-20,
+0.88,
+"allein"
+],
+"frei/perc Linn Conga sehr tief": [
+"G#2",
+-45,
+0.87,
+"ok"
+],
+"frei/perc Linn Conga tief": [
+"D3",
+41,
+0.89,
+"allein"
+],
+"frei/perc Linn Kuhglocke": [
+"C5",
+-50,
+0.97,
+"allein"
+],
+"frei/perc Linn Tom": [
+"H2",
+-15,
+0.71,
+"allein"
+],
+"frei/perc Linn Tom hoch": [
+"E3",
+49,
+0.6,
+"allein"
+],
+"frei/perc Linn Tom sehr hoch": [
+"G#3",
+-13,
+0.83,
+"allein"
+],
+"frei/perc Linn Tom sehr tief": [
+"A1",
+9,
+0.6,
+"allein"
+],
+"frei/perc Linn Tom tief": [
+"E2",
+-40,
+0.6,
+"allein"
+],
+"frei/perc Maultrommel 1": [
+"G2",
+0,
+0.96,
+"ok"
+],
+"frei/perc Maultrommel 2": [
+"G2",
+-4,
+0.94,
+"ok"
+],
+"frei/perc Metall 1": [
+"G#3",
+-18,
+0.82,
+"ok"
+],
+"frei/perc Metall 2": [
+"H2",
+-21,
+0.85,
+"allein"
+],
+"frei/perc Metall 3": [
+"A4",
+-43,
+0.6,
+"allein"
+],
+"frei/perc Metall 4": [
+"D#5",
+-35,
+0.6,
+"allein"
+],
+"frei/perc Nepal-Glocke 1": [
+"F#3",
+-2,
+0.75,
+"allein"
+],
+"frei/perc Nepal-Glocke 2": [
+"A#3",
+8,
+0.83,
+"allein"
+],
+"frei/perc Nepal-Glocke 3": [
+"H6",
+-37,
+0.86,
+"allein"
+],
+"frei/perc Perc Tap 1": [
+"F#3",
+27,
+0.57,
+"allein"
+],
+"frei/perc Perc Tap 2": [
+"A#5",
+16,
+0.96,
+"allein"
+],
+"frei/perc Pop": [
+"C5",
+12,
+0.93,
+"allein"
+],
+"frei/perc Rahmentrommel 1": [
+"G2",
+-42,
+0.84,
+"ok"
+],
+"frei/perc Rahmentrommel 2": [
+"E2",
+-12,
+0.6,
+"allein"
+],
+"frei/perc Rahmentrommel 3": [
+"A2",
+-12,
+0.58,
+"allein"
+],
+"frei/perc Rahmentrommel 4": [
+"A2",
+-25,
+0.74,
+"ok"
+],
+"frei/perc Rahmentrommel Hand 1": [
+"F#2",
+-28,
+0.8,
+"allein"
+],
+"frei/perc Rahmentrommel gedämpft 1": [
+"G2",
+-42,
+0.84,
+"ok"
+],
+"frei/perc Rahmentrommel gedämpft 2": [
+"A2",
+-12,
+0.58,
+"allein"
+],
+"frei/perc Rhythm King Bongo": [
+"A3",
+-23,
+0.94,
+"allein"
+],
+"frei/perc Rhythm King Claves": [
+"C6",
+-6,
+1.0,
+"allein"
+],
+"frei/perc Rhythm King Holz": [
+"A#5",
+0,
+0.98,
+"allein"
+],
+"frei/perc Rhythm King Tom": [
+"D3",
+15,
+0.96,
+"allein"
+],
+"frei/perc Schlitztrommel 1": [
+"D#3",
+-3,
+0.99,
+"ok"
+],
+"frei/perc Schlitztrommel 2": [
+"A2",
+-44,
+0.8,
+"ok"
+],
+"frei/perc Tabla Ghe1": [
+"C#3",
+-32,
+0.85,
+"ok"
+],
+"frei/perc Tabla Ghe2": [
+"F#2",
+-33,
+0.6,
+"allein"
+],
+"frei/perc Tabla Ghe3": [
+"F#2",
+-28,
+0.6,
+"allein"
+],
+"frei/perc Tabla Ghe4": [
+"C3",
+14,
+0.7,
+"allein"
+],
+"frei/perc Tabla Ghe5": [
+"F#2",
+30,
+0.97,
+"unsicher",
+41.94,
+0.829
+],
+"frei/perc Tabla Ghe6": [
+"F#2",
+6,
+0.97,
+"ok"
+],
+"frei/perc Tabla Ghe7": [
+"F#2",
+-29,
+0.6,
+"allein"
+],
+"frei/perc Tabla Ghe8": [
+"D#3",
+27,
+0.6,
+"allein"
+],
+"frei/perc Tabla Na": [
+"C#4",
+14,
+0.73,
+"unsicher",
+80.29,
+0.877
+],
+"frei/perc Tabla Na O": [
+"D4",
+50,
+0.82,
+"allein"
+],
+"frei/perc Tabla Na S": [
+"G#5",
+47,
+0.98,
+"allein"
+],
+"frei/perc Tabla Tas1": [
+"C#5",
+0,
+0.99,
+"allein"
+],
+"frei/perc Tabla Tas2": [
+"C#5",
+17,
+0.86,
+"ok"
+],
+"frei/perc Tabla Tas3": [
+"C#4",
+22,
+0.86,
+"ok"
+],
+"frei/perc Tabla Te M": [
+"C4",
+38,
+0.61,
+"allein"
+],
+"frei/perc Tabla Te Ne": [
+"F4",
+-26,
+0.73,
+"allein"
+],
+"frei/perc Tabla Tun1": [
+"D#4",
+18,
+1.0,
+"ok"
+],
+"frei/perc Tabla Tun2": [
+"D#4",
+23,
+1.0,
+"ok"
+],
+"frei/perc Tabla Tun3": [
+"D#4",
+24,
+1.0,
+"ok"
+],
+"frei/perc Tamburin V 1": [
+"F#6",
+24,
+0.61,
+"allein"
+],
+"frei/perc Timbales 1": [
+"A3",
+-31,
+0.88,
+"ok"
+],
+"frei/perc Timbales 2": [
+"F3",
+8,
+0.95,
+"ok"
+],
+"frei/perc Tom Besen 1": [
+"D#1",
+-34,
+0.6,
+"allein"
+],
+"frei/perc Tom Hi Hard": [
+"D#3",
+-27,
+0.69,
+"allein"
+],
+"frei/perc Tom Hi Soft": [
+"D#3",
+-24,
+0.73,
+"allein"
+],
+"frei/perc Tom Lo Hard": [
+"F#2",
+-1,
+0.64,
+"allein"
+],
+"frei/perc Tom Lo Soft": [
+"F#2",
+-20,
+0.71,
+"allein"
+],
+"frei/perc Tom Mid Hard": [
+"H2",
+-33,
+0.6,
+"allein"
+],
+"frei/perc Tom Mid Soft": [
+"H2",
+16,
+0.84,
+"allein"
+],
+"frei/perc Tom Welle 1": [
+"A3",
+19,
+0.84,
+"ok"
+],
+"frei/perc Tom Welle 2": [
+"E3",
+12,
+0.85,
+"ok"
+],
+"frei/perc Tom Welle 3": [
+"C3",
+-8,
+0.98,
+"ok"
+],
+"frei/perc Tom Welle 4": [
+"G2",
+21,
+0.97,
+"ok"
+],
+"frei/perc Tom Welle 5": [
+"G3",
+-27,
+0.97,
+"ok"
+],
+"frei/perc Tom Welle 6": [
+"A2",
+2,
+0.97,
+"ok"
+],
+"frei/perc Tom echt 1": [
+"A2",
+-5,
+0.85,
+"ok"
+],
+"frei/perc Tom echt 2": [
+"A2",
+20,
+0.78,
+"allein"
+],
+"frei/perc Tom echt 3": [
+"A2",
+13,
+0.7,
+"allein"
+],
+"frei/perc Triangel V 1": [
+"F4",
+5,
+0.81,
+"allein"
+],
+"frei/perc Tribal 1": [
+"C#2",
+19,
+0.95,
+"ok"
+],
+"frei/perc Tribal 2": [
+"F#2",
+49,
+0.97,
+"ok"
+],
+"frei/perc Tribal 3": [
+"H2",
+-47,
+0.98,
+"ok"
+],
+"frei/perc Tribal 4": [
+"A1",
+1,
+0.93,
+"ok"
+],
+"frei/perc Tropfen 1": [
+"F#6",
+-47,
+1.0,
+"ok"
+],
+"frei/perc Tropfen 2": [
+"A#6",
+-41,
+0.9,
+"allein"
+],
+"frei/perc Tropfen 3": [
+"D6",
+37,
+1.0,
+"ok"
+],
+"frei/perc Tumba 1": [
+"C#3",
+3,
+0.92,
+"ok"
+],
+"frei/perc Tumba 2": [
+"C#3",
+2,
+0.95,
+"allein"
+],
+"frei/perc Udu 1": [
+"A2",
+-47,
+0.98,
+"ok"
+],
+"frei/perc Udu 2": [
+"G2",
+-27,
+0.84,
+"allein"
+],
+"frei/perc Udu 3": [
+"A2",
+19,
+0.98,
+"ok"
+],
+"frei/psy Alien 3": [
+"F3",
+-7,
+0.68,
+"allein"
+],
+"frei/psy Blubber 1": [
+"D#5",
+-15,
+0.58,
+"allein"
+],
+"frei/psy Blubber 5": [
+"F#5",
+36,
+0.58,
+"allein"
+],
+"frei/psy Blubber 6": [
+"H5",
+40,
+0.58,
+"allein"
+],
+"frei/psy Glitch 1": [
+"D#5",
+-49,
+0.83,
+"allein"
+],
+"frei/psy Glitch 2": [
+"A#4",
+-49,
+0.72,
+"allein"
+],
+"frei/psy Glitch 6": [
+"C6",
+-16,
+0.6,
+"ok"
+],
+"frei/psy Glitch 7": [
+"E4",
+-39,
+0.63,
+"unsicher",
+86.78,
+0.914
+],
+"frei/psy Grollen 2": [
+"D1",
+-10,
+0.62,
+"ok"
+],
+"frei/psy Grollen 4": [
+"H0",
+13,
+0.61,
+"ok"
+],
+"frei/psy Grollen 5": [
+"E2",
+-1,
+0.92,
+"ok"
+],
+"frei/psy Grollen 6": [
+"E1",
+-5,
+0.68,
+"ok"
+],
+"frei/psy Gummi 3": [
+"F3",
+49,
+0.56,
+"allein"
+],
+"frei/psy Gummi 4": [
+"G5",
+-32,
+0.68,
+"allein"
+],
+"frei/psy Gummi 6": [
+"A4",
+-1,
+0.6,
+"allein"
+],
+"frei/psy Morse 2": [
+"F#5",
+-8,
+0.6,
+"allein"
+],
+"frei/psy Morse 3": [
+"F#4",
+7,
+0.64,
+"allein"
+],
+"frei/psy Morse 5": [
+"G#5",
+-26,
+0.78,
+"allein"
+],
+"frei/psy Morse 6": [
+"E6",
+6,
+0.86,
+"allein"
+],
+"frei/psy Quetscher 1": [
+"E2",
+-17,
+0.55,
+"allein"
+],
+"frei/psy Quetscher 3": [
+"A1",
+26,
+0.56,
+"allein"
+],
+"frei/psy Quetscher 5": [
+"E2",
+24,
+0.62,
+"allein"
+],
+"frei/psy Quetscher 6": [
+"A2",
+-14,
+0.67,
+"ok"
+],
+"frei/psy Quetscher 7": [
+"A1",
+5,
+0.7,
+"allein"
+],
+"frei/psy Tropfen 1": [
+"G#5",
+21,
+0.55,
+"allein"
+],
+"frei/psy Tropfen 2": [
+"F#6",
+-48,
+0.77,
+"allein"
+],
+"frei/psy Zap 2": [
+"A#3",
+-19,
+0.55,
+"allein"
+],
+"frei/psy Zap 8": [
+"E3",
+0,
+0.6,
+"allein"
+],
+"frei/psy Zwitscher 4": [
+"E6",
+-25,
+0.99,
+"ok"
+],
+"frei/saite Cello 1": [
+"C2",
+0,
+0.95,
+"ok"
+],
+"frei/saite Cello 2": [
+"G2",
+0,
+0.98,
+"ok"
+],
+"frei/saite Cello 3": [
+"C3",
+0,
+0.99,
+"ok"
+],
+"frei/saite Dan Tranh 1": [
+"H3",
+12,
+0.99,
+"ok"
+],
+"frei/saite Dan Tranh 2": [
+"G#4",
+-5,
+1.0,
+"ok"
+],
+"frei/saite Dan Tranh 3": [
+"D#5",
+6,
+1.0,
+"ok"
+],
+"frei/saite Dan Tranh Vibrato 1": [
+"D#4",
+12,
+0.98,
+"allein"
+],
+"frei/saite Dan Tranh Vibrato 2": [
+"H4",
+-19,
+1.0,
+"ok"
+],
+"frei/saite E-Gitarre 1": [
+"E2",
+8,
+0.96,
+"ok"
+],
+"frei/saite E-Gitarre 2": [
+"G2",
+13,
+0.97,
+"ok"
+],
+"frei/saite E-Gitarre 3": [
+"H2",
+11,
+0.98,
+"ok"
+],
+"frei/saite E-Gitarre 4": [
+"E3",
+11,
+0.99,
+"ok"
+],
+"frei/saite E-Gitarre dunkel 1": [
+"E2",
+1,
+0.96,
+"ok"
+],
+"frei/saite E-Gitarre dunkel 2": [
+"A2",
+-4,
+0.98,
+"ok"
+],
+"frei/saite E-Gitarre kurz 1": [
+"E2",
+17,
+0.96,
+"ok"
+],
+"frei/saite E-Gitarre kurz 2": [
+"A2",
+18,
+0.98,
+"ok"
+],
+"frei/saite E-Gitarre kurz 3": [
+"E3",
+9,
+0.98,
+"ok"
+],
+"frei/saite Geige 1": [
+"C4",
+0,
+0.99,
+"ok"
+],
+"frei/saite Geige 2": [
+"G4",
+0,
+0.99,
+"ok"
+],
+"frei/saite Geige 3": [
+"C5",
+0,
+1.0,
+"ok"
+],
+"frei/saite Gitarre 1": [
+"D#3",
+0,
+0.99,
+"ok"
+],
+"frei/saite Gitarre 2": [
+"A3",
+4,
+0.99,
+"ok"
+],
+"frei/saite Gitarre 3": [
+"D#4",
+4,
+1.0,
+"ok"
+],
+"frei/saite Gitarre 4": [
+"F#4",
+1,
+1.0,
+"ok"
+],
+"frei/saite Harfe 1": [
+"C3",
+-2,
+0.99,
+"ok"
+],
+"frei/saite Harfe 2": [
+"G3",
+-8,
+0.99,
+"ok"
+],
+"frei/saite Harfe 3": [
+"H3",
+-12,
+1.0,
+"ok"
+],
+"frei/saite Harfe 4": [
+"A4",
+-10,
+1.0,
+"ok"
+],
+"frei/saite Harfe 5": [
+"C5",
+-10,
+1.0,
+"ok"
+],
+"frei/saite Harfe laut 1": [
+"H1",
+-9,
+0.94,
+"ok"
+],
+"frei/saite Harfe laut 2": [
+"A2",
+1,
+0.98,
+"ok"
+],
+"frei/saite Harfe laut 3": [
+"G5",
+-8,
+0.99,
+"ok"
+],
+"frei/saite Harfe laut 4": [
+"H5",
+-11,
+0.99,
+"ok"
+],
+"frei/saite Jazzgitarre 1": [
+"A2",
+0,
+0.98,
+"ok"
+],
+"frei/saite Jazzgitarre 2": [
+"D#3",
+2,
+0.99,
+"ok"
+],
+"frei/saite Jazzgitarre 3": [
+"C4",
+4,
+0.99,
+"ok"
+],
+"frei/saite Koto 1": [
+"C4",
+1,
+0.99,
+"ok"
+],
+"frei/saite Koto 2": [
+"G4",
+0,
+1.0,
+"ok"
+],
+"frei/saite Koto 3": [
+"C5",
+-4,
+1.0,
+"ok"
+],
+"frei/saite Koto 4": [
+"G3",
+-4,
+0.99,
+"ok"
+],
+"frei/saite Nylon 1": [
+"C3",
+-2,
+0.98,
+"ok"
+],
+"frei/saite Nylon 2": [
+"G3",
+-4,
+0.99,
+"ok"
+],
+"frei/saite Nylon 3": [
+"C4",
+1,
+0.99,
+"ok"
+],
+"frei/saite Nylon 4": [
+"E4",
+4,
+1.0,
+"ok"
+],
+"frei/saite Psalter 1": [
+"A#4",
+4,
+0.98,
+"ok"
+],
+"frei/saite Psalter 2": [
+"D5",
+4,
+0.99,
+"ok"
+],
+"frei/saite Psalter 3": [
+"A#5",
+2,
+0.99,
+"ok"
+],
+"frei/saite Psalter Bogen kurz 1": [
+"C5",
+1,
+0.99,
+"ok"
+],
+"frei/saite Psalter Bogen kurz 2": [
+"F#5",
+-1,
+0.97,
+"ok"
+],
+"frei/saite Sitar 1": [
+"D3",
+-1,
+0.99,
+"ok"
+],
+"frei/saite Sitar 2": [
+"A3",
+0,
+0.99,
+"ok"
+],
+"frei/saite Sitar 3": [
+"D4",
+-4,
+1.0,
+"ok"
+],
+"frei/saite Sitar Raga 1": [
+"C3",
+18,
+0.97,
+"bekannt"
+],
+"frei/saite Sitar Raga 2": [
+"G3",
+20,
+0.99,
+"bekannt"
+],
+"frei/saite Sitar Raga 3": [
+"C4",
+12,
+0.99,
+"bekannt"
+],
+"frei/saite Sitar Raga 4": [
+"G4",
+13,
+1.0,
+"bekannt"
+],
+"frei/saite Stahlgitarre 1": [
+"A2",
+4,
+0.98,
+"ok"
+],
+"frei/saite Stahlgitarre 2": [
+"D#3",
+0,
+0.99,
+"ok"
+],
+"frei/saite Stahlgitarre 3": [
+"A3",
+-2,
+0.99,
+"ok"
+],
+"frei/saite Stahlgitarre 4": [
+"D#4",
+3,
+0.98,
+"ok"
+],
+"frei/saite Streicher kurz 1": [
+"C3",
+1,
+0.98,
+"ok"
+],
+"frei/saite Streicher kurz 2": [
+"G3",
+1,
+0.99,
+"ok"
+],
+"frei/saite Streicher kurz 3": [
+"C4",
+1,
+0.99,
+"ok"
+],
+"frei/saite Streicher kurz 4": [
+"G4",
+1,
+0.99,
+"ok"
+],
+"frei/saite Strumstick 1": [
+"D4",
+2,
+0.99,
+"ok"
+],
+"frei/saite Strumstick 2": [
+"G4",
+2,
+1.0,
+"ok"
+],
+"frei/saite Strumstick 3": [
+"D5",
+0,
+1.0,
+"ok"
+],
+"frei/saite Strumstick laut 1": [
+"D4",
+17,
+0.97,
+"ok"
+],
+"frei/saite Strumstick laut 2": [
+"A4",
+7,
+0.99,
+"ok"
+],
+"frei/saite Strumstick laut 3": [
+"D5",
+7,
+0.99,
+"ok"
+],
+"frei/saite Tanpura 1": [
+"C3",
+0,
+0.9,
+"bekannt"
+],
+"frei/saite Tanpura 2": [
+"C3",
+0,
+0.9,
+"bekannt"
+],
+"frei/saite Volksharfe 1": [
+"F#3",
+2,
+0.99,
+"ok"
+],
+"frei/saite Volksharfe 2": [
+"F#4",
+8,
+1.0,
+"ok"
+],
+"frei/saite Volksharfe 3": [
+"D5",
+2,
+1.0,
+"ok"
+],
+"frei/saite Volksharfe hoch 1": [
+"F#5",
+0,
+1.0,
+"ok"
+],
+"frei/saite Volksharfe hoch 2": [
+"D6",
+3,
+0.99,
+"ok"
+],
+"frei/saite Zupfer 1": [
+"C3",
+-2,
+0.98,
+"ok"
+],
+"frei/saite Zupfer 2": [
+"C4",
+1,
+0.99,
+"ok"
+],
+"frei/saite Zupfer 3": [
+"G4",
+0,
+1.0,
+"ok"
+],
+"frei/saite Zupfer 4": [
+"C5",
+-5,
+1.0,
+"ok"
+],
+"frei/saite Zupfer 5": [
+"C2",
+-1,
+0.95,
+"ok"
+],
+"frei/snare 505": [
+"C#3",
+18,
+0.65,
+"allein"
+],
+"frei/snare Akustik 2": [
+"H3",
+-16,
+0.74,
+"allein"
+],
+"frei/snare Besen 2": [
+"H1",
+19,
+0.72,
+"allein"
+],
+"frei/snare Besen Rand 1": [
+"D#3",
+-33,
+0.78,
+"allein"
+],
+"frei/snare Besen Stich 1": [
+"D#4",
+0,
+0.55,
+"allein"
+],
+"frei/snare CR78 hart": [
+"C7",
+7,
+0.8,
+"allein"
+],
+"frei/snare Dub Rim 1": [
+"G#5",
+-9,
+0.97,
+"allein"
+],
+"frei/snare Dub Rim 2": [
+"D6",
+-27,
+0.98,
+"allein"
+],
+"frei/snare Dub Rim 3": [
+"E5",
+-32,
+0.96,
+"allein"
+],
+"frei/snare Dub Rim 4": [
+"C#5",
+37,
+0.99,
+"allein"
+],
+"frei/snare Dubstep 4": [
+"A#3",
+10,
+0.62,
+"allein"
+],
+"frei/snare Linn": [
+"D#3",
+47,
+0.68,
+"allein"
+],
+"frei/snare Linn hoch": [
+"C4",
+-20,
+0.71,
+"allein"
+],
+"frei/snare Lofi 2": [
+"E3",
+2,
+0.57,
+"allein"
+],
+"frei/snare Psy 3": [
+"F#3",
+-32,
+0.56,
+"allein"
+],
+"frei/snare Rim Boom Bap 1": [
+"G#4",
+3,
+0.97,
+"allein"
+],
+"frei/snare Rim Boom Bap 2": [
+"C5",
+-28,
+0.97,
+"allein"
+],
+"frei/snare Rim Boom Bap 3": [
+"F#4",
+30,
+0.97,
+"allein"
+],
+"frei/snare Satt 1": [
+"F#3",
+-12,
+0.82,
+"allein"
+],
+"frei/snare Satt 2": [
+"G#3",
+-24,
+0.58,
+"allein"
+],
+"frei/snare Satt 3": [
+"E3",
+-25,
+0.67,
+"allein"
+],
+"frei/snare Satt 4": [
+"A3",
+-49,
+0.82,
+"allein"
+],
+"frei/snare Snare echt 1": [
+"A3",
+-12,
+0.98,
+"ok"
+],
+"frei/stimme Ah dunkel": [
+"G2",
+-4,
+0.94,
+"ok"
+],
+"frei/stimme Chop Ah 1": [
+"C3",
+1,
+0.99,
+"ok"
+],
+"frei/stimme Chop Ah 2": [
+"C4",
+1,
+1.0,
+"ok"
+],
+"frei/stimme Chop Ah 3": [
+"G4",
+-1,
+1.0,
+"allein"
+],
+"frei/stimme Chop Da 1": [
+"C3",
+-1,
+0.99,
+"ok"
+],
+"frei/stimme Chop Da 2": [
+"C4",
+-1,
+1.0,
+"allein"
+],
+"frei/stimme Chop Da 3": [
+"G4",
+-1,
+1.0,
+"allein"
+],
+"frei/stimme Chop Eh 1": [
+"C3",
+-1,
+0.99,
+"allein"
+],
+"frei/stimme Chop Eh 2": [
+"C4",
+7,
+1.0,
+"ok"
+],
+"frei/stimme Chop Eh 3": [
+"G4",
+-1,
+1.0,
+"ok"
+],
+"frei/stimme Chop Na 1": [
+"C3",
+0,
+0.99,
+"ok"
+],
+"frei/stimme Chop Na 2": [
+"C4",
+1,
+1.0,
+"ok"
+],
+"frei/stimme Chop Na 3": [
+"G4",
+-1,
+1.0,
+"ok"
+],
+"frei/stimme Chop Oh 1": [
+"C3",
+-1,
+0.99,
+"ok"
+],
+"frei/stimme Chop Oh 2": [
+"C4",
+-1,
+1.0,
+"ok"
+],
+"frei/stimme Chop Oh 3": [
+"G4",
+-1,
+1.0,
+"allein"
+],
+"frei/stimme Chop Uh 1": [
+"C3",
+0,
+0.99,
+"ok"
+],
+"frei/stimme Chop Uh 2": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/stimme Chop Uh 3": [
+"G4",
+6,
+1.0,
+"ok"
+],
+"frei/stimme Chop Wa 1": [
+"C3",
+-1,
+0.98,
+"ok"
+],
+"frei/stimme Chop Wa 2": [
+"C4",
+-1,
+0.99,
+"ok"
+],
+"frei/stimme Chop Wa 3": [
+"G4",
+-2,
+1.0,
+"ok"
+],
+"frei/stimme Chop Ya 1": [
+"C3",
+-2,
+0.98,
+"ok"
+],
+"frei/stimme Chop Ya 2": [
+"C4",
+-1,
+0.99,
+"ok"
+],
+"frei/stimme Chop Ya 3": [
+"G4",
+-2,
+1.0,
+"ok"
+],
+"frei/stimme Gesang 1": [
+"D#2",
+0,
+0.9,
+"bekannt"
+],
+"frei/stimme Gesang 2": [
+"F2",
+0,
+0.9,
+"bekannt"
+],
+"frei/stimme Gesang 3": [
+"G2",
+0,
+0.94,
+"bekannt"
+],
+"frei/stimme Gesang 4": [
+"A2",
+0,
+0.95,
+"bekannt"
+],
+"frei/stimme Gesang 5": [
+"C#3",
+0,
+0.97,
+"bekannt"
+],
+"frei/stimme Gesang 6": [
+"D#3",
+0,
+0.98,
+"bekannt"
+],
+"frei/stimme Gesang 7": [
+"F3",
+0,
+0.98,
+"bekannt"
+],
+"frei/stimme Gesang 8": [
+"G3",
+0,
+0.99,
+"bekannt"
+],
+"frei/stimme Gesang 9": [
+"A3",
+0,
+0.99,
+"bekannt"
+],
+"frei/stimme Ih dunkel": [
+"G2",
+-5,
+0.95,
+"ok"
+],
+"frei/stimme Oh dunkel": [
+"G2",
+-4,
+0.95,
+"ok"
+],
+"frei/stimme Roboter 1": [
+"D3",
+-47,
+0.84,
+"ok"
+],
+"frei/stimme Uh dunkel": [
+"G2",
+-4,
+0.96,
+"ok"
+],
+"frei/stimme Vokal A": [
+"C3",
+13,
+0.95,
+"ok"
+],
+"frei/stimme Vokal E": [
+"C3",
+-29,
+0.98,
+"ok"
+],
+"frei/stimme Vokal I": [
+"H2",
+28,
+0.98,
+"ok"
+],
+"frei/stimme Vokal O": [
+"H2",
+40,
+0.98,
+"ok"
+],
+"frei/stimme Vokal Ou": [
+"C3",
+-39,
+0.98,
+"ok"
+],
+"frei/stimme Vokal Ü": [
+"C3",
+-35,
+0.98,
+"ok"
+],
+"frei/streich Bratschen 1": [
+"H3",
+-1,
+0.98,
+"ok"
+],
+"frei/streich Bratschen 2": [
+"A4",
+1,
+0.99,
+"ok"
+],
+"frei/streich Bratschen 3": [
+"C5",
+-2,
+0.97,
+"ok"
+],
+"frei/streich Bratschen 4": [
+"G5",
+0,
+0.99,
+"ok"
+],
+"frei/streich Bratschen Pizzicato 1": [
+"A4",
+0,
+0.97,
+"ok"
+],
+"frei/streich Bratschen Pizzicato 2": [
+"C5",
+1,
+0.99,
+"ok"
+],
+"frei/streich Bratschen kurz 1": [
+"A4",
+2,
+0.98,
+"ok"
+],
+"frei/streich Bratschen kurz 2": [
+"C5",
+-1,
+1.0,
+"ok"
+],
+"frei/streich Celli 1": [
+"H2",
+0,
+0.96,
+"ok"
+],
+"frei/streich Celli 2": [
+"A3",
+-2,
+0.98,
+"ok"
+],
+"frei/streich Celli 3": [
+"C4",
+0,
+0.99,
+"ok"
+],
+"frei/streich Celli 4": [
+"G4",
+1,
+0.99,
+"ok"
+],
+"frei/streich Celli Pizzicato 1": [
+"H2",
+-10,
+0.96,
+"ok"
+],
+"frei/streich Celli Pizzicato 2": [
+"A3",
+-3,
+0.91,
+"ok"
+],
+"frei/streich Celli Pizzicato 3": [
+"C4",
+1,
+0.94,
+"ok"
+],
+"frei/streich Celli Tremolo 1": [
+"A3",
+-1,
+0.83,
+"ok"
+],
+"frei/streich Celli Tremolo 2": [
+"C4",
+-1,
+0.98,
+"ok"
+],
+"frei/streich Celli kurz 1": [
+"H2",
+-3,
+0.98,
+"ok"
+],
+"frei/streich Celli kurz 2": [
+"A3",
+4,
+0.99,
+"ok"
+],
+"frei/streich Celli kurz 3": [
+"C4",
+3,
+0.93,
+"ok"
+],
+"frei/streich Geigen 1": [
+"F#4",
+-3,
+0.95,
+"ok"
+],
+"frei/streich Geigen 2": [
+"C5",
+-1,
+0.99,
+"ok"
+],
+"frei/streich Geigen 3": [
+"G5",
+0,
+0.98,
+"ok"
+],
+"frei/streich Geigen 4": [
+"H5",
+2,
+0.97,
+"ok"
+],
+"frei/streich Geigen Pizzicato 1": [
+"C5",
+-2,
+0.99,
+"ok"
+],
+"frei/streich Geigen Pizzicato 2": [
+"G5",
+-4,
+0.95,
+"ok"
+],
+"frei/streich Geigen Pizzicato 3": [
+"G4",
+-2,
+0.79,
+"allein"
+],
+"frei/streich Geigen Tremolo 1": [
+"C5",
+2,
+0.99,
+"ok"
+],
+"frei/streich Geigen Tremolo 2": [
+"G5",
+-2,
+0.97,
+"ok"
+],
+"frei/streich Geigen kurz 1": [
+"C5",
+4,
+1.0,
+"ok"
+],
+"frei/streich Geigen kurz 2": [
+"G5",
+5,
+0.99,
+"ok"
+],
+"frei/streich Geigen kurz 3": [
+"H5",
+12,
+0.99,
+"ok"
+],
+"frei/streich Violine 1": [
+"G3",
+0,
+0.99,
+"ok"
+],
+"frei/streich Violine 2": [
+"C4",
+7,
+0.99,
+"ok"
+],
+"frei/streich Violine 3": [
+"G4",
+-1,
+0.99,
+"ok"
+],
+"frei/streich Violine 4": [
+"C5",
+3,
+1.0,
+"ok"
+],
+"frei/streich Violine 5": [
+"G5",
+6,
+1.0,
+"ok"
+],
+"frei/streich Violine 6": [
+"C6",
+-8,
+0.99,
+"ok"
+],
+"frei/streich Violine Pizzicato 1": [
+"C4",
+-22,
+1.0,
+"ok"
+],
+"frei/streich Violine Pizzicato 2": [
+"G4",
+-13,
+1.0,
+"ok"
+],
+"frei/streich Violine Pizzicato 3": [
+"C5",
+-8,
+0.97,
+"ok"
+],
+"frei/streich Violine Tremolo 1": [
+"C5",
+0,
+0.99,
+"ok"
+],
+"frei/streich Violine Tremolo 2": [
+"A5",
+4,
+0.99,
+"ok"
+],
+"frei/streich Violine kurz 1": [
+"C5",
+-1,
+0.98,
+"ok"
+],
+"frei/streich Violine kurz 2": [
+"G5",
+-1,
+1.0,
+"ok"
+],
+"frei/streich Violine kurz 3": [
+"C6",
+4,
+1.0,
+"ok"
+],
+"frei/taste Akkordeon 1": [
+"C3",
+1,
+0.98,
+"ok"
+],
+"frei/taste Akkordeon 2": [
+"C4",
+1,
+0.99,
+"ok"
+],
+"frei/taste Akkordeon 3": [
+"G4",
+0,
+0.99,
+"ok"
+],
+"frei/taste Celesta 1": [
+"C5",
+0,
+1.0,
+"ok"
+],
+"frei/taste Celesta 2": [
+"G5",
+0,
+1.0,
+"ok"
+],
+"frei/taste Celesta 3": [
+"C6",
+0,
+1.0,
+"ok"
+],
+"frei/taste Cembalo 1": [
+"C4",
+3,
+0.99,
+"ok"
+],
+"frei/taste Cembalo 2": [
+"C5",
+1,
+0.97,
+"ok"
+],
+"frei/taste Cembalo F 1": [
+"C4",
+3,
+0.99,
+"ok"
+],
+"frei/taste Cembalo F 2": [
+"C5",
+1,
+0.99,
+"ok"
+],
+"frei/taste Cembalo F 3": [
+"C6",
+1,
+0.99,
+"ok"
+],
+"frei/taste Cembalo I 1": [
+"H3",
+5,
+0.97,
+"ok"
+],
+"frei/taste Cembalo I 2": [
+"H4",
+2,
+0.99,
+"ok"
+],
+"frei/taste Clavi 1": [
+"C4",
+4,
+0.97,
+"ok"
+],
+"frei/taste Clavi 2": [
+"C5",
+2,
+0.99,
+"ok"
+],
+"frei/taste Clavi 3": [
+"C6",
+1,
+1.0,
+"ok"
+],
+"frei/taste Digitalpiano 1": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Digitalpiano 2": [
+"C5",
+0,
+1.0,
+"ok"
+],
+"frei/taste Dub Orgel 1": [
+"C2",
+1,
+0.95,
+"ok"
+],
+"frei/taste Dub Orgel 2": [
+"C3",
+0,
+0.99,
+"ok"
+],
+"frei/taste Dub Orgel 3": [
+"C3",
+0,
+0.99,
+"ok"
+],
+"frei/taste Dub Orgel 4": [
+"C1",
+0,
+0.81,
+"ok"
+],
+"frei/taste E-Piano 1": [
+"C2",
+2,
+0.95,
+"ok"
+],
+"frei/taste E-Piano 2": [
+"C3",
+1,
+0.99,
+"ok"
+],
+"frei/taste E-Piano 3": [
+"G#3",
+1,
+0.99,
+"ok"
+],
+"frei/taste E-Piano 4": [
+"C4",
+1,
+1.0,
+"ok"
+],
+"frei/taste E-Piano 5": [
+"C5",
+1,
+1.0,
+"ok"
+],
+"frei/taste Flügel 1": [
+"C2",
+7,
+0.77,
+"ok"
+],
+"frei/taste Flügel 2": [
+"F#2",
+5,
+0.91,
+"ok"
+],
+"frei/taste Flügel 3": [
+"C3",
+4,
+0.96,
+"ok"
+],
+"frei/taste Flügel 4": [
+"F#3",
+3,
+0.97,
+"ok"
+],
+"frei/taste Flügel 5": [
+"C4",
+8,
+0.99,
+"ok"
+],
+"frei/taste Flügel 6": [
+"F#4",
+5,
+0.99,
+"ok"
+],
+"frei/taste Flügel 7": [
+"C5",
+11,
+0.99,
+"ok"
+],
+"frei/taste Flügel leise 1": [
+"C3",
+1,
+0.97,
+"ok"
+],
+"frei/taste Flügel leise 2": [
+"C4",
+3,
+0.99,
+"ok"
+],
+"frei/taste Flügel leise 3": [
+"C5",
+7,
+0.99,
+"ok"
+],
+"frei/taste Flügel leise 4": [
+"C6",
+8,
+0.99,
+"ok"
+],
+"frei/taste Kawai 1": [
+"C3",
+2,
+0.98,
+"ok"
+],
+"frei/taste Kawai 2": [
+"C4",
+3,
+0.98,
+"ok"
+],
+"frei/taste Kawai 3": [
+"F#4",
+-5,
+1.0,
+"ok"
+],
+"frei/taste Kawai 4": [
+"C5",
+-2,
+1.0,
+"ok"
+],
+"frei/taste Kawai 5": [
+"F#5",
+1,
+1.0,
+"ok"
+],
+"frei/taste Kawai 6": [
+"C6",
+0,
+1.0,
+"ok"
+],
+"frei/taste Kawai 7": [
+"C6",
+0,
+1.0,
+"ok"
+],
+"frei/taste Klavier 1": [
+"H3",
+2,
+0.99,
+"ok"
+],
+"frei/taste Klavier 2": [
+"G4",
+5,
+1.0,
+"ok"
+],
+"frei/taste Klavier 3": [
+"H4",
+9,
+0.99,
+"ok"
+],
+"frei/taste Klavier 4": [
+"H5",
+9,
+1.0,
+"ok"
+],
+"frei/taste Klavier alt 1": [
+"C2",
+-4,
+0.93,
+"ok"
+],
+"frei/taste Klavier alt 2": [
+"C3",
+4,
+0.98,
+"ok"
+],
+"frei/taste Klavier alt 3": [
+"C4",
+-2,
+0.99,
+"ok"
+],
+"frei/taste Klavier alt 4": [
+"C5",
+6,
+1.0,
+"ok"
+],
+"frei/taste Lofi Keys 1": [
+"C2",
+-1,
+0.95,
+"ok"
+],
+"frei/taste Lofi Keys 2": [
+"C3",
+0,
+0.99,
+"ok"
+],
+"frei/taste Lofi Keys 3": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Lofi Keys 4": [
+"C5",
+-1,
+1.0,
+"ok"
+],
+"frei/taste Lofi Keys 5": [
+"C6",
+2,
+0.9,
+"ok"
+],
+"frei/taste Marimba weich 1": [
+"C3",
+1,
+0.99,
+"ok"
+],
+"frei/taste Marimba weich 2": [
+"G3",
+1,
+0.99,
+"ok"
+],
+"frei/taste Marimba weich 3": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Marimba weich 4": [
+"G4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Orgel 1": [
+"C2",
+3,
+0.92,
+"ok"
+],
+"frei/taste Orgel 2": [
+"A2",
+-2,
+0.96,
+"ok"
+],
+"frei/taste Orgel 3": [
+"D#3",
+-3,
+0.98,
+"ok"
+],
+"frei/taste Orgel 4": [
+"C4",
+-1,
+0.99,
+"ok"
+],
+"frei/taste Orgel leise 1": [
+"C3",
+0,
+0.97,
+"ok"
+],
+"frei/taste Orgel leise 2": [
+"C4",
+4,
+0.99,
+"ok"
+],
+"frei/taste Orgel leise 3": [
+"C5",
+-4,
+1.0,
+"allein"
+],
+"frei/taste Pfeifenorgel Flöten 1": [
+"C4",
+-2,
+0.96,
+"ok"
+],
+"frei/taste Pfeifenorgel Flöten 2": [
+"C4",
+-2,
+1.0,
+"ok"
+],
+"frei/taste Pfeifenorgel Klarinette 1": [
+"C4",
+-1,
+1.0,
+"ok"
+],
+"frei/taste Pfeifenorgel Klarinette 2": [
+"G4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Pfeifenorgel Posaune 1": [
+"G2",
+0,
+0.98,
+"ok"
+],
+"frei/taste Pfeifenorgel Trompete 1": [
+"C4",
+-1,
+1.0,
+"ok"
+],
+"frei/taste Pfeifenorgel Trompete 2": [
+"G4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Pfeifenorgel voll 1": [
+"C4",
+-2,
+0.91,
+"ok"
+],
+"frei/taste Pianino 1": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Pianino 2": [
+"C5",
+4,
+1.0,
+"ok"
+],
+"frei/taste Pianino 3": [
+"C6",
+-2,
+1.0,
+"ok"
+],
+"frei/taste Rhodes 1": [
+"C3",
+0,
+0.99,
+"ok"
+],
+"frei/taste Rhodes 2": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Rhodes 3": [
+"G4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Rhodes 4": [
+"C5",
+0,
+1.0,
+"ok"
+],
+"frei/taste Rhodes 5": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Spieluhr 1": [
+"C5",
+0,
+1.0,
+"ok"
+],
+"frei/taste Spieluhr 2": [
+"G5",
+0,
+1.0,
+"ok"
+],
+"frei/taste Spieluhr 3": [
+"C6",
+0,
+1.0,
+"ok"
+],
+"frei/taste Spieluhr 4": [
+"G5",
+0,
+1.0,
+"ok"
+],
+"frei/taste Steeldrum 1": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Steeldrum 2": [
+"G4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Steeldrum 3": [
+"C5",
+0,
+1.0,
+"ok"
+],
+"frei/taste Truhenorgel 1": [
+"C5",
+0,
+1.0,
+"ok"
+],
+"frei/taste Truhenorgel 2": [
+"C6",
+0,
+1.0,
+"ok"
+],
+"frei/taste Truhenorgel hoch 1": [
+"F#5",
+1,
+1.0,
+"ok"
+],
+"frei/taste Truhenorgel hoch 2": [
+"C6",
+0,
+1.0,
+"ok"
+],
+"frei/taste Vibraphon weich 1": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Vibraphon weich 2": [
+"G4",
+0,
+1.0,
+"ok"
+],
+"frei/taste Vibraphon weich 3": [
+"C5",
+0,
+1.0,
+"ok"
+],
+"frei/taste Wurli 1": [
+"C3",
+0,
+0.99,
+"ok"
+],
+"frei/taste Wurli 2": [
+"C4",
+0,
+1.0,
+"ok"
+],
+"frei/ton Balafon 1": [
+"C#4",
+44,
+0.9,
+"bekannt"
+],
+"frei/ton Balafon 2": [
+"C#4",
+17,
+0.97,
+"bekannt"
+],
+"frei/ton Balafon 3": [
+"C#4",
+40,
+0.9,
+"bekannt"
+],
+"frei/ton Chime": [
+"G2",
+0,
+0.68,
+"allein"
+],
+"frei/ton Chip 1": [
+"C5",
+3,
+0.98,
+"ok"
+],
+"frei/ton Chip 2": [
+"C5",
+3,
+0.98,
+"ok"
+],
+"frei/ton Choir": [
+"G#3",
+49,
+0.73,
+"ok"
+],
+"frei/ton Dub Akkord 1": [
+"C2",
+-3,
+0.82,
+"ok"
+],
+"frei/ton Dub Akkord 2": [
+"C2",
+2,
+0.65,
+"ok"
+],
+"frei/ton Dub Akkord 3": [
+"C3",
+-3,
+0.98,
+"ok"
+],
+"frei/ton Dub Akkord 4": [
+"F2",
+-4,
+0.62,
+"allein"
+],
+"frei/ton Dub Akkord 5": [
+"C2",
+-3,
+0.82,
+"ok"
+],
+"frei/ton Dub Akkord 6": [
+"C3",
+-1,
+0.98,
+"ok"
+],
+"frei/ton E Fifths": [
+"E1",
+2,
+0.83,
+"allein"
+],
+"frei/ton E Slide": [
+"E5",
+17,
+1.0,
+"allein"
+],
+"frei/ton E-Bell": [
+"C4",
+-18,
+0.96,
+"ok"
+],
+"frei/ton Em9": [
+"H3",
+15,
+0.99,
+"allein"
+],
+"frei/ton Glocke weich 1": [
+"C3",
+0,
+0.99,
+"bekannt"
+],
+"frei/ton Glocke weich 2": [
+"C4",
+0,
+0.99,
+"bekannt"
+],
+"frei/ton Glocke weich 3": [
+"C5",
+0,
+1.0,
+"bekannt"
+],
+"frei/ton Glockenspiel 1": [
+"C6",
+3,
+0.9,
+"bekannt"
+],
+"frei/ton Glockenspiel 2": [
+"G#6",
+16,
+1.0,
+"bekannt"
+],
+"frei/ton Glockenspiel Konzert 2": [
+"C5",
+31,
+0.86,
+"allein"
+],
+"frei/ton Glöckchen weich 1": [
+"C5",
+-5,
+0.97,
+"ok"
+],
+"frei/ton Glöckchen weich 2": [
+"G5",
+-2,
+0.98,
+"ok"
+],
+"frei/ton Glöckchen weich 3": [
+"C6",
+-1,
+0.99,
+"ok"
+],
+"frei/ton Glöckchen weich 4": [
+"G4",
+-11,
+0.96,
+"ok"
+],
+"frei/ton Handglocke 1": [
+"F#3",
+-2,
+0.75,
+"allein"
+],
+"frei/ton Handglocke 2": [
+"A#3",
+8,
+0.83,
+"allein"
+],
+"frei/ton Handpan weich 1": [
+"D3",
+0,
+0.99,
+"ok"
+],
+"frei/ton Handpan weich 2": [
+"A3",
+0,
+1.0,
+"ok"
+],
+"frei/ton Handpan weich 3": [
+"D4",
+0,
+1.0,
+"ok"
+],
+"frei/ton Handpan weich 4": [
+"F4",
+0,
+1.0,
+"ok"
+],
+"frei/ton Harmonics": [
+"H5",
+-4,
+0.87,
+"ok"
+],
+"frei/ton Highkey C4": [
+"D#2",
+7,
+0.74,
+"ok"
+],
+"frei/ton Kalimba 1": [
+"A4",
+-29,
+0.9,
+"bekannt"
+],
+"frei/ton Kalimba 2": [
+"H4",
+21,
+0.9,
+"bekannt"
+],
+"frei/ton Kalimba 3": [
+"C#5",
+5,
+0.97,
+"bekannt"
+],
+"frei/ton Kalimba 4": [
+"D#3",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Kalimba weich 1": [
+"C3",
+0,
+0.85,
+"ok"
+],
+"frei/ton Kalimba weich 2": [
+"C4",
+0,
+0.86,
+"ok"
+],
+"frei/ton Kalimba weich 3": [
+"G2",
+0,
+0.84,
+"ok"
+],
+"frei/ton Klangschale 1": [
+"C4",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Klangschale 2": [
+"G4",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Klangschale 3": [
+"C5",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Lofi Akkord Dur7": [
+"C1",
+4,
+0.9,
+"bekannt"
+],
+"frei/ton Lofi Akkord Moll11": [
+"C1",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Lofi Akkord Moll7": [
+"C2",
+10,
+0.9,
+"bekannt"
+],
+"frei/ton Lofi Akkord Moll9": [
+"C2",
+1,
+0.9,
+"bekannt"
+],
+"frei/ton Lofi Akkord Sus": [
+"C2",
+10,
+0.9,
+"bekannt"
+],
+"frei/ton Marimba 1": [
+"H3",
+2,
+1.0,
+"bekannt"
+],
+"frei/ton Marimba 2": [
+"C5",
+6,
+1.0,
+"bekannt"
+],
+"frei/ton Marimba 3": [
+"F4",
+1,
+1.0,
+"bekannt"
+],
+"frei/ton Marimba Konzert 1": [
+"H3",
+2,
+1.0,
+"ok"
+],
+"frei/ton Marimba Konzert 2": [
+"C5",
+6,
+1.0,
+"ok"
+],
+"frei/ton Mbira 1": [
+"A#2",
+16,
+0.9,
+"bekannt"
+],
+"frei/ton Mbira 2": [
+"C#4",
+-36,
+0.9,
+"bekannt"
+],
+"frei/ton Mbira 3": [
+"E4",
+18,
+0.9,
+"bekannt"
+],
+"frei/ton Pad 2": [
+"D#1",
+8,
+0.65,
+"allein"
+],
+"frei/ton Pad 3": [
+"D3",
+35,
+0.57,
+"allein"
+],
+"frei/ton Piano": [
+"F2",
+-1,
+0.6,
+"unsicher",
+34.06,
+0.787
+],
+"frei/ton Ping": [
+"A5",
+3,
+0.99,
+"ok"
+],
+"frei/ton Röhrenglocke 1": [
+"A#4",
+-1,
+0.9,
+"bekannt"
+],
+"frei/ton Röhrenglocke 2": [
+"D4",
+42,
+0.9,
+"bekannt"
+],
+"frei/ton Röhrenglocke 3": [
+"E3",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Skank Gitarre 1": [
+"C4",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Skank Gitarre 2": [
+"C4",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Skank Klavier 1": [
+"C4",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Skank Klavier 2": [
+"C4",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Skank Klavier Orgel 1": [
+"C4",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Skank Orgel 1": [
+"C4",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Skank Orgel 2": [
+"C4",
+0,
+0.9,
+"bekannt"
+],
+"frei/ton Triangle": [
+"G#6",
+50,
+1.0,
+"ok"
+],
+"frei/ton Vibraphon 1": [
+"A3",
+-48,
+0.9,
+"bekannt"
+],
+"frei/ton Vibraphon 2": [
+"C4",
+23,
+0.9,
+"bekannt"
+],
+"frei/ton Vibraphon 3": [
+"E4",
+-3,
+1.0,
+"bekannt"
+],
+"frei/ton Voctone": [
+"D5",
+-17,
+0.93,
+"ok"
+],
+"frei/ton Xylophon 1": [
+"G5",
+14,
+1.0,
+"ok"
+],
+"frei/ton Xylophon 2": [
+"C6",
+14,
+1.0,
+"ok"
+],
+"frei/ton Xylophon 3": [
+"G6",
+2,
+0.76,
+"allein"
+],
+"frei/ton Zungentrommel 1": [
+"D3",
+2,
+0.99,
+"bekannt"
+],
+"frei/ton Zungentrommel 2": [
+"A3",
+1,
+0.99,
+"bekannt"
+],
+"frei/ton Zungentrommel 3": [
+"D4",
+1,
+1.0,
+"bekannt"
+],
+"fx/Stimme": [
+"D3",
+37,
+0.99,
+"ok"
+],
+"kick/Bounce": [
+"G1",
+15,
+0.6,
+"allein"
+],
+"kick/Punch": [
+"A#1",
+6,
+0.81,
+"allein"
+],
+"kick/Rumpel": [
+"E1",
+-5,
+0.64,
+"allein"
+],
+"kick/Rund": [
+"G1",
+13,
+0.78,
+"allein"
+],
+"kick/Säge": [
+"A1",
+8,
+0.61,
+"allein"
+],
+"kick/Tekk Hart": [
+"G#1",
+47,
+0.67,
+"allein"
+],
+"kick/Weich": [
+"F1",
+49,
+0.65,
+"allein"
+],
+"perc/Blip": [
+"F#6",
+0,
+0.82,
+"allein"
+],
+"perc/Conga": [
+"D#3",
+-4,
+0.99,
+"ok"
+],
+"perc/Handpan": [
+"A3",
+0,
+1.0,
+"ok"
+],
+"perc/Holz": [
+"A4",
+2,
+1.0,
+"allein"
+],
+"perc/Kuhglocke": [
+"C#4",
+-32,
+0.97,
+"ok"
+],
+"perc/Tom Hoch": [
+"F3",
+-43,
+0.99,
+"ok"
+],
+"perc/Tom Tief": [
+"G2",
+-49,
+0.97,
+"ok"
+],
+"snare/Rim": [
+"G#5",
+43,
+0.99,
+"allein"
+]
+},
+"zahl": {
+"allein": 689,
+"bekannt": 63,
+"ok": 687,
+"unsicher": 20
+}
+}

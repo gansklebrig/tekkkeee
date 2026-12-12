@@ -2909,6 +2909,7 @@ class App:
                     self.melde(f"auf {M.NOTEN[int(self.projekt['grundton']) % 12]} gestimmt ({st:+.1f} Halbtöne)", 1.5)
             else:
                 sp["eigen"] = eigen
+                mastering.eigen_einpassen(self, t, eigen)       # eigene Aufnahme mit klarem Ton: in die Tonart (Einstellung „Klänge stimmen“)
             if not sp["eigen"]:
                 self.ton.cmd(c="p", t=t, k=M.PI["sample"], v=sp["p"]["sample"])
             self.eigen_laden(t, anspielen=True)
