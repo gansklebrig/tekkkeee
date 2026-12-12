@@ -496,8 +496,26 @@ def regie_info():
 
 
 # ---- Mastering (wie Tekk-Maschine 1.10/1.11): der Kern hat es ab Werk aus – die Werte kommen von hier ----
-def master_werte(e, stil, stufe=1):
-    return mastering.werte(e or {}, stil, int(stufe))
+def master_werte(e, stil, stufe=1, projekt=None):
+    """projekt (ab Kern 1.39): Saat und Spielart des Tracks – für den festen Zufall im „Leben in den Drums“ und den Raum des Stils"""
+    e = {k: v for k, v in (e or {}).items() if v is not None}
+    try:
+        return mastering.werte(e, stil, int(stufe), projekt)
+    except TypeError:                                   # (älterer Kern ohne Feinschliff)
+        return mastering.werte(e, stil, int(stufe))
+
+
+def klaenge_stimmen(an, p=None):
+    """Schalter „Klänge stimmen“ (Kern ab 1.39, Standard an): gilt für den nächsten Wurf und das Klang-Regal – und sofort für den
+    laufenden Track p: → [[Spur, Halbtöne], …] der Spuren, deren Stimmung sich geändert hat (p wird dabei angepasst)"""
+    klang.STIMMEN = bool(an)
+    if not p:
+        return []
+    try:
+        import schliff
+        return [[t, v] for t, v in schliff.stimmung_neu(p)]
+    except ImportError:
+        return []
 
 
 def master_info():
@@ -518,7 +536,7 @@ def wechsel_ende():
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
                                     kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
-                                    pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss,
+                                    pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss, klaenge_stimmen,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 
 

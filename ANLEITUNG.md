@@ -459,3 +459,23 @@ Alles, was am Zynthian seit 1.27 dazukam, ist jetzt auch in der App:
 - **Nicht in der App:** „Eingang (Handpan)“ aus Tekk-Maschine 1.37 – die App hat keinen Audio-Eingang.
 - Neuer Test `kette_synth_test.js` (Kette hält, Synth-Kennung in JavaScript und Python gleich, gut/raus, Wurfkarte,
   wieder zulassen, Unterfamilie, Dub mit `dub.py`, Welt-Klänge im Bau).
+
+## Neu in 1.55 (Kern der Tekk-Maschine 1.39)
+
+- **Feinschliff – klingt fertig produziert.** Der Würfel und der Klang-Kern der Tekk-Maschine 1.39 laufen unverändert mit:
+  - **Ein gemeinsamer Raum** je Stil: der Hall bekommt eine Vorverzögerung, einen Hochpass im Rückweg (kein Mulm) und weicht
+    der Kick aus; auch die Hats stehen jetzt ein wenig im Raum.
+  - **Breite je Rolle:** Hats, Flächen und Effekte breit, Bass, Kick und Melodie mittig – in Mono ändert sich nichts; ein
+    Mono-Wächter hält die Summe mono-fest (wichtig am Handy-Lautsprecher und an Bluetooth-Boxen).
+  - **Leben in den Drums:** kein Schlag von Snare, Hats und Percussion klingt wie der andere (ein paar Cent, ein Hauch Farbe und
+    Pegel) – fest je Saat, derselbe Wurf klingt immer gleich.
+  - **Mischung je Stil:** die Kick hat ein Maß (keine Würfe mehr, die nur aus Wumms bestehen), die Melodie steht vorn –
+    vor allem in Downtempo, Ambient-Techno, Dub-Techno, Glitch-Hop, Dubstep, Synthwave und Acid.
+  - **Klänge stimmen:** jeder Klang mit klarem Ton liegt auf den Cent in der Tonart (256 Klänge neu verfeinert).
+- **Einstellen:** ☰ → **Mastering** → „Klang – der Feinschliff“: **Klänge stimmen** (an/aus, wirkt sofort), **Raum** und **Leben in
+  den Drums** (aus · 25 · 50 · 75 · 100 %, 50 % = Grundwert); die **Breite** darüber stellt jetzt auch die Breite je Rolle.
+- **Dieselbe Saat klingt anders als in 1.54** (anders gemischt – Noten und Klänge sind dieselben). Gespeicherte Tracks laden
+  wie bisher; Raum, Breite und Leben wirken auch auf sie.
+- **Nicht in der App:** das Vermessen eigener Aufnahmen im Hintergrund (die App hat keine eigenen Klänge).
+- Rechenlast des Kerns: rund 4 % mehr (am PC gemessen) – eine Sparstufe war dafür nicht nötig; „Einfache Stufe (spart Akku)“
+  gibt es weiter.

@@ -19,7 +19,7 @@ import tempfile
 
 HIER = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIEL = os.environ.get("TEKK_ZIEL") or os.path.join(HIER, "dist", "www")     # die Web-App baut in einen eigenen Ordner (TEKK_ZIEL)
-PY_DATEIEN = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py", "melodie.py", "dub.py"]
+PY_DATEIEN = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py", "melodie.py", "dub.py", "schliff.py"]
 PYODIDE = ["pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
 
 
@@ -62,6 +62,7 @@ def main():
     for f in PY_DATEIEN:
         shutil.copy2(os.path.join(kern, f), os.path.join(ZIEL, "py", f))
     shutil.copy2(os.path.join(kern, "samples", "merkmale.json"), os.path.join(ZIEL, "py", "merkmale.json"))
+    shutil.copy2(os.path.join(kern, "samples", "stimmung.json"), os.path.join(ZIEL, "py", "stimmung.json"))     # Gegenprobe der Tonhöhen (Kern ab 1.39)
     shutil.copy2(os.path.join(kern, "samples", "frei", "LIZENZ.md"), os.path.join(ZIEL, "KLAENGE-LIZENZ.md"))
     os.makedirs(os.path.join(ZIEL, "pyodide"), exist_ok=True)
     for f in PYODIDE:

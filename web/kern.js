@@ -45,17 +45,19 @@ async function starten(melden) {
   melden("Würfel", 0.7);
   const FS = pyodide.FS;
   for (const o of ["/app", "/app/samples", "/app/samples/frei", "/daten"]) FS.mkdir(o);
-  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py", "melodie.py", "dub.py"];
+  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py", "melodie.py", "dub.py", "schliff.py"];
   const texte = await Promise.all(dateien.map((f) => fetch("py/" + f).then((r) => r.text())));
   dateien.forEach((f, i) => FS.writeFile("/app/" + f, texte[i]));
   FS.writeFile("/app/api.py", await (await fetch("api.py")).text());
   FS.writeFile("/app/samples/merkmale.json", await (await fetch("py/merkmale.json")).text());
+  FS.writeFile("/app/samples/stimmung.json", await (await fetch("py/stimmung.json")).text());      // Gegenprobe der Tonhöhen (Kern ab 1.39)
   for (const n of T.klaenge.frei) FS.writeFile("/app/samples/frei/" + n + ".wav", "");   // nur die Namen zählen: daraus wird die Klang-Liste
   FS.writeFile("/daten/geschmack.json", JSON.stringify(lager("tekk.geschmack", { gut: {}, raus: [] })));
   pyodide.runPython("import sys\nsys.path.insert(0, '/app')\nimport api");
   pyRuf = pyodide.runPython("api.ruf");
   T.info = py("info");
   try { py("einfluss", T.e.wuerfel_bewertungen !== false); } catch (e) { /* älterer Würfel ohne den Schalter */ }
+  try { py("klaenge_stimmen", T.e.klaenge_stimmen !== false, null); } catch (e) { /* älterer Würfel ohne den Schalter */ }
   T.GI = {}; T.info.G.forEach((n, i) => { T.GI[n] = i; });
   T.PI = {}; T.info.P.forEach((n, i) => { T.PI[n] = i; });
   melden("Klänge", 0.85);
@@ -327,11 +329,13 @@ function musterSenden(spuren, m) {
   geaendert();
 }
 function spurSenden(t) { py("befehle_spur", T.p, t).forEach(ton); geaendert(); }
-/* Mastering: der Kern hat es ab Werk aus – die Werte (Profil je Stil, Lautheit, Wärme, Breite) rechnet mastering.py wie am Zynthian */
+/* Mastering: der Kern hat es ab Werk aus – die Werte (Profil je Stil, Lautheit, Wärme, Breite) rechnet mastering.py wie am Zynthian.
+   Ab 1.55 (Kern 1.39) gehen der Feinschliff mit: Raum, Breite je Rolle und „Leben in den Drums“ – samt Saat und Stil des Tracks. */
 function masterSenden() {
   try {
     const w = py("master_werte", { master_an: T.e.master_an !== false, master_laut: T.e.master_laut, master_waerme: T.e.master_waerme,
-      master_breite: T.e.master_breite, master_profil: T.e.master_profil }, T.p.stil || "", T.e.master_einfach ? 0 : 1);
+      master_breite: T.e.master_breite, master_profil: T.e.master_profil, raum: T.e.raum, drum_leben: T.e.drum_leben },
+      T.p.stil || "", T.e.master_einfach ? 0 : 1, { saat: T.p.saat || 0, hiphop_art: T.p.hiphop_art || "" });
     ton({ c: "master", w });
   } catch (e) { /* ohne Mastering geht es auch */ }
 }

@@ -534,6 +534,11 @@ function masterHTML() {
     <div class="reihe"><span class="leise">Lautheit:</span>` + mi.lautheit.map(([k, n, v]) => `<button class="chip klein${laut === k ? " an" : ""}" data-a="masterWert" data-k="master_laut" data-v="${k}">${n} ${String(v).replace("-", "−")} LUFS</button>`).join("") + `</div>
     <div class="reihe"><span class="leise">Wärme:</span>${stufen("master_waerme", 0.5)}</div>
     <div class="reihe"><span class="leise">Breite:</span>${stufen("master_breite", 0.5)}</div>
+    <div class="leise" style="margin:8px 0 2px">Klang – der Feinschliff (ab 1.55; 50 % = Grundwert)</div>
+    <div class="reihe"><button class="chip gruen${e.klaenge_stimmen !== false ? " an" : ""}" data-a="klaengeStimmen">${e.klaenge_stimmen !== false ? "Klänge stimmen: an" : "Klänge stimmen: aus"}</button></div>
+    <div class="reihe"><span class="leise">Raum:</span>${stufen("raum", 0.5).replace(">0 %<", ">aus<")}</div>
+    <div class="reihe"><span class="leise">Leben in den Drums:</span>${stufen("drum_leben", 0.5).replace(">0 %<", ">aus<")}</div>
+    <div class="leise" style="line-height:1.4">Raum = ein gemeinsamer Hall je Stil · Breite = Hats, Flächen, Effekte breit, Bass, Kick, Melodie mittig · Leben = kein Schlag wie der andere (fest je Saat).</div>
     <div class="reihe"><span class="leise">Profil:</span><button class="chip klein${prof === "auto" ? " an" : ""}" data-a="masterWert" data-k="master_profil" data-v="auto">automatisch (${esc(auto)})</button>` +
     mi.profile.map((n) => `<button class="chip klein${prof === n ? " an" : ""}" data-a="masterWert" data-k="master_profil" data-v="${esc(n)}" title="${esc(mi.profil_text[n] || "")}">${esc(n)}</button>`).join("") + `</div>`;
 }
@@ -1242,6 +1247,11 @@ const A = {
   // ---- Muster ----
   muster(el) { variationWaehlen(+el.dataset.v); },
   masterAn() { T.e.master_an = T.e.master_an === false; masterSenden(); geaendert(); blattNeu(); },
+  klaengeStimmen() {                               // an/aus – wirkt sofort auf den laufenden Track (Stimmung der Sample-Spuren) und auf den nächsten Wurf
+    T.e.klaenge_stimmen = T.e.klaenge_stimmen === false;
+    try { py("klaenge_stimmen", T.e.klaenge_stimmen, T.p).forEach(([t, v]) => { T.p.spuren[t].p.tune = v; ton({ c: "p", t, k: T.PI.tune, v }); }); } catch (e) { /* älterer Würfel */ }
+    geaendert(); blattNeu();
+  },
   masterEinfach() { T.e.master_einfach = !T.e.master_einfach; masterSenden(); geaendert(); blattNeu(); },
   masterWert(el) { const k = el.dataset.k, v = el.dataset.v; T.e[k] = /^[0-9.]+$/.test(v) ? +v : v; masterSenden(); geaendert(); blattNeu(); },
   regieEinst(el) { T.e[el.dataset.k] = el.dataset.v; einstBefehle().forEach(ton); geaendert(); blattNeu(); },
