@@ -48,6 +48,8 @@ def _probe_pfade():
     os.environ.setdefault("ZG_AUSSETZER_LOG", os.path.join(zg, "wache.log"))
     os.environ.setdefault("ZG_PLATZ_ORDNER", d)
     os.environ.setdefault("ZS_AUFTRITT", os.path.join(zg, "auftritt-modus"))
+    os.environ.setdefault("ZG_PROBE", os.path.join(zg, "probe"))                # „Probe mitschreiben“: nie die echte Mitschrift des Geräts
+    os.environ.setdefault("ZG_PROBE_HALTER", os.path.join(zg, "probe-geraet"))
     try:
         os.makedirs(zg, exist_ok=True)
         # Probe-Ordner ohne ZynSimple: die Takt-Quelle der Tekk-Einstellungen ist der Ausgangsstand des MIDI-Wegs
@@ -96,6 +98,21 @@ if da:
         print(f"zyngemeinsam: nicht nutzbar ({_e!r}) – eigener Weg", flush=True)
         bib, da = None, False
         auftritt = buehne = midi = midiweg = tasten = update = zustand = netz = netz_lan = None
+
+
+def _probe_holen():
+    """„Probe mitschreiben“ (zyngemeinsam.probe, ab API 2.12 – kommt mit ZynSimple 11.61). Die Ersatzkopie der Tekk-Maschine
+    ist älter: dann None, und es wird nichts mitgeschrieben (mitschrift.py tut nichts)."""
+    if not da or not getattr(bib, "HAT_PROBE", False):
+        return None
+    try:
+        from zyngemeinsam import probe as p
+        return p if getattr(p, "HAT_PROBE", False) and hasattr(p, "mitschreiber") else None
+    except Exception:
+        return None
+
+
+probe = _probe_holen()
 
 
 def midi_alsa_schluessel(name):

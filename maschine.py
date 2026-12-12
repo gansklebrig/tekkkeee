@@ -30,6 +30,7 @@ import wave
 import numpy as np
 
 import klang
+import mitschrift
 import zg
 from modell import GI, NSTEP
 
@@ -82,6 +83,7 @@ def _notiz_schreiber():
 def notiz(text):
     """Für die Fehlersuche: wichtige Ereignisse des Tons landen mit Uhrzeit in <daten>/ton.log (höchstens ~200 Zeilen)."""
     log(text)
+    mitschrift.ton_notiz(text)                               # läuft eine Probe, steht die Zeile auch dort (nur Speicher)
     _notizen.append(f"{time.strftime('%Y-%m-%d %H:%M:%S')} {text}\n")
     if not getattr(notiz, "faden", None):
         notiz.faden = threading.Thread(target=_notiz_schreiber, daemon=True)
@@ -457,6 +459,9 @@ class Maschine:
         self.spieler = frozenset()                 # Geräte, die in den letzten Minuten Noten spielten
         self.din_leser = None                      # gemeinsame Bibliothek: zyngemeinsam.midi.DinLeser (sonst die eigene Lesung unten)
         self._thru_n_alt = 0
+        self.probe_st = None                       # „Probe mitschreiben“: Zustand der Bibliothek (mitschrift.ton_anbinden) – der Ton-Rückruf liest nur ["an"]
+        self.probe_thru_n = 0                      # … weitergeleitete Nachrichten an JACK-Ausgänge, gezählt nur während einer Probe
+        self.probe_ziel = {}                       # … Ausgang → Name in der Mitschrift („din“, „usb:streichfett“)
         self.zg_anschluss = {}                     # JACK-Portname einer Quelle → Anschluss im MIDI-Weg („din“, „usb:tr-8s“ …) für die Lämpchen
         self.testton = None                        # Bühnen-Check: 1 s leiser Testton am Ausgang (im Ton-Faden, siehe _lauf)
         self.ton_fertig = False                    # der Kern hat den laufenden Block schon gerechnet
@@ -707,6 +712,7 @@ class Maschine:
             thru_an, t_rein, t_raus, t_offen = self.thru, self.thru_rein, self.thru_raus, self.thru_offen_jack
             letzt_k = None
             akt, jetzt_ = (zg.midiweg.aktivitaet if zg.da else None), None
+            pst = self.probe_st
             for name, (port, anzeige) in list(self.midi_ports.items()):
                 if anzeige in self.ein_aus:
                     continue
@@ -756,6 +762,18 @@ class Maschine:
                     continue
                 ev, n_thru = ziel_ereignisse(z.schluessel, z.din, raus, thru, spieler)
                 gesendet = gesendet or n_thru > 0
+                if pst is not None and pst["an"]:               # Probe läuft: mitzählen, was an dieses Gerät geht (nur Speicher)
+                    try:
+                        zn = self.probe_ziel.get(z.schluessel)
+                        if zn is None:
+                            zn = self.probe_ziel[z.schluessel] = mitschrift.ziel_name(z)
+                        jetzt_ = jetzt_ or time.time()
+                        for _, d in ev:
+                            if d and d[0] < 0xF0:
+                                zg.probe.midi_aus(zn, d, jetzt_)
+                        self.probe_thru_n += n_thru
+                    except Exception:
+                        pass
                 for off, d in ev:
                     try:
                         z.port.write_midi_event(off, d)
@@ -1596,6 +1614,7 @@ class Maschine:
         threading.Thread(target=self._lader, daemon=True).start()
         if zg.da:
             threading.Thread(target=self._lampen, daemon=True, name="midiweg-lampen").start()
+            self.probe_st = mitschrift.ton_anbinden(self)       # „Probe mitschreiben“: eigener Faden der Bibliothek, schreibt nur während einer Probe
         if self.backend != 1:
             self._geraete_schreiben(self.geraete())
         while self.laeuft:

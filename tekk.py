@@ -40,6 +40,7 @@ import gehoer  # noqa: E402
 import geschmack  # noqa: E402
 import lieblinge  # noqa: E402
 import mastering  # noqa: E402
+import mitschrift  # noqa: E402
 import klang  # noqa: E402
 import numpy as np  # noqa: E402
 import mikro  # noqa: E402
@@ -744,6 +745,7 @@ class App:
         self.mixseite = 0                  # MIXER-Fenster: 0 Mischer · 1 Bühnen-Check / 2 MIDI-Weg nur übers Menü (Abschnitt „Bühne“ ganz oben)
         self.midiweg_wahl = 0              # MIDI-Weg-Seite: gewähltes Gerät links (▲ ▼)
         self.rec_halt = None               # REC (oder REC-Ebene + PLAY) muss 5 s gehalten werden: (HalteTaste, Text)
+        self.ms = mitschrift.Mitschrift(self)      # „Probe mitschreiben“ (zyngemeinsam.probe): nur während einer Probe, nie im Bild-Faden auf die Karte
         self.gm = GM.Gemeinsam(self, protokoll)   # gemeinsame Bibliothek: MIDI-Weg, Leiste, Bühnen-Check (nichts davon wartet)
         self.netz = netzwahl.netz.Verwalter(protokoll)   # WLAN: aller nmcli-Kram in einem Hintergrund-Faden (zyngemeinsam.netz oder netz.py)
         self.bt = bluetoothwahl.Verwalter(protokoll)   # Bluetooth: ZynSimples bluetooth.py, immer im Hintergrund-Faden (bluetoothwahl.py)
@@ -839,6 +841,9 @@ class App:
         """kurze Meldung oben; mit tipp ist sie antippbar (z. B. ↶ = rückgängig)"""
         self.toast = (text, time.monotonic() + sek)
         self.toast_tipp = tipp
+        ms = getattr(self, "ms", None)
+        if ms is not None and ms.an():                         # Probe läuft: jede Meldung steht auch in der Mitschrift (nur Speicher)
+            ms.meldung(text)
 
     def dauertest_sperrt(self, was=""):
         """Im Dauertest wird wahllos gedrückt: nichts tun, was das Programm verlässt oder Dauerhaftes ändert."""
@@ -2064,6 +2069,7 @@ class App:
         fest = [x for x in alt.get("fest", []) if 0 <= x < M.NT]
         # festgehaltene Spuren bleiben: hängt eine tonale dabei, bleibt auch die Tonleiter – sonst klänge sie schief
         stil_ = stil or self.stil()
+        self.ms.wurf(stil_)
         art_ = self.art()
         if art_ == "Gemischt":
             art_ = generator.art_waehlen(stil=stil_)
@@ -2957,7 +2963,9 @@ class App:
                   {"text": "MIDI-Thru: Kanal rein (nur dieser geht weiter)", "wert": lambda: kanal_text(e.get("thru_rein"), "alle"), "dreh": kanal_dreh("thru_rein")},
                   {"text": "MIDI-Thru: Kanal raus (wird darauf umgeschrieben)", "wert": lambda: kanal_text(e.get("thru_raus"), "wie gekommen"), "dreh": kanal_dreh("thru_raus")}]
         z += [{"text": "MIDI-Thru", "wert": self.thru_text},
-              {"text": "DIN-Buchse", "wert": self.din_text},
+              {"text": "DIN-Buchse", "wert": self.din_text}]
+        z += self.ms.menue_zeilen()                            # „Probe mitschreiben“ – derselbe Schalter wie im Mischpult (nur mit zyngemeinsam ab 2.12)
+        z += [
               {"text": "Noten der Maschine nach außen senden (alle Spuren, Kanal je Spur im Klang)", "wert": janein("noten_senden"), "dreh": schalter("noten_senden")},
               {"text": "Gespielte Noten: MIDI-Kanal (worauf sie hört)", "wert": lambda: kanal_text(e.get("midi_kanal"), "alle"),
                "dreh": kanal_dreh("midi_kanal")},
@@ -3937,6 +3945,12 @@ class App:
                         self.echo = (text, farbe, time.monotonic())
             except Exception:
                 pass
+        if an and self.ms.an():                                # Probe läuft: die Taste als kurze Zeile (was sie hier gerade tut)
+            try:
+                was = "" if name.startswith("DREH") else ST.karte(self)[1].get(name, ("", None))[0]
+            except Exception:
+                was = ""
+            self.ms.taste(name, was)
         ST.taste(self, name, an)
 
     def metronom(self):
@@ -4823,6 +4837,8 @@ class App:
         self.eingabe_zeit = time.monotonic()
         if 0 <= nr < 4:
             self.regler_puls[nr] = time.monotonic()            # sein Feld rechts leuchtet kurz auf
+        if self.ms.an():
+            self.ms.dreh(nr, d)
         ST.dreh(self, nr, d)
 
     def meldungen(self):
@@ -4915,6 +4931,7 @@ class App:
                         self.ruhe_finger.discard(f)
                         knopf_f.discard(f)
                 elif ev.type == pygame.FINGERDOWN:
+                    self.ms.tipp(pos)
                     if self.hilfe:
                         self.hilfe = False
                     else:
@@ -4934,6 +4951,7 @@ class App:
                     self.ruhe_finger.discard("maus")
             elif ev.type == pygame.MOUSEBUTTONDOWN and ev.button == 1:
                 self.eingabe_zeit = time.monotonic()
+                self.ms.tipp(ev.pos)
                 if self.hilfe:
                     self.hilfe = False
                 else:
@@ -4957,6 +4975,8 @@ class App:
         self.cur = max(0, min(self.laenge() - 1, self.cur))
         self.seite = max(0, min((self.muster["len"] - 1) // 16, self.seite))
         self.z = self.ton.lesen()
+        if self.z and self.ms.an():                            # Probe läuft: Pegel-Spitze der Summe festhalten (zwei Vergleiche)
+            self.ms.bild(self.z)
         self.pegel_lesen(jetzt)
         self.gm.takt()                                         # gemeinsame Bibliothek: MIDI-Weg anwenden, Leiste melden
         ST.rec_halten_takt(self, jetzt)                        # REC 5 s halten: Fortschritt, bei 5 s auslösen
@@ -5245,6 +5265,7 @@ class App:
                 bericht.anlegen_spaeter(DATEN, "absturz", "Fehler in der Oberfläche – abgefangen, die Musik lief weiter:\n" + tb[-6000:], version(), self._lage_sicher())
                 protokoll("Oberfläche: Fehler abgefangen, läuft weiter – " + tb.strip().splitlines()[-1][:160])
                 self.fehler_abgefangen = getattr(self, "fehler_abgefangen", 0) + 1
+                self.ms.fehler("Fehler abgefangen, die Musik läuft weiter – " + tb.strip().splitlines()[-1][:120])
                 try:
                     self.liste, self.hilfe, self.halt, self.rec_halt, self.rollen = None, False, None, None, None
                     self.zonen.aktiv = None

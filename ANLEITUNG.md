@@ -2371,3 +2371,42 @@ oder Effekt – auch in Downtempo und Ambient-Techno mit.
 **Für die Handy-Fassung** (Zweig `android`, wird dort nachgezogen): die neue Datei `dub.py` gehört in die Dateilisten
 (`werkzeug/bauen.py` `PY_DATEIEN` und `web/kern.js`) – solange sie fehlt, würfelt „Dub“ dort als Dub-Techno statt abzustürzen;
 der Klang-Kern hat einen neuen globalen Regler `dly_art` (Nummer 51, hinter `in_vor`); die neuen Klänge kommen mit `samples/frei`.
+
+## Neu in Version 1.36 – Probe mitschreiben: die Tekk-Maschine schreibt mit
+
+Im Mischpult, im DJ-Pult und in der Zentrale gibt es seit ZynSimple 11.61 den Schalter **„Probe mitschreiben“**: bei einer
+echten Probe schreibt der Zynthian mit, was gespielt und was weitergeleitet wird, und sagt danach am Gerät, wo die Kette
+hakt. Bisher schwieg die Tekk-Maschine dabei. Jetzt schreibt sie mit, **solange eine Probe läuft** – in dieselbe
+Mitschrift. Es wird kein Ton aufgenommen.
+
+**Schalter:** MENU → Abschnitt **„Takt und MIDI“** → Zeile **„Probe mitschreiben“**. Ein Tipp (oder SEL) schaltet, ohne
+Rückfrage; die Zeile zeigt „aus“ oder „läuft seit 19:02 (12:40) · noch höchstens 107 min“. Es ist derselbe Schalter wie
+im Mischpult (MIDI-Weg, ⇄ Apps, PAD dreimal) und in der Zentrale: eine Marke fürs ganze Gerät, sie übersteht
+Programmwechsel und Neustart und endet nach höchstens 2 Stunden von selbst. Keine neue Taste, kein neues Licht.
+
+**Was mitgeschrieben wird:**
+
+| Was | Im Bericht |
+|---|---|
+| MIDI-Eingang | Noten je Anschluss und Kanal, erste/letzte Note, Clock da oder nicht, Tempo |
+| Weitergabe (Thru) | was an die DIN-Buchse und an USB-Geräte hinausging, Zahl der weitergeleiteten Nachrichten |
+| Ton | JACK da oder weg, Lücken (Aussetzer), Pegel-Spitze der Summe, Last |
+| Bedienung | Tasten mit dem, was sie gerade tun („PLAY · Start (raster)“), Regler, Tipps aufs Bild – höchstens 40 Zeilen je Minute |
+| Musik | Würfe, Stil, Tonart, Projekt, Fenster, spielt/steht, Takt-Quelle, jede Meldung oben im Bild |
+| Fehler | „Fehler abgefangen“, „MIDI-Eingang wieder verbunden“, „JACK hat die Verbindung beendet“, „eng: …“ (das Ton-Protokoll) |
+
+**Wo man es liest:** im Mischpult auf der Seite **Probe-Bericht** (PAD dreimal) und in der **Zentrale** (MIDI-Weg → Probe),
+ab ZynSimple 11.65 mit einer eigenen Zeile im Klartext, zum Beispiel
+„✓ Tekk: Handpan-Noten kamen an: 212 auf Kanal 1 · Clock von TR-8S: ja, 124 BPM · weitergegeben an DIN: 212 Noten ·
+Ton: JACK da, 0 Lücken, Spitze −6 dB“. Im ganzen Bericht steht vor jeder Zeile, wer sie schrieb: `[Tekk-Maschine]`
+(Oberfläche) oder `[Tekk-Maschine/Ton]` (Ton-Maschine).
+
+**Auftrittssicher:** Geschrieben wird nur in einem eigenen Faden der gemeinsamen Bibliothek (höchstens alle 2 s eine
+kleine Zeile, je Minute eine Zusammenfassung) – nie im Ton-Rückruf, nie im Faden der Oberfläche; dort wird nur im
+Arbeitsspeicher gezählt. Steht die Karte, läuft alles weiter. **Ohne laufende Probe** ändert sich nichts: kein Zählen,
+keine Datei; der Faden schaut nur alle 5 s, ob eine Probe begonnen hat. Ohne die gemeinsame Bibliothek ab ZynSimple
+11.61 (nur Ersatzkopie oder eigener Weg) gibt es die Menüzeile nicht, und alles ist wie in 1.35. Im Dauertest ist der
+Schalter gesperrt.
+
+Technik: `mitschrift.py` (Oberfläche und Ton-Maschine), `zg.probe`. Test: `tests/probe_test.py` gegen die Bibliothek,
+wie sie am Gerät installiert ist (`tests/zyngemeinsam/aktuell`, unveränderte Kopie aus ZynSimple 11.65).
