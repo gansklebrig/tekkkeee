@@ -15,6 +15,7 @@ Bau auch in der App.
 - Melodie-Engine (wie am Zynthian ab 1.29): jede Note mit Grund, Phrasen über vier Takte (Melodie-Spur 64 Schritte), Motive, die wiederkommen, Lead-Arten je Stil; neuer Wert „Akkord in der Leiter“ beim Regler *Folgt*
 - Pads mit vielen Bänken, darunter der Reiter „Rausch & Visionen“: 112 kurze Sätze über Drogen, Rausch, Bewusstsein und Visionen aus LibriVox-Lesungen (14 Bänke, wie am Zynthian ab 1.30)
 - ✎ Halten im Raster: Bearbeiten wie an einem Step-Sequencer – die Variation wiederholt sich, Lied-Kette und Regie warten; Variationen wechseln, Spur leeren, Variation kopieren/einfügen, Seite folgt (wie am Zynthian ab 1.27)
+- Ab 1.54 (Kern 1.38): **Kette hält** – breiter Knopf auf „Spielen“ und der Start-Seite: die Variation läuft in Schleife, antippen einer anderen wechselt und bleibt, nochmal = die Kette läuft von dort weiter · **Synth-Klänge bewerten und ausblenden** („Säge · hell · scharf“; „gut“/„raus“ auf der Klang-Seite und in der Wurfkarte, ☰ → „Verbannte Klänge wieder zulassen“) · Unterfamilien mit drei verbannten Klängen kommen seltener, Psycore/Dark Psy mit weniger schrillen Effekten · Dub neu und Klang-Familie „Welt“
 - Bewertungen (wie am Zynthian ab 1.31): Pad 2 s halten = Daumen hoch / Favorit / Daumen runter (Bank „♥ Favoriten“ füllt sich selbst, Ausgeblendetes holt ☰ zurück); Wurfkarte mit „Instrumente / Klang“, „Melodie“, „Struktur / Aufbau“ – der Würfel meidet, was in einem Stil mehrfach schlecht war (☰ → „Bewertungen beeinflussen den Würfel“)
 - Bauen ohne Tippen: Figuren, Dichte, Drehen, Lebendig, Spur würfeln
 - Mischer mit 8 Fadern (Pegel, Pan, Filter, Delay, Hall, Pumpen, Psy-Effekt, Zerre), Stumm, Solo, 8 Stumm-Szenen
@@ -26,7 +27,7 @@ Bau auch in der App.
 - läuft ohne Internet, hoch und quer
 
 Noch nicht in der Handy-Version: MIDI (Clock, Noten – deshalb auch kein „wartet auf Takt“ und keine „Tonart folgt der
-Handpan“ aus Tekk-Maschine 1.31: ohne MIDI-Eingang hört die App keine Handpan), Audio-Eingang (damit auch
+Handpan“ aus Tekk-Maschine 1.31: ohne MIDI-Eingang hört die App keine Handpan), Audio-Eingang (damit auch „Eingang (Handpan)“ aus Tekk-Maschine 1.37,
 Mikro-Gain, Autotune, Aufnahmen schneiden und eigene Pad-Bänke aus Aufnahmen, Tekk-Maschine 1.08), Mitschnitt, eigene
 WAV-Klänge, Aufzeichnen von Regler-Bewegungen (abgespielt werden sie), Set-Liste, Stimmungen.
 

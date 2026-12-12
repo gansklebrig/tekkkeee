@@ -113,10 +113,11 @@ def werk(name):
 
 
 def spur_kennung(p, t):
-    """Kennung des Sample-Klangs einer Spur („frei/kick Dub 1“, „kick/Rund“) – None bei Synth"""
+    """Kennung des Klangs einer Spur: Sample („frei/kick Dub 1“, „kick/Rund“) oder – ab Kern 1.37 – die Synth-Sorte
+    („synth/Acid Säge hell scharf“). None bei eigenen Klängen."""
     sp = p["spuren"][t]
     if sp["p"].get("typ", 0) >= 0.5:
-        return None
+        return geschmack.synth_kennung(sp)
     eig = sp.get("eigen", "")
     if eig.startswith("frei/"):
         return eig
@@ -179,10 +180,15 @@ def _eintrag(was, p, t=None, k=None):
 def daumen_hoch(p, t):
     k = spur_kennung(p, t)
     if not k:
-        return {"text": "Bewerten geht nur bei Sample-Klängen"}
+        return {"text": "Eigene Klänge lassen sich nicht bewerten"}
     if geschmack.urteil(k) == "gut":
         geschmack.neutral(k)
         return {"text": "Bewertung zurückgenommen", "geschmack": geschmack.laden(), "eintrag": _eintrag("klang neutral", p, t, k)}
+    if k.startswith("synth/"):                                # Synth-Sorte: gut – mit Filter, Hüllkurve, Fett von jetzt
+        geschmack.synth_merken(k, t, p["spuren"][t]["p"])
+        geschmack.gut(k)
+        return {"text": f"Gemerkt: Synth „{geschmack.klang_name(k)}“ kommt öfter – mit den Einstellungen von jetzt", "geschmack": geschmack.laden(),
+                "eintrag": _eintrag("klang gut", p, t, k)}
     # wie am Zynthian: „gut“ gilt dem Klang so, wie er gerade eingestellt ist (Stimmung, Ausklang, Filter, Lautstärke …)
     sp = p["spuren"][t]
     rolle = {0: "kick", 1: "snare", 2: "hat"}.get(t)
@@ -201,10 +207,15 @@ def daumen_runter(p, t, stil):
     """Klang verbannen – und die Spur bekommt sofort einen anderen, der zur selben Aufgabe passt."""
     k = spur_kennung(p, t)
     if not k:
-        return {"text": "Bewerten geht nur bei Sample-Klängen"}
+        return {"text": "Eigene Klänge lassen sich nicht bewerten"}
     geschmack.raus(k)
     eintrag_ = _eintrag("klang raus", p, t, k)                # (vor dem Tausch: die Zeile beschreibt den verbannten Klang)
     alt = p["spuren"][t]
+    if k.startswith("synth/"):                                # Synth-Sorte verbannt: sofort die nächstgelegene, die Noten bleiben
+        neu_k = generator.synth_ausweichen(alt)
+        text = (f"Synth „{geschmack.klang_name(k)}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)}" if neu_k else
+                f"Synth „{geschmack.klang_name(k)}“ verbannt – für diese Spur ist jetzt jede Sorte verbannt (☰ → „Verbannte Klänge wieder zulassen“)")
+        return {"text": text, "spur": alt, "geschmack": geschmack.laden(), "eintrag": eintrag_}
     for _ in range(8):
         neu_p = generator.erzeugen(p.get("stil") or stil, projekt=p, art=p.get("art") if p.get("art") in generator.ARTEN else "Klassisch", skala=p.get("skala"))
         sp = neu_p["spuren"][t]
@@ -213,8 +224,23 @@ def daumen_runter(p, t, stil):
             sp["p"]["mute"] = alt["p"].get("mute", 0)
             p["spuren"][t] = sp
             break
-    neu_k = spur_kennung(p, t) or "Synth"
-    return {"text": f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {neu_k.split('/')[-1]}", "spur": p["spuren"][t], "geschmack": geschmack.laden(), "eintrag": eintrag_}
+    neu_k = spur_kennung(p, t) or "eigener Klang"
+    return {"text": f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)}", "spur": p["spuren"][t], "geschmack": geschmack.laden(), "eintrag": eintrag_}
+
+
+def klang_zulassen(p, kennung):
+    """Einen verbannten Klang (Sample oder Synth-Sorte) wieder zulassen – ☰ → „Verbannte Klänge wieder zulassen“."""
+    geschmack.neutral(str(kennung))
+    return {"text": f"„{geschmack.klang_name(kennung)}“ darf wieder gewürfelt werden", "geschmack": geschmack.laden(),
+            "eintrag": _eintrag("klang neutral", p, None, str(kennung))}
+
+
+def verbannt_liste():
+    """→ {"synth": [[kennung, name]], "samples": [[kennung, name]], "familien": [name]} – für das Blatt „Verbannte Klänge“"""
+    raus = sorted(geschmack.laden()["raus"], key=lambda k: geschmack.klang_name(k).lower())
+    return {"synth": [[k, geschmack.klang_name(k)] for k in raus if k.startswith("synth/")],
+            "samples": [[k, geschmack.klang_name(k)] for k in raus if not k.startswith("synth/")],
+            "familien": sorted(f.split("/", 1)[-1] for f in geschmack.gemiedene_familien())}
 
 
 def wurf_bewerten(p, gut, vorher):
@@ -491,7 +517,7 @@ def wechsel_ende():
 
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
                                     kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
-                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand,
+                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 

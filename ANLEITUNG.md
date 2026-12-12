@@ -426,3 +426,36 @@ Alles, was am Zynthian seit 1.27 dazukam, ist jetzt auch in der App:
   deshalb keine Handpan. Die Tonart stellst du wie bisher von Hand ein.
 - Neuer Test `bewertung_test.js` (Halten/kurzer Tipp, Favoriten-Bank, Ausblenden, Wurfkarte, Würfel-Gewichtung, Bericht,
   Neuladen, Zufall).
+
+## Neu in 1.54 (Kern der Tekk-Maschine 1.38)
+
+- **Kette hält.** „Nur die Kette pausieren: das Lied läuft an der gewählten Variation weiter, schaltet aber nicht von selbst
+  weiter.“ Auf **Spielen** steht unter den Variationen ein breiter Knopf **„▶▶ Kette läuft“** (derselbe auch auf der
+  Start-Seite). Antippen = **„⏸ Kette hält“** (gelb): die laufende Variation wiederholt sich, oben in der Leiste steht
+  „Kette hält“, die Zeitleiste wird blass. Eine **andere Variation antippen** wechselt wie immer im Takt dorthin – und
+  bleibt dort. **Nochmal antippen** = die Kette läuft von dieser Stelle weiter. Fills und Entwicklung spielen in der
+  gehaltenen Variation weiter, Übergänge zum nächsten Teil nicht. Stop und Play bleiben bei der gehaltenen Variation;
+  Würfeln löst das Halten. Ist die Lied-Kette ganz aus, heißt der Knopf „Kette: aus“ und schaltet sie ein.
+- **Synth-Klänge bewerten und ausblenden.** Jeder Synth-Klang hat jetzt einen Namen aus dem, was man hört:
+  **Welle · Klangfarbe · Biss**, zum Beispiel „Säge · hell · scharf“ (Klangfarbe = wie weit das Filter offen ist:
+  dunkel/warm/hell · Biss = Resonanz: weich/kernig/scharf). Auf der **Klang-Seite** gibt es „gut“ und „raus“ nun auch
+  auf Synth-Spuren, und in der **Wurfkarte** (Tipp auf den Namen oben) hat jede Klang-Zeile beide Knöpfe.
+  **„raus“ tauscht sofort** auf die nächstgelegene Sorte (erst weniger Biss, dann dunkler, zuletzt eine andere Welle), die
+  Noten bleiben, ↶ holt den alten zurück; der Würfel nimmt die verbannte Sorte nie wieder. „gut“ merkt sich Filter,
+  Hüllkurve und Fett von jetzt, der Würfel nimmt die Sorte für diese Aufgabe öfter.
+- **Wieder zulassen:** ☰ → **„Verbannte Klänge wieder zulassen“** (gleich unter „Ausgeblendete Pads wieder zeigen“) –
+  alle verbannten Samples und Synth-Sorten, antippen holt einen zurück.
+- **Ganze Sorten kommen seltener.** Sind aus einer Klang-Unterfamilie (gleicher Name ohne Nummer, z. B. „psy Alien“) drei
+  oder mehr verbannt, kommen ihre übrigen Klänge nur noch ein Viertel so oft (nicht verboten; das Blatt „Verbannte
+  Klänge“ nennt sie). Abschalten: ☰ → „Bewertungen beeinflussen den Würfel“.
+- **Psycore und Dark Psy ruhiger:** die schrillsten Effekte (Alien, Kreisch, Kettensäge, Quetscher) kommen auf der
+  Effekt-Spur halb so oft, dafür mehr Blubber, Tropfen und Zap. Anlass waren die Bewertungen vom 10./11.12.: 21-mal
+  „klang raus“, fast nur auf diese Effekte.
+- **Im Bewertungs-Tagebuch** steht für Synth-Spuren statt „synth“ jetzt die Kennung („synth/Acid Säge hell scharf“).
+- **Kern 1.38** (vorher 1.31) – damit neu in der App: **Dub neu** (22 ausgeschriebene Riddims in vier Spielarten, Skank
+  als Akkord, Echo-Würfe, Bandecho; die Datei `dub.py` ist jetzt im Bau), die **Klang-Familie „Welt“** im Regal mit
+  52 neuen Klängen (Sitar, Shehnai, Didgeridoo, Rahmentrommel, Nepal-Glocken, Gong, Tanpura, Klangschale …), die
+  Fehlerbehebungen aus 1.32–1.35.
+- **Nicht in der App:** „Eingang (Handpan)“ aus Tekk-Maschine 1.37 – die App hat keinen Audio-Eingang.
+- Neuer Test `kette_synth_test.js` (Kette hält, Synth-Kennung in JavaScript und Python gleich, gut/raus, Wurfkarte,
+  wieder zulassen, Unterfamilie, Dub mit `dub.py`, Welt-Klänge im Bau).

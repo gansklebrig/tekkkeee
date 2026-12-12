@@ -45,7 +45,7 @@ async function starten(melden) {
   melden("Würfel", 0.7);
   const FS = pyodide.FS;
   for (const o of ["/app", "/app/samples", "/app/samples/frei", "/daten"]) FS.mkdir(o);
-  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py", "melodie.py"];
+  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py", "melodie.py", "dub.py"];
   const texte = await Promise.all(dateien.map((f) => fetch("py/" + f).then((r) => r.text())));
   dateien.forEach((f, i) => FS.writeFile("/app/" + f, texte[i]));
   FS.writeFile("/app/api.py", await (await fetch("api.py")).text());
@@ -222,7 +222,9 @@ function einstBefehle() {
 }
 /* „✎ Halten“ (Bearbeiten wie an einem Step-Sequencer): solange es an ist, wiederholt die Wiedergabe die bearbeitete Variation –
    die Lied-Kette, Auto-Fill und die Regie (Fills, Übergänge, Entwicklung) ruhen, der Takt läuft weiter. */
-function ketteAn() { return !!T.e.lied && !T.bearbeiten; }
+/* „Kette hält“ (ab 1.54, wie Tekk-Maschine 1.37): die Lied-Kette wartet, die laufende Variation wiederholt sich – Fills und
+   Entwicklung der Regie spielen weiter, nur weitergeschaltet wird nicht. */
+function ketteAn() { return !!T.e.lied && !T.bearbeiten && !T.ketteHaelt; }
 
 async function allesSenden(imTakt) {
   const p = T.p;
@@ -308,6 +310,7 @@ async function wechselStarten(alt) {
 /* Lied-Kette beim Würfeln: das neue Lied geht an der passenden Stelle weiter (wie am Zynthian) → Muster, auf das es hinübergeht */
 function ketteWeiter(alt, p) {
   T.ketteWeiter = null;
+  T.ketteHaelt = false;                          // neuer Track: die Kette läuft wieder
   if (!T.e.lied || !(p.kette || []).length || !T.z) return null;
   const [pos, m] = py("kette_anschluss", alt.kette || [], T.z[41] | 0, p.kette, T.z[2] | 0);
   if (pos < 0) return null;

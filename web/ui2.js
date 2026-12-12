@@ -45,9 +45,10 @@ function plaetzeHTML() {
     h += `<button class="${leer ? "leer" : ""}${i === p.akt ? " gew" : ""}${T.spielt && i === T.lauf ? " lauf" : ""}${i === wartet ? " wartet" : ""}${i === start ? " start" : ""}" data-a="muster" data-v="${i}">
       <b>${I().muster_namen[i]}</b><small>${i === start ? "▶ startet hier" : esc((p.titel || [])[i] || (leer ? "frei" : "eigenes"))}</small></button>`;
   }
-  return h + `</div><div class="reihe eng" style="margin-top:6px"><button class="chip platz" data-a="uebergang" style="color:var(--orange)">Übergang → nächstes</button>
+  return h + `</div><div class="reihe eng mitkette" style="margin-top:6px"><button class="chip platz" data-a="uebergang" style="color:var(--orange)">Übergang → nächstes</button>
     <button class="chip platz" data-a="variation">Variation</button>
-    <button class="chip platz" data-a="livePads">${T.e.live_pads !== false ? "Feld ⇄" : "Pads ⇄"}</button></div>`;
+    <button class="chip platz" data-a="livePads">${T.e.live_pads !== false ? "Feld ⇄" : "Pads ⇄"}</button>
+    ${ketteKnopfHTML("platz")}</div>`;
 }
 function musterKlappHTML() {                       // was man an Mustern seltener braucht: zugeklappt unter der Live-Ansicht
   const p = T.p, m = M(), ak = p.akkorde;
@@ -181,6 +182,15 @@ function padBewertBlatt(i) {
     <button data-a="padBewerten" data-v="weg" style="color:var(--rot)">− Daumen runter (ausblenden)</button>
     <button data-a="padBewerten" data-v="neutral" class="leise">Bewertung zurücksetzen</button></div>`, "padbew");
 }
+function verbanntBlatt() {                         // verbannte Klänge (Samples und Synth-Sorten): antippen = wieder zulassen
+  const v = py("verbannt_liste");
+  const liste = (titel, x) => x.length ? `<div class="leise" style="margin-top:8px">${titel}</div><div class="liste">` +
+    x.map(([k, name]) => `<button data-a="klangZulassen" data-v="${esc(k)}">${esc(name)} <small class="leise">wieder zulassen</small></button>`).join("") + `</div>` : "";
+  blatt(`<div class="blatt-kopf"><b>Verbannte Klänge</b><button data-a="blattZu">Fertig</button></div>` +
+    (v.familien.length ? `<p class="leise">Kommt seltener, weil 3 oder mehr daraus verbannt sind: ${esc(v.familien.join(", "))}</p>` : "") +
+    (v.synth.length + v.samples.length ? `<p class="leise">Antippen holt einen Klang zurück.</p>` + liste("Synth-Klänge (Aufgabe · Welle · Klangfarbe · Biss)", v.synth) + liste("Sample-Klänge", v.samples)
+      : `<p class="leise">Nichts verbannt. „raus“ auf der Klang-Seite oder in der Wurfkarte verbannt einen Klang.</p>`), "verbannt");
+}
 function padAusgeblendetBlatt() {
   const w = padWeg();
   blatt(`<div class="blatt-kopf"><b>Ausgeblendete Pads</b><button data-a="blattZu">Fertig</button></div>` +
@@ -216,7 +226,7 @@ function zeitleisteHTML() {                        // das Lied als Zeitleiste: B
   if (!T.e.lied || !k.length) return "";
   const dauer = k.map((m, i) => (n[i] || 1) * Math.max(16, p.muster[m].len));
   const ganz = dauer.reduce((a, b) => a + b, 0);
-  return `<div class="zeitleiste" id="zeitleiste">` + k.map((m, i) => `<span style="flex:${dauer[i]};background:${STUFE_FARBE[STUFE[m] || 2]};color:${(STUFE[m] || 2) >= 3 ? "#0b0908" : "#f3e9d8"}"
+  return `<div class="zeitleiste${T.ketteHaelt ? " haelt" : ""}" id="zeitleiste">` + k.map((m, i) => `<span style="flex:${dauer[i]};background:${STUFE_FARBE[STUFE[m] || 2]};color:${(STUFE[m] || 2) >= 3 ? "#0b0908" : "#f3e9d8"}"
     data-a="ketteSpringen" data-v="${i}">${esc(((p.titel || [])[m] || I().muster_namen[m]).slice(0, 10))}</span>`).join("") + `<i id="zl-strich" data-ganz="${ganz}"></i></div>`;
 }
 function zeitleisteTakt(z) {
@@ -240,10 +250,17 @@ function trackUrteil(teil) { const u = T.trackUrteil; return u && u.marke === T.
 function wuerfelEinfluss() { return T.e.wuerfel_bewertungen !== false; }
 function wurfkarte() {
   const p = T.p, u = T.uebZuletzt, ausr = p.ausreisser || [];
-  const kurz = (sp) => sp.eigen ? sp.eigen.split("/").pop() : (sp.p.typ >= 0.5 ? "Synth" : (T.klaenge.werk[sp.p.sample | 0] || "Werk"));
+  const kurz = (sp) => sp.p.typ >= 0.5 ? "Synth: " + synthKennung(sp).slice(6 + synthRolle(sp).length + 1).split(" ").join(" · ") : (sp.eigen ? sp.eigen.split("/").pop() : (T.klaenge.werk[sp.p.sample | 0] || "Werk"));
+  const g = py("geschmack_stand");
+  const daumen = (t) => {                          // ab 1.54: jeder Klang ist hier bewertbar – auch die Synth-Klänge
+    const k = klangKennung(t);
+    if (!k) return "";
+    return `<button class="chip klein gruen${g.gut[k] ? " an" : ""}" data-a="daumen" data-v="1" data-t="${t}" aria-label="${esc(p.spuren[t].name)}: gut">gut</button><button class="chip klein rot" data-a="daumen" data-v="0" data-t="${t}" aria-label="${esc(p.spuren[t].name)}: raus">raus</button>`;
+  };
   let h = `<div class="blatt-kopf"><b>${esc(p.name || "")}${p.hiphop_art ? " · " + esc(p.hiphop_art) : ""}</b><button data-a="blattZu">Fertig</button></div>
     <div class="leise" style="line-height:1.6">${Math.round(p.g.bpm)} BPM · ${esc(tonartText())}<br>Art ${esc(p.art || "")} · Bauart ${esc(p.bau || "Grundform")} · Liedform ${esc(p.form || "–")}</div>
-    <div class="karte-klaenge">` + p.spuren.map((sp) => `<div${ausr.includes(sp.name) ? ' class="ausreisser"' : ""}><span>${ausr.includes(sp.name) ? "✦ " : ""}${esc(sp.name)}</span><b>${esc(kurz(sp))}</b></div>`).join("") + `</div>
+    <div class="karte-klaenge bewertbar">` + p.spuren.map((sp, t) => `<div${ausr.includes(sp.name) ? ' class="ausreisser"' : ""}><span>${ausr.includes(sp.name) ? "✦ " : ""}${esc(sp.name)}</span><b>${esc(kurz(sp))}</b><i>${daumen(t)}</i></div>`).join("") + `</div>
+    <div class="leise" style="margin-top:4px">„raus“ = kommt nie wieder, die Spur bekommt sofort einen anderen · ☰ → „Verbannte Klänge wieder zulassen“</div>
     <div class="reihe" style="margin-top:10px"><span class="leise">Wurf:</span>
     <button class="chip gruen${wurfUrteil() === true ? " an" : ""}" data-a="wurfUrteil" data-v="1">+ passt</button>
     <button class="chip rot${wurfUrteil() === false ? " an" : ""}" data-a="wurfUrteil" data-v="0">– nein, neu würfeln</button></div>`;
@@ -265,10 +282,11 @@ function startStand() {
   const p = T.p, lauf = T.spielt && T.lauf >= 0 ? T.lauf : p.akt, k = p.kette || [], n = p.kette_n || [];
   const name = (i) => ((p.titel || [])[i] || I().muster_namen[i]);
   let naechst = "";
-  if (T.e.lied && k.length) {
+  if (T.e.lied && k.length && !T.ketteHaelt) {
     const kp = T.z ? T.z[41] | 0 : -1;
     if (kp >= 0 && kp + 1 < k.length) naechst = name(k[kp + 1]);
   }
+  if (T.e.lied && k.length && T.ketteHaelt) naechst = "bleibt hier (Kette hält)";
   const wartet = T.z ? T.z[3] | 0 : -1;
   if (wartet >= 0) naechst = name(wartet);
   return { lauf, teil: `${I().muster_namen[lauf]} „${name(lauf)}“`, naechst };
@@ -281,7 +299,8 @@ function startHTML() {
       <div class="start-name">${esc(p.datei || p.name || "Neuer Track")}</div>
       <div class="leise">${esc(T.e.stil || "")} · ${esc(tonartText())} · ${Math.round(p.g.bpm)} BPM · Teil ${esc(st.teil)}</div>
       <div class="start-balken"><i id="start-teil"></i></div>
-      <div class="leise" id="start-naechst">${st.naechst ? "als Nächstes: " + esc(st.naechst) : (T.spielt ? "" : "▶ oben links startet die Musik")}</div></div>
+      <div class="leise" id="start-naechst">${st.naechst ? "als Nächstes: " + esc(st.naechst) : (T.spielt ? "" : "▶ oben links startet die Musik")}</div>
+      ${leer ? "" : `<div class="reihe" style="justify-content:center;margin-top:8px">${ketteKnopfHTML()}</div>`}</div>
     <button class="start-haupt" data-a="wuerfeln"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>
       ${leer ? "Ersten Track würfeln" : "Neuen Track würfeln"}</button>
     <div class="leise" style="text-align:center;margin:6px 0 12px">${leer ? "Noch nichts da – der Würfel baut dir einen ganzen Track im Stil oben rechts." :
@@ -472,7 +491,8 @@ function menue() {
   }
   if (korb.length) h += `<div class="liste"><button data-a="zurueckholen" class="leise">Gelöschtes zurückholen (${korb.length})</button></div>`;
   h += updateHTML();
-  h += `<div class="liste"><button data-a="padAusgeblendet" class="leise">Ausgeblendete Pads wieder zeigen (${padWeg().length}) · Pad 2 s halten = bewerten</button></div>`;
+  h += `<div class="liste"><button data-a="padAusgeblendet" class="leise">Ausgeblendete Pads wieder zeigen (${padWeg().length}) · Pad 2 s halten = bewerten</button>
+    <button data-a="verbannt" class="leise">Verbannte Klänge wieder zulassen (${(lager("tekk.geschmack", {}).raus || []).length}) · Samples und Synth-Klänge</button></div>`;
   h += `<div class="reihe" style="margin-top:8px"><button class="chip gruen${wuerfelEinfluss() ? " an" : ""}" data-a="wuerfelEinfluss">Bewertungen beeinflussen den Würfel</button></div>`;
   h += klapp("menue:teilen", "Bewertungen hochladen", teilenHTML, teilenKurz());
   h += klapp("menue:werk", "Fertige Tracks", () => `<div class="reihe">` + I().werk.map((n) => `<button class="chip" data-a="werk" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`, I().werk.length + " Stück");
@@ -702,7 +722,7 @@ function kopfZeichnen() {
   $("#tempo b").textContent = Math.round(p.g.bpm);
   $("#lage b").textContent = I().muster_namen[p.akt] + " " + ((p.titel || [])[p.akt] || "");
   // läuft das Lied mit Liedteilen: „Aufbau 2/4 – Drop in 8 Takten“ (Regie), sonst Tonart und Name
-  $("#lage small").textContent = T.spielt && T.regieText ? T.regieText : tonartText() + " · " + (p.datei || p.name || "");
+  $("#lage small").textContent = T.ketteHaelt && T.e.lied ? "⏸ Kette hält · " + tonartText() : (T.spielt && T.regieText ? T.regieText : tonartText() + " · " + (p.datei || p.name || ""));
   $("#stil b").textContent = T.e.stil;
   $("#stil small").textContent = T.e.art;
   $("#spiel").classList.toggle("an", T.spielt);
@@ -838,6 +858,51 @@ function variationWaehlen(m) {
 /* ---- ✎ Halten: Bearbeiten wie an einem Step-Sequencer (TR-8S) – wie „✎ Halten“ am Zynthian (Tekk-Maschine 1.27) ----
    An: die Wiedergabe wiederholt die bearbeitete Variation, die Lied-Kette steht, Regie und Auto-Fill ruhen, der Takt läuft weiter.
    Eine andere Variation wählen = dort weiter bearbeiten (und hören). Aus: die Kette läuft ab hier weiter. */
+/* Die Kette läuft von der gerade klingenden Variation aus weiter (nach ✎ Halten und nach „Kette hält“). alt = wo das Lied stand. */
+function ketteAbHier(alt) {
+  const p = T.p, k = p.kette || [];
+  if (!(ketteAn() && k.length && T.spielt)) return;
+  const m = T.lauf >= 0 && T.lauf < NPAT ? T.lauf : p.akt;
+  alt = alt >= 0 && alt < k.length ? alt : 0;
+  const stellen = k.map((x, i) => (x === m ? i : -1)).filter((i) => i >= 0);
+  if (stellen.length) ton({ c: "kette", an: true, liste: k, n: p.kette_n || [], pos: stellen.find((i) => i >= alt) ?? stellen[0], rest: 1 });
+  else {                                                             // nicht in der Kette: zu Ende spielen, dann der nächste Eintrag
+    const nx = (alt + 1) % k.length;
+    ton({ c: "muster", m, kpos: nx, krest: (p.kette_n || [])[nx] || 1, einschub: m });
+  }
+}
+/* ---- Kette hält (ab 1.54): „nur die Kette pausieren – das Lied läuft an der gewählten Variation weiter, schaltet aber nicht von
+   selbst weiter“. An: die laufende Variation wiederholt sich; eine andere antippen wechselt im Takt dorthin und bleibt dort.
+   Nochmal: die Kette läuft von dort weiter. Die Regie spielt weiter Fills und Entwicklung, aber keine Übergänge. Ist die Kette
+   aus oder leer, schaltet der Knopf sie ein. ---- */
+function ketteHalten(an) {
+  const p = T.p, k = p.kette || [];
+  if (!T.e.lied) { T.ketteHaelt = false; return A.lied(); }
+  if (!k.length) { T.ketteHaelt = false; return melde("Die Lied-Kette ist leer – es bleibt ohnehin bei dieser Variation", 2.5); }
+  if (T.bearbeiten) return melde("✎ Halten ist an – die Variation wiederholt sich schon", 2.5);
+  an = an == null ? !T.ketteHaelt : !!an;
+  if (an === !!T.ketteHaelt) return;
+  const lauf = T.spielt && T.lauf >= 0 && T.lauf < NPAT ? T.lauf : p.akt, wartet = T.spielt && T.z ? T.z[3] | 0 : -1;
+  const name = I().muster_namen[wartet >= 0 && wartet < NPAT ? wartet : lauf];
+  if (an) {
+    T.ketteHaeltPos = T.z && T.z[41] >= 0 ? T.z[41] | 0 : haltPos();   // wo das Lied stand
+    T.ketteHaelt = true;
+    ketteSenden();
+    melde(`Kette hält: ${name} läuft in Schleife · nochmal tippen = die Kette läuft von hier weiter`, 3);
+  } else {
+    T.ketteHaelt = false;
+    ketteSenden();
+    ketteAbHier(T.ketteHaeltPos);
+    melde(`Kette läuft weiter ab ${name}`, 2);
+  }
+  zeichnen();
+}
+function ketteKnopfHTML(klasse) {                  // gut sichtbar auf „Spielen“ und auf der Start-Seite
+  const k = T.p.kette || [];
+  if (!T.e.lied || !k.length) return `<button class="chip ${klasse || ""} kette-knopf" data-a="ketteHalten" title="Lied-Kette einschalten">Kette: aus</button>`;
+  return `<button class="chip ${klasse || ""} kette-knopf${T.ketteHaelt ? " haelt" : ""}" data-a="ketteHalten" aria-pressed="${T.ketteHaelt ? "true" : "false"}"
+    title="Kette anhalten: die Variation wiederholt sich">${T.ketteHaelt ? "⏸ Kette hält" : "▶▶ Kette läuft"}</button>`;
+}
 function bearbeitenSchalten(an) {
   an = an == null ? !T.bearbeiten : !!an;
   if (an === !!T.bearbeiten) return;
@@ -855,15 +920,7 @@ function bearbeitenSchalten(an) {
     T.bearbeiten = false;
     T.kopie = null;
     einstBefehle().forEach(ton);
-    if (ketteAn() && k.length && T.spielt) {                          // die Kette läuft ab hier weiter
-      const m = T.lauf >= 0 && T.lauf < NPAT ? T.lauf : p.akt, alt = T.bearbeitenKette >= 0 ? T.bearbeitenKette : 0;
-      const stellen = k.map((x, i) => (x === m ? i : -1)).filter((i) => i >= 0);
-      if (stellen.length) ton({ c: "kette", an: true, liste: k, n: p.kette_n || [], pos: stellen.find((i) => i >= alt) ?? stellen[0], rest: 1 });
-      else {                                                           // nicht in der Kette: zu Ende spielen, dann der nächste Eintrag
-        const nx = (alt + 1) % k.length;
-        ton({ c: "muster", m, kpos: nx, krest: (p.kette_n || [])[nx] || 1, einschub: m });
-      }
-    }
+    ketteAbHier(T.bearbeitenKette);                                   // die Kette läuft ab hier weiter
     melde(ketteAn() && k.length ? "✎ Halten aus – die Lied-Kette läuft ab hier weiter" : "✎ Halten aus", 2.5);
   }
   zeichnen();
@@ -917,6 +974,7 @@ async function wuerfeln() {
   try {
     merken();
     const war = T.spielt, alt = T.p;
+    T.ketteHaelt = false;                        // neuer Track: die Kette läuft wieder
     $("#wurf").classList.remove("dreht"); void $("#wurf").offsetWidth; $("#wurf").classList.add("dreht");
     const zielBpm = wurfBpmZiel(alt);                 // Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
     T.p = py("wuerfeln", T.p, T.e.stil, T.e.art, zielBpm || 0);
@@ -952,7 +1010,7 @@ const A = {
       ton({ c: "play", an: 0 }); ton({ c: "pad_stop" }); liveAus();
       return;
     }
-    if (T.bearbeiten) {                          // ✎ Halten: genau die bearbeitete Variation, ohne Kette
+    if (T.bearbeiten || (T.ketteHaelt && T.e.lied)) {   // ✎ Halten / Kette hält: genau die gewählte Variation, ohne Kette
       T.p.start_var = null;
       return ton({ c: "play", an: 1, m: T.p.akt });
     }
@@ -998,6 +1056,14 @@ const A = {
       weg: `„${p.name}“: Daumen runter – ausgeblendet · ☰ → „Ausgeblendete Pads wieder zeigen“ holt es zurück`, neutral: `„${p.name}“: zurückgesetzt` }[was], 2.5);
   },
   padAusgeblendet() { padAusgeblendetBlatt(); },
+  verbannt() { verbanntBlatt(); },
+  klangZulassen(el) {
+    const r = py("klang_zulassen", T.p, el.dataset.v);
+    tagebuchMerken(r.eintrag);
+    if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
+    verbanntBlatt();
+    melde(r.text, 2);
+  },
   padZurueck(el) { const e = padBew().pads[el.dataset.v]; if (e) delete e.weg; padBewGeaendert(); padAusgeblendetBlatt(); zeichnen(); melde("wieder da", 1.2); },
   padBankWahl(el) { T.e.pad_bank = el.dataset.v; geaendert(); zeichnen(); },
   padBankSchritt(el) {                               // Bank vor/zurück – direkt über den Pads
@@ -1108,6 +1174,7 @@ const A = {
   drehen(el) { merken(); M().spuren[T.spur] = py("drehen", T.p, T.p.akt, T.spur, +el.dataset.v); musterSenden([T.spur]); neuZeigen(); },
   taktKopieren() { merken(); M().spuren[T.spur] = py("takt_kopieren", T.p, T.p.akt, T.spur); musterSenden([T.spur]); melde("Takt 1 auf alle Takte kopiert", 1.5); neuZeigen(); },
   bearbeiten() { bearbeitenSchalten(); },
+  ketteHalten() { ketteHalten(); },
   halteVar(el) { bearbeitenVariation(+el.dataset.v); },
   kopieStart() { kopieStart(); },
   kopieArt() { if (T.kopie) { T.kopie.nurSpur = !T.kopie.nurSpur; zeichnen(); } },
@@ -1143,13 +1210,14 @@ const A = {
     zeichnen();
   },
   daumen(el) {
-    const hoch = el.dataset.v === "1", t = T.spur;
+    const hoch = el.dataset.v === "1", t = el.dataset.t != null ? +el.dataset.t : T.spur, inKarte = el.dataset.t != null;
     if (!hoch) merken();
     const r = hoch ? py("daumen_hoch", T.p, t) : py("daumen_runter", T.p, t, T.e.stil);
     tagebuchMerken(r.eintrag);
     if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
-    if (r.spur) { T.p.spuren[t] = r.spur; spurPlatz(t); spurSenden(t); spurKlangLaden(t, !T.spielt); }
+    if (r.spur) { T.p.spuren[t] = r.spur; spurPlatz(t); spurSenden(t); spurKlangLaden(t, !T.spielt && !inKarte); geaendert(); }
     melde(r.text + (r.spur ? " (↶ holt ihn zurück)" : ""), 3.5);
+    if (inKarte) wurfkarte();
     zeichnen();
   },
   // ---- Mischer ----
@@ -1206,7 +1274,7 @@ const A = {
     ton({ c: "uebergang", ziel });
     melde(`Übergang → ${I().muster_namen[ziel]} (anderes Muster antippen ändert das Ziel)`, 4);
   },
-  lied() { T.e.lied = !T.e.lied; ketteSenden(); geaendert(); melde(T.e.lied ? "Lied-Kette an – gilt ab dem nächsten Start" : "Lied-Kette aus", 2); zeichnen(); },
+  lied() { T.e.lied = !T.e.lied; T.ketteHaelt = false; ketteSenden(); geaendert(); melde(T.e.lied ? "Lied-Kette an – gilt ab dem nächsten Start" : "Lied-Kette aus", 2); zeichnen(); },
   ketteDazu() { const p = T.p; p.kette = (p.kette || []).concat([p.akt]).slice(0, 32); p.kette_n = (p.kette_n || []).concat([2]).slice(0, 32); ketteSenden(); geaendert(); zeichnen(); },
   ketteTipp(el) { const p = T.p, i = +el.dataset.v, n = (p.kette_n || [])[i] || 1; p.kette_n[i] = { 1: 2, 2: 4, 4: 8 }[n] || 1; ketteSenden(); geaendert(); zeichnen(); },
   ketteWeg() { const p = T.p; merken(); p.kette.pop(); p.kette_n.length = p.kette.length; ketteSenden(); geaendert(); zeichnen(); },

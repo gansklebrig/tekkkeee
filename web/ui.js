@@ -68,15 +68,29 @@ function notenName(note, t) {
 }
 function klangName(t) {
   const sp = T.p.spuren[t];
-  if (sp.p.typ >= 0.5) return "Synth · " + I().wellen[sp.p.wave | 0];
+  if (sp.p.typ >= 0.5) return synthKennung(sp).slice(6 + synthRolle(sp).length + 1).split(" ").join(" · ");   // „Säge · hell · scharf“
   const e = sp.eigen || "";
   if (e.startsWith("frei/")) return e.slice(5).split(" ").slice(1).join(" ");
   if (e) return e.replace(/\.wav$/i, "") + " (fehlt)";
   return (I().werk_klaenge[sp.p.sample | 0] || "?").split("/")[1];
 }
+/* Synth-Klänge haben ab 1.54 eine Kennung wie am Zynthian (geschmack.py, Tekk-Maschine 1.37): Aufgabe · Welle · Klangfarbe
+   (Filter: unter 36 % dunkel · unter 52 % warm · sonst hell) · Biss (Resonanz: unter 30 % weich · unter 60 % kernig · sonst scharf).
+   Dieselbe Rechnung wie dort – der Test vergleicht beide. */
+const SYNTH_TON = ["dunkel", "warm", "hell"], SYNTH_BISS = ["weich", "kernig", "scharf"];
+function synthRolle(sp) { return String(sp.name || "Synth").replace(/\//g, " ").split(/\s+/).filter(Boolean).join(" ") || "Synth"; }
+function synthKennung(sp) {
+  const w = grenze(Math.trunc(+sp.p.wave || 0), 0, 2), c = +sp.p.cut, r = +sp.p.res;
+  return `synth/${synthRolle(sp)} ${I().wellen[w]} ${SYNTH_TON[c < 0.36 ? 0 : c < 0.52 ? 1 : 2]} ${SYNTH_BISS[r < 0.30 ? 0 : r < 0.60 ? 1 : 2]}`;
+}
+function klangLesbar(k) {                         // „synth/Acid Säge hell scharf“ → „Acid · Säge · hell · scharf“ · „frei/psy Alien 3“ → „psy Alien 3“
+  const s = String(k || "");
+  if (s.startsWith("synth/")) { const t = s.slice(6).split(" "); if (t.length >= 4) return t.slice(0, -3).join(" ") + " · " + t.slice(-3).join(" · "); }
+  return s.split("/").slice(1).join("/") || s;
+}
 function klangKennung(t) {
   const sp = T.p.spuren[t];
-  if (sp.p.typ >= 0.5) return null;
+  if (sp.p.typ >= 0.5) return synthKennung(sp);
   if ((sp.eigen || "").startsWith("frei/")) return sp.eigen;
   return sp.eigen ? null : I().werk_klaenge[sp.p.sample | 0];
 }
@@ -424,7 +438,7 @@ function klangHTML() {
   h += `<div class="karte" style="margin-top:8px"><div class="reihe"><div class="platz"><div class="leise">${syn ? "Synth" : "Sample"}</div><div class="klangname">${esc(klangName(t))}</div></div>
     <button class="gross" data-a="hoeren" style="width:64px;color:var(--gruen)">▶</button></div>
     <div class="reihe" style="margin-top:8px"><button class="platz" data-a="regal" style="border-color:var(--gold);color:var(--hell)">Klang wählen</button>
-    ${syn ? "" : `<button class="chip gruen${urteil === "gut" ? " an" : ""}" data-a="daumen" data-v="1">gut</button><button class="chip rot" data-a="daumen" data-v="0">raus</button>`}</div></div>`;
+    ${k ? `<button class="chip gruen${urteil === "gut" ? " an" : ""}" data-a="daumen" data-v="1" aria-label="Klang gut">gut</button><button class="chip rot" data-a="daumen" data-v="0" aria-label="Klang raus">raus</button>` : ""}</div></div>`;
   // immer da: die vier Regler, die man am häufigsten anfasst – alles Weitere zugeklappt darunter
   const vorn = syn ? ["cut", "res", "envmod", "vol"] : ["vol", "tune", "decay", "cut"];
   h += `<div class="zweispaltig" style="margin-top:8px">` + vorn.map((key) => rg("p:" + key)).join("") + `</div>`;

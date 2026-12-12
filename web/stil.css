@@ -327,3 +327,26 @@ label.leise { display: block; margin-top: 6px; }
 .halte-werk { flex: none; }
 .raster-kopf .halte-werk .chip { padding: 0 9px; }
 .raster-kopf:has(.halte-vars) { flex-wrap: nowrap; }
+
+/* Kette hält (ab 1.54): der Knopf leuchtet gelb, die Zeitleiste wird blass – die Kette wartet */
+.chip.kette-knopf { min-height: 40px; }
+.chip.kette-knopf.haelt { background: #3a3206; border-color: var(--gelb); color: var(--gelb); font-weight: 700; }
+.zeitleiste.haelt { opacity: .45; }
+
+/* Wurfkarte ab 1.54: jede Klang-Zeile mit „gut“ / „raus“ (auch Synth-Klänge) */
+.karte-klaenge.bewertbar > div { display: flex; align-items: center; gap: 6px; min-height: 40px; }
+.karte-klaenge.bewertbar > div > span { flex: 0 0 68px; }
+.karte-klaenge.bewertbar > div > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.karte-klaenge.bewertbar > div > i { display: flex; gap: 4px; font-style: normal; }
+.karte-klaenge.bewertbar .chip.klein { min-height: 36px; min-width: 44px; }
+.karte-klaenge.bewertbar { grid-template-columns: 1fr; }
+/* hoch: der Ketten-Knopf bekommt unter den drei Knöpfen eine eigene, breite Zeile · quer: alle vier in einer Zeile (sonst
+   passt „Spielen“ nicht mehr ohne Blättern auf den Bildschirm) */
+.reihe.eng.mitkette { flex-wrap: wrap; }
+.reihe.eng.mitkette .kette-knopf { flex: 1 0 100%; }
+@media (orientation: landscape) {
+  .live .live-muster { min-width: 0; }               /* die Zeile darf die Spalte nicht breiter drücken */
+  .reihe.eng.mitkette { flex-wrap: nowrap; }
+  .reihe.eng.mitkette .chip { min-width: 0; padding-left: 6px; padding-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .reihe.eng.mitkette .kette-knopf { flex: 1 1 0; font-size: 13px; }
+}
