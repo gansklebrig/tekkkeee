@@ -19,6 +19,7 @@ sowohl die LEDs als auch die Tastenkarte im Bild. Beides kann darum nie auseinan
 import time
 
 import bild as B
+import eingang
 import gemeinsam as GM
 import generator
 import modell as M
@@ -378,7 +379,7 @@ def _seiten_karte(app):
                  )
         for f_ in ("F1", "F2", "F3", "F4"):                      # der zweite Satz Halte-Effekte (frei belegbar)
             k[f_] = _f_karte(app, "ALT+" + f_)
-        return "ALT gehalten · Schnellgriffe", k, ["Tempo", "Swing", "Filter", "Lautstärke"]
+        return "ALT gehalten · Schnellgriffe", k, ["Tempo", "Eingang (Handpan): " + eingang.text(app), "Filter", "Lautstärke"]
     if e:
         k[e] = (EBENEN[e], WEISS)
         if e != "TEMPO":
@@ -405,7 +406,8 @@ def _seiten_karte(app):
                      CTRL=("Set-Liste: nächster", GRUEN), PAD=("Set-Liste: voriger", dunkler(GRUEN, 0.5)),
                      ALT=("zurück zum letzten Wurf", ORANGE if app.wurf_davor else MATT))
             k.update(F1=("Bank " + ("C/D" if app.bank == 0 else "A/B"), GOLD), F2=("Variation davon", ORANGE),
-                     PLAY=("Kette " + ("aus" if app.e["lied"] else "an"), GRUEN if app.e["lied"] else dunkler(GRUEN, 0.3)),
+                     PLAY=(("Kette an" if not app.e["lied"] else "Kette hält · weiter" if app.kette_haelt else "Kette halten"),
+                           GELB if (app.e["lied"] and app.kette_haelt) else GRUEN if app.e["lied"] else dunkler(GRUEN, 0.3)),
                      TEMPO=("Übergang (4 Takte)", ORANGE if app.ueb else dunkler(ORANGE, 0.4)))
         return f"{e} gehalten · {EBENEN[e]}", k, regler
     # ---- Grundbelegung der Ansicht ----
@@ -562,7 +564,7 @@ def _in_ebene(app, e, name, an):
                "STOP": app.panik, "BACK": app.zurueck, "UP": lambda: app.spur_wahl((app.spur - 1) % M.NT, True), "DOWN": lambda: app.spur_wahl((app.spur + 1) % M.NT, True),
                "LEFT": lambda: _muster_schritt(app, -1), "RIGHT": lambda: _muster_schritt(app, 1), "SEL": lambda: app.stumm(app.spur),
                "F3": app.stotter_weiter, "F4": lambda: app.glob_aendern("filter", wert=0.5),
-               "DREH1": app.tippen, "DREH2": app.spur_wuerfeln, "DREH3": lambda: app.glob_aendern("filter", wert=0.5),
+               "DREH1": app.tippen, "DREH2": lambda: eingang.schalten(app, grundwert=True), "DREH3": lambda: app.glob_aendern("filter", wert=0.5),
                "DREH4": lambda: app.glob_aendern("vol", wert=0.8)}.get(name)
     elif nr >= 0:
         tun = {"MIXER": lambda: app.stumm(nr), "CTRL": lambda: app.spur_wahl(nr, True), "ZS3": lambda: app.variation_waehlen(app.bank * 8 + nr),
@@ -570,7 +572,7 @@ def _in_ebene(app, e, name, an):
     else:
         tun = {("MIXER", "F1"): lambda: _alle_laut(app), ("MIXER", "F2"): lambda: app.solo(app.spur), ("CTRL", "F1"): app.klang_wahl,
                ("CTRL", "F2"): app.spur_wuerfeln, ("PAD", "F1"): app.rmodus_wechsel, ("PAD", "F2"): app.takt_kopieren, ("PAD", "PLAY"): app.bearbeiten_schalten,
-               ("ZS3", "F1"): lambda: setattr(app, "bank", 1 - app.bank), ("ZS3", "F2"): app.variation, ("ZS3", "PLAY"): app.kette_schalten,
+               ("ZS3", "F1"): lambda: setattr(app, "bank", 1 - app.bank), ("ZS3", "F2"): app.variation, ("ZS3", "PLAY"): app.kette_halten,
                ("ZS3", "TEMPO"): app.uebergang, ("ZS3", "REC"): lambda: app.wuerfeln(app.stil()), ("ZS3", "MENU"): app.art_weiter,
                ("ZS3", "DREH1"): lambda: app.wurf_bewerten(True), ("ZS3", "DREH2"): lambda: app.wurf_bewerten(False),
                ("ZS3", "ALT"): app.wurf_zurueck, ("ZS3", "MIXER"): app.set_merken, ("ZS3", "CTRL"): lambda: app.set_gehen(1), ("ZS3", "PAD"): lambda: app.set_gehen(-1),
@@ -861,6 +863,9 @@ def dreh(app, nr, d):
         return app.liste.nav(("dreh", d, nr))
     if ebene(app) == "ALT" and 0 <= nr < 4:                     # ALT + Regler: überall dieselben vier Schnellregler
         app.halt_benutzt = True
+        if nr == 1:                                             # ab 1.37: Regler 2 = Eingang (Handpan) – Swing steht im Menü
+            eingang.dreh(app, d)
+            return app.melde(f"Eingang (Handpan): {eingang.text(app)}", 1.2)
         key = ("bpm", "swing", "filter", "vol")[nr]
         app.glob_aendern(key, d * (2 if key in ("filter", "vol") else 1))
         return app.melde(f"{M.GLOBAL_REGLER[key][0]}: {app.glob_text(key)}", 1.2)

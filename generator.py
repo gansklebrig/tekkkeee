@@ -1041,11 +1041,30 @@ PSY_FAMILIEN = {
 CORE_FLAECHEN = ("Abgrund", "Dröhnen", "Höhle", "Metall", "Geisterchor", "Haunted", "Dark", "Drone")
 
 
+# Ab 1.37 (Auswertung der Bewertungen vom 10./11.12.2026: 21-mal „klang raus“, fast alles schrille psy-Effekte in Psycore
+# und Dark Psy): die schrillsten Familien kommen dort nur noch halb so oft, die ruhigen dafür öfter (und sind jetzt auch im
+# Psycore dabei). Gezogen wird gleichmäßig aus der Liste – das Gewicht ist, wie oft ein Klang darin steht.
+PSY_SCHRILL = ("Alien", "Kreisch", "Kettensäge", "Quetscher")
+PSY_RUHIG = ("Blubber", "Tropfen", "Zap")
+PSY_SANFTER = (2, 4)                                   # Dark Psy, Psycore
+
+
+def psy_familie(kennung):
+    """„frei/psy Alien 3“ → „Alien 3“ (der Name hinter der Gruppe)"""
+    return kennung.split("/", 1)[-1].split(" ", 1)[-1]
+
+
 def psy_klaenge(stufe):
-    """Alle Effekt-Klänge der Gruppe „psy“, die zu dieser Psy-Stufe passen (auch eigene, die so heißen)."""
-    fam = PSY_FAMILIEN.get(stufe) or ()
+    """Alle Effekt-Klänge der Gruppe „psy“, die zu dieser Psy-Stufe passen (auch eigene, die so heißen). In Dark Psy und
+    Psycore mit Gewicht: schrille einfach, alle anderen doppelt (= die schrillen halb so oft wie bisher); die ruhigen Familien
+    (Blubber, Tropfen, Zap) gehören dort jetzt immer dazu."""
+    fam = (PSY_FAMILIEN.get(stufe) or ()) + (PSY_RUHIG if stufe in PSY_SANFTER else ())
     alle = klang.auswahl("psy")
-    return [k for k in alle if any(k.split("/", 1)[-1].split(" ", 1)[-1].startswith(f) for f in fam)] or list(alle)
+    liste = [k for k in alle if any(psy_familie(k).startswith(f) for f in fam)] or list(alle)
+    if stufe in PSY_SANFTER:
+        liste = [k for k in liste
+                 for _ in range(1 if psy_familie(k).startswith(PSY_SCHRILL) else 2)]
+    return liste
 HATS_ZU = ["hat/Zu", "hat/Zu Hell", "hat/Shaker", "frei/hat Tick", "frei/hat Cymbal Closed", "frei/hat Snap", "frei/hat Tap", "frei/hat Zap",
            "frei/hat Bdu", "frei/hat Gnu", "frei/hat Hier", "frei/hat Len", "frei/hat Raw", "frei/hat Yosh", "frei/hat Perc Hat", "frei/hat Cab"]
 HATS_OFFEN = ["hat/Offen", "hat/Offen Hell", "hat/Ride", "frei/hat Cymbal Open", "frei/hat Cymbal Pedal", "frei/hat Gem", "frei/hat Metal",
@@ -1286,6 +1305,98 @@ def _klaenge(r, projekt, stil):
     setz = _klaenge_grund(r, projekt, stil)
     _art_klaenge(r, projekt, stil, setz)
     _ausreisser(projekt, stil)
+
+
+# ---- Synth-Klänge nach Geschmack (ab 1.37): Verbanntes meiden, Gutes bevorzugen ----
+# Kennung und Stufen stehen in geschmack.py („synth/Acid Säge hell scharf“). Der Würfel baut die Synth-Spuren wie immer und
+# sieht erst danach nach: ist diese Sorte verbannt, weicht er auf die nächstgelegene aus (erst weniger Biss, dann eine andere
+# Klangfarbe, zuletzt eine andere Welle); gibt es für die Aufgabe gut Bewertetes, nimmt er öfter das – mit den Einstellungen von damals.
+SYNTH_GUT_ANTEIL = 0.4                                 # so oft wird eine als gut gemerkte Sorte statt der gewürfelten genommen
+SYNTH_MEIDEN_AB = -2.0                                 # Punkte aus bewerteten Würfen: ab hier wird die Sorte meist gemieden
+
+
+def synth_nachbarn(stufen):
+    """Alle anderen Sorten (Welle, Klangfarbe, Biss), die nächstgelegene zuerst. Sanfter und dunkler liegt näher als
+    schärfer und heller – wer etwas verbannt, dem war es selten zu zahm."""
+    w0, t0, b0 = stufen
+    alle = []
+    for w in range(3):
+        for t in range(3):
+            for b in range(3):
+                if (w, t, b) == (w0, t0, b0):
+                    continue
+                weit = abs(b - b0) + 1.2 * abs(t - t0) + (1.6 if w != w0 else 0.0) + (0.3 if b > b0 else 0.0) + (0.3 if t > t0 else 0.0) \
+                    + (0.5 if w == 2 and w0 != 2 else 0.0)        # (auf Sinus nur zur Not: der klingt nach Bass, nicht nach Melodie)
+                alle.append((weit, (w, t, b)))
+    return [x for _, x in sorted(alle)]
+
+
+def synth_setzen(spur, stufen, r=random):
+    """Die Spur auf diese Sorte stellen – nur, was sich ändern muss (Welle; Filter und Resonanz in die Mitte der neuen Stufe)."""
+    q = spur["p"]
+    w0, t0, b0 = geschmack.synth_stufen(q)
+    w, t, b = stufen
+    if w != w0:
+        q["wave"] = w
+    if t != t0:
+        q["cut"] = round(geschmack.SYNTH_TON_MITTE[t] + r.uniform(-0.03, 0.03), 3)
+    if b != b0:
+        q["res"] = round(geschmack.SYNTH_BISS_MITTE[b] + r.uniform(-0.05, 0.05), 3)
+
+
+def synth_ausweichen(spur, r=random):
+    """Die Sorte dieser Synth-Spur ist verbannt: auf die nächstgelegene stellen, die es nicht ist. → neue Kennung (oder None,
+    wenn die Spur kein Synth ist oder jede Sorte dieser Aufgabe verbannt wurde)."""
+    k = geschmack.synth_kennung(spur)
+    teile = geschmack.synth_teile(k) if k else None
+    if not teile:
+        return None
+    raus = set(geschmack.laden()["raus"])
+    for stufen in synth_nachbarn(teile[1]):
+        if geschmack.synth_bauen(teile[0], stufen) not in raus:
+            synth_setzen(spur, stufen, r)
+            return geschmack.synth_kennung(spur)
+    return None
+
+
+def _synth_geschmack(projekt, stil):
+    if not geschmack.synth_bewertet():                 # nichts bewertet: der Wurf bleibt Bit für Bit, wie er war
+        return
+    r = random.Random(f"{stil}/{projekt.get('saat')}/synth")        # eigener Würfel: der Rest des Wurfs bleibt, wie er ist
+    s = geschmack.laden()
+    raus, punkte = set(s["raus"]), (s["punkte"] if geschmack.EINFLUSS else {})
+    for i, spur in enumerate(projekt["spuren"]):
+        k = geschmack.synth_kennung(spur)
+        teile = geschmack.synth_teile(k) if k else None
+        if not teile:
+            continue
+        rolle, cut_vorher = teile[0], float(spur["p"].get("cut", 1.0))
+        gute = sorted(g for g, n in s["gut"].items() if n and g.startswith(f"synth/{rolle} ") and geschmack.synth_teile(g))
+        if k in raus or (punkte.get(k, 0.0) <= SYNTH_MEIDEN_AB and r.random() < 0.6):
+            ziel = r.choice(gute) if (gute and r.random() < 0.5) else None
+            if ziel:
+                synth_setzen(spur, geschmack.synth_teile(ziel)[1], r)
+            else:
+                synth_ausweichen(spur, r)
+        elif gute and k not in gute and r.random() < SYNTH_GUT_ANTEIL:
+            ziel = r.choices(gute, [s["gut"][g] for g in gute])[0]
+            synth_setzen(spur, geschmack.synth_teile(ziel)[1], r)
+        k = geschmack.synth_kennung(spur)
+        gemerkt = geschmack.einstellung(k, i) if (k and s["gut"].get(k)) else None
+        if gemerkt:                                    # „gut“ bewertet: so, wie er damals eingestellt war
+            vorher = geschmack.synth_stufen(spur["p"])
+            for k_, v_ in gemerkt.items():
+                if k_ in geschmack.SYNTH_REGLER and k_ in spur["p"]:
+                    spur["p"][k_] = v_
+            if geschmack.synth_stufen(spur["p"]) != vorher:      # (die gemerkten Werte gehören zu einer anderen Sorte: nicht anwenden)
+                synth_setzen(spur, vorher, r)
+        d_cut = float(spur["p"].get("cut", 1.0)) - cut_vorher
+        if abs(d_cut) > 1e-6:                          # aufgezeichnete Filterfahrten dieser Spur fahren mit (sonst sprängen sie zurück)
+            for m in projekt.get("muster", []):
+                fahrt = (m.get("auto") or {}).get(f"p:{i}:cut")
+                if isinstance(fahrt, dict):
+                    for s_ in fahrt:
+                        fahrt[s_] = round(max(0.0, min(1.0, float(fahrt[s_]) + d_cut)), 3)
 
 
 # ---- Ausreißer: ganz selten spielt eine Spur etwas, das nicht zum Stil gehört – ein verspielter Zufallsmoment ----
@@ -4014,6 +4125,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p.pop("_flaeche", None)
     p.pop("_akkord", None)
     p.pop("_beginn", None)
+    _synth_geschmack(p, stil)                          # ganz am Schluss: erst jetzt steht der Lead-Klang fest (melodie.klang_setzen)
     return p
 
 

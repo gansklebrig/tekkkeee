@@ -236,6 +236,8 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   Effekt-Schläge am Ende der Phrase, die Fläche reibt einen Halbton
 - **Verbote:** Swing · Dur
 - **Übergänge:** Bass-Tausch, Morphen, Wechselspiel
+- **Effekt-Spur (ab 1.37):** Zen, Alien, Kreisch, Quetscher, Glitch, Tropfen, Blubber, Grollen, Zap – die schrillen (Alien,
+  Kreisch, Kettensäge, Quetscher) mit halbem Gewicht, also etwa 23 % statt 45 % der Würfe; ruhige (Blubber, Tropfen, Zap) rund 45 %
 
 ## Hi-Tech
 
@@ -252,6 +254,10 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   dichte Variation (der Gipfel)
 - **Verbote:** Swing · Dur
 - **Ketten:** Dauerdruck, Tür ins Haus, Zwei Gipfel · **Übergänge:** Wirbel, Wechselspiel
+- **Effekt-Spur (ab 1.37):** Zen, Grollen, Kettensäge, Kreisch, Alien, Glitch und neu Blubber, Tropfen, Zap – die schrillen
+  (Alien, Kreisch, Kettensäge) mit halbem Gewicht: etwa 19 % statt 53 % der Auswahl. Grund: in den Bewertungen vom
+  10./11.12.2026 wurde 21-mal „klang raus“ gedrückt, fast nur auf diese Effekte. Dazu gilt für alle Stile: sind aus einer
+  Unterfamilie („psy Alien“) drei oder mehr Klänge verbannt, kommt der Rest davon nur noch ein Viertel so oft
 
 ## Downtempo
 

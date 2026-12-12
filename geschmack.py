@@ -4,6 +4,7 @@ kommt öfter. Liegt in <daten>/geschmack.json und überlebt jedes Update."""
 import collections
 import json
 import os
+import re
 import threading
 import time
 
@@ -128,9 +129,32 @@ def art_gewicht(stil, art):
     return max(0.3, min(3.0, 1.0 + 0.4 * p)) if p >= 0 else max(0.3, 1.0 / (1.0 - 0.45 * p))
 
 
+# ---- Unterfamilien (ab 1.37): „frei/psy Alien 3“ gehört zu „frei/psy Alien“ – derselbe Name ohne die Nummer am Ende ----
+# Sind aus einer Unterfamilie mindestens drei Klänge verbannt, mag man offenbar die ganze Sorte nicht: ihre übrigen Klänge
+# werden deutlich seltener gewürfelt (ein Viertel so oft – nicht verboten). Gilt nur mit „Bewertungen beeinflussen den Würfel“.
+FAMILIE_AB = 3
+FAMILIE_FAKTOR = 0.25
+_RX_NUMMER = re.compile(r"\s+\d+$")
+
+
+def unterfamilie(kennung):
+    """„frei/psy Alien 3“ → „frei/psy Alien“ · ohne Nummer am Ende: „“ (gehört zu keiner Unterfamilie)"""
+    k = str(kennung)
+    return _RX_NUMMER.sub("", k) if _RX_NUMMER.search(k) else ""
+
+
+def gemiedene_familien():
+    """Unterfamilien, aus denen mindestens FAMILIE_AB Klänge verbannt sind → {Name: Anzahl}; leer, wenn der Einfluss aus ist."""
+    if not EINFLUSS:
+        return {}
+    n = collections.Counter(f for f in (unterfamilie(k) for k in laden()["raus"]) if f)
+    return {f: c for f, c in n.items() if c >= FAMILIE_AB}
+
+
 def filtern(liste):
     """Für den Würfel: Verbanntes raus (außer es bliebe nichts übrig), Gutes mehrfach – so wird es öfter gezogen.
-    Punkte aus bewerteten Würfen verschieben die Chancen sanft (¼- bis 3-fach)."""
+    Punkte aus bewerteten Würfen verschieben die Chancen sanft (¼- bis 3-fach). Unterfamilien mit mindestens drei verbannten
+    Klängen kommen als Ganzes nur noch ein Viertel so oft (ausdrücklich gute Klänge daraus bleiben, wie sie sind)."""
     s = laden()
     punkte_ = s["punkte"] if EINFLUSS else {}
     if not s["raus"] and not s["gut"] and not punkte_:
@@ -139,12 +163,94 @@ def filtern(liste):
     bleibt = [k for k in liste if k not in raus_]
     if not bleibt:
         return list(liste)
+    gemieden = gemiedene_familien()
     aus = []
     for k in bleibt:
         p = punkte_.get(k, 0.0)
         faktor = (1.0 + 0.5 * p) if p >= 0 else 1.0 / (1.0 - 0.75 * p)          # +4 → ×3 · −4 → ×¼
+        if gemieden and not s["gut"].get(k) and unterfamilie(k) in gemieden:
+            faktor *= FAMILIE_FAKTOR
         aus += [k] * max(1, int(round(4 * faktor * (1 + 2 * min(3, s["gut"].get(k, 0))))))
     return aus
+
+
+# ---- Synth-Klänge mit Kennung (ab 1.37) ----
+# Ein Synth-Klang ist kein Sample mit Namen, sondern eine Einstellung. Damit man ihn trotzdem „gut“ nennen oder verbannen kann,
+# bekommt er eine Kennung aus dem, was man hört: Aufgabe der Spur (Acid, Bass, Stab, Fläche …) · Welle · Klangfarbe (wie weit
+# das Filter offen ist) · Biss (Resonanz). Beispiel: „synth/Acid Säge hell scharf“. Die Stufen sind grob – so trifft ein Bann die
+# ganze nervige Sorte und nicht nur eine Zufallszahl; der Würfel weicht dann auf die nächstgelegene Sorte aus (generator.py).
+SYNTH_WELLEN = ("Säge", "Rechteck", "Sinus")
+SYNTH_TON = ("dunkel", "warm", "hell")              # Filter: unter 36 % · unter 52 % · darüber
+SYNTH_BISS = ("weich", "kernig", "scharf")          # Resonanz: unter 30 % · unter 60 % · darüber
+SYNTH_TON_GRENZEN, SYNTH_BISS_GRENZEN = (0.36, 0.52), (0.30, 0.60)
+SYNTH_TON_MITTE, SYNTH_BISS_MITTE = (0.30, 0.44, 0.60), (0.18, 0.45, 0.72)
+SYNTH_REGLER = ("wave", "cut", "res", "envmod", "fdecay", "decay", "rel", "glide", "fat", "sub", "drive", "accent", "rev", "dly")
+
+
+def _stufe(v, grenzen):
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        v = 0.0
+    return 0 if v < grenzen[0] else (1 if v < grenzen[1] else 2)
+
+
+def synth_stufen(p):
+    """Parameter einer Synth-Spur → (Welle, Klangfarbe, Biss), je 0–2"""
+    try:
+        w = int(float(p.get("wave", 0)))
+    except (TypeError, ValueError):
+        w = 0
+    return max(0, min(2, w)), _stufe(p.get("cut", 1.0), SYNTH_TON_GRENZEN), _stufe(p.get("res", 0.1), SYNTH_BISS_GRENZEN)
+
+
+def synth_bauen(rolle, stufen):
+    w, t, b = stufen
+    return f"synth/{rolle} {SYNTH_WELLEN[w]} {SYNTH_TON[t]} {SYNTH_BISS[b]}"
+
+
+def synth_kennung(spur):
+    """Spur (dict mit name, p) → „synth/Acid Säge hell scharf“ – oder None, wenn die Spur kein Synth ist."""
+    try:
+        p = spur["p"]
+        if float(p.get("typ", 0)) < 0.5:
+            return None
+        rolle = " ".join(str(spur.get("name") or "Synth").replace("/", " ").split()) or "Synth"
+        return synth_bauen(rolle, synth_stufen(p))
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def synth_teile(kennung):
+    """„synth/Acid Säge hell scharf“ → („Acid“, (0, 2, 2)) – oder None (auch für das alte, nackte „synth“)"""
+    k = str(kennung)
+    if not k.startswith("synth/"):
+        return None
+    t = k[6:].rsplit(" ", 3)
+    if len(t) != 4 or t[1] not in SYNTH_WELLEN or t[2] not in SYNTH_TON or t[3] not in SYNTH_BISS or not t[0]:
+        return None
+    return t[0], (SYNTH_WELLEN.index(t[1]), SYNTH_TON.index(t[2]), SYNTH_BISS.index(t[3]))
+
+
+def klang_name(kennung):
+    """Lesbarer Name für Listen und Meldungen: „Acid · Säge · hell · scharf“ (Synth) oder der Name hinter dem Schrägstrich."""
+    t = synth_teile(kennung)
+    if t:
+        return f"{t[0]} · {SYNTH_WELLEN[t[1][0]]} · {SYNTH_TON[t[1][1]]} · {SYNTH_BISS[t[1][2]]}"
+    return str(kennung).split("/", 1)[-1]
+
+
+def synth_merken(kennung, spur, p):
+    """Zum „gut“ eines Synth-Klangs gehört, wie er gerade eingestellt ist (Filter, Hüllkurve, Fett …) – ohne Tonhöhe und Pegel."""
+    s = laden()
+    s.setdefault("einst", {})[kennung] = {"spur": int(spur), "p": {k: round(float(p[k]), 4) for k in SYNTH_REGLER if k in p}}
+
+
+def synth_bewertet():
+    """Gibt es überhaupt Bewertungen zu Synth-Klängen? (Sonst rührt der Würfel nichts an.)"""
+    s = laden()
+    return (any(k.startswith("synth/") for k in s["raus"]) or any(k.startswith("synth/") for k in s["gut"])
+            or (EINFLUSS and any(k.startswith("synth/") for k in s["punkte"])))
 
 
 # ---- Track bewerten (Wurfkarte): Instrumente/Klang · Melodie · Struktur/Aufbau ----
@@ -212,7 +318,9 @@ def eintrag(was, projekt, spur=None, kennung=None, mehr=None):
          "lead": (p.get("melodie") or {}).get("art", ""), "motiv": (p.get("melodie") or {}).get("motiv", ""), "zitat": (p.get("melodie") or {}).get("zitat") or "",
          "bpm": round(float(p["g"].get("bpm", 0))), "grundton": int(p.get("grundton", 0)) % 12, "skala": p.get("skala", ""),
          "muster": p.get("titel", [""] * 16)[int(p.get("akt", 0)) % 16] if p.get("titel") else int(p.get("akt", 0)),
-         "klaenge": [(sp.get("eigen") or ("synth" if sp["p"].get("typ", 0) >= 0.5 else f"werk/{int(sp['p'].get('sample', 0))}")) for sp in p["spuren"]]}
+         # Synth-Spuren ab 1.37 mit Kennung („synth/Acid Säge hell scharf“); ältere Zeilen haben dort nur „synth“
+         "klaenge": [((synth_kennung(sp) or "synth") if sp["p"].get("typ", 0) >= 0.5 else (sp.get("eigen") or f"werk/{int(sp['p'].get('sample', 0))}"))
+                     for sp in p["spuren"]]}
     if spur is not None:
         sp = p["spuren"][spur]
         e.update(spur=spur, kennung=kennung, einstellung={k: round(float(sp["p"].get(k, 0)), 3) for k in ("vol", "tune", "decay", "cut", "res", "dly", "rev", "drive")})

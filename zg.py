@@ -115,6 +115,14 @@ def _probe_holen():
 probe = _probe_holen()
 
 
+soundkarte = None
+if da:
+    try:                                                       # Eingang der Soundkarte (ab ZynSimple 11.08) – die Ersatzkopie hat ihn nicht
+        from zyngemeinsam import soundkarte  # noqa: F811
+    except Exception:
+        soundkarte = None
+
+
 def midi_alsa_schluessel(name):
     """„Arturia BeatStep Pro“ → „arturia-beatstep-pro“ – dieselbe Schreibweise wie im MIDI-Weg (midi_alsa.schluessel)"""
     import re

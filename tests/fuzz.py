@@ -103,7 +103,7 @@ def neue_aktion():
         ("kette tipp", lambda: app.kette_tipp(r.randint(0, 30))),
         ("kette schieben", lambda: app.kette_schieben(pm)),
         ("kette entfernen", app.kette_entfernen), ("kette wdh", lambda: app.kette_wdh(pm)), ("kette leeren", app.kette_leeren),
-        ("kette anhängen", app.kette_anhaengen), ("kette schalten", app.kette_schalten), ("mitschreiben", app.mitschreiben_schalten),
+        ("kette anhängen", app.kette_anhaengen), ("kette schalten", app.kette_schalten), ("kette halten", app.kette_halten), ("mitschreiben", app.mitschreiben_schalten),
         ("mastering", lambda: [lambda: mastering.umschalten(app), lambda: mastering.laut_dreh(app, pm), lambda: mastering.profil_dreh(app, pm),
                                lambda: mastering.wert_dreh(app, r.choice(["master_waerme", "master_breite"]), pm)][r.randint(0, 3)]()),
         ("mastering handy", lambda: mastering.vom_handy(app, {"v": r.choice(["an", "laut", "waerme", "breite", 5, None]), "an": r.choice([True, False, 3]),

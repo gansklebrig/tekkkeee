@@ -39,13 +39,13 @@ Die **acht Nummern-Tasten** sind die beiden unteren Viererreihen: BACK ↑ SEL F
 |---|---|---|
 | **MIXER** (Stumm-Ebene) | Spur stumm/laut – leuchten in Spurfarbe, stumm = matt | F1 alle laut · F2 Solo |
 | **CTRL** (Spur-Ebene) | Spur wählen und anspielen | F1 Klang-Regal · F2 Spur würfeln |
-| **ZS3** (Muster-Ebene) | Muster wechseln (im Takt) – grün läuft, gold gewählt, matt leer | F1 Bank A/B ↔ C/D · F2 Variation · PLAY Kette · TEMPO Übergang |
+| **ZS3** (Muster-Ebene) | Muster wechseln (im Takt) – grün läuft, gold gewählt, matt leer | F1 Bank A/B ↔ C/D · F2 Variation · PLAY Kette hält ⇄ läuft · TEMPO Übergang |
 | **PAD** (Bau-Ebene) | nächste Figur für diese Spur | F1 Regler-Art · F2 Takt 1 → alle · **PLAY ✎ Halten an/aus** |
 | **TEMPO** (Szenen-Ebene) | Stumm-Szene abrufen (wechselt auf dem Takt) | F1 Speichern, dann Szene · F2 alle laut |
 
 | **ALT** halten (Schnellgriffe, überall) | |
 |---|---|
-| Regler 1 · 2 · 3 · 4 | Tempo · Swing · Filter · Lautstärke (drücken: tippen · Spur würfeln · Filter Mitte · Lautstärke normal) |
+| Regler 1 · 2 · 3 · 4 | Tempo · Eingang (Handpan) · Filter · Lautstärke (drücken: tippen · Eingang an/aus · Filter Mitte · Lautstärke normal) – Swing steht seit 1.37 im Menü unter „Takt und MIDI“ |
 | ← → · ↑ ↓ · SEL | Muster zurück/weiter · Spur hoch/runter · Spur stumm |
 | F1 · F2 (halten) · F3 · F4 | Drums weg · Melodie weg · Stotter-Länge · Filter Mitte |
 | MENU · BACK · REC | Speichern · Rückgängig · Mitschnitt (REC 5 s halten) |
@@ -325,7 +325,7 @@ Koto, Nylon-Gitarre, Sitar, Cello, Geige, kurze Streicher, Akkordeon, Celesta, V
 
 - **Würfel festhalten:** Im Klang-Fenster unten rechts „fest“ (oder CTRL + REC): diese Spur bleibt beim Würfeln, wie sie ist –
   Klang und Schritte. Ein goldener Riegel am Spur-Reiter zeigt es. Bleibt Bass, Melodie oder Akkord, bleibt auch die Tonleiter.
-- **Daumen** (nur bei Sample-Klängen, abschaltbar unter Einstellungen): „+ gut“ (CTRL + PLAY) = der Würfel nimmt diesen Klang
+- **Daumen** (für Sample-Klänge und seit 1.37 auch für Synth-Klänge, abschaltbar unter Einstellungen): „+ gut“ (CTRL + PLAY) = der Würfel nimmt diesen Klang
   öfter. „– raus“ (CTRL + MENU) = er kommt nie wieder, und die Spur bekommt sofort einen passenden anderen.
   „+ gut“ merkt sich den Klang **so, wie du ihn gerade eingestellt hast** (Stimmung, Ausklang, Filter, Lautstärke …):
   würfelt die Maschine ihn später wieder, kommt er mit diesen Einstellungen. Erst einstellen, dann „+ gut“.
@@ -549,7 +549,7 @@ ZS3 nochmal antippen wechselt zwischen ihnen, unten zeigen zwei kleine Striche, 
 - Darunter klein: was gerade auf **F1–F4** und auf **ALT + F1–F4** liegt. Ein Feld leuchtet, solange der Effekt gehalten
   wird; man kann es auch mit dem Finger halten. Die großen Effekt-Flächen gibt es nicht mehr – dafür sind die Tasten da.
 - Unten: Würfeln (lang drücken = Übergang wählen) · Stil · Würfel-Art · passt / nein, darunter „letzter Wurf“, Übergang,
-  Variation davon, Kette an/aus und „Lied ▸“.
+  Variation davon, „Kette läuft / Kette hält“ (seit 1.37; ganz aus: Lied-Seite) und „Lied ▸“.
 
 **Seite 2 – Lied**
 - Oben die Kette: Muster antippen = anhängen, darunter das Lied mit Wiederholungen und die Knöpfe zum Schieben und Löschen.
@@ -2410,3 +2410,62 @@ Schalter gesperrt.
 
 Technik: `mitschrift.py` (Oberfläche und Ton-Maschine), `zg.probe`. Test: `tests/probe_test.py` gegen die Bibliothek,
 wie sie am Gerät installiert ist (`tests/zyngemeinsam/aktuell`, unveränderte Kopie aus ZynSimple 11.65).
+
+## Neu in Version 1.37: Eingang (Handpan) hörbar · Kette hält · Synth-Klänge bewerten
+
+### Eingang (Handpan) – an/aus, Lautstärke, Pegel
+
+Vom Gerät gemeldet: „Die MIDI-Signale der Handpan werden weitergeleitet, aber ich konnte die Handpan nicht hören und es gab
+keinen Lautstärkeregler dafür.“ **Ursache:** Der Pegel „Eingang“ stand in jedem Projekt ab Werk auf 0 und war nur eine Zeile
+weit unten im Menü; dazu kann der Eingang der Soundkarte selbst zu sein (Zynthian V5: „ADC Left/Right Input“ = „No Select“) –
+das hat die Tekk-Maschine bisher nie geprüft.
+
+- **Wo:** **MENU**, ganz oben der Abschnitt **„Eingang (Handpan)“**: *hören an/aus* · *Lautstärke Eingang* · *Pegel am Eingang*
+  (Balken: man sieht, ob überhaupt etwas ankommt – auch wenn der Eingang aus ist) · *Eingang→Hall* · *Eingang→Delay* ·
+  *Soundkarten-Eingang* (antippen = prüfen und öffnen).
+- **Schnellgriff:** **ALT halten + Regler 2** drehen = Lautstärke (aus 0 herausdrehen schaltet ein, auf 0 drehen schaltet aus),
+  **drücken = an/aus** – eingeschaltet wird dabei mit dem Grundwert 100 %. Die Tastenkarte (ALT gehalten) zeigt den Stand.
+- **Auf jeden Drehregler legbar:** Regler drücken + drehen (oder oben auf sein Feld tippen) → Fach „Eingang (Handpan)“ mit
+  „Eingang (Handpan)“, „Eingang→Hall“ und „Eingang→Delay“.
+- **Beim Einschalten** prüft die Maschine im Hintergrund die Soundkarte und öffnet den Eingang, wenn er zu ist (über die
+  gemeinsame Bibliothek des Mischpults, wie dort „Eingang öffnen“). Die Meldung sagt, was geändert wurde. Findet sie keinen
+  Eingangsregler oder bleibt es sechs Sekunden still, steht das im Klartext da („Kabel in der Eingangs-Klinke? Handpan laut
+  genug?“). Nichts davon hält das Bild oder den Ton auf.
+- **Ab Werk aus** – kein Rauschen und keine Rückkopplung ungefragt. An/aus und Lautstärke gehören jetzt **dem Gerät, nicht dem
+  Projekt**: sie bleiben über Würfeln, Laden und Neustart. Wer den Eingang vorher aufgedreht hatte, behält ihn.
+- **Übersteuert nicht:** Lautstärke bis 200 %; der Klang-Kern begrenzt den Eingang zusätzlich weich, bevor er in die Summe geht –
+  auch mit +30 dB Mikro-Gain treibt er den Begrenzer am Ausgang nicht.
+- Mikro-Gain, Autotune und „Eingang direkt hören“ stehen weiter unten unter „Mikrofon am Eingang“. Einschalten stellt
+  „direkt hören“ an. **Swing** ist von ALT + Regler 2 ins Menü gezogen („Takt und MIDI“ → Swing); „Spur würfeln“ bleibt auf CTRL + F2.
+
+### Kette hält
+
+„Nur die Kette pausieren: das Lied läuft an der gewählten Variation weiter, schaltet aber nicht von selbst weiter.“
+
+- **ZS3 halten + PLAY** oder der Knopf **„Kette läuft“** im Spielen-Fenster: die Kette **hält** – die laufende Variation
+  wiederholt sich. Der Knopf heißt dann „Kette hält“ (gelb), PLAY leuchtet in der ZS3-Ebene gelb, oben in der Leiste steht „Kette hält“.
+- Eine **andere Variation wählen** (antippen, ZS3 + Nummer) wechselt wie immer im Takt dorthin – und bleibt dort.
+- **Nochmal** = die Kette läuft von dieser Stelle weiter.
+- Fills und Entwicklung spielen in der gehaltenen Variation weiter, Übergänge zum nächsten Teil nicht.
+- Würfeln löst das Halten (der neue Track läuft als Kette). Ist die Kette ganz aus, schaltet derselbe Griff sie ein;
+  ganz ausschalten geht auf der Lied-Seite („Kette: an/aus“).
+
+### Synth-Klänge bewerten und ausblenden
+
+- Jeder Synth-Klang hat jetzt einen Namen aus dem, was man hört: **Aufgabe · Welle · Klangfarbe · Biss**, zum Beispiel
+  „Acid · Säge · hell · scharf“ (Klangfarbe = wie weit das Filter offen ist: dunkel/warm/hell; Biss = Resonanz: weich/kernig/scharf).
+- **„+ gut“ / „– raus“** gehen damit auch auf Synth-Spuren: CTRL + PLAY / CTRL + MENU, die Daumen im Klang-Fenster und – neu –
+  in der **Wurfkarte** unter „Klänge“ (antippen = gut ⇄ offen, nach links drehen = raus; das gilt dort jetzt für alle Klänge).
+- **„raus“ tauscht sofort:** die Spur bekommt die nächstgelegene Sorte (erst weniger Biss, dann dunkler, zuletzt eine andere
+  Welle), die Noten bleiben. Der Würfel nimmt die verbannte Sorte nie wieder. „gut“ merkt sich Filter, Hüllkurve und Fett von
+  jetzt; der Würfel nimmt die Sorte für diese Aufgabe öfter.
+- **Wieder zulassen:** MENU → „Verbannte Klänge wieder zulassen ▸“ – eine Liste aller verbannten Samples und Synth-Sorten,
+  antippen holt einen zurück.
+- Im Bewertungs-Tagebuch steht statt „synth“ jetzt die Kennung („synth/Acid Säge hell scharf“).
+- **Ganze Sorten:** Sind aus einer Klang-Unterfamilie (gleicher Name ohne Nummer, z. B. „psy Alien“) drei oder mehr verbannt,
+  kommen ihre übrigen Klänge nur noch ein Viertel so oft (nicht verboten). Abschaltbar mit „Bewertungen beeinflussen den Würfel“.
+- **Psycore und Dark Psy:** die schrillsten Effekte (Alien, Kreisch, Kettensäge, Quetscher) kommen auf der Effekt-Spur halb so
+  oft, dafür mehr Blubber, Tropfen und Zap – siehe GENRES.md.
+
+**Für die Handy-Fassung:** `geschmack.py` und `generator.py` bringen Kennung, Ausweichen und Unterfamilien mit; die Oberfläche
+(`web/`) braucht die Knöpfe. Der Kern begrenzt den Eingang jetzt auch nach dem Pegel (am Handy ohne Wirkung, dort gibt es keinen Eingang).

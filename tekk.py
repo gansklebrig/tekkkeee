@@ -34,6 +34,7 @@ import gemeinsam as GM  # noqa: E402
 import zg  # noqa: E402
 import bericht  # noqa: E402
 import bild as B  # noqa: E402
+import eingang  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
 import gehoer  # noqa: E402
@@ -97,7 +98,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Barden Beats", ["/usr/local/bin/imres-modus", "imres"], "/usr/local/bin/imres-modus"),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "midi_kanal": 0, "metronom": False,
-            "ein_monitor": True, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
+            "ein_monitor": True, "eingang_an": None, "eingang_laut": 1.0, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
             "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "tonart_handpan": "aus", "tonart_laufend": False, "wuerfel_bewertungen": True, "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True,
             "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen",
             "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft"}
@@ -945,6 +946,7 @@ class App:
         t.cmd(c="g", k="metro", v=1 if e["metronom"] else 0)
         t.cmd(c="g", k="in_mon", v=1 if e["ein_monitor"] else 0)
         t.cmd(c="g", k="in_vor", v=gain_faktor(e.get("mikro_gain_db", 0)))
+        eingang.anwenden(self)                              # Eingang (Handpan): an/aus und Lautstärke gehören dem Gerät, nicht dem Projekt
         t.cmd(c="g", k="midi_ch", v=e["midi_kanal"])
         t.cmd(c="g", k="midi_track", v=-1 if e.get("midi_stumm") else self.spur)
         t.cmd(c="g", k="rec", v=1 if self.rec else 0)
@@ -1900,7 +1902,7 @@ class App:
 
     def naechstes_muster(self):
         p = self.projekt
-        if self.e["lied"] and p["kette"] and self.kette_pos >= 0:
+        if self.e["lied"] and p["kette"] and self.kette_pos >= 0 and not self.kette_haelt:
             return p["kette"][(self.kette_pos + 1) % len(p["kette"])]
         m = p["akt"]
         for _ in range(M.NPAT):
@@ -2086,6 +2088,7 @@ class App:
         ziel_bpm = self.wurf_bpm_ziel(alt)                  # Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
         self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_, bpm=ziel_bpm)
         self.festhalten = self.kopie = None
+        self.kette_haelt = False                            # neuer Track: die Kette läuft wieder
         if vorgabe:
             self.hp_laufend = None                          # der neue Track steht schon in der Tonart der Handpan
             self.hp_hinweis = (time.monotonic() + 8.0, vorgabe[2])
@@ -2325,10 +2328,11 @@ class App:
 
     # ---- Daumen hoch / runter ----
     def spur_kennung(self, t=None):
-        """Kennung des Sample-Klangs einer Spur („frei/kick Dub 1“, „kick/Rund“) – None bei Synth und eigenen Klängen."""
+        """Kennung des Klangs einer Spur: Sample („frei/kick Dub 1“, „kick/Rund“) oder – ab 1.37 – Synth-Sorte
+        („synth/Acid Säge hell scharf“, siehe geschmack.py). None bei eigenen Klängen."""
         sp = self.projekt["spuren"][self.spur if t is None else t]
         if sp["p"].get("typ", 0) >= 0.5:
-            return None
+            return geschmack.synth_kennung(sp)
         eig = sp.get("eigen", "")
         if eig.startswith("frei/"):
             return eig
@@ -2372,9 +2376,18 @@ class App:
             z.append({"text": name_, "wert": lambda teil=teil: {1: "+ gut", -1: "− schlecht"}.get(self.track_urteil(teil), "–  offen"),
                       "ok": lambda teil=teil: self.track_bewerten(teil), "dreh": lambda d=1, teil=teil: self.track_bewerten(teil, 1 if d > 0 else -1)})
         z.append({"kopf": True, "text": "Klänge"})
-        for t_, sp in enumerate(p["spuren"]):
-            k_ = sp.get("eigen") or ("Synth" if sp["p"].get("typ", 0) >= 0.5 else klang.NAMEN[int(sp["p"].get("sample", 0))])
-            z.append({"text": ("✦ " if sp["name"] in ausr else "") + sp["name"], "wert": lambda k_=k_: k_.split("/", 1)[-1],
+        z[-1]["text"] = "Klänge (antippen = gut ⇄ offen · nach links drehen = raus, sofort ein anderer)"
+        for t_, sp in enumerate(p["spuren"]):                   # ab 1.37 hier bewertbar – auch die Synth-Klänge (Kennung: geschmack.py)
+            def wert_(t_=t_):
+                sp_ = self.projekt["spuren"][t_]
+                k_ = self.spur_kennung(t_)
+                if not k_:
+                    return (sp_.get("eigen") or "eigener Klang").split("/", 1)[-1]
+                return ("Synth: " if k_.startswith("synth/") else "") + geschmack.klang_name(k_).replace(sp_["name"] + " · ", "", 1) \
+                    + {"gut": "  + gut", "raus": "  − raus"}.get(geschmack.urteil(k_), "")
+            z.append({"text": ("✦ " if sp["name"] in ausr else "") + sp["name"], "wert": wert_,
+                      "ok": lambda t_=t_: self.klang_zeile_bewerten(t_, True),
+                      "dreh": lambda d=1, t_=t_: self.klang_zeile_bewerten(t_, d > 0),
                       **({"farbe": B.ROSA} if sp["name"] in ausr else {})})
         z += [{"kopf": True, "text": "Wurf bewerten"},
               {"text": "+ Wurf passt", "ok": lambda: (self.wurf_bewerten(True), setattr(self, "liste", None)), "farbe": B.GRUEN},
@@ -2436,12 +2449,18 @@ class App:
             return
         k = self.spur_kennung()
         if not k:
-            return self.melde("Bewerten geht nur bei Sample-Klängen", 2)
+            return self.melde("Eigene Klänge lassen sich nicht bewerten", 2)
         if geschmack.urteil(k) == "gut":
             geschmack.neutral(k)
             geschmack.notieren("klang neutral", self.projekt, self.spur, k)
             self.geschmack_geaendert = time.monotonic()
             return self.melde("Bewertung zurückgenommen", 1.5)
+        if k.startswith("synth/"):                              # Synth-Sorte: gut – mit Filter, Hüllkurve, Fett von jetzt
+            geschmack.synth_merken(k, self.spur, self.projekt["spuren"][self.spur]["p"])
+            geschmack.gut(k)
+            geschmack.notieren("klang gut", self.projekt, self.spur, k)
+            self.geschmack_geaendert = time.monotonic()
+            return self.melde(f"Gemerkt: Synth „{geschmack.klang_name(k)}“ kommt öfter – mit den Einstellungen von jetzt", 2.5)
         # mit den Einstellungen von jetzt (Stimmung, Ausklang, Filter, Hall …) – nicht so, wie er gewürfelt wurde
         sp = self.projekt["spuren"][self.spur]
         rolle = {0: "kick", 1: "snare", 2: "hat"}.get(self.spur)
@@ -2459,13 +2478,22 @@ class App:
             return
         k = self.spur_kennung()
         if not k:
-            return self.melde("Bewerten geht nur bei Sample-Klängen", 2)
+            return self.melde("Eigene Klänge lassen sich nicht bewerten", 2)
         self.merken()
         geschmack.notieren("klang raus", self.projekt, self.spur, k)
         self.geschmack_geaendert = time.monotonic()
         geschmack.raus(k)
         t = self.spur
         alt = self.projekt["spuren"][t]
+        if k.startswith("synth/"):                              # Synth-Sorte verbannt: sofort die nächstgelegene, die Noten bleiben
+            neu_k = generator.synth_ausweichen(alt)
+            for b in M.befehle_spur(self.projekt, t):
+                self.ton.cmd(**b)
+            self.dirty()
+            if not neu_k:
+                return self.melde(f"Synth „{geschmack.klang_name(k)}“ verbannt – für diese Spur ist jetzt jede Sorte verbannt "
+                                  "(MENU → „Verbannte Klänge wieder zulassen“)", 5)
+            return self.melde(f"Synth „{geschmack.klang_name(k)}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)} (Rückgängig holt ihn zurück)", 4)
         for versuch in range(8):                                # ein frischer Wurf im selben Stil liefert den Ersatz für genau diese Spur
             neu = generator.erzeugen(self.projekt.get("stil") or self.stil(), projekt=self.projekt,
                                      art=self.projekt.get("art") if self.projekt.get("art") in generator.ARTEN else "Klassisch", skala=self.projekt.get("skala"))
@@ -2479,8 +2507,45 @@ class App:
             self.ton.cmd(**b)
         self.eigen_laden(t, anspielen=not self.spielt())
         self.dirty()
-        neu_k = self.spur_kennung(t) or "Synth"
-        self.melde(f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {neu_k.split('/')[-1]} (Rückgängig holt ihn zurück)", 4)
+        neu_k = self.spur_kennung(t) or "eigener Klang"
+        self.melde(f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)} (Rückgängig holt ihn zurück)", 4)
+
+    def klang_zeile_bewerten(self, t, gut):
+        """Wurfkarte, Abschnitt „Klänge“: antippen / rechts drehen = gut (nochmal = offen), links drehen = raus (sofort ein anderer)"""
+        self.spur = t
+        (self.daumen_hoch if gut else self.daumen_runter)()
+        if self.liste is not None:
+            wahl = self.liste.wahl
+            self.wurfkarte()
+            if self.liste is not None:
+                self.liste.wahl = min(wahl, len(self.liste.zeilen) - 1)
+
+    def verbannt_liste(self):
+        """Verbannte Klänge (Samples und Synth-Sorten) – antippen = wieder zulassen. Eine Ebene, ohne Rückfrage."""
+        raus = sorted(geschmack.laden()["raus"], key=lambda k: (not k.startswith("synth/"), geschmack.klang_name(k).lower()))
+
+        def zurueck(k):
+            geschmack.neutral(k)
+            geschmack.notieren("klang neutral", self.projekt, None, k)
+            self.geschmack_geaendert = time.monotonic()
+            self.verbannt_liste()
+            self.melde(f"„{geschmack.klang_name(k)}“ darf wieder gewürfelt werden", 2)
+        z = []
+        fam = geschmack.gemiedene_familien()
+        if fam:
+            z.append({"kopf": True, "text": "Kommt seltener, weil 3 oder mehr daraus verbannt sind: "
+                      + ", ".join(sorted(f.split("/", 1)[-1] for f in fam))})
+        synth = [k for k in raus if k.startswith("synth/")]
+        if synth:
+            z.append({"kopf": True, "text": "Synth-Klänge (Aufgabe · Welle · Klangfarbe · Biss)"})
+            z += [{"text": geschmack.klang_name(k), "wert": lambda: "antippen = wieder zulassen", "ok": lambda k=k: zurueck(k)} for k in synth]
+        rest = [k for k in raus if not k.startswith("synth/")]
+        if rest:
+            z.append({"kopf": True, "text": "Sample-Klänge"})
+            z += [{"text": geschmack.klang_name(k), "wert": lambda k=k: k.split("/", 1)[0], "ok": lambda k=k: zurueck(k)} for k in rest]
+        if not raus:
+            z = [{"text": "Nichts verbannt", "ok": lambda: setattr(self, "liste", None)}]
+        self.liste = B.Liste(self, "Verbannte Klänge · antippen = wieder zulassen", z, 0)
 
     # ---- Set-Liste: gute Würfe merken und der Reihe nach abrufen ----
     def set_lesen(self):
@@ -2936,6 +3001,9 @@ class App:
                    "ok": lambda: self.mixseite_zeigen(2)},
                   {"text": "✓ Bühnen-Check ▸", "wert": lambda: "spielt einen Testton", "farbe": B.GOLD2,
                    "ok": lambda: self.mixseite_zeigen(1)}]
+        def glob_zeile(key):
+            return {"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)}
+        z += eingang.menue_zeilen(self, glob_zeile, self.pegel_malen)   # gut sichtbar weit oben (ab 1.37): an/aus, Lautstärke, Pegel
         z += [{"kopf": True, "text": "Projekt"},
              {"text": "Speichern", "wert": lambda: self.projekt.get("datei", "noch ohne Namen"), "ok": self.speichern},
              {"text": "Als neues Projekt speichern", "ok": lambda: self.speichern(True)},
@@ -2970,6 +3038,7 @@ class App:
               {"text": "Gespielte Noten: MIDI-Kanal (worauf sie hört)", "wert": lambda: kanal_text(e.get("midi_kanal"), "alle"),
                "dreh": kanal_dreh("midi_kanal")},
               {"text": "Metronom", "wert": janein("metronom"), "dreh": schalter("metronom")},
+              {"text": "Swing", "wert": lambda: self.glob_text("swing"), "dreh": lambda d: self.glob_aendern("swing", d)},
               {"kopf": True, "text": "Wiedergabe: Variationen"},
               {"text": "✎ Halten – die bearbeitete Variation wiederholt sich, die Kette wartet (PAD + PLAY)", "wert": lambda: "an" if self.bearbeiten else "aus",
                "dreh": lambda d=0: self.bearbeiten_schalten()},
@@ -3017,12 +3086,11 @@ class App:
             z.append({"text": f"Bank {self.pad_bank()} löschen", "wert": self.loesch_text, "ok": self.eigene_bank_loeschen_tippen, "farbe": B.ROT})
         if getattr(self, "mikro_rueck", None):
             z.append({"text": "Gelöschte Aufnahme-Bank zurückholen", "ok": self.mikro_bank_zurueck})
-        z += [{"kopf": True, "text": "Eingang (Handpan, Mikrofon, Instrument)"},
+        z += [{"kopf": True, "text": "Mikrofon am Eingang (an/aus und Lautstärke: ganz oben „Eingang (Handpan)“)"},
               {"text": "Mikro-Gain (gleich am Eingang, vor allem anderen)", "wert": self.gain_text, "dreh": self.gain_dreh},
               {"text": "Pegel am Eingang", "malen": self.pegel_malen},
               {"text": "Autotune (Stimme stimmen, auf Tonart und Leiter)", "wert": self.autotune_text, "dreh": self.autotune_schalten, "ok": self.autotune_schalten}]
-        for key in ("in_gain", "in_tune", "in_rev", "in_dly"):
-            z.append({"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)})
+        z.append(glob_zeile("in_tune"))
         z += [{"text": "Eingang direkt hören", "wert": janein("ein_monitor"), "dreh": schalter("ein_monitor")},
               {"text": "Tonart beim Würfeln", "wert": lambda: "wandert (nur in verwandte Tonarten)" if e.get("tonart_wandert", True) else "bleibt, wie sie ist",
                "dreh": lambda d=0: (e.__setitem__("tonart_wandert", not e.get("tonart_wandert", True)), json_speichern(EINST, e))},
@@ -3031,6 +3099,7 @@ class App:
                "ok": self.uebergang_liste},
               {"kopf": True, "text": "Pads und Effekt-Würfe"},
               {"text": "Bühnen-Layout (Spielen → Bühne)", "wert": lambda: dict(self.BUEHNEN_LAYOUTS)[self.buehnen_layout()], "dreh": lambda d: self.buehnen_layout_dreh(d)},
+              {"text": "Verbannte Klänge wieder zulassen ▸ (Samples und Synth-Klänge)", "wert": lambda: str(len(geschmack.laden()["raus"])), "ok": self.verbannt_liste},
               {"text": "Ausgeblendete Pads wieder zeigen ▸ (Pad 2 s halten = bewerten)", "wert": lambda: str(len(lieblinge.weg_menge(self.bew()))), "ok": self.pad_ausgeblendet_liste},
               {"text": "Pad-Bank wählen ▸ (auch REC halten + Regler 3)", "wert": lambda: self.pad_bank_text(), "ok": self.pad_bank_liste},
               {"text": "Pads: Pegel", "wert": lambda: f"{self.pad_wert('pad_laut') * 100:.0f} %", "dreh": lambda d: self.pad_dreh("pad_laut", d)},
@@ -3410,6 +3479,7 @@ class App:
                                     ("s", "drums.dly"), ("s", "drums.rev")]),
         ("Gewählte Spur", [("p", "cut"), ("p", "dly"), ("p", "rev"), ("p", "decay"), ("p", "tune"), ("p", "drive")]),
         ("Pegel und Bauen", [("m", "drums"), ("m", "bass"), ("m", "melodie"), ("p", "vol"), ("g", "vol"), ("x", "musterlaenge"), ("x", "spurlaenge")]),
+        ("Eingang (Handpan)", [("e", "eingang"), ("g", "in_rev"), ("g", "in_dly")]),     # ab 1.37 – hinten angehängt: gemerkte Wahlen bleiben gültig
     ]
     REGLER_FACH = [e_ for _, liste_ in REGLER_SORTIMENT for e_ in liste_]
     REGLER_STAND = 3                                            # ändert sich die Liste, gilt die gemerkte Wahl nicht mehr
@@ -3619,6 +3689,8 @@ class App:
             if key == "transpose":
                 return self.r_glob(key, lambda: self.glob_aendern("transpose", wert=0))
             return self.r_glob(key, None, 2 if key in ("filter", "vol", "dly_fb", "rev_mix", "rev_size", "drive", "dly_mix", "fx2_mix", "fx2_rate", "fx2_tiefe", "fres") else 1)
+        if art == "e":
+            return eingang.regler(self)
         if art == "p" and key in M.SPUR_REGLER:
             r = self.r_spur(key)
             return (f"{r[0]} · {self.projekt['spuren'][self.spur]['name']}",) + tuple(r[1:])
@@ -4238,12 +4310,8 @@ class App:
         neu = laeuft - getattr(self, "_usb_lief", set())
         self._usb_lief = laeuft
         if neu and self.projekt["g"].get("in_gain", 0) < 0.05:
-            self.glob_aendern("in_gain", wert=1.0)
-            if not self.e.get("ein_monitor", True):
-                self.e["ein_monitor"] = True
-                json_speichern(EINST, self.e)
-                self.ton.cmd(c="g", k="in_mon", v=1)
-            self.melde("USB-Mikro liegt auf dem Eingang – Eingang aufgedreht (Menü → Eingang)", 5)
+            eingang.schalten(self, True, grundwert=True, pruefen=False, melden=False)   # USB-Mikro: die Soundkarte ist nicht im Spiel
+            self.melde("USB-Mikro liegt auf dem Eingang – Eingang aufgedreht (MENU → Eingang (Handpan))", 5)
 
     def usb_menue(self, e, janein, schalter):
         z = [{"kopf": True, "text": "USB-Mikro (einstecken genügt)"}]
@@ -4720,8 +4788,32 @@ class App:
         self.e["stotter"] = (self.e["stotter"] + 1) % len(M.STOTTER)
         self.melde("Stotter " + M.STOTTER[self.e["stotter"]][1], 1.5)
 
+    kette_haelt = False                                     # „Kette hält“ (ab 1.37): die laufende Variation wiederholt sich, die Kette wartet
+
+    def kette_halten(self, an=None):
+        """Kette hält ⇄ läuft (ZS3 + PLAY, Knopf im Spielen-Fenster). Hält sie, wiederholt sich die laufende Variation; eine
+        andere antippen wechselt wie immer im Takt dorthin und bleibt dort. Nochmal = die Kette läuft von dieser Stelle weiter.
+        Die Regie spielt in der gehaltenen Variation weiter Fills und Entwicklung, aber keine Übergänge zum nächsten Teil.
+        Ist die Kette aus (oder leer), schaltet der Griff sie ein – so bleibt auf ZS3 + PLAY alles erreichbar."""
+        if not self.e["lied"] or not self.projekt.get("kette"):
+            self.kette_haelt = False
+            if not self.e["lied"]:
+                return self.kette_schalten()
+            return self.melde("Die Kette ist leer – es bleibt ohnehin bei dieser Variation", 2.5)
+        self.kette_haelt = (not self.kette_haelt) if an is None else bool(an)
+        m = self.laufende() if self.laufende() >= 0 else self.projekt["akt"]
+        z3 = int(self.z[3]) if (self.z and self.spielt()) else -1
+        name = M.MUSTER_NAMEN[z3 if 0 <= z3 < M.NPAT else m]
+        if self.kette_haelt:
+            self.kette_vor = None
+            self.melde(f"Kette hält: {name} läuft in Schleife · nochmal = die Kette läuft von hier weiter", 3)
+        else:
+            self.kette_scharf = False                           # der laufende Durchlauf zählt neu – kein Sprung mitten im Takt
+            self.melde(f"Kette läuft weiter ab {name}", 2)
+
     def kette_schalten(self):
         self.e["lied"] = not self.e["lied"]
+        self.kette_haelt = False
         self.kette_pos = -1
         self.melde("Kette an: ab dem nächsten Start läuft die Reihenfolge durch" if self.e["lied"] else "Kette aus – das Muster bleibt, bis du wechselst", 3)
 
@@ -4978,6 +5070,7 @@ class App:
         if self.z and self.ms.an():                            # Probe läuft: Pegel-Spitze der Summe festhalten (zwei Vergleiche)
             self.ms.bild(self.z)
         self.pegel_lesen(jetzt)
+        eingang.takt(self, jetzt)                              # Soundkarten-Prüfung abholen, „kein Signal“ melden
         self.gm.takt()                                         # gemeinsame Bibliothek: MIDI-Weg anwenden, Leiste melden
         ST.rec_halten_takt(self, jetzt)                        # REC 5 s halten: Fortschritt, bei 5 s auslösen
         if self.schnitt_neu is not None:                    # der Schnitt ist fertig gebaut (Hintergrund-Faden): zeigen
@@ -5084,7 +5177,7 @@ class App:
                 pass
             # Lied-Kette: im letzten halben Takt das nächste Muster vormerken
             if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0 and not self.ueb and not self.sprung and not self.wue \
-                    and not self.bearbeiten:                   # (✎ Halten: die Kette wartet)
+                    and not self.bearbeiten and not self.kette_haelt:   # (✎ Halten und „Kette hält“: die Kette wartet)
                 ln = self.projekt["muster"][m]["len"]
                 kette = self.projekt["kette"]
                 if z[1] < ln - 8:
@@ -5133,7 +5226,8 @@ class App:
                 self.seite = min(int(z[1]) // 16, (self.muster["len"] - 1) // 16)
         self.akzent_lauf(z)
         try:                                                   # die Regie: Fills, Übergänge, Entwicklung – plant einen Takt im Voraus
-            lied_ = self.kette_anzeige() if (self.e.get("lied") and self.kette_pos >= 0 and self.projekt.get("kette")) else None
+            lied_ = self.kette_anzeige() if (self.e.get("lied") and self.kette_pos >= 0 and self.projekt.get("kette")
+                                             and not self.kette_haelt) else None     # Kette hält: Fills und Entwicklung ja, Übergänge nein
             self.regie.tick(self.projekt, self.e, z, lied=lied_, jetzt=jetzt, pausiert=bool(self.wue or self.ueb or self.sprung or self.bearbeiten))
         except Exception as e_:                                # nie die Oberfläche anhalten – lieber ohne Regie weiter
             print("Regie:", repr(e_), file=sys.stderr)

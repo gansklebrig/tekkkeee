@@ -1456,7 +1456,9 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             float el = inL[off + i], er = inR ? inR[off + i] : el;
             if (!(el > -64.0f && el < 64.0f)) el = 0;               /* NaN/unendlich von einem kaputten Gerät: nie in die Summe (sonst schweigt alles) */
             if (!(er > -64.0f && er < 64.0f)) er = 0;
-            float l = weich_grenze(el * vg) * ig, r = weich_grenze(er * vg) * ig, m = 0.5f * (l + r);
+            /* ab 1.37 auch nach dem Pegel „Eingang“ weich begrenzt: der Eingang kommt nie über 1,0 in die Summe und treibt
+               den Begrenzer am Ausgang nicht – egal wie weit Gain und Lautstärke aufgedreht sind */
+            float l = weich_grenze(weich_grenze(el * vg) * ig), r = weich_grenze(weich_grenze(er * vg) * ig), m = 0.5f * (l + r);
             if (tune > 0.001f) { m = at_schritt(m, tune); l = r = m; }     /* gestimmte Stimme: mono, auf beide Seiten */
             float a = fabsf(m); if (a > E.inpeak) E.inpeak = a;
             oL[off + i] += l * mon; oR[off + i] += r * mon; sd[i] += m * idl; sr_[i] += m * irv;

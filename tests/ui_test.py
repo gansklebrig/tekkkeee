@@ -1042,7 +1042,7 @@ for _ in range(80):
     app.regler_weiter(3, 1)
     alle.add(app.regler()[3][0])
 app.e["regler_wahl"] = {}
-pruef(26 <= len(alle) <= 34 and {"Hall", "Variation", "Transponieren", "Effekt · drücken schaltet", "Melodie → Echo", "Bass-Filter", "Filter-Res."} <= alle
+pruef(26 <= len(alle) <= 37 and {"Hall", "Variation", "Transponieren", "Effekt · drücken schaltet", "Melodie → Echo", "Bass-Filter", "Filter-Res."} <= alle
       and not any("Swing" in x for x in alle), f"zur Wahl stehen {len(alle)} Regler – Effekte und Live-Griffe zuerst")
 fach_ = [app._regler_aus_fach(*e_) for e_ in app.REGLER_FACH[:23]]
 pruef(all(fach_) and not any(r_[0].startswith("Pegel") or "Lautstärke" in r_[0] or "leiser" in r_[0] for r_ in fach_), "die ersten 23 der Auswahl sind Effekte und Live-Griffe – kein einziger Pegel")

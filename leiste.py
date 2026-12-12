@@ -243,6 +243,8 @@ def _muster_feld(app, basis, jetzt, spielt):
         leiste_ = pygame.Rect(app.x0 + S(x + 16), y2 + S(5), S(106), S(4))
         B.kasten(s, B.KARTE2, leiste_, 2)
         B.kasten(s, B.GLUT, pygame.Rect(leiste_.x, leiste_.y, max(S(3), int(leiste_.w * anteil)), leiste_.h), 2)
+    elif getattr(app, "kette_haelt", False) and app.e.get("lied") and spielt:
+        B.text(s, "Kette hält", 10, (app.x0 + S(x), y2), B.GELB, "links", fett=True, max_b=S(124))
     elif regie is not None and regie.text:
         teil_, _, kommt_ = regie.text.partition(" – ")
         t = B.text(s, teil_, 10, (app.x0 + S(x), y2), B.GOLD2, "links", fett=True, max_b=S(64))

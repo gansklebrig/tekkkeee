@@ -104,6 +104,12 @@ jobs:
         run: TM_FOTOS=/tmp/tm-fotos python3 tests/netz_test.py
       - name: Bluetooth am Gerät (nachgestellte bluetooth.py von ZynSimple – Suchen, Verbinden, Trennen, Vergessen, Einrichten, Zeitgrenze, Oberfläche wartet nie)
         run: TM_FOTOS=/tmp/tm-fotos python3 tests/bluetooth_test.py
+      - name: Eingang (Handpan) – ab Werk aus, Menü oben und ALT + Regler 2, Soundkarte öffnen (nachgestellt), kein Signal im Klartext, übersteuert nie
+        run: python3 tests/eingang_test.py
+      - name: Kette hält (ZS3 + PLAY – die Variation wiederholt sich, wählen bleibt dort, nochmal läuft die Kette von dort weiter)
+        run: python3 tests/kette_haelt_test.py /tmp/tm-fotos
+      - name: Synth-Klänge bewerten und ausblenden (Kennung, Würfel meidet/bevorzugt, Unterfamilien, ruhigere Psy-Effekte, Wurfkarte, wieder zulassen)
+        run: python3 tests/synth_bewertung_test.py
       - name: Installation testen
         run: |
           TM_KEIN_DIENST=1 TM_DIR=/tmp/tm-install bash install.sh

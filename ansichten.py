@@ -1258,7 +1258,9 @@ def spielen(app):
     knopf(app, _r(app, 4, 378, vb - 4, 40), "◂ letzter Wurf", tipp=lambda q: app.wurf_zurueck(), groesse=12, text_farbe=B.CHAMP if app.wurf_davor else B.LINIE)
     knopf(app, _r(app, 4 + vb, 378, vb - 4, 40), "Übergang läuft …" if app.ueb else "Übergang ▸", tipp=lambda q: app.uebergang(), aktiv=bool(app.ueb), farbe=B.ORANGE, groesse=12)
     knopf(app, _r(app, 4 + 2 * vb, 378, vb - 4, 40), "Variation davon", tipp=lambda q: app.variation(), groesse=12, text_farbe=B.GOLD2)
-    knopf(app, _r(app, 4 + 3 * vb, 378, vb - 4, 40), "Kette: " + ("an" if app.e["lied"] else "aus"), tipp=lambda q: app.kette_schalten(), aktiv=app.e["lied"], farbe=B.GRUEN, groesse=12)
+    haelt_ = bool(app.e["lied"] and app.kette_haelt)             # ab 1.37: der Knopf hält die Kette an (ganz aus: Lied-Seite)
+    knopf(app, _r(app, 4 + 3 * vb, 378, vb - 4, 40), "Kette: aus" if not app.e["lied"] else ("Kette hält" if haelt_ else "Kette läuft"),
+          tipp=lambda q: app.kette_halten(), aktiv=bool(app.e["lied"]), farbe=B.GELB if haelt_ else B.GRUEN, groesse=12)
     knopf(app, _r(app, 4 + 4 * vb, 378, vb - 4, 40), "Lied ▸", tipp=lambda q: setattr(app, "mseite", 1), groesse=13, text_farbe=B.GOLD2)
     _seiten_punkte(app, 0, "Spielen · ZS3 nochmal = Lied")
 
