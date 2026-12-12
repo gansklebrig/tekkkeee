@@ -230,11 +230,16 @@ k1 = app.spur_kennung()
 pruef(geschmack.urteil(k0) == "raus" and k1 != k0 and k1.startswith("synth/Acid "), f"CTRL + MENU: raus – sofort eine andere Sorte ({geschmack.klang_name(k0)} → {geschmack.klang_name(k1)})")
 pruef(any(b.get("c") == "p" and b.get("t") == 5 for b in gesendet) or any(b.get("t") == 5 for b in gesendet), "die neue Einstellung geht sofort an den Klang-Kern")
 pruef(json.dumps([m["spuren"][5] for m in app.projekt["muster"]]) == noten, "die Noten der Spur bleiben")
-for _ in range(60):
+zeilen = []
+for _ in range(200):                                            # das Tagebuch schreibt ein eigener Faden, Zeile für Zeile
     if os.path.exists(geschmack.tagebuch_datei()):
-        break
+        try:
+            zeilen = [json.loads(z) for z in open(geschmack.tagebuch_datei(), encoding="utf-8") if z.strip()]
+        except ValueError:
+            zeilen = []
+        if any(z["was"] == "klang raus" for z in zeilen):
+            break
     time.sleep(0.05)
-zeilen = [json.loads(z) for z in open(geschmack.tagebuch_datei(), encoding="utf-8")] if os.path.exists(geschmack.tagebuch_datei()) else []
 pruef(any(z["was"] == "klang raus" and z.get("kennung") == k0 and k0 in z["klaenge"] for z in zeilen), "Tagebuch: „klang raus“ mit der Synth-Kennung")
 app.ansicht = "klang"
 ansichten.zeichnen(app)                                         # Spur-Ansicht mit den Daumen zeichnet ohne Fehler

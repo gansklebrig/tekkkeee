@@ -2469,3 +2469,8 @@ das hat die Tekk-Maschine bisher nie geprüft.
 
 **Für die Handy-Fassung:** `geschmack.py` und `generator.py` bringen Kennung, Ausweichen und Unterfamilien mit; die Oberfläche
 (`web/`) braucht die Knöpfe. Der Kern begrenzt den Eingang jetzt auch nach dem Pegel (am Handy ohne Wirkung, dort gibt es keinen Eingang).
+
+## Neu in Version 1.38
+
+Nur ein Test berichtigt (er las das Bewertungs-Tagebuch, bevor die Zeile geschrieben war) – am Gerät ändert sich gegenüber
+1.37 nichts.
