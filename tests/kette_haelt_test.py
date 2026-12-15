@@ -225,6 +225,26 @@ for _ in range(120):
 pruef(ausnahmen == 0, f"Zufall: keine Ausnahme ({ausnahmen})")
 halt()
 
+# ---------------------------------------------------------------- Fernbedienung (ab 1.40): Kette hält und Eingang vom Handy
+print("Fernbedienung: Kette hält und Eingang (Handpan)")
+import eingang  # noqa: E402
+import fern  # noqa: E402
+app.e["lied"] = True
+if not app.projekt.get("kette"):
+    app.wuerfeln("Tekk")
+app.kette_haelt = False
+fern.ausfuehren(app, {"c": "kette_haelt"})
+pruef(app.kette_haelt is True and fern.stand(app)["haelt"] is True, "vom Handy: Kette hält – und der Stand meldet es")
+fern.ausfuehren(app, {"c": "kette_haelt"})
+pruef(app.kette_haelt is False and fern.stand(app)["haelt"] is False, "nochmal: die Kette läuft weiter")
+war = eingang.an(app)
+fern.ausfuehren(app, {"c": "eingang", "an": not war})
+pruef(eingang.an(app) == (not war) and fern.stand(app)["eingang"] == (not war), "vom Handy: Eingang (Handpan) an/aus – dieselbe Einstellung wie am Gerät")
+fern.ausfuehren(app, {"c": "eingang", "an": war})
+pruef(eingang.an(app) == war, "… und zurück")
+seite = open(os.path.join(os.path.dirname(os.path.abspath(tekk.__file__)), "fern.html"), encoding="utf-8").read()
+pruef("id=\"haelt\"" in seite and "id=\"eingang\"" in seite and "kette_haelt" in seite, "die Handy-Seite hat beide Knöpfe")
+
 print()
 if fehler:
     print(f"{len(fehler)} Fehler:")

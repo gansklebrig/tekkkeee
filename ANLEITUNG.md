@@ -2574,3 +2574,44 @@ Ein Test in der CI (`tests/abgleich_test.py`) prüft je Stil zwei Saaten gegen d
   derselbe Ton, auch in Werkzeugen und Tests mit mehreren Kernen in einem Prozess.
 - **Für die Handy-Fassung:** neu sind `schliff.py` und `stimmen.py` (Dateiliste und Ladeliste) und `samples/stimmung.json`;
   `mastering.werte()` nimmt das Projekt als viertes Argument (Saat, Raum des Stils); die vier Einstellungen brauchen Zeilen in ☰.
+
+## Neu in Version 1.40 – Eingängigkeit: Haken mit Gesicht
+
+Der Würfel sucht sich jetzt den eingängigsten von fünf Hooks aus – und der Hook zieht sich durch das ganze Lied.
+
+- **Was vorher fehlte:** Töne und Harmonie stimmten (seit 1.29), aber viele Motive liefen in gleichmäßigen Achteln über den
+  Dreiklang – ohne rhythmisches Gesicht. Manche Lead-Art dampfte ein Motiv auf einen Ton je Takt ein. Und der Hook tauchte erst
+  im Drop auf.
+- **66 neue Haken** in der Bibliothek (alle eigen): Tonwiederholung, lang–kurz, Vorgriff, Lücke – meist zwei Takte als Frage und
+  Antwort mit einem Höhepunkt. Namen wie „Kirmes“, „Mitsing“, „Fragezeichen“, „Leuchtkäfer“, „Kingston-Gruß“ (Liste in GENRES.md).
+- **Der beste von fünf:** je Track würfelt die Melodie-Engine fünf Kandidaten und nimmt den mit der höchsten **Eingängigkeit**
+  (acht Messwerte: Rhythmus kehrt wieder, Rhythmus-Profil, Akkordtöne auf den Vierteln, Kontur, Höhepunkt, Atem, Frage/Antwort,
+  der Kopf kehrt wieder). Fest je Saat – gleiche Saat = gleicher Track.
+- **Wo man es sieht:** MENU → Track-Blatt, Zeile „Melodie“: Lead-Art · Name des Hooks · Eingängigkeit in Prozent. Der Wert steht
+  auch im Bewertungs-Tagebuch (`eingaengig`) – deine Urteile „gut/schlecht“ eichen damit die Messung.
+- **Der Hook im Lied:** das Intro deutet ihn leise an (nur der Kopf; nicht im Dub) · der Breakdown hält seine tragenden Töne auf
+  seinen Einsätzen · der Rolling-Arp hat ein Gate über den ganzen Takt (drei-drei-zwei) · die tragende Linie atmet am Ende jeder
+  Zwei-Takt-Hälfte (Psycore bleibt gebunden, wie gehabt).
+- **Bedienung:** nichts Neues zu lernen – keine neue Taste, kein neuer Regler, keine Einstellung.
+- **Fernbedienung am Handy (Port 8085):** zwei neue Knöpfe unter „Stumm-Szenen“ – **Kette hält ⟳ / Kette läuft** (wie ZS3 + PLAY)
+  und **Eingang (Handpan): an/aus** (dieselbe Einstellung wie am Gerät).
+- **Dieselbe Saat klingt anders als in 1.39:** dieselben Klänge, dieselbe Harmonie und Liedform, aber eine andere (bessere) Melodie.
+  Alte Projekte laden unverändert (ihre Noten stehen im Projekt).
+- **Rechenlast:** nur beim Würfeln (fünf Kandidaten statt einem: am PC 45 → 58 ms je Wurf), nichts im Ton-Kern.
+- **Messen:** `python3 werkzeug/ohrwurm_messen.py [Würfe] [--art Instrumente] [--repo ÄLTERER_STAND]`, Test `tests/ohrwurm_test.py`.
+  `werkzeug/abgleich.py` kennt jetzt `--art` (Würfel-Art).
+- **Für die Handy-Fassung:** neu ist `ohrwurm.py` (Dateiliste und Ladeliste); fehlt die Datei, würfelt die Engine wie bis 1.39.
+
+### Warum es nicht beliebig eingängiger geht
+
+- **Kein Gesang, kein Text.** Die stärksten Ohrwürmer hängen an Stimme und Worten. Gesang kommt nie automatisch in gewürfelte
+  Tracks (so gewollt) – der Hook muss allein mit Tonhöhe und Rhythmus auskommen.
+- **Regeln statt Gehör.** Der Würfel setzt Handwerk um (Wiederholung, Gestalt, Auflösung) und misst es. Ob eine Melodie *berührt*,
+  kann er nicht hören – dafür bräuchte es ein gelerntes Modell (viel größer, als ein Zynthian im Auftritt rechnen sollte) oder
+  dein Urteil. Darum zählt die Bewertung auf dem Track-Blatt: sie ist das einzige echte Ohr im System.
+- **16 Schritte je Takt, ein Ton zur Zeit.** Keine Triolen, kein Vorschlag zwischen den Schritten, keine zweite Lead-Stimme – das
+  Raster des Sequenzers begrenzt, wie „gespielt“ eine Linie klingen kann.
+- **Vier Takte, dann von vorn.** Ein produziertes Lied entwickelt seine Melodie über 16 oder 32 Takte; hier variieren die Teile
+  denselben Vier-Takter. Das ist für Techno und Psy stilgerecht, für Downtempo und Dub wäre mehr drin.
+- **Der Klang trägt die halbe Miete.** Ein Hook wirkt mit dem richtigen Lead-Klang; die Maschine wählt aus dem Vorrat (Synth des
+  Kerns, freie Aufnahmen) – ein eigens gebauter Lead-Patch je Track entsteht nicht.

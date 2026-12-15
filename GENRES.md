@@ -188,6 +188,50 @@ Stufen relativ zur Tonart in `melodie.py`; der Würfel überträgt sie in die Le
 - **welle** (Synthwave, Darkwave): Nachtfahrt (hook) · Neon (hook) · Kassette (hook) · Horizont (lang) · Klage (lang) · Fallende Nacht (lang) · Kaltes Licht (arp) · Uhrwerk (arp) · Spiegelsaal (arp) · Sehnsucht 84 (hook) · Gewitter (lang) · Laufband (arp)
 - **hiphop** (Downtempo, Hip-Hop, Dubstep, Glitch-Hop): Kiste (hook) · Staub (hook) · Rhodes-Gang (hook) · Glocke (glocke) · Glocke hoch (glocke) · Glocke tief (glocke) · Chip (arp) · Chip hoch (arp) · Loop-Seufzer (hook) · Sample-Haken (hook) · Nachtzug (hook) · Hüpfball (riff)
 
+### Eingängigkeit (ab 1.40): Haken mit Gesicht, der beste von fünf, der Hook im ganzen Lied
+
+Was die Melodien bis 1.39 weniger eingängig machte als produzierte Musik, zeigte sich beim Ansehen der Würfe: Töne und Harmonie
+stimmten, aber der **Rhythmus hatte kein Gesicht** – viele Motive liefen in gleichmäßigen Achteln oder Vierteln über den Dreiklang,
+manche Lead-Art dampfte ein Motiv auf einen Ton je Takt ein, und der Hook tauchte erst im Drop auf. Seit 1.40:
+
+- **Messung** (`ohrwurm.py`): acht Werte von 0 bis 1 am Hook des vollen Teils – *Rhythmus kehrt wieder* · *Profil* (lang neben
+  kurz, Vorgriff/Synkope, drei bis sechs Töne) · *Akkordtöne auf den Vierteln* · *Kontur* (Schritte und Terzen statt Sprünge) ·
+  *Gipfel* (Umfang bis zur Dezime, ein seltener Höhepunkt) · *Atem* (Lücken gehören zum Hook) · *Form* (Takt 3 = Takt 1, Takt 2
+  offen, Takt 4 zu Hause) · *Kopf* (die ersten Töne kehren wieder, gleich oder als Sequenz). Dazu über das Lied die *Wiederkehr*
+  (in wie vielen Teilen der Hook zu erkennen ist). Die Soll-Werte für Dichte und Pausen richten sich nach der Lead-Art (lange
+  Rufe, Sechzehntel-Figuren, Dub-Ruf mit Echo-Raum, Achtel-Hooks).
+- **Auswahl:** die Engine würfelt je Track **fünf Kandidaten** (Motiv, Phrasen-Form, Spielweise), setzt jeden so, wie er im vollen
+  Teil klänge, und nimmt den besten – fest je Saat. Ein kleines, je Saat festes Rauschen hält die Vielfalt (zwei fast gleich gute
+  Hooks wechseln sich ab). Zitate bleiben, wie sie sind. Der Messwert steht im Projekt (`p["melodie"]["punkte"]`), auf dem Blatt
+  des Tracks (Zeile „Melodie“, in Prozent) und im Bewertungs-Tagebuch (`eingaengig`) – so lässt sich die Messung an echten
+  Urteilen eichen.
+- **66 neue Haken** (alle eigen, siehe unten): der Rhythmus trägt die Erkennung – Tonwiederholung, lang–kurz, Vorgriff, Lücke;
+  meist zwei Takte (Frage und Antwort) mit einem Höhepunkt. Über dem rollenden Psy-Bass liegen sie auf dem Achtel-Raster.
+- **Rolling-Arp mit Takt-Gate:** das Gate läuft über einen ganzen Takt (drei-drei-zwei, Atemzug am Ende) statt viermal dasselbe
+  Viertel – der Arp bekommt einen Rhythmus, den man wiedererkennt.
+- **Der Hook im ganzen Lied:** das **Intro deutet ihn an** (leise, nur der Kopf, ein Takt von vieren – nur wo das Intro sonst keine
+  Melodie hätte; nicht im Dub, dort gehört es dem Riddim) · der **Breakdown** hält die tragenden Töne des Hooks **auf dessen
+  Einsätzen** (vorher auf einer festen Form) · eine Figur fällt in jeder Variation gleich (dieselben Stabs fehlen, dieselben
+  Zwitscher springen) · die tragende Linie atmet am Ende jeder Zwei-Takt-Hälfte ein Achtel (Psycore bleibt gebunden).
+- **Messen:** `python3 werkzeug/ohrwurm_messen.py [Würfe] [--art Instrumente] [--repo ÄLTERER_STAND]`, Test `tests/ohrwurm_test.py`.
+
+Die neuen Haken:
+
+- **psy**: Fragezeichen (hook) · Sprungbrett (hook) · Dreiklang-Ruf (hook) · Wippe (hook) · Kette (riff) · Federball (riff) · Nachhall (riff) · Stolperstein (riff) · Leuchtturm (lang) · Steigflug (lang)
+- **dark**: Morsezeichen (stab) · Klopfer (stab) · Hinkebein (stab) · Sog (chrom) · Krähe (chrom) · Unruhe (lang) · Schattenlauf (riff)
+- **core**: Heimweh (lang) · Sternenwache (lang) · Nachtmarsch (hook) · Wiederkehr (lang) · Zwei Schwestern (hook)
+- **hitech**: Specht (zwitscher) · Echo-Piep (zwitscher) · Kuckuck (zwitscher) · Robotergruß (zwitscher) · Grille (zwitscher)
+- **techno**: Tresillo (hypno) · Anklopfen (hypno) · Nachtschicht (hypno) · Zahnrad (hypno) · Fließband (hypno) · Signal (hook)
+- **acid**: Zange (riff) · Blubber (riff) · Schraube (riff) · Kaugummi (riff) · Zwickmühle (riff)
+- **tekk**: Kirmes (hook) · Mitsing (hook) · Wecker (hook) · Hopser (hook) · Schlachtruf (hook) · Tröte (hupe) · Feierabend (hupe)
+- **ambient**: Zugvögel (lang) · Heimkehr (lang) · Federleicht (hook) · Kreise im Wasser (hook) · Tautropfen (glocke) · Windspiel (glocke) · Leuchtkäfer (glocke)
+- **dub**: Kingston-Gruß (hook) · Schaukel (hook) · Hafenlicht (hook) · Abendruf (lang) · Zwei Schritte (hook)
+- **welle**: Lichterkette (hook) · Polaroid (hook) · Pulsar (arp) · Mitternacht (lang)
+- **hiphop**: Kopfnicker (hook) · Plattenkiste (hook) · Eiszapfen (glocke) · Münzschacht (arp) · Wackelkontakt (riff)
+
+**Was die Zahl nicht kann:** sie misst Handwerk (Wiederholung, Gestalt, Auflösung), nicht ob eine Melodie berührt. Sie hebt den
+Durchschnitt und sortiert Belangloses aus. Warum es darüber hinaus Grenzen gibt, steht in der ANLEITUNG („Neu in Version 1.40“).
+
 ### Zitat-Würfe: gemeinfreie Melodien
 
 Selten (etwa jeder 25. Wurf) wird der Hook eine Abwandlung einer gemeinfreien Melodie – übertragen in die Leiter des

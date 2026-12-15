@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """
 Tekk-Maschine – Bedienung vom Handy: eine kleine Seite im WLAN (http://<zynthian>:8085), auch aus der Zynthian-Zentrale
-verlinkt. Start/Stop, Muster wechseln, Spuren stumm, Szenen, Übergang, Würfeln, Tempo, Filter, Live-Effekte.
+verlinkt. Start/Stop, Muster wechseln, Spuren stumm, Szenen, Übergang, Würfeln, Tempo, Filter, Live-Effekte, Kette hält,
+Eingang (Handpan).
 
 Der Server läuft in einem eigenen Faden und fasst die Maschine nie selbst an: Befehle landen in einer Schlange, die
 die Oberfläche bei jedem Bild abarbeitet; der Stand wird viermal je Sekunde von der Oberfläche bereitgelegt.
@@ -13,6 +14,7 @@ import os
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import eingang
 import generator
 import mastering
 import modell as M
@@ -30,7 +32,8 @@ def stand(app):
             "spuren": [{"n": sp["name"], "stumm": bool(sp["p"]["mute"]), "pegel": round(min(1.0, z[5 + i] * 1.5), 2) if z else 0} for i, sp in enumerate(p["spuren"])],
             "szenen": [s is not None for s in p["szenen"]], "filter": p["g"]["filter"], "vol": p["g"]["vol"], "stil": app.stil(), "stile": generator.STIL_NAMEN,
             "live": dict(app.live), "kette": app.e["lied"], "start": app.start_variation() if (not app.spielt() or app.wartet_auf_takt()) else -1,
-            "wartet": app.wartet_auf_takt(), "ueb": bool(app.ueb), "rec": app.rec, "master": mastering.fern_stand(app)}
+            "wartet": app.wartet_auf_takt(), "ueb": bool(app.ueb), "rec": app.rec, "master": mastering.fern_stand(app),
+            "haelt": bool(getattr(app, "kette_haelt", False)), "eingang": eingang.an(app)}
 
 
 def ausfuehren(app, b):
@@ -63,6 +66,10 @@ def ausfuehren(app, b):
         app.live_setzen(v, bool(b.get("an")))
     elif c == "kette":
         app.kette_schalten()
+    elif c == "kette_haelt":                                # „Kette hält“ (ab 1.37, am Handy ab 1.40): die laufende Variation in Schleife
+        app.kette_halten()
+    elif c == "eingang":                                    # Eingang (Handpan) hörbar an/aus – dieselbe Einstellung wie am Gerät
+        eingang.schalten(app, bool(b["an"]) if isinstance(b.get("an"), bool) else None)
     elif c == "master":                                     # Mastering: an/aus, Lautheit, Wärme, Breite
         mastering.vom_handy(app, b)
     elif c in ("wlan_suchen", "wlan_verbinden"):              # WLAN: Netz wählen, Passwort mit der Handy-Tastatur
