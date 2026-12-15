@@ -167,6 +167,11 @@ class Mitschrift:
         if self.an():
             self._ereignis("fehler", str(text))
 
+    def mitspiel(self, text):
+        """„Tekk hört zu“ (mitspiel.py): spielt / Pause / Antwort – nur, solange eine Probe läuft."""
+        if self.an():
+            self._ereignis("meldung", "hört zu: " + str(text))
+
     def wurf(self, stil):
         if self.an():
             self._ereignis("wurf", f"gewürfelt wird: {stil}")

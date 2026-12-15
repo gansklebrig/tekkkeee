@@ -22,6 +22,7 @@ import bild as B
 import eingang
 import gemeinsam as GM
 import generator
+import mitspiel
 import modell as M
 import zg
 
@@ -386,7 +387,9 @@ def _seiten_karte(app):
             k["TEMPO"] = ("", AUS)
         _nummern(app, e, k)
         if e == "MIXER":
-            k.update(F1=("alle laut", GOLD), F2=("Solo " + p["spuren"][app.spur]["name"], GELB))
+            hz = app.hoert_zu()
+            k.update(F1=("alle laut", GOLD), F2=("Solo " + p["spuren"][app.spur]["name"], GELB),
+                     REC=("Tekk hört zu" + (" · " + mitspiel.wert(app.e, "hoert_platz") if hz else " (aus)"), GRUEN if hz else dunkler(GRUEN, 0.22)))
         elif e == "CTRL":
             fest_ = app.spur in p.get("fest", [])
             k.update(F1=("Klang-Regal", GOLD), F2=("Spur würfeln", ORANGE), REC=("fest beim Würfeln", GOLD if fest_ else dunkler(GOLD, 0.25)))
@@ -573,6 +576,7 @@ def _in_ebene(app, e, name, an):
                "PAD": lambda: (app.spur_wahl(nr), app.figur_dreh(1)), "TEMPO": lambda: app.szene(nr), "REC": lambda: (app.pad_spielen(nr), app.pad_halten(nr, True, name))}[e]
     else:
         tun = {("MIXER", "F1"): lambda: _alle_laut(app), ("MIXER", "F2"): lambda: app.solo(app.spur), ("CTRL", "F1"): app.klang_wahl,
+               ("MIXER", "REC"): app.hoert_schalten,
                ("CTRL", "F2"): app.spur_wuerfeln, ("PAD", "F1"): app.rmodus_wechsel, ("PAD", "F2"): app.takt_kopieren, ("PAD", "PLAY"): app.bearbeiten_schalten,
                ("ZS3", "F1"): lambda: setattr(app, "bank", 1 - app.bank), ("ZS3", "F2"): app.variation, ("ZS3", "PLAY"): app.kette_halten,
                ("ZS3", "TEMPO"): app.uebergang, ("ZS3", "REC"): lambda: app.wuerfeln(app.stil()), ("ZS3", "MENU"): app.art_weiter,

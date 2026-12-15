@@ -42,6 +42,7 @@ import geschmack  # noqa: E402
 import lieblinge  # noqa: E402
 import mastering  # noqa: E402
 import mitschrift  # noqa: E402
+import mitspiel  # noqa: E402
 import klang  # noqa: E402
 import numpy as np  # noqa: E402
 import mikro  # noqa: E402
@@ -667,6 +668,12 @@ class App:
         self.hp_laufend = None                          # „auch laufenden Track anpassen“: (Grundton, Leiter) wartet aufs Phrasenende
         self.hp_hinweis = (0.0, "")                     # kurzer Text in der Leiste (bis wann, was)
         self.hp_schritt = -1                            # letzter gesehener Schritt (Phrasenende = der Schritt springt zurück)
+        self.mitspiel = mitspiel.Mitspiel()             # „Tekk hört zu“: Platz machen und antworten (ab 1.48)
+        self.hoert_text = ""                            # kleine Zeile in der Leiste („hört zu · du spielst“)
+        self.hoert_takt = -1                            # letzter Takt, in dem der Zuhörer gerechnet hat
+        self.hp_tempo = (0.0, 0.0, 0.0)                 # Tempo-Vorschlag aus dem Spiel: (BPM, Sicherheit, wann gerechnet)
+        self.hoert_zusatz = False                       # liegt gerade eine Antwort als Zusatzmuster im Kern?
+        self._zweit_ist = True                          # was der Kern von der zweiten Stimme zuletzt gehört hat
         self.track_bewertet = (None, {})                # (Wurf, {"klang" | "melodie" | "struktur": +1 / −1})
         geschmack.EINFLUSS = bool(self.e.get("wuerfel_bewertungen", True))
         self.dreh_gedreht = [False] * 4
@@ -2298,13 +2305,16 @@ class App:
         except (TypeError, ValueError, IndexError, AttributeError):
             return 0
 
-    def handpan_note(self, note, kanal=0):
-        """Eine mitgehörte Note: ist „Tonart folgt der Handpan“ an, hört das Gehör mit – sonst geschieht nichts."""
-        art = self.handpan_art()
-        if art == "aus":
-            return
+    def handpan_note(self, note, kanal=0, vel=100):
+        """Eine mitgehörte Note: ist „Tonart folgt der Handpan“ an, hört das Gehör mit; ist „Tekk hört zu“ an, zählt sie als
+        Spielaktivität (mitspiel.py). Ist beides aus, geschieht nichts."""
         soll = self.handpan_kanal()
         if soll and kanal and kanal != soll:                    # ein anderes Gerät (Keytar …) auf einem anderen Kanal
+            return
+        if self.hoert_zu():
+            self.mitspiel.note(note, vel, time.monotonic())
+        art = self.handpan_art()
+        if art == "aus":
             return
         e_ = self.ohr.note(note, time.monotonic())
         if not e_:
@@ -2343,9 +2353,19 @@ class App:
         v = self.hp_vorschlag
         if v and self.handpan_art() == "vorschlagen":
             return f"Handpan: {gehoer.text(v)}", "übernehmen?", True
+        if self.hp_tempo[0]:                                   # Tempo aus dem Spiel – nur bei stehender Musik, nur als Vorschlag
+            return f"Handpan: ~{round(self.hp_tempo[0])} BPM", "übernehmen?", True
         if self.hp_hinweis[1] and time.monotonic() < self.hp_hinweis[0]:
             return self.hp_hinweis[1], "", False
+        if self.hoert_text:                                    # „hört zu · du spielst“ / „… antwortet“ – klein und ohne Knopf
+            return self.hoert_text, "", False
         return None
+
+    def handpan_tipp(self):
+        """Antippen des Hinweises in der Leiste: Tonart oder Tempo der Handpan übernehmen."""
+        if self.hp_tempo[0] and not (self.hp_vorschlag and self.handpan_art() == "vorschlagen"):
+            return self.hoert_tempo_uebernehmen()
+        return self.handpan_uebernehmen()
 
     def handpan_uebernehmen(self):
         """Antippen des Hinweises (oder der Menüzeile): der laufende Track bekommt Grundton und Leiter der Handpan – mit Rückgängig."""
@@ -2384,6 +2404,131 @@ class App:
         self.dirty()
         self.hp_hinweis = (time.monotonic() + 8.0, f"Handpan → {M.NOTEN[k[0] % 12]} {skala}" + (" (Stil-Leiter)" if angepasst else ""))
         self.melde(f"Tonart folgt der Handpan: {M.NOTEN[k[0] % 12]} {skala} · Rückgängig nimmt es zurück", 3)
+
+    # ---- Mitspielen: „Tekk hört zu“ (mitspiel.py, ab 1.48) ----
+    def hoert_zu(self):
+        """Ist „Tekk hört zu“ eingeschaltet? (nur am Zynthian sinnvoll – nur dort kommen MIDI-Noten an)"""
+        return bool(self.e.get("hoert_zu"))
+
+    def hoert_schalten(self, neu=None, melden=True):
+        """an/aus – Standard ist aus (er entscheidet). Beim Ausschalten geht alles sofort auf das heutige Verhalten zurück."""
+        self.e["hoert_zu"] = (not self.hoert_zu()) if neu is None else bool(neu)
+        for k_, v_ in mitspiel.STANDARD.items():                # sinnvolle Vorgaben, sobald es zum ersten Mal an ist
+            self.e.setdefault(k_, v_)
+        self.einst_speichern()
+        if not self.hoert_zu():
+            self.hoert_aus()
+        else:
+            self.mitspiel.stellen(self.e)
+        if melden:
+            self.melde("Tekk hört zu: " + (f"an · {self.e['hoert_platz']} · Antwort {self.e['hoert_antwort']}"
+                                           if self.hoert_zu() else "aus"), 2.5)
+        self.dirty()
+
+    def hoert_aus(self):
+        """Alles zurück auf neutral: keine Versätze, keine Antwort, zweite Stimme wie im Projekt."""
+        self.mitspiel.aus()
+        self.hoert_text = ""
+        self.hp_tempo = (0.0, 0.0, 0.0)
+        if self.hoert_zusatz:
+            self.hoert_zusatz = False
+            self.regie.antwort_aus()
+        self._zweit_setzen(True)
+
+    def hoert_dreh(self, key, d=1):
+        """Eine Einstellung weiterdrehen (Platz machen · Antwort · Pause ab) – gehört zum Gerät, nicht zum Projekt."""
+        werte = {"hoert_platz": list(mitspiel.PLATZ), "hoert_antwort": list(mitspiel.ANTWORT), "hoert_pause": list(mitspiel.PAUSE_TAKTE)}[key]
+        jetzt_ = mitspiel.wert(self.e, key)
+        self.e[key] = werte[(werte.index(jetzt_) + (1 if (d or 1) > 0 else -1)) % len(werte)]
+        self.einst_speichern()
+        self.mitspiel.stellen(self.e)
+        self.dirty()
+
+    def hoert_grundwert(self, key):
+        self.e[key] = mitspiel.STANDARD[key]
+        self.einst_speichern()
+        self.mitspiel.stellen(self.e)
+
+    def hoert_dynamik_schalten(self, d=0):
+        self.e["hoert_dynamik"] = not mitspiel.wert(self.e, "hoert_dynamik")
+        self.einst_speichern()
+        self.dirty()
+
+    def _zweit_setzen(self, an):
+        """Die zweite Stimme im Kern an/aus, ohne das Projekt zu ändern (tm_zweit gilt sofort, klingende Töne laufen aus)."""
+        an = bool(an)
+        if an == getattr(self, "_zweit_ist", True):
+            return
+        self._zweit_ist = an
+        for b in M.befehle_zweit(self.projekt):
+            if not an:
+                b = dict(b, an=0)
+            self.ton.cmd(**b)
+
+    def hoert_takt_lauf(self, jetzt, z):
+        """Je Bild: Spielaktivität fortschreiben, Platz machen, Antworten setzen. → Versätze für die Regie ({} = nichts).
+        Alles hier ist Rechnen im Oberflächen-Faden – im Ton-Rückruf passiert nichts."""
+        if not self.hoert_zu():
+            if self.hoert_text or self.mitspiel.ohr.gesehen:
+                self.hoert_aus()
+            return {}
+        spielt_ = bool(z is not None and z[0] > 0.5)
+        m_ = int(z[2]) if z is not None else self.projekt["akt"]
+        bpm_ = float(z[4]) if (z is not None and z[4] > 0) else float(self.projekt["g"]["bpm"])
+        takt_nr = int(z[18]) if z is not None else 0
+        plan = self.mitspiel.takt(jetzt, self.e, self.projekt, m_, bpm_, takt_nr, int(z[1]) if z is not None else 0,
+                                  spielt_ and not (self.wue or self.ueb or self.sprung or self.bearbeiten))
+        if plan["antwort_aus"] and self.hoert_zusatz:
+            self.hoert_zusatz = False
+            self.regie.antwort_aus()
+        a = plan["antwort"]
+        if a and self.regie.antwort_frei():
+            schritte, laenge, name = a
+            if self.regie.antwort_senden({5: schritte}, laenge):
+                self.hoert_zusatz = True
+                self.ms.mitspiel(f"Antwort {name}")
+        elif a:
+            self.mitspiel.warte_antwort = True                  # im nächsten Takt liegt schon ein Fill: eine Grenze später
+            self.mitspiel.antwort = None
+        self._zweit_setzen(plan["zweit_an"])
+        if plan["text"] != self.hoert_text:
+            self.hoert_text = plan["text"]
+            self.ms.mitspiel(plan["text"].replace("hört zu · ", ""))
+        return plan["versatz"]
+
+    def hoert_tempo(self, jetzt):
+        """Tempo-Vorschlag aus dem Spiel – nur, wenn keine Clock von außen kommt und die Musik steht. Nie von selbst
+        übernommen (die Takt-Quelle wird allein im MIDI-Weg umgestellt): der Vorschlag ist antippbar."""
+        if not self.hoert_zu() or self.spielt() or self.e.get("clock") == "extern" or (self.z is not None and self.z[17] > 0.5):
+            if self.hp_tempo[0]:
+                self.hp_tempo = (0.0, 0.0, 0.0)
+            return 0.0
+        if jetzt - self.hp_tempo[2] < 1.5:
+            return self.hp_tempo[0]
+        bpm, sicher = self.mitspiel.ohr.tempo(float(self.projekt["g"]["bpm"]))
+        if bpm and self.hp_tempo[0] and abs(bpm / self.hp_tempo[0] - 1.0) > 0.03:
+            bpm = 0.0                                           # erst beim zweiten Mal dasselbe Tempo (Einrasten)
+        self.hp_tempo = (bpm, sicher, jetzt)
+        return bpm
+
+    def hoert_tempo_text(self):
+        if not self.hoert_zu():
+            return "„Tekk hört zu“ ist aus"
+        if self.spielt():
+            return "nur bei stehender Musik (der Takt wird nie von selbst geändert)"
+        if self.e.get("clock") == "extern":
+            return "der Takt kommt von außen (TR-8S) – bleibt, wie er ist"
+        bpm = self.hp_tempo[0]
+        return f"~{round(bpm)} BPM – antippen übernimmt" if bpm else "noch kein klarer Puls gehört"
+
+    def hoert_tempo_uebernehmen(self):
+        bpm = self.hp_tempo[0]
+        if not bpm or self.spielt():
+            return self.melde("Tempo aus der Handpan gibt es nur bei stehender Musik", 2.5)
+        self.merken()
+        self.glob_aendern("bpm", wert=round(bpm))
+        self.hp_tempo = (0.0, 0.0, 0.0)
+        self.melde(f"Tempo von der Handpan: {round(bpm)} BPM · Rückgängig nimmt es zurück", 3)
 
     # ---- Würfel festhalten ----
     def fest_schalten(self, t=None):
@@ -3158,6 +3303,20 @@ class App:
               {"text": "… auch laufenden Track anpassen (nur bei „automatisch“: am Phrasenende, mit Rückgängig)", "wert": janein("tonart_laufend"),
                "dreh": schalter("tonart_laufend", False)},
               {"text": "Handpan erkannt (antippen = jetzt übernehmen)", "wert": self.handpan_text, "ok": self.handpan_uebernehmen},
+              {"kopf": True, "text": "Mitspielen: Tekk hört zu (ab 1.48 · auch ZS3 halten + F3)"},
+              {"text": "Tekk hört zu – sie dünnt die Melodie aus, solange du spielst, und antwortet in deinen Pausen",
+               "wert": lambda: self.mitspiel.text_menue(e), "farbe": B.GOLD2,
+               "ok": lambda: self.hoert_schalten(), "dreh": lambda d=0: self.hoert_schalten(d > 0 if d else None)},
+              {"text": "Platz machen", "wert": lambda: mitspiel.PLATZ_TEXT[mitspiel.wert(e, "hoert_platz")],
+               "dreh": lambda d=1: self.hoert_dreh("hoert_platz", d)},
+              {"text": "Antwort in seinen Pausen", "wert": lambda: mitspiel.ANTWORT_TEXT[mitspiel.wert(e, "hoert_antwort")],
+               "dreh": lambda d=1: self.hoert_dreh("hoert_antwort", d)},
+              {"text": "Pause ab (so lange ohne Anschlag gilt als Pause)", "wert": lambda: mitspiel.PAUSE_TEXT[mitspiel.wert(e, "hoert_pause")],
+               "dreh": lambda d=1: self.hoert_dreh("hoert_pause", d)},
+              {"text": "Dynamik folgen (dichtes, kräftiges Spiel baut etwas Spannung auf – sehr behutsam)",
+               "wert": lambda: "an" if mitspiel.wert(e, "hoert_dynamik") else "aus", "dreh": self.hoert_dynamik_schalten},
+              {"text": "Tempo aus deinem Spiel (nur bei stehender Musik, nur als Vorschlag in der Leiste)",
+               "wert": self.hoert_tempo_text, "ok": self.hoert_tempo_uebernehmen},
               {"text": "Gespielte Noten (Handpan, Keytar …) lösen einen Klang der Maschine aus", "wert": lambda: "aus" if e["midi_stumm"] else "an",
                "dreh": schalter("midi_stumm")},
               {"text": "Instrumente in mehreren Lagen (je Ton die nächste Aufnahme)", "wert": janein("lagen"),
@@ -5052,7 +5211,7 @@ class App:
                     drehungen[int(t[1])] = drehungen.get(int(t[1]), 0) + int(t[2])
                 elif t[0] == "N":                         # eine gespielte Note (Handpan, Tastatur): mithören, Tonart daraus lesen
                     self.gehoert.append((int(t[1]), time.monotonic()))
-                    self.handpan_note(int(t[1]), int(t[3]) if len(t) > 3 else 0)
+                    self.handpan_note(int(t[1]), int(t[3]) if len(t) > 3 else 0, int(t[2]) if len(t) > 2 else 100)
                 elif t[0] == "R":                         # live gespielte Note → ins Muster, das gerade läuft
                     sp, pos, note, vel = (int(x) for x in t[1:5])
                     m = int(self.z[2]) if self.z else self.projekt["akt"]
@@ -5324,10 +5483,21 @@ class App:
                     and jetzt - getattr(self, "seite_zeit", 0) > 4:
                 self.seite = min(int(z[1]) // 16, (self.muster["len"] - 1) // 16)
         self.akzent_lauf(z)
+        hoert_versatz = {}
+        try:                                                   # „Tekk hört zu“: Platz machen und antworten (mitspiel.py)
+            hoert_versatz = self.hoert_takt_lauf(jetzt, z)
+            self.hoert_tempo(jetzt)
+        except Exception as e_:                                # bei einem Fehler spielt die Maschine einfach normal weiter
+            print("Tekk hört zu:", repr(e_), file=sys.stderr)
+            try:
+                self.hoert_aus()
+            except Exception:
+                pass
         try:                                                   # die Regie: Fills, Übergänge, Entwicklung – plant einen Takt im Voraus
             lied_ = self.kette_anzeige() if (self.e.get("lied") and self.kette_pos >= 0 and self.projekt.get("kette")
                                              and not self.kette_haelt) else None     # Kette hält: Fills und Entwicklung ja, Übergänge nein
-            self.regie.tick(self.projekt, self.e, z, lied=lied_, jetzt=jetzt, pausiert=bool(self.wue or self.ueb or self.sprung or self.bearbeiten))
+            self.regie.tick(self.projekt, self.e, z, lied=lied_, jetzt=jetzt, pausiert=bool(self.wue or self.ueb or self.sprung or self.bearbeiten),
+                            versatz_dazu=hoert_versatz)
         except Exception as e_:                                # nie die Oberfläche anhalten – lieber ohne Regie weiter
             print("Regie:", repr(e_), file=sys.stderr)
         n = self.e.get("autofill", 0)

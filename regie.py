@@ -658,6 +658,7 @@ class Regie:
         self.lag = None
         self.versatz_zeit = 0.0
         self.aktiv = False
+        self.versatz_dazu = {}             # Versätze von außen (siehe tick)
 
     # -- Senden --
     def _zusatz(self, f, ab, laenge):
@@ -670,8 +671,11 @@ class Regie:
             self.senden(c="regie_klang", art=KLANG[art], ab=int(ab), dauer=int(max(1, dauer)), st=float(st))
 
     # -- je Bild --
-    def tick(self, projekt, einst, z, lied=None, jetzt=0.0, pausiert=False):
-        """z: Zustand des Kerns · lied: (pos, rest) der Kette oder None · pausiert: Würfel-Übergang läuft (dann ruht die Regie)."""
+    def tick(self, projekt, einst, z, lied=None, jetzt=0.0, pausiert=False, versatz_dazu=None):
+        """z: Zustand des Kerns · lied: (pos, rest) der Kette oder None · pausiert: Würfel-Übergang läuft (dann ruht die Regie).
+        versatz_dazu: Versätze von außen ({(Spur, Art): Wert}, z. B. „Tekk hört zu“, mitspiel.py) – sie kommen zuletzt dazu,
+        damit die Regie sie nicht gleich wieder überschreibt: Pegel und Dichte malgenommen, alles andere addiert."""
+        self.versatz_dazu = dict(versatz_dazu or {})
         spielt = bool(z is not None and z[0] > 0.5)
         if not spielt or pausiert:
             if self.aktiv:
@@ -771,6 +775,28 @@ class Regie:
         self.fill_zuletzt = f["name"]
         self.verlauf.append((ziel_takt, art, f["name"]))
 
+    # -- „Tekk hört zu“: die Antwort als Zusatzmuster auf der Melodie-Spur (mitspiel.py) --
+    def antwort_frei(self):
+        """Liegt im nächsten Takt schon ein Fill oder ein Build? Dann wartet die Antwort einen Takt."""
+        return self.aktiv and self.belegt_bis < self.takt + 1
+
+    def antwort_senden(self, spuren, laenge):
+        """spuren: {Spur: {Schritt: Schritt-Liste}} – beginnt am nächsten Taktanfang, dauert „laenge“ Schritte (≤ 64).
+        Die gespeicherte Variation bleibt, wie sie ist; der Kern verankert es taktgenau."""
+        laenge = max(1, min(ZU_N, int(laenge)))
+        maske, stumm, d = zusatz_bytes(spuren, {}, 0, laenge)
+        if not maske:
+            return False
+        self.senden(c="zusatz", maske=maske, stumm=stumm, ab=0, len=laenge, d=d.hex())
+        self.belegt_bis = max(self.belegt_bis, self.takt + max(1, (laenge + 15) // 16))
+        self.verlauf.append((self.takt + 1, "antwort", f"{laenge} Schritte"))
+        return True
+
+    def antwort_aus(self):
+        """Keine neuen Antwort-Töne mehr (klingende laufen aus) – das Muster spielt wieder."""
+        self.senden(c="zusatz_aus")
+        self.belegt_bis = min(self.belegt_bis, self.takt)
+
     def _baustein(self, projekt, stil, m, art, ab, dauer, st, vor, rolle, stille=None, groesse="gemischt"):
         """Ein Baustein eines Übergangs beginnt im nächsten Takt (ab Schritt „ab“)."""
         ziel = self.takt + 1
@@ -841,6 +867,14 @@ class Regie:
             if laenge_b >= 8:
                 for ziel, v in _bogen.verlauf(projekt, takt_b, laenge_b, (schritt % 16) / 16.0).items():
                     w[ziel] = round(w.get(ziel, RV_NEUTRAL[ziel[1]]) * v, 4) if ziel[1] == "vol" else round(w.get(ziel, 0.0) + v * (0.8 + 0.4 * stufe), 4)
+        # Versätze von außen („Tekk hört zu“): Pegel und Dichte malgenommen, alles andere addiert – zuletzt, damit die
+        # Entwicklung der Regie sie nicht überschreibt (siehe tick(versatz_dazu=…))
+        for ziel, v in (self.versatz_dazu or {}).items():
+            art = ziel[1]
+            if art in ("vol", "dichte"):
+                w[ziel] = round(w.get(ziel, RV_NEUTRAL[art]) * float(v), 4)
+            else:
+                w[ziel] = round(w.get(ziel, 0.0) + float(v), 4)
         jetzt_k = (self.takt, schritt % 16)
         rest = []
         for von_t, von_s, bis_t, bis_s, ziel, wert in self.kurz:

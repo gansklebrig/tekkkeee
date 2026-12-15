@@ -134,7 +134,7 @@ def leiste(app, basis):
         else:
             B.text(s, hp[0], 11, r.center, B.TX2, max_b=r.w - S(8))
         if hp[2]:
-            app.zonen.neu(r, tipp=lambda q: app.handpan_uebernehmen())
+            app.zonen.neu(r, tipp=lambda q: app.handpan_tipp())
     elif f and isinstance(f.get("wert"), dict):
         _box(s, r, f)
         (qn, qf, qrgb), (zn, zf, zrgb) = f["wert"]["quelle"], f["wert"]["ziel"]
