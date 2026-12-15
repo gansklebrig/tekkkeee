@@ -554,3 +554,10 @@ in Dark Psy und Psycore oft die neue weiche Welle **Dreieck**. Der Anteil 2–5 
 **Synth-Helligkeit:** ☰ → **Mastering** → unter „Klang – der Feinschliff“ die Zeile **Synth-Helligkeit**: *dunkel · 20 % ·
 40 % (Grundwert) · 60 % · 80 % · hell*. Ein Tipp stellt alle Synth-Stimmen dunkler oder heller – sofort, auch während die
 Musik läuft. Wer den alten Klang vermisst, tippt 60–80 %.
+
+## Neu in 1.60 (Kern der Tekk-Maschine 1.47)
+
+Nachtrag zu 1.59: Eine Synth-Melodie rückt nur noch dann eine Oktave tiefer, wenn sie danach eine Melodie bleibt (Mitte nicht
+unter Gis4, klar über dem Bass) – in 1.59 lag sie in einzelnen Würfen zu tief und wurde dort mulmig. Dafür schließt der
+Klang-Kern das Filter jeder Synth-Stimme über C6 wieder ein Stück: ganz oben klingt nichts mehr grell. Bann-Liste,
+„Aufnahme statt Synth“ und die Einstellung **Synth-Helligkeit** (☰ → Mastering) wie in 1.59.
