@@ -480,10 +480,10 @@ Alles, was am Zynthian seit 1.27 dazukam, ist jetzt auch in der App:
 - Rechenlast des Kerns: rund 4 % mehr (am PC gemessen) – eine Sparstufe war dafür nicht nötig; „Einfache Stufe (spart Akku)“
   gibt es weiter.
 
-## Neu in 1.56 (Kern der Tekk-Maschine 1.42)
+## Neu in 1.56 (Kern der Tekk-Maschine 1.43)
 
 - **Eingängigere Melodien:** 66 neue Haken mit eigenem Rhythmus; je Wurf fünf Hook-Kandidaten, der eingängigste gewinnt (fest je
-  Saat). Der Hook zieht sich durchs Lied: das Intro deutet ihn an, der Breakdown hält seine Töne.
+  Saat). Der Hook zieht sich durchs Lied: das Intro deutet ihn an (nicht in der Psy-Familie, im Dub und in den Wellen), der Breakdown hält seine Töne.
 - **Track-Blatt** (auf den Namen tippen): neue Zeile „Hook: Lead-Art · Name · eingängig … %“. Der Wert steht auch in den
   Bewertungen, die die App meldet – deine Urteile eichen die Messung.
 - **Instrumente vorn:** in den Würfel-Arten Instrumente, Orchester und Verträumt stand eine Aufnahme als Melodie oder Akkord
