@@ -2633,3 +2633,9 @@ Der Würfel sucht sich jetzt den eingängigsten von fünf Hooks aus – und der 
 - **Dieselbe Saat klingt anders als in 1.40**, wo eine Aufnahme Melodie oder Akkorde spielt (anders gemischt), und im Dub-Techno
   (andere Akkordfigur, andere Klänge). Alte Projekte laden unverändert. Keine neue Bedienung, keine Rechenlast im Kern.
 - Einzelheiten und Zahlen: GENRES.md („Instrumente vorn“ und je Stil „Geschärft in 1.41“).
+
+## Neu in Version 1.42
+
+- **Hi-Tech ohne Intro-Andeutung:** die Nachmessung der Würfel-Art Klassisch zeigte, dass der angedeutete Hook im Hi-Tech-Intro den
+  ganzen Track 0,5 LU lauter und die Lautheits-Spanne 2,5 LU größer machte (6 von 12 Würfen knapp über dem Lautheits-Fenster).
+  In Psytrance und Tekk ändert die Andeutung nichts an der Lautheit (gegengemessen) – dort bleibt sie.
