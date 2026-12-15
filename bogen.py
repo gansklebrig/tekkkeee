@@ -428,7 +428,7 @@ def bauen(P, form, klasse, K, w, skala, atem=4, dyn=1.0, richt=None):
         if not _gleich(ph, P) and richt is not None:
             ph = richt(ph)
         ph = _atem(ph, min(atem, 2) if dicht_ else atem)
-        f = 1.0 + (f - 1.0) * dyn
+        f = 1.0 + (f - 0.97) * dyn                      # (um 0,97 herum: über den Bogen gemittelt bleibt die Melodie so laut wie „Kurz“)
         for n in ph:
             n["v"] = _staerke(n, f, True)
             n["p"] += 64 * k
@@ -574,4 +574,7 @@ def verlauf(p, takt, laenge, bruch=0.0):
         fam = "tekk"
     st = VERLAUF.get(fam, 0.7)
     k = bogen_kurve((p.get("bogen") or {}).get("form"), (takt + bruch) / max(1.0, float(laenge)))
-    return {(5, "cut"): round(0.05 * st * k - 0.02 * st, 4), (5, "vol"): round(1.0 + 0.035 * st * k, 4), (5, "rev"): round(0.05 * st * max(0.0, -k) * (1.0 if takt > laenge / 2 else 0.3), 4)}
+    # Filter: zum Höhepunkt etwas auf, davor und danach etwas zu · Pegel: ein Hauch mit (plus 0,15 dB Ausgleich für die Atempausen –
+    # gemessen stand die Melodie in „Bögen“ sonst 0,4 dB tiefer als in „Kurz“) · Hall: nach dem Höhepunkt etwas mehr (gelöst)
+    return {(5, "cut"): round((0.05 if k >= 0 else 0.035) * st * k, 4), (5, "vol"): round(1.018 + 0.03 * st * k, 4),
+            (5, "rev"): round(0.05 * st * max(0.0, -k) * (1.0 if takt > laenge / 2 else 0.3), 4)}

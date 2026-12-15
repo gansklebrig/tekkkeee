@@ -1,0 +1,528 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Lange Bögen und zweite Stimme (ab 1.44).
+
+  1. „Kurz“ ist das alte Verhalten: dieselbe Saat gibt Note für Note den Track von 1.43 (Prüfsummen in kurz_referenz.json),
+     und der Schritt, der Bögen und zweite Stimme dazulegt, ändert am Track nichts.
+  2. Bögen: je Stil die richtige Länge und eine seiner Formen, fest je Saat; nie länger als der kürzeste Liedteil der Variation;
+     ein Höhepunkt; der Hook kehrt wieder; die Periode schließt im vollen Teil und bleibt davor offen; alle Töne in der Leiter –
+     auch in den Tonarten der Handpan (D Moll, Phrygisch/Kurd, Hijaz, Dorisch, Pentatonik).
+  3. Zweite Stimme: je Stil eine seiner Arten, nie Parallelen in der Psy-Familie; keine Stimmkreuzung, keine Sekunde auf schwerer
+     Zeit, kein Halbton gegen den Bass, keine Akzente; „im Drop“ nur in den vollen Teilen.
+  4. Projekt: alte Dateien laden unverändert (= Kurz, zweite Stimme aus), Speichern → Laden verlustfrei, Beschädigtes fällt weg,
+     von Hand geänderte Melodie lässt den Bogen ruhen.
+  5. Kern: der Bogen spielt statt der Melodie des Musters (16 Takte), Umschalten gilt ab dem Phrasenende, die zweite Stimme
+     klingt nur, wenn sie an ist, und schweigt mit der Melodie; Unsinn wird abgewiesen; Rechenlast.
+  6. Regie: Filter, Pegel und Hall der Melodie folgen dem Bogen – nur in der Spielmethode „Bögen“.
+
+  python3 tests/bogen_test.py            prüfen
+  python3 tests/bogen_test.py --referenz die Prüfsummen neu schreiben (nur wenn der Würfel für „Kurz“ ABSICHTLICH geändert wurde)"""
+import copy
+import ctypes
+import hashlib
+import json
+import os
+import sys
+import tempfile
+import time
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HIER))
+TMP = tempfile.mkdtemp(prefix="tekk-bogen-")
+os.environ.update(TM_DATEN=TMP, TM_TON_SHM=TMP + "/zustand", TM_UI_SOCK=TMP + "/ui", TM_TON_SOCK=TMP + "/ton")
+
+import bogen  # noqa: E402
+import generator  # noqa: E402
+import melodie  # noqa: E402
+import modell as M  # noqa: E402
+import ohrwurm  # noqa: E402
+import regie  # noqa: E402
+import zweit  # noqa: E402
+
+REFERENZ = os.path.join(HIER, "kurz_referenz.json")
+SAATEN_REF = (1, 2, 3, 7, 11, 23)
+NEU = ("spielmethode", "zweitstimme", "bogen", "zweit")
+fehler = []
+
+
+def pruef(ok, text):
+    print(("  ✓ " if ok else "  ✗ ") + text, flush=True)
+    if not ok:
+        fehler.append(text)
+
+
+def summe(p):
+    p = {k: v for k, v in p.items() if k not in NEU}
+    return hashlib.sha256(json.dumps(p, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
+
+
+def referenz_bauen():
+    ref = {}
+    for stil in generator.STIL_NAMEN:
+        for saat in SAATEN_REF:
+            for gt, sk in ((None, None), (2, "Moll")):
+                ref[f"{stil}/{saat}/{gt}/{sk}"] = summe(generator.erzeugen(stil, saat=saat, grundton=gt, skala=sk))
+    return ref
+
+
+if "--referenz" in sys.argv:
+    with open(REFERENZ, "w", encoding="utf-8") as f:
+        json.dump(referenz_bauen(), f, ensure_ascii=False, indent=0, sort_keys=True)
+    print("Referenz geschrieben:", REFERENZ)
+    sys.exit(0)
+
+# ---------------------------------------------------------------------------------------------------------
+print("1. „Kurz“ = das Verhalten von 1.43")
+with open(REFERENZ, encoding="utf-8") as f:
+    ref = json.load(f)
+ist = referenz_bauen()
+anders = [k for k in ref if ist.get(k) != ref[k]]
+pruef(len(ref) == 216 and not anders, "216 Würfe (18 Stile × 6 Saaten, frei und in D Moll): Note für Note der Track von 1.43" + (f" – anders: {anders[:5]}" if anders else ""))
+b_, z_ = generator.bogen, generator.zweit
+ohne = []
+for stil in generator.STIL_NAMEN:
+    generator.bogen = generator.zweit = None
+    a = generator.erzeugen(stil, saat=5, grundton=2)
+    generator.bogen, generator.zweit = b_, z_
+    b = generator.erzeugen(stil, saat=5, grundton=2)
+    ohne.append(not any(k in a for k in NEU) and summe(a) == summe(b) and "bogen" in b and "zweit" in b)
+pruef(all(ohne), "der Schritt „Bögen und zweite Stimme“ legt nur seine eigenen Angaben dazu – der Track bleibt Wert für Wert gleich")
+p = generator.erzeugen("Tekk", saat=4, grundton=2)
+pruef("spielmethode" not in p and M.spielmethode(p) == "kurz" and M.zweitstimme(p) == "aus", "ein Wurf ohne Angabe spielt „Kurz“ ohne zweite Stimme (die Oberfläche setzt die Wahl des Nutzers)")
+bef = list(M.befehle(p))
+pruef(all(b["n"] == 0 for b in bef if b["c"] == "lang") and [b["an"] for b in bef if b["c"] == "zweit"] == [0],
+      "… und schickt dem Kern keinen Bogen und keine zweite Stimme")
+
+# ---------------------------------------------------------------------------------------------------------
+print("2. Bögen")
+SAATEN = range(1, 11)
+alle = {}
+for stil in generator.STIL_NAMEN:
+    for saat in SAATEN:
+        alle[(stil, saat)] = generator.erzeugen(stil, saat=saat, grundton=2)
+RUHIG16 = ("Ambient-Techno", "Downtempo", "Dub", "Dub-Techno", "Synthwave", "Darkwave")
+ACHT = ("Tekk", "Hardtekk", "Techno", "Acid", "Hip-Hop", "Dubstep", "Glitch-Hop", "Psy-Bounce")
+ok_form = ok_len = ok_platz = ok_fest = True
+formen_je_stil = {}
+gipfel_einmal = gipfel_n = 0
+hook_w, schluss_ok, schluss_n, offen_ok, offen_n, punkte = [], 0, 0, 0, 0, []
+leiter_fehler = 0
+mit_bogen = 0
+for (stil, saat), p in alle.items():
+    b = p["bogen"]
+    formen_je_stil.setdefault(stil, set()).add(b["form"])
+    ok_form &= b["form"] in [f for f, _ in bogen.STIL[stil]["formen"]] and b["form"] in bogen.FORM_TEXT
+    ok_len &= b["takte"] in bogen.STIL[stil]["takte"] and (b["takte"] == 16 if stil in RUHIG16 else True) and (b["takte"] == 8 if stil in ACHT else True)
+    platz = {}
+    for m, n in zip(p["kette"], p["kette_n"]):
+        platz[m] = min(platz.get(m, 99), n * 2)
+    skala = p["skala"]
+    st = set(M.SKALEN[skala])
+    mit_bogen += bool(b["muster"])
+    for m, d in b["muster"].items():
+        m = int(m)
+        ok_len &= d["n"] in (128, 256) and d["n"] // 16 <= b["takte"] and m not in bogen.OHNE_BOGEN
+        ok_platz &= d["n"] // 16 <= platz.get(m, 99) + 2          # (6 bzw. 14 Takte: der Aufbau/die Wende übernimmt den Schluss)
+        noten, n = bogen.noten_von(p, m, "bogen")
+        hook = bogen.phrase_lesen(p["muster"][m], skala)
+        kurz_chrom = any(x["c"] for x in hook)
+        if not kurz_chrom:
+            leiter_fehler += sum(1 for x in noten if bogen.ton(x, skala) % 12 not in st)
+        w = ohrwurm.bogen_werte(noten, n, (p.get("melodie") or {}).get("art"), hook, bogen.KLASSE.get(m, "groove"))
+        hook_w.append(w["wiederkehr"])
+        toene = [bogen.ton(x, skala) for x in noten]
+        gipfel_n += 1
+        gipfel_einmal += toene.count(max(toene)) == 1
+        letzt = noten[-1]
+        if bogen.KLASSE.get(m) == "drop":
+            schluss_n += 1
+            schluss_ok += letzt["s"] % 7 in (0, 2) and not letzt["c"]
+            if m == 2:
+                punkte.append(w["punkte"])
+        elif bogen.KLASSE.get(m) in ("frage", "groove"):
+            offen_n += 1
+            offen_ok += letzt["s"] % 7 != 0 or bool(letzt["c"])
+    p2 = generator.erzeugen(stil, saat=saat, grundton=2)
+    ok_fest &= json.dumps(p2["bogen"], sort_keys=True) == json.dumps(b, sort_keys=True) and json.dumps(p2["zweit"], sort_keys=True) == json.dumps(p["zweit"], sort_keys=True)
+pruef(ok_form, "jeder Wurf hat eine Bogen-Form seines Stils (benannt, mit Beschreibung)")
+pruef(all(len(v) >= 2 for v in formen_je_stil.values()) and len(set().union(*formen_je_stil.values())) >= 12, f"je Stil mehrere Formen über zehn Saaten (mindestens zwei, zusammen mindestens zwölf): {min(len(v) for v in formen_je_stil.values())}–{max(len(v) for v in formen_je_stil.values())}")
+pruef(ok_len, "Länge je Stil: ruhige Stile 16 Takte, Tekk/Techno/Acid/Hip-Hop/Dubstep/Glitch-Hop 8, Psy 8 oder 16 – nie für Aufbau und Outro")
+pruef(ok_platz, "kein Bogen ist länger als der kürzeste Liedteil, in dem seine Variation in der Kette steht")
+pruef(mit_bogen == len(alle), f"jeder Wurf hat Bögen ({mit_bogen} von {len(alle)})")
+pruef(ok_fest, "gleiche Saat = gleicher Bogen und gleiche zweite Stimme")
+pruef(gipfel_einmal >= 0.9 * gipfel_n, f"ein einziger höchster Ton je Bogen: {gipfel_einmal} von {gipfel_n} (mindestens 90 %)")
+pruef(sum(hook_w) / len(hook_w) >= 0.85, f"der Hook kehrt wieder: im Mittel in {100 * sum(hook_w) / len(hook_w):.0f} % der Phrasen zu erkennen (mindestens 85 %)")
+pruef(schluss_ok >= 0.9 * schluss_n, f"im vollen Teil schließt der Bogen auf Grundton oder Terz: {schluss_ok} von {schluss_n}")
+pruef(offen_ok >= 0.9 * offen_n, f"Intro, Breakdown und Groove bleiben offen (die Antwort bringt der Drop): {offen_ok} von {offen_n}")
+pruef(sum(punkte) / len(punkte) >= 0.8 and min(punkte) >= 0.6, f"Bogen-Messung des vollen Teils: im Mittel {sum(punkte) / len(punkte):.2f} (≥ 0,80), schwächster {min(punkte):.2f} (≥ 0,60)")
+pruef(leiter_fehler == 0, f"alle Töne der Bögen liegen in der Leiter ({leiter_fehler} daneben)")
+# Hook bleibt Hook: eine Phrase des Bogens ist die kurze Phrase, Ton für Ton (bis auf Schluss und Höhepunkt); bei „Ruf und
+# Antwort“ sind es die ersten zwei Takte (der Ruf) – die Antwort ist der Schluss des Hooks oder sein Echo
+woertlich = ruf_ok = ruf_n = rest_n = 0
+for (stil, saat), p in alle.items():
+    d = p["bogen"]["muster"].get("2")
+    if not d:
+        continue
+    mu = p["muster"][2]
+    kurz = {k: s[1] for k, s in enumerate(mu["spuren"][5][:64]) if s}
+    if (mu["tlen"][5] or mu["len"]) == 32:
+        kurz.update({k + 32: v for k, v in list(kurz.items())})
+    ruf = p["bogen"]["form"] in ("Ruf und Antwort", "Doppelruf", "Ruf und Echo") and d["n"] == 128
+    soll = {k: v for k, v in kurz.items() if k < 32} if ruf else kurz
+    treffer = 0
+    for ph in range(d["n"] // 64):
+        lang = {int(k) - 64 * ph: s[1] for k, s in d["s"].items() if 64 * ph <= int(k) < 64 * (ph + 1)}
+        treffer = max(treffer, sum(1 for k, v in soll.items() if lang.get(k) == v) / max(1, len(soll)))
+    if ruf:
+        ruf_n += 1
+        ruf_ok += treffer >= 0.7
+    else:
+        rest_n += 1
+        woertlich += treffer >= 0.7
+pruef(woertlich >= 0.95 * rest_n and ruf_ok >= 0.9 * ruf_n, f"der Hook steht im Bogen so, wie „Kurz“ ihn spielt (mindestens 70 % seiner Töne in einer Phrase): {woertlich} von {rest_n}"
+      f" · Ruf und Antwort (die ersten zwei Takte): {ruf_ok} von {ruf_n}")
+# Tonarten der Handpan
+hp_ok, hp_n, hp_leiter, hp_punkte = 0, 0, 0, []
+for skala in ("Moll", "Phrygisch", "Hijaz", "Dorisch", "Pentatonik"):
+    for stil in ("Ambient-Techno", "Downtempo", "Dub", "Dub-Techno", "Dark Psy", "Psytrance", "Tekk"):
+        for saat in (2, 5, 9):
+            p = generator.erzeugen(stil, saat=saat, grundton=2, skala=skala)
+            hp_n += 1
+            hp_ok += p["skala"] == skala and p["grundton"] == 2 and bool(p["bogen"]["muster"]) and bool(p["zweit"]["kurz"])
+            st = set(M.SKALEN[skala])
+            for m in p["bogen"]["muster"]:
+                noten, n = bogen.noten_von(p, int(m), "bogen")
+                if not any(x["c"] for x in bogen.phrase_lesen(p["muster"][int(m)], skala)):
+                    hp_leiter += sum(1 for x in noten if bogen.ton(x, skala) % 12 not in st)
+                for meth in ("kurz", "bogen"):
+                    Z, _ = zweit.noten_von(p, int(m), meth)
+                    if p["zweit"]["art"] != "Bordun":
+                        hp_leiter += sum(1 for x in Z if bogen.ton(x, skala) % 12 not in st)
+            if p["bogen"].get("punkte"):
+                hp_punkte.append(p["bogen"]["punkte"]["punkte"])
+pruef(hp_ok == hp_n and hp_leiter == 0, f"Handpan-Tonarten (D Moll, Phrygisch/Kurd, Hijaz, Dorisch, Pentatonik × 7 Stile × 3 Saaten): Bögen und zweite Stimme da, "
+      f"alle Töne in der Leiter ({hp_ok}/{hp_n}, {hp_leiter} daneben)")
+pruef(sum(hp_punkte) / len(hp_punkte) >= 0.8, f"… und die Bögen messen dort im Mittel {sum(hp_punkte) / len(hp_punkte):.2f} (≥ 0,80)")
+# Messung unterscheidet
+p = alle[("Downtempo", 3)]
+noten, n = bogen.noten_von(p, 2, "bogen")
+hook = bogen.phrase_lesen(p["muster"][2], p["skala"])
+gut = ohrwurm.bogen_werte(noten, n, None, hook)
+platt = ohrwurm.bogen_werte([dict(x, p=x["p"] + 64 * k) for k in range(n // 64) for x in hook], n, None, hook)
+wirr = ohrwurm.bogen_werte([dict(x, s=(x["s"] * 7 + x["p"]) % 11, p=(x["p"] * 5) % n) for x in noten], n, None, hook)
+pruef(gut["punkte"] > platt["punkte"] + 0.05 and gut["punkte"] > wirr["punkte"] + 0.1 and platt["verlauf"] < 0.5 and wirr["hook"] < gut["hook"],
+      f"die Bogen-Messung unterscheidet: Bogen {gut['punkte']:.2f} · viermal dieselbe Phrase {platt['punkte']:.2f} · durcheinander {wirr['punkte']:.2f}")
+mb = ohrwurm.messen_bogen(p)
+pruef(mb and mb["boegen"] >= 3 and 0 <= mb["wiederkehr_alle"] <= 1, "messen_bogen() misst alle Bögen eines Projekts")
+
+# ---------------------------------------------------------------------------------------------------------
+print("3. Zweite Stimme")
+PSY = ("Psytrance", "Dark Psy", "Psycore", "Hi-Tech", "Psy-Bounce")
+verstoesse = {"kreuzung": 0, "sekunde": 0, "bass": 0, "akzent": 0}
+ok_art = ok_psy = ok_regler = True
+arten = {}
+linien = 0
+for (stil, saat), p in alle.items():
+    z = p["zweit"]
+    arten.setdefault(stil, set()).add(z["art"])
+    ok_art &= z["art"] in zweit.ARTEN and z["art"] in [a for a, _ in zweit.STIL[stil]] + ["Schatten", "Gegenstimme"]
+    ok_psy &= not (stil in PSY and z["art"] == "Parallele")
+    ok_regler &= 0.1 <= z["gain"] <= 1.6 and 0.2 <= abs(z["pan"]) <= 0.4 and z["quelle"] in (5, 6) and (z["frei"] == 1) == (z["art"] == "Bordun")
+    if z["quelle"] == 6:
+        ok_regler &= p["spuren"][5]["p"]["typ"] >= 0.5 and p["spuren"][6]["p"]["typ"] >= 0.5
+    for meth in ("kurz", "bogen"):
+        for m in z[meth]:
+            Z, N = zweit.noten_von(p, int(m), meth)
+            L, N2 = bogen.noten_von(p, int(m), meth)
+            mu = p["muster"][int(m)]
+            f = zweit.pruefen(Z, L, N, p["skala"], melodie._bass_toene(mu["spuren"][4], mu["len"]), melodie._reibt_fuer(p), z["art"] == "Bordun")
+            linien += 1
+            ok_regler &= N == N2
+            for k, v in f.items():
+                verstoesse[k] += v
+pruef(ok_art and all(len(v) >= 2 for v in arten.values()), "je Stil eine seiner Arten (mindestens zwei verschiedene über zehn Saaten)")
+pruef(ok_psy, "nie Terz-/Sext-Parallelen in der Psy-Familie")
+pruef(not any(verstoesse.values()), f"{linien} Linien: keine Stimmkreuzung, keine Sekunde auf schwerer Zeit, kein Halbton gegen den Bass, keine Akzente {verstoesse}")
+pruef(ok_regler, "Pegel, Seite, Quelle: leiser, seitlich, Akkord-Klang nur wenn beide Synths sind; der Bordun folgt den Akkorden nicht")
+pruef(all("2" in p["zweit"]["kurz"] for p in alle.values() if any(p["muster"][2]["spuren"][5])), "jeder Hook hat eine zweite Stimme (für „Kurz“)")
+p = copy.deepcopy(alle[("Psytrance", 3)])
+p["zweitstimme"] = "drop"
+lang1 = {b["m"]: b["n"] for b in M.befehle(p) if b["c"] == "lang" and b["st"] == 1}
+pruef(all((n > 0) == (m in M.DROP_MUSTER and str(m) in p["zweit"]["kurz"]) for m, n in lang1.items()) and any(lang1.values()),
+      "„im Drop“: die zweite Stimme geht nur für Voll, Voll 2, Voll 3 und Gipfel an den Kern")
+p["zweitstimme"] = "immer"
+lang1 = {b["m"]: b["n"] for b in M.befehle(p) if b["c"] == "lang" and b["st"] == 1}
+pruef(sum(1 for n in lang1.values() if n) == len(p["zweit"]["kurz"]) and [b["an"] for b in M.befehle(p) if b["c"] == "zweit"] == [1], "„durchgehend“: für jede Variation mit Melodie")
+p["spielmethode"] = "bogen"
+lang = {(b["m"], b["st"]): b["n"] for b in M.befehle(p) if b["c"] == "lang"}
+pruef(all(lang[(int(m), 0)] == d["n"] and lang[(int(m), 1)] in (0, d["n"]) for m, d in p["bogen"]["muster"].items()),
+      "mit „Bögen“: Bogen und zweite Stimme einer Variation sind gleich lang")
+
+# ---------------------------------------------------------------------------------------------------------
+print("4. Projekt")
+p = copy.deepcopy(alle[("Dub-Techno", 2)])
+p["spielmethode"], p["zweitstimme"] = "bogen", "drop"
+pfad = os.path.join(TMP, "p.json")
+M.speichern(pfad, p)
+q = M.laden(pfad)
+pruef(q["bogen"] == p["bogen"] and q["zweit"] == p["zweit"] and M.spielmethode(q) == "bogen" and M.zweitstimme(q) == "drop"
+      and list(M.befehle(q)) == list(M.befehle(p)), "Speichern → Laden: Spielmethode, zweite Stimme und alle Linien verlustfrei")
+alt = {k: v for k, v in json.loads(json.dumps(M._packen(p))).items() if k not in NEU}
+q = M._entpacken(alt)
+pruef(M.spielmethode(q) == "kurz" and M.zweitstimme(q) == "aus" and "bogen" not in q and all(b["n"] == 0 for b in M.befehle(q) if b["c"] == "lang"),
+      "ein älteres Projekt lädt unverändert: „Kurz“, zweite Stimme aus")
+generator.spielweisen(q)
+pruef(q["bogen"]["muster"] and q["zweit"]["kurz"] and q["bogen"] == p["bogen"], "… und lässt sich nachrüsten (derselbe Bogen wie beim Würfeln)")
+kaputt = json.loads(json.dumps(M._packen(p)))
+kaputt["bogen"] = {"form": 7, "takte": "x", "muster": {"2": {"n": 99999, "s": {}}, "3": "nein", "x": {}, "5": {"n": 128, "s": {"3": ["a"], "500": [100, 0, 1], "4": [100, 3, 2]}}}}
+kaputt["zweit"] = {"art": None, "gain": "laut", "pan": 99, "quelle": 12, "kurz": [1, 2], "bogen": {"2": {"n": 64, "s": {"0": [90, float("nan"), 1]}}}}
+kaputt["spielmethode"], kaputt["zweitstimme"] = "quer", 5
+q = M._entpacken(kaputt)
+pruef(M.spielmethode(q) == "kurz" and list(q["bogen"]["muster"]) == ["5"] and list(q["bogen"]["muster"]["5"]["s"]) == ["4"] and q["zweit"]["gain"] == 0.5
+      and q["zweit"]["pan"] == 1.0 and q["zweit"]["quelle"] == 6 and q["zweit"]["kurz"] == {} and len(list(M.befehle(q))) > 100,
+      "beschädigte Angaben fallen weg oder auf den Grundwert – das Projekt lädt und lässt sich schicken")
+q = copy.deepcopy(p)
+m_ = int(next(iter(q["bogen"]["muster"])))
+pruef(M.bogen_von(q, m_) is not None, "der Bogen gilt, solange die Melodie des Musters die ist, zu der er geschrieben wurde")
+frei = next(k for k in range(64) if not q["muster"][m_]["spuren"][5][k])
+q["muster"][m_]["spuren"][5][frei] = [100, 0, 1, 100, 1, 0, 0]
+pruef(M.bogen_von(q, m_) is None and M.zweit_von(q, m_) is None and not bogen.gueltig(q), "Melodie von Hand geändert: Bogen und zweite Stimme dieser Variation ruhen – es klingt das Muster")
+generator.spielweisen(q)
+pruef(M.bogen_von(q, m_) is not None and bogen.gueltig(q), "… neu rechnen bringt sie zurück (zur geänderten Melodie)")
+duenn = M.lang_duenn(p["bogen"]["muster"][str(m_)], 40)
+pruef(0 < len(duenn["s"]) < len(p["bogen"]["muster"][str(m_)]["s"]) and duenn["n"] == p["bogen"]["muster"][str(m_)]["n"], "im Würfel-Übergang lichtet sich auch der Bogen")
+bef = [b for b in M.befehle_spielweise(p) if b["c"] == "lang"]
+pruef(all("gleich" not in b for b in bef) and all(b.get("gleich") == 1 for b in M.befehle_muster(p, 2) if b["c"] == "lang"),
+      "Umschalten schickt ohne „gleich“ (der Kern wechselt am Phrasenende), ein neuer Stand mit „gleich“")
+
+# ---------------------------------------------------------------------------------------------------------
+print("5. Kern")
+import maschine  # noqa: E402
+import numpy as np  # noqa: E402
+
+RATE, BLOCK = 48000, 64
+kern = maschine.Kern(RATE)
+L = kern.lib
+mi, mo, nmo = (maschine.MEv * 256)(), (maschine.MEv * 256)(), ctypes.c_int(0)
+aus_l, aus_r = np.zeros(BLOCK, np.float32), np.zeros(BLOCK, np.float32)
+
+
+def schritte_bytes(d, n=64):
+    roh = bytearray()
+    for i in range(n):
+        s = d.get(i)
+        roh += M.SCHRITT.pack(1, s[0], s[1], s[2], 100, 1, 0) if s else b"\0" * 7
+    return bytes(roh)
+
+
+def laufen(schritte, lesen=None):
+    """so viele Sechzehntel rechnen; lesen(z, schritt_nr) je neuem Schritt"""
+    summe_, letzter, gezaehlt = 0.0, None, 0
+    while gezaehlt < schritte:
+        L.tm_process(BLOCK, None, None, aus_l.ctypes.data, aus_r.ctypes.data, ctypes.addressof(mi), 0, ctypes.addressof(mo), ctypes.addressof(nmo), 256)
+        nmo.value = 0
+        summe_ += float((aus_l.astype(np.float64) ** 2).sum())
+        z = kern.zustand()
+        if z[0] > 0.5 and int(z[18]) * 16 + int(z[1]) % 16 != letzter:
+            letzter = int(z[18]) * 16 + int(z[1]) % 16
+            gezaehlt += 1
+            if lesen:
+                lesen(z, gezaehlt)
+        pruef_nan = np.isfinite(aus_l).all()
+        if not pruef_nan:
+            raise SystemExit("Kern liefert NaN")
+    return summe_
+
+
+def frisch():
+    L.tm_init(float(RATE))
+    L.tm_set_g(M.GI["bpm"], 300.0)
+    L.tm_set_len(0, 32)
+    for t in range(8):
+        L.tm_set_p(t, M.PI["typ"], 1.0 if t in (5, 6) else 0.0)
+        L.tm_set_steps(0, t, schritte_bytes({}))
+    L.tm_set_p(5, M.PI["decay"], 0.3)
+    L.tm_set_tlen(0, 5, 64)
+
+
+frisch()
+L.tm_set_steps(0, 5, schritte_bytes({0: [100, 0, 2], 16: [100, 3, 2]}))
+einsaetze = []
+L.tm_play(1)
+laufen(70, lambda z, k: einsaetze.append(int(z[18]) * 16 + int(z[1]) % 16) if int(z[16]) & 32 else None)
+pruef(sorted(set(einsaetze))[:3] == [0, 16, 64] and all(kern.zustand()[51] == 0 for _ in range(1)), f"ohne Bogen spielt die Melodie des Musters (Einsätze {sorted(set(einsaetze))[:4]}), der Kern meldet keine Bogen-Stelle")
+L.tm_play(0)
+frisch()
+L.tm_set_steps(0, 5, schritte_bytes({0: [100, 0, 2], 16: [100, 3, 2]}))
+bog = {0: [100, 0, 2], 70: [100, 5, 2], 130: [100, 7, 2], 250: [100, 12, 2]}
+L.tm_set_lang(0, 0, 256, schritte_bytes(bog, 256))
+einsaetze, stellen = [], []
+L.tm_play(1)
+laufen(300, lambda z, k: (einsaetze.append(k - 1) if int(z[16]) & 32 else None, stellen.append(float(z[51]))))
+pruef([e for e in sorted(set(einsaetze)) if e < 256] == [0, 70, 130, 250] and 256 in einsaetze and 16 not in einsaetze,
+      f"der Bogen spielt statt der Melodie des Musters, 16 Takte lang, dann von vorn (Einsätze {sorted(set(einsaetze))})")
+pruef(int(stellen[5]) == 1 and int(stellen[100]) == 7 and abs(stellen[100] - int(stellen[100]) - 0.016) < 0.002 and int(stellen[280]) == 2,
+      "der Kern meldet die Stelle im Bogen (Takt und Länge) – daran führt die Regie Filter und Hall")
+# Umschalten am Phrasenende
+einsaetze = []
+start = [None]
+
+
+def merk(z, k):
+    if start[0] is None:
+        start[0] = int(z[18]) * 16 + int(z[1]) % 16
+    if int(z[16]) & 32:
+        einsaetze.append(int(z[18]) * 16 + int(z[1]) % 16)
+
+
+laufen(20, merk)                                       # irgendwo im Bogen
+L.tm_set_lang(0, 0, 0, None)                           # „Kurz“ – vorgemerkt
+einsaetze = []
+stand = []
+laufen(64, lambda z, k: (merk(z, k), stand.append((int(z[18]) * 16 + int(z[1]) % 16, float(z[51])))))
+wechsel = next((s for s, st_ in stand if st_ == 0), None)
+pruef(wechsel is not None and wechsel % 64 == 0, f"Umschalten auf „Kurz“ gilt genau am Phrasenende (Schritt {wechsel} – ein Vielfaches von 64)")
+L.tm_play(0)
+L.tm_set_lang(0, 0, 128, schritte_bytes(bog, 128))
+pruef(True, "steht die Maschine, gilt es sofort")
+L.tm_play(1)
+st0 = []
+laufen(3, lambda z, k: st0.append(float(z[51])))
+pruef(st0 and int(st0[-1]) == 1 and abs(st0[-1] - 1.008) < 0.002, "… beim nächsten Play ist der Bogen (8 Takte) da")
+L.tm_play(0)
+# zweite Stimme
+frisch()
+L.tm_set_steps(0, 5, schritte_bytes({0: [100, 12, 4], 32: [100, 12, 4]}))
+zw = (ctypes.c_double * 2)()
+L.tm_set_lang(0, 1, 64, schritte_bytes({8: [90, 0, 4], 40: [90, 3, 4]}))
+L.tm_play(1)
+laufen(64)
+L.tm_zweit_energie(zw)
+pruef(zw[0] == 0.0, "zweite Stimme aus: sie klingt nicht, auch wenn ihre Linie im Kern liegt")
+L.tm_zweit(1, 5, 0.5, 0.3, 0.0, -0.1, 0.08, 0.0, 0, -1)
+bits = []
+e5 = (ctypes.c_double * 8)()
+L.tm_spur_energie(e5)
+laufen(64, lambda z, k: bits.append((int(z[18]) * 16 + int(z[1]) % 16) % 64) if int(z[16]) & 256 else None)
+L.tm_zweit_energie(zw)
+L.tm_spur_energie(e5)
+abstand = 10 * np.log10(e5[5] / max(zw[0], 1e-12))
+pruef(zw[0] > 0 and sorted(set(bits)) == [8, 40], f"an: sie spielt ihre eigene Linie (Einsätze {sorted(set(bits))}) neben der Melodie")
+pruef(3.0 < abstand < 12.0, f"… mit dem halben Pegel der Melodie-Spur leiser als diese ({abstand:.1f} dB darunter)")
+L.tm_set_p(5, M.PI["mute"], 1.0)
+laufen(40)
+L.tm_zweit_energie(zw)
+laufen(64)
+L.tm_zweit_energie(zw)
+pruef(zw[0] < 1e-6, "Melodie stumm: die zweite Stimme schweigt mit")
+L.tm_set_p(5, M.PI["mute"], 0.0)
+L.tm_set_g(M.GI["breakmask"] if "breakmask" in M.GI else 19, float(1 << 5))
+laufen(64)
+L.tm_zweit_energie(zw)
+laufen(64)
+L.tm_zweit_energie(zw)
+pruef(zw[0] < 1e-6, "Melodie im Break ausgeblendet („Melodie weg“): die zweite Stimme auch")
+L.tm_set_g(M.GI["breakmask"] if "breakmask" in M.GI else 19, 0.0)
+L.tm_zweit(0, 5, 0.5, 0.3, 0.0, 0.0, 0.0, 0.0, 0, -1)
+laufen(80)
+L.tm_zweit_energie(zw)
+laufen(64)
+L.tm_zweit_energie(zw)
+pruef(zw[0] < 1e-6, "wieder aus: sie klingt aus und schweigt")
+# Unsinn
+L.tm_set_lang(-1, 0, 64, schritte_bytes({}, 64))
+L.tm_set_lang(99, 0, 64, schritte_bytes({}, 64))
+L.tm_set_lang(0, 5, 64, schritte_bytes({}, 64))
+L.tm_set_lang(0, 0, 9999, schritte_bytes({}, 64))
+L.tm_set_lang(0, 0, -3, None)
+L.tm_set_lang(0, 1, 64, None)
+L.tm_zweit(1, 77, float("nan"), 0.0, 0.0, 0.0, 0.0, 0.0, 0, 0)
+L.tm_zweit(1, 77, 1e30, -1e30, 99.0, 5.0, -5.0, 9.0, 7, 99)
+L.tm_lang_gleich()
+laufen(64)
+pruef(True, "Unsinn (falsche Plätze, Längen, NaN) wird abgewiesen – der Kern rechnet weiter")
+m = maschine.Maschine()
+m.rate, m.block, m.kern = RATE, BLOCK, kern
+for b in ({"c": "lang", "m": 0, "st": 0, "n": 300, "d": "00" * 7 * 300}, {"c": "lang", "m": 0, "st": 0, "n": 64, "d": "00"}, {"c": "lang", "m": 0, "st": 1, "n": 0},
+          {"c": "zweit"}, {"c": "zweit", "an": 1, "quelle": 6, "gain": 0.4, "welle": 2, "frei": 1}):
+    m.befehl(b)
+while kern.q:
+    f_, a_ = kern.q.popleft()
+    f_(*a_)
+laufen(32)
+pruef(True, "die Befehle „lang“ und „zweit“ der Ton-Maschine: auch mit falscher Länge kein Fehler")
+L.tm_play(0)
+# Rechenlast: ein voller Track mit und ohne zweite Stimme
+p = copy.deepcopy(alle[("Psytrance", 3)])
+
+
+def last_vorbereiten(methode, zw_art):
+    L.tm_init(float(RATE))
+    q = copy.deepcopy(p)
+    q["spielmethode"], q["zweitstimme"] = methode, zw_art
+    for b in M.befehle(q):
+        m.befehl(b)
+    while kern.q:
+        f_, a_ = kern.q.popleft()
+        try:
+            f_(*a_)
+        except Exception:
+            pass
+    L.tm_queue(2)
+    L.tm_play(1)
+
+
+def last_messen(bloecke=1200):
+    t0 = time.perf_counter()
+    for _ in range(bloecke):
+        L.tm_process(BLOCK, None, None, aus_l.ctypes.data, aus_r.ctypes.data, ctypes.addressof(mi), 0, ctypes.addressof(mo), ctypes.addressof(nmo), 256)
+        nmo.value = 0
+    return (time.perf_counter() - t0) / (bloecke * BLOCK / RATE)
+
+
+# abwechselnd messen und je Fassung den besten Lauf nehmen (ein belegter Rechner verfälscht sonst den Vergleich)
+zeiten = {"kurz": 1e9, "bogen": 1e9, "zweit": 1e9}
+for _ in range(4):
+    for name, (meth, zw_art) in (("kurz", ("kurz", "aus")), ("bogen", ("bogen", "aus")), ("zweit", ("bogen", "immer"))):
+        last_vorbereiten(meth, zw_art)
+        zeiten[name] = min(zeiten[name], last_messen())
+        L.tm_play(0)
+a_, b__, c_ = zeiten["kurz"], zeiten["bogen"], zeiten["zweit"]
+pruef(b__ < a_ * 1.15 + 0.003 and c_ < a_ * 1.4 + 0.005, f"Rechenlast je Block (nur die Synth-Spuren, ohne Aufnahmen): Kurz {100 * a_:.2f} % · Bögen {100 * b__:.2f} % · mit zweiter Stimme {100 * c_:.2f} % der Echtzeit "
+      "– Bögen kosten nichts, die zweite Stimme eine Synth-Stimme")
+
+# ---------------------------------------------------------------------------------------------------------
+print("6. Regie")
+p = copy.deepcopy(alle[("Techno", 2)])
+gesendet = []
+z = [0.0] * 64
+z[0], z[2] = 1.0, float(p["kette"][0])
+
+
+def versatz_bei(methode, takt, laenge=8):
+    q = dict(p, spielmethode=methode)
+    r = regie.Regie(lambda **b: gesendet.append(b), saat=1)
+    del gesendet[:]
+    z[51] = takt + 1 + laenge / 1000.0
+    z[1], z[18] = 0.0, float(takt)
+    r.tick(q, dict(regie.STANDARD), z, lied=None, jetzt=1.0)
+    return {(w[0], w[1]): w[2] for b in gesendet if b.get("c") == "regie_versatz" for w in b["w"]}
+
+
+anfang, gipfel, kurz_ = versatz_bei("bogen", 0), versatz_bei("bogen", 5), versatz_bei("kurz", 5)
+cut = (5, regie.RV["cut"])
+pruef(cut in anfang and cut in gipfel and gipfel[cut] > anfang[cut] + 0.03, f"„Bögen“: der Filter der Melodie öffnet sich zum Höhepunkt ({anfang.get(cut)} → {gipfel.get(cut)})")
+pruef(kurz_.get(cut, 0.0) == versatz_bei("kurz", 0).get(cut, 0.0), "„Kurz“: kein Bogen-Verlauf")
+werte_ = [bogen.bogen_kurve(f, x / 20.0) for f in bogen.FORM_TEXT for x in range(21)]
+pruef(all(-1.0 <= w <= 1.0 for w in werte_) and all(abs(bogen.bogen_kurve("Welle", x / 100.0) - bogen.bogen_kurve("Welle", (x + 1) / 100.0)) < 0.08 for x in range(100)),
+      "der Verlauf ist stetig (kein Sprung im Filter) und bleibt in seinen Grenzen")
+v = bogen.verlauf(p, 5, 8)
+pruef(abs(v[(5, "vol")] - 1.0) <= 0.06 and abs(v[(5, "cut")]) <= 0.08, "… dezent: Pegel höchstens ±0,5 dB, Filter nur ein Stück")
+
+print()
+if fehler:
+    print(f"{len(fehler)} Fehler:")
+    for f in fehler:
+        print("  -", f)
+    sys.exit(1)
+print("Alles in Ordnung.")

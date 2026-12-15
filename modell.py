@@ -568,13 +568,27 @@ def lang_bytes(d):
     return b"".join(teile)
 
 
-def befehle_lang(projekt, m):
-    """Bogen und zweite Stimme einer Variation an den Kern (n = 0: keine – dann klingt die Melodie des Musters)"""
+def lang_duenn(d, prozent):
+    """eine Linie, von der nur ein Teil der Töne klingt (die wichtigsten Zählzeiten bleiben am längsten) – für Übergänge"""
+    if not d or prozent >= 100:
+        return d
+    ks = sorted(d["s"], key=lambda k: (_RANG[int(k) % 16], int(k)))
+    bleibt = ks[:max(1, -(-len(ks) * int(prozent) // 100))] if ks else []
+    return dict(d, s={k: d["s"][k] for k in bleibt})
+
+
+def befehle_lang(projekt, m, gleich=True, prozent=100):
+    """Bogen und zweite Stimme einer Variation an den Kern (n = 0: keine – dann klingt die Melodie des Musters).
+    gleich: sofort wie die Schritte eines Musters (neuer Stand, Würfel-Übergang) – sonst übernimmt der Kern am Phrasenende."""
     for st, d in ((0, bogen_von(projekt, m)), (1, zweit_von(projekt, m))):
+        d = lang_duenn(d, prozent)
         if d:
-            yield {"c": "lang", "m": m, "st": st, "n": d["n"], "d": lang_bytes(d).hex()}
+            b = {"c": "lang", "m": m, "st": st, "n": d["n"], "d": lang_bytes(d).hex()}
         else:
-            yield {"c": "lang", "m": m, "st": st, "n": 0, "d": ""}
+            b = {"c": "lang", "m": m, "st": st, "n": 0, "d": ""}
+        if gleich:
+            b["gleich"] = 1
+        yield b
 
 
 def befehle_zweit(projekt):
@@ -589,7 +603,7 @@ def befehle_spielweise(projekt):
     """alles, was sich beim Umschalten von Spielmethode oder zweiter Stimme ändert (der Kern übernimmt es am Phrasenende)"""
     yield from befehle_zweit(projekt)
     for m in range(NPAT):
-        yield from befehle_lang(projekt, m)
+        yield from befehle_lang(projekt, m, gleich=False)
 
 
 def speichern(pfad, projekt):

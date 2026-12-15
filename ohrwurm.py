@@ -251,9 +251,9 @@ def _erkennbar(ph, hook):
     return max(rj, teil, kopf)
 
 
-def bogen_werte(noten, laenge, art=None, hook=None, klasse="drop"):
+def bogen_werte(noten, laenge, art=None, hook=None, rolle="drop"):
     """Bogen [{p, d, s, c}] über laenge Schritte (128 oder 256) → handwerk, hook, gipfel, periode, atem, verlauf, punkte (je 0 … 1).
-    hook: die Phrase, aus der er gebaut ist (ohne: seine erste Phrase)."""
+    hook: die Phrase, aus der er gebaut ist (ohne: seine erste Phrase) · rolle: „drop“ (schließt) oder ein ruhiger Teil (bleibt offen)."""
     K = max(1, laenge // 64)
     noten = sorted((n for n in noten if 0 <= n["p"] < laenge), key=lambda n: n["p"])
     phrasen = [[dict(n, p=n["p"] - 64 * k) for n in noten if 64 * k <= n["p"] < 64 * (k + 1)] for k in range(K)]
@@ -262,7 +262,7 @@ def bogen_werte(noten, laenge, art=None, hook=None, klasse="drop"):
     if len(noten) < 3:
         return leer
     hook = sorted(hook, key=lambda n: n["p"]) if hook else phrasen[0]
-    (_, _), (_, _), luecke = SOLL[klasse_ := klasse_von(art)]
+    luecke = SOLL[klasse(art)][2]
     voll_ = [ph for ph in phrasen if len(ph) >= 2]
     handwerk = (sum(werte(ph, 64, art)["punkte"] for ph in voll_) / len(voll_)) if voll_ else 0.0
     erk = [_erkennbar(ph, hook) for ph in phrasen]
@@ -278,7 +278,7 @@ def bogen_werte(noten, laenge, art=None, hook=None, klasse="drop"):
     offen = 1.0 if (mitte and (mitte[-1]["s"] % 7 != 0 or mitte[-1].get("c"))) else 0.4
     letzt = noten[-1]
     heim = (not letzt.get("c")) and letzt["s"] % 7 == 0
-    if klasse == "drop":
+    if rolle == "drop":
         schluss = 1.0 if heim else (0.6 if letzt["s"] % 7 == 2 else 0.25)
     else:
         schluss = 1.0 if not heim else 0.5
@@ -297,10 +297,6 @@ def bogen_werte(noten, laenge, art=None, hook=None, klasse="drop"):
     w["punkte"] = sum(GEWICHT_BOGEN[k] * w[k] for k in GEWICHT_BOGEN)
     w["wiederkehr"] = sum(1 for e in erk if e >= 0.5) / float(K)
     return w
-
-
-def klasse_von(art):
-    return klasse(art)
 
 
 def messen_bogen(p):

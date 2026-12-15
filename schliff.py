@@ -418,15 +418,20 @@ def _raum(p, stil, fam):
 # Die zweite Stimme (ab 1.44, zweit.py): so viele dB liegt sie unter der Melodie, wenn beide spielen (gemessen wie p_lead:
 # Pegel, wenn sie klingt). Liegende Töne (Bordun, Gegenstimme) tragen mehr Energie als kurze und stehen darum tiefer.
 ZWEIT_UNTER = {"Antwort": 5.0, "Parallele": 6.5, "Gegenstimme": 6.0, "Schatten": 6.5, "Bordun": 7.0, "Umspielung": 6.0}
-# Ausgleich aus dem Mess-Abgleich (werkzeug/abgleich.py --zweit): was der Klang selbst ausmacht – tiefere Lage, dunklerer Filter,
-# andere Welle, leisere Anschläge, Einzelton statt Akkord – je (Art, Quelle 5 = Melodie-Klang · 6 = Klang der Akkord-Spur)
-ZWEIT_AUSGLEICH = {}
+# Ausgleich aus dem Mess-Abgleich (werkzeug/abgleich.py --methode bogen --zweit immer, 5 Saaten je Stil): was der Klang selbst
+# ausmacht – tiefere Lage, dunklerer Filter, andere Welle, leisere Anschläge, Einzelton statt Akkord. Je Art für
+# (Synth mit dem Klang der Melodie, Sample mit dem Klang der Melodie, Synth mit dem Klang der Akkord-Spur).
+# Aufnahmen lagen ohne Ausgleich rund 3,5 dB tiefer als Synths: ihr Pegel hängt am Quadrat der Anschlagstärke.
+ZWEIT_AUSGLEICH = {"Antwort": (2.0, 4.6, 2.0), "Parallele": (0.8, 3.0, 0.8), "Gegenstimme": (1.0, 4.8, 1.5), "Schatten": (-0.5, 3.3, -0.5),
+                   "Bordun": (0.0, 3.8, 2.1), "Umspielung": (1.5, 2.3, 1.8)}
 
 
 def zweit_pegel(p, stil, art, quelle=5):
     """Pegel-Faktor der zweiten Stimme auf den Pegel ihrer Quell-Spur: sie soll ZWEIT_UNTER dB unter der Melodie stehen.
     Leiht sie sich den Klang der Akkord-Spur, zählt deren Abstand zur Melodie im Stil mit (ZIEL)."""
-    db = -ZWEIT_UNTER.get(art, 6.0) + ZWEIT_AUSGLEICH.get((art, quelle), ZWEIT_AUSGLEICH.get(quelle, 0.0))
+    synth = float(p["spuren"][quelle]["p"].get("typ", 0)) >= 0.5
+    aus = ZWEIT_AUSGLEICH.get(art, (0.0, 3.5, 1.0))
+    db = -ZWEIT_UNTER.get(art, 6.0) + (aus[2] if quelle == 6 else (aus[0] if synth else aus[1]))
     if quelle == 6:
         z = ZIEL.get(stil) or {}
         if z.get("lead") is not None and z.get("stab") is not None:

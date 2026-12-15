@@ -178,6 +178,12 @@ def _spuren_senden(app, spuren, m_jetzt, leise=False):
         for t in spuren:
             t_.cmd(c="tlen", m=m, t=t, v=int(mu["tlen"][t]))
             t_.cmd(c="schritte", m=m, t=t, d=M.muster_bytes(mu, t).hex())
+        if 5 in spuren:                                         # mit der Melodie kommen ihr langer Bogen und die zweite Stimme (ab 1.44)
+            for b in M.befehle_lang(p, m):
+                t_.cmd(**b)
+    if 5 in spuren:
+        for b in M.befehle_zweit(p):
+            t_.cmd(**b)
 
 
 def _dichte_senden(app, projekt, spuren, prozent):
@@ -187,6 +193,9 @@ def _dichte_senden(app, projekt, spuren, prozent):
         for m in range(M.NPAT):
             for t in spuren:
                 app.ton.cmd(c="schritte", m=m, t=t, d=M.muster_bytes(projekt["muster"][m], t).hex())
+            if 5 in spuren:
+                for b in M.befehle_lang(projekt, m):
+                    app.ton.cmd(**b)
         return
     z = app.z
     m = int(z[2]) % M.NPAT if z else int(projekt.get("akt", 0))
@@ -197,6 +206,9 @@ def _dichte_senden(app, projekt, spuren, prozent):
         d = list(mu.get("dichte") or [100] * M.NT)
         d[t] = max(1, int(d[t] * prozent / 100))
         app.ton.cmd(c="schritte", m=m, t=t, d=M.muster_bytes(dict(mu, dichte=d), t).hex())
+    if 5 in spuren:                                             # auch der lange Bogen und die zweite Stimme lichten sich
+        for b in M.befehle_lang(projekt, m, prozent=prozent):
+            app.ton.cmd(**b)
 
 
 def _global_senden(app, ohne=()):

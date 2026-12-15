@@ -472,6 +472,7 @@ void tm_zweit(int an, int quelle, float gain, float pan, float okt, float cut, f
     ZS.frei = frei ? 1 : 0; ZS.welle = (welle >= 0 && welle <= 2) ? welle : -1;
     ZS.an = an ? 1 : 0;
 }
+void tm_lang_gleich(void) { if (LG.vor) lang_uebernehmen(); }    /* Vorgemerktes sofort (neues Projekt, Würfel-Übergang: wie die Schritte der Muster) */
 void tm_zweit_energie(double *o) { o[0] = zw_energie; o[1] = zw_aktiv; zw_energie = zw_aktiv = 0; }
 /* Die Regler der zweiten Stimme: die der Quelle, mit ihren eigenen Abweichungen (je Block und vor jedem Anschlag – ein paar
    Dutzend Zahlen kopieren). Sie folgt den Akkorden wie die Melodie, spielt immer einen einzelnen Ton und sendet kein MIDI. */

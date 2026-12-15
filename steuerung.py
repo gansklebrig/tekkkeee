@@ -401,7 +401,9 @@ def _seiten_karte(app):
         elif e == "TEMPO":
             k.update(F1=("Speichern: dann Szene drücken", ROT if app.sz_speichern else dunkler(ROT, 0.3)), F2=("alle laut", GOLD))
         else:
-            regler = ["Wurf gut (drücken)", "Wurf schlecht → neu (drücken)"] + regler[2:]
+            regler = ["Wurf gut (drücken)", "Wurf schlecht → neu (drücken)",
+                      (regler[2] + " · " if len(regler) > 2 and regler[2] else "") + "drücken: Melodie " + ("Kurz" if M.spielmethode(p) == "bogen" else "Bögen"),
+                      (regler[3] + " · " if len(regler) > 3 and regler[3] else "") + "drücken: 2. Stimme " + M.ZWEITSTIMME_TEXT[M.zweitstimme(p)]]
             k.update(REC=("Würfeln", ORANGE), MENU=("Würfel-Art: " + app.art(), GOLD), MIXER=("in die Set-Liste", GOLD),
                      CTRL=("Set-Liste: nächster", GRUEN), PAD=("Set-Liste: voriger", dunkler(GRUEN, 0.5)),
                      ALT=("zurück zum letzten Wurf", ORANGE if app.wurf_davor else MATT))
@@ -575,6 +577,7 @@ def _in_ebene(app, e, name, an):
                ("ZS3", "F1"): lambda: setattr(app, "bank", 1 - app.bank), ("ZS3", "F2"): app.variation, ("ZS3", "PLAY"): app.kette_halten,
                ("ZS3", "TEMPO"): app.uebergang, ("ZS3", "REC"): lambda: app.wuerfeln(app.stil()), ("ZS3", "MENU"): app.art_weiter,
                ("ZS3", "DREH1"): lambda: app.wurf_bewerten(True), ("ZS3", "DREH2"): lambda: app.wurf_bewerten(False),
+               ("ZS3", "DREH3"): app.spielmethode_setzen, ("ZS3", "DREH4"): app.zweitstimme_setzen,
                ("ZS3", "ALT"): app.wurf_zurueck, ("ZS3", "MIXER"): app.set_merken, ("ZS3", "CTRL"): lambda: app.set_gehen(1), ("ZS3", "PAD"): lambda: app.set_gehen(-1),
                ("CTRL", "REC"): app.fest_schalten,
                **({("CTRL", "PLAY"): app.daumen_hoch, ("CTRL", "MENU"): app.daumen_runter} if app.e.get("daumen", True) else {}), ("TEMPO", "F1"): lambda: setattr(app, "sz_speichern", not app.sz_speichern),

@@ -101,7 +101,8 @@ STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "mid
             "ein_monitor": True, "eingang_an": None, "eingang_laut": 1.0, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
             "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "tonart_handpan": "aus", "tonart_laufend": False, "wuerfel_bewertungen": True, "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_ruhebild": 300, "gans_joint": True,
             "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen",
-            "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft"}
+            "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft",
+            "melodie_boegen": "bogen", "zweite_stimme": "drop"}        # (ab 1.44: Spielmethode der Melodie und zweite Stimme für neue Würfe)
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -888,6 +889,66 @@ class App:
     def merken(self):
         self.rueck.append(json.dumps(M._packen(self.projekt)))
         del self.rueck[:-12]
+
+    # ---- Melodie-Bögen und zweite Stimme (ab 1.44) ----
+    def spielweise_neu(self, p):
+        """Ein frisch gewürfelter Track bekommt die eingestellte Spielmethode und zweite Stimme (beides steht dann im Projekt)."""
+        p["spielmethode"] = self.e.get("melodie_boegen") if self.e.get("melodie_boegen") in M.SPIELMETHODEN else "bogen"
+        p["zweitstimme"] = self.e.get("zweite_stimme") if self.e.get("zweite_stimme") in M.ZWEITSTIMME else "drop"
+
+    def spielweise_senden(self):
+        """Spielmethode/zweite Stimme an den Kern: er wechselt am Phrasenende (taktgenau, klingende Töne laufen aus)."""
+        for b in M.befehle_spielweise(self.projekt):
+            self.ton.cmd(**b)
+        self.dirty()
+
+    def _spielweise_da(self):
+        """Fehlen Bogen oder zweite Stimme (älteres Projekt, von Hand geänderte Melodie): jetzt aus dem Track rechnen."""
+        p = self.projekt
+        if not isinstance(p.get("zweit"), dict) or not generator.bogen or not generator.bogen.gueltig(p) or not (p.get("bogen") or {}).get("muster"):
+            generator.spielweisen(p)
+
+    def spielmethode_text(self):
+        p = self.projekt
+        if M.spielmethode(p) != "bogen":
+            return M.SPIELMETHODE_TEXT["kurz"]
+        b = p.get("bogen") or {}
+        return f"Bögen · {b.get('form', '')} ({b.get('takte', 8)} Takte)" if b.get("muster") else "Bögen"
+
+    def zweitstimme_text(self):
+        p = self.projekt
+        art = M.zweitstimme(p)
+        z = p.get("zweit") or {}
+        return M.ZWEITSTIMME_TEXT[art] + (f" · {z['art']}" if art != "aus" and z.get("art") else "")
+
+    def spielmethode_setzen(self, wert=None):
+        """Kurz ⇄ Bögen – am laufenden Track (Direktvergleich): gilt für diesen Track und für neue Würfe. Mit Rückgängig."""
+        self.merken()
+        p = self.projekt
+        neu = wert if wert in M.SPIELMETHODEN else ("kurz" if M.spielmethode(p) == "bogen" else "bogen")
+        if neu == "bogen":
+            self._spielweise_da()
+        p["spielmethode"] = neu
+        if not dauertest_laeuft():                          # (im Dauertest schaltet nur der Track um – die Einstellung bleibt, wie sie war)
+            self.e["melodie_boegen"] = neu
+            json_speichern(EINST, self.e)
+        self.spielweise_senden()
+        self.melde(f"Melodie: {self.spielmethode_text()}" + (" – ab dem Phrasenende" if self.spielt() else ""), 2.5)
+
+    def zweitstimme_setzen(self, wert=None, d=1):
+        """Zweite Stimme: aus → im Drop → durchgehend (drehen: vor/zurück) – am laufenden Track, gilt auch für neue Würfe."""
+        self.merken()
+        p = self.projekt
+        i = M.ZWEITSTIMME.index(M.zweitstimme(p))
+        neu = wert if wert in M.ZWEITSTIMME else M.ZWEITSTIMME[(i + (1 if d >= 0 else -1)) % len(M.ZWEITSTIMME)]
+        if neu != "aus":
+            self._spielweise_da()
+        p["zweitstimme"] = neu
+        if not dauertest_laeuft():
+            self.e["zweite_stimme"] = neu
+            json_speichern(EINST, self.e)
+        self.spielweise_senden()
+        self.melde(f"Zweite Stimme: {self.zweitstimme_text()}" + (" – ab dem Phrasenende" if self.spielt() and neu != "aus" else ""), 2.5)
 
     def merken_sanft(self):
         """Beim Drehen an einem Regler nur einmal je Geste merken."""
@@ -2087,6 +2148,7 @@ class App:
         m_jetzt = int(self.z[2]) % M.NPAT if (self.z and war) else alt.get("akt", 0)
         ziel_bpm = self.wurf_bpm_ziel(alt)                  # Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
         self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_, bpm=ziel_bpm)
+        self.spielweise_neu(self.projekt)
         self.festhalten = self.kopie = None
         self.kette_haelt = False                            # neuer Track: die Kette läuft wieder
         if vorgabe:
@@ -2094,6 +2156,8 @@ class App:
             self.hp_hinweis = (time.monotonic() + 8.0, vorgabe[2])
         if fest:
             generator.festhalten(self.projekt, alt, fest)
+            if 5 in fest:                                   # die festgehaltene Melodie bekommt ihren Bogen und ihre zweite Stimme neu
+                generator.spielweisen(self.projekt)
         self.cur = self.seite = 0
         if self.kette_pos >= len(self.projekt.get("kette") or []):
             self.kette_pos = -1                             # (die neue Kette ist kürzer – Play beginnt ohnehin neu; gefunden vom ✎-Halten-Zufallstest)
@@ -2371,7 +2435,11 @@ class App:
              {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"},
              {"text": "Melodie", "wert": lambda: (lambda m_: f"{m_.get('art', '')} · {m_.get('motiv', '')}" + (f" ({m_.get('quelle')})" if m_.get("zitat") else "")
                                                   + (f" · {round(100 * float(m_['punkte']))} %" if m_.get("punkte") else "")
-                                                  if m_.get("art") else "–")(p.get("melodie") or {})}]
+                                                  if m_.get("art") else "–")(p.get("melodie") or {})},
+             {"text": "Melodie-Bögen (antippen: Kurz ⇄ Bögen)", "wert": self.spielmethode_text, "ok": self.spielmethode_setzen,
+              "dreh": lambda d=1: self.spielmethode_setzen("bogen" if d > 0 else "kurz"), "farbe": B.GOLD},
+             {"text": "Zweite Stimme (antippen: aus → im Drop → durchgehend)", "wert": self.zweitstimme_text, "ok": self.zweitstimme_setzen,
+              "dreh": lambda d=1: self.zweitstimme_setzen(d=d), "farbe": B.GOLD}]
         z.append({"kopf": True, "text": "Track bewerten (antippen wechselt: gut · schlecht · offen)"})
         for teil, name_ in geschmack.TRACK_TEILE:
             z.append({"text": name_, "wert": lambda teil=teil: {1: "+ gut", -1: "− schlecht"}.get(self.track_urteil(teil), "–  offen"),
@@ -3051,6 +3119,10 @@ class App:
               {"text": "Variation außerhalb der Kette", "wert": lambda: self.AUSSERHALB_TEXT[self.einst_wahl("var_ausserhalb", self.AUSSERHALB_TEXT)],
                "dreh": wahl("var_ausserhalb", list(self.AUSSERHALB_TEXT), False)},
               {"text": "Play startet bei", "wert": self.start_text},
+              {"kopf": True, "text": "Melodie: Bögen und zweite Stimme (auch ZS3 halten + Regler 3 / 4 drücken)"},
+              {"text": "Melodie-Bögen (Kurz = 4-Takt-Phrase wie bisher · Bögen = 8/16 Takte)", "wert": self.spielmethode_text,
+               "dreh": lambda d=0: self.spielmethode_setzen()},
+              {"text": "Zweite Stimme", "wert": self.zweitstimme_text, "dreh": lambda d=1: self.zweitstimme_setzen(d=d)},
               {"kopf": True, "text": "Mitspielen: Handpan oder Tastatur per MIDI"},
               {"text": "MIDI-Thru", "wert": self.thru_text},
               {"text": "DIN-Buchse", "wert": self.din_text},

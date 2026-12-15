@@ -153,6 +153,7 @@ class Kern:
         L.tm_set_lang.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_char_p]      # lange Bögen und zweite Stimme (ab 1.44)
         L.tm_zweit.argtypes = [ctypes.c_int, ctypes.c_int] + [ctypes.c_float] * 6 + [ctypes.c_int, ctypes.c_int]
         L.tm_zweit_energie.argtypes = [ctypes.c_void_p]
+        L.tm_lang_gleich.argtypes = []
         self.rate = int(rate)
         if not L.tm_init(float(rate)):
             raise RuntimeError("Kern: zu wenig Speicher")
@@ -1486,6 +1487,8 @@ class Maschine:
             d, n = bytes.fromhex(b.get("d") or ""), int(b.get("n", 0))
             if 0 <= n <= LANG_N and len(d) == 7 * n:
                 k.befehl(L.tm_set_lang, int(b["m"]), int(b["st"]), n, d if n else None)
+                if b.get("gleich"):                             # mit den Schritten eines neuen Stands: sofort – sonst gilt es ab dem Phrasenende
+                    k.befehl(L.tm_lang_gleich)
         elif c == "zweit":
             k.befehl(L.tm_zweit, int(b.get("an", 0)), int(b.get("quelle", 5)), float(b.get("gain", 0.5)), float(b.get("pan", 0.0)),
                      float(b.get("okt", 0)), float(b.get("cut", 0.0)), float(b.get("hall", 0.0)), float(b.get("echo", 0.0)),

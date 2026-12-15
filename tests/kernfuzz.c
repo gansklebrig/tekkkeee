@@ -17,7 +17,7 @@ static const char *krank(void) {
     }
     if (!gut(E.kdet, 1e8f) || !gut(E.kmit, 200) || !gut(E.kgr, 100) || !(E.lim > 1e-3f && E.lim <= 1.0f)) return "Kleber/Begrenzer";
     if (!gut(AT.lp, 100) || !gut(AT.halbton, 100) || !gut(AT.ph, 2)) return "Stimme stimmen";
-    for (int i = 0; i < NT; i++) if (!gut(E.t[i].f.ic1, 1e5f) || !gut(E.t[i].f.ic2, 1e5f) || !gut(E.t[i].hf.ic1, 1e5f) || !gut(E.t[i].hf.ic2, 1e5f)) return "Spur-Filter";
+    for (int i = 0; i <= NT; i++) if (!gut(E.t[i].f.ic1, 1e5f) || !gut(E.t[i].f.ic2, 1e5f) || !gut(E.t[i].hf.ic1, 1e5f) || !gut(E.t[i].hf.ic2, 1e5f)) return "Spur-Filter";
     return 0;
 }
 int main(int argc, char **argv) {
@@ -92,6 +92,15 @@ int main(int argc, char **argv) {
         else if (was == 9) { static const int wichtig[] = {G_BPM, G_SWING, G_DLY_TIME, G_STUTTER, G_FILTER, G_FRES, G_FX2_ART, G_FX2_RATE, G_FX2_TIEFE, G_CLOCK_SRC, G_ROOT, G_TRANSPOSE, G_FOLGE_N, G_FOLGE_STEPS, G_SCALE, G_F0, G_BUILD, G_FILL};
                          int g = wichtig[rnd() % 18]; float v = rf(-3, 400); if (rnd() % 3 == 0) v = rf(0, 1); if (rnd() % 9 == 0) v = rf(-1e6, 1e6); tm_set_g(g, v); }
         else if (was == 10) tm_set_p(rnd() % NT, rnd() % 4 == 0 ? P_SAMPLE : (rnd() % 2 ? P_TYPE : P_TUNE), rnd() % 3 ? rf(0, 40) : rf(-200, 2000));
+        if (rnd() % 40 == 0) {                         /* lange Bögen und zweite Stimme (ab 1.44) – auch mit Unsinn */
+            static Step ls[LANG_N];
+            for (int i = 0; i < LANG_N; i++) { ls[i].flags = rnd() % 4; ls[i].vel = echt ? 1 + rnd() % 127 : rnd(); ls[i].note = echt ? (int)rf(-24, 36) : (int)rnd();
+                ls[i].len = echt ? 1 + rnd() % 32 : rnd(); ls[i].prob = 100; ls[i].ratch = echt ? 1 : rnd() % 7; ls[i].mt = echt ? 0 : (int)rnd(); }
+            tm_set_lang((int)(rnd() % (NPAT + 2)) - 1, (int)(rnd() % 4) - 1, echt ? (int)(rnd() % 5) * 64 : (int)(rnd() % 300) - 20, rnd() % 9 ? ls : 0);
+            if (rnd() % 3 == 0) tm_zweit(rnd() % 2, (int)(rnd() % 10), rf(-1, 3), rf(-2, 2), rf(-5, 5), rf(-2, 2), rf(-2, 2), rf(-2, 2), rnd() % 3, (int)(rnd() % 6) - 2);
+            if (rnd() % 7 == 0) tm_zweit(1, 5, 0.0f / 0.0f, 1e30f, -1e30f, 0, 0, 0, 0, 0);
+            if (rnd() % 5 == 0) tm_lang_gleich();
+        }
         if (rnd() % 30 == 0) {                         /* Regie (ab 1.14): Zusatzmuster, Regie-Klänge, Versätze – auch mit Unsinn */
             int w = rnd() % 4;
             if (w == 0) {
