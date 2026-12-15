@@ -1471,12 +1471,14 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             /* Weniger schrill (ab 1.46) – gemessen saß die Schärfe der Synth-Stimmen nicht im Oszillator (der ist bandbegrenzt),
                sondern im Filter: bis +28 dB Resonanz-Spitze, die mit der Hüllkurve durch 2–6 kHz fuhr, dahinter die Zerre.
                  Helligkeit  ein Regler für alle Synth-Stimmen (Grundwert 0,4; der Bass folgt nur halb)
-                 Lage        das Filter geht mit der Tonhöhe ein Stück mit (tiefe Töne schnarren weniger, hohe werden kaum heller),
-                             und über c'' wird die Stimme je Oktave 1,5 dB leiser – der Bass bleibt, wie er ist
+                 Lage        das Filter der Melodie (und der zweiten Stimme) geht mit der Tonhöhe ein Stück mit: tiefe Töne schnarren
+                             weniger, hohe werden nicht dumpf. Über c'' wird jede Synth-Stimme je Oktave 1,5 dB leiser – der Bass
+                             bleibt, wie er ist, Flächen und Akkorde behalten ihr Filter
                  Resonanz    gedeckelt: unten darf sie beißen (bis +15 dB), je weiter das Filter offen ist, desto weniger */
-            float sh_cut = (MS.ist[MA_SHELL] - SHELL_GRUND) * 0.35f * (tr == 4 ? 0.5f : 1.0f);
+            float sh_cut = (MS.ist[MA_SHELL] - SHELL_GRUND) * 0.35f * (tr == 4 ? 0.5f : 1.0f)
+                           + (wave == 3 ? 0.05f : 0.0f);     /* (das Dreieck hat kaum Obertöne: sein Filter steht ein Stück weiter offen) */
             float lage = (t->lastmidi - 72.0f) / 12.0f;
-            float lage_cut = tr == 4 ? 0.0f : clampf(0.3f * 0.105f * lage, -0.06f, 0.03f);
+            float lage_cut = tr != 5 ? 0.0f : clampf(0.3f * 0.105f * (lage + 0.5f), -0.04f, 0.03f);
             float lage_ziel = (tr != 4 && lage > 0) ? exp2f(-0.25f * (lage > 3.0f ? 3.0f : lage)) : 1.0f;
             if (t->lage_g <= 0) t->lage_g = lage_ziel;
             for (int i = 0; i < n; i++) {
@@ -1509,7 +1511,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                     ph += di; if (ph >= 1) ph -= 1; t->ph[c] = ph;
                     if (fat > 0.01f) {
                         double d2 = di * (1.0 + 0.012 * fat), p = t->ph2[c];
-                        x += fat * (wave == 3 ? 4.0f * fabsf((float)p - 0.5f) - 1.0f : (float)(2.0 * p - 1.0) - blep(p, d2)); p += d2; if (p >= 1) p -= 1; t->ph2[c] = p;
+                        x += fat * ((float)(2.0 * p - 1.0) - blep(p, d2)); p += d2; if (p >= 1) p -= 1; t->ph2[c] = p;   /* (auch beim Dreieck eine Säge: weicher Körper, etwas Glanz) */
                     }
                 }
                 x *= nrm;

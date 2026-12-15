@@ -239,7 +239,7 @@ for stil in ("Dark Psy", "Psycore", "Psytrance", "Hi-Tech"):
     hell_scharf = sum(1 for s_ in st if s_[1] == 2 and s_[2] == 2)
     cut = float(np.mean([p["spuren"][5]["p"]["cut"] for p in ps]))
     res = float(np.mean([p["spuren"][5]["p"]["res"] for p in ps]))
-    pruef(len(ps) >= SAATEN // 4 and hell <= 0.1 and hell_scharf == 0 and cut <= 0.47 and res <= (0.72 if stil == "Hi-Tech" else 0.55),
+    pruef(len(ps) >= SAATEN // 4 and hell <= 0.2 and hell_scharf == 0 and cut <= 0.48 and res <= (0.72 if stil == "Hi-Tech" else 0.55),
           f"{stil}: {len(ps)} Synth-Melodien – „hell“ {hell * 100:.0f} % (bis 1.45: 17–50 %), „hell + scharf“ {hell_scharf}, Filter im Mittel {cut:.2f}, Resonanz {res:.2f}")
     hoch = []
     for p in ps:
@@ -256,7 +256,7 @@ for stil, lead in (("Psycore", "Tragend"), ("Dark Psy", "Ruf")):
     ps = [p for p in (generator.erzeugen(stil, saat=n) for n in range(900, 900 + 3 * SAATEN))
           if float(p["spuren"][5]["p"].get("typ", 0)) >= 0.5 and (p.get("melodie") or {}).get("art") == lead]
     q = [p["spuren"][5]["p"] for p in ps]
-    pruef(len(q) >= 3 and all(x["res"] <= 0.36 and x["cut"] <= 0.52 and x["envmod"] <= 0.33 for x in q),
+    pruef(len(q) >= 3 and all(x["res"] <= 0.36 and x["cut"] <= 0.56 and x["envmod"] <= 0.33 for x in q),
           f"{stil}: seine Lead-Art „{lead}“ bleibt ({len(q)} Würfe) – mit weichem, warmem Klang (Resonanz ≤ {max(x['res'] for x in q):.2f}, Filter ≤ {max(x['cut'] for x in q):.2f})")
 
 print("6. Kern")

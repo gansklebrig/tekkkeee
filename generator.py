@@ -1761,10 +1761,10 @@ def _klaenge_grund(r, projekt, stil):
         weich = [k for k in _da(AMBIENT_MELODIE) if _lage(k)]
         if weich:
             setz(5, "Melodie", r.choice(weich), "ton", mal=0.9, rev=0.6, dly=r.choice([0.4, 0.5, 0.6]), pan=r.uniform(-0.25, 0.25), sc=0.2)
-        setz(6, "Fläche", typ=1, wave=0, okt=2, chord=r.choice([3, 7, 4]), fat=0.9, cut=0.45, res=0.15, envmod=0.15, fdecay=0.9,
+        setz(6, "Fläche", typ=1, wave=0, okt=2, chord=r.choice([3, 7, 4]), fat=0.9, cut=0.5, res=0.15, envmod=0.15, fdecay=0.9,
              decay=1.0, rel=0.75, vol=0.42, rev=0.8, dly=0.4, sc=0.5)
     else:
-        setz(6, "Stab", typ=1, wave=0, okt=2, chord=r.choice([1, 1, 3, 4]), fat=0.75, cut=r.uniform(0.42, 0.52), res=0.25, envmod=0.3,
+        setz(6, "Stab", typ=1, wave=0, okt=2, chord=r.choice([1, 1, 3, 4]), fat=0.75, cut=r.uniform(0.46, 0.56), res=0.28, envmod=0.32,
              fdecay=0.25, decay=0.28, rel=0.2, vol=0.5, rev=0.45, dly=0.4, sc=0.4, pan=0.1)
     if psy:
         setz(7, "Psy", _nimm(r, psy_klaenge(psy)), "fx", rev=0.4, dly=0.45, pan=r.uniform(-0.4, 0.4), var=0.15, fx2=0.5)
@@ -1797,9 +1797,9 @@ def _klaenge_welle(r, projekt, stil, setz, welle):
     else:                                              # satt und warm, mit Biss beim Anschlag
         setz(4, "Bass", typ=1, wave=0, okt=0, cut=r.uniform(0.4, 0.48), res=0.2, envmod=0.4, fdecay=0.22, decay=0.32, rel=0.06,
              sub=0.4, fat=0.25, vol=0.85, sc=0.4, drive=0.12)
-        setz(5, "Arp", typ=1, wave=r.choice([0, 0, 1]), okt=r.choice([1, 2]), cut=r.uniform(0.48, 0.6), res=0.25, envmod=0.3, fdecay=0.2, decay=0.3,
+        setz(5, "Arp", typ=1, wave=r.choice([0, 0, 1]), okt=r.choice([1, 2]), cut=r.uniform(0.55, 0.68), res=0.25, envmod=0.3, fdecay=0.2, decay=0.3,
              rel=0.12, fat=0.5, vol=0.45, dly=0.45, rev=0.3, sc=0.25, pan=-0.1)
-        setz(6, "Fläche", typ=1, wave=0, okt=1, chord=r.choice([3, 7, 4]), fat=0.95, cut=r.uniform(0.45, 0.55), res=0.15, envmod=0.15, fdecay=0.9,
+        setz(6, "Fläche", typ=1, wave=0, okt=1, chord=r.choice([3, 7, 4]), fat=0.95, cut=r.uniform(0.5, 0.6), res=0.15, envmod=0.15, fdecay=0.9,
              decay=1.0, rel=0.75, vol=0.42, rev=0.75, dly=0.35, sc=0.5, pan=0.1)
     setz(7, "FX", _nimm(r, ["fx/Crash", "frei/fx Swoosh", "frei/fx Swash", "frei/fx Chimes"] + [f"frei/fx Aufbau {i}" for i in (1, 2, 3)], "fx", 0.2), "fx", rev=0.6, dly=0.3)
 

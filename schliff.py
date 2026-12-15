@@ -361,6 +361,8 @@ def _pegel(p, stil):
             d = min(d, 0.0)                             # Effekte werden nie hochgezogen (Rauschen bleibt Hintergrund) – nur die zweite Flächen-Schicht
         if sp.get("name") in (p.get("ausreisser") or ()):
             d = min(d, 0.0)                             # (ein verspielter Ausreißer bleibt, was er ist – nur nicht lauter)
+        elif rolle == "lead" and synth:
+            d += lead_ausgleich(q)
         if stil == "Dub" and t == 3 and sp.get("name") == "Bubble":
             continue
         aend[t] = max(-9.0, min(8.0, d))
@@ -373,6 +375,17 @@ def _pegel(p, stil):
         d = aend.get(t, 0.0) - runter
         if abs(d) > 0.05:
             _mal(p["spuren"][t]["p"], "vol", d, (0.03, VMAX))
+
+
+def lead_ausgleich(q):
+    """(ab 1.46) Die Synth-Melodien sind dunkler eingestellt (Filter tiefer, Dreieck statt Säge) – bei gleichem Regler tragen sie
+    weniger in die Mischung: gemessen stand die Melodie bis zu 4 dB tiefer (Psytrance, Saat 21: Filter 0,54 → 0,40). Der Pegel
+    gleicht das aus, nicht die Helligkeit: je dunkler das Filter unter 0,46 steht, desto mehr (bis 2 dB), das Dreieck 0,8 dB dazu."""
+    try:
+        cut, welle = float(q.get("cut", 0.5)), int(float(q.get("wave", 0)))
+    except (TypeError, ValueError):
+        return 0.0
+    return round(min(2.0, max(0.0, (0.46 - cut) * 20.0)) + (0.8 if welle == 3 else 0.0), 2)
 
 
 def _platz(p, stil, fam):
