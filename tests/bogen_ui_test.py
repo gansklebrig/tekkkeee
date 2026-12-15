@@ -114,8 +114,16 @@ pruef(M.zweitstimme(app.projekt) == "immer" and zeile("Zweite Stimme")["wert"]()
 zeile("Zweite Stimme")["dreh"](-1)
 zeile("Zweite Stimme")["dreh"](-1)
 pruef(M.zweitstimme(app.projekt) == "aus" and app.e["zweite_stimme"] == "aus" and zeile("Zweite Stimme")["wert"]() == "aus", "… zurückdrehen: aus")
-with open(tekk.EINST, encoding="utf-8") as f:
-    gespeichert = json.load(f)
+gespeichert = {}
+for _ in range(60):                                       # (Speichern läuft im Hintergrund – die Oberfläche wartet nie auf die Karte)
+    try:
+        with open(tekk.EINST, encoding="utf-8") as f:
+            gespeichert = json.load(f)
+    except (OSError, ValueError):
+        gespeichert = {}
+    if gespeichert.get("melodie_boegen") == "kurz" and gespeichert.get("zweite_stimme") == "aus":
+        break
+    runden(0.1)
 pruef(gespeichert.get("melodie_boegen") == "kurz" and gespeichert.get("zweite_stimme") == "aus", "die Wahl ist gespeichert")
 app.liste = None
 app.wurfkarte()

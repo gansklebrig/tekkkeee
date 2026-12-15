@@ -62,7 +62,7 @@ def eine(stil, saat, sek, ordner, grundton=2):
     zeile["kurz_punkte"], zeile["kurz_wiederkehr"] = round(kurz["punkte"], 3), kurz.get("wiederkehr")
     mb = ohrwurm.messen_bogen(p0)
     if mb:
-        zeile["bogen"] = {k: round(float(v), 3) for k, v in mb.items()}
+        zeile["bogen_messung"] = {k: round(float(v), 3) for k, v in mb.items()}
     for name, methode, zweit in VARIANTEN:
         p = copy.deepcopy(p0)
         x, energie, p, last_max, last, hall = abgleich.rechnen(stil, saat, dauer, projekt=p, ganz=True, methode=methode, zweit=zweit)
@@ -98,7 +98,7 @@ def main():
         alle[stil] = z
         with open(pfad, "w", encoding="utf-8") as f:
             json.dump([alle[s] for s in generator.STIL_NAMEN if s in alle], f, ensure_ascii=False, indent=1)
-        print(f"{stil}: Bogen „{z['bogen_form']}“ ({z['bogen_takte']} T) · zweite Stimme „{z['zweit_art']}“ · Lead {z['bogen']['p_lead'] if False else z['bogen-zweitstimme']['p_lead']} dB · "
+        print(f"{stil}: Bogen „{z['bogen_form']}“ ({z['bogen_takte']} T) · zweite Stimme „{z['zweit_art']}“ · Lead {z['bogen-zweitstimme']['p_lead']} dB · "
               f"zweite {z['bogen-zweitstimme']['p_zweit']} dB", flush=True)
 
 

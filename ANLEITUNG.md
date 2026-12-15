@@ -2745,6 +2745,6 @@ Griffe, kein Menü. (Der Bordun und die Gegenstimme lassen am meisten Platz, die
   einen etwas kleineren Anteil an der Mischung (im Mittel 0,4 dB), ist aber gleich laut, wenn sie spielt.
 - **Grenzen:** Die Akkordfolge ist in beiden Methoden dieselbe (sie läuft weiter über ihre vier oder acht Takte) – der Bogen
   entwickelt die Melodie, nicht die Harmonie. Die zweite Stimme hat keinen eigenen Klang-Regler; ihr Pegel hängt am Klang und
-  liegt gemessen meist 4–8 dB, in einzelnen Würfen 2–11 dB unter der Melodie.
+  liegt gemessen meist 4–8 dB unter der Melodie (70 von 90 Würfen, Mittel 6,5 dB), in einzelnen Würfen weniger oder mehr.
 - Werkzeug für Hörproben: `python3 werkzeug/bogen_hoerprobe.py ORDNER` (je Stil derselbe Track als Kurz, Bögen, Bögen mit
   zweiter Stimme) · Messung: `werkzeug/abgleich.py --methode bogen --zweit immer`.
