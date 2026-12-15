@@ -241,13 +241,19 @@ for stil in ("Dark Psy", "Psycore", "Psytrance", "Hi-Tech"):
     res = float(np.mean([p["spuren"][5]["p"]["res"] for p in ps]))
     pruef(len(ps) >= SAATEN // 4 and hell <= 0.2 and hell_scharf == 0 and cut <= 0.48 and res <= (0.72 if stil == "Hi-Tech" else 0.55),
           f"{stil}: {len(ps)} Synth-Melodien – „hell“ {hell * 100:.0f} % (bis 1.45: 17–50 %), „hell + scharf“ {hell_scharf}, Filter im Mittel {cut:.2f}, Resonanz {res:.2f}")
-    hoch = []
+    hoch, mitte = [], []
     for p in ps:
         toene = sorted(int(s[1]) for mu in p["muster"][:13] for s in mu["spuren"][5][:mu["len"]] if s)
         if toene:
-            hoch.append(36 + int(p["grundton"]) % 12 + 12 * int(p["spuren"][5]["p"]["okt"]) + toene[int(0.95 * (len(toene) - 1))])
-    pruef(hoch and max(hoch) <= 92 and float(np.mean(hoch)) <= 84.5,
-          f"{stil}: die Melodie liegt nicht mehr dauerhaft über C6 (95 % der Töne unter MIDI {max(hoch)}, im Mittel {np.mean(hoch):.1f})")
+            basis = 36 + int(p["grundton"]) % 12 + 12 * int(p["spuren"][5]["p"]["okt"])
+            hoch.append(basis + toene[int(0.95 * (len(toene) - 1))])
+            mitte.append(basis + toene[len(toene) // 2])
+    oben = sum(1 for h in hoch if h > 88) / max(1, len(hoch))
+    # (bis 1.45, dieselben Saaten: Hi-Tech 86,4 im Mittel und 40 % der Würfe über E6, Psycore 88,3 und 45 % – weit gespannte Linien
+    #  bleiben oben, damit die Melodie nicht in den Bass rutscht; dort nimmt der Kern Pegel und Filter zurück, siehe Abschnitt 6)
+    pruef(hoch and float(np.mean(hoch)) <= (85.0 if stil == "Hi-Tech" else 88.0) and oben <= (0.3 if stil == "Hi-Tech" else 0.5) and min(mitte) >= 59,
+          f"{stil}: Lage – 95 % der Töne liegen im Mittel unter MIDI {np.mean(hoch):.1f} (C6 = 84), {oben * 100:.0f} % der Würfe reichen über E6; "
+          f"die Mitte der Melodie fällt nie unter MIDI {min(mitte)}")
 welle = collections.Counter(int(p["spuren"][5]["p"]["wave"]) for stil in ("Dark Psy", "Psycore") for p in (generator.erzeugen(stil, saat=n) for n in range(900, 900 + SAATEN))
                             if float(p["spuren"][5]["p"].get("typ", 0)) >= 0.5)
 pruef(welle[3] >= 0.25 * sum(welle.values()) and welle[0] <= 0.6 * sum(welle.values()),

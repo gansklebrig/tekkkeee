@@ -1479,6 +1479,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                            + (wave == 3 ? 0.05f : 0.0f);     /* (das Dreieck hat kaum Obertöne: sein Filter steht ein Stück weiter offen) */
             float lage = (t->lastmidi - 72.0f) / 12.0f;
             float lage_cut = tr != 5 ? 0.0f : clampf(0.3f * 0.105f * (lage + 0.5f), -0.04f, 0.03f);
+            if (tr != 4 && lage > 1.0f) lage_cut -= 0.05f * (lage > 3.0f ? 2.0f : lage - 1.0f);    /* über c''' schließt das Filter wieder: ganz oben nie grell */
             float lage_ziel = (tr != 4 && lage > 0) ? exp2f(-0.25f * (lage > 3.0f ? 3.0f : lage)) : 1.0f;
             if (t->lage_g <= 0) t->lage_g = lage_ziel;
             for (int i = 0; i < n; i++) {

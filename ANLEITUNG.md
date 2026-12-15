@@ -2827,8 +2827,8 @@ Jede Synth-Stimme einzeln am Klang-Kern (`werkzeug/synth_messen.py`, sechs Saate
 
 **Im Würfel:** Filter-Bereiche der Synth-Melodien tiefer, weniger Resonanz und Hüllkurven-Hub, weniger Zerre; „hell + scharf“
 kommt in Dark Psy, Psycore, Psytrance und Hi-Tech nicht mehr vor; in Dark Psy und Psycore singt oft das Dreieck („Tragend“ und
-„Ruf“ bleiben, mit weichem Klang); Stabs etwas dunkler; die Filterfahrt in „Voll 3“ öffnet 15 statt 25 %; die fertige Melodie
-rückt eine Oktave tiefer, wenn sie sonst über C6 läge. Damit die dunklere Melodie hörbar bleibt, hebt der Feinschliff ihren
+„Ruf“ bleiben, mit weichem Klang); Stabs etwas dunkler; die Filterfahrt in „Voll 3“ öffnet 15 statt 25 %; eine sehr hoch
+liegende Melodie rückt eine Oktave tiefer (genauer ab 1.47, siehe dort). Damit die dunklere Melodie hörbar bleibt, hebt der Feinschliff ihren
 Pegel leicht (bis 2 dB), nicht ihre Helligkeit. **Die Noten jedes Wurfs sind dieselben wie in 1.45** (216 Würfe im Test).
 
 | Synth-Melodie (einzeln, Mittel aus 6 Saaten) | Schwerpunkt | Anteil 2–5 kHz | Anteil 5–10 kHz |
@@ -2853,3 +2853,29 @@ Klang von 1.45 vermisst, dreht Richtung 70–80 %.
 
 Nur gemessen, nicht gehört: alle Werte oben stammen aus der Rechnung am Kern. Hörproben vorher/nachher gleicher Saat liegen
 bei der Entwicklung (`synth-hoerproben`).
+
+## Neu in Version 1.47 – Nachtrag zu 1.46 (Lage der Synth-Melodie, endgültige Messwerte)
+
+- **Lage vorsichtiger:** 1.46 rückte eine Synth-Melodie eine Oktave tiefer, sobald ihr Gerüst über C6 reichte. Im breiten
+  Mess-Abgleich (72 Tracks) lag dadurch eine Melodie zu tief (Psytrance, Saat 24: Mitte bei G4, die tiefen Töne am Bass – zu
+  viel 200–400 Hz). Jetzt entscheidet allein die fertige Linie: tiefer nur, wenn 95 % ihrer Töne sonst über D6 lägen **und**
+  ihre Mitte danach nicht unter Gis4 fällt **und** ihre tiefen Töne klar über dem Bass bleiben. Weit gespannte Linien bleiben
+  oben. Würfe, deren Melodie über E6 reicht: Hi-Tech 40 % → 20 %, Psycore 45 % → 38 %, Dark Psy 12 % → 8 %, Psytrance 10 % → 7 %.
+- **Dafür im Kern:** über C6 schließt das Filter jeder Synth-Stimme wieder ein Stück (zusätzlich zu den 1,5 dB je Oktave
+  weniger Pegel über C5) – ganz oben klingt nichts mehr grell.
+- **Endgültige Messwerte der Synth-Melodie** (einzeln am Kern, Mittel aus sechs Saaten, 1.45 → 1.47):
+
+| Stil | Schwerpunkt | Anteil 2–5 kHz | Anteil 5–10 kHz |
+|---|---|---|---|
+| Dark Psy | 718 → 593 Hz | −14,9 → −17,9 dB | −23,5 → −29,8 dB |
+| Psycore | 925 → 720 Hz | −12,6 → −16,6 dB | −21,9 → −28,7 dB |
+| Psytrance | 927 → 745 Hz | −12,2 → −15,0 dB | −20,9 → −27,1 dB |
+| Hi-Tech | 1140 → 832 Hz | −10,5 → −13,7 dB | −17,3 → −24,6 dB |
+| Tekk | 708 → 605 Hz | −13,7 → −15,9 dB | −21,4 → −26,7 dB |
+| Acid | 883 → 637 Hz | −12,4 → −15,9 dB | −18,6 → −26,9 dB |
+
+- **Summe:** Mess-Abgleich über 72 Tracks (alle 18 Stile, vier Saaten) – Tracks mit Ausreißern 7 → 7 (Hardtekk 23 ist keiner
+  mehr, Psytrance 24 neu und knapp: Mitten 0,1 dB über, Luft 0,5 dB unter dem Korridor). Die Präsenz (2–5 kHz) der Summe
+  liegt in den Synth-Stilen 0,3–2,8 dB tiefer (am meisten in Psytrance), die Lautheit bleibt (−11,6 … −12,0 LUFS).
+- Bann und Bedienung wie in 1.46 beschrieben. Mit 1.47 kommt beides auch im Kanal „Stabil“ an (1.46 trug eine
+  Workflow-Änderung und wurde deshalb nicht automatisch dorthin gestellt).

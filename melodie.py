@@ -673,7 +673,8 @@ LEADARTEN = {
                      text="Chip-Arpeggio"),
 }
 
-LEAD_HOCH = 84                                         # C6: höher soll das Gerüst einer Synth-Melodie nicht liegen (ab 1.46)
+LEAD_HOCH = 84                                         # C6: höher sollen 95 % der Töne einer Synth-Melodie nicht liegen (ab 1.46, mit zwei Halbtönen Luft)
+LEAD_MITTE_TIEF = 68                                   # Gis4: tiefer soll die Mitte einer Synth-Melodie nach dem Herunterrücken nicht liegen
 
 # Lead-Arten je Stil (Gewichte)
 STIL_LEADS = {
@@ -1385,10 +1386,7 @@ def _okt_und_lage(p, noten, art, skala):
         bass_hoch = 36 + gt + 12 * int(float(p["spuren"][4]["p"].get("okt", 0))) + 12
         while okt < 3 and 36 + gt + 12 * okt + toene[0] < bass_hoch + 7:
             okt += 1
-        # (ab 1.46) nicht über C6 hinaus, solange darunter Platz über dem Bass ist: ganz oben wurde der Lead schrill
-        while okt > 1 and 36 + gt + 12 * okt + toene[-1] > LEAD_HOCH and 36 + gt + 12 * (okt - 1) + toene[0] >= bass_hoch + 7:
-            okt -= 1
-        q["okt"] = okt
+        q["okt"] = okt                                    # (ob die fertige Linie zu hoch liegt, prüft _lage_deckeln an den geschriebenen Tönen)
         return 0
     try:
         import klang
@@ -1402,9 +1400,10 @@ def _okt_und_lage(p, noten, art, skala):
 
 def _lage_deckeln(p):
     """(ab 1.46) Die fertige Synth-Melodie soll nicht dauerhaft über C6 liegen: gemessen reichten die Figuren (Oktavsprünge, Wirbel)
-    bis D7 – dort klingt jeder Synth schrill. Liegt sie zu hoch, eine Oktave tiefer, solange sie über dem Bass bleibt. Einzelne
-    Spitzentöne dürfen bleiben (es zählt, wo 95 % der Töne liegen); unten genügt eine Oktave über dem Grundton des Basses.
-    Die Noten selbst ändern sich nicht."""
+    bis D7 – dort klingt jeder Synth schrill. Liegt sie zu hoch, eine Oktave tiefer – aber nur, wenn sie dann noch eine Melodie
+    bleibt: ihre Mitte nicht unter Gis4 und ihre tiefen Töne klar über dem Bass (sonst mulmt sie bei 200–400 Hz; gemessen an
+    Psytrance, Saat 24). Einzelne Spitzentöne dürfen bleiben (es zählt, wo 95 % der Töne liegen); was sehr weit gespannt ist,
+    bleibt oben – dort nimmt der Kern die Höhe zurück (Pegel über die Lage). Die Noten selbst ändern sich nicht."""
     q = p["spuren"][5]["p"]
     if float(q.get("typ", 0)) < 0.5:
         return
@@ -1412,10 +1411,11 @@ def _lage_deckeln(p):
     if len(toene) < 2:
         return
     gt = int(p.get("grundton", 0)) % 12
-    hoch, tief = toene[int(0.95 * (len(toene) - 1))], toene[int(0.1 * (len(toene) - 1))]
+    hoch, mitte, tief = toene[int(0.95 * (len(toene) - 1))], toene[len(toene) // 2], toene[int(0.1 * (len(toene) - 1))]
     okt = int(float(q.get("okt", 1)))
     bass_hoch = 36 + gt + 12 * int(float(p["spuren"][4]["p"].get("okt", 0))) + 12
-    while okt > 1 and 36 + gt + 12 * okt + hoch > LEAD_HOCH + 2 and 36 + gt + 12 * (okt - 1) + tief >= bass_hoch:
+    while (okt > 1 and 36 + gt + 12 * okt + hoch > LEAD_HOCH + 2 and 36 + gt + 12 * (okt - 1) + tief >= bass_hoch + 5
+           and 36 + gt + 12 * (okt - 1) + mitte >= LEAD_MITTE_TIEF):
         okt -= 1
     q["okt"] = okt
 
