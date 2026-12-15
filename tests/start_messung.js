@@ -9,6 +9,7 @@ const fs = require("fs"), os = require("os"), path = require("path");
 const adresse = process.argv[2] || "http://127.0.0.1:8123/index.html";
 const drossel = +(process.argv[3] || 5), laeufe = +(process.argv[4] || 3), pruefen = process.argv.includes("--pruefen");
 
+const wege = [];
 async function lauf(ordner, name) {
   const c = await pw.chromium.launchPersistentContext(ordner, { headless: true, viewport: { width: 412, height: 892 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,
     args: ["--autoplay-policy=no-user-gesture-required"] });
@@ -24,6 +25,7 @@ async function lauf(ordner, name) {
   if (f) throw new Error("Start: " + f);
   const m = await p.evaluate("tekkStart.marken");
   m._wand = Date.now() - t0;
+  wege.push(await p.evaluate("tekkStart.weg + ' · Würfel: ' + tekkStart.wuerfel"));
   await p.evaluate("window.sichern && window.sichern(true)");
   await p.waitForTimeout(300);
   await c.close();
@@ -40,10 +42,15 @@ async function lauf(ordner, name) {
   console.log(`Start-Messung (Nachbau, Drossel ${drossel}×) – ms seit Öffnen der Seite`);
   console.log("Phase".padEnd(16) + erg.map((_, i) => (i ? "warm " + i : "kalt").padStart(9)).join(""));
   for (const n of namen) console.log(n.padEnd(16) + erg.map((m) => String(m[n] == null ? "–" : m[n]).padStart(9)).join(""));
+  wege.forEach((w, i) => console.log((i ? "warm " + i : "kalt") + ": " + w));
   if (pruefen) {
+    /* Großzügige Grenzen (der Bau-Rechner ist mal schneller, mal langsamer) – sie fangen grobe Rückschritte:
+       das Bild muss lange vor dem Würfel stehen, und der Würfel darf nicht wieder eine Viertelminute brauchen. */
     const warm = erg[erg.length - 1], kalt = erg[0], schlecht = [];
     const soll = (m, n, grenze, was) => { if (!(m[n] <= grenze)) schlecht.push(`${was}: ${n} = ${m[n]} ms (Grenze ${grenze})`); };
-    soll(kalt, "fertig", 90000, "kalt"); soll(warm, "bedienbar", 6000, "warm"); soll(warm, "ton_moeglich", 12000, "warm"); soll(warm, "fertig", 60000, "warm");
+    soll(kalt, "bild", 6000, "kalt"); soll(kalt, "ton_moeglich", 10000, "kalt"); soll(kalt, "fertig", 45000, "kalt");
+    soll(warm, "bild", 3000, "warm"); soll(warm, "ton_moeglich", 6000, "warm"); soll(warm, "fertig", 30000, "warm");
+    if (!(warm.bild < warm.wuerfel_da && warm.ton_moeglich < warm.wuerfel_da)) schlecht.push("warm: Bild und Ton kamen nicht vor dem Würfel");
     if (schlecht.length) { console.log("✗ " + schlecht.join("\n✗ ")); process.exit(1); }
     console.log("✓ Start-Zeiten innerhalb der Grenzen");
   }

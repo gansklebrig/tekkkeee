@@ -15,6 +15,7 @@ Bau auch in der App.
 - Melodie-Engine (wie am Zynthian ab 1.29): jede Note mit Grund, Phrasen über vier Takte (Melodie-Spur 64 Schritte), Motive, die wiederkommen, Lead-Arten je Stil; neuer Wert „Akkord in der Leiter“ beim Regler *Folgt*
 - Pads mit vielen Bänken, darunter der Reiter „Rausch & Visionen“: 112 kurze Sätze über Drogen, Rausch, Bewusstsein und Visionen aus LibriVox-Lesungen (14 Bänke, wie am Zynthian ab 1.30)
 - ✎ Halten im Raster: Bearbeiten wie an einem Step-Sequencer – die Variation wiederholt sich, Lied-Kette und Regie warten; Variationen wechseln, Spur leeren, Variation kopieren/einfügen, Seite folgt (wie am Zynthian ab 1.27)
+- Ab 1.57: **schneller Start** – die Oberfläche steht sofort mit dem zuletzt gespeicherten Track und spielt, der Würfel (Python) lädt dahinter aus einem Speicherabbild; solange läuft unter dem Kopf ein schmaler Lade-Streifen, ein Tipp auf den Würfel wird gemerkt. ☰ → ganz unten steht „Start: Bild … · Play … · Würfel …“ (geht auch in den Bewertungs-Bericht)
 - Ab 1.56 (Kern 1.43): **eingängigere Melodien** (66 neue Haken, der beste von fünf Hook-Kandidaten je Wurf, Hook im Intro angedeutet), auf dem Track-Blatt die Zeile „Hook … eingängig … %“; **Instrumente vorn** (Aufnahmen als Melodie/Akkord waren 5–13 dB zu leise), Dub-Techno mit Akkord-Puls; „Kurz erklärt“ ergänzt
 - Ab 1.55 (Kern 1.39): **Feinschliff – klingt fertig produziert**: ein gemeinsamer Raum je Stil (Vorverzögerung, Hochpass im Rückweg, Ducking durch die Kick), Breite je Rolle (Hats, Flächen, Effekte breit und mono-fest; Mono-Wächter), Leben in den Drums (kein Schlag wie der andere, fest je Saat), Mischregeln aus dem Mess-Abgleich (Kick-Maß, Melodie vorn) und auf den Cent gestimmte Klänge – ☰ → Mastering: „Klänge stimmen“, „Raum“, „Breite“, „Leben in den Drums“
 - Ab 1.54 (Kern 1.38): **Kette hält** – breiter Knopf auf „Spielen“ und der Start-Seite: die Variation läuft in Schleife, antippen einer anderen wechselt und bleibt, nochmal = die Kette läuft von dort weiter · **Synth-Klänge bewerten und ausblenden** („Säge · hell · scharf“; „gut“/„raus“ auf der Klang-Seite und in der Wurfkarte, ☰ → „Verbannte Klänge wieder zulassen“) · Unterfamilien mit drei verbannten Klängen kommen seltener, Psycore/Dark Psy mit weniger schrillen Effekten · Dub neu und Klang-Familie „Welt“
@@ -43,25 +44,57 @@ Installationsdateien weg (`Aktualisierer.java`). Obtainium geht ebenfalls. Gespe
 
 | Ordner | Inhalt |
 |---|---|
-| `web/` | die App: `index.html`, `stil.css`, `kern.js` (Start, Ton, Klänge, Speichern), `ui.js` + `ui2.js` (Oberfläche), `ton.js` (Ton-Faden), `api.py` (Brücke zum Würfel) |
+| `web/` | die App: `index.html`, `stil.css`, `kern.js` (Start, Ton, Klänge, Speichern), `wuerfel.js` (lädt den Python-Kern, auch aus dem Speicherabbild), `ui.js` + `ui2.js` (Oberfläche), `ton.js` (Ton-Faden), `api.py` (Brücke zum Würfel) |
 | `kern/` | Hülle, mit der `engine.c` unverändert als WebAssembly gebaut wird |
-| `werkzeug/` | `bauen.py` baut den App-Inhalt nach `dist/www`, `kern_bauen.sh` den Kern |
+| `werkzeug/` | `bauen.py` baut den App-Inhalt nach `dist/www`, `kern_bauen.sh` den Kern, `vorrat.py` rechnet `start.js` und die Tracks für den ersten Start, `abbild.js` zieht das Speicherabbild des Würfels |
 | `android/` | die Android-Hülle (eine Activity mit Web-Ansicht, keine Bibliotheken) |
-| `tests/` | Code-Prüfung, Kern-Vergleich, die ganze App im Handy-Format durchgespielt, Zufallstest, Bewertungen (`bewertung_test.js`) |
+| `tests/` | Code-Prüfung, Kern-Vergleich, die ganze App im Handy-Format durchgespielt, Zufallstest, Bewertungen (`bewertung_test.js`), schneller Start (`start_test.js`, Zeiten: `start_messung.js`) |
 
 Bauen und Testen am Rechner (braucht clang mit wasm-ld, ffmpeg, Python mit numpy, Node mit Playwright):
 
 ```
 npm pack pyodide@314.0.8 && tar xzf pyodide-314.0.8.tgz          # → package/
-python3 werkzeug/bauen.py <ordner der tekk-maschine> package
+python3 werkzeug/bauen.py <ordner der tekk-maschine> package --abbild    # --abbild: mit Speicherabbild (braucht Playwright/Chromium)
 python3 tests/server.py dist/www 8123 &
 node tests/ui_test.js
+node tests/start_test.js                                        # schneller Start
+node tests/start_messung.js http://127.0.0.1:8123/index.html 5  # Start-Zeiten je Phase, Rechner 5-fach gedrosselt
 ```
 
 `dist/www` läuft auch einfach im Browser (http://127.0.0.1:8123) – praktisch zum Ausprobieren am Rechner.
 
 Die Versionsnummer steht in `VERSION`; GitHub hängt die Lauf-Nummer an. Der Signaturschlüssel liegt verschlüsselt in
 `android/keystore/tekk.jks.enc`, das Kennwort dazu als Secret `secretekk` im Repository.
+
+## Der Ladeweg (schneller Start, ab 1.57)
+
+Früher wartete die Oberfläche, bis Python gestartet, alle Module importiert und alle Werk-Klänge geladen waren. Jetzt:
+
+1. **Sofort das Bild.** `start.js` (vom Bau erzeugt) bringt Fassung, Klang-Liste und `api.info()` fertig mit. Der zuletzt
+   gemerkte Stand liegt im Speicher des Geräts (`tekk.schnell`: Track, seine Befehle für den Klang-Kern, Mastering-Werte,
+   Pad-Belegung) – die Oberfläche zeichnet sich damit, ohne dass Python läuft. Beim allerersten Start kommt stattdessen
+   einer der im Bau fertig gewürfelten Tracks (`erst-<n>.json`).
+2. **Dann der Ton.** Klang-Kern (`tekk.wasm`) und nur die Klänge dieses Tracks → Play geht.
+3. **Dahinter der Würfel.** `wuerfel.js` lädt `py/abbild.bin` – den gepackten Speicher eines fertig gestarteten Python mit
+   allen importierten Modulen, beim Bauen in Chromium gezogen und gegengeprüft (`werkzeug/abbild.js`). Kein Python-Start,
+   kein Import, kein Übersetzen. Danach wird der Zufall neu gemischt und der Geschmack frisch gelesen (`api.nach_abbild()`).
+   Fehlt das Abbild oder scheitert es, startet Python wie früher (langsamer, sonst gleich; `?ohneabbild` an der Adresse erzwingt das).
+   Das Abbild gilt nur in Chromium (Android-Web-Ansicht, Chrome) – dort ist es gezogen und geprüft; Safari und Firefox
+   nehmen den alten Weg für den Würfel, Bild und Ton stehen auch dort sofort.
+4. **Zuletzt** die übrigen Werk-Klänge, einzeln und mit Pausen.
+
+Bis der Würfel da ist, gehen Play/Stop und die Seiten; alles andere fängt `kernSperre` in `ui2.js` ab (ein Tipp auf den
+Würfel wird gemerkt). Nach einem Update gilt der gemerkte Stand nur noch als Bild: spielbar ist der Track, sobald der
+Würfel ihn in die neue Fassung übersetzt hat (`tekk.schnell` trägt die Bau-Kennung und die Nummer des letzten Sicherns).
+
+**Eine neue Python-Datei des Kerns eintragen:** nur in `werkzeug/bauen.py` in die Liste `PY_DATEIEN` (Daten-Dateien aus
+`samples/`: `DATEN_DATEIEN`). Der Bau packt alles in `py/paket.json`; eine Ladeliste in `web/kern.js` gibt es nicht mehr.
+Neue Funktionen der Brücke wie bisher in `web/api.py` (und in `_ERLAUBT`). Wichtig für das Abbild: Module dürfen beim
+Import nichts festhalten, was je Start frisch sein muss – eigene `random.Random()`-Würfel auf Modul-Ebene mischt
+`api.nach_abbild()` neu, alles andere (Uhrzeit, gelesene Nutzer-Dateien) gehört in Funktionen, nicht in den Import.
+
+Start-Zeiten: ☰ → ganz unten („Start: Bild … · Play … · Würfel …“, darunter alle Phasen in Millisekunden); dieselben Zeilen
+stehen im Bewertungs-Bericht. Im Bau misst `tests/start_messung.js` mit gedrosseltem Rechner – ein Nachbau, kein Handy.
 
 ## iPhone und iPad: die Web-App
 

@@ -493,3 +493,13 @@ Alles, was am Zynthian seit 1.27 dazukam, ist jetzt auch in der App:
 - **„Kurz erklärt“** (☰) nennt jetzt auch Kette hält, das Track-Blatt mit Bewertungen und den Feinschliff.
 - Für den Bau: neu ist `ohrwurm.py` (Dateiliste in `werkzeug/bauen.py`, Ladeliste in `web/kern.js`).
 - Dieselbe Saat klingt anders als in 1.55 (andere Melodie, anders gemischt). Gespeicherte Projekte bleiben, wie sie sind.
+
+## Neu in 1.57 – die App geht schnell auf
+
+- **Sofort da:** Nach dem Antippen steht gleich die Oberfläche mit dem Track vom letzten Mal – ▶ geht nach etwa einer
+  Sekunde. Die Lade-Seite mit der Gans kommt nur noch beim ersten Start nach einem Update von einer älteren Fassung.
+- **Der Würfel lädt dahinter:** Unter der oberen Leiste läuft kurz ein schmaler Streifen „Würfel lädt …“. Solange gehen
+  ▶/■ und die fünf Seiten unten; alles andere wartet. Wer in der Zeit schon auf den Würfel tippt: der neue Track kommt,
+  sobald der Würfel bereit ist (der Würfel blinkt so lange).
+- **Wie schnell war es?** Menü (☰) → ganz nach unten: „Start: Bild … · Play … · Würfel …“. Diese Zeile geht auch mit, wenn
+  Bewertungen hochgeladen werden – so sieht man, wie schnell die App auf dem echten Handy startet.

@@ -1,6 +1,6 @@
 # Baut bei jedem Hochladen die Android-App und stellt die APK als Release bereit (Obtainium holt sie von dort).
 #   1. holt die Tekk-Maschine des Zynthian (Zweig main): Klang-Kern engine.c, Würfel, Klänge – die App nutzt genau diese Dateien
-#   2. baut daraus den App-Inhalt (WebAssembly-Kern, Pyodide, Klänge als Opus)
+#   2. baut daraus den App-Inhalt (WebAssembly-Kern, Pyodide samt Speicherabbild des fertig gestarteten Würfels, Klänge als Opus)
 #   3. prüft: Code, Kern-Vergleich (WebAssembly gegen C), die ganze App im Handy-Format durchgespielt + Zufallstest
 #   4. baut und signiert die APK – nur wenn alles grün ist
 name: APK bauen
@@ -73,9 +73,10 @@ jobs:
           sudo apt-get install -y ffmpeg clang lld
           pip install numpy pyflakes
           mkdir -p .tmp && cd .tmp && npm pack pyodide@314.0.8 && tar xzf pyodide-314.0.8.tgz
+          cd .. && npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium    # schon zum Bauen nötig: das Speicherabbild entsteht in Chromium
 
-      - name: App-Inhalt bauen (Kern → WebAssembly, Klänge → Opus)
-        run: python3 werkzeug/bauen.py zynthian .tmp/package
+      - name: App-Inhalt bauen (Kern → WebAssembly, Klänge → Opus, Speicherabbild des Würfels)
+        run: python3 werkzeug/bauen.py zynthian .tmp/package --abbild-pflicht
 
       - name: Code-Prüfung
         run: bash tests/statisch.sh
@@ -90,10 +91,10 @@ jobs:
 
       - name: App durchspielen (Handy-Format hoch und quer, mit Zufallstest)
         run: |
-          npm install --no-save playwright@1.49.1
-          npx playwright install --with-deps chromium
           python3 tests/server.py dist/www 8123 &
           sleep 1
+          node tests/start_test.js http://127.0.0.1:8123/index.html
+          node tests/start_messung.js http://127.0.0.1:8123/index.html 5 3 --pruefen
           node tests/ui_test.js http://127.0.0.1:8123/index.html /tmp/tekk-fotos 600 7
           node tests/finger_test.js http://127.0.0.1:8123/index.html
           node tests/variation_test.js http://127.0.0.1:8123/index.html /tmp/tekk-fotos
@@ -105,7 +106,7 @@ jobs:
       - name: Web-App bauen und prüfen (iPhone, iPad, Browser – mit FLAC-Klängen für Safari ohne Opus und Offline-Helfer)
         run: |
           mkdir -p dist/web && cp -r dist/www/k dist/web/
-          TEKK_ZIEL=$PWD/dist/web python3 werkzeug/bauen.py zynthian .tmp/package --web
+          TEKK_ZIEL=$PWD/dist/web python3 werkzeug/bauen.py zynthian .tmp/package --web --abbild-pflicht
           python3 tests/server.py dist/web 8124 &
           sleep 1
           node tests/web_test.js http://127.0.0.1:8124/index.html chromium

@@ -93,9 +93,12 @@ async function starten(melden, zeigen) {
      sonst bremst er genau das aus (gemessen: rund eine Sekunde später „Play geht“, ohne dass der Würfel früher da wäre). */
   let tonLos;
   const vorher = new Promise((weiter) => { tonLos = weiter; });
+  /* Das Abbild wurde in Chromium gezogen und ist nur dort geprüft (Android-Web-Ansicht, Chrome). Safari und Firefox starten
+     Python lieber wie früher – das Bild und der Ton stehen auch dort sofort. */
+  const mitAbbild = !!S.abbild && /Chrome\/\d+/.test(navigator.userAgent) && !/[?&]ohneabbild/.test(location.search);
   const anteile = { py_abbild: 0.45, py_wasm: 0.6, pyodide: 0.75, py_dateien: 0.82, py_import: 0.9 };
   const fort = (name) => { startMarke(name); if (anteile[name]) { melden("Würfel", anteile[name]); if (window.kernFortschritt) window.kernFortschritt(anteile[name]); } };
-  const wuerfelV = Wuerfel.laden({ frei: T.klaenge.frei, geschmack: lager("tekk.geschmack", { gut: {}, raus: [] }), abbild: !!S.abbild && !/[?&]ohneabbild/.test(location.search), marke: fort, vorher });
+  const wuerfelV = Wuerfel.laden({ frei: T.klaenge.frei, geschmack: lager("tekk.geschmack", { gut: {}, raus: [] }), abbild: mitAbbild, marke: fort, vorher });
   wuerfelV.catch(() => {});
   const tonV = tonStarten().then(() => startMarke("kern_wasm"));
   tonV.catch(() => {});
