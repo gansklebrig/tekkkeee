@@ -508,6 +508,12 @@ _B = {
     ],
 }
 BIBLIOTHEK = {fam: [Motiv(n, t, typ) for n, typ, t in liste] for fam, liste in _B.items()}
+try:                                     # Eingängigkeit (ab 1.40): Haken mit eigenem Rhythmus und die Auswahl des besten Kandidaten
+    import ohrwurm
+    for _fam, _liste in ohrwurm.HAKEN.items():
+        BIBLIOTHEK[_fam] += [Motiv(n, t, typ) for n, typ, t in _liste]
+except ImportError:                      # (ältere Handy-Fassung ohne ohrwurm.py: die Engine würfelt wie bis 1.39)
+    ohrwurm = None
 
 # ---------------------------------------------------------------------------------------------------------
 # Zitate: gemeinfreie Melodien (Volkslieder, Kirchengesang, Klassik vor 1929), in die Leiter des Tracks übertragen und im
@@ -836,10 +842,12 @@ def _pause_um(noten, pos, weite=4):
 ARPS = ([0, 1, 2, 1], [0, 1, 2, 3], [0, 2, 1, 2], [2, 1, 0, 1], [0, 1, 0, 2], [1, 0, 1, 2])
 GATES_ROLL = ("xxxx", "x.xx", "xx.x", "xxx.", "x.x.", "x.xx")
 GATES_8 = ("xx.xx.x.", "x.xxx.x.", "xxx.x.x.", "x.x.xx.x")
+# Gates über einen ganzen Takt (ab 1.40): der Rolling-Arp bekommt einen Rhythmus, den man wiedererkennt (drei-drei-zwei, Atemzug am Ende)
+GATES_16 = ("xx.xx.x.xx.xx.x.", "x.xx.xx.x.xx.xx.", "xxx.xxx.xx.xx...", "x.x.xxx.x.x.xx..", "xx.x.xx.xx.x.x..", "x.xxx.x.x.xxx...")
 
 
 def _f_arp16(geruest, r, laenge, art_r):
-    figur, gate = art_r["arp"], art_r["gate"]
+    figur, gate = art_r["arp"], art_r.get("gate16") or art_r["gate"] * 4
     raus = []
     for b in range(laenge // 4):
         if _pause_um(geruest, 4 * b, 4):
@@ -847,7 +855,7 @@ def _f_arp16(geruest, r, laenge, art_r):
         n = _klingt(geruest, 4 * b)
         k0 = sprosse(naechster_akkordton(n["s"]))
         for j in range(4):
-            if gate[j] != "x":
+            if gate[(4 * b + j) % 16] != "x":
                 continue
             raus.append(_n(4 * b + j, 1, leiter_akkord(k0 + figur[j]), a=(j == 0), grund="akkord"))
     return raus
@@ -987,6 +995,10 @@ def _f_tragend(geruest, r, laenge, art_r):
         vor = raus[-1] if raus else None
         raus.append(_n(n["p"], max(1, min(16, bis - n["p"])), s, c=n["c"] if n["z"] else 0, z=n["z"],
                        g=bool(vor and abs(vor["s"] - s) <= 2 and vor["p"] + vor["d"] >= n["p"]), grund="akkord" if s % 7 in AKKORD_STUFEN else "durchgang"))
+    for n in raus if art_r.get("atem", True) else ():      # Atemzug (ab 1.40): am Ende jeder Zwei-Takt-Hälfte bleibt ein Achtel frei
+        ende = (n["p"] // 32 + 1) * 32 - 2
+        if n["p"] < ende < n["p"] + n["d"] and not n["z"]:
+            n["d"] = ende - n["p"]
     return raus
 
 
@@ -1068,8 +1080,26 @@ GEHALTEN_FORMEN = ([(0, 12), (12, 12), (24, 8)], [(0, 8), (8, 8), (16, 8), (24, 
 
 
 def _gehalten(noten, r=None, laenge=64):
-    """Breakdown: die Gerüsttöne des Hooks lang und gebunden – manche ziehen vorgezogen über die Taktgrenze (Haltebogen)"""
+    """Breakdown: der Hook ausgedünnt – seine Gerüsttöne lang und gebunden, **auf den Einsätzen des Hooks** (ab 1.40: je Takt die
+    ein, zwei tragenden Töne dort, wo der Hook sie spielt; so bleibt sein Rhythmus zu erkennen). Hat der Hook dort nichts Tragendes,
+    die alte Art: Gerüsttöne auf einer festen Form, manche ziehen vorgezogen über die Taktgrenze (Haltebogen)."""
     form = (r or _random).choice(GEHALTEN_FORMEN)
+    kern = []
+    for t in range(laenge // 16):
+        im_takt = sorted((n for n in noten if 16 * t <= n["p"] < 16 * (t + 1)), key=lambda n: n["p"])
+        if not im_takt:
+            continue
+        # der erste Ton des Takts und der gewichtigste danach (lang vor betont vor spät)
+        rest = sorted(im_takt[1:], key=lambda n: (-(n["d"] >= 3), n["p"] % 4 != 0, -n["p"]))
+        wahl = [im_takt[0]] + [n for n in rest[:1] if n["p"] - im_takt[0]["p"] >= 4]
+        kern += sorted(wahl, key=lambda n: n["p"])
+    if len(kern) >= max(2, laenge // 32):
+        raus = []
+        for i, n in enumerate(kern):
+            bis = kern[i + 1]["p"] if i + 1 < len(kern) else laenge
+            s = n["s"] if n["z"] else naechster_akkordton(n["s"])
+            raus.append(_n(n["p"], max(2, min(14, bis - n["p"])), s, c=n["c"] if n["z"] else 0, z=n["z"], g=bool(raus), grund="akkord"))
+        return _zu(raus) if not raus[-1]["z"] else raus
     raus = []
     for h in range(0, laenge, 32):
         for p0, d in form:
@@ -1393,7 +1423,7 @@ def _art_wuerfel(r):
                 arp_schritt=r.choice([1, 2, 2]), bend=r.random() < 0.8, oktav_wie=r.choice([0, 1]), echo_ab=r.choice([2, 4, 6]),
                 gate8=r.choice(GATES_8), raser=r.choice([[("w", 0), ("w", 1), ("w", 0), ("w", -1)], [("k", 0), ("k", 1), ("k", 2), ("k", 1)],
                                                          [("k", 0), ("w", 1), ("k", 0), ("k", 1)], [("k", 2), ("k", 1), ("k", 0), ("w", -1)]]),
-                gate_max=r.choice([2, 3]), gleiten=0.0)
+                gate_max=r.choice([2, 3]), gleiten=0.0, gate16=r.choice(GATES_16 + (None, None)))
 
 
 def _dreier(noten, roll):
@@ -1453,6 +1483,65 @@ def _reibt_fuer(p):
     return reibt
 
 
+def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, reibt):
+    """Ein Hook-Kandidat: Motiv, Phrasen-Formen und Spielweise aus einem eigenen Würfel – dazu der Hook, wie er im vollen Teil klänge
+    (Figur, Atemzug, gerichtet), damit ohrwurm.waehlen() ihn bewerten kann."""
+    r = _random.Random(f"{stil}/{saat}/melodie/{art}/{k}")
+    la = LEADARTEN[art]
+    fig = la["fig"]
+    if fig == "raser":                                     # (die Raserei gehört dem Gipfel – davor trägt die Linie in langen Tönen)
+        fig = "tragend"
+    if zitat:
+        motiv = ZITAT_MOTIVE[zitat]
+        if fig not in ZITAT_FIGUREN:
+            fig = "motiv"
+    else:
+        motiv = r.choice(motive_fuer(stil, la["typen"]))
+    formen = FORMEN[STIL_FORM.get(stil, "psy")]
+    form = ("A B A B" if motiv.takte >= 2 else "A A A A") if "Hypnose" in bau else r.choices([f for f, _ in formen], [w for _, w in formen])[0]
+    form2 = r.choice([f for f, _ in formen if f != form] or [form])
+    if "Hypnose" in bau:
+        form2 = "A B A B'" if motiv.takte >= 2 else "A A A A'"
+    ger = phrase(motiv, form, r, bool(zitat))
+    ger2 = phrase(motiv, form2, r, bool(zitat)) if not zitat or motiv.takte < 4 else _kopie(ger)
+    art_r = _art_wuerfel(r)
+    art_r["gleiten"] = la.get("gleiten", 0.0)
+    if stil == "Acid":
+        art_r["gleiten"] = max(art_r["gleiten"], 0.2)
+    if fig == "hypno":
+        art_r["gate_max"] = 1
+    art_r["atem"] = stil != "Psycore"                      # (Psycore: die tragende Linie bleibt gebunden über dem Sturm – so mag er sie)
+    saat_figur = f"{stil}/{saat}/melodie/{art}/{k}/figur"
+    hook = FIGUREN[fig](_kopie(ger), _random.Random(saat_figur), 64, art_r)
+    if fig not in ("arp16", "raser", "gatepad", "akkord_arp") and not roll:
+        hook = _atmen(hook, 64)
+    hook = richten(hook, skala, neben, bass_toene, reibt)
+    return dict(motiv=motiv, form=form, ger=ger, ger2=ger2, art_r=art_r, fig=fig, hook=hook, r=r, saat_figur=saat_figur)
+
+
+ANDEUTUNG_AUS = ("Dub",)                 # (im Dub gehört das Intro dem Riddim – die Melodica kommt mit ihrem Einsatz)
+
+
+def _andeuten(p, stil, ger, kand, art_r, skala, lage):
+    """Der Hook kündigt sich an (ab 1.40): hat das Intro (Variation 1) keine Melodie, spielt es leise den Kopf des Hooks – nur den
+    ersten Takt von vieren, in der Spielweise des Hooks. So ist der Hook im Drop ein Wiedersehen, kein Fremder."""
+    mu = p["muster"][0]
+    if stil in ANDEUTUNG_AUS or mu["len"] != 32 or any(mu["spuren"][5]) or 0 not in (p.get("kette") or [])[:1]:
+        return
+    if not any(any(m["spuren"][5]) for m in p["muster"][1:13]):
+        return
+    kopf = [dict(n) for n in ger if n["p"] < 16]
+    if len(kopf) < 2:
+        return
+    fig = kand["fig"] if kand["fig"] not in ("arp16", "raser", "gatepad", "akkord_arp") else "tragend"
+    noten = FIGUREN[fig](kopf, _random.Random(kand["saat_figur"]), 16, art_r)
+    noten = [n for n in noten if n["p"] < 14][:6]
+    bass = mu["spuren"][4]
+    noten = richten(noten, skala, {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}, _bass_toene(bass, mu["len"]), _reibt_fuer(p))
+    if len(noten) >= 2:
+        schreiben(mu, noten, 64, skala, 0.62, lage)
+
+
 def satz(p, stil, saat=None):
     """Die Melodie (Spur 6, intern 5) aller Variationen neu setzen. Welche Variationen eine Melodie haben, bleibt, wie Plan, Bauart und
     Würfel-Art es vorgegeben haben; was sie spielen, kommt von hier. Eigener Würfel – der Rest des Wurfs bleibt, wie er war."""
@@ -1474,44 +1563,38 @@ def satz(p, stil, saat=None):
     # Klang, Oktavlage und Akkordplan hängen nur an Stil und Saat (eigener Würfel) – eine Bauart ändert, was gespielt wird, nicht womit
     rk = _random.Random(f"{stil}/{saat}/melodie-klang")
     art_klang = _lead_waehlen(dict(p, bau=""), stil, rk, synth)
-    motiv_klang = rk.choice(motive_fuer(stil, LEADARTEN[art_klang]["typen"]))
+    rk.choice(motive_fuer(stil, LEADARTEN[art_klang]["typen"]))     # (bis 1.39 das Motiv; der Zug bleibt, damit Akkordplan und Klang je Saat bleiben)
     art = _lead_waehlen(p, stil, r, synth) if any(b in BAU_LEAD for b in str(p.get("bau") or "").split(" + ")) else art_klang
     zitate = zitate_fuer(stil)
     zitat = ZITAT_ZWANG if ZITAT_ZWANG in ZITAT_MOTIVE else (rz.choice(zitate) if zitate and rz.random() < ZITAT_CHANCE else None)
     if zitat and zitat != ZITAT_ZWANG and (p.get("akkorde") or {}).get("fest") and int((p.get("akkorde") or {}).get("n", 1)) > 1:
         zitat = None                                       # ein Zitat bringt seine eigene Harmonie mit – über einem Riddim mit Akkordwechsel reibt es
     la = LEADARTEN[art]
-    fig = la["fig"]
-    if fig == "raser":                                     # (die Raserei gehört dem Gipfel – davor trägt die Linie in langen Tönen)
-        fig = "tragend"
-    if zitat:
-        motiv = ZITAT_MOTIVE[zitat]
-        if fig not in ZITAT_FIGUREN:
-            fig = "tragend" if fig in ("raser",) else "motiv"
-    elif art == art_klang:
-        motiv = motiv_klang
-    else:
-        motiv = r.choice(motive_fuer(stil, la["typen"]))
     bau = str(p.get("bau") or "")
-    formen = FORMEN[STIL_FORM.get(stil, "psy")]
-    form = ("A B A B" if motiv.takte >= 2 else "A A A A") if "Hypnose" in bau else r.choices([f for f, _ in formen], [w for _, w in formen])[0]
-    form2 = r.choice([f for f, _ in formen if f != form] or [form])
-    if "Hypnose" in bau:
-        form2 = "A B A B'" if motiv.takte >= 2 else "A A A A'"
-    ger = phrase(motiv, form, r, bool(zitat))
-    ger2 = phrase(motiv, form2, r, bool(zitat)) if not zitat or motiv.takte < 4 else _kopie(ger)
-    art_r = _art_wuerfel(r)
-    art_r["gleiten"] = la.get("gleiten", 0.0)
-    if stil == "Acid":
-        art_r["gleiten"] = max(art_r["gleiten"], 0.2)
-    if fig == "hypno":
-        art_r["gate_max"] = 1
+    # Eingängigkeit (ab 1.40): mehrere Kandidaten (Motiv, Phrasen-Form, Spielweise) würfeln, den Hook jedes Kandidaten so setzen, wie er
+    # im vollen Teil klingt, und den besten nehmen – fest je Saat. Ein Zitat bleibt, wie es ist (ein Kandidat).
+    mu2 = p["muster"][2] if len(p["muster"]) > 2 else None
+    bass2 = mu2["spuren"][4] if mu2 else []
+    n2 = mu2["len"] if mu2 else 0
+    neben2 = {k for k in range(n2) if bass2[k] and bass2[k][0] < 110}
+    bt2, reibt2 = (_bass_toene(bass2, n2) if mu2 else None), _reibt_fuer(p)
+    roll = stil in ROLL_STILE or stil == "Psy-Bounce"
+
+    def bester(art_):
+        anzahl = 1 if (zitat or ohrwurm is None) else ohrwurm.KANDIDATEN
+        ks = [_kandidat(stil, saat, k, art_, zitat, bau, skala, roll, neben2, bt2, reibt2) for k in range(anzahl)]
+        if anzahl == 1:
+            return ks[0]
+        return ks[ohrwurm.waehlen([(k["hook"], 64, art_) for k in ks], f"{stil}/{saat}/{art_}")]
+    kand_klang = bester(art_klang)
+    motiv_klang = kand_klang["motiv"]
+    kand = kand_klang if art == art_klang else bester(art)
+    motiv, form, ger, ger2, art_r, fig, r = kand["motiv"], kand["form"], kand["ger"], kand["ger2"], kand["art_r"], kand["fig"], kand["r"]
     harmonie(p, stil, rk, zitat)
     if int(float(sp5["p"].get("folgt", 0))) == 1:
         sp5["p"]["folgt"] = FOLGT_DIATONISCH
     lage = _okt_und_lage(p, ger if zitat else _aus_motiv(motiv_klang), art_klang, skala)
     klang_setzen(p, stil, art_klang, rk)
-    roll = stil in ROLL_STILE or stil == "Psy-Bounce"
     try:                                                   # wie dicht die Melodie je Platz sein darf (Energie des Platzes, Arrangeur)
         import generator as _g
         lead_ = _g.ARR.get(_g.bau_familie(stil), _g.ARR["tekk"])["lead"]
@@ -1536,8 +1619,8 @@ def satz(p, stil, saat=None):
             noten = [dict(n) for n in ger if n["p"] < 16] or [_n(0, 8, 0)]
         if "Dreierfigur" in bau and rolle.startswith("hook") and not zitat:
             noten = _dreier(noten, roll)                   # (die Dreierfigur ist selbst die Figur – aus den Tönen des Gerüsts)
-        else:
-            noten = FIGUREN[f_](noten, r, laenge, art_r)
+        else:                                              # (eigener, immer gleicher Würfel: die Figur fällt in jeder Variation gleich)
+            noten = FIGUREN[f_](noten, _random.Random(kand["saat_figur"]), laenge, art_r)
         if laenge == 64 and f_ not in ("arp16", "raser", "gatepad", "akkord_arp") and not roll and rolle != "gehalten":
             noten = _atmen(noten, laenge)
         bass = mu["spuren"][4]
@@ -1548,8 +1631,14 @@ def satz(p, stil, saat=None):
         staerke = {"anfang": 0.82, "ausklang": 0.85, "keim": 0.92, "keim2": 0.92, "keim3": 0.9, "gehalten": 0.88, "steigend": 0.9,
                    "steigend2": 0.95, "gipfel": 1.05}.get(rolle, 1.0)
         schreiben(mu, noten, laenge, skala, staerke, lage)
+    _andeuten(p, stil, ger, kand, art_r, skala, lage)
     p["melodie"] = {"art": art, "motiv": motiv.name, "quelle": motiv.quelle, "form": form, "zitat": zitat,
                     "text": la.get("text", "")}
+    if ohrwurm is not None:
+        try:                                               # Eingängigkeit des Hooks, so wie er jetzt im vollen Teil steht (Wurfkarte, Tagebuch)
+            p["melodie"]["punkte"] = round(float(ohrwurm.messen(p)["punkte"]), 2)
+        except Exception:
+            pass
 
 
 def neu_wuerfeln(p, nr, saat):

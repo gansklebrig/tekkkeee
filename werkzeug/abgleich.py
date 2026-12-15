@@ -16,6 +16,7 @@ Gemessen wird je Track (über die Teile, die nicht leise sind – wie das relati
 
   python3 werkzeug/abgleich.py [--saaten 12] [--sek 72] [--stile Dub,Psytrance] [--aus messung.json] [--prozesse 2]
                                [--mp3 ORDNER --mp3-saat 21 --endung vorher] [--einst raum=0.5,drum_leben=0.5,…] [--ab 21] [--neu]
+                               [--art Instrumente]   (Würfel-Art; ohne Angabe „Klassisch“)
 
 Mit --aus ist der Lauf wiederaufsetzbar: jedes Ergebnis steht sofort in <aus>.teil; ein abgebrochener Lauf macht dort weiter.
 
@@ -107,9 +108,9 @@ def einstellungen_senden(m, p, einst):
     m.befehl({"c": "master", "w": w})
 
 
-def rechnen(stil, saat, sek=72.0, einst=None, projekt=None, ganz=False):
+def rechnen(stil, saat, sek=72.0, einst=None, projekt=None, ganz=False, art="Klassisch"):
     """→ (Stereo-Ton [n, 2], Energie je Spur, Projekt, größte Rechenzeit eines Blocks als Anteil, mittlere)"""
-    p = projekt or generator.erzeugen(stil, saat=saat)
+    p = projekt or generator.erzeugen(stil, saat=saat, art=art)
     if not ganz:
         LH.stauchen(p, sek)
     m, lg = maschine_fuer(p)
@@ -272,9 +273,10 @@ def einst_lesen(text):
 
 
 def ein_track(auftrag):
-    stil, saat, sek, einst, mp3 = auftrag
+    stil, saat, sek, einst, mp3 = auftrag[:5]
+    art = auftrag[5] if len(auftrag) > 5 else "Klassisch"
     t0 = time.time()
-    x, energie, p, last_max, last_mittel, hall = rechnen(stil, saat, sek, einst)
+    x, energie, p, last_max, last_mittel, hall = rechnen(stil, saat, sek, einst, art=art)
     w = messen(x, energie, hall)
     w.update(stil=stil, saat=saat, last_max=round(last_max, 3), last=round(last_mittel, 4), form=p.get("form"), art=p.get("art"),
              bau=p.get("bau"), bpm=p["g"]["bpm"], klaenge=[(sp.get("eigen") or sp.get("name") or "") for sp in p["spuren"]],
@@ -300,13 +302,14 @@ def main():
     einst = einst_lesen(opt("--einst"))
     mp3_ordner, mp3_saat, endung = opt("--mp3"), int(opt("--mp3-saat", 21)), opt("--endung", "nachher")
     erste = int(opt("--ab", 21))
+    art = opt("--art", "Klassisch")                    # Würfel-Art (Instrumente, Orchester, Verträumt, Dunkel, Minimal, Wild)
     auftraege = []
     if mp3_ordner:
         os.makedirs(mp3_ordner, exist_ok=True)
     for stil in stile:
         for s in range(erste, erste + saaten):
             mp3 = os.path.join(mp3_ordner, f"{dateiname(stil)}-{endung}.mp3") if (mp3_ordner and s == mp3_saat) else None
-            auftraege.append((stil, s, sek, einst, mp3))
+            auftraege.append((stil, s, sek, einst, mp3, art))
     n_proz = int(opt("--prozesse", 2))
     maschine.bauen()                                   # den Kern einmal vorab übersetzen (sonst bauen ihn alle Prozesse zugleich)
     klang.werk_bauen(maschine.DATEN, RATE)
@@ -314,7 +317,7 @@ def main():
     # wiederaufsetzbar: jedes Ergebnis steht sofort in <aus>.teil (eine Zeile je Track) – bricht der Lauf ab, macht der nächste
     # Aufruf mit denselben Angaben dort weiter (--neu beginnt von vorn)
     teil = (opt("--aus") + ".teil") if opt("--aus") else None
-    kopf = json.dumps({"sek": sek, "einst": einst}, sort_keys=True)
+    kopf = json.dumps(dict({"sek": sek, "einst": einst}, **({} if art == "Klassisch" else {"art": art})), sort_keys=True)
     if teil and "--neu" not in a and os.path.exists(teil):
         with open(teil, encoding="utf-8") as f:
             zeilen = f.read().splitlines()

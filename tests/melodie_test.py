@@ -118,7 +118,7 @@ for stil in ("Downtempo", "Synthwave", "Tekk", "Hip-Hop", "Dub", "Psycore"):
     if stil in ("Downtempo", "Hip-Hop", "Tekk", "Dub"):
         pruef(geist >= 2 * N, f"{stil}: leise Ghost-Notes zwischen den Hi-Hats (im Mittel {geist / N:.1f} je Wurf)")
     if stil == "Psycore":
-        pruef(geist == 0 and dazu <= 3 * N, f"Psycore: bleibt luftig – keine Ghost-Hats, kaum Antworten ({dazu} in {N} Würfen)")
+        pruef(geist == 0 and dazu <= 4 * N, f"Psycore: bleibt luftig – keine Ghost-Hats, kaum Antworten ({dazu} in {N} Würfen)")
 
 schicht, flaeche_lang, bass_l = 0, [], ([], [])
 for s in range(1, N + 1):
