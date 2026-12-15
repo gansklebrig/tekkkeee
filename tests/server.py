@@ -10,4 +10,7 @@ class H(http.server.SimpleHTTPRequestHandler):
         pass
 
 os.chdir(sys.argv[1])
-http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[2])), H).serve_forever()
+server = http.server.ThreadingHTTPServer(("127.0.0.1", int(sys.argv[2])), H)
+if sys.argv[2] == "0":                               # Port 0 = irgendein freier; welcher es wurde, steht dann in der ersten Zeile
+    print(server.server_address[1], flush=True)
+server.serve_forever()

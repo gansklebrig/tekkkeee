@@ -32,16 +32,20 @@ function lagern(key, wert) { try { localStorage.setItem(key, JSON.stringify(wert
 
 // ------------------------------------------------------------------------------------------------ Start
 async function starten(melden) {
+  startMarke("skripte");
   T.e = Object.assign(T.e, lager("tekk.e", {}));
   // Mit welcher Seite die App startet (Menü → „Startseite“); ohne Angabe die Start-Seite
   T.ansicht = ["start", "raster", "klang", "mischer", "live"].includes(T.e.start_seite) ? T.e.start_seite : "start";
   melden("Klänge", 0.05);
   T.klaenge = await (await fetch("klaenge.json")).json();
   T.web = !window.Android && /^https?:$/.test(location.protocol);       // als Web-App im Browser (iPhone, iPad, Rechner) statt in der Android-Hülle
+  startMarke("klangliste");
   melden("Klang-Kern", 0.15);
   await tonStarten();
+  startMarke("kern_wasm");
   melden("Würfel", 0.3);
   const pyodide = await loadPyodide({ indexURL: "pyodide/" });
+  startMarke("pyodide");
   melden("Würfel", 0.7);
   const FS = pyodide.FS;
   for (const o of ["/app", "/app/samples", "/app/samples/frei", "/daten"]) FS.mkdir(o);
@@ -53,21 +57,27 @@ async function starten(melden) {
   FS.writeFile("/app/samples/stimmung.json", await (await fetch("py/stimmung.json")).text());      // Gegenprobe der Tonhöhen (Kern ab 1.39)
   for (const n of T.klaenge.frei) FS.writeFile("/app/samples/frei/" + n + ".wav", "");   // nur die Namen zählen: daraus wird die Klang-Liste
   FS.writeFile("/daten/geschmack.json", JSON.stringify(lager("tekk.geschmack", { gut: {}, raus: [] })));
+  startMarke("py_dateien");
   pyodide.runPython("import sys\nsys.path.insert(0, '/app')\nimport api");
   pyRuf = pyodide.runPython("api.ruf");
+  startMarke("py_import");
   T.info = py("info");
   try { py("einfluss", T.e.wuerfel_bewertungen !== false); } catch (e) { /* älterer Würfel ohne den Schalter */ }
   try { py("klaenge_stimmen", T.e.klaenge_stimmen !== false, null); } catch (e) { /* älterer Würfel ohne den Schalter */ }
   T.GI = {}; T.info.G.forEach((n, i) => { T.GI[n] = i; });
   T.PI = {}; T.info.P.forEach((n, i) => { T.PI[n] = i; });
+  startMarke("info");
   melden("Klänge", 0.85);
   await Promise.all(T.klaenge.werk.map((_, i) => klangLaden(i)));
+  startMarke("klaenge");
   let p = null;
   const alt = lager("tekk.aktuell", null);
   if (alt) { try { p = py("entpacken", alt); } catch (e) { p = null; } }
   if (!p) p = py("wuerfeln", null, T.e.stil, T.e.art);
   T.p = p;
+  startMarke("stand");
   await allesSenden();
+  startMarke("ton_moeglich");
   melden("Fertig", 1);
 }
 

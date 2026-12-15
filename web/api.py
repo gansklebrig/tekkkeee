@@ -540,5 +540,47 @@ _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechse
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 
 
+# ---- Speicherabbild (schneller Start ab 1.57): der Bau zieht ein Abbild des fertig gestarteten Würfels, die App lädt es ----
+def vor_abbild():
+    """Nur beim Bauen, direkt vor dem Abbild: einmal warm würfeln (füllt die Tabellen: Klang-Liste, Merkmale, Stimmung),
+    dann alles zurück auf Anfang – im Abbild steckt kein Geschmack und kein Track."""
+    import gc
+    p = wuerfeln(None, "Tekk", "Gemischt")
+    befehle(p)
+    entpacken(packen(p))
+    master_werte({"master_an": True}, p.get("stil") or "", 1, {"saat": p.get("saat") or 0, "hiphop_art": p.get("hiphop_art") or ""})
+    info()
+    geschmack._stand = None
+    geschmack.EINFLUSS = True
+    gc.collect()
+
+
+def nach_abbild():
+    """In der App, direkt nach dem Laden des Abbilds: Der Zufall stand im Abbild still – jeder Start würde sonst dieselben
+    Tracks würfeln. Alle Würfel neu mischen (der allgemeine und jeder eigene: wechsel._r, die Regie …) und den Geschmack
+    des Nutzers frisch aus /daten lesen lassen."""
+    import random
+    random.seed()
+    for name, modul in list(sys.modules.items()):
+        if not getattr(modul, "__file__", None) or not str(modul.__file__).startswith("/app/"):
+            continue
+        for wert in list(vars(modul).values()):
+            if isinstance(wert, random.Random):
+                wert.seed()
+            elif not isinstance(wert, (type, types.ModuleType, types.FunctionType)) and hasattr(wert, "__dict__"):
+                for innen in list(vars(wert).values()):
+                    if isinstance(innen, random.Random):
+                        innen.seed()
+    geschmack._stand = None
+    return True
+
+
+def abbild_probe():
+    return "tekk"
+
+
+_ERLAUBT["abbild_probe"] = abbild_probe
+
+
 def ruf(name, argumente):
     return json.dumps(_ERLAUBT[name](*json.loads(argumente)), ensure_ascii=False, separators=(",", ":"))

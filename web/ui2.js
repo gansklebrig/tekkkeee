@@ -1490,6 +1490,7 @@ starten((text, anteil) => {
 }).then(() => {
   zeichnen();
   $("#start").remove();
+  startMarke("bild"); startMarke("bedienbar"); startMarke("fertig");
   window.tekkBereit = true;
   webAppStarten();
   const u = updateStand();

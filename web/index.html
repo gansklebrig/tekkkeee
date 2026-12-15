@@ -12,6 +12,12 @@
 <link rel="apple-touch-icon" href="bild/symbol-180.png">
 <link rel="icon" type="image/png" href="bild/symbol-192.png">
 <title>Tekk-Maschine</title>
+<script>
+/* Start-Messung: Millisekunden seit dem Öffnen der Seite je Phase (☰ → Info „Start: … s“ und im Bericht). */
+window.tekkStart = { marken: {}, huelle: null };
+function startMarke(name) { if (!(name in tekkStart.marken)) tekkStart.marken[name] = Math.round(performance.now()); }
+startMarke("html");
+</script>
 <link rel="stylesheet" href="stil.css">
 </head>
 <body>
