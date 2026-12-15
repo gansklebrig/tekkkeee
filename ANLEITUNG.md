@@ -2615,3 +2615,21 @@ Der Würfel sucht sich jetzt den eingängigsten von fünf Hooks aus – und der 
   denselben Vier-Takter. Das ist für Techno und Psy stilgerecht, für Downtempo und Dub wäre mehr drin.
 - **Der Klang trägt die halbe Miete.** Ein Hook wirkt mit dem richtigen Lead-Klang; die Maschine wählt aus dem Vorrat (Synth des
   Kerns, freie Aufnahmen) – ein eigens gebauter Lead-Patch je Track entsteht nicht.
+
+## Neu in Version 1.41 – Genres geschärft: Instrumente vorn, Dub-Techno mit Puls
+
+- **Instrumente, Orchester, Verträumt:** spielt eine Aufnahme die Melodie oder die Akkorde, steht sie jetzt hörbar vorn. Bis 1.40
+  lag sie in Tekk, Techno und den Psy-Stilen 5–13 dB unter dem Ziel – der Hook war kaum zu hören, die Mischung bestand aus Kick
+  und Bass. Gefunden durch die erste Messung dieser Würfel-Arten (432 Tracks; 204 → 174 außerhalb der Korridore).
+- **Dub-Techno:** der Akkord schlägt in jedem Takt mindestens zweimal neben dem Schlag (elf Figuren), ein Schlag betont – so
+  schaukelt er sich mit dem Echo auf. Bass nur tief und rund, mit etwas Sättigung; keine Solo-Bläser als Melodie.
+- **Ambient-Techno:** Flächen-Aufnahmen 6 dB, Melodie-Aufnahmen 2 dB weiter vorn; eine Fläche ist nie eine kurz angerissene Aufnahme.
+- **Techno:** etwas weniger basslastig (Bass 1 dB zurück, Hats, Melodie und Stab 1 dB vor).
+- **Hi-Tech:** der Rolling-Arp kommt seltener (von dir zweimal schlecht bewertet).
+- **Echo-Antwort** nimmt nur noch rhythmische Motive (aus langen Tönen blieb sonst ein Zwei-Ton-Signal).
+- **Korrigiert aus 1.40:** die Intro-Andeutung des Hooks hängt nicht mehr an der Liedform (gleiche Saat = gleiche Muster in jeder
+  Form), ist nie dichter, als das Intro erlaubt (höchstens vier Töne), und entfällt in Synthwave und Darkwave. 1.40 kam deshalb
+  nie auf „Stabil“.
+- **Dieselbe Saat klingt anders als in 1.40**, wo eine Aufnahme Melodie oder Akkorde spielt (anders gemischt), und im Dub-Techno
+  (andere Akkordfigur, andere Klänge). Alte Projekte laden unverändert. Keine neue Bedienung, keine Rechenlast im Kern.
+- Einzelheiten und Zahlen: GENRES.md („Instrumente vorn“ und je Stil „Geschärft in 1.41“).

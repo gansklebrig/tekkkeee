@@ -132,7 +132,7 @@ ROLLEN = ("kick", "snare", "hat", "perc", "bass", "lead", "stab", "fx")
 _Z = {
     "Tekk":           (-6.5, -13.0, -16.5, -3.0, -4.5, -8.5, -13.5),
     "Hardtekk":       (-5.0, -12.0, -16.5, -2.0, -4.5, -7.5, -12.5),
-    "Techno":         (-7.0, -12.5, -15.5, -3.3, -3.8, -7.5, -16.5),
+    "Techno":         (-6.5, -11.0, -14.0, -4.3, -3.0, -6.5, -16.5),     # (ab 1.41: Bass 1 dB zurück, Hats/Percussion 1 dB vor – weniger basslastig)
     "Acid":           (-7.5, -13.5, -18.0, -4.5, -4.0, -10.5, -16.0),
     "Psy-Bounce":     (-7.5, -13.5, -17.5, -3.2, -5.0, -10.0, -15.0),
     "Ambient-Techno": (-9.5, -15.5, -18.0, -7.0, -9.0, -11.0, -18.0),
@@ -142,7 +142,7 @@ _Z = {
     "Psycore":        (-7.5, -12.5, -14.5, -3.0, -5.0, -10.5, -13.0),
     "Downtempo":      (-6.5, -14.0, -15.0, -3.5, -7.5, -13.0, -19.0),
     "Dub":            (None, None, None, -4.8, None, None, None),
-    "Dub-Techno":     (-10.0, -14.5, -16.0, -4.0, -10.5, -8.5, -19.0),
+    "Dub-Techno":     (-10.0, -13.0, -15.0, -4.0, -10.5, -7.5, -19.0),     # (ab 1.41: Hats/Percussion 1–1,5 dB und der Akkord 1 dB vor – weniger dumpf)
     "Synthwave":      (-6.0, -11.5, -9.5, -2.5, -6.0, -9.5, -13.5),
     "Darkwave":       (-6.2, -12.5, -9.5, -2.6, -5.5, -10.5, -14.0),
     "Hip-Hop":        (-3.5, -14.0, -16.0, -2.7, -8.0, -11.5, -19.0),
@@ -184,6 +184,18 @@ _SAMPLE_WAR = {
     "Dubstep": (-7.2, -18.5, -19.6, None, -14.0, -17.9, -23.7),
     "Glitch-Hop": (-7.8, -17.3, -16.2, None, -13.6, None, -20.0),
 }
+# Instrumente als Melodie und Akkorde (ab 1.41). Die Würfel-Arten Instrumente, Orchester, Verträumt, Dunkel, Minimal und Wild waren
+# bis 1.40 nie gemessen: dort spielt in Tekk, Techno, den Psy-Stilen und den Wellen eine Aufnahme, wo „Klassisch“ einen Synth hat –
+# und sie bekam dessen Ausgleich. Gemessen (4 Saaten je Stil und Art, werkzeug/abgleich.py --art …) lag die Melodie so 5–11 dB
+# und der Akkord/die Fläche 7–13 dB unter dem Ziel des Stils: der Hook war kaum zu hören, die Mischung bestand aus Kick und Bass
+# (über die Hälfte der Würfe außerhalb der Korridore, fast immer „Melodie zu leise“ und „zu basslastig“).
+# Der Nachtrag je Stil holt die Aufnahme heran – bewusst nicht ganz auf das Synth-Ziel (ein echtes Instrument trägt breiter und
+# länger als ein Synth-Lead: Melodie 2,5 dB, Akkorde/Flächen 4 dB darunter) und höchstens +7 bzw. +6 dB.
+SAMPLE_NACH = {
+    "lead": {"Ambient-Techno": 2.0, "Tekk": 6.5, "Hardtekk": 5.0, "Techno": 5.0, "Psy-Bounce": 4.0, "Psytrance": 4.5, "Dark Psy": 5.0, "Psycore": 2.0},
+    "stab": {"Tekk": 6.0, "Hardtekk": 6.0, "Techno": 5.0, "Acid": 3.5, "Psy-Bounce": 3.0, "Psytrance": 3.5, "Ambient-Techno": 6.0,
+             "Synthwave": 3.5, "Darkwave": 2.0, "Glitch-Hop": 2.5},
+}
 TRIMM_S = {}
 for _stil, _w in _SAMPLE_WAR.items():
     TRIMM_S[_stil] = {}
@@ -191,10 +203,13 @@ for _stil, _w in _SAMPLE_WAR.items():
         _z = ZIEL[_stil].get(_rolle)
         if _z is None:
             continue
+        _nach = SAMPLE_NACH.get(_rolle, {}).get(_stil, 0.0)
         if _war is not None:
-            TRIMM_S[_stil][_rolle] = round(_z - _war, 1)
-        elif _rolle in TRIMM[_stil]:                     # (in den 12 Saaten kam die Rolle nur als Synth vor: derselbe Ausgleich)
-            TRIMM_S[_stil][_rolle] = TRIMM[_stil][_rolle]
+            TRIMM_S[_stil][_rolle] = round(_z - _war + _nach, 1)
+        elif _rolle in TRIMM[_stil]:                     # (in den 12 Saaten kam die Rolle nur als Synth vor: derselbe Ausgleich + Nachtrag)
+            TRIMM_S[_stil][_rolle] = round(TRIMM[_stil][_rolle] + _nach, 1)
+        elif _nach:
+            TRIMM_S[_stil][_rolle] = _nach
 VMAX = 1.3                                              # höchster Spur-Pegel nach dem Abgleich (der Regler geht bis 1,5)
 KICK_ET = {"dub": -12.5, "ruhig": -12.5, "hiphop": -12.5}   # so viel Tiefbass-Energie darf eine gepegelte Kick mitbringen (dB, siehe „et“)
 KICK_ET_SONST = -15.0

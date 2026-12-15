@@ -174,6 +174,10 @@ def aus_muster(mu, skala):
     for k, s in enumerate(mu["spuren"][5][:L5]):
         if s:
             st, c = melodie._stufe_von(int(s[1]), skala)
+            if len(melodie.SKALEN.get(skala) or melodie.MOLL) != 7 and c == 0:
+                # Leitern mit fünf Tönen: mehrere Stufen klingen gleich – es zählt die, als die der Ton gemeint sein kann (Akkordton zuerst)
+                gleich = [i for i in range(st - 2, st + 3) if melodie.halbton(i, 0, skala) == int(s[1])]
+                st = next((i for i in gleich if i % 7 in AKKORD), st)
             noten.append({"p": k, "d": max(1, int(s[2])), "s": st, "c": c})
     if noten:                                          # (die Oktavlage zählt nicht: auf den tiefsten Grundton bezogen)
         o = min(n["s"] for n in noten) // 7 * 7

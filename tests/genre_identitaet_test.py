@@ -152,6 +152,48 @@ pruef(all(generator.STILE[s].get("mastering") and generator.erzeugen(s, saat=1)[
       "jeder Stil nennt ein Mastering-Profil (STILE[…][\"mastering\"], im Projekt p[\"mastering\"])")
 pruef(all(f"## {s}" in md for s in generator.STIL_NAMEN), "GENRES.md beschreibt jeden Stil")
 
+print("5. Geschärft in 1.41: Dub-Techno-Akkord, Klang-Vorräte, Instrumente im Vordergrund")
+import schliff  # noqa: E402
+dt = [generator.erzeugen("Dub-Techno", saat=8000 + s) for s in range(30)]
+
+
+def _akkord_je_takt(p):
+    sp = p["muster"][2]["spuren"][6][:32]
+    return [sum(1 for k in range(16 * t, 16 * t + 16) if sp[k]) for t in (0, 1)], [k % 16 for k in range(32) if sp[k]]
+
+
+voll = [_akkord_je_takt(p) for p in dt if p["spuren"][6]["name"] == "Akkord"]
+dicht = sum(1 for je, _ in voll if sum(je) >= 3)
+pruef(len(voll) >= 20 and dicht >= 0.75 * len(voll) and all(sum(je) >= 1 for je, _ in voll),
+      f"Dub-Techno: der Akkord ist der Puls – im vollen Teil mindestens drei Schläge in zwei Takten ({dicht} von {len(voll)} Würfen; der Rest: Bauart „Frage und Antwort“/Luftloch)")
+pruef(all(k % 4 != 0 for _, wo in voll for k in wo), "… und immer neben dem Schlag (nie auf einem Viertel)")
+roh = [generator.stab_ruhig(__import__("random").Random(s), 3) for s in range(60)]
+pruef(all(sum(1 for k in x if k < 16) >= 2 and all(k % 4 for k in x) and any(v[0] >= 100 for v in x.values()) and any(v[0] < 100 for v in x.values()) for x in roh),
+      "die Figur selbst: je Takt mindestens zwei Schläge, einer betont, die anderen leiser (so schaukelt das Echo)")
+fremd_bass = [p["spuren"][4].get("eigen") for p in dt if any(w in (p["spuren"][4].get("eigen") or "") for w in ("Kontrabass", "Jazzbass")) and "Bass" not in p["ausreisser"]]
+pruef(not fremd_bass, f"Dub-Techno: kein Kontrabass, kein Jazzbass (tief und rund) {fremd_bass[:2]}")
+fremd_mel = [p["spuren"][5].get("eigen") for p in dt if (p["spuren"][5].get("eigen") or "").startswith("frei/blas ") and p["spuren"][5]["name"] not in p["ausreisser"]]
+pruef(not fremd_mel, f"Dub-Techno: keine Solo-Bläser als Melodie {fremd_mel[:2]}")
+kurz = []
+for stil_ in ("Ambient-Techno", "Tekk", "Techno", "Synthwave", "Psytrance"):
+    for art_ in ("Orchester", "Instrumente", "Verträumt"):
+        for s in range(12):
+            p = generator.erzeugen(stil_, saat=8100 + s, art=art_)
+            e_ = p["spuren"][6].get("eigen") or ""
+            if p["spuren"][6]["name"] == "Fläche" and (" kurz" in e_ or "Pizzicato" in e_):
+                kurz.append((stil_, art_, e_))
+pruef(not kurz, f"eine Fläche ist nie eine kurz angerissene Aufnahme {kurz[:2]}")
+for stil_ in ("Tekk", "Techno", "Psytrance", "Dark Psy", "Psy-Bounce", "Hardtekk"):
+    pruef(schliff.TRIMM_S[stil_]["lead"] >= schliff.TRIMM[stil_].get("lead", 0.0) + 4.0,
+          f"{stil_}: eine Aufnahme als Melodie steht {schliff.TRIMM_S[stil_]['lead'] - schliff.TRIMM[stil_].get('lead', 0.0):.1f} dB weiter vorn als der Ausgleich des Synths")
+lauter = []
+for stil_ in ("Tekk", "Psytrance", "Dark Psy"):
+    for s in range(8):
+        k_, i_ = generator.erzeugen(stil_, saat=8200 + s), generator.erzeugen(stil_, saat=8200 + s, art="Instrumente")
+        if i_["spuren"][5]["p"].get("typ", 0) < 0.5:
+            lauter.append(i_["spuren"][5]["p"]["vol"] / max(0.01, i_["spuren"][0]["p"]["vol"]))
+pruef(lauter and sum(lauter) / len(lauter) >= 0.45, f"Instrumente: die Melodie-Aufnahme steht im Mittel bei {sum(lauter) / max(1, len(lauter)):.2f} des Kick-Pegels (vorher um 0,3)")
+
 print(f"({time.time() - t0:.1f} s)")
 if fehler:
     print(f"Genre-Identität: {len(fehler)} Fehler")

@@ -602,7 +602,7 @@ LEADARTEN = {
                        klang=dict(wave=1, cut=(0.46, 0.58), res=(0.38, 0.52), envmod=(0.4, 0.55), fdecay=(0.15, 0.25), decay=0.3, rel=0.06,
                                   glide=0.08, dly=0.38, rev=0.2, fat=0.5),
                        text="Hook, der zwischen den Oktaven springt"),
-    "Echo-Antwort": dict(typen=("hook", "lang"), fig="echo", ziel=69,
+    "Echo-Antwort": dict(typen=("hook", "stab", "riff", "hypno"), fig="echo", ziel=69,
                          klang=dict(wave=1, cut=(0.5, 0.6), res=(0.32, 0.46), envmod=(0.45, 0.55), fdecay=(0.12, 0.2), decay=0.22, rel=0.05,
                                     dly=0.55, rev=0.3, fat=0.4),
                          text="kurzer Ruf, das Echo antwortet in der Pause"),
@@ -679,7 +679,7 @@ STIL_LEADS = {
     "Psy-Bounce": [("Acid-Riff", 26), ("Oktav-Hook", 26), ("Echo-Antwort", 18), ("Hupe", 14), ("Rolling-Arp", 16)],
     "Dark Psy": [("Stab-Reibung", 26), ("Kletterer", 24), ("Rückwärts", 16), ("Echo-Antwort", 12), ("Ruf", 12), ("Rolling-Arp", 10)],
     "Psycore": [("Raser", 45), ("Tragend", 40), ("Ruf", 15)],
-    "Hi-Tech": [("Zwitscher", 50), ("Oktav-Hook", 18), ("Rolling-Arp", 18), ("Echo-Antwort", 14)],
+    "Hi-Tech": [("Zwitscher", 54), ("Oktav-Hook", 22), ("Rolling-Arp", 8), ("Echo-Antwort", 16)],
     "Techno": [("Hypno", 60), ("Echo-Antwort", 20), ("Oktav-Hook", 20)],
     "Acid": [("Acid-Riff", 80), ("Hypno", 20)],
     "Tekk": [("Lead-Hook", 40), ("Hupe", 35), ("Oktav-Hook", 25)],
@@ -1519,14 +1519,15 @@ def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, re
     return dict(motiv=motiv, form=form, ger=ger, ger2=ger2, art_r=art_r, fig=fig, hook=hook, r=r, saat_figur=saat_figur)
 
 
-ANDEUTUNG_AUS = ("Dub",)                 # (im Dub gehört das Intro dem Riddim – die Melodica kommt mit ihrem Einsatz)
+# (im Dub gehört das Intro dem Riddim – die Melodica kommt mit ihrem Einsatz; die Wellen beginnen mit der ganzen Linie oder gar nicht)
+ANDEUTUNG_AUS = ("Dub", "Synthwave", "Darkwave")
 
 
-def _andeuten(p, stil, ger, kand, art_r, skala, lage):
+def _andeuten(p, stil, ger, kand, art_r, skala, lage, hoechstens=4):
     """Der Hook kündigt sich an (ab 1.40): hat das Intro (Variation 1) keine Melodie, spielt es leise den Kopf des Hooks – nur den
     ersten Takt von vieren, in der Spielweise des Hooks. So ist der Hook im Drop ein Wiedersehen, kein Fremder."""
     mu = p["muster"][0]
-    if stil in ANDEUTUNG_AUS or mu["len"] != 32 or any(mu["spuren"][5]) or 0 not in (p.get("kette") or [])[:1]:
+    if stil in ANDEUTUNG_AUS or mu["len"] != 32 or any(mu["spuren"][5]):     # (hängt nicht an der Liedform: dieselbe Saat, dieselben Muster)
         return
     if not any(any(m["spuren"][5]) for m in p["muster"][1:13]):
         return
@@ -1535,10 +1536,13 @@ def _andeuten(p, stil, ger, kand, art_r, skala, lage):
         return
     fig = kand["fig"] if kand["fig"] not in ("arp16", "raser", "gatepad", "akkord_arp") else "tragend"
     noten = FIGUREN[fig](kopf, _random.Random(kand["saat_figur"]), 16, art_r)
-    noten = [n for n in noten if n["p"] < 14][:6]
+    noten = [n for n in noten if n["p"] < 14]
     bass = mu["spuren"][4]
-    noten = richten(noten, skala, {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}, _bass_toene(bass, mu["len"]), _reibt_fuer(p))
-    if len(noten) >= 2:
+    neben = {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}
+    noten = richten(noten, skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p))
+    if len(noten) > hoechstens:                          # nie dichter, als die Energie des Intros erlaubt (Arrangeur) – die ersten Töne des Kopfs
+        noten = richten(sorted(noten, key=lambda n: n["p"])[:hoechstens], skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p))
+    if 2 <= len(noten) <= hoechstens:
         schreiben(mu, noten, 64, skala, 0.62, lage)
 
 
@@ -1631,7 +1635,7 @@ def satz(p, stil, saat=None):
         staerke = {"anfang": 0.82, "ausklang": 0.85, "keim": 0.92, "keim2": 0.92, "keim3": 0.9, "gehalten": 0.88, "steigend": 0.9,
                    "steigend2": 0.95, "gipfel": 1.05}.get(rolle, 1.0)
         schreiben(mu, noten, laenge, skala, staerke, lage)
-    _andeuten(p, stil, ger, kand, art_r, skala, lage)
+    _andeuten(p, stil, ger, kand, art_r, skala, lage, min(4, grenze_.get(0, 4)))
     p["melodie"] = {"art": art, "motiv": motiv.name, "quelle": motiv.quelle, "form": form, "zitat": zitat,
                     "text": la.get("text", "")}
     if ohrwurm is not None:

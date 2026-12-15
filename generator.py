@@ -518,6 +518,11 @@ def flaeche_form(r, bewegt=0.5):
     return {pos: schritt(vel=88 if pos % 16 == 0 else 80, laenge=ln) for pos, ln in f.items()}
 
 
+# Dub-Techno-Akkordfiguren (Schritte im Takt, nie auf einem Viertel): Offbeat-Achtel · nach der Eins und vor der Drei · drei Schläge
+# versetzt · die klassische „und“ nach Zwei und Vier …
+DUBTECHNO_AKKORD = ([2, 10], [3, 11], [6, 14], [3, 9], [2, 6, 10, 14], [3, 6, 11], [2, 7, 10], [3, 10, 14], [6, 9, 14], [2, 10, 13], [3, 7, 11, 14])
+
+
 def stab_ruhig(r, ruhig):
     """Akkord-Spur der ruhigen Stile: Dub = kurze Schläge neben dem Schlag (das Echo macht den Rest), sonst lange Fläche."""
     if ruhig == 1:
@@ -530,8 +535,19 @@ def stab_ruhig(r, ruhig):
         elif form == "bubble":                         # die Orgel blubbert dazwischen auf den Achteln
             s.update({i: schritt(vel=62, laenge=1) for i in (2, 6, 10, 14, 18, 22, 26, 30)})
         return s
-    v = r.choice([[3], [6], [3, 11], [2, 10], [6, 14], [3, 9]])
-    return {takt * 16 + p_: schritt(vel=r.choice([80, 92, 104]), laenge=r.choice([1, 2])) for takt in range(2) for p_ in v if takt == 0 or r.random() < 0.8}
+    # Dub-Techno (ab 1.41): der Akkord ist der Puls des Stils – er schlägt in jedem Takt mindestens zweimal neben dem Schlag, in einer
+    # festen Figur (Offbeat-Achtel, drei-drei-zwei versetzt, „Antwort auf die Kick“), mit einem betonten und leiseren Schlägen: so
+    # schaukelt er sich mit dem Echo auf. Vorher fiel oft nur ein Schlag je Takt – der Würfel klang dann hohl (untere Mitten leer).
+    v = r.choice(DUBTECHNO_AKKORD)
+    betont = r.choice(v)
+    lang = r.choice([1, 2])
+    s = {}
+    for takt in range(2):
+        for p_ in v:
+            if takt == 1 and p_ != betont and r.random() < 0.15:      # im zweiten Takt fehlt manchmal ein leiser Schlag (Atem)
+                continue
+            s[takt * 16 + p_] = schritt(vel=r.choice([104, 110]) if p_ == betont else r.choice([84, 90, 96]), laenge=lang)
+    return s
 
 
 def fx_ruhig(r):
@@ -1218,6 +1234,8 @@ def _art_klaenge(r, projekt, stil, setz):
         if stil == "Ambient-Techno" and not lang:                # Ambient-Techno: die Flächen liegen immer lang
             namen, lang = INSTR_FLAECHE, True
         k = passend(namen, 34, 76)
+        if lang:                                                 # (ab 1.41) eine Fläche liegt – kurz angerissene Aufnahmen tragen sie nicht
+            k = [x for x in k if " kurz" not in x and "Pizzicato" not in x] or k
         if k:
             setz(6, "Fläche" if lang else "Akkord", r.choice(k), "ton", mal=0.7 if lang else 0.85, rev=0.5 * d["hall"] + 0.1, dly=0.2 if lang else 0.5,
                  sc=0.45, pan=0.12, decay=1.0 if lang else 0.5, **mehr)
@@ -1792,6 +1810,11 @@ DUB_MELODIE = ["blas Melodica", "blas Posaune", "blas Trompete", "blas Tenorsax"
                "taste Orgel", "blas Trompete Dämpfer"]
 DUB_FX = ["fx Dub Sirene", "fx Handsirene", "fx Federhall", "fx Echo Tropfen", "fx Bandstopp", "fx Sog"]
 DUB_BASS = ["bass Dub", "bass Sub", "bass Warm", "bass E-Bass", "bass Orgelbass", "bass Jazzbass"]
+# Dub-Techno (ab 1.41): tief und rund – kein gezupfter oder gestrichener Kontrabass, kein Jazzbass (die trugen unten nicht: „hohl“);
+# die Melodie ist ein Ton im Echo (Tasten, Glöckchen, Schlagwerk, Zupfer) – keine Solo-Bläser, kein Sitar-Raga
+DUBTECHNO_BASS = ["bass Sub", "bass Dub", "bass Warm", "bass Reese weich", "bass FM Tief", "bass E-Bass"]
+DUBTECHNO_MELODIE = ["taste Rhodes", "taste E-Piano", "taste Wurli", "taste Digitalpiano", "taste Flügel leise", "saite Zupfer", "saite Harfe", "saite Volksharfe",
+                     "ton Kalimba", "ton Glöckchen weich", "ton Vibraphon", "ton Marimba", "ton Mbira", "ton Zungentrommel", "ton Handpan weich"]
 
 
 def _klaenge_ruhig(r, projekt, stil, setz):
@@ -1823,7 +1846,7 @@ def _klaenge_ruhig(r, projekt, stil, setz):
         setz(1, "Rim" if d["ruhig"] >= 2 else "Snare", nimm(art["snare"], "snare/Rim"), "snare", mal=0.9, rev=0.35 * hall, dly=0.25 if d["ruhig"] >= 2 else 0.05)
     setz(2, "Hat", nimm(art["hat"], "hat/Zu"), "hat", pan=-0.15, cut=0.9, var=0.2, sc=0.1)
     setz(3, "Perc", nimm(RUHIG_PERC, "perc/Rim"), "perc", pan=0.2, rev=0.3 * hall, dly=r.choice([0, 0.2, 0.35]), var=0.2)
-    baesse = [k for k in _da(DUB_BASS if d["ruhig"] == 2 else RUHIG_BASS) if hoehe(k, 24, 46)]
+    baesse = [k for k in _da(DUB_BASS if d["ruhig"] == 2 else (DUBTECHNO_BASS if d["ruhig"] == 3 else RUHIG_BASS)) if hoehe(k, 24, 46)]
     satte = [k for k in _da(["bass Satt"]) if hoehe(k, 24, 46)]
     w_ = r.random()
     if satt and satte and w_ < 0.4:
@@ -1832,10 +1855,12 @@ def _klaenge_ruhig(r, projekt, stil, setz):
         setz(4, "Bass", typ=1, wave=0, okt=0, cut=0.3, res=0.15, envmod=0.25, fdecay=0.35, decay=0.85, rel=0.15, sub=0.9, fat=0.35,
              drive=0.15, vol=0.9, sc=0.15)
     elif baesse and r.random() < 0.85:
-        setz(4, "Bass", r.choice(baesse), "ton", mal=1.6 if satt else 1.5, sc=0.15 if satt else (0.3 if d["ruhig"] != 2 else 0.1), cut=0.85)
+        setz(4, "Bass", r.choice(baesse), "ton", mal=1.6 if satt else 1.5, sc=0.15 if satt else (0.3 if d["ruhig"] != 2 else 0.1), cut=0.85,
+             **({"drive": 0.14} if d["ruhig"] == 3 else {}))     # Dub-Techno (ab 1.41): etwas Sättigung – Obertöne füllen die unteren Mitten
     else:
-        setz(4, "Bass", typ=1, wave=r.choice([0, 1]), okt=0, cut=0.3, res=0.2, envmod=0.3, fdecay=0.3, decay=0.6, rel=0.12, sub=0.8, vol=0.85, sc=0.3)
-    melo = [k for k in _da(DUB_MELODIE if d["ruhig"] == 2 else RUHIG_MELODIE) if hoehe(k, 52, 80)]
+        setz(4, "Bass", typ=1, wave=r.choice([0, 1]), okt=0, cut=0.3, res=0.2, envmod=0.3, fdecay=0.3, decay=0.6, rel=0.12, sub=0.8, vol=0.85, sc=0.3,
+             **({"drive": 0.14} if d["ruhig"] == 3 else {}))
+    melo = [k for k in _da(DUB_MELODIE if d["ruhig"] == 2 else (DUBTECHNO_MELODIE if d["ruhig"] == 3 else RUHIG_MELODIE)) if hoehe(k, 52, 80)]
     setz(5, "Melodie", r.choice(melo) if melo else "perc/Handpan", "ton", mal=1.0, rev=0.45 * hall, dly=r.choice([0.25, 0.4, 0.5]), pan=r.uniform(-0.25, 0.25), sc=0.15)
     fl = [k for k in _da(art["fl"]) if klang.stimmung(k, grundton) is not None]
     breit = [k for k in _da(["atmo Satt Fläche"]) if klang.stimmung(k, grundton) is not None]
@@ -1843,7 +1868,8 @@ def _klaenge_ruhig(r, projekt, stil, setz):
         fl = breit
     dub = d["ruhig"] >= 2
     setz(6, "Akkord" if dub else "Fläche", r.choice(fl) if fl else "perc/Handpan", "ton", mal=0.8 if dub else 0.7,
-         rev=0.5 * hall, dly=0.75 if dub else 0.2, sc=(0.2 if satt else 0.35) if d["ruhig"] != 2 else 0.1, pan=0.12, cut=0.8 if dub else 1.0)
+         rev=0.5 * hall, dly=0.75 if dub else 0.2, sc=(0.2 if satt else 0.35) if d["ruhig"] != 2 else 0.1, pan=0.12,
+         cut=(0.88 if d["ruhig"] == 3 else 0.8) if dub else 1.0)     # (Dub-Techno ab 1.41: der Akkord etwas offener – er war oft zu dumpf)
     setz(7, "FX", nimm(DUB_FX if d["ruhig"] == 2 else RUHIG_FX, "fx/Crash"), "fx", mal=0.7, rev=0.5, dly=0.5)
     projekt["g"].update(dly_fb=r.uniform(0.55, 0.72) if dub else 0.45, dly_time=r.choice([2, 3, 3]) if dub else r.choice([3, 4]))
     if satt:                                           # ein Hauch Band-Sättigung über allem: dichter, wärmer

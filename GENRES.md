@@ -62,6 +62,22 @@ Jeder Stil hat am Ende seines Abschnitts den Absatz **„Mischung · Raum · Bre
 Für alle: −12 LUFS (± 1), nie über −1 dBTP, kein Gleichanteil, Seite unter 120 Hz mindestens 25 dB unter der Mitte,
 Korrelation im Mittel ≥ 0,35, die Kick höchstens drei Viertel der Mischung, Schärfe (6–10 kHz) höchstens −16 dB.
 
+## Für alle Stile: Instrumente vorn (ab 1.41)
+
+Die Würfel-Arten Instrumente, Orchester, Verträumt, Dunkel, Minimal und Wild waren bis 1.40 nie gemessen (`werkzeug/abgleich.py
+--art …`). Die erste Messung (4 Saaten je Stil und Art, 432 Tracks) zeigte: 204 außerhalb der Korridore – fast immer „Melodie zu
+leise“ und „zu basslastig“. Ursache: wo „Klassisch“ einen Synth hat, spielt dort eine Aufnahme – und sie bekam den Pegel-Ausgleich
+des Synths. Die Melodie lag 5–11 dB, der Akkord/die Fläche 7–13 dB unter dem Ziel des Stils (Tekk, Hardtekk, Techno, Psy-Bounce,
+Psytrance, Dark Psy, Psycore; Akkorde auch Acid, Ambient-Techno, Synthwave, Darkwave, Glitch-Hop).
+
+- **Nachtrag je Stil** (`schliff.SAMPLE_NACH`): Melodie-Aufnahmen +2 … +6,5 dB, Akkord-/Flächen-Aufnahmen +2 … +6 dB – bewusst
+  nicht ganz auf das Synth-Ziel (ein Instrument trägt breiter und länger).
+- **Eine Fläche ist nie eine kurz angerissene Aufnahme** („… kurz“, Pizzicato) – vorher konnte im Orchester eine kurze Posaune die
+  Fläche spielen.
+- Ergebnis derselben Messung: 174 statt 204 Ausreißer; die Melodie-Aufnahme steht in Tekk bei −8 statt −15 dB gegen die Kick, in
+  Psytrance bei −9 statt −13, in Dark Psy bei −7 statt −12. Der Rest liegt meist 1–3 dB neben einem Korridor, der für Synths gebaut
+  ist – das ist Absicht, nicht nachgeregelt.
+
 ## Für alle Stile: Melodie und Bass
 
 - **Melodie = Motiv.** Ein kurzer Haken, der wiederkehrt (Frage und Antwort, Sequenz); auf den betonten Zählzeiten stehen
@@ -156,7 +172,7 @@ Gewürfelt nach Gewicht; die Bauarten Erzähler, Lauf, Arpeggio, Weite und Gesan
 | Psy-Bounce | Acid-Riff (26) · Oktav-Hook (26) · Echo-Antwort (18) · Hupe (14) · Rolling-Arp (16) |
 | Dark Psy | Stab-Reibung (26) · Kletterer (24) · Rückwärts (16) · Echo-Antwort (12) · Ruf (12) · Rolling-Arp (10) |
 | Psycore | Raser (45) · Tragend (40) · Ruf (15) |
-| Hi-Tech | Zwitscher (50) · Oktav-Hook (18) · Rolling-Arp (18) · Echo-Antwort (14) |
+| Hi-Tech | Zwitscher (54) · Oktav-Hook (22) · Rolling-Arp (8) · Echo-Antwort (16) |
 | Techno | Hypno (60) · Echo-Antwort (20) · Oktav-Hook (20) |
 | Acid | Acid-Riff (80) · Hypno (20) |
 | Tekk | Lead-Hook (40) · Hupe (35) · Oktav-Hook (25) |
@@ -282,6 +298,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
 
 - **Tempo** 128–136 BPM · **Mastering** `Druck`
 - **Pflicht:** gerade Kick · Clap/Snare auf Zwei und Vier · offene Hat auf dem „und“ · **tiefer Off-Beat-Bass, der nachklingt**
+- **Geschärft in 1.41:** Bass 1 dB zurück, Hats/Percussion/Snare 0,5–1 dB und Melodie/Stab 1 dB vor – der Anteil unter 200 Hz fällt von rund 82 auf 80 %; mehr wäre ein Eingriff in den Charakter (die Kick trägt allein die halbe Mischung).
   („Rumpeln“) · eine kurze, trockene **Sequenz** (wenig Resonanz) statt Acid-Linie, Stabs mit Echo
 - **Verbote:** Psy-Effekt · rollender Bass · **gleitende Töne** (das ist Acid)
 - **Übergänge:** Filter-Tunnel, Morphen, Staffel
@@ -309,6 +326,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
 
 - **Tempo** 112–124 BPM · **Mastering** `Weit`
 - **Pflicht:** weiche gerade Kick · **Flächen, die lang liegen** (auch Würfel-Arten bringen nur lange Flächen) · ein weiches
+- **Geschärft in 1.41:** eine Aufnahme als Fläche steht 6 dB, eine als Melodie 2 dB weiter vorn (in den Instrument-Arten bestand die Mischung sonst aus Kick und Sub); Flächen liegen immer lang (keine kurz angerissenen Aufnahmen); das Intro deutet den Hook an.
   Instrument statt Acid
 - **Verbote:** Psy-Effekt · Acid-Linie · Zerre · Bauarten Halbzeit, Bruch, Versetzt
 - **Übergänge:** Abbau, Kaskade, lange Blenden
@@ -338,6 +356,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
 
 - **Tempo** 178–198 BPM · **Mastering** `Hart`
 - **Pflicht:** **Snare auf den Off-Beats** · der zwitschernde Synth-Lead mit Wirbeln und Oktavsprüngen (bleibt immer der Synth) ·
+- **Geschärft in 1.41:** Rolling-Arp seltener (8 statt 18 – zweimal schlecht bewertet), dafür mehr Zwitscher und Oktav-Hook.
   Psy-Effekt
 - **Verbote:** Swing · Dur
 - **Übergänge:** Wirbel, Morphen, Aufbau
@@ -456,6 +475,7 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
 
 - **Tempo** 114–124 BPM · **Mastering** `Weit`
 - **Pflicht:** gerade, weiche Kick · **Dub-Akkorde neben dem Schlag** mit langem Echo · viel Hall
+- **Geschärft in 1.41:** der Akkord ist der Puls – jede Figur schlägt je Takt mindestens zweimal neben dem Schlag (Offbeat-Achtel, drei versetzte Schläge, „und“ nach Zwei und Vier …), ein Schlag betont, die anderen leiser; vorher fiel oft nur ein Schlag je Takt (hohl in den unteren Mitten). Bass nur tief und rund (Sub, Dub, Warm, Reese weich, FM tief, E-Bass – kein Kontrabass, kein Jazzbass) mit etwas Sättigung; Melodie ein Ton im Echo (Tasten, Glöckchen, Schlagwerk, Zupfer – keine Solo-Bläser); Akkord etwas offener, Hats und Akkord 1–1,5 dB weiter vorn.
 - **Verbote:** Psy-Effekt · Acid-Linie · Bauarten Halbzeit und Bruch
 - **Übergänge:** Kaskade, Abbau, Nebel
 - **Mischung · Raum · Breite · Timing (ab 1.39):** tief und dunkel – die Akkorde sind der Klang des Stils und stehen jetzt 7 dB weiter vorn im großen, gedämpften Raum; die Kick weich darunter. *Pegel gegen die Kick (dB):* Snare −10,0 · Hats −14,5 · Bass −4,0 · Melodie −10,5 · Akkorde/Fläche −8,5. *Raum:* Vorverzögerung 28 ms, Hochpass 180 Hz, Ducking 35 %, Dämpfung 60 %, Hats 10 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 55 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* leicht zurückgelehnt – Snare, Hats, Percussion bis 2,0 ms später.
