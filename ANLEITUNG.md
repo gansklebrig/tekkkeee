@@ -2748,3 +2748,13 @@ Griffe, kein Menü. (Der Bordun und die Gegenstimme lassen am meisten Platz, die
   liegt gemessen meist 4–8 dB unter der Melodie (70 von 90 Würfen, Mittel 6,5 dB), in einzelnen Würfen weniger oder mehr.
 - Werkzeug für Hörproben: `python3 werkzeug/bogen_hoerprobe.py ORDNER` (je Stil derselbe Track als Kurz, Bögen, Bögen mit
   zweiter Stimme) · Messung: `werkzeug/abgleich.py --methode bogen --zweit immer`.
+
+## Neu in Version 1.45
+
+- Nachtrag zu 1.44 (Melodie-Bögen und zweite Stimme): das Hörproben-Werkzeug `werkzeug/bogen_hoerprobe.py` schreibt die
+  Bogen-Messung jetzt unter eigenem Namen in `messwerte.json` (sie wurde von den Messwerten der Fassung „Bögen“ überschrieben).
+  Am Klang und an der Bedienung ändert sich nichts.
+- Der Test „Kurz = 1.43 Note für Note“ vergleicht die Anzeige-Zahl „eingängig … %“ nicht mehr mit: sie ist eine gerundete
+  Summe und fällt je nach Python-Fassung in der zweiten Stelle anders aus (ein Wurf von 216 – schon in 1.43). Die Noten sind
+  unter Python 3.11 und 3.13 gleich; die Prüfsummen stammen jetzt direkt aus dem Stand 1.43.
+- 1.44 selbst kam deshalb nicht auf „Stabil“ – mit 1.45 kommen Bögen und zweite Stimme auch dort an.

@@ -52,7 +52,12 @@ def pruef(ok, text):
 
 
 def summe(p):
+    """Prüfsumme des ganzen Tracks – ohne die neuen Angaben und ohne die Anzeige-Zahl „eingängig … %“ (melodie.punkte): die ist
+    eine gerundete Summe von Kommazahlen und fällt je nach Python-Fassung (sum() rechnet ab 3.12 genauer) in der zweiten Stelle
+    anders aus. Die Noten hängen nicht daran."""
     p = {k: v for k, v in p.items() if k not in NEU}
+    if isinstance(p.get("melodie"), dict):
+        p["melodie"] = {k: v for k, v in p["melodie"].items() if k != "punkte"}
     return hashlib.sha256(json.dumps(p, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
 
 
