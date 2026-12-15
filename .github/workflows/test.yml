@@ -58,6 +58,8 @@ jobs:
         run: python3 tests/wahl_test.py
       - name: Melodien und Variationen (singbar, Phrasen mit Antwort, Dichte, Ketten-Folgen je Stil)
         run: python3 tests/melodie_test.py
+      - name: Eingängigkeit (Messung unterscheidet, neue Haken, bester Kandidat fest je Saat, Vielfalt, Hook im Intro und im Breakdown)
+        run: python3 tests/ohrwurm_test.py
       - name: Wie ein fertiges Lied (zwei Takte mit Plan, Fills, Liedformen mit Spannungskurve, Übergänge, Entwicklung, gehaltene Melodien, Begrenzer, Rechenlast)
         run: python3 tests/lied_test.py
       - name: Nie still, solange Musik läuft (alle Stile, Variationen, Lieder mit Übergängen – kein Fenster von 300 ms unter −45 dBFS)

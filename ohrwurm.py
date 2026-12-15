@@ -161,6 +161,8 @@ def werte(noten, laenge=64, art=None):
     w = dict(rhythmus=rhy, profil=profil, akkord=akkord, kontur=kontur, gipfel=gipfel, atem=atem, form=form, kopf=kopf)
     gew = GEWICHT_LUFT if kl == "luft" else GEWICHT
     w["punkte"] = sum(gew[k_] * w[k_] for k_ in gew)
+    if toene < 3 and art != "Hypno":                   # ein, zwei Töne sind ein Signal, kein Hook (Techno-Hypnose ausgenommen)
+        w["punkte"] *= 0.85
     return w
 
 
@@ -206,7 +208,7 @@ def waehlen(kandidaten, saat_text):
     r = _random.Random(saat_text + "/ohrwurm")
     beste, wert = 0, -1.0
     for i, k in enumerate(kandidaten):
-        x = werte(k[0], k[1], k[2])["punkte"] + r.uniform(0.0, 0.06)
+        x = werte(k[0], k[1], k[2])["punkte"] + r.uniform(0.0, 0.08)
         if x > wert:
             beste, wert = i, x
     return beste
@@ -220,15 +222,15 @@ def waehlen(kandidaten, saat_text):
 # ---------------------------------------------------------------------------------------------------------
 HAKEN = {
     "psy": [
-        ("Fragezeichen", "hook", "5 . 5 . | . . 8 . | 7 . 5 . | . . . . | 5 . 5 . | . . 8 . | 10 . 8 . | . . . ."),
-        ("Sprungbrett", "hook", "1 . . . | 1 . 5 . | . . 5 . | 3 . . . | 1 . . . | 1 . 5 . | . . 8 . | 7 . 5 ."),
+        ("Fragezeichen", "hook", "5 . 5 . | . . 8 . | . . 7 . | 5 . . . | 5 . 5 . | . . 8 . | . . 10 . | 8 . . ."),
+        ("Sprungbrett", "hook", "1 . . . | 1 . 5 . | . . 5 . | 3 . . . | 1 . . . | 1 . 5 . | . . 8 . | 5 . 3 ."),
         ("Dreiklang-Ruf", "hook", "8 . . . | . . 5 . | 8 . . . | . . 3 . | 8 . . . | . . 5 . | 3 . 2 . | 1 . . ."),
         ("Wippe", "hook", "3 . 3 . | 5 . . . | . . 3 . | 1 . . . | 3 . 3 . | 5 . . . | . . 8 . | 5 . . ."),
         ("Kette", "riff", "1 . 1 . | 3 . 1 . | . . 1 . | 5 . 3 ."),
-        ("Federball", "riff", "1 . 8 . | . . 1 . | 7 . . . | 5 . 3 ."),
+        ("Federball", "riff", "1 . 8 . | . . 1 . | 8 . 7 . | 5 . 3 ."),
         ("Nachhall", "riff", "5 . 3 1 | . . . . | 5 . 3 1 | . . 7 8"),
-        ("Stolperstein", "riff", "1 . . . | 1 . 3 . | . . 1 . | 5 . . . | 1 . . . | 1 . 3 . | . . 8 . | 7 . 5 ."),
-        ("Leuchtturm", "lang", "5 - - - | - - 8 - | - - - - | 7 - - - | 5 - - - | - - 3 - | - - - - | 1 - - -"),
+        ("Stolperstein", "riff", "1 . . . | 1 . 3 . | . . 1 . | 5 . . . | 1 . . . | 1 . 3 . | . . 8 . | 5 . 3 ."),
+        ("Leuchtturm", "lang", "5 - - - | - - 8 - | - - 7 - | 5 - - - | 5 - - - | - - 3 - | - - - - | 1 - - -"),
         ("Steigflug", "lang", "1 - - - | - - 3 - | - - - - | 5 - - - | 8 - - - | - - 7 - | 5 - - - | - - - -"),
     ],
     "dark": [
@@ -241,7 +243,7 @@ HAKEN = {
         ("Schattenlauf", "riff", ". . 1 . | 3 . 1 . | . . 1 . | 5 . 3 ."),
     ],
     "core": [
-        ("Heimweh", "lang", "3 - - - | - - 5 - | - - - - | 8 - - - | 7 - - - | - - 5 - | - - - - | 3 - - -"),
+        ("Heimweh", "lang", "3 - - - | - - 5 - | - - - - | 8 - - - | 8 - - - | - - 7 - | 5 - - - | 3 - - -"),
         ("Sternenwache", "lang", "8 - - - | - - - - | 5 - 8 - | - - - - | 10 - - - | - - 8 - | 5 - - - | - - - -"),
         ("Nachtmarsch", "hook", "1 - - - | 1 - 3 - | 5 - - - | 3 - - - | 1 - - - | 1 - 3 - | 5 - - - | 8 - - -"),
         ("Wiederkehr", "lang", "5 - - - | - - - - | 5 - 6 - | 5 - - - | 3 - - - | - - - - | 3 - 2 - | 1 - - -"),
@@ -259,8 +261,8 @@ HAKEN = {
         ("Anklopfen", "hypno", "1 . . . | . . 1 1 | . . 3 . | . . . ."),
         ("Nachtschicht", "hypno", "5 . . 5 | . . 3 . | . . . . | 1 . . ."),
         ("Zahnrad", "hypno", "1 . 1 . | . 3 . . | 1 . 1 . | . 5 . ."),
-        ("Fließband", "hypno", "1 . . 1 | . . 3 . | . 1 . . | 5 . . ."),
-        ("Signal", "hook", "8 . . 5 | . . 8 . | . . . . | 7 . 5 ."),
+        ("Fließband", "hypno", "1 . . 1 | . . 3 . | . 1 . . | 5 . 3 ."),
+        ("Signal", "hook", "8 . . 5 | . . 8 . | . . 7 . | 5 . . ."),
     ],
     "acid": [
         ("Zange", "riff", "1! . . 1 | . . 8~ . | 1! . . 1 | . 3~ 1 ."),
@@ -271,7 +273,7 @@ HAKEN = {
     ],
     "tekk": [
         ("Kirmes", "hook", "5 . 5 . | 8 . . 5 | . . 3 . | 5 . . . | 5 . 5 . | 8 . . 5 | . . 3 . | 1 . . ."),
-        ("Mitsing", "hook", "3 . 3 . | 3 . 5 . | . . 3 . | 1 . . . | 3 . 3 . | 3 . 5 . | . . 8 . | 7 . 5 ."),
+        ("Mitsing", "hook", "3 . 3 . | 3 . 5 . | . . 3 . | 1 . . . | 3 . 3 . | 3 . 5 . | . . 8 . | 5 . 3 ."),
         ("Wecker", "hook", "8 . . 8 | . . 8 . | 5 . . 5 | . . 5 . | 3 . . 3 | . . 3 . | 5 . 3 . | 1 . . ."),
         ("Hopser", "hook", "1 . 3 . | 5 . . 5 | . . 5 . | 3 . 1 ."),
         ("Schlachtruf", "hook", "1 . 1 . | . . 1 3 | . . 1 . | . . . . | 1 . 1 . | . . 1 3 | . . 5 . | . . . ."),
@@ -298,7 +300,7 @@ HAKEN = {
         ("Lichterkette", "hook", "5 - 5 - | 8 - - 7 | - - 5 - | 3 - - - | 5 - 5 - | 8 - - 7 | - - 5 - | 8 - - -"),
         ("Polaroid", "hook", "3 - - 3 | - - 5 - | 3 - - 1 | - - - - | 3 - - 3 | - - 5 - | 8 - - - | 5 - - -"),
         ("Pulsar", "arp", "1 . 5 . | 8 . . 5 | . . 8 . | 5 . 3 ."),
-        ("Mitternacht", "lang", "5 - - - | - - 3 - | - - - - | 1 - - - | 5 - - - | - - 8 - | - - - - | 7 - - -"),
+        ("Mitternacht", "lang", "5 - - - | - - 3 - | - - - - | 1 - - - | 5 - - - | - - 8 - | - - 7 - | 5 - - -"),
     ],
     "hiphop": [
         ("Kopfnicker", "hook", "5 . . 5 | . . 3 . | . . . . | 1 . 3 . | 5 . . 5 | . . 3 . | . . . . | 1 . . ."),

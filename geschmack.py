@@ -316,6 +316,7 @@ def eintrag(was, projekt, spur=None, kennung=None, mehr=None):
     e = {"zeit": time.strftime("%Y-%m-%d %H:%M:%S"), "was": was, "stil": p.get("stil", ""), "art": p.get("art", ""), "bau": p.get("bau", ""),
          "form": p.get("form", ""), "saat": p.get("saat"), "spielart": p.get("hiphop_art", ""), "ausreisser": list(p.get("ausreisser") or []),
          "lead": (p.get("melodie") or {}).get("art", ""), "motiv": (p.get("melodie") or {}).get("motiv", ""), "zitat": (p.get("melodie") or {}).get("zitat") or "",
+         "eingaengig": (p.get("melodie") or {}).get("punkte"),          # (ab 1.40: Messwert des Hooks – so lässt sich die Messung an seinen Urteilen eichen)
          "bpm": round(float(p["g"].get("bpm", 0))), "grundton": int(p.get("grundton", 0)) % 12, "skala": p.get("skala", ""),
          "muster": p.get("titel", [""] * 16)[int(p.get("akt", 0)) % 16] if p.get("titel") else int(p.get("akt", 0)),
          # Synth-Spuren ab 1.37 mit Kennung („synth/Acid Säge hell scharf“); ältere Zeilen haben dort nur „synth“

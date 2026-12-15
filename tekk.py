@@ -2370,6 +2370,7 @@ class App:
              {"text": "Art · Bauart", "wert": lambda: f"{p.get('art', '')} · {p.get('bau', '') or 'Grundform'}"},
              {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"},
              {"text": "Melodie", "wert": lambda: (lambda m_: f"{m_.get('art', '')} · {m_.get('motiv', '')}" + (f" ({m_.get('quelle')})" if m_.get("zitat") else "")
+                                                  + (f" · {round(100 * float(m_['punkte']))} %" if m_.get("punkte") else "")
                                                   if m_.get("art") else "–")(p.get("melodie") or {})}]
         z.append({"kopf": True, "text": "Track bewerten (antippen wechselt: gut · schlecht · offen)"})
         for teil, name_ in geschmack.TRACK_TEILE:
