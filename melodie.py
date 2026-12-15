@@ -1630,8 +1630,7 @@ def satz(p, stil, saat=None):
     if int(float(sp5["p"].get("folgt", 0))) == 1:
         sp5["p"]["folgt"] = FOLGT_DIATONISCH
     lage = _okt_und_lage(p, ger if zitat else _aus_motiv(motiv_klang), art_klang, skala)
-    klang_setzen(p, stil, art, rk)                         # (ab 1.46: der Klang gehört zur Lead-Art, die wirklich spielt – bis 1.45 zur zuerst gewürfelten;
-                                                           #  so sang ein „Tragend“ manchmal mit dem Klang des „Raser“)
+    klang_setzen(p, stil, art_klang, rk)                   # (der Klang hängt an der Saat, nicht an der Bauart: jede Bauart desselben Wurfs klingt gleich)
     try:                                                   # wie dicht die Melodie je Platz sein darf (Energie des Platzes, Arrangeur)
         import generator as _g
         lead_ = _g.ARR.get(_g.bau_familie(stil), _g.ARR["tekk"])["lead"]

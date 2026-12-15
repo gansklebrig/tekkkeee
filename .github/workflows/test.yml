@@ -122,6 +122,8 @@ jobs:
         run: python3 tests/kette_haelt_test.py /tmp/tm-fotos
       - name: Synth-Klänge bewerten und ausblenden (Kennung, Würfel meidet/bevorzugt, Unterfamilien, ruhigere Psy-Effekte, Wurfkarte, wieder zulassen)
         run: python3 tests/synth_bewertung_test.py
+      - name: Synth-Bann am Endzustand und wärmere Synths (verbannte Sorten in keiner Stimme – alle Stile, Kurz/Bögen, mit/ohne zweite Stimme; Richtungen; Aufnahme statt Synth; Resonanz-Deckel, Höhen-Abfall, Dreieck, Synth-Helligkeit)
+        run: python3 tests/synth_bann_test.py
       - name: Installation testen
         run: |
           TM_KEIN_DIENST=1 TM_DIR=/tmp/tm-install bash install.sh

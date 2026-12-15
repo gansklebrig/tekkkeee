@@ -104,7 +104,11 @@ for stil in generator.STIL_NAMEN:
             pb = generator.erzeugen(stil, saat=9100 + saat, bau=bau)
             m_ = [_j.dumps(mu["spuren"]) for mu in pb["muster"][:13]]
             ok_ = (pb["bau"] == bau and len(set(m_)) == 13 and not any(modell.muster_leer(mu) for mu in pb["muster"][:13])
-                   and pb["g"] == g0["g"] and pb["grundton"] == g0["grundton"] and [{k: v for k, v in s_["p"].items() if k != "tief"} for s_ in pb["spuren"]] == [{k: v for k, v in s_["p"].items() if k != "tief"} for s_ in g0["spuren"]]
+                   # („tief“ – der Hochpass unter der Melodie – und ab 1.46 die Oktavlage der Synth-Melodie richten sich nach den Tönen,
+                   #  die die Bauart schreibt: liegt die fertige Linie über C6, rückt sie eine Oktave tiefer; alles andere am Klang bleibt)
+                   and pb["g"] == g0["g"] and pb["grundton"] == g0["grundton"]
+                   and [{k: v for k, v in s_["p"].items() if k != "tief" and not (k == "okt" and i_ == 5)} for i_, s_ in enumerate(pb["spuren"])]
+                   == [{k: v for k, v in s_["p"].items() if k != "tief" and not (k == "okt" and i_ == 5)} for i_, s_ in enumerate(g0["spuren"])]
                    and modell._entpacken(modell._packen(pb)) == pb)
             if not ok_:
                 _fehl.append((stil, bau, saat))

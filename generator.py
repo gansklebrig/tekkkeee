@@ -1715,7 +1715,7 @@ def _klaenge_grund(r, projekt, stil):
     # saß das Schrille bei 2–5 kHz (Resonanz-Spitze, die mit der Hüllkurve hochfährt, dahinter die Zerre). Die Zahl der Würfelzüge
     # bleibt, nur die Bereiche wandern: der Rest des Wurfs (Noten, Drums) ist je Saat derselbe wie vorher.
     setz(5, "Acid", typ=1, wave=r.choice([0, 0, 1]), okt=1, cut=r.uniform(0.28, 0.4), res=r.uniform(0.62, 0.78), envmod=r.uniform(0.4, 0.58),
-         fdecay=r.uniform(0.2, 0.4), decay=0.5, rel=0.06, glide=0.25, accent=0.8, drive=0.24 + 0.8 * d["zerre"], vol=0.55, dly=0.3,
+         fdecay=r.uniform(0.2, 0.4), decay=0.5, rel=0.06, glide=0.25, accent=0.8, drive=round(0.24 + 0.8 * d["zerre"], 3), vol=0.55, dly=0.3,
          rev=0.12, sc=0.25)
     if psy:
         sp[5]["p"].update(glide=0.35, dly=0.45, rev=0.25, wave=r.choice([0, 1, 1]))

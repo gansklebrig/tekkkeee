@@ -449,6 +449,12 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
   (Alien, Kreisch, Kettensäge) mit halbem Gewicht: etwa 19 % statt 53 % der Auswahl. Grund: in den Bewertungen vom
   10./11.12.2026 wurde 21-mal „klang raus“ gedrückt, fast nur auf diese Effekte. Dazu gilt für alle Stile: sind aus einer
   Unterfamilie („psy Alien“) drei oder mehr Klänge verbannt, kommt der Rest davon nur noch ein Viertel so oft
+- **Synth-Melodie (ab 1.46):** dunkel und organisch statt Säge – oft das neue **Dreieck** mit leicht verstimmter Säge daneben
+  („Tragend“ und „Ruf“: Filter 42–54 %, Resonanz 20–34 %, wenig Hüllkurven-Hub), nie mehr „hell + scharf“, nicht über C6.
+  Gemessen an der Einzelstimme: Schwerpunkt 925 → 722 Hz, Anteil 2–5 kHz −12,6 → −16,6 dB, 5–10 kHz −21,9 → −28,6 dB.
+  Dasselbe gilt sinngemäß für Dark Psy (718 → 593 Hz), Psytrance (927 → 631 Hz) und Hi-Tech (1140 → 679 Hz; der Zwitscher-Lead
+  bleibt scharf, aber mit gedeckelter Resonanz-Spitze). Wer für die Aufgabe „Acid“ (so heißt die Melodie-Spur der Psy-Stile)
+  alle Synth-Sorten verbannt, bekommt die Melodie als Aufnahme. Regler für alle Stile: „Synth-Helligkeit“ im Feinschliff
 - **Mischung · Raum · Breite · Timing (ab 1.39):** unten rast der Beat trocken, darüber steht die tragende Melodie vorn (2 dB mehr als bisher) in einem dunklen Raum. *Pegel gegen die Kick (dB):* Snare −7,5 · Hats −12,5 · Bass −3,0 · Melodie −5,0 · Akkorde/Fläche −10,5. *Raum:* Vorverzögerung 18 ms, Hochpass 330 Hz, Ducking 60 %, Dämpfung 40 %, Hats 4 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 50 %, Effekte 60 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,0 ms später.
 
 ## Downtempo

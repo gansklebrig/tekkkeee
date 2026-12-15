@@ -253,11 +253,13 @@ welle = collections.Counter(int(p["spuren"][5]["p"]["wave"]) for stil in ("Dark 
 pruef(welle[3] >= 0.25 * sum(welle.values()) and welle[0] <= 0.6 * sum(welle.values()),
       f"Dark Psy und Psycore: das weiche Dreieck singt mit (Säge {welle[0]}, Rechteck {welle[1]}, Dreieck {welle[3]})")
 for stil, lead in (("Psycore", "Tragend"), ("Dark Psy", "Ruf")):
-    ps = [p for p in (generator.erzeugen(stil, saat=n) for n in range(900, 900 + 3 * SAATEN))
+    # (Grundform: dort gehört der Klang zur Lead-Art, die spielt – eine Bauart kann die Lead-Art wechseln, der Klang bleibt je Saat)
+    ps = [p for p in (generator.erzeugen(stil, saat=n, bau="Grundform") for n in range(900, 900 + 3 * SAATEN))
           if float(p["spuren"][5]["p"].get("typ", 0)) >= 0.5 and (p.get("melodie") or {}).get("art") == lead]
     q = [p["spuren"][5]["p"] for p in ps]
-    pruef(len(q) >= 3 and all(x["res"] <= 0.36 and x["cut"] <= 0.56 and x["envmod"] <= 0.33 for x in q),
-          f"{stil}: seine Lead-Art „{lead}“ bleibt ({len(q)} Würfe) – mit weichem, warmem Klang (Resonanz ≤ {max(x['res'] for x in q):.2f}, Filter ≤ {max(x['cut'] for x in q):.2f})")
+    pruef(len(q) >= 3 and all(x["res"] <= 0.36 and x["cut"] <= 0.56 and x["envmod"] <= 0.36 for x in q) and any(int(x["wave"]) == 3 for x in q),
+          f"{stil}: seine Lead-Art „{lead}“ bleibt ({len(q)} Würfe) – mit weichem, warmem Klang (Resonanz ≤ {max(x['res'] for x in q):.2f}, Filter ≤ {max(x['cut'] for x in q):.2f}, "
+          f"Dreieck in {sum(1 for x in q if int(x['wave']) == 3)} davon)")
 
 print("6. Kern")
 

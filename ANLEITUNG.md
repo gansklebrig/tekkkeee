@@ -2758,3 +2758,98 @@ Griffe, kein Menü. (Der Bordun und die Gegenstimme lassen am meisten Platz, die
   Summe und fällt je nach Python-Fassung in der zweiten Stelle anders aus (ein Wurf von 216 – schon in 1.43). Die Noten sind
   unter Python 3.11 und 3.13 gleich; die Prüfsummen stammen jetzt direkt aus dem Stand 1.43.
 - 1.44 selbst kam deshalb nicht auf „Stabil“ – mit 1.45 kommen Bögen und zweite Stimme auch dort an.
+
+## Neu in Version 1.46 – Verbannte Synth-Sorten kommen wirklich nicht wieder · wärmere Synths · Synth-Helligkeit
+
+Vom Handy gemeldet (Dark Psy): „Die ganzen Synth-Töne, so was wie die Säge, klingen alle immer sehr schrill und eher unpassend.
+Ich habe die jetzt alle schon rausgeworfen und trotzdem erscheinen sie noch.“
+
+### Der Fehler: „raus“ galt nicht am fertigen Track
+
+Belegt an den Bewertungen vom 15.12.2026: in 90 Sekunden alle 27 Sorten der Aufgabe „Acid“ verbannt (eine nach der anderen,
+jedes „raus“ tauschte auf die nächste) – und der Wurf acht Minuten später trug wieder „Acid · Säge · dunkel · scharf“.
+Nachgestellt mit 200 Würfen je Stil:
+
+| Bann-Liste | bis 1.45: Würfe mit einer verbannten Sorte | ab 1.46 |
+|---|---|---|
+| seine 27 Sorten „Acid“ | **jeder** Wurf mit Synth-Melodie: Dark Psy 108 von 108, Psycore 109/109, Psytrance 108/108, Hi-Tech 200/200, Psy-Bounce 97/97, Acid 200/200 | 0 |
+| nur alles Helle und Scharfe | fest im Track 0 – aber hörbar wieder da über Filterfahrt, Regie, zweite Stimme oder knapp unter der Schwelle: Hi-Tech 200/200, Acid 197/200, Psy-Bounce 137, Psytrance 92, Dark Psy 90, Psycore 68 | 0 |
+
+Vier Ursachen:
+
+1. **Alle Sorten einer Aufgabe verbannt → der Würfel nahm still die gewürfelte, also eine verbannte.** Jetzt: die Melodie
+   bekommt **eine Aufnahme statt des Synths** (ein Instrument wie bei der Würfel-Art „Instrumente“). Nur das Genre Acid behält
+   seine Linie – als **dunkelste, weichste Fassung** (Dreieck, dunkel, weich, wenig Zerre). Beides steht in der **Wurfkarte**.
+   Eine Aufgabe gilt schon als ganz verbannt, wenn 18 ihrer Sorten hinausgeworfen sind – wer eine nach der anderen verbannt,
+   will dort keinen Synth.
+2. **Der Bann wurde nur einmal geprüft, direkt nach der Klangwahl.** Danach fuhren die Filterfahrt in „Voll 3“ (+25 %), die
+   Regie (Resonanz +18 % im Aufbau, Filter-Welle im Drop), der Bogen und die zweite Stimme (andere Welle) eine erlaubte Sorte
+   hörbar in eine verbannte. Jetzt läuft die Prüfung **am fertigen Track** – nach Schliff, Bogen und zweiter Stimme – und bei
+   jedem „raus“, beim Festhalten, beim Umschalten Kurz ⇄ Bögen und beim Start mit dem gemerkten Stand. Filterfahrten werden
+   gedeckelt, die Regie bekommt je Stimme einen Spielraum, die zweite Stimme nimmt notfalls die Welle der Melodie.
+3. **Schwellen:** Filter 51 % hieß „warm“, klang aber wie das verbannte „hell“ (ab 52 %). Jetzt hält der Klang Abstand zu einer
+   Schwelle, hinter der Verbanntes liegt.
+4. **Nur die genaue Kennung zählte.** Jetzt gibt es – wie bei den Unterfamilien der Samples – **Richtungen**: drei verbannte
+   Sorten „Säge … hell …“ (egal in welcher Aufgabe) → Säge kommt nirgends mehr hell; drei verbannte „… scharf“ → nichts
+   Scharfes mehr; sechs von neun Sorten einer Welle in einer Aufgabe → dort die ganze Welle. Der Bass ist ausgenommen (für ihn
+   zählen nur seine eigenen Urteile), ausdrücklich gute Sorten bleiben. Richtungen gelten nur mit „Bewertungen beeinflussen den
+   Würfel“; ausdrücklich Verbanntes bleibt immer draußen.
+
+Die Bann-Liste wurde richtig gespeichert und geladen (auch am Handy über den schnellen Start) und gilt in allen Stilen – daran
+lag es nicht. Nicht angefasst werden von Hand gespeicherte Projekte („Laden“) und Klänge, die man selbst aus dem Regal nimmt
+oder am Regler einstellt: das ist eine eigene Entscheidung. Während eines Würfel-Übergangs gleitet der Filter des alten Tracks
+noch ein paar Takte aus.
+
+### Warum die Synths schrill waren – gemessen
+
+Jede Synth-Stimme einzeln am Klang-Kern (`werkzeug/synth_messen.py`, sechs Saaten je Stil):
+
+- **Nicht die Oszillatoren:** Säge und Rechteck sind bandbegrenzt (PolyBLEP); neben den Obertönen liegen −46 dB (C4) bis −36 dB
+  (C7). Auch die Zerre hinter dem Filter erzeugt bei gehaltenem Ton kein hörbares Aliasing (−64 dB).
+- **Das Filter:** Resonanz bis 97 % plus Akzent ergab eine Spitze von **+28 dB**, die mit der Filter-Hüllkurve (Hub bis 75 %)
+  bei jedem Anschlag durch 2–6 kHz fuhr – und dahinter die Zerre (bis 55 %) samt Begrenzer, die aus der Spitze Obertöne machen.
+- **Die Lage:** die Figuren (Oktavsprünge, Wirbel) reichten bis D7 (MIDI 98), 95 % der Töne lagen in einzelnen Würfen bis A6.
+- **Die Würfel-Bereiche:** in Psycore, Psytrance und Tekk war die Hälfte der Melodien „hell“; der Anteil 2–5 kHz an der Stimme
+  lag bei −10 bis −15 dB.
+
+### Was sich geändert hat
+
+**Im Kern** (alle Synth-Stimmen, der Bass bleibt Wert für Wert gleich):
+- **Resonanz gedeckelt:** unter ~1 kHz darf sie beißen (+14 dB über dem Durchlass), je weiter das Filter offen ist, desto
+  weniger (ab ~8 kHz +3 dB).
+- **Höhen-Abfall** hinter Filter und Zerre: 6 dB je Oktave ab 6,5 kHz.
+- **Lage:** über C5 wird jede Synth-Stimme je Oktave 1,5 dB leiser; das Filter der Melodie geht ein Stück mit der Tonhöhe mit.
+- **Neue Welle „Dreieck“** (vierte neben Säge, Rechteck, Sinus): weich, mit der leicht verstimmten Säge daneben („Fett“) als
+  Mischform. Kennungen heißen dann z. B. „Acid · Dreieck · warm · weich“.
+- Rechenlast: ein einpoliges Filter und ein paar Rechnungen je Synth-Stimme mehr – gemessen kein Unterschied (die Synth-Spuren
+  allein brauchen vorher wie nachher rund 2 % der Echtzeit; die Messung streut stärker als die Änderung). Nichts davon wartet
+  oder holt Speicher.
+
+**Im Würfel:** Filter-Bereiche der Synth-Melodien tiefer, weniger Resonanz und Hüllkurven-Hub, weniger Zerre; „hell + scharf“
+kommt in Dark Psy, Psycore, Psytrance und Hi-Tech nicht mehr vor; in Dark Psy und Psycore singt oft das Dreieck („Tragend“ und
+„Ruf“ bleiben, mit weichem Klang); Stabs etwas dunkler; die Filterfahrt in „Voll 3“ öffnet 15 statt 25 %; die fertige Melodie
+rückt eine Oktave tiefer, wenn sie sonst über C6 läge. Damit die dunklere Melodie hörbar bleibt, hebt der Feinschliff ihren
+Pegel leicht (bis 2 dB), nicht ihre Helligkeit. **Die Noten jedes Wurfs sind dieselben wie in 1.45** (216 Würfe im Test).
+
+| Synth-Melodie (einzeln, Mittel aus 6 Saaten) | Schwerpunkt | Anteil 2–5 kHz | Anteil 5–10 kHz |
+|---|---|---|---|
+| Dark Psy | 718 → 593 Hz | −14,9 → −17,9 dB | −23,5 → −29,8 dB |
+| Psycore | 925 → 722 Hz | −12,6 → −16,6 dB | −21,9 → −28,6 dB |
+| Psytrance | 927 → 631 Hz | −12,2 → −16,1 dB | −20,9 → −28,2 dB |
+| Hi-Tech | 1140 → 679 Hz | −10,5 → −15,1 dB | −17,3 → −25,8 dB |
+| Tekk | 708 → 556 Hz | −13,7 → −16,4 dB | −21,4 → −27,2 dB |
+| Acid | 883 → 638 Hz | −12,4 → −15,9 dB | −18,6 → −26,9 dB |
+
+### Synth-Helligkeit – selbst nachregeln
+
+**ADMIN → Mastering → „Klang – der Feinschliff“ → „Synth-Helligkeit“**: drehen = dunkler … heller (0 … 100 % in 5-%-Schritten),
+**drücken = Grundwert 40 %**. Wirkt sofort und gleitend auf alle Synth-Stimmen (Filter und Höhen-Abfall; der Bass folgt halb),
+gilt fürs Gerät, nicht fürs Projekt. Ganz dunkel schließt die Filter um gut eine Oktave, ganz hell öffnet sie um zwei – wer den
+Klang von 1.45 vermisst, dreht Richtung 70–80 %.
+
+| Einstellung | Grundwert | Bereich | Schritt | Wo |
+|---|---|---|---|---|
+| Synth-Helligkeit | 40 % | 0 … 100 % | 5 % | ADMIN → Mastering → Feinschliff (Handy: ☰ → Mastering) |
+
+Nur gemessen, nicht gehört: alle Werte oben stammen aus der Rechnung am Kern. Hörproben vorher/nachher gleicher Saat liegen
+bei der Entwicklung (`synth-hoerproben`).
