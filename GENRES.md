@@ -248,6 +248,82 @@ Die neuen Haken:
 **Was die Zahl nicht kann:** sie misst Handwerk (Wiederholung, Gestalt, Auflösung), nicht ob eine Melodie berührt. Sie hebt den
 Durchschnitt und sortiert Belangloses aus. Warum es darüber hinaus Grenzen gibt, steht in der ANLEITUNG („Neu in Version 1.40“).
 
+### Melodie-Bögen (ab 1.44): die Melodie über 8 oder 16 Takte, zweite Stimme
+
+Die bekannte Grenze der Melodie-Engine war „vier Takte, dann von vorn“ und „eine Stimme“. Seit 1.44 gibt es eine zweite
+**Spielmethode „Bögen“** (`bogen.py`) und eine optionale **zweite Stimme** (`zweit.py`). Beide sind der letzte Schritt des
+Würfels und ändern am Track sonst nichts: „Kurz (4 Takte)“ bleibt Note für Note das Verhalten von 1.43, dieselbe Saat gibt in
+beiden Methoden denselben Track – nur die Gestaltung der Melodie unterscheidet sich.
+
+**Wie ein Bogen entsteht.** Aus der Phrase P einer Variation (vier Takte, so wie „Kurz“ sie spielt) werden zwei oder vier
+Phrasen: *offen* (letzter Ton auf Quinte/Sekunde – die Frage) · *zu* (Grundton – die Antwort) · *Sprosse* (Töne eine oder zwei
+Akkord-Sprossen höher: Sequenz) · *dicht* (Durchgangstöne) · *dünn* (nur die Gerüsttöne, lang) · *Kopf* (nur der Anfang) ·
+*Ruf* (zwei Takte Ruf, zwei Takte Antwort). Veränderte Phrasen laufen durch dieselben Regeln wie jede Melodie (Akkordtöne auf
+den Schlägen, keine Reibung am Bass); danach bekommt der Bogen **einen** höchsten Ton, Atempausen und seinen Lautstärke-Verlauf.
+Fünf Ausformungen je Wurf, die beste nach `ohrwurm.bogen_werte` (Handwerk je Phrase 30 % · Wiederkehr des Hooks 22 % ·
+Höhepunkt 16 % · Periode 12 % · Atem 10 % · Verlauf 10 %).
+
+| Form | Phrasen (P = die kurze Phrase) | Höhepunkt |
+|---|---|---|
+| **Welle** | P leise · zweite Hälfte höher, offen · alles eine Sprosse höher · Gerüsttöne, schließt | Takt 11 von 16 |
+| **Aufstieg** | Gerüsttöne, offen · P · eine Sprosse höher, offen · Anfang höher, schließt | Takt 14 |
+| **Gipfel und Abstieg** | P · verdichtet, offen · zwei Sprossen höher, dann fallend · Gerüsttöne, schließt | Takt 10 |
+| **Antwort im Drop** | Intro/Breakdown/Groove: nur der Kopf des Hooks, offen – im Drop: P schließt · höher, offen · höher · P schließt | Takt 11 |
+| **Atem** | P · nur sein erster Takt (Echo), dann Stille · höher, offen · Gerüsttöne, schließt | Takt 11 |
+| **Ruf und Echo** | P · sein Kopf eine Oktave tiefer, leise · Anfang höher · Kopf, schließt | Takt 10 |
+| **Schichtung** (Psy) | nur Takt 1 und 3 · P · verdichtet, Schluss höher · P schließt | Takt 11 |
+| **Lead-Verlauf** (Psy) | P · zweite Hälfte höher, offen · alles höher · P schließt | Takt 11 |
+| **Sog** | P offen · P · verdichtet, offen · Anfang höher, schließt (8 Takte: offen · verdichtet, schließt) | Takt 12 bzw. 6 |
+| **Frage und Antwort** | P offen · P schließt | Takt 6 von 8 |
+| **Steigerung** | P · Anfang höher und verdichtet, schließt | Takt 6 |
+| **Treppe** | P offen · Anfang eine/zwei Sprossen höher, schließt | Takt 5 |
+| **Ruf und Antwort** | Ruf (Takt 1–2 des Hooks) + Antwort eine Oktave tiefer · Ruf höher + der Schluss des Hooks | Takt 5 |
+| **Doppelruf** | Ruf · Ruf höher, offen · lange Antwort: Schluss des Hooks, dann Gerüsttöne | Takt 3 |
+
+Ruhige Teile (Intro, Breakdown, Groove) bleiben offen: P · höher, offen (bzw. bei 16 Takten: offen · Kopf · höher, offen ·
+ein langer Spannungston). Die Regie führt Filter (±0,05 mal Stil-Stärke), Pegel (höchstens ±0,4 dB) und Hall der Melodie über
+den Bogen mit.
+
+| Stil | Takte | Atempause | Formen (Gewicht) | zweite Stimme (Gewicht) |
+|---|---|---|---|---|
+| Tekk | 8 | 4/16 | Frage und Antwort 30 · Steigerung 30 · Treppe 25 · Welle 15 | Schatten 35 · Antwort 35 · Parallele 30 |
+| Hardtekk | 8 | 4/16 | Frage und Antwort 30 · Steigerung 30 · Treppe 25 · Welle 15 | Schatten 40 · Antwort 40 · Parallele 20 |
+| Techno | 8 | 3/16 | Frage und Antwort 35 · Steigerung 35 · Treppe 15 · Welle 15 | Schatten 40 · Bordun 30 · Antwort 30 |
+| Acid | 8 | 2/16 | Frage und Antwort 30 · Steigerung 30 · Treppe 25 · Welle 15 | Schatten 40 · Antwort 35 · Bordun 25 |
+| Psy-Bounce | 8 | 3/16 | Schichtung 30 · Lead-Verlauf 35 · Sog 20 · Gipfel und Abstieg 15 | Schatten 40 · Antwort 35 · Gegenstimme 25 |
+| Ambient-Techno | 16 | 10/16 | Welle 28 · Aufstieg 18 · Gipfel und Abstieg 22 · Antwort im Drop 16 · Atem 16 | Bordun 30 · Gegenstimme 30 · Antwort 20 · Umspielung 20 |
+| Psytrance | 16 oder 8 | 3/16 | Schichtung 30 · Lead-Verlauf 35 · Sog 20 · Gipfel und Abstieg 15 | Gegenstimme 35 · Schatten 30 · Antwort 20 · Umspielung 15 |
+| Dark Psy | 16 oder 8 | 3/16 | Schichtung 30 · Lead-Verlauf 35 · Sog 20 · Gipfel und Abstieg 15 | Bordun 35 · Gegenstimme 35 · Schatten 30 |
+| Hi-Tech | 8 oder 16 | 2/16 | Schichtung 30 · Lead-Verlauf 35 · Sog 20 · Gipfel und Abstieg 15 | Schatten 40 · Antwort 40 · Bordun 20 |
+| Psycore | 16 oder 8 | 2/16 | Lead-Verlauf 40 · Gipfel und Abstieg 25 · Schichtung 20 · Sog 15 | Gegenstimme 40 · Bordun 30 · Schatten 30 |
+| Downtempo | 16 | 8/16 | Welle 28 · Aufstieg 18 · Gipfel und Abstieg 22 · Antwort im Drop 16 · Atem 16 | Antwort 30 · Parallele 25 · Gegenstimme 25 · Umspielung 20 |
+| Dub | 16 | 12/16 | Ruf und Echo 35 · Atem 30 · Welle 20 · Antwort im Drop 15 | Antwort 45 · Bordun 20 · Schatten 20 · Parallele 15 |
+| Dub-Techno | 16 | 10/16 | Atem 30 · Welle 30 · Gipfel und Abstieg 20 · Aufstieg 20 | Bordun 35 · Gegenstimme 35 · Schatten 30 |
+| Synthwave | 16 | 6/16 | Welle 28 · Aufstieg 18 · Gipfel und Abstieg 22 · Antwort im Drop 16 · Atem 16 | Parallele 30 · Umspielung 30 · Gegenstimme 20 · Schatten 20 |
+| Darkwave | 16 | 6/16 | Welle 28 · Aufstieg 18 · Gipfel und Abstieg 22 · Antwort im Drop 16 · Atem 16 | Umspielung 30 · Gegenstimme 30 · Schatten 25 · Parallele 15 |
+| Hip-Hop | 8 | 6/16 | Ruf und Antwort 45 · Doppelruf 25 · Ruf und Echo 30 | Antwort 45 · Schatten 25 · Parallele 15 · Gegenstimme 15 |
+| Dubstep | 8 | 6/16 | Ruf und Antwort 45 · Doppelruf 25 · Ruf und Echo 30 | Antwort 45 · Schatten 30 · Gegenstimme 25 |
+| Glitch-Hop | 8 | 4/16 | Ruf und Antwort 45 · Doppelruf 25 · Ruf und Echo 30 | Antwort 45 · Schatten 30 · Gegenstimme 25 |
+
+**Zweite Stimme** – Arten: *Antwort* (füllt die Pausen des Hooks, löst auf) · *Parallele* (Terz/Sexte in der Leiter, nie in
+der Psy-Familie) · *Gegenstimme* (lange Töne in Gegenbewegung) · *Schatten* (tragende Töne eine Oktave tiefer) · *Bordun*
+(Orgelpunkt auf dem Grundton der Tonart, folgt den Akkorden nicht) · *Umspielung* (gebrochene Akkordtöne auf den „Und“).
+Regeln, die ein Test an jeder Linie prüft: immer mindestens eine kleine Terz unter dem klingenden Melodieton oder in seiner
+Pause (keine Stimmkreuzung), auf den schweren Zeiten keine Sekunde gegen die Melodie und kein Halbton gegen den Bass, nie
+Akzente. Trägt die gewürfelte Art beim Hook nichts (Antwort ohne Pausen), kommt die nächste des Stils.
+
+**Technik.** Der Kern (engine.c) kann je Variation eine *Langspur* für die Melodie spielen (bis 256 Schritte; sie überlagert
+die Melodie-Spur, das Muster bleibt) und hat eine neunte, unsichtbare Stimme für die zweite Stimme: sie leiht sich die Regler
+der Melodie-Spur (Synth: andere Welle, Aufnahme: dieselbe, dunkler) oder – wenn Melodie und Akkord-Spur beide Synths sind – für
+Gegenstimme, Bordun und Umspielung die der Akkord-Spur als Einzelton; eigener Pegel, eigene Seite (±0,3), eigener Filter,
+Hochpass ab 140 Hz. Eine neunte Spur im Projekt ging nicht (acht Nummern-Tasten, acht Bits je Stumm-Maske, Projekt-Format).
+Umschalten merkt der Kern vor und übernimmt es am Phrasenende. **Mischung** (`schliff.zweit_pegel`): Ziel 6–7 dB unter der
+Melodie; der Ausgleich je Art und Klang (Synth/Aufnahme/Akkord-Spur, Säge ⇄ Rechteck) kommt aus dem Mess-Abgleich, der die
+zweite Stimme eigens zählt (`p_zweit`, `a_zweit`).
+
+**Was bleibt.** Die Akkordfolge ist in beiden Methoden dieselbe – der Bogen entwickelt die Melodie, nicht die Harmonie. Ein
+Bogen ist nie länger als der kürzeste Liedteil seiner Variation. Aufbauten und Outro haben keinen Bogen.
+
 ### Zitat-Würfe: gemeinfreie Melodien
 
 Selten (etwa jeder 25. Wurf) wird der Hook eine Abwandlung einer gemeinfreien Melodie – übertragen in die Leiter des

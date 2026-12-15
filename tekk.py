@@ -2186,6 +2186,7 @@ class App:
                    (f" · Ausreißer: {', '.join(self.projekt['ausreisser'])}" if self.projekt.get("ausreisser") else "") +
                    (f" · Melodie: {(self.projekt.get('melodie') or {}).get('art')}" if (self.projekt.get("melodie") or {}).get("art") else "") +
                    (f" · Zitat: {self.projekt['melodie']['zitat']}" if (self.projekt.get("melodie") or {}).get("zitat") else "") +
+                   (f" · {self.spielmethode_text()}" if M.spielmethode(self.projekt) == "bogen" else "") +
                    (f" · Lied: {self.projekt['form']}" if self.e.get("lied") and self.projekt.get("form") else "") +
                    f" · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 5)
 

@@ -60,6 +60,10 @@ jobs:
         run: python3 tests/melodie_test.py
       - name: Eingängigkeit (Messung unterscheidet, neue Haken, bester Kandidat fest je Saat, Vielfalt, Hook im Intro und im Breakdown)
         run: python3 tests/ohrwurm_test.py
+      - name: Melodie-Bögen und zweite Stimme (Kurz = 1.43 Note für Note, Formen und Längen je Stil, Höhepunkt, Hook kehrt wieder, Handpan-Tonarten, Stimmführung, Projekt, Kern, Regie)
+        run: python3 tests/bogen_test.py
+      - name: Melodie-Bögen und zweite Stimme in der Oberfläche (Menü, Wurfkarte, ZS3 + Regler 3/4, Umschalten am laufenden Track am Phrasenende, Rückgängig, ältere Projekte)
+        run: python3 tests/bogen_ui_test.py /tmp/tm-fotos
       - name: Wie ein fertiges Lied (zwei Takte mit Plan, Fills, Liedformen mit Spannungskurve, Übergänge, Entwicklung, gehaltene Melodien, Begrenzer, Rechenlast)
         run: python3 tests/lied_test.py
       - name: Nie still, solange Musik läuft (alle Stile, Variationen, Lieder mit Übergängen – kein Fenster von 300 ms unter −45 dBFS)

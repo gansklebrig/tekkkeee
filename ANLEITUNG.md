@@ -39,7 +39,7 @@ Die **acht Nummern-Tasten** sind die beiden unteren Viererreihen: BACK ↑ SEL F
 |---|---|---|
 | **MIXER** (Stumm-Ebene) | Spur stumm/laut – leuchten in Spurfarbe, stumm = matt | F1 alle laut · F2 Solo |
 | **CTRL** (Spur-Ebene) | Spur wählen und anspielen | F1 Klang-Regal · F2 Spur würfeln |
-| **ZS3** (Muster-Ebene) | Muster wechseln (im Takt) – grün läuft, gold gewählt, matt leer | F1 Bank A/B ↔ C/D · F2 Variation · PLAY Kette hält ⇄ läuft · TEMPO Übergang |
+| **ZS3** (Muster-Ebene) | Muster wechseln (im Takt) – grün läuft, gold gewählt, matt leer | F1 Bank A/B ↔ C/D · F2 Variation · PLAY Kette hält ⇄ läuft · TEMPO Übergang · **Regler 3 drücken: Melodie Kurz ⇄ Bögen · Regler 4 drücken: zweite Stimme aus → im Drop → durchgehend** (ab 1.44) |
 | **PAD** (Bau-Ebene) | nächste Figur für diese Spur | F1 Regler-Art · F2 Takt 1 → alle · **PLAY ✎ Halten an/aus** |
 | **TEMPO** (Szenen-Ebene) | Stumm-Szene abrufen (wechselt auf dem Takt) | F1 Speichern, dann Szene · F2 alle laut |
 
@@ -2646,3 +2646,105 @@ Der Würfel sucht sich jetzt den eingängigsten von fünf Hooks aus – und der 
   war das Intro mit dem angedeuteten Hook 6–8 dB lauter als der Drop (gemessen an Psycore und Dark Psy). Die Intros dieser Stile
   sind für eine leere Melodie-Spur gebaut; sie bleiben, wie sie bis 1.39 waren. Die Andeutung gibt es weiter in Tekk, Hardtekk,
   Techno, Acid, Ambient-Techno, Downtempo, Dub-Techno, Hip-Hop, Dubstep und Glitch-Hop (dort Lautheit unverändert).
+
+## Neu in Version 1.44 – Melodie-Bögen und zweite Stimme
+
+Bis 1.43 spielte die Melodie jeder Variation eine Phrase über vier Takte – dann von vorn. Jetzt gibt es eine zweite
+**Spielmethode**: die Melodie als **Bogen über 8 oder 16 Takte**. Und – getrennt davon wählbar – eine **zweite Stimme**.
+Beides lässt sich am laufenden Track umschalten; die alte Spielweise bleibt Ton für Ton erhalten.
+
+### Melodie-Bögen: „Kurz (4 Takte)“ oder „Bögen“
+
+- **Kurz (4 Takte)** ist genau das Verhalten von 1.43: dieselbe Saat gibt Note für Note denselben Track (ein Test hält das an
+  216 Würfen fest).
+- **Bögen** (Grundwert für neue Würfe): aus der 4-Takt-Phrase jeder Variation wird eine lange Linie –
+  - **Periode:** der Vordersatz endet offen (Quinte oder Sekunde), der Nachsatz schließt auf dem Grundton. In Intro, Breakdown
+    und Groove bleibt die Frage offen – die Antwort bringt der Drop.
+  - **Entwicklung:** Hook → Hook variiert → Steigerung (eine Akkord-Sprosse höher, Durchgänge) → Entspannung (nur die
+    Gerüsttöne, lang). Der Hook selbst steht fast immer wörtlich im Bogen.
+  - **ein Höhepunkt** je Bogen (ein einziger höchster Ton, bei etwa zwei Dritteln), **Atempausen** zwischen den Halbsätzen,
+    und die Anschläge werden zum Höhepunkt kräftiger und danach wieder leichter.
+  - Die **Regie** führt den Filter der Melodie mit (öffnet sich zum Höhepunkt), einen Hauch Pegel und am Ende etwas mehr Hall
+    – nur wenn „Entwicklung innerhalb der Teile“ nicht aus ist.
+- **Dieselbe Saat = derselbe Track in beiden Methoden:** Stil, Tempo, Tonart, Klänge, Trommeln, Bass, Akkordfolge und Liedform
+  sind gleich – nur die Gestaltung der Melodie unterscheidet sich. Beide Fassungen stehen im Projekt.
+- **Länge je Stil:** Ambient-Techno, Downtempo, Dub, Dub-Techno, Synthwave, Darkwave 16 Takte · Tekk, Hardtekk, Techno, Acid,
+  Psy-Bounce 8 Takte · Psytrance, Dark Psy, Psycore, Hi-Tech 8 oder 16 (gewürfelt) · Hip-Hop, Dubstep, Glitch-Hop 8 Takte als
+  Ruf und Antwort. Ein Bogen wird nie mitten abgeschnitten: steht eine Variation in der Lied-Kette nur für 8 Takte, ist ihr
+  Bogen 8 Takte lang; für weniger als 6 Takte bleibt die kurze Phrase. Aufbauten und Outro behalten ihre eigene Dramaturgie.
+- **Formen** (je Saat gewürfelt, die Wurfkarte nennt sie): Welle · Aufstieg · Gipfel und Abstieg · Antwort im Drop · Atem ·
+  Ruf und Echo · Schichtung · Lead-Verlauf · Sog · Frage und Antwort · Steigerung · Treppe · Ruf und Antwort · Doppelruf.
+  Was sie tun, steht in GENRES.md („Melodie-Bögen“).
+- **Der beste von fünf** gilt jetzt für den ganzen Bogen (Handwerk je Phrase, Wiederkehr des Hooks, Höhepunkt, Periode, Atem,
+  Verlauf).
+- **„Kette hält“** (ZS3 + PLAY) wiederholt den ganzen Bogen; eine von Hand gewählte Variation spielt ihren Bogen, solange sie läuft.
+- **Melodie von Hand geändert** (Raster, Spur würfeln, Figur): diese Variation spielt wieder genau ihr Muster, ihr Bogen
+  ruht. Einmal Kurz ⇄ Bögen umschalten rechnet die Bögen neu – zur geänderten Melodie.
+
+### Zweite Stimme: aus · im Drop · durchgehend
+
+Eine leise Begleitstimme zur Melodie (Grundwert: **im Drop** – nur in Voll, Voll 2, Voll 3 und Gipfel). Sie funktioniert in
+„Kurz“ wie in „Bögen“. Je Stil gewürfelt, fest je Saat, in der Wurfkarte benannt:
+
+| Art | was sie tut |
+|---|---|
+| **Antwort** | füllt die Atempausen des Hooks: zwei, drei Töne im Rhythmus seines Kopfs, tiefer; blieb die Melodie offen, löst sie auf |
+| **Parallele** | Terz oder Sexte unter der Melodie, in der Leiter (nie in der Psy-Familie) |
+| **Gegenstimme** | lange Töne in Gegenbewegung: steigt die Melodie, sinkt sie |
+| **Schatten** | die tragenden Töne der Melodie eine Oktave tiefer, weich |
+| **Bordun** | Orgelpunkt: der Grundton der Tonart liegt (folgt den Akkorden nicht) – passt zu Didgeridoo und Handpan |
+| **Umspielung** | gebrochene Akkordtöne auf den „Und“-Zählzeiten unter langen Tönen |
+
+Sie liegt immer **unter** dem klingenden Melodieton (keine Stimmkreuzung) oder spielt in seinen Pausen, hat auf den schweren
+Zeiten keine Sekunde gegen die Melodie und keinen Halbton gegen den Bass, steht rund 6 dB unter der Melodie, leicht seitlich
+und etwas dunkler. Sie schweigt, wenn die Melodie schweigt (Spur stumm, „Melodie weg“, Break, Fill).
+
+**Technik:** Alle acht Spuren sind vergeben. Die zweite Stimme ist darum eine neunte, unsichtbare Stimme im Klang-Kern: sie
+leiht sich den Klang der Melodie-Spur (mit anderer Welle bzw. dunkler) – oder, wenn Melodie und Akkord-Spur beide Synths sind,
+für Gegenstimme, Bordun und Umspielung den Klang der Akkord-Spur als Einzelton. Keine Spur wird geopfert, das Raster bleibt,
+wie es ist. Im Raster ist sie nicht zu sehen und nicht von Hand zu ändern.
+
+### Wo man umschaltet
+
+| | Melodie-Bögen | Zweite Stimme |
+|---|---|---|
+| **Am schnellsten** | **ZS3 halten + Regler 3 drücken** (Kurz ⇄ Bögen) | **ZS3 halten + Regler 4 drücken** (aus → im Drop → durchgehend) |
+| Wurfkarte (Tipp auf den Namen oben) | Zeile „Melodie-Bögen“ antippen | Zeile „Zweite Stimme“ antippen |
+| MENU → „Melodie: Bögen und zweite Stimme“ | Zeile „Melodie-Bögen“ | Zeile „Zweite Stimme“ |
+
+Die Wahl gilt **für den laufenden Track** (sie wird mit dem Projekt gespeichert) **und für alle neuen Würfe**. Am laufenden
+Track wechselt der Kern **am Phrasenende** (spätestens nach vier Takten, taktgenau, klingende Töne laufen aus – nichts reißt
+ab). **Rückgängig** (ALT + BACK) holt den Stand davor zurück. Die Tastenkarte (ZS3 gehalten) zeigt an Regler 3 und 4, wohin
+der nächste Druck schaltet.
+
+| Einstellung | Grundwert | Werte |
+|---|---|---|
+| Melodie-Bögen | Bögen | Kurz (4 Takte) · Bögen |
+| Zweite Stimme | im Drop | aus · im Drop · durchgehend |
+
+### Der Direktvergleich (A/B)
+
+1. Einen Track würfeln und laufen lassen (am besten mit Lied-Kette, damit Drop und Breakdown kommen).
+2. **ZS3 halten + Regler 3 drücken:** oben steht „Melodie: Kurz (4 Takte) – ab dem Phrasenende“. Nach höchstens vier Takten
+   spielt derselbe Track seine kurze Phrase. Nochmal drücken: „Bögen · Welle (16 Takte)“. So oft hin und her, wie du willst –
+   alles andere am Track bleibt gleich.
+3. Für einen ganzen Bogen im Vergleich: **ZS3 + PLAY** („Kette hält“) auf dem vollen Teil, 16 Takte hören, umschalten, wieder
+   16 Takte hören.
+4. Dasselbe mit der zweiten Stimme: **ZS3 halten + Regler 4 drücken**.
+
+**Wenn du selbst Handpan dazu spielst** und es zu voll wird: ZS3 + Regler 4 bis „aus“ und ZS3 + Regler 3 auf „Kurz“ – zwei
+Griffe, kein Menü. (Der Bordun und die Gegenstimme lassen am meisten Platz, die Parallele am wenigsten.)
+
+### Was bleibt, was sich ändert
+
+- **Alte Projekte laden unverändert** (= Kurz, zweite Stimme aus). Umschalten rüstet Bögen und zweite Stimme nach.
+- **Rechenlast:** Bögen kosten im Kern nichts; die zweite Stimme ist eine weitere Synth- bzw. Sample-Stimme (gemessen am
+  ganzen Track unter einem halben Prozentpunkt).
+- **Mischung:** im Mess-Abgleich (90 Tracks je Fassung) bleibt die Zahl der Tracks außerhalb der Korridore gleich (12 mit
+  „Kurz“, 11 mit „Bögen“, 12 mit „Bögen“ und zweiter Stimme durchgehend). Die Melodie hat in „Bögen“ wegen der Atempausen
+  einen etwas kleineren Anteil an der Mischung (im Mittel 0,4 dB), ist aber gleich laut, wenn sie spielt.
+- **Grenzen:** Die Akkordfolge ist in beiden Methoden dieselbe (sie läuft weiter über ihre vier oder acht Takte) – der Bogen
+  entwickelt die Melodie, nicht die Harmonie. Die zweite Stimme hat keinen eigenen Klang-Regler; ihr Pegel hängt am Klang und
+  liegt gemessen meist 4–8 dB, in einzelnen Würfen 2–11 dB unter der Melodie.
+- Werkzeug für Hörproben: `python3 werkzeug/bogen_hoerprobe.py ORDNER` (je Stil derselbe Track als Kurz, Bögen, Bögen mit
+  zweiter Stimme) · Messung: `werkzeug/abgleich.py --methode bogen --zweit immer`.

@@ -313,7 +313,7 @@ def regler(p, stil, art, r):
         d["echo"] = 0.2 if stil in ("Dub", "Dub-Techno") else 0.1
     if art in ("Bordun", "Gegenstimme"):
         d["hall"] = 0.12
-    d["gain"] = schliff.zweit_pegel(p, stil, art, quelle) if schliff is not None and hasattr(schliff, "zweit_pegel") else 0.5
+    d["gain"] = schliff.zweit_pegel(p, stil, art, quelle, d["welle"]) if schliff is not None and hasattr(schliff, "zweit_pegel") else 0.5
     return d
 
 
