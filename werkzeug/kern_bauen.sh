@@ -11,6 +11,7 @@ CLANG="${CLANG:-clang}"
   -Wl,--export=tm_init -Wl,--export=tm_set_g -Wl,--export=tm_get_g -Wl,--export=tm_set_p -Wl,--export=tm_set_len \
   -Wl,--export=tm_set_tlen -Wl,--export=tm_set_sample -Wl,--export=tm_set_mip -Wl,--export=tm_play -Wl,--export=tm_szene -Wl,--export=tm_queue -Wl,--export=tm_queue_art -Wl,--export=tm_master -Wl,--export=tm_master_get \
   -Wl,--export=tm_zusatz_aus -Wl,--export=tm_regie_versatz -Wl,--export=tm_regie_klang -Wl,--export=tm_regie_aus -Wl,--export=tm_luecke_pegel -Wl,--export=tw_zusatz -Wl,--export=tw_zusatz_setzen \
+  -Wl,--export=tw_lang -Wl,--export=tw_lang_setzen -Wl,--export=tm_zweit -Wl,--export=tm_lang_gleich \
   -Wl,--export=tm_trigger -Wl,--export=tm_release -Wl,--export=tm_pad -Wl,--export=tm_pad_stop -Wl,--export=tm_pad_send -Wl,--export=tm_pad_fx -Wl,--export=tm_pad_radio \
   -Wl,--export=tw_ein_l -Wl,--export=tw_ein_r -Wl,--export=tw_aus_l -Wl,--export=tw_aus_r -Wl,--export=tw_zustand \
   -Wl,--export=tw_schritte -Wl,--export=tw_midi_ein -Wl,--export=tw_midi_aus -Wl,--export=tw_schritt_bytes \

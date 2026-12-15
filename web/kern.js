@@ -29,7 +29,7 @@ function ton(b) {
   else knoten.port.postMessage(b);
 }
 function hexBytes(h) { const a = new Uint8Array(h.length >> 1); for (let i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
-function wandeln(b) { return b.c === "schritte" ? { c: "schritte", m: b.m, t: b.t, d: hexBytes(b.d) } : (b.c === "zusatz" ? Object.assign({}, b, { d: hexBytes(b.d || "") }) : b); }
+function wandeln(b) { return b.c === "schritte" ? { c: "schritte", m: b.m, t: b.t, d: hexBytes(b.d) } : ((b.c === "zusatz" || b.c === "lang") ? Object.assign({}, b, { d: hexBytes(b.d || "") }) : b); }
 function lager(key, standard) { try { const v = localStorage.getItem(key); return v == null ? standard : JSON.parse(v); } catch (e) { return standard; } }
 function lagern(key, wert) { try { localStorage.setItem(key, JSON.stringify(wert)); return true; } catch (e) { return false; } }
 
@@ -135,7 +135,7 @@ async function starten(melden, zeigen) {
     melden("Klänge", 0.95);
     let p = null;
     if (gepackt) { try { p = py("entpacken", gepackt); } catch (e) { p = null; } }
-    if (!p) p = py("wuerfeln", null, T.e.stil, T.e.art);
+    if (!p) p = py("wuerfeln", null, T.e.stil, T.e.art, 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop");
     T.p = p;
     startMarke("stand");
     await allesSenden();
@@ -441,7 +441,7 @@ function regieSchritt(z) {
     const stand = T.regieNr !== T.aendNr ? (T.regieNr = T.aendNr, T.p) : null;
     const lied = ketteAn() && (T.p.kette || []).length && z[47] >= 0 ? [z[47] | 0, Math.max(1, z[48] | 0)] : null;
     const e = { fills: T.e.fills, fill_groesse: T.e.fill_groesse, uebergaenge: T.e.uebergaenge, entwicklung: T.e.entwicklung };
-    const a = py("regie_tick", stand, [z[0], z[1], z[2], z[18]], lied, !!(T.wechsel || z[42] || T.sprungAn || T.bearbeiten), e, performance.now() / 1000);
+    const a = py("regie_tick", stand, [z[0], z[1], z[2], z[18], z[51] || 0], lied, !!(T.wechsel || z[42] || T.sprungAn || T.bearbeiten), e, performance.now() / 1000);
     if (!a || !Array.isArray(a.befehle)) return;     // (noch kein Track bei der Regie: nichts zu tun)
     a.befehle.map(wandeln).forEach(ton);
     if (a.text !== (T.regieText || "")) { T.regieText = a.text; if (window.kopfZeichnen) window.kopfZeichnen(); }

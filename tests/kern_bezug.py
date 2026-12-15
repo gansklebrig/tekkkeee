@@ -24,6 +24,9 @@ L.tm_init(float(RATE))
 
 p = generator.erzeugen(stil, saat=saat, art="Klassisch")
 p["akt"] = 2                                           # „Voll“: alle Spuren spielen
+BOGEN = "bogen" in sys.argv[5:]                        # Spielmethode „Bögen“ mit zweiter Stimme durchgehend (Kern ab 1.44)
+if BOGEN:
+    p["spielmethode"], p["zweitstimme"] = "bogen", "immer"
 werk = os.path.join(aus, "werk")
 klang.werk_bauen(werk, RATE)
 klaenge, halten = [], []
@@ -39,7 +42,7 @@ for t, sp in enumerate(p["spuren"]):
     klaenge.append({"slot": slot, "datei": roh})
     L.tm_set_sample(slot, d.ctypes.data, len(d) - 1)
 befehle = [b for b in M.befehle(p) if b["c"] not in ("auto", "auto_leer")]
-if len(sys.argv) > 5 and sys.argv[5] == "master":           # Mastering-Kette (Kern ab 1.10) – dieselben Werte, die die App schickt
+if "master" in sys.argv[5:]:           # Mastering-Kette (Kern ab 1.10) – dieselben Werte, die die App schickt
     import mastering
     L.tm_master.argtypes = [ctypes.c_int, ctypes.c_float]
     befehle.append({"c": "master", "w": mastering.werte({}, stil, 1)})
@@ -58,6 +61,15 @@ for b in befehle:
     elif c == "master":
         for i_, v_ in b["w"]:
             L.tm_master(int(i_), float(v_))
+    elif c == "lang" and hasattr(L, "tm_set_lang"):
+        L.tm_set_lang.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_char_p]
+        L.tm_set_lang(b["m"], b["st"], b["n"], bytes.fromhex(b["d"]) if b["n"] else None)
+    elif c == "zweit" and hasattr(L, "tm_zweit"):
+        L.tm_zweit.argtypes = [ctypes.c_int, ctypes.c_int] + [ctypes.c_float] * 6 + [ctypes.c_int, ctypes.c_int]
+        L.tm_zweit(int(b["an"]), int(b["quelle"]), float(b["gain"]), float(b["pan"]), float(b["okt"]), float(b["cut"]), float(b["hall"]), float(b["echo"]), int(b["frei"]), int(b["welle"]))
+if BOGEN:
+    assert any(b["c"] == "lang" and b["st"] == 0 and b["n"] >= 128 and b["m"] == 2 for b in befehle), "kein Bogen im vollen Teil"
+    assert any(b["c"] == "lang" and b["st"] == 1 and b["n"] > 0 and b["m"] == 2 for b in befehle), "keine zweite Stimme im vollen Teil"
 L.tm_queue(2)
 L.tm_play(1)
 n, bloecke = 128, int(RATE * 6 / 128)

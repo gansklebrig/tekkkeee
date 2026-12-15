@@ -20,7 +20,7 @@ for (const k of auftrag.klaenge) {
   const roh = fs.readFileSync(k.datei);
   sende({ c: "sample", slot: k.slot, d: new Float32Array(roh.buffer.slice(roh.byteOffset, roh.byteOffset + roh.byteLength)) });
 }
-for (const b of auftrag.befehle) sende(b.c === "schritte" ? { ...b, d: hex(b.d) } : b);
+for (const b of auftrag.befehle) sende(b.c === "schritte" ? { ...b, d: hex(b.d) } : (b.c === "lang" ? { ...b, d: b.d ? hex(b.d) : new Uint8Array(0) } : b));
 sende({ c: "muster", m: 2 });
 sende({ c: "play", an: 1 });
 const fehler = nachrichten.filter((m) => m && m.fehler);

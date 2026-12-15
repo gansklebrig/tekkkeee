@@ -154,6 +154,17 @@ class TekkTon extends AudioWorkletProcessor {
       x.tw_schritte_setzen(b.m, b.t);
     } else if (c === "len") { x.tm_set_len(b.m, b.v); if (b.m >= 0 && b.m < NPAT) this.plen[b.m] = b.v; }
     else if (c === "tlen") x.tm_set_tlen(b.m, b.t, b.v);
+    else if (c === "lang") {                             // langer Bogen (st 0) / zweite Stimme (st 1) einer Variation (Kern ab Tekk-Maschine 1.44)
+      const n = b.n | 0, d = b.d || [];
+      if (!x.tw_lang_setzen || n < 0 || n > 256 || d.length !== 7 * n) return;
+      this.sicht();
+      if (n) this.u8.set(d, x.tw_lang());
+      x.tw_lang_setzen(b.m | 0, b.st | 0, n);
+      if (b.gleich && x.tm_lang_gleich) x.tm_lang_gleich();   // neuer Stand: sofort – sonst übernimmt der Kern am Phrasenende
+    } else if (c === "zweit") {
+      const z = (v, s) => (v == null || v !== v) ? s : +v;
+      if (x.tm_zweit) x.tm_zweit(b.an ? 1 : 0, b.quelle === 6 ? 6 : 5, z(b.gain, 0.5), z(b.pan, 0), z(b.okt, 0), z(b.cut, 0), z(b.hall, 0), z(b.echo, 0), b.frei ? 1 : 0, b.welle == null ? -1 : b.welle | 0);
+    }
     else if (c === "play") {
       if (b.an) {
         this.kette.pos = -1; this.kette.einschub = -1;

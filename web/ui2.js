@@ -249,6 +249,21 @@ function zeitleisteTakt(z) {
 const TRACK_TEILE = [["klang", "Instrumente / Klang"], ["melodie", "Melodie"], ["struktur", "Struktur / Aufbau"]];
 function trackUrteil(teil) { const u = T.trackUrteil; return u && u.marke === T.p.name + "|" + T.p.saat ? (u.urteile[teil] | 0) : 0; }
 function wuerfelEinfluss() { return T.e.wuerfel_bewertungen !== false; }
+/* Melodie-Bögen und zweite Stimme (wie Tekk-Maschine 1.44): Kurz = die 4-Takt-Phrase wie bisher · Bögen = 8/16 Takte.
+   Gilt für diesen Track (im Projekt gespeichert) und für neue Würfe; die Ton-Maschine wechselt am Phrasenende. */
+const ZWEIT_NAMEN = { aus: "aus", drop: "im Drop", immer: "durchgehend" };
+function spielmethode() { return T.p && T.p.spielmethode === "bogen" ? "bogen" : "kurz"; }
+function zweitstimme() { return T.p && ZWEIT_NAMEN[T.p.zweitstimme] ? T.p.zweitstimme : "aus"; }
+function spielmethodeText() { const b = T.p.bogen; return spielmethode() === "bogen" ? "Bögen" + (b && b.form ? ` · ${b.form} (${b.takte || 8} Takte)` : "") : "Kurz (4 Takte)"; }
+function zweitText() { const z = T.p.zweit; return ZWEIT_NAMEN[zweitstimme()] + (zweitstimme() !== "aus" && z && z.art ? " · " + z.art : ""); }
+function spielweiseHTML() {
+  return `<div class="reihe spielweise" style="margin-top:8px"><span class="leise">Melodie:</span>` +
+    [["kurz", "Kurz (4 Takte)"], ["bogen", "Bögen"]].map(([v, n]) => `<button class="chip${spielmethode() === v ? " an" : ""}" style="min-height:44px" data-a="spielweise" data-k="methode" data-v="${v}">${n}</button>`).join("") +
+    `</div><div class="leise" id="bogen-text">${esc(spielmethodeText())}</div>
+    <div class="reihe spielweise" style="margin-top:6px"><span class="leise">Zweite Stimme:</span>` +
+    Object.entries(ZWEIT_NAMEN).map(([v, n]) => `<button class="chip${zweitstimme() === v ? " an" : ""}" style="min-height:44px" data-a="spielweise" data-k="zweit" data-v="${v}">${n}</button>`).join("") +
+    `</div><div class="leise" id="zweit-text">${esc(zweitText())}</div>`;
+}
 function wurfkarte() {
   const p = T.p, u = T.uebZuletzt, ausr = p.ausreisser || [];
   const kurz = (sp) => sp.p.typ >= 0.5 ? "Synth: " + synthKennung(sp).slice(6 + synthRolle(sp).length + 1).split(" ").join(" · ") : (sp.eigen ? sp.eigen.split("/").pop() : (T.klaenge.werk[sp.p.sample | 0] || "Werk"));
@@ -260,6 +275,7 @@ function wurfkarte() {
   };
   let h = `<div class="blatt-kopf"><b>${esc(p.name || "")}${p.hiphop_art ? " · " + esc(p.hiphop_art) : ""}</b><button data-a="blattZu">Fertig</button></div>
     <div class="leise" style="line-height:1.6">${Math.round(p.g.bpm)} BPM · ${esc(tonartText())}<br>Art ${esc(p.art || "")} · Bauart ${esc(p.bau || "Grundform")} · Liedform ${esc(p.form || "–")}${p.melodie && p.melodie.art ? `<br>Hook: ${esc(p.melodie.art)} · „${esc(p.melodie.motiv || "")}“${p.melodie.punkte ? " · eingängig " + Math.round(100 * p.melodie.punkte) + " %" : ""}` : ""}</div>
+    ` + spielweiseHTML() + `
     <div class="karte-klaenge bewertbar">` + p.spuren.map((sp, t) => `<div${ausr.includes(sp.name) ? ' class="ausreisser"' : ""}><span>${ausr.includes(sp.name) ? "✦ " : ""}${esc(sp.name)}</span><b>${esc(kurz(sp))}</b><i>${daumen(t)}</i></div>`).join("") + `</div>
     <div class="leise" style="margin-top:4px">„raus“ = kommt nie wieder, die Spur bekommt sofort einen anderen · ☰ → „Verbannte Klänge wieder zulassen“</div>
     <div class="reihe" style="margin-top:10px"><span class="leise">Wurf:</span>
@@ -495,6 +511,9 @@ function menue() {
   h += `<div class="liste"><button data-a="padAusgeblendet" class="leise">Ausgeblendete Pads wieder zeigen (${padWeg().length}) · Pad 2 s halten = bewerten</button>
     <button data-a="verbannt" class="leise">Verbannte Klänge wieder zulassen (${(lager("tekk.geschmack", {}).raus || []).length}) · Samples und Synth-Klänge</button></div>`;
   h += `<div class="reihe" style="margin-top:8px"><button class="chip gruen${wuerfelEinfluss() ? " an" : ""}" data-a="wuerfelEinfluss">Bewertungen beeinflussen den Würfel</button></div>`;
+  h += klapp("menue:melodie", "Melodie: Bögen und zweite Stimme", () => spielweiseHTML() +
+    `<div class="leise" style="margin-top:6px;line-height:1.5">Direktvergleich: am laufenden Track umschalten – derselbe Track, nur die Melodie ist anders gestaltet; gewechselt wird am Phrasenende. Gilt auch für neue Würfe. Dieselben Knöpfe stehen im Track-Blatt (auf den Namen oben tippen).</div>`,
+    (spielmethode() === "bogen" ? "Bögen" : "Kurz") + " · 2. Stimme " + ZWEIT_NAMEN[zweitstimme()]);
   h += klapp("menue:teilen", "Bewertungen hochladen", teilenHTML, teilenKurz());
   h += klapp("menue:werk", "Fertige Tracks", () => `<div class="reihe">` + I().werk.map((n) => `<button class="chip" data-a="werk" data-v="${esc(n)}">${esc(n)}</button>`).join("") + `</div>`, I().werk.length + " Stück");
   h += `<div class="reihe" style="margin-top:8px"><span class="leise">App startet mit:</span>` + Object.entries(SEITEN_NAMEN).map(([k, n]) =>
@@ -520,7 +539,7 @@ function menue() {
   h += klapp("menue:hilfe", "Kurz erklärt", () => `<div class="leise" style="line-height:1.5">
     <b>Würfel</b> oben = kompletter neuer Track im gewählten Stil (daneben wählen). <b>Raster:</b> tippen setzt oder löscht einen Schritt, wischen setzt mehrere, lange drücken stellt ihn fein ein.
     <b>Klang:</b> jede Spur ist Sample oder Synth – „Klang wählen“ öffnet das Regal, antippen = hören und nehmen. <b>Live:</b> alles zum Spielen auf einer Seite – 16 Muster-Plätze (antippen wechselt im Takt), das große Feld ist der Filter, Flächen festhalten. <b>↶</b> nimmt den letzten Eingriff zurück. Regler: wischen, antippen oder doppelt tippen (= Grundwert).
-    <b>Kette hält</b> (Seite Spielen): die laufende Variation wiederholt sich, nochmal tippen = die Kette läuft von dort weiter. <b>Track-Blatt</b> (auf den Namen tippen): Klänge mit „gut/raus“ bewerten, den Wurf und Klang · Melodie · Struktur beurteilen – dort steht auch der <b>Hook</b> (Lead-Art, Name, Eingängigkeit in Prozent). Der Würfel lernt aus den Urteilen. <b>Feinschliff</b> (☰ → Mastering): Raum, Breite und Leben in den Drums, 50 % = Grundwert.
+    <b>Kette hält</b> (Seite Spielen): die laufende Variation wiederholt sich, nochmal tippen = die Kette läuft von dort weiter. <b>Melodie-Bögen und zweite Stimme</b> (Track-Blatt oder ☰): „Kurz“ = die 4-Takt-Phrase wie bisher, „Bögen“ = die Melodie über 8/16 Takte; am laufenden Track umschalten, gewechselt wird am Phrasenende. <b>Track-Blatt</b> (auf den Namen tippen): Klänge mit „gut/raus“ bewerten, den Wurf und Klang · Melodie · Struktur beurteilen – dort steht auch der <b>Hook</b> (Lead-Art, Name, Eingängigkeit in Prozent). Der Würfel lernt aus den Urteilen. <b>Feinschliff</b> (☰ → Mastering): Raum, Breite und Leben in den Drums, 50 % = Grundwert.
     Zeilen mit ▸ klappen auf, was man seltener braucht. „Als Datei sichern“ schreibt dasselbe Format wie die Tekk-Maschine auf dem Zynthian.</div>`);
   h += `<div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>
     <div class="startzeit">${esc(startText())}<br>${esc(startPhasen())}</div>`;
@@ -985,7 +1004,7 @@ async function wuerfeln() {
     T.ketteHaelt = false;                        // neuer Track: die Kette läuft wieder
     $("#wurf").classList.remove("dreht"); void $("#wurf").offsetWidth; $("#wurf").classList.add("dreht");
     const zielBpm = wurfBpmZiel(alt);                 // Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
-    T.p = py("wuerfeln", T.p, T.e.stil, T.e.art, zielBpm || 0);
+    T.p = py("wuerfeln", T.p, T.e.stil, T.e.art, zielBpm || 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop");
     T.cur = 0; T.seite = 0; T.figurNr = {}; T.figurName = {};
     liveAus();
     const weich = war && T.e.im_takt && T.e.weich !== false;
@@ -1257,6 +1276,17 @@ const A = {
   },
   masterEinfach() { T.e.master_einfach = !T.e.master_einfach; masterSenden(); geaendert(); blattNeu(); },
   masterWert(el) { const k = el.dataset.k, v = el.dataset.v; T.e[k] = /^[0-9.]+$/.test(v) ? +v : v; masterSenden(); geaendert(); blattNeu(); },
+  spielweise(el) {
+    merken();
+    const k = el.dataset.k, v = el.dataset.v;
+    if (k === "methode") T.e.melodie_boegen = v; else T.e.zweite_stimme = v;
+    const a = py("spielweise", T.p, k === "methode" ? v : null, k === "zweit" ? v : null);
+    T.p = a.p;
+    a.befehle.map(wandeln).forEach(ton);
+    melde((k === "methode" ? "Melodie: " + spielmethodeText() : "Zweite Stimme: " + zweitText()) + (T.spielt ? " – ab dem Phrasenende" : ""), 2.5);
+    geaendert();
+    if (T.blatt === "wurfkarte") { const s = $("#blatt").scrollTop; wurfkarte(); $("#blatt").scrollTop = s; } else blattNeu();
+  },
   regieEinst(el) { T.e[el.dataset.k] = el.dataset.v; einstBefehle().forEach(ton); geaendert(); blattNeu(); },
   varEinst(el) { T.e[el.dataset.k] = el.dataset.v; geaendert(); blattNeu(); },
   musterKopie() {

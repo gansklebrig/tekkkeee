@@ -70,14 +70,37 @@ def neu():
     return M.neues_projekt()
 
 
-def wuerfeln(alt, stil, art, bpm=0):
-    """Ein kompletter neuer Track. Festgehaltene Spuren bleiben; hängt eine tonale dabei, bleibt auch die Tonleiter."""
+def wuerfeln(alt, stil, art, bpm=0, methode=None, zweit=None):
+    """Ein kompletter neuer Track. Festgehaltene Spuren bleiben; hängt eine tonale dabei, bleibt auch die Tonleiter.
+    methode/zweit (Kern ab 1.44): Spielmethode der Melodie (kurz · bogen) und zweite Stimme (aus · drop · immer) für diesen Track."""
     fest = [x for x in (alt or {}).get("fest", []) if 0 <= x < M.NT]
     p = generator.erzeugen(stil, projekt=alt, art=art, skala=alt.get("skala") if (alt and any(x in (4, 5, 6) for x in fest)) else None,
                             bpm=float(bpm) if bpm else None)
     if fest:
         generator.festhalten(p, alt, fest)
+        if 5 in fest and hasattr(generator, "spielweisen"):
+            generator.spielweisen(p)                # die festgehaltene Melodie bekommt Bogen und zweite Stimme neu
+    if hasattr(M, "SPIELMETHODEN"):
+        p["spielmethode"] = methode if methode in M.SPIELMETHODEN else "bogen"
+        p["zweitstimme"] = zweit if zweit in M.ZWEITSTIMME else "drop"
     return p
+
+
+def spielweise(p, methode=None, zweit=None):
+    """Melodie-Bögen (kurz · bogen) und zweite Stimme (aus · drop · immer) dieses Tracks umstellen (Kern ab 1.44).
+    Fehlen Bogen oder zweite Stimme (älteres Projekt, von Hand geänderte Melodie), werden sie jetzt gerechnet.
+    → {"p": Track, "befehle": was die Ton-Maschine bekommt – sie wechselt am Phrasenende}"""
+    if not hasattr(M, "SPIELMETHODEN"):
+        return {"p": p, "befehle": []}
+    if methode in M.SPIELMETHODEN:
+        p["spielmethode"] = methode
+    if zweit in M.ZWEITSTIMME:
+        p["zweitstimme"] = zweit
+    if M.spielmethode(p) == "bogen" or M.zweitstimme(p) != "aus":
+        b = getattr(generator, "bogen", None)
+        if b is not None and (not isinstance(p.get("zweit"), dict) or not (p.get("bogen") or {}).get("muster") or not b.gueltig(p)):
+            generator.spielweisen(p)
+    return {"p": p, "befehle": list(M.befehle_spielweise(p))}
 
 
 def spur_wuerfeln(p, m, t):
@@ -481,6 +504,8 @@ def regie_tick(p=None, z=None, lied=None, pausiert=False, e=None, jetzt=0.0):
         return []
     zz = [0.0] * 64
     zz[0], zz[1], zz[2], zz[18] = float(z[0]), float(z[1]), float(z[2]), float(z[3])
+    if len(z) > 4:                                 # Stelle im Melodie-Bogen (Kern ab 1.44): die Regie führt Filter und Hall der Melodie mit
+        zz[51] = float(z[4] or 0.0)
     try:
         _R.tick(_R_P[0], e or {}, zz, lied=tuple(lied) if lied else None, jetzt=float(jetzt), pausiert=bool(pausiert))
     except Exception:
@@ -533,7 +558,7 @@ def wechsel_ende():
     return True
 
 
-_ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
+_ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spielweise, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
                                     kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss, klaenge_stimmen,

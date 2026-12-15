@@ -71,6 +71,10 @@ uint8_t *tw_schritte(void) { return schritte; }
 static uint8_t zusatz[NSTEP * 7 * NT];
 uint8_t *tw_zusatz(void) { return zusatz; }
 void tw_zusatz_setzen(int maske, int stumm, int ab, int len) { tm_zusatz(maske, stumm, ab, len, (const Step *)zusatz); }
+/* Lange Bögen und zweite Stimme (Kern ab Tekk-Maschine 1.44): eine Linie bis 256 Schritte je Variation */
+static uint8_t lang[LANG_N * 7];
+uint8_t *tw_lang(void) { return lang; }
+void tw_lang_setzen(int p, int stimme, int len) { tm_set_lang(p, stimme, len, len > 0 ? (const Step *)lang : 0); }
 uint8_t *tw_midi_ein(void) { return (uint8_t *)midi_ein; }
 uint8_t *tw_midi_aus(void) { return (uint8_t *)midi_aus; }
 int tw_schritt_bytes(void) { return (int)sizeof(Step); }

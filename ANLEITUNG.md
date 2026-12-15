@@ -503,3 +503,23 @@ Alles, was am Zynthian seit 1.27 dazukam, ist jetzt auch in der App:
   sobald der Würfel bereit ist (der Würfel blinkt so lange).
 - **Wie schnell war es?** Menü (☰) → ganz nach unten: „Start: Bild … · Play … · Würfel …“. Diese Zeile geht auch mit, wenn
   Bewertungen hochgeladen werden – so sieht man, wie schnell die App auf dem echten Handy startet.
+## Neu in 1.58 (Kern der Tekk-Maschine 1.44)
+
+- **Melodie-Bögen:** eine zweite Spielmethode für die Melodie. **Kurz (4 Takte)** ist die Phrase wie bisher (Ton für Ton wie
+  Kern 1.43), **Bögen** macht daraus eine Linie über 8 oder 16 Takte: Frage und Antwort, der Hook wird entwickelt (variiert,
+  gesteigert, entspannt), ein Höhepunkt, Atempausen, der Filter der Melodie geht mit. Ruhige Stile 16 Takte, Tekk/Techno/Acid 8,
+  Psy 8 oder 16, Hip-Hop/Dubstep/Glitch-Hop 8 als Ruf und Antwort; je Saat eine von 14 Formen (Welle, Aufstieg, Gipfel und
+  Abstieg …). **Dieselbe Saat = derselbe Track in beiden Methoden** – nur die Melodie ist anders gestaltet.
+- **Zweite Stimme** (aus · im Drop · durchgehend): eine leise Begleitstimme – Antwort, Parallele, Gegenstimme, Schatten, Bordun
+  oder Umspielung, je Stil gewürfelt. Immer unter der Melodie, rund 6 dB leiser, leicht seitlich.
+- **Umschalten:** auf dem **Track-Blatt** (auf den Namen oben tippen) die Knöpfe „Kurz (4 Takte) · Bögen“ und „aus · im Drop ·
+  durchgehend“; dieselben unter **☰ → Melodie: Bögen und zweite Stimme**. Gilt für den laufenden Track (mit ihm gespeichert)
+  und für neue Würfe. Grundwert: Bögen, zweite Stimme im Drop.
+- **Direktvergleich:** Track laufen lassen, Track-Blatt öffnen, zwischen „Kurz“ und „Bögen“ hin und her tippen – gewechselt wird
+  am Phrasenende (spätestens nach vier Takten), nichts reißt ab. Für einen ganzen Bogen: auf „Spielen“ „Kette hält“ antippen,
+  16 Takte hören, umschalten. „Zurück“ holt den Stand davor.
+- **Wenn es zu voll wird** (du spielst selbst dazu): Track-Blatt → zweite Stimme „aus“ und „Kurz“ – zwei Tipps.
+- Ältere gespeicherte Tracks spielen „Kurz“ ohne zweite Stimme; Umschalten rüstet beides nach.
+- Für den Bau: neu sind `bogen.py` und `zweit.py` (in `PY_DATEIEN`, `werkzeug/bauen.py`); die Hülle
+  reicht `tm_set_lang`/`tm_zweit` durch (`kern/huelle.c`, `werkzeug/kern_bauen.sh`), `web/ton.js` kennt die Befehle „lang“ und
+  „zweit“. Der Kern-Vergleich prüft zwei Tracks mit Bogen und zweiter Stimme (WebAssembly gegen C), `tests/bogen_test.js` die Bedienung.
