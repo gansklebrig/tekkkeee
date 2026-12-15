@@ -226,7 +226,7 @@ manche Lead-Art dampfte ein Motiv auf einen Ton je Takt ein, und der Hook taucht
 - **Rolling-Arp mit Takt-Gate:** das Gate läuft über einen ganzen Takt (drei-drei-zwei, Atemzug am Ende) statt viermal dasselbe
   Viertel – der Arp bekommt einen Rhythmus, den man wiedererkennt.
 - **Der Hook im ganzen Lied:** das **Intro deutet ihn an** (leise, nur der Kopf, ein Takt von vieren – nur wo das Intro sonst keine
-  Melodie hätte, höchstens vier Töne; nicht im Dub – dort gehört es dem Riddim –, nicht in Synthwave/Darkwave und ab 1.42 nicht im Hi-Tech) · der **Breakdown** hält die tragenden Töne des Hooks **auf dessen
+  Melodie hätte, höchstens vier Töne; nicht im Dub – dort gehört es dem Riddim –, nicht in Synthwave/Darkwave und ab 1.43 nicht in der Psy-Familie – dort wurde das Intro in einzelnen Würfen lauter als der Drop) · der **Breakdown** hält die tragenden Töne des Hooks **auf dessen
   Einsätzen** (vorher auf einer festen Form) · eine Figur fällt in jeder Variation gleich (dieselben Stabs fehlen, dieselben
   Zwitscher springen) · die tragende Linie atmet am Ende jeder Zwei-Takt-Hälfte ein Achtel (Psycore bleibt gebunden).
 - **Messen:** `python3 werkzeug/ohrwurm_messen.py [Würfe] [--art Instrumente] [--repo ÄLTERER_STAND]`, Test `tests/ohrwurm_test.py`.

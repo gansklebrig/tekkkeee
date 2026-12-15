@@ -2639,3 +2639,10 @@ Der Würfel sucht sich jetzt den eingängigsten von fünf Hooks aus – und der 
 - **Hi-Tech ohne Intro-Andeutung:** die Nachmessung der Würfel-Art Klassisch zeigte, dass der angedeutete Hook im Hi-Tech-Intro den
   ganzen Track 0,5 LU lauter und die Lautheits-Spanne 2,5 LU größer machte (6 von 12 Würfen knapp über dem Lautheits-Fenster).
   In Psytrance und Tekk ändert die Andeutung nichts an der Lautheit (gegengemessen) – dort bleibt sie.
+
+## Neu in Version 1.43
+
+- **Psy-Familie ohne Intro-Andeutung** (Psytrance, Dark Psy, Psycore, Psy-Bounce – Hi-Tech schon seit 1.42): in einzelnen Würfen
+  war das Intro mit dem angedeuteten Hook 6–8 dB lauter als der Drop (gemessen an Psycore und Dark Psy). Die Intros dieser Stile
+  sind für eine leere Melodie-Spur gebaut; sie bleiben, wie sie bis 1.39 waren. Die Andeutung gibt es weiter in Tekk, Hardtekk,
+  Techno, Acid, Ambient-Techno, Downtempo, Dub-Techno, Hip-Hop, Dubstep und Glitch-Hop (dort Lautheit unverändert).

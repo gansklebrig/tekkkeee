@@ -1522,7 +1522,9 @@ def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, re
 # (im Dub gehört das Intro dem Riddim – die Melodica kommt mit ihrem Einsatz; die Wellen beginnen mit der ganzen Linie oder gar nicht)
 # Hi-Tech (ab 1.42): gemessen machte die Andeutung den ganzen Track 0,5 LU lauter und die Lautheits-Spanne 2,5 LU größer
 # (Zwitscher mit Wirbeln im leeren Intro) – dort bleibt das Intro, wie es war
-ANDEUTUNG_AUS = ("Dub", "Synthwave", "Darkwave", "Hi-Tech")
+# Psy-Familie (ab 1.43): in Psycore und Dark Psy wurde das Intro mit der Andeutung in einzelnen Würfen 6–8 dB lauter als der Drop
+# (gemessen: Psycore Saat 29, Dark Psy/Instrumente Saat 24) – die Intros dieser Stile sind für eine leere Melodie-Spur gebaut
+ANDEUTUNG_AUS = ("Dub", "Synthwave", "Darkwave", "Hi-Tech", "Psycore", "Dark Psy", "Psytrance", "Psy-Bounce")
 
 
 def _andeuten(p, stil, ger, kand, art_r, skala, lage, hoechstens=4):

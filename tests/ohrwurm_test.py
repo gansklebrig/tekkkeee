@@ -105,7 +105,7 @@ for s in STILE:
 
 print("5. Der Hook im Lied")
 angedeutet = leise = nur_kopf = halt = halt_auf = 0
-for s in ("Tekk", "Psytrance", "Ambient-Techno", "Downtempo", "Techno", "Dark Psy"):
+for s in ("Tekk", "Hardtekk", "Ambient-Techno", "Downtempo", "Techno", "Acid"):
     for k in range(1, N + 1):
         p = g.erzeugen(s, saat=k)
         m0, m2, m3 = p["muster"][0], p["muster"][2], p["muster"][3]
@@ -122,6 +122,9 @@ for s in ("Tekk", "Psytrance", "Ambient-Techno", "Downtempo", "Techno", "Dark Ps
 pruef(angedeutet >= 2 * N, f"das Intro deutet den Hook an ({angedeutet} von {6 * N} Würfen – nur wo das Intro sonst keine Melodie hätte)")
 pruef(leise == angedeutet and nur_kopf >= 0.9 * angedeutet, f"… leise ({leise}) und nur mit dem Kopf des Hooks ({nur_kopf})")
 pruef(halt and halt_auf >= 0.7 * halt, f"Breakdown: die gehaltenen Töne sitzen auf den Einsätzen des Hooks ({halt_auf} von {halt})")
+ohne_andeutung = [(s, k) for s in ("Psytrance", "Dark Psy", "Psycore", "Hi-Tech", "Psy-Bounce", "Synthwave", "Darkwave") for k in range(1, N + 1)
+                  if (lambda m0: any(m0["spuren"][5]) and (m0.get("tlen") or [0] * 8)[5] == 64 and max(i for i, x in enumerate(m0["spuren"][5]) if x) < 14)(g.erzeugen(s, saat=k)["muster"][0])]
+pruef(not ohne_andeutung, f"Psy-Familie und Wellen: keine Andeutung im Intro (dort wurde es lauter als der Drop) {ohne_andeutung[:3]}")
 d = g.erzeugen("Dub", saat=5)
 pruef(not any(d["muster"][0]["spuren"][5]) or (d["muster"][0].get("tlen") or [0] * 8)[5] != 64 or max(i for i, x in enumerate(d["muster"][0]["spuren"][5]) if x) >= 16,
       "Dub: das Intro gehört dem Riddim (keine Andeutung)")
