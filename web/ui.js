@@ -80,7 +80,7 @@ function klangName(t) {
 const SYNTH_TON = ["dunkel", "warm", "hell"], SYNTH_BISS = ["weich", "kernig", "scharf"];
 function synthRolle(sp) { return String(sp.name || "Synth").replace(/\//g, " ").split(/\s+/).filter(Boolean).join(" ") || "Synth"; }
 function synthKennung(sp) {
-  const w = grenze(Math.trunc(+sp.p.wave || 0), 0, 2), c = +sp.p.cut, r = +sp.p.res;
+  const w = grenze(Math.trunc(+sp.p.wave || 0), 0, I().wellen.length - 1), c = +sp.p.cut, r = +sp.p.res;      // (ab Kern 1.46 vier Wellen: dazu das Dreieck)
   return `synth/${synthRolle(sp)} ${I().wellen[w]} ${SYNTH_TON[c < 0.36 ? 0 : c < 0.52 ? 1 : 2]} ${SYNTH_BISS[r < 0.30 ? 0 : r < 0.60 ? 1 : 2]}`;
 }
 function klangLesbar(k) {                         // „synth/Acid Säge hell scharf“ → „Acid · Säge · hell · scharf“ · „frei/psy Alien 3“ → „psy Alien 3“

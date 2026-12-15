@@ -523,3 +523,34 @@ Alles, was am Zynthian seit 1.27 dazukam, ist jetzt auch in der App:
 - Für den Bau: neu sind `bogen.py` und `zweit.py` (in `PY_DATEIEN`, `werkzeug/bauen.py`); die Hülle
   reicht `tm_set_lang`/`tm_zweit` durch (`kern/huelle.c`, `werkzeug/kern_bauen.sh`), `web/ton.js` kennt die Befehle „lang“ und
   „zweit“. Der Kern-Vergleich prüft zwei Tracks mit Bogen und zweiter Stimme (WebAssembly gegen C), `tests/bogen_test.js` die Bedienung.
+
+## Neu in 1.59 (Kern der Tekk-Maschine 1.46) – verbannte Synth-Sorten kommen wirklich nicht wieder, wärmere Synths
+
+Gemeldet: „Die ganzen Synth-Töne, so was wie die Säge, klingen alle immer sehr schrill. Ich habe die jetzt alle schon
+rausgeworfen und trotzdem erscheinen sie noch.“
+
+**Der Fehler.** In den Bewertungen stand es schwarz auf weiß: alle 27 Sorten der Aufgabe „Acid“ (so heißt die Melodie-Spur in
+Dark Psy, Psycore, Psytrance, Hi-Tech) waren verbannt – und der nächste Wurf trug wieder eine davon. Waren für eine Aufgabe
+alle Sorten verbannt, nahm der Würfel still die gewürfelte. Dazu fuhren Filterfahrt, Regie und zweite Stimme eine erlaubte
+Sorte hörbar in eine verbannte, und knapp unter einer Schwelle („warm“ mit 51 % Filter) klang es wie das verbannte „hell“.
+
+**Jetzt:**
+- Der Bann gilt am **fertigen Track** – in jeder Synth-Stimme, auch in Filterfahrten, in dem, was die Regie fährt, und in der
+  zweiten Stimme. Nachgestellt mit deiner Liste: vorher trug **jeder** Wurf mit Synth-Melodie eine verbannte Sorte (Dark Psy 108
+  von 108), jetzt keiner.
+- Sind für eine Aufgabe alle Sorten verbannt, spielt die Melodie **eine Aufnahme statt des Synths** (ein echtes Instrument).
+  Nur im Genre Acid bleibt die Linie – als dunkelste, weichste Fassung. Das **Track-Blatt** sagt es in einer Zeile.
+- Wer mehrere schrille Sorten verbannt (drei „… hell …“ einer Welle oder drei „… scharf“), bekommt die ganze Richtung nicht
+  mehr – auch nicht unter knapp anderem Namen. Der Bass ist davon ausgenommen.
+- **Deine Bann-Liste bleibt nach dem Update gültig** und gilt sofort: auch der Track, der beim Öffnen der App dasteht, spielt
+  keine verbannte Sorte mehr. „raus“ am laufenden Track prüft den ganzen Track; ↶ holt den Klang zurück.
+
+**Wärmere Synths.** Gemessen saß das Schrille im Filter (eine Resonanz-Spitze bis +28 dB, die bei jedem Anschlag durch
+2–6 kHz fuhr, dahinter die Zerre) und in der Lage (Töne bis D7). Der Kern deckelt die Spitze, dämpft die Höhen der
+Synth-Stimmen sanft und spielt hohe Lagen leiser; der Würfel stellt die Filter tiefer, nimmt weniger Resonanz und Zerre und
+in Dark Psy und Psycore oft die neue weiche Welle **Dreieck**. Der Anteil 2–5 kHz der Synth-Melodie liegt 3–5 dB tiefer, der
+über 5 kHz 6–9 dB. Die Noten jedes Wurfs sind dieselben wie vorher.
+
+**Synth-Helligkeit:** ☰ → **Mastering** → unter „Klang – der Feinschliff“ die Zeile **Synth-Helligkeit**: *dunkel · 20 % ·
+40 % (Grundwert) · 60 % · 80 % · hell*. Ein Tipp stellt alle Synth-Stimmen dunkler oder heller – sofort, auch während die
+Musik läuft. Wer den alten Klang vermisst, tippt 60–80 %.

@@ -135,6 +135,7 @@ async function starten(melden, zeigen) {
     melden("Klänge", 0.95);
     let p = null;
     if (gepackt) { try { p = py("entpacken", gepackt); } catch (e) { p = null; } }
+    if (p) { try { p = py("bann_pruefen", p).p || p; } catch (e) { /* Würfel vor 1.46 */ } }      // der gemerkte Stand spielt keine inzwischen verbannte Synth-Sorte
     if (!p) p = py("wuerfeln", null, T.e.stil, T.e.art, 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop");
     T.p = p;
     startMarke("stand");
@@ -144,6 +145,7 @@ async function starten(melden, zeigen) {
     if (!schnell) zeigen();
     if (window.tonBereitMelden) window.tonBereitMelden();
   }
+  if (schnell && schnell.voll) bannPruefen();      // der schnell gestartete Stand (auch der vorgewürfelte Erst-Track) kennt die Bann-Liste noch nicht
   kernBereit = true;
   startMarke("bedienbar_ganz");
   melden("Fertig", 1);
@@ -421,12 +423,24 @@ function musterSenden(spuren, m) {
   geaendert();
 }
 function spurSenden(t) { py("befehle_spur", T.p, t).forEach(ton); geaendert(); }
+/* Ab 1.59 (Kern 1.46): Der Synth-Bann gilt am fertigen Track. Der Würfel prüft jeden Wurf selbst; hier kommt alles vorbei, was nicht
+   frisch gewürfelt ist – der gemerkte Stand beim Start, eine geladene Datei. Ohne Synth-Urteile ändert sich nichts. */
+function bannPruefen(leise) {
+  let a;
+  try { a = py("bann_pruefen", T.p); } catch (e) { return false; }       // (Würfel vor 1.46)
+  if (!a || !a.befehle || !a.befehle.length) return false;
+  T.p = a.p;
+  a.befehle.map(wandeln).forEach(ton);
+  geaendert();
+  if (a.text && !leise) melde(a.text, 3);
+  return true;
+}
 /* Mastering: der Kern hat es ab Werk aus – die Werte (Profil je Stil, Lautheit, Wärme, Breite) rechnet mastering.py wie am Zynthian.
    Ab 1.55 (Kern 1.39) gehen der Feinschliff mit: Raum, Breite je Rolle und „Leben in den Drums“ – samt Saat und Stil des Tracks. */
 function masterSenden() {
   try {
     const w = py("master_werte", { master_an: T.e.master_an !== false, master_laut: T.e.master_laut, master_waerme: T.e.master_waerme,
-      master_breite: T.e.master_breite, master_profil: T.e.master_profil, raum: T.e.raum, drum_leben: T.e.drum_leben },
+      master_breite: T.e.master_breite, master_profil: T.e.master_profil, raum: T.e.raum, drum_leben: T.e.drum_leben, synth_hell: T.e.synth_hell },
       T.p.stil || "", T.e.master_einfach ? 0 : 1, { saat: T.p.saat || 0, hiphop_art: T.p.hiphop_art || "" });
     T.masterW = w;
     ton({ c: "master", w });

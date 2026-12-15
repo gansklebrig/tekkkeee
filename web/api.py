@@ -234,11 +234,23 @@ def daumen_runter(p, t, stil):
     geschmack.raus(k)
     eintrag_ = _eintrag("klang raus", p, t, k)                # (vor dem Tausch: die Zeile beschreibt den verbannten Klang)
     alt = p["spuren"][t]
-    if k.startswith("synth/"):                                # Synth-Sorte verbannt: sofort die nächstgelegene, die Noten bleiben
-        neu_k = generator.synth_ausweichen(alt)
-        text = (f"Synth „{geschmack.klang_name(k)}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)}" if neu_k else
-                f"Synth „{geschmack.klang_name(k)}“ verbannt – für diese Spur ist jetzt jede Sorte verbannt (☰ → „Verbannte Klänge wieder zulassen“)")
-        return {"text": text, "spur": alt, "geschmack": geschmack.laden(), "eintrag": eintrag_}
+    if k.startswith("synth/"):                                # Synth-Sorte verbannt: sofort die nächstgelegene erlaubte, die Noten bleiben
+        if not hasattr(generator, "synth_bann"):              # (Kern vor 1.46)
+            neu_k = generator.synth_ausweichen(alt)
+            text = (f"Synth „{geschmack.klang_name(k)}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)}" if neu_k else
+                    f"Synth „{geschmack.klang_name(k)}“ verbannt – für diese Spur ist jetzt jede Sorte verbannt (☰ → „Verbannte Klänge wieder zulassen“)")
+            return {"text": text, "spur": alt, "geschmack": geschmack.laden(), "eintrag": eintrag_}
+        # ab Kern 1.46: der Bann gilt am ganzen Track – auch für Filterfahrten, die zweite Stimme und den Spielraum der Regie
+        antwort = _bann_anwenden(p, t)
+        neu_k = spur_kennung(p, t)
+        if geschmack.synth_alle_verbannt(alt["name"]):
+            text = (f"Für „{alt['name']}“ ist jetzt jede Synth-Sorte verbannt – im Acid bleibt die 303, ab jetzt in der dunkelsten, weichsten Fassung"
+                    if (p.get("stil") or stil) == "Acid" else
+                    f"Für „{alt['name']}“ ist jetzt jede Synth-Sorte verbannt – ab dem nächsten Wurf spielt hier eine Aufnahme statt des Synths "
+                    f"(jetzt: {geschmack.klang_name(neu_k)})")
+        else:
+            text = f"Synth „{geschmack.klang_name(k)}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)}"
+        return dict(antwort, text=text, geschmack=geschmack.laden(), eintrag=eintrag_)
     for _ in range(8):
         neu_p = generator.erzeugen(p.get("stil") or stil, projekt=p, art=p.get("art") if p.get("art") in generator.ARTEN else "Klassisch", skala=p.get("skala"))
         sp = neu_p["spuren"][t]
@@ -249,6 +261,37 @@ def daumen_runter(p, t, stil):
             break
     neu_k = spur_kennung(p, t) or "eigener Klang"
     return {"text": f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)}", "spur": p["spuren"][t], "geschmack": geschmack.laden(), "eintrag": eintrag_}
+
+
+def _bann_anwenden(p, t=None):
+    """Den Synth-Bann am ganzen Track durchsetzen (generator.synth_bann, Kern ab 1.46) → {"p": Track, "befehle": was die Ton-Maschine
+    davon wissen muss (geänderte Spuren, zweite Stimme, aufgezeichnete Filter-/Resonanz-Fahrten), "geaendert": [Spuren]}"""
+    aend = generator.synth_bann(p)
+    spuren = sorted(set(i for i, _, _ in aend) | ({int(t)} if t is not None else set()))
+    bef = []
+    for t_ in spuren:
+        bef += list(M.befehle_spur(p, t_))
+    if aend or t is not None:
+        if hasattr(M, "befehle_zweit"):
+            bef += list(M.befehle_zweit(p))
+        for m in range(M.NPAT):
+            if any(k_.startswith("p:") and k_.rsplit(":", 1)[-1] in ("cut", "res") for k_ in (p["muster"][m].get("auto") or {})):
+                bef += list(M.befehle_auto(p, m))
+    return {"p": p, "befehle": bef, "geaendert": spuren}
+
+
+def bann_pruefen(p):
+    """Beim Start (gemerkter Stand, vorgewürfelter Erst-Track) und nach dem Laden einer Datei: spielt der Track eine inzwischen
+    verbannte Synth-Sorte, weicht sie aus – so gilt die Bann-Liste auch für Tracks, die vor dem „raus“ entstanden sind.
+    → {"p", "befehle", "geaendert", "text"}; ohne Synth-Urteile ändert sich nichts."""
+    if not hasattr(generator, "synth_bann"):
+        return {"p": p, "befehle": [], "geaendert": [], "text": ""}
+    vorher = json.dumps([p.get("zweit"), p.get("synth_raum")], sort_keys=True)
+    antwort = _bann_anwenden(p)
+    if not antwort["geaendert"] and vorher == json.dumps([p.get("zweit"), p.get("synth_raum")], sort_keys=True):
+        antwort["befehle"] = []
+    antwort["text"] = "Verbannte Synth-Sorte ersetzt: " + ", ".join(p["spuren"][i]["name"] for i in antwort["geaendert"]) if antwort["geaendert"] else ""
+    return antwort
 
 
 def klang_zulassen(p, kennung):
@@ -560,7 +603,7 @@ def wechsel_ende():
 
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spielweise, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
                                     kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
-                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
+                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss, klaenge_stimmen,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 

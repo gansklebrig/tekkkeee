@@ -275,7 +275,7 @@ function wurfkarte() {
   };
   let h = `<div class="blatt-kopf"><b>${esc(p.name || "")}${p.hiphop_art ? " · " + esc(p.hiphop_art) : ""}</b><button data-a="blattZu">Fertig</button></div>
     <div class="leise" style="line-height:1.6">${Math.round(p.g.bpm)} BPM · ${esc(tonartText())}<br>Art ${esc(p.art || "")} · Bauart ${esc(p.bau || "Grundform")} · Liedform ${esc(p.form || "–")}${p.melodie && p.melodie.art ? `<br>Hook: ${esc(p.melodie.art)} · „${esc(p.melodie.motiv || "")}“${p.melodie.punkte ? " · eingängig " + Math.round(100 * p.melodie.punkte) + " %" : ""}` : ""}</div>
-    ` + spielweiseHTML() + `
+    ` + ((p.synth_hinweis || []).length ? `<div class="leise synth-hinweis" style="line-height:1.5;color:#f2a33a">${p.synth_hinweis.slice(0, 3).map(esc).join("<br>")}</div>` : "") + spielweiseHTML() + `
     <div class="karte-klaenge bewertbar">` + p.spuren.map((sp, t) => `<div${ausr.includes(sp.name) ? ' class="ausreisser"' : ""}><span>${ausr.includes(sp.name) ? "✦ " : ""}${esc(sp.name)}</span><b>${esc(kurz(sp))}</b><i>${daumen(t)}</i></div>`).join("") + `</div>
     <div class="leise" style="margin-top:4px">„raus“ = kommt nie wieder, die Spur bekommt sofort einen anderen · ☰ → „Verbannte Klänge wieder zulassen“</div>
     <div class="reihe" style="margin-top:10px"><span class="leise">Wurf:</span>
@@ -539,7 +539,7 @@ function menue() {
   h += klapp("menue:hilfe", "Kurz erklärt", () => `<div class="leise" style="line-height:1.5">
     <b>Würfel</b> oben = kompletter neuer Track im gewählten Stil (daneben wählen). <b>Raster:</b> tippen setzt oder löscht einen Schritt, wischen setzt mehrere, lange drücken stellt ihn fein ein.
     <b>Klang:</b> jede Spur ist Sample oder Synth – „Klang wählen“ öffnet das Regal, antippen = hören und nehmen. <b>Live:</b> alles zum Spielen auf einer Seite – 16 Muster-Plätze (antippen wechselt im Takt), das große Feld ist der Filter, Flächen festhalten. <b>↶</b> nimmt den letzten Eingriff zurück. Regler: wischen, antippen oder doppelt tippen (= Grundwert).
-    <b>Kette hält</b> (Seite Spielen): die laufende Variation wiederholt sich, nochmal tippen = die Kette läuft von dort weiter. <b>Melodie-Bögen und zweite Stimme</b> (Track-Blatt oder ☰): „Kurz“ = die 4-Takt-Phrase wie bisher, „Bögen“ = die Melodie über 8/16 Takte; am laufenden Track umschalten, gewechselt wird am Phrasenende. <b>Track-Blatt</b> (auf den Namen tippen): Klänge mit „gut/raus“ bewerten, den Wurf und Klang · Melodie · Struktur beurteilen – dort steht auch der <b>Hook</b> (Lead-Art, Name, Eingängigkeit in Prozent). Der Würfel lernt aus den Urteilen. <b>Feinschliff</b> (☰ → Mastering): Raum, Breite und Leben in den Drums, 50 % = Grundwert.
+    <b>Kette hält</b> (Seite Spielen): die laufende Variation wiederholt sich, nochmal tippen = die Kette läuft von dort weiter. <b>Melodie-Bögen und zweite Stimme</b> (Track-Blatt oder ☰): „Kurz“ = die 4-Takt-Phrase wie bisher, „Bögen“ = die Melodie über 8/16 Takte; am laufenden Track umschalten, gewechselt wird am Phrasenende. <b>Track-Blatt</b> (auf den Namen tippen): Klänge mit „gut/raus“ bewerten, den Wurf und Klang · Melodie · Struktur beurteilen – dort steht auch der <b>Hook</b> (Lead-Art, Name, Eingängigkeit in Prozent). Der Würfel lernt aus den Urteilen. <b>Feinschliff</b> (☰ → Mastering): Raum, Breite und Leben in den Drums, 50 % = Grundwert – und die <b>Synth-Helligkeit</b> (alle Synth-Stimmen dunkler … heller, 40 % = Grundwert). Verbannte Synth-Sorten kommen in keiner Stimme wieder; sind für eine Aufgabe alle verbannt, spielt dort eine Aufnahme.
     Zeilen mit ▸ klappen auf, was man seltener braucht. „Als Datei sichern“ schreibt dasselbe Format wie die Tekk-Maschine auf dem Zynthian.</div>`);
   h += `<div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>
     <div class="startzeit">${esc(startText())}<br>${esc(startPhasen())}</div>`;
@@ -560,7 +560,8 @@ function masterHTML() {
     <div class="reihe"><button class="chip gruen${e.klaenge_stimmen !== false ? " an" : ""}" data-a="klaengeStimmen">${e.klaenge_stimmen !== false ? "Klänge stimmen: an" : "Klänge stimmen: aus"}</button></div>
     <div class="reihe"><span class="leise">Raum:</span>${stufen("raum", 0.5).replace(">0 %<", ">aus<")}</div>
     <div class="reihe"><span class="leise">Leben in den Drums:</span>${stufen("drum_leben", 0.5).replace(">0 %<", ">aus<")}</div>
-    <div class="leise" style="line-height:1.4">Raum = ein gemeinsamer Hall je Stil · Breite = Hats, Flächen, Effekte breit, Bass, Kick, Melodie mittig · Leben = kein Schlag wie der andere (fest je Saat).</div>
+    <div class="reihe" id="synth-hell"><span class="leise">Synth-Helligkeit:</span>${[0, 0.2, 0.4, 0.6, 0.8, 1].map((v) => `<button class="chip klein${Math.abs((e.synth_hell == null ? 0.4 : +e.synth_hell) - v) < 0.01 ? " an" : ""}" data-a="masterWert" data-k="synth_hell" data-v="${v}">${v === 0 ? "dunkel" : v === 1 ? "hell" : Math.round(v * 100) + " %" + (v === 0.4 ? " · Grundwert" : "")}</button>`).join("")}</div>
+    <div class="leise" style="line-height:1.4">Raum = ein gemeinsamer Hall je Stil · Breite = Hats, Flächen, Effekte breit, Bass, Kick, Melodie mittig · Leben = kein Schlag wie der andere (fest je Saat) · Synth-Helligkeit = alle Synth-Stimmen dunkler oder heller (Filter und Höhen; 40 % = Grundwert, wärmer als bis 1.58).</div>
     <div class="reihe"><span class="leise">Profil:</span><button class="chip klein${prof === "auto" ? " an" : ""}" data-a="masterWert" data-k="master_profil" data-v="auto">automatisch (${esc(auto)})</button>` +
     mi.profile.map((n) => `<button class="chip klein${prof === n ? " an" : ""}" data-a="masterWert" data-k="master_profil" data-v="${esc(n)}" title="${esc(mi.profil_text[n] || "")}">${esc(n)}</button>`).join("") + `</div>`;
 }
@@ -1243,7 +1244,8 @@ const A = {
     tagebuchMerken(r.eintrag);
     if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
     if (r.spur) { T.p.spuren[t] = r.spur; spurPlatz(t); spurSenden(t); spurKlangLaden(t, !T.spielt && !inKarte); geaendert(); }
-    melde(r.text + (r.spur ? " (↶ holt ihn zurück)" : ""), 3.5);
+    if (r.p) { T.p = r.p; (r.befehle || []).map(wandeln).forEach(ton); geaendert(); }      // Synth-Sorte verbannt (Kern ab 1.46): der Bann gilt am ganzen Track
+    melde(r.text + (r.spur || r.p ? " (↶ holt ihn zurück)" : ""), 3.5);
     if (inKarte) wurfkarte();
     zeichnen();
   },

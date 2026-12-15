@@ -124,7 +124,7 @@ function pruefe(ok, text) { geprueft++; console.log((ok ? "  ✓ " : "  ✗ ") +
     await p.click('#leiste [data-v="klang"]');
     await T(`T.spur = ${spur}; zeichnen()`);
     const k0 = await T(`klangKennung(${spur})`);
-    pruefe(/^synth\/.+ (Säge|Rechteck|Sinus) (dunkel|warm|hell) (weich|kernig|scharf)$/.test(k0), `Kennung: ${k0}`);
+    pruefe(/^synth\/.+ (Säge|Rechteck|Sinus|Dreieck) (dunkel|warm|hell) (weich|kernig|scharf)$/.test(k0), `Kennung: ${k0}`);
     pruefe(await p.isVisible('#mitte [data-a="daumen"][data-v="1"]') && await p.isVisible('#mitte [data-a="daumen"][data-v="0"]'), "Klang-Seite: „gut“ und „raus“ gibt es jetzt auch auf der Synth-Spur");
     pruefe((await p.textContent("#mitte .klangname")).includes(" · "), `Klang-Seite zeigt die Sorte („${(await p.textContent("#mitte .klangname")).trim()}“)`);
     await p.click('#mitte [data-a="daumen"][data-v="1"]');
