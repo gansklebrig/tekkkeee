@@ -350,3 +350,16 @@ label.leise { display: block; margin-top: 6px; }
   .reihe.eng.mitkette .chip { min-width: 0; padding-left: 6px; padding-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .reihe.eng.mitkette .kette-knopf { flex: 1 1 0; font-size: 13px; }
 }
+
+/* Schneller Start: gibt es einen gemerkten Stand, bleibt die Lade-Seite mit der Gans weg – die Oberfläche steht sofort */
+html.sofort #start { display: none; }
+/* Lade-Streifen unter dem Kopf, solange der Würfel (Python) im Hintergrund lädt */
+#kernlade { position: fixed; left: 0; right: 0; top: calc(var(--kopf) + env(safe-area-inset-top)); height: 16px; z-index: 30; pointer-events: none;
+  background: rgba(11, 9, 8, .82); border-bottom: 1px solid var(--linie); overflow: hidden; }
+#kernlade i { position: absolute; left: 0; top: 0; bottom: 0; width: 8%; background: linear-gradient(90deg, #7a4a10, var(--glut)); opacity: .55; transition: width .35s ease-out; }
+#kernlade span { position: relative; display: block; text-align: center; font-size: 10.5px; line-height: 15px; letter-spacing: .06em; color: var(--hell); }
+#kernlade.fertig { opacity: 0; transition: opacity .3s; }
+body.kernfehlt #wurf, body.kernfehlt .start-haupt, body.kernfehlt #rueck, body.kernfehlt #mehr { opacity: .5; }
+body.kernfehlt.wurf-wartet #wurf, body.kernfehlt.wurf-wartet .start-haupt { opacity: 1; animation: wurfblink 0.66s steps(2, jump-none) infinite; }
+#spiel.wartet { animation: wurfblink 0.5s steps(2, jump-none) infinite; }
+.startzeit { margin-top: 6px; font-size: 11.5px; color: var(--leise); line-height: 1.45; -webkit-user-select: text; user-select: text; }

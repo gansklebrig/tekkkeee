@@ -24,7 +24,7 @@ async function lauf(ordner, name) {
   if (f) throw new Error("Start: " + f);
   const m = await p.evaluate("tekkStart.marken");
   m._wand = Date.now() - t0;
-  await p.evaluate("window.sichern && window.sichern()");
+  await p.evaluate("window.sichern && window.sichern(true)");
   await p.waitForTimeout(300);
   await c.close();
   if (fehler.length) throw new Error(name + ": " + fehler.join(" | "));

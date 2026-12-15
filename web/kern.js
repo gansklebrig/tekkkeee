@@ -16,7 +16,10 @@ let pyRuf = null, ctx = null, knoten = null, tonBereit = false;
 const geladen = new Map();                     // Sample-Platz → { versprechen, zeit }
 let ladeZaehler = 0;
 
-function py(name, ...argumente) { return JSON.parse(pyRuf(name, JSON.stringify(argumente))); }
+function py(name, ...argumente) {
+  if (!pyRuf) throw new Error("Der Würfel lädt noch");
+  return JSON.parse(pyRuf(name, JSON.stringify(argumente)));
+}
 const SOFORT = { sample: 1, sample_weg: 1, trig: 1, los: 1, play: 1, takt: 1 };
 function ton(b) {
   if (!knoten) return;
@@ -31,54 +34,130 @@ function lager(key, standard) { try { const v = localStorage.getItem(key); retur
 function lagern(key, wert) { try { localStorage.setItem(key, JSON.stringify(wert)); return true; } catch (e) { return false; } }
 
 // ------------------------------------------------------------------------------------------------ Start
-async function starten(melden) {
+/* Schneller Start (ab 1.57). Die Oberfläche wartet nicht mehr auf Python:
+ *   1. Sofort: Klang-Liste und api.info() liegen fertig in start.js; der zuletzt gemerkte Stand („tekk.schnell“: Track, seine Befehle
+ *      für den Klang-Kern, Mastering-Werte) kommt aus dem Speicher des Geräts → das Bild steht, der Klang-Kern (97 KB WebAssembly)
+ *      und die Klänge DIESES Tracks laden → Play geht.
+ *   2. Dahinter: der Würfel (Python) lädt aus dem Speicherabbild (wuerfel.js). Bis er da ist, gehen Play/Stop und die Seiten;
+ *      alles, was den Würfel braucht, ist gesperrt (ui2.js) – ein Tipp auf den Würfel wird gemerkt und danach ausgeführt.
+ *   3. Zuletzt, in Ruhe: die übrigen Werk-Klänge.
+ * Allererster Start: ein fertig gewürfelter Track aus dem Bau (erst-<n>.json). Erster Start nach einem Update: der gemerkte Track
+ * wird gezeigt (wenn es einen gibt), spielbar ist er, sobald der Würfel ihn in die neue Fassung übersetzt hat – solange läuft der
+ * Lade-Streifen. Die Zeiten je Phase stehen in tekkStart (☰ → ganz unten „Start: …“ und im Bewertungs-Bericht). */
+let kernBereit = false, tonFertig = false;
+function kernDa() { return kernBereit; }
+function tonDa() { return tonFertig; }
+
+function schnellLesen() {
+  const s = lager("tekk.schnell", null);
+  if (!s || !s.p || !Array.isArray(s.p.spuren) || s.p.spuren.length !== NT || !Array.isArray(s.p.muster)) return null;
+  s.voll = s.bau === T.bau && s.nr != null && s.nr === lager("tekk.aktuell.nr", null) && Array.isArray(s.befehle);
+  return s;
+}
+async function erstHolen() {                       // allererster Start: einer der fertig gewürfelten Tracks aus dem Bau
+  const n = window.TEKK_START.erst | 0;
+  if (!n) return null;
+  try {
+    const r = await fetch("erst-" + Math.floor(Math.random() * n) + ".json");
+    if (!r.ok) return null;
+    const s = await r.json();
+    s.voll = Array.isArray(s.befehle);
+    return s;
+  } catch (e) { return null; }
+}
+/* Den gemerkten Stand an den Klang-Kern schicken – dasselbe wie allesSenden(), nur mit den gemerkten Befehlen statt mit Python. */
+async function schnellSenden(s) {
+  const p = T.p;
+  await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)));
+  s.befehle.map(wandeln).concat(einstBefehle()).forEach(ton);
+  ton({ c: "muster", m: p.akt, kette: true });
+  if (s.master) { T.masterW = s.master; ton({ c: "master", w: s.master }); }
+}
+
+async function starten(melden, zeigen) {
   startMarke("skripte");
+  const S = window.TEKK_START, st = window.tekkStart;
   T.e = Object.assign(T.e, lager("tekk.e", {}));
   // Mit welcher Seite die App startet (Menü → „Startseite“); ohne Angabe die Start-Seite
   T.ansicht = ["start", "raster", "klang", "mischer", "live"].includes(T.e.start_seite) ? T.e.start_seite : "start";
-  melden("Klänge", 0.05);
-  T.klaenge = await (await fetch("klaenge.json")).json();
-  T.web = !window.Android && /^https?:$/.test(location.protocol);       // als Web-App im Browser (iPhone, iPad, Rechner) statt in der Android-Hülle
-  startMarke("klangliste");
-  melden("Klang-Kern", 0.15);
-  await tonStarten();
-  startMarke("kern_wasm");
-  melden("Würfel", 0.3);
-  const pyodide = await loadPyodide({ indexURL: "pyodide/" });
-  startMarke("pyodide");
-  melden("Würfel", 0.7);
-  const FS = pyodide.FS;
-  for (const o of ["/app", "/app/samples", "/app/samples/frei", "/daten"]) FS.mkdir(o);
-  const dateien = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py", "melodie.py", "dub.py", "schliff.py", "ohrwurm.py"];
-  const texte = await Promise.all(dateien.map((f) => fetch("py/" + f).then((r) => r.text())));
-  dateien.forEach((f, i) => FS.writeFile("/app/" + f, texte[i]));
-  FS.writeFile("/app/api.py", await (await fetch("api.py")).text());
-  FS.writeFile("/app/samples/merkmale.json", await (await fetch("py/merkmale.json")).text());
-  FS.writeFile("/app/samples/stimmung.json", await (await fetch("py/stimmung.json")).text());      // Gegenprobe der Tonhöhen (Kern ab 1.39)
-  for (const n of T.klaenge.frei) FS.writeFile("/app/samples/frei/" + n + ".wav", "");   // nur die Namen zählen: daraus wird die Klang-Liste
-  FS.writeFile("/daten/geschmack.json", JSON.stringify(lager("tekk.geschmack", { gut: {}, raus: [] })));
-  startMarke("py_dateien");
-  pyodide.runPython("import sys\nsys.path.insert(0, '/app')\nimport api");
-  pyRuf = pyodide.runPython("api.ruf");
-  startMarke("py_import");
-  T.info = py("info");
-  try { py("einfluss", T.e.wuerfel_bewertungen !== false); } catch (e) { /* älterer Würfel ohne den Schalter */ }
-  try { py("klaenge_stimmen", T.e.klaenge_stimmen !== false, null); } catch (e) { /* älterer Würfel ohne den Schalter */ }
+  T.klaenge = S.klaenge; T.info = S.info; T.bau = S.bau;
   T.GI = {}; T.info.G.forEach((n, i) => { T.GI[n] = i; });
   T.PI = {}; T.info.P.forEach((n, i) => { T.PI[n] = i; });
-  startMarke("info");
-  melden("Klänge", 0.85);
-  await Promise.all(T.klaenge.werk.map((_, i) => klangLaden(i)));
-  startMarke("klaenge");
-  let p = null;
-  const alt = lager("tekk.aktuell", null);
-  if (alt) { try { p = py("entpacken", alt); } catch (e) { p = null; } }
-  if (!p) p = py("wuerfeln", null, T.e.stil, T.e.art);
-  T.p = p;
-  startMarke("stand");
-  await allesSenden();
-  startMarke("ton_moeglich");
+  T.web = !window.Android && /^https?:$/.test(location.protocol);       // als Web-App im Browser (iPhone, iPad, Rechner) statt in der Android-Hülle
+  startMarke("klangliste");
+  // Der gemerkte Stand: sofort das Bild
+  let schnell = schnellLesen();
+  const gepackt = lager("tekk.aktuell", null);
+  const erstV = !schnell && !gepackt ? erstHolen() : null;
+  /* Der Klang-Kern zuerst, der Würfel dahinter: er beginnt erst zu laden, wenn das Bild steht und Play geht (tonLos) –
+     sonst bremst er genau das aus (gemessen: rund eine Sekunde später „Play geht“, ohne dass der Würfel früher da wäre). */
+  let tonLos;
+  const vorher = new Promise((weiter) => { tonLos = weiter; });
+  const anteile = { py_abbild: 0.45, py_wasm: 0.6, pyodide: 0.75, py_dateien: 0.82, py_import: 0.9 };
+  const fort = (name) => { startMarke(name); if (anteile[name]) { melden("Würfel", anteile[name]); if (window.kernFortschritt) window.kernFortschritt(anteile[name]); } };
+  const wuerfelV = Wuerfel.laden({ frei: T.klaenge.frei, geschmack: lager("tekk.geschmack", { gut: {}, raus: [] }), abbild: !!S.abbild && !/[?&]ohneabbild/.test(location.search), marke: fort, vorher });
+  wuerfelV.catch(() => {});
+  const tonV = tonStarten().then(() => startMarke("kern_wasm"));
+  tonV.catch(() => {});
+  melden("Würfel", 0.2);
+  if (erstV) schnell = await erstV;
+  st.weg = !schnell ? "ohne gemerkten Stand" : (schnell.bau === undefined ? "erster Start" : (schnell.voll ? "gemerkter Stand" : "gemerkter Stand, andere Fassung"));
+  if (schnell) {
+    T.p = schnell.p;
+    T.aendNr = 1;
+    if (schnell.ui) { T.padBaenke = schnell.ui.padBaenke || null; T.padKats = schnell.ui.padKats || null; T.pads = schnell.ui.pads || null; }
+    startMarke("stand");
+    if (!zeigen()) { T.p = null; schnell = null; st.weg += " (ließ sich nicht zeichnen)"; }
+  }
+  if (schnell && schnell.voll) {
+    try {
+      await tonV;
+      await schnellSenden(schnell);
+      tonFertig = true;
+      startMarke("ton_moeglich");
+      if (window.tonBereitMelden) window.tonBereitMelden();
+    } finally { tonLos(); }
+  } else {
+    tonV.then(tonLos, tonLos);                     // (ohne spielbaren Stand: der Würfel gleich nach dem Klang-Kern)
+  }
+  // Der Würfel ist da
+  const w = await wuerfelV;
+  await tonV;
+  pyRuf = w.ruf;
+  st.wuerfel = w.weg + (Wuerfel.laden.abbildFehler ? " (Abbild: " + Wuerfel.laden.abbildFehler + ")" : "");
+  try { py("einfluss", T.e.wuerfel_bewertungen !== false); } catch (e) { /* älterer Würfel ohne den Schalter */ }
+  try { py("klaenge_stimmen", T.e.klaenge_stimmen !== false, null); } catch (e) { /* älterer Würfel ohne den Schalter */ }
+  startMarke("wuerfel_da");
+  if (!(schnell && schnell.voll)) {
+    melden("Klänge", 0.95);
+    let p = null;
+    if (gepackt) { try { p = py("entpacken", gepackt); } catch (e) { p = null; } }
+    if (!p) p = py("wuerfeln", null, T.e.stil, T.e.art);
+    T.p = p;
+    startMarke("stand");
+    await allesSenden();
+    tonFertig = true;
+    startMarke("ton_moeglich");
+    if (!schnell) zeigen();
+    if (window.tonBereitMelden) window.tonBereitMelden();
+  }
+  kernBereit = true;
+  startMarke("bedienbar_ganz");
   melden("Fertig", 1);
+  schnellFaellig = true;
+  setTimeout(schnellSichern, 1500);                // den Stand für den nächsten Start merken (auch nach einem Update gleich wieder schnell)
+  werkNachladen();
+}
+
+/* Die Werk-Klänge (die 31 eingebauten) gehören nicht mehr zum Start: sie kommen danach einzeln und mit Pausen – läuft Musik,
+   mit längeren, damit die Oberfläche nicht ruckelt. Der Ton selbst hängt nicht daran (eigener Faden, eigene Klänge schon geladen). */
+async function werkNachladen() {
+  for (let i = 0; i < T.klaenge.werk.length; i++) {
+    if (geladen.has(i)) continue;
+    await new Promise((weiter) => setTimeout(weiter, T.spielt ? 450 : 120));
+    try { await klangLaden(i); } catch (e) { /* gemeldet wird in klangLaden */ }
+  }
+  startMarke("klaenge_alle");
 }
 
 // Klang laden: Opus – und wo der Browser Opus nicht entpacken kann (Safari vor iOS 18.4), derselbe Klang als FLAC (nur in der Web-App dabei)
@@ -346,6 +425,7 @@ function masterSenden() {
     const w = py("master_werte", { master_an: T.e.master_an !== false, master_laut: T.e.master_laut, master_waerme: T.e.master_waerme,
       master_breite: T.e.master_breite, master_profil: T.e.master_profil, raum: T.e.raum, drum_leben: T.e.drum_leben },
       T.p.stil || "", T.e.master_einfach ? 0 : 1, { saat: T.p.saat || 0, hiphop_art: T.p.hiphop_art || "" });
+    T.masterW = w;
     ton({ c: "master", w });
   } catch (e) { /* ohne Mastering geht es auch */ }
 }
@@ -385,13 +465,36 @@ function geaendert() {
   clearTimeout(sicherZeit);
   sicherZeit = setTimeout(sichern, 1200);
 }
-function sichern() {
+/* gruendlich = auch gleich den Stand für den schnellen Start merken (App geht in den Hintergrund / wird beendet). Sonst kommt der
+   ein paar Sekunden nach der letzten Änderung, wenn gerade Ruhe ist – er kostet etwas Rechenzeit (alle Befehle des Tracks). */
+let schnellFaellig = false, schnellZeit = null;
+function sichern(gruendlich) {
   clearTimeout(sicherZeit);
-  if (T.p && pyRuf) lagern("tekk.aktuell", py("packen", T.p));
+  if (T.p && pyRuf && kernBereit) {
+    lagern("tekk.aktuell", py("packen", T.p));
+    T.sicherNr = Date.now() + ":" + T.aendNr;
+    lagern("tekk.aktuell.nr", T.sicherNr);         // der Stand für den schnellen Start gilt nur, wenn er dieselbe Nummer trägt
+    schnellFaellig = true;
+  }
   lagern("tekk.e", T.e);
+  clearTimeout(schnellZeit);
+  if (gruendlich === true) schnellSichern();
+  else if (schnellFaellig) schnellZeit = setTimeout(schnellSichern, T.spielt ? 6000 : 2500);
 }
-window.addEventListener("pagehide", sichern);
-document.addEventListener("visibilitychange", () => { if (document.hidden) sichern(); });
+function schnellSichern() {
+  clearTimeout(schnellZeit);
+  if (!schnellFaellig || !T.p || !pyRuf || !kernBereit) return;
+  if (T.wechsel || T.taktOffen) { schnellZeit = setTimeout(schnellSichern, 4000); return; }     // mitten im Übergang: gleich nochmal
+  try {
+    if (T.sicherNr == null) { lagern("tekk.aktuell", py("packen", T.p)); T.sicherNr = Date.now() + ":" + T.aendNr; lagern("tekk.aktuell.nr", T.sicherNr); }
+    const ok = lagern("tekk.schnell", { bau: T.bau, nr: T.sicherNr, p: T.p, befehle: py("befehle", T.p), master: T.masterW || null,
+      ui: { padBaenke: T.padBaenke || null, padKats: T.padKats || null, pads: T.pads || null } });
+    if (!ok) { try { localStorage.removeItem("tekk.schnell"); } catch (e) { /* egal */ } }       // Speicher voll: lieber kein schneller Start als ein alter Stand
+    schnellFaellig = false;
+  } catch (e) { console.warn("Stand für den schnellen Start:", e); }
+}
+window.addEventListener("pagehide", () => sichern(true));
+document.addEventListener("visibilitychange", () => { if (document.hidden) sichern(true); });
 
 const ADJ = ["Rostige", "Wilde", "Dunkle", "Goldene", "Schräge", "Fette", "Heiße", "Tanzende", "Glühende", "Wackelnde", "Tiefe", "Freche"];
 const NOMEN = ["Säge", "Wumme", "Glut", "Hummel", "Lawine", "Nacht", "Walze", "Welle", "Kralle", "Trommel", "Höhle", "Sirene"];

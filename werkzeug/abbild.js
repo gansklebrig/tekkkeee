@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Tekk-Maschine für Android – zieht beim Bauen das Speicherabbild des Würfels (ruft werkzeug/bauen.py auf).
- *   abbild.js <adresse des fertig gebauten Ordners, z. B. http://127.0.0.1:8123/> <ziel: …/py/abbild.gz>
+ *   abbild.js <adresse des fertig gebauten Ordners, z. B. http://127.0.0.1:8123/> <ziel: …/py/abbild.bin>
  * Öffnet in Chromium (Playwright) eine leere Seite aus dem Ordner, lädt dort den Würfel über web/wuerfel.js – also genau so, wie
  * ihn die App lädt –, lässt ihn sich warm würfeln und schreibt seinen Speicher gepackt in die Zieldatei. Danach die Gegenprobe:
  * eine zweite, frische Seite lädt das Abbild und muss würfeln können. */

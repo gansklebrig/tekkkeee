@@ -14,9 +14,16 @@
 <title>Tekk-Maschine</title>
 <script>
 /* Start-Messung: Millisekunden seit dem Öffnen der Seite je Phase (☰ → Info „Start: … s“ und im Bericht). */
-window.tekkStart = { marken: {}, huelle: null };
+window.tekkStart = { marken: {}, huelle: null, weg: "", wuerfel: "", sofort: false };
 function startMarke(name) { if (!(name in tekkStart.marken)) tekkStart.marken[name] = Math.round(performance.now()); }
 startMarke("html");
+try {                                             // Android-Hülle: wie lange brauchte sie vom Antippen bis hierher?
+  if (window.Android && Android.startZeiten) tekkStart.huelle = JSON.parse(Android.startZeiten());
+} catch (e) { /* ältere Hülle */ }
+try {                                             // gibt es einen gemerkten Stand (oder ist es der allererste Start)? Dann sofort die Oberfläche, keine Lade-Seite
+  tekkStart.sofort = localStorage.getItem("tekk.schnell") != null || localStorage.getItem("tekk.aktuell") == null;
+  if (tekkStart.sofort) document.documentElement.classList.add("sofort");
+} catch (e) { /* ohne Speicher: die Lade-Seite */ }
 </script>
 <link rel="stylesheet" href="stil.css">
 </head>
@@ -48,8 +55,10 @@ startMarke("html");
 <main id="mitte"></main>
 <div id="blatt-grund" hidden><section id="blatt"></section></div>
 <div id="hinweis"></div>
+<div id="kernlade" hidden><i></i><span>Würfel lädt …</span></div>
 <input id="datei" type="file" accept=".json,application/json" hidden>
-<script src="pyodide/pyodide.js"></script>
+<script src="start.js"></script>
+<script src="wuerfel.js"></script>
 <script src="kern.js"></script>
 <script src="ui.js"></script>
 <script src="ui2.js"></script>

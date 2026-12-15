@@ -14,7 +14,7 @@ Der Ladeweg der App (ab 1.57, „schneller Start“) – was hier dafür entsteh
                     Eine neue Python-Datei des Kerns wird NUR HIER in PY_DATEIEN eingetragen – eine Ladeliste in web/kern.js gibt es nicht mehr.
   • start.js        Fassung, Klang-Liste und api.info() fertig gerechnet: die Oberfläche steht, bevor Python geladen ist.
   • erst-<n>.json   ein paar fertig gewürfelte Tracks für den allerersten Start (werkzeug/vorrat.py).
-  • py/abbild.gz    Speicherabbild des fertig gestarteten Python-Kerns (werkzeug/abbild.js, braucht Node mit Playwright/Chromium):
+  • py/abbild.bin    Speicherabbild des fertig gestarteten Python-Kerns (werkzeug/abbild.js, braucht Node mit Playwright/Chromium):
                     die App lädt es statt Python neu zu starten und alle Module zu importieren. Fehlt es oder passt es nicht,
                     startet die App den Würfel auf dem alten Weg (langsamer, sonst gleich).
 """
@@ -58,7 +58,7 @@ def flac(quelle, ziel):
 
 def abbild_bauen():
     """startet einen kleinen Webserver auf dem fertigen Ordner und lässt werkzeug/abbild.js (Chromium) das Speicherabbild ziehen"""
-    ziel = os.path.join(ZIEL, "py", "abbild.gz")
+    ziel = os.path.join(ZIEL, "py", "abbild.bin")
     if os.path.exists(ziel):
         os.remove(ziel)
     server = subprocess.Popen([sys.executable, os.path.join(HIER, "tests", "server.py"), ZIEL, "0"], stdout=subprocess.PIPE, text=True)
@@ -153,7 +153,7 @@ def main():
         f.write("/* erzeugt von werkzeug/bauen.py – nicht von Hand ändern */\nwindow.TEKK_START = "
                 + json.dumps({"bau": bau, "erst": len(vorrat["tracks"]), "abbild": False, "klaenge": klaenge, "info": vorrat["info"]},
                              ensure_ascii=True, separators=(",", ":")).replace("</", "<\\/") + ";\n")
-    # 4c. Speicherabbild des fertig gestarteten Würfels (py/abbild.gz) – in Chromium erzeugt, wie ihn die App später lädt
+    # 4c. Speicherabbild des fertig gestarteten Würfels (py/abbild.bin) – in Chromium erzeugt, wie ihn die App später lädt
     if abbild:
         try:
             abbild_bauen()

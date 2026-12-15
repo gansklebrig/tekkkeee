@@ -279,6 +279,11 @@
   }
 
   // ---- auf der Seite ----
+  /* Schneller Start (ab 1.57): steht ein gemerkter Stand bereit, zeigt die App sofort die Oberfläche – die Gans tanzt dann gar
+     nicht erst los (window.gansSpaeter holt sie nach, falls der schnelle Weg doch nicht geht). */
+  if (window.tekkStart && window.tekkStart.sofort && !window.tekkStart.gansLos) { window.gansSpaeter = () => { window.tekkStart.gansLos = true; aufDerSeite(); }; return; }
+  aufDerSeite();
+  function aufDerSeite() {
   const fl = document.getElementById("start-gans");
   let werk = null;
   try {
@@ -322,4 +327,5 @@
     requestAnimationFrame(lauf);
   }
   requestAnimationFrame(lauf);
+  }
 })();

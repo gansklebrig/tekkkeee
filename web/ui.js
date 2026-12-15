@@ -433,7 +433,7 @@ function spurenTakt(z) {
   }
 }
 function klangHTML() {
-  const t = T.spur, sp = T.p.spuren[t], syn = istSynth(t), k = klangKennung(t), urteil = k ? py("urteil", k) : "";
+  const t = T.spur, sp = T.p.spuren[t], syn = istSynth(t), k = klangKennung(t), urteil = k && kernDa() ? py("urteil", k) : "";   // (solange der Würfel lädt: ohne Urteil – es wird gleich neu gezeichnet)
   let h = spurenHTML();
   h += `<div class="karte" style="margin-top:8px"><div class="reihe"><div class="platz"><div class="leise">${syn ? "Synth" : "Sample"}</div><div class="klangname">${esc(klangName(t))}</div></div>
     <button class="gross" data-a="hoeren" style="width:64px;color:var(--gruen)">▶</button></div>

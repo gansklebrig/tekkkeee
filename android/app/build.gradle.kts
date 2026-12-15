@@ -48,8 +48,10 @@ android {
     }
 
     androidResources {
-        // schon gepackt – nochmal zu packen bringt nichts und kostet beim Laden nur Zeit
-        noCompress += listOf("opus", "zip")
+        // schon gepackt – nochmal zu packen bringt nichts und kostet beim Laden nur Zeit (bin: das Speicherabbild des Würfels, in sich gepackt).
+        // wasm bleibt ungepackt, damit die Web-Ansicht es beim Start ohne Auspacken durchreichen und im Strom übersetzen kann
+        // (die APK wird dadurch rund 6 MB größer).
+        noCompress += listOf("opus", "zip", "bin", "wasm")
     }
 
     lint {

@@ -161,13 +161,14 @@ function padLieblinge() {                          // die besten acht: mindesten
 }
 function padKurz(k) { return String(k).split("/").pop().replace(/^pad (Lesung )?/, ""); }
 function padBaenke() {
-  if (!T.padBaenke) T.padBaenke = py("pad_baenke");
-  return favBaenke().concat(padLieblinge().length ? [LIEBLINGE] : [], T.padBaenke);
+  if (!T.padBaenke && kernDa()) T.padBaenke = py("pad_baenke");   // (solange der Würfel lädt: die gemerkten Bänke – oder noch keine)
+  return favBaenke().concat(padLieblinge().length ? [LIEBLINGE] : [], T.padBaenke || []);
 }
 function padBank() { const b = T.e.pad_bank || "Stimmen"; return padBaenke().includes(b) ? b : "Stimmen"; }
 function padBelegung() {
   const stimmen = T.e.pad_stimmen !== false, lieb = favSeite(padBank()) != null ? padFavoriten() : (padBank() === LIEBLINGE ? padLieblinge() : []);
   const schluessel = padBank() + "|" + ((T.p.grundton | 0) % 12) + "|" + T.p.skala + "|" + stimmen + "|" + (T.padBewStand | 0) + "|" + lieb.join(",");
+  if (!kernDa()) return T.pads ? T.pads.bel : [];           // der Würfel lädt noch: die gemerkte Belegung zeigen
   if (!T.pads || T.pads.schluessel !== schluessel) T.pads = { schluessel, bel: py("pad_belegung", padBank(), T.p.grundton | 0, T.p.skala || null, stimmen, padWeg(), lieb) };
   return T.pads.bel;
 }
@@ -521,7 +522,8 @@ function menue() {
     <b>Klang:</b> jede Spur ist Sample oder Synth – „Klang wählen“ öffnet das Regal, antippen = hören und nehmen. <b>Live:</b> alles zum Spielen auf einer Seite – 16 Muster-Plätze (antippen wechselt im Takt), das große Feld ist der Filter, Flächen festhalten. <b>↶</b> nimmt den letzten Eingriff zurück. Regler: wischen, antippen oder doppelt tippen (= Grundwert).
     <b>Kette hält</b> (Seite Spielen): die laufende Variation wiederholt sich, nochmal tippen = die Kette läuft von dort weiter. <b>Track-Blatt</b> (auf den Namen tippen): Klänge mit „gut/raus“ bewerten, den Wurf und Klang · Melodie · Struktur beurteilen – dort steht auch der <b>Hook</b> (Lead-Art, Name, Eingängigkeit in Prozent). Der Würfel lernt aus den Urteilen. <b>Feinschliff</b> (☰ → Mastering): Raum, Breite und Leben in den Drums, 50 % = Grundwert.
     Zeilen mit ▸ klappen auf, was man seltener braucht. „Als Datei sichern“ schreibt dasselbe Format wie die Tekk-Maschine auf dem Zynthian.</div>`);
-  h += `<div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>`;
+  h += `<div class="leise" style="margin-top:12px">Tekk-Maschine für Android ${esc(T.klaenge.version)} · Würfel und Klang-Kern der Zynthian-Version ${esc(T.klaenge.kern_version)} · ${T.klaenge.frei.length + T.klaenge.werk.length} Klänge (alle CC0)</div>
+    <div class="startzeit">${esc(startText())}<br>${esc(startPhasen())}</div>`;
   blatt(h, "menue");
 }
 /* ---- Mastering (wie Tekk-Maschine 1.10): an/aus, Lautheit, Wärme, Breite, Profil – die Werte rechnet mastering.py ---- */
@@ -605,7 +607,7 @@ async function bewertungenSenden(vonHand) {
     const zeit = `${jetzt.getFullYear()}-${z(jetzt.getMonth() + 1)}-${z(jetzt.getDate())}_${z(jetzt.getHours())}-${z(jetzt.getMinutes())}-${z(jetzt.getSeconds())}`;
     const g = lager("tekk.geschmack", {});
     const text = [`Tekk-Maschine Handy ${T.klaenge.version} (Kern ${T.klaenge.kern_version}) · bewertungen`, zeit.replace("_", " "),
-      `Gerät ${s.id} · ${T.web ? "Web-App" : "Android-App"}`, "",
+      `Gerät ${s.id} · ${T.web ? "Web-App" : "Android-App"}`, startText(), "Start-Phasen (ms): " + startPhasen(), "",
       "Bewertungen der Tekk-Maschine (gut/raus je Klang, Punkte aus bewerteten Würfen, Stil+Art, Track: Klang/Melodie/Struktur)", "",
       "--- Stand (geschmack.json) ---", JSON.stringify({ gut: g.gut, raus: g.raus, punkte: g.punkte, arten: g.arten, wuerfe: g.wuerfe, track: g.track }), "",
       `--- Tagebuch: ${neu.length} neue Einträge (von ${liste.length}) ---`].concat(neu.map((e) => JSON.stringify(e)), ["", padBericht()]).join("\n");
@@ -1350,6 +1352,7 @@ function tonartSetzen(grundton, skala) {
 function akkordeSenden() { py("befehle_akkorde", T.p).forEach(ton); geaendert(); zeichnen(); }
 
 window.tekkImport = function (text) {             // die Android-Hülle reicht eine geöffnete Datei herein
+  if (!kernDa()) return melde("Einen Moment – der Würfel lädt noch", 2.5);
   try { projektAusText(text); melde("Projekt geladen"); blattZu(); } catch (e) { melde("Das ist kein Projekt der Tekk-Maschine", 3); }
 };
 window.tekkGesichert = function (ok) { melde(ok ? "Datei gesichert" : "Die Datei ließ sich nicht schreiben", 2.5); };
@@ -1367,9 +1370,35 @@ let letzterTipp = { el: null, zeit: 0 }, fingerTipp = 0;
 const zuege = new Map();                           // Finger → Zug (Filter-Feld, Regler) oder angetippter Knopf
 const gehalten = new Map();                        // Finger → gehaltene Live-Fläche
 const padHalt = { id: null, uhr: 0 };              // Finger auf einem Pad: nach 2 s geht das Bewertungsfeld auf
+/* Schneller Start: die Oberfläche steht, bevor der Würfel (Python) geladen ist. Bis dahin gehen Play/Stop und die Seiten; alles
+   andere wird hier – ganz vorn, bevor irgendein anderer Teil die Berührung sieht – abgefangen. Ein Tipp auf den Würfel wird
+   gemerkt und ausgeführt, sobald er da ist; Play wartet, bis der Klang-Kern die Klänge des Tracks hat. */
+const OHNE_KERN = { spiel: 1, ansicht: 1 };
+let sperrHinweis = 0;
+function kernSperre(e) {
+  if (kernDa() || !T.p) return;
+  const el = e.target && e.target.closest ? e.target.closest("[data-a]") : null, a = el ? el.dataset.a : "";
+  if (OHNE_KERN[a]) return;
+  e.stopImmediatePropagation();
+  if (e.type !== "pointerdown") return;
+  try { if (ctx && ctx.state !== "running") ctx.resume(); } catch (f) { /* egal */ }
+  if (a === "wuerfeln") { T.wurfWartet = true; document.body.classList.add("wurf-wartet"); melde("Der Würfel lädt noch – der neue Track kommt gleich", 3); return; }
+  if (Date.now() - sperrHinweis > 1500) { sperrHinweis = Date.now(); melde("Einen Moment – der Würfel lädt noch. Play und die Seiten gehen schon.", 2.5); }
+}
+for (const art of ["pointerdown", "pointermove", "pointerup", "pointercancel", "click"]) window.addEventListener(art, kernSperre, true);
+window.kernFortschritt = (anteil) => { const b = $("#kernlade i"); if (b) b.style.width = Math.round(anteil * 100) + "%"; };
+window.tonBereitMelden = () => {                   // der Klang-Kern hat den Track: ein gemerktes Play jetzt ausführen
+  startMarke("bedienbar");
+  if (T.spielWartet) { T.spielWartet = false; $("#spiel").classList.remove("wartet"); A.spiel(); }
+};
 function aktion(el, e) {
   const f = A[el.dataset.a];
   if (!f) return;
+  if (el.dataset.a === "spiel" && !tonDa()) {       // Play, bevor der Klang-Kern bereit ist: merken (nochmal tippen = doch nicht)
+    T.spielWartet = !T.spielWartet;
+    $("#spiel").classList.toggle("wartet", T.spielWartet);
+    return;
+  }
   try { f(el, e); } catch (fehler) { console.error(fehler); melde("Das ging schief: " + (fehler && fehler.message || fehler), 4); }
 }
 document.addEventListener("pointerdown", (e) => {
@@ -1484,21 +1513,46 @@ $("#datei").addEventListener("change", (e) => {
 });
 
 // ------------------------------------------------------------------------------------------------ Start
+/* Das erste Bild: sobald ein Track da ist (gemerkter Stand – lange vor dem Würfel – oder, ohne ihn, nach dem Laden). */
+function ersteAnsicht() {
+  try { zeichnen(); } catch (e) { console.warn("Der gemerkte Stand lässt sich nicht zeichnen:", e); if (window.gansSpaeter) window.gansSpaeter(); document.documentElement.classList.remove("sofort"); return false; }
+  const s = $("#start");
+  if (s) s.remove();
+  startMarke("bild");
+  if (!kernDa()) { document.body.classList.add("kernfehlt"); $("#kernlade").hidden = false; }
+  return true;
+}
+function startText() {                             // „Start: Bild 0,4 s · Play 0,9 s · Würfel 2,7 s …“ – fürs Menü (ganz unten) und den Bericht
+  const st = window.tekkStart || { marken: {} }, m = st.marken, s = (n) => (m[n] == null ? "–" : (m[n] / 1000).toFixed(1).replace(".", ",") + " s");
+  const h = st.huelle ? ` · Hülle ${((st.huelle.prozess || 0) / 1000).toFixed(1).replace(".", ",")} s vor der Seite` : "";
+  return `Start: Bild ${s("bild")} · Play ${s("ton_moeglich")} · Würfel ${s("wuerfel_da")} · alle Klänge ${s("klaenge_alle")}${h} · ${st.weg || "?"} · Würfel: ${st.wuerfel || "lädt"}`;
+}
+function startPhasen() {                           // alle Marken der Reihe nach, in Millisekunden seit dem Öffnen der Seite
+  const m = (window.tekkStart || { marken: {} }).marken;
+  return Object.keys(m).sort((a, b) => m[a] - m[b]).map((n) => n + " " + m[n]).join(" · ");
+}
+window.startText = startText;
 starten((text, anteil) => {
+  if (!$("#start")) return;                          // (die Lade-Seite ist schon weg: den Fortschritt zeigt der Streifen)
   if (window.gansFortschritt) window.gansFortschritt(text, anteil);           // Gans und Balken zeichnet gans.js
   else { $("#start-text").textContent = text + " …"; $("#start-stand").style.width = Math.round(anteil * 100) + "%"; }
-}).then(() => {
-  zeichnen();
-  $("#start").remove();
-  startMarke("bild"); startMarke("bedienbar"); startMarke("fertig");
+}, ersteAnsicht).then(() => {
+  document.body.classList.remove("kernfehlt", "wurf-wartet");
+  const streifen = $("#kernlade");
+  if (streifen) { streifen.classList.add("fertig"); setTimeout(() => streifen.remove(), 400); }
+  if ($("#start")) ersteAnsicht(); else zeichnen();   // jetzt mit allem, was der Würfel weiß (Urteile, Pads)
+  startMarke("fertig");
   window.tekkBereit = true;
+  if (T.wurfWartet) { T.wurfWartet = false; A.wuerfeln(); }   // der gemerkte Tipp auf den Würfel
   webAppStarten();
   const u = updateStand();
   if (u) window.tekkUpdate(u);
 }).catch((e) => {
   console.error(e);
+  window.tekkFehler = String(e && e.stack || e);
+  const text = "Die Tekk-Maschine startet nicht: " + (e && e.message || e) + " – hilft meist: im Play Store „Android System WebView“ (und Chrome) aktualisieren.";
+  if (!$("#start")) { const sp = $("#kernlade span"); if (sp) sp.textContent = "Der Würfel startet nicht"; return melde(text, 30); }
   $("#start-text").dataset.fehler = "1";
   if (window.gansFehler) window.gansFehler();
-  $("#start-text").textContent = "Die Tekk-Maschine startet nicht: " + (e && e.message || e) + " – hilft meist: im Play Store „Android System WebView“ (und Chrome) aktualisieren.";
-  window.tekkFehler = String(e && e.stack || e);
+  $("#start-text").textContent = text;
 });

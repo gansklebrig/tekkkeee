@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Process;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
@@ -48,9 +50,11 @@ public class MainActivity extends Activity {
     private WebView web;
     private String wartenderText;
     private Aktualisierer update;
+    private long erzeugtUm;                           // Start-Messung: wann onCreate begann (Uhr seit Gerätestart)
 
     @Override
     protected void onCreate(Bundle zustand) {
+        erzeugtUm = SystemClock.elapsedRealtime();
         super.onCreate(zustand);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
@@ -206,7 +210,7 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         Aktualisierer.sichtbar = false;
-        web.evaluateJavascript("window.sichern && window.sichern()", null);   // Stand festhalten, falls Android die App beendet
+        web.evaluateJavascript("window.sichern && window.sichern(true)", null);   // Stand festhalten, falls Android die App beendet
     }
 
     @Override
@@ -235,6 +239,16 @@ public class MainActivity extends Activity {
     }
 
     private final class Bruecke {
+        /**
+         * Start-Messung (Menü ganz unten „Start: …“ und im Bewertungs-Bericht): Millisekunden vom Start des App-Prozesses
+         * und vom Beginn von onCreate bis zu diesem Aufruf – die Seite ruft ihn in ihrer allerersten Zeile.
+         */
+        @JavascriptInterface
+        public String startZeiten() {
+            long jetzt = SystemClock.elapsedRealtime();
+            return "{\"prozess\":" + (jetzt - Process.getStartElapsedRealtime()) + ",\"erzeugt\":" + (jetzt - erzeugtUm) + "}";
+        }
+
         // ---- Update (Menü → Update) ----
         @JavascriptInterface
         public String updateStand() {

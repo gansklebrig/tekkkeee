@@ -1,7 +1,7 @@
 /* Tekk-Maschine für Android – Würfel-Lader: bringt den Python-Kern (Würfel, Modell, Regie … mit Pyodide) zum Laufen.
  *
  * Zwei Wege, gleiches Ergebnis:
- *   • Abbild (schnell): py/abbild.gz ist der Speicher eines fertig gestarteten Python mit allen importierten Modulen – beim Bauen in
+ *   • Abbild (schnell): py/abbild.bin ist der Speicher eines fertig gestarteten Python mit allen importierten Modulen – beim Bauen in
  *     Chromium gezogen (werkzeug/abbild.js). Laden heißt: WebAssembly übersetzen, Speicher hineinkopieren, fertig. Kein Python-Start,
  *     kein Import, kein Übersetzen der Python-Dateien.
  *   • neu starten (langsam, immer möglich): Pyodide starten, Dateien schreiben, „import api“. Dieser Weg gilt, wenn das Abbild fehlt
@@ -9,7 +9,7 @@
  * In beiden Fällen kommen die Python-Dateien aus EINER Datei (py/paket.json, erzeugt von werkzeug/bauen.py) – eine Ladeliste gibt es
  * hier nicht: eine neue Python-Datei wird nur in werkzeug/bauen.py (PY_DATEIEN) eingetragen.
  *
- * Wuerfel.laden({ frei, geschmack, abbild, marke })  →  { ruf, pyodide, weg }     ruf("name", "[json]") → "json"
+ * Wuerfel.laden({ frei, geschmack, abbild, marke, vorher })  →  { ruf, pyodide, weg }     ruf("name", "[json]") → "json"
  * Wuerfel.abbildMachen({ frei })                      →  Uint8Array (gzip)         nur für den Bau */
 "use strict";
 
@@ -50,12 +50,14 @@ const Wuerfel = (() => {
   }
 
   async function ausAbbild(o, paketV) {
-    const antwortV = fetch("py/abbild.gz");
-    const modulV = import("./" + ORDNER + "pyodide.asm.mjs");     // (parallel: Abbild holen, Pyodide-Skripte holen)
+    /* Gemessen (Nachbau mit gedrosseltem Rechner): Schon das Holen und Entpacken des Abbilds nebenher verzögerte „Play geht“ um
+       rund eine Sekunde, ohne dass der Würfel früher fertig wurde. Deshalb streng der Reihe nach – erst Bild und Ton (o.vorher),
+       dann der Würfel. */
+    const bildV = fetch("py/abbild.bin").then((antwort) => { if (!antwort.ok) throw new Error("py/abbild.bin: " + antwort.status); return entpacken(antwort); });
+    bildV.catch(() => {});
+    const modulV = import("./" + ORDNER + "pyodide.asm.mjs");
     await skriptLaden();
-    const antwort = await antwortV;
-    if (!antwort.ok) throw new Error("py/abbild.gz: " + antwort.status);
-    const bild = await entpacken(antwort);
+    const bild = await bildV;
     o.marke("py_abbild");
     const machen = (await modulV).default;
     const pyodide = await loadPyodide({
@@ -94,7 +96,10 @@ const Wuerfel = (() => {
   }
 
   async function laden(o) {
-    o = Object.assign({ frei: [], geschmack: null, abbild: true, marke: () => {} }, o);
+    o = Object.assign({ frei: [], geschmack: null, abbild: true, marke: () => {}, vorher: null }, o);
+    await o.vorher;                                      // erst das Bild und der Ton, dann der Würfel
+    if (window.tekkWuerfelWarten) await window.tekkWuerfelWarten;     // (nur für die Tests: den Würfel anhalten, um die Zeit davor zu prüfen)
+    o.marke("py_los");
     const paketV = paketHolen();
     paketV.catch(() => {});                              // (der Fehler kommt dort an, wo das Paket gebraucht wird)
     if (o.abbild) {
