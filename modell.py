@@ -9,10 +9,12 @@ import json
 import os
 import struct
 import time
+import zlib
 
 NT = 8
 NSTEP = 64
 NPAT = 16
+LANG_N = 256                                     # längster Melodie-Bogen in Schritten (16 Takte, ab 1.44)
 # Reihenfolge wie in engine.c
 P = ["vol", "pan", "mute", "dly", "rev", "cut", "res", "drive", "decay", "tune", "sc", "typ", "wave", "envmod",
      "fdecay", "glide", "okt", "midich", "sample", "fat", "sub", "chord", "rel", "accent", "var", "fx2", "folgt", "keyref", "grund", "tief", "wob", "fan"]
@@ -358,7 +360,7 @@ def _packen(projekt):
 # str/int/float = so ein Wert · [x] = Liste aus x · {…} = Verzeichnis mit diesen Schlüsseln · None erlaubt, wo es dabeisteht.
 _ZAHL = (int, float)
 _FORM = {"name": str, "datei": str, "stil": str, "skala": str, "art": str, "bau": str, "form": str, "spielart": str, "hiphop_art": str, "mastering": str,
-         "saat": int, "grundton": int, "titel": [str], "formen_zuletzt": [str], "ausreisser": [str], "folge": [int], "kette_teil": [int],
+         "spielmethode": str, "zweitstimme": str, "saat": int, "grundton": int, "titel": [str], "formen_zuletzt": [str], "ausreisser": [str], "folge": [int], "kette_teil": [int],
          "kette_teil_zu": [int], "gehalten": [int], "teile": [{"name": str, "rolle": str, "energie": _ZAHL, "takte": int}],
          "melodie": {"art": (str, type(None)), "form": (str, type(None)), "motiv": (str, type(None)), "quelle": (str, type(None)),
                      "text": (str, type(None)), "zitat": (str, type(None))}}
@@ -441,9 +443,153 @@ def _entpacken(p):
     if "start_var" in basis:                           # wo das nächste Play beginnt (von Hand gewählte Variation) – je Projekt gespeichert
         sv = basis["start_var"]
         basis["start_var"] = sv if (isinstance(sv, int) and not isinstance(sv, bool) and 0 <= sv < NPAT) else None
+    _bogen_entpacken(basis)
     sz = basis.get("szenen") if isinstance(basis.get("szenen"), list) else []
     basis["szenen"] = ([int(x) & 255 if isinstance(x, int) else None for x in sz] + [None] * 8)[:8]
     return basis
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Lange Bögen und zweite Stimme (ab 1.44)
+#   projekt["spielmethode"]  "kurz" (die Melodie des Musters, vier Takte – wie bis 1.43) · "bogen" (lange Linie über 8/16 Takte)
+#   projekt["zweitstimme"]   "aus" · "drop" (nur in den vollen Teilen) · "immer"
+#   projekt["bogen"]   {"form", "takte", "muster": {"2": {"n": 256, "s": {"0": [vel, note, länge, chance, wirbel, slide, versatz], …},
+#                       "zu": Prüfzahl}, …}} – je Variation die lange Linie; sie überlagert die Melodie-Spur, das Muster bleibt
+#   projekt["zweit"]   {"art", "quelle", "gain", "pan", "okt", "cut", "hall", "echo", "frei", "welle",
+#                       "kurz": {"2": {"n", "s", "zu"}, …}, "bogen": {…}} – die Linie der zweiten Stimme je Spielmethode
+# Fehlen die Angaben (ältere Projekte), gilt „kurz“ und „aus“: es klingt, was immer klang. „zu“ ist die Prüfzahl der Melodie-Spur,
+# zu der die Linie geschrieben wurde: wer die Melodie von Hand ändert, hört wieder sein Muster (die Linie dieser Variation ruht).
+# Ältere Programm-Fassungen lassen die Angaben beim Laden und Speichern stehen und spielen „kurz“.
+# ---------------------------------------------------------------------------------------------------------
+SPIELMETHODEN = ("kurz", "bogen")
+SPIELMETHODE_TEXT = {"kurz": "Kurz (4 Takte)", "bogen": "Bögen"}
+ZWEITSTIMME = ("aus", "drop", "immer")
+ZWEITSTIMME_TEXT = {"aus": "aus", "drop": "im Drop", "immer": "durchgehend"}
+ZWEIT_REGLER = {"quelle": (5, 5, 6), "gain": (0.5, 0.0, 2.0), "pan": (0.0, -1.0, 1.0), "okt": (0, -3, 3), "cut": (0.0, -1.0, 1.0),
+                "hall": (0.0, -1.0, 1.0), "echo": (0.0, -1.0, 1.0), "frei": (0, 0, 1), "welle": (-1, -1, 2)}      # (Grundwert, von, bis)
+DROP_MUSTER = (2, 6, 7, 8)                       # die vollen Teile (Voll, Voll 2, Voll 3, Gipfel): dort spielt die zweite Stimme „im Drop“
+
+
+def melodie_pruefzahl(mu):
+    """Prüfzahl der Melodie-Spur eines Musters (Schritte und Länge) – daran hängt, ob Bogen und zweite Stimme noch dazu passen"""
+    tl = (list(mu.get("tlen") or []) + [0] * NT)[:NT]
+    return zlib.crc32(json.dumps([int(mu.get("len", 16)), int(tl[5]), [list(s) if s else 0 for s in mu["spuren"][5]]], separators=(",", ":")).encode()) & 0x7FFFFFFF
+
+
+def _lang_sauber(d, grenze=LANG_N):
+    """eine gespeicherte Linie {"n", "s", "zu"} → geprüft (oder None)"""
+    if not isinstance(d, dict):
+        return None
+    n = d.get("n")
+    if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= grenze or not isinstance(d.get("s"), dict):
+        return None
+    s = {}
+    for k, v in d["s"].items():
+        if str(k).isdigit() and int(k) < n and isinstance(v, list) and v and all(_zahl_oder(x, None) is not None for x in v[:7]):
+            s[str(int(k))] = [int(x) for x in voll(v)]
+    zu = d.get("zu")
+    return {"n": n, "s": s, "zu": int(zu) if isinstance(zu, int) and not isinstance(zu, bool) else -1}
+
+
+def _linien_sauber(d):
+    raus = {}
+    for k, v in (d.items() if isinstance(d, dict) else []):
+        if str(k).isdigit() and int(k) < NPAT:
+            x = _lang_sauber(v)
+            if x:
+                raus[str(int(k))] = x
+    return raus
+
+
+def _bogen_entpacken(basis):
+    """Spielmethode, zweite Stimme und ihre Linien prüfen – was die falsche Form hat, fällt weg (dann klingt das Muster)"""
+    if basis.get("spielmethode") not in SPIELMETHODEN:
+        basis.pop("spielmethode", None)
+    if basis.get("zweitstimme") not in ZWEITSTIMME:
+        basis.pop("zweitstimme", None)
+    b = basis.get("bogen")
+    if isinstance(b, dict):
+        basis["bogen"] = {"form": str(b.get("form", ""))[:40], "takte": int(_zahl_oder(b.get("takte"), 8)), "muster": _linien_sauber(b.get("muster"))}
+        if isinstance(b.get("punkte"), dict):
+            basis["bogen"]["punkte"] = {str(k)[:20]: float(v) for k, v in b["punkte"].items() if _zahl_oder(v, None) is not None}
+    else:
+        basis.pop("bogen", None)
+    z = basis.get("zweit")
+    if isinstance(z, dict):
+        neu = {"art": str(z.get("art", ""))[:40], "kurz": _linien_sauber(z.get("kurz")), "bogen": _linien_sauber(z.get("bogen"))}
+        for k, (std, von, bis) in ZWEIT_REGLER.items():
+            v = _zahl_oder(z.get(k), std)
+            neu[k] = max(von, min(bis, int(v) if isinstance(std, int) else float(v)))
+        basis["zweit"] = neu
+    else:
+        basis.pop("zweit", None)
+
+
+def spielmethode(projekt):
+    return projekt.get("spielmethode") if projekt.get("spielmethode") in SPIELMETHODEN else "kurz"
+
+
+def zweitstimme(projekt):
+    return projekt.get("zweitstimme") if projekt.get("zweitstimme") in ZWEITSTIMME else "aus"
+
+
+def bogen_von(projekt, m):
+    """die lange Linie der Variation m, wenn „Bögen“ gilt und sie zur Melodie des Musters passt – sonst None"""
+    if spielmethode(projekt) != "bogen":
+        return None
+    d = ((projekt.get("bogen") or {}).get("muster") or {}).get(str(m))
+    if not d or d.get("zu") != melodie_pruefzahl(projekt["muster"][m]):
+        return None
+    return d
+
+
+def zweit_von(projekt, m):
+    """die Linie der zweiten Stimme für Variation m (passend zur Spielmethode) – oder None"""
+    art = zweitstimme(projekt)
+    z = projekt.get("zweit")
+    if art == "aus" or not isinstance(z, dict) or (art == "drop" and m not in DROP_MUSTER):
+        return None
+    d = (z.get("bogen") or {}).get(str(m)) if bogen_von(projekt, m) else (z.get("kurz") or {}).get(str(m))
+    if not d or d.get("zu") != melodie_pruefzahl(projekt["muster"][m]):
+        return None
+    return d
+
+
+def lang_bytes(d):
+    teile = []
+    for i in range(d["n"]):
+        s = d["s"].get(str(i))
+        if not s:
+            teile.append(b"\0\0\0\0\0\0\0")
+        else:
+            vel, note, ln, prob, ratch, slide, versatz = voll(s)
+            teile.append(SCHRITT.pack(1 | (2 if slide else 0), max(1, min(127, vel)), max(-64, min(63, note)),
+                                      max(1, min(64, ln)), max(0, min(100, prob)), max(1, min(4, ratch)), max(-50, min(50, versatz))))
+    return b"".join(teile)
+
+
+def befehle_lang(projekt, m):
+    """Bogen und zweite Stimme einer Variation an den Kern (n = 0: keine – dann klingt die Melodie des Musters)"""
+    for st, d in ((0, bogen_von(projekt, m)), (1, zweit_von(projekt, m))):
+        if d:
+            yield {"c": "lang", "m": m, "st": st, "n": d["n"], "d": lang_bytes(d).hex()}
+        else:
+            yield {"c": "lang", "m": m, "st": st, "n": 0, "d": ""}
+
+
+def befehle_zweit(projekt):
+    z = projekt.get("zweit") if isinstance(projekt.get("zweit"), dict) else {}
+    b = {"c": "zweit", "an": 1 if (zweitstimme(projekt) != "aus" and z) else 0}
+    for k, (std, _, _) in ZWEIT_REGLER.items():
+        b[k] = z.get(k, std)
+    yield b
+
+
+def befehle_spielweise(projekt):
+    """alles, was sich beim Umschalten von Spielmethode oder zweiter Stimme ändert (der Kern übernimmt es am Phrasenende)"""
+    yield from befehle_zweit(projekt)
+    for m in range(NPAT):
+        yield from befehle_lang(projekt, m)
 
 
 def speichern(pfad, projekt):
@@ -544,6 +690,8 @@ def befehle_muster(projekt, m, spuren=None):
     for t in (range(NT) if spuren is None else spuren):
         yield {"c": "tlen", "m": m, "t": t, "v": int(mu["tlen"][t])}
         yield {"c": "schritte", "m": m, "t": t, "d": muster_bytes(mu, t).hex()}
+    if spuren is None or 5 in spuren:
+        yield from befehle_lang(projekt, m)
 
 
 def skala_maske(projekt):
@@ -575,6 +723,7 @@ def befehle_global(projekt):
 
 def befehle(projekt):
     yield from befehle_global(projekt)
+    yield from befehle_zweit(projekt)
     for t in range(NT):
         yield from befehle_spur(projekt, t)
     for m in range(NPAT):

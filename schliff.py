@@ -415,6 +415,25 @@ def _raum(p, stil, fam):
     sp[5]["p"]["pan"] = round(max(-0.1, min(0.1, float(sp[5]["p"].get("pan", 0)))), 2)
 
 
+# Die zweite Stimme (ab 1.44, zweit.py): so viele dB liegt sie unter der Melodie, wenn beide spielen (gemessen wie p_lead:
+# Pegel, wenn sie klingt). Liegende Töne (Bordun, Gegenstimme) tragen mehr Energie als kurze und stehen darum tiefer.
+ZWEIT_UNTER = {"Antwort": 5.0, "Parallele": 6.5, "Gegenstimme": 6.0, "Schatten": 6.5, "Bordun": 7.0, "Umspielung": 6.0}
+# Ausgleich aus dem Mess-Abgleich (werkzeug/abgleich.py --zweit): was der Klang selbst ausmacht – tiefere Lage, dunklerer Filter,
+# andere Welle, leisere Anschläge, Einzelton statt Akkord – je (Art, Quelle 5 = Melodie-Klang · 6 = Klang der Akkord-Spur)
+ZWEIT_AUSGLEICH = {}
+
+
+def zweit_pegel(p, stil, art, quelle=5):
+    """Pegel-Faktor der zweiten Stimme auf den Pegel ihrer Quell-Spur: sie soll ZWEIT_UNTER dB unter der Melodie stehen.
+    Leiht sie sich den Klang der Akkord-Spur, zählt deren Abstand zur Melodie im Stil mit (ZIEL)."""
+    db = -ZWEIT_UNTER.get(art, 6.0) + ZWEIT_AUSGLEICH.get((art, quelle), ZWEIT_AUSGLEICH.get(quelle, 0.0))
+    if quelle == 6:
+        z = ZIEL.get(stil) or {}
+        if z.get("lead") is not None and z.get("stab") is not None:
+            db += z["lead"] - z["stab"]
+    return round(max(0.1, min(1.6, 10 ** (db / 20.0))), 3)
+
+
 def fertig(p, stil, saat=None):
     """Der letzte Schritt des Würfels (nach Handschrift und Klang-Geschmack): Mischregeln aus dem Mess-Abgleich."""
     if not p or "spuren" not in p:

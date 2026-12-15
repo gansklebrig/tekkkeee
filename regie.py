@@ -20,6 +20,10 @@ import math
 import random
 
 import modell as M
+try:
+    import bogen as _bogen             # lange Bögen (ab 1.44): Filter, Pegel und Hall der Melodie folgen dem Bogen
+except ImportError:                    # pragma: no cover
+    _bogen = None
 
 FILLS = ("aus", "selten", "normal", "oft")
 FILL_GROESSE = ("klein", "gemischt", "groß")
@@ -698,7 +702,7 @@ class Regie:
         # ---- kurze Versätze und die Entwicklung (ein paar Mal je Sekunde) ----
         if jetzt - self.versatz_zeit >= 0.2 or neu_takt:
             self.versatz_zeit = jetzt
-            self._versatz(stil, l, e, schritt)
+            self._versatz(stil, l, e, schritt, projekt, float(z[51]) if len(z) > 51 else 0.0)
 
     def _planen(self, projekt, stil, m, l, e):
         r = self.r
@@ -821,7 +825,7 @@ class Regie:
             return
         self.verlauf.append((ziel, "übergang", art))
 
-    def _versatz(self, stil, l, e, schritt):
+    def _versatz(self, stil, l, e, schritt, projekt=None, bogen_stelle=0.0):
         w = {}
         stufe = {"aus": 0.0, "sanft": 0.5, "stark": 1.0}.get(e["entwicklung"], 0.5)
         if l and (stufe > 0 or e["uebergaenge"] != "aus"):
@@ -829,6 +833,14 @@ class Regie:
             w = entwicklung(stil, l["teil"]["rolle"], x, stufe, l["T"], l["b"], uebergaenge=e["uebergaenge"] != "aus")
             if stufe <= 0:                                       # nur die Filter-Öffnung der Übergänge
                 w = {k: v for k, v in w.items() if k == (SUMME, "cut")}
+        # Spielmethode „Bögen“: der Kern meldet, wo im Bogen die Melodie steht (Takt ab 1 + Länge/1000) – ihr Filter öffnet sich zum
+        # Höhepunkt und schließt sich danach etwas, der Pegel geht einen Hauch mit, am Ende etwas mehr Hall (ruhig → drängend → gelöst)
+        if _bogen is not None and projekt is not None and stufe > 0 and bogen_stelle >= 1.0 and M.spielmethode(projekt) == "bogen":
+            takt_b = int(bogen_stelle) - 1
+            laenge_b = int(round((bogen_stelle - int(bogen_stelle)) * 1000.0))
+            if laenge_b >= 8:
+                for ziel, v in _bogen.verlauf(projekt, takt_b, laenge_b, (schritt % 16) / 16.0).items():
+                    w[ziel] = round(w.get(ziel, RV_NEUTRAL[ziel[1]]) * v, 4) if ziel[1] == "vol" else round(w.get(ziel, 0.0) + v * (0.8 + 0.4 * stufe), 4)
         jetzt_k = (self.takt, schritt % 16)
         rest = []
         for von_t, von_s, bis_t, bis_s, ziel, wert in self.kurz:

@@ -444,7 +444,7 @@ static struct {
     Step s[NPAT][2][LANG_N]; int len[NPAT][2];                       /* gilt */
     Step v[NPAT][2][LANG_N]; int vlen[NPAT][2]; unsigned char vda[NPAT][2]; int vor;   /* vorgemerkt bis zum Phrasenende */
 } LG;
-static struct { int an, quelle; float gain, pan, okt, cut, hall, echo; } ZS;
+static struct { int an, quelle, frei, welle; float gain, pan, okt, cut, hall, echo; } ZS;
 static double zw_energie, zw_aktiv;                                /* Mess-Zähler der zweiten Stimme (wie sp_energie) */
 static void lang_uebernehmen(void) {
     for (int p = 0; p < NPAT; p++) for (int st = 0; st < 2; st++) if (LG.vda[p][st]) {
@@ -461,12 +461,15 @@ void tm_set_lang(int p, int stimme, int len, const Step *d) {
     if (!E.playing) lang_uebernehmen();
 }
 /* Zweite Stimme: an/aus, wessen Klang (5 Melodie · 6 Akkord-Spur), Pegel (Faktor auf den Pegel der Quelle), Panorama (−1 … 1),
-   Lage (Oktaven), Filter-, Hall- und Echo-Versatz. Gilt sofort (es sind nur Regler – die Noten kommen über tm_set_lang). */
-void tm_zweit(int an, int quelle, float gain, float pan, float okt, float cut, float hall, float echo) {
+   Lage (Oktaven), Filter-, Hall- und Echo-Versatz · frei: 1 = sie folgt den Akkorden nicht (Bordun: bleibt auf dem Ton der Tonart) ·
+   welle: −1 wie die Quelle, sonst 0 Säge / 1 Rechteck / 2 Sinus (nur Synth-Klänge). Gilt sofort (es sind nur Regler – die Noten
+   kommen über tm_set_lang). */
+void tm_zweit(int an, int quelle, float gain, float pan, float okt, float cut, float hall, float echo, int frei, int welle) {
     if (!(gain > -1e6f && gain < 1e6f && pan > -1e6f && pan < 1e6f && okt > -1e6f && okt < 1e6f && cut > -1e6f && cut < 1e6f
           && hall > -1e6f && hall < 1e6f && echo > -1e6f && echo < 1e6f)) return;
     ZS.quelle = quelle == 6 ? 6 : 5; ZS.gain = clampf(gain, 0, 2.0f); ZS.pan = clampf(pan, -1, 1);
     ZS.okt = clampf(floorf(okt + 0.5f), -3, 3); ZS.cut = clampf(cut, -1, 1); ZS.hall = clampf(hall, -1, 1); ZS.echo = clampf(echo, -1, 1);
+    ZS.frei = frei ? 1 : 0; ZS.welle = (welle >= 0 && welle <= 2) ? welle : -1;
     ZS.an = an ? 1 : 0;
 }
 void tm_zweit_energie(double *o) { o[0] = zw_energie; o[1] = zw_aktiv; zw_energie = zw_aktiv = 0; }
@@ -481,7 +484,8 @@ static void zw_regler(void) {
     if (z->p[P_TYPE] < 0.5f) z->p[P_TUNE] += 12.0f * ZS.okt; else z->p[P_OCT] += ZS.okt;
     z->p[P_CUT] = clampf(q->p[P_CUT] + ZS.cut, 0.05f, 1.0f);
     z->p[P_REV] = clampf(q->p[P_REV] + ZS.hall, 0, 1); z->p[P_DLY] = clampf(q->p[P_DLY] + ZS.echo, 0, 1);
-    z->p[P_FOLGT] = E.t[5].p[P_FOLGT] > 0.5f ? E.t[5].p[P_FOLGT] : 3.0f;
+    z->p[P_FOLGT] = ZS.frei ? (z->p[P_TYPE] < 0.5f ? 2.0f : 0.0f) : (E.t[5].p[P_FOLGT] > 0.5f ? E.t[5].p[P_FOLGT] : 3.0f);
+    if (ZS.welle >= 0 && z->p[P_TYPE] >= 0.5f) z->p[P_WAVE] = (float)ZS.welle;
     if (z->p[P_TIEF] < 140.0f) z->p[P_TIEF] = 140.0f;               /* unten bleibt Platz für Kick und Bass */
 }
 
@@ -1974,7 +1978,7 @@ int tm_init(double sr) {
     pad_fx = 0; pad_fx_st = 0.5f; pad_tief_s = 1.0f; pad_r_ein = 1e-6f; pad_r_g = 1.0f; pad_radio_naechst = 1.0f;
     zu_still = zu_still_vorher = 0;
     for (int i = 0; i <= NT; i++) sp_energie[i] = sp_aktiv[i] = 0;
-    memset(&LG, 0, sizeof(LG)); memset(&ZS, 0, sizeof(ZS)); ZS.quelle = 5; ZS.gain = 0.5f; zw_energie = zw_aktiv = 0;
+    memset(&LG, 0, sizeof(LG)); memset(&ZS, 0, sizeof(ZS)); ZS.quelle = 5; ZS.gain = 0.5f; ZS.welle = -1; zw_energie = zw_aktiv = 0;
     return NT;
 }
 void tm_set_g(int id, float v) {

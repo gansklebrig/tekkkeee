@@ -17,6 +17,7 @@ Gemessen wird je Track (über die Teile, die nicht leise sind – wie das relati
   python3 werkzeug/abgleich.py [--saaten 12] [--sek 72] [--stile Dub,Psytrance] [--aus messung.json] [--prozesse 2]
                                [--mp3 ORDNER --mp3-saat 21 --endung vorher] [--einst raum=0.5,drum_leben=0.5,…] [--ab 21] [--neu]
                                [--art Instrumente]   (Würfel-Art; ohne Angabe „Klassisch“)
+                               [--methode bogen] [--zweit immer]   (Spielmethode und zweite Stimme, ab 1.44: dazu p_zweit/a_zweit)
 
 Mit --aus ist der Lauf wiederaufsetzbar: jedes Ergebnis steht sofort in <aus>.teil; ein abgebrochener Lauf macht dort weiter.
 
@@ -108,9 +109,14 @@ def einstellungen_senden(m, p, einst):
     m.befehl({"c": "master", "w": w})
 
 
-def rechnen(stil, saat, sek=72.0, einst=None, projekt=None, ganz=False, art="Klassisch"):
-    """→ (Stereo-Ton [n, 2], Energie je Spur, Projekt, größte Rechenzeit eines Blocks als Anteil, mittlere)"""
+def rechnen(stil, saat, sek=72.0, einst=None, projekt=None, ganz=False, art="Klassisch", methode=None, zweit=None):
+    """→ (Stereo-Ton [n, 2], Energie je Spur, Projekt, größte Rechenzeit eines Blocks als Anteil, mittlere)
+    methode: Spielmethode „kurz“/„bogen“ · zweit: zweite Stimme „aus“/„drop“/„immer“ (ab 1.44; ohne Angabe: wie im Projekt)"""
     p = projekt or generator.erzeugen(stil, saat=saat, art=art)
+    if methode:
+        p["spielmethode"] = methode
+    if zweit:
+        p["zweitstimme"] = zweit
     if not ganz:
         LH.stauchen(p, sek)
     m, lg = maschine_fuer(p)
@@ -126,6 +132,10 @@ def rechnen(stil, saat, sek=72.0, einst=None, projekt=None, ganz=False, art="Kla
         m.kern.lib.tm_spur_energie(energie)
         if hasattr(m.kern.lib, "tm_spur_aktiv"):
             m.kern.lib.tm_spur_aktiv(aktiv)
+    if hat_zaehler and hasattr(m.kern.lib, "tm_zweit_energie"):       # die zweite Stimme zählt für sich (ab 1.44): Energie, Σx⁴
+        zw = (ctypes.c_double * 2)()
+        m.kern.lib.tm_zweit_energie(zw)
+        energie, aktiv = list(energie) + [zw[0]], list(aktiv) + [zw[1]]
     hall = None
     if hasattr(m.kern.lib, "tm_hall_energie"):
         m.kern.lib.tm_hall_energie.restype = ctypes.c_double
@@ -215,8 +225,12 @@ def messen(x, energie=None, hall=None):
         em, es = el + er + 2 * kr, el + er - 2 * kr
         r["breite_" + name] = round(float(10 * np.log10(max(es, 1e-20) / max(em, 1e-20))), 2)
     if energie:
-        aktiv = np.array(energie[1], np.float64)
-        e = np.array(energie[0], np.float64) + 1e-9
+        aktiv = np.array(energie[1][:8], np.float64)
+        e = np.array(energie[0][:8], np.float64) + 1e-9
+        if len(energie[0]) > 8:                             # zweite Stimme (ab 1.44): Pegel, wenn sie spielt, und Abstand zur Melodie
+            ez, az = float(energie[0][8]), float(energie[1][8])
+            r["p_zweit"] = round(float(10 * np.log10((az + 1e-30) / (ez + 1e-9))), 2) if ez > 1e-3 and az > 0 else None
+            r["a_zweit"] = round(float(10 * np.log10((ez + 1e-9) / (e.sum() + ez))), 2) if ez > 1e-3 else None
         # Pegel je Spur, WENN sie spielt: Σx⁴ / Σx² (Leistung, gewichtet mit der Leistung – Pausen und Ausklänge zählen kaum), in dBFS
         pegel = 10 * np.log10((aktiv + 1e-30) / e)
         for name, t in (("kick", 0), ("snare", 1), ("hat", 2), ("perc", 3), ("bass", 4), ("lead", 5), ("stab", 6), ("fx", 7)):
@@ -275,9 +289,13 @@ def einst_lesen(text):
 def ein_track(auftrag):
     stil, saat, sek, einst, mp3 = auftrag[:5]
     art = auftrag[5] if len(auftrag) > 5 else "Klassisch"
+    methode, zweit = (auftrag[6], auftrag[7]) if len(auftrag) > 7 else (None, None)
     t0 = time.time()
-    x, energie, p, last_max, last_mittel, hall = rechnen(stil, saat, sek, einst, art=art)
+    x, energie, p, last_max, last_mittel, hall = rechnen(stil, saat, sek, einst, art=art, methode=methode, zweit=zweit)
     w = messen(x, energie, hall)
+    if methode or zweit:
+        w.update(methode=methode or "kurz", zweit=zweit or "aus", zweit_art=(p.get("zweit") or {}).get("art"), zweit_quelle=(p.get("zweit") or {}).get("quelle"),
+                 bogen_form=(p.get("bogen") or {}).get("form"))
     w.update(stil=stil, saat=saat, last_max=round(last_max, 3), last=round(last_mittel, 4), form=p.get("form"), art=p.get("art"),
              bau=p.get("bau"), bpm=p["g"]["bpm"], klaenge=[(sp.get("eigen") or sp.get("name") or "") for sp in p["spuren"]],
              synth=[int(sp["p"].get("typ", 0) >= 0.5) for sp in p["spuren"]], dauer=round(time.time() - t0, 1))
@@ -303,13 +321,14 @@ def main():
     mp3_ordner, mp3_saat, endung = opt("--mp3"), int(opt("--mp3-saat", 21)), opt("--endung", "nachher")
     erste = int(opt("--ab", 21))
     art = opt("--art", "Klassisch")                    # Würfel-Art (Instrumente, Orchester, Verträumt, Dunkel, Minimal, Wild)
+    methode, zweit = opt("--methode"), opt("--zweit")  # Spielmethode kurz/bogen · zweite Stimme aus/drop/immer (ab 1.44)
     auftraege = []
     if mp3_ordner:
         os.makedirs(mp3_ordner, exist_ok=True)
     for stil in stile:
         for s in range(erste, erste + saaten):
             mp3 = os.path.join(mp3_ordner, f"{dateiname(stil)}-{endung}.mp3") if (mp3_ordner and s == mp3_saat) else None
-            auftraege.append((stil, s, sek, einst, mp3, art))
+            auftraege.append((stil, s, sek, einst, mp3, art, methode, zweit))
     n_proz = int(opt("--prozesse", 2))
     maschine.bauen()                                   # den Kern einmal vorab übersetzen (sonst bauen ihn alle Prozesse zugleich)
     klang.werk_bauen(maschine.DATEN, RATE)
@@ -317,7 +336,8 @@ def main():
     # wiederaufsetzbar: jedes Ergebnis steht sofort in <aus>.teil (eine Zeile je Track) – bricht der Lauf ab, macht der nächste
     # Aufruf mit denselben Angaben dort weiter (--neu beginnt von vorn)
     teil = (opt("--aus") + ".teil") if opt("--aus") else None
-    kopf = json.dumps(dict({"sek": sek, "einst": einst}, **({} if art == "Klassisch" else {"art": art})), sort_keys=True)
+    kopf = json.dumps(dict({"sek": sek, "einst": einst}, **({} if art == "Klassisch" else {"art": art}),
+                           **({"methode": methode, "zweit": zweit} if (methode or zweit) else {})), sort_keys=True)
     if teil and "--neu" not in a and os.path.exists(teil):
         with open(teil, encoding="utf-8") as f:
             zeilen = f.read().splitlines()

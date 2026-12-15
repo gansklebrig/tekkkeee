@@ -29,6 +29,11 @@ try:
     import schliff                       # Feinschliff (ab 1.39): Mischregeln aus dem Mess-Abgleich als letzter Schritt des Würfels
 except ImportError:                      # pragma: no cover
     schliff = None
+try:
+    import bogen                         # lange Bögen und zweite Stimme (ab 1.44): letzter Schritt des Würfels – ändert am Track sonst nichts
+    import zweit
+except ImportError:                      # pragma: no cover (Handy-Fassung, solange die Dateien dort noch nicht in der Liste stehen)
+    bogen = zweit = None
 from modell import (NT, P_STANDARD, G_STANDARD, SKALEN, ROLLE, ketten_durchlaeufe, leeres_muster, muster_leer, neues_projekt, schritt)
 
 STILE = {
@@ -4158,6 +4163,22 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     _synth_geschmack(p, stil)                          # ganz am Schluss: erst jetzt steht der Lead-Klang fest (melodie.klang_setzen)
     if schliff is not None:
         schliff.fertig(p, stil, saat)                  # Feinschliff: Kick-Maß, Pegel je Rolle, Platz im Spektrum, Raum (schliff.py)
+    spielweisen(p, stil, saat)
+    return p
+
+
+def spielweisen(p, stil=None, saat=None):
+    """Lange Bögen und zweite Stimme zum fertigen Track legen (ab 1.44): p["bogen"] und p["zweit"] – beide Spielmethoden stehen
+    danach im Projekt, welche klingt, sagen p["spielmethode"] und p["zweitstimme"] (fehlen sie: „kurz“ und „aus“, wie bis 1.43).
+    Am Track selbst ändert sich nichts. Auch zum Nachrüsten (älteres Projekt, von Hand geänderte Melodie)."""
+    if bogen is None:
+        return p
+    try:
+        bogen.setzen(p, stil, saat)
+        zweit.setzen(p, stil, saat)
+    except Exception:                                   # ein Fehler hier darf nie einen Wurf verhindern – dann bleibt es bei „kurz“
+        p.pop("bogen", None)
+        p.pop("zweit", None)
     return p
 
 

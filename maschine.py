@@ -32,7 +32,7 @@ import numpy as np
 import klang
 import mitschrift
 import zg
-from modell import GI, NSTEP
+from modell import GI, LANG_N, NSTEP
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 DATEN = os.environ.get("TM_DATEN", "/zynthian/zynthian-my-data/tekkmaschine")
@@ -150,6 +150,9 @@ class Kern:
         L.tm_regie_versatz.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_float]
         L.tm_regie_klang.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_float]
         L.tm_regie_aus.argtypes = []
+        L.tm_set_lang.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_char_p]      # lange Bögen und zweite Stimme (ab 1.44)
+        L.tm_zweit.argtypes = [ctypes.c_int, ctypes.c_int] + [ctypes.c_float] * 6 + [ctypes.c_int, ctypes.c_int]
+        L.tm_zweit_energie.argtypes = [ctypes.c_void_p]
         self.rate = int(rate)
         if not L.tm_init(float(rate)):
             raise RuntimeError("Kern: zu wenig Speicher")
@@ -1479,6 +1482,14 @@ class Maschine:
                 k.befehl(L.tm_set_steps, int(b["m"]), int(b["t"]), d)
         elif c == "len":
             k.befehl(L.tm_set_len, int(b["m"]), int(b["v"]))
+        elif c == "lang":                                       # Bogen (st 0) oder zweite Stimme (st 1) eines Musters; n = 0: keine
+            d, n = bytes.fromhex(b.get("d") or ""), int(b.get("n", 0))
+            if 0 <= n <= LANG_N and len(d) == 7 * n:
+                k.befehl(L.tm_set_lang, int(b["m"]), int(b["st"]), n, d if n else None)
+        elif c == "zweit":
+            k.befehl(L.tm_zweit, int(b.get("an", 0)), int(b.get("quelle", 5)), float(b.get("gain", 0.5)), float(b.get("pan", 0.0)),
+                     float(b.get("okt", 0)), float(b.get("cut", 0.0)), float(b.get("hall", 0.0)), float(b.get("echo", 0.0)),
+                     int(b.get("frei", 0)), int(b.get("welle", -1)))
         elif c == "tlen":
             k.befehl(L.tm_set_tlen, int(b["m"]), int(b["t"]), int(b["v"]))
         elif c == "play":

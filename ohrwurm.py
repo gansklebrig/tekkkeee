@@ -219,6 +219,119 @@ def waehlen(kandidaten, saat_text):
 
 
 # ---------------------------------------------------------------------------------------------------------
+# Lange Bögen (ab 1.44): dieselbe Messung auf den ganzen Bogen (8 oder 16 Takte) erweitert
+#   handwerk   die acht Werte oben, je Phrase (vier Takte) gemessen und gemittelt – ein Bogen aus guten Phrasen
+#   hook       Wiederkehr: in wie vielen Phrasen der Hook (die Phrase der Spielmethode „Kurz“) zu erkennen ist – am Rhythmus, an
+#              seinem Kopf (auch als Sequenz) oder als ausgedünnte Fassung
+#   gipfel     ein einziger höchster Ton, bei etwa zwei Dritteln
+#   periode    die Mitte endet offen, das Ende schließt auf dem Grundton (ruhige Teile: bleibt offen)
+#   atem       zwischen den Phrasen ist Luft
+#   verlauf    die Phrasen sind nicht alle gleich (und nicht alle verschieden): Entwicklung
+# ---------------------------------------------------------------------------------------------------------
+GEWICHT_BOGEN = {"handwerk": 0.30, "hook": 0.22, "gipfel": 0.16, "periode": 0.12, "atem": 0.10, "verlauf": 0.10}
+
+
+def _erkennbar(ph, hook):
+    """Wie gut ist der Hook in dieser Phrase zu erkennen (0 … 1)? Rhythmus, Kopf (auch versetzt in der Höhe), ausgedünnte Fassung."""
+    if len(ph) < 2 or len(hook) < 2:
+        return 0.0
+    a, b = {n["p"] for n in ph}, {n["p"] for n in hook}
+    rj = _jaccard(a, b)
+    teil = 0.85 * len(a & b) / len(a)
+    k = min(3, len(hook) - 1)
+    zelle = [(hook[i + 1]["p"] - hook[i]["p"], hook[i + 1]["s"] - hook[i]["s"]) for i in range(k)]
+    kopf = 0.0
+    for j in range(0, len(ph) - k):
+        z2 = [(ph[j + i + 1]["p"] - ph[j + i]["p"], ph[j + i + 1]["s"] - ph[j + i]["s"]) for i in range(k)]
+        if z2 == zelle:
+            kopf = 1.0
+            break
+        if [x for x, _ in z2] == [x for x, _ in zelle]:
+            kopf = max(kopf, 0.7)
+    return max(rj, teil, kopf)
+
+
+def bogen_werte(noten, laenge, art=None, hook=None, klasse="drop"):
+    """Bogen [{p, d, s, c}] über laenge Schritte (128 oder 256) → handwerk, hook, gipfel, periode, atem, verlauf, punkte (je 0 … 1).
+    hook: die Phrase, aus der er gebaut ist (ohne: seine erste Phrase)."""
+    K = max(1, laenge // 64)
+    noten = sorted((n for n in noten if 0 <= n["p"] < laenge), key=lambda n: n["p"])
+    phrasen = [[dict(n, p=n["p"] - 64 * k) for n in noten if 64 * k <= n["p"] < 64 * (k + 1)] for k in range(K)]
+    leer = {k: 0.0 for k in GEWICHT_BOGEN}
+    leer["punkte"] = 0.0
+    if len(noten) < 3:
+        return leer
+    hook = sorted(hook, key=lambda n: n["p"]) if hook else phrasen[0]
+    (_, _), (_, _), luecke = SOLL[klasse_ := klasse_von(art)]
+    voll_ = [ph for ph in phrasen if len(ph) >= 2]
+    handwerk = (sum(werte(ph, 64, art)["punkte"] for ph in voll_) / len(voll_)) if voll_ else 0.0
+    erk = [_erkennbar(ph, hook) for ph in phrasen]
+    hook_w = sum(min(1.0, e / 0.6) for e in erk) / K
+    # Höhepunkt (die Töne zählen, wie sie klingen – die Leiter kennt der Aufrufer; hier genügt die Stufe mit chromatischem Rest)
+    hoch = max(n["s"] * 2 + (1 if n.get("c") else 0) for n in noten)
+    spitzen = [n for n in noten if n["s"] * 2 + (1 if n.get("c") else 0) == hoch]
+    einmal = 1.0 if len(spitzen) == 1 else (0.5 if len(spitzen) == 2 else 0.2)
+    lage = _im_band(spitzen[0]["p"] / float(laenge), 0.42, 0.88, 0.3)
+    gipfel = 0.6 * einmal + 0.4 * lage
+    # Periode
+    mitte = [n for n in noten if n["p"] < laenge // 2]
+    offen = 1.0 if (mitte and (mitte[-1]["s"] % 7 != 0 or mitte[-1].get("c"))) else 0.4
+    letzt = noten[-1]
+    heim = (not letzt.get("c")) and letzt["s"] % 7 == 0
+    if klasse == "drop":
+        schluss = 1.0 if heim else (0.6 if letzt["s"] % 7 == 2 else 0.25)
+    else:
+        schluss = 1.0 if not heim else 0.5
+    periode = 0.45 * offen + 0.55 * schluss
+    # Atem zwischen den Phrasen
+    frei = 0
+    for ph in phrasen:
+        ende = max((min(64, n["p"] + max(1, int(n["d"]))) for n in ph), default=0)
+        frei += (64 - ende) >= max(1, min(luecke, 4))
+    atem = frei / float(K)
+    # Verlauf: verschiedene Phrasen
+    bilder = {tuple((n["p"], n["s"], n.get("c", 0)) for n in ph) for ph in phrasen}
+    v = len(bilder) / float(K)
+    verlauf = (1.0 if len(bilder) == 2 else 0.2) if K == 2 else (1.0 if 0.7 <= v else (0.6 if v >= 0.5 else 0.2))
+    w = dict(handwerk=handwerk, hook=hook_w, gipfel=gipfel, periode=periode, atem=atem, verlauf=verlauf)
+    w["punkte"] = sum(GEWICHT_BOGEN[k] * w[k] for k in GEWICHT_BOGEN)
+    w["wiederkehr"] = sum(1 for e in erk if e >= 0.5) / float(K)
+    return w
+
+
+def klasse_von(art):
+    return klasse(art)
+
+
+def messen_bogen(p):
+    """Eingängigkeit der Bögen eines Projekts (Spielmethode „Bögen“): der Bogen des vollen Teils (Variation 3) und – über alle
+    Variationen mit Bogen – wie oft der Hook je Phrase wiederkehrt. → dict oder None (kein Bogen)"""
+    import bogen
+    import modell
+    b = (p.get("bogen") or {}).get("muster") or {}
+    art = (p.get("melodie") or {}).get("art")
+    skala = p.get("skala") or "Moll"
+    alle, haupt = [], None
+    for m in sorted(b, key=int):
+        mu = p["muster"][int(m)]
+        if b[m].get("zu") != modell.melodie_pruefzahl(mu):
+            continue
+        noten, n = bogen.noten_von(p, int(m), "bogen")
+        hook = bogen.phrase_lesen(mu, skala)
+        w = bogen_werte(noten, n, art, hook, bogen.KLASSE.get(int(m), "groove"))
+        w["takte"] = n // 16
+        alle.append(w)
+        if int(m) == 2:
+            haupt = w
+    if not alle:
+        return None
+    haupt = dict(haupt or alle[0])
+    haupt["wiederkehr_alle"] = sum(w["wiederkehr"] for w in alle) / len(alle)
+    haupt["boegen"] = len(alle)
+    return haupt
+
+
+# ---------------------------------------------------------------------------------------------------------
 # Haken: neue Motive mit eigenem Rhythmus (ab 1.40) – alle für die Tekk-Maschine geschrieben, keine Melodie eines geschützten Songs.
 # Anders als die älteren Motive (meist gleichmäßige Achtel über den Dreiklang) trägt hier der Rhythmus die Erkennung: lang–kurz,
 # Vorgriff, Lücke, Tonwiederholung; meist zwei Takte (Frage und Antwort), ein Höhepunkt. Schreibweise wie in melodie.py.
