@@ -763,6 +763,10 @@ class App:
         start_hinweis = None
         try:
             self.projekt = M.laden(AKTUELL)
+            try:                                               # (ab 1.46) auch der gemerkte letzte Stand spielt keine inzwischen verbannte Synth-Sorte
+                generator.synth_bann(self.projekt)
+            except Exception:
+                pass
         except OSError:
             self.projekt = PR.werk("Hüpfburg")
         except (ValueError, KeyError, TypeError) as e_:        # beschädigter Zwischenstand: beiseitelegen (nicht überschreiben), neu anfangen
@@ -2186,6 +2190,7 @@ class App:
                    (f" · Ausreißer: {', '.join(self.projekt['ausreisser'])}" if self.projekt.get("ausreisser") else "") +
                    (f" · Melodie: {(self.projekt.get('melodie') or {}).get('art')}" if (self.projekt.get("melodie") or {}).get("art") else "") +
                    (f" · Zitat: {self.projekt['melodie']['zitat']}" if (self.projekt.get("melodie") or {}).get("zitat") else "") +
+                   (" · Aufnahme statt Synth (Synth-Sorten verbannt)" if any("Aufnahme statt" in str(h_) for h_ in self.projekt.get("synth_hinweis") or []) else "") +
                    (f" · {self.spielmethode_text()}" if M.spielmethode(self.projekt) == "bogen" else "") +
                    (f" · Lied: {self.projekt['form']}" if self.e.get("lied") and self.projekt.get("form") else "") +
                    f" · {self.projekt['g']['bpm']:.0f} BPM · {M.tonart_text(self.projekt)}", 5)
@@ -2441,6 +2446,8 @@ class App:
               "dreh": lambda d=1: self.spielmethode_setzen("bogen" if d > 0 else "kurz"), "farbe": B.GOLD},
              {"text": "Zweite Stimme (antippen: aus → im Drop → durchgehend)", "wert": self.zweitstimme_text, "ok": self.zweitstimme_setzen,
               "dreh": lambda d=1: self.zweitstimme_setzen(d=d), "farbe": B.GOLD}]
+        for h_ in (p.get("synth_hinweis") or [])[:3]:            # (ab 1.46) der Würfel sagt, wenn er wegen verbannter Synth-Sorten umbesetzt hat
+            z.append({"text": str(h_), "farbe": B.GLUT})
         z.append({"kopf": True, "text": "Track bewerten (antippen wechselt: gut · schlecht · offen)"})
         for teil, name_ in geschmack.TRACK_TEILE:
             z.append({"text": name_, "wert": lambda teil=teil: {1: "+ gut", -1: "− schlecht"}.get(self.track_urteil(teil), "–  offen"),
@@ -2555,14 +2562,16 @@ class App:
         geschmack.raus(k)
         t = self.spur
         alt = self.projekt["spuren"][t]
-        if k.startswith("synth/"):                              # Synth-Sorte verbannt: sofort die nächstgelegene, die Noten bleiben
-            neu_k = generator.synth_ausweichen(alt)
-            for b in M.befehle_spur(self.projekt, t):
-                self.ton.cmd(**b)
+        if k.startswith("synth/"):                              # Synth-Sorte verbannt: sofort die nächstgelegene erlaubte, die Noten bleiben
+            self.synth_bann_anwenden(t)                         # (ab 1.46: am ganzen Track – auch Filterfahrten, zweite Stimme, Regie-Spielraum)
+            neu_k = self.spur_kennung(t)
             self.dirty()
-            if not neu_k:
-                return self.melde(f"Synth „{geschmack.klang_name(k)}“ verbannt – für diese Spur ist jetzt jede Sorte verbannt "
-                                  "(MENU → „Verbannte Klänge wieder zulassen“)", 5)
+            if geschmack.synth_alle_verbannt(alt["name"]):
+                if self.projekt.get("stil") == "Acid":
+                    return self.melde(f"Für „{alt['name']}“ ist jetzt jede Synth-Sorte verbannt – im Acid bleibt die 303, ab jetzt in der "
+                                      f"dunkelsten, weichsten Fassung ({geschmack.klang_name(neu_k)})", 6)
+                return self.melde(f"Für „{alt['name']}“ ist jetzt jede Synth-Sorte verbannt – ab dem nächsten Wurf spielt hier eine Aufnahme "
+                                  f"statt des Synths (jetzt: {geschmack.klang_name(neu_k)} · ADMIN → „Verbannte Klänge wieder zulassen“)", 6)
             return self.melde(f"Synth „{geschmack.klang_name(k)}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)} (Rückgängig holt ihn zurück)", 4)
         for versuch in range(8):                                # ein frischer Wurf im selben Stil liefert den Ersatz für genau diese Spur
             neu = generator.erzeugen(self.projekt.get("stil") or self.stil(), projekt=self.projekt,
@@ -2579,6 +2588,21 @@ class App:
         self.dirty()
         neu_k = self.spur_kennung(t) or "eigener Klang"
         self.melde(f"„{k.split('/')[-1]}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)} (Rückgängig holt ihn zurück)", 4)
+
+    def synth_bann_anwenden(self, t=None):
+        """(ab 1.46) Den Synth-Bann am ganzen laufenden Track durchsetzen (generator.synth_bann) und alles Geänderte an den Kern
+        schicken: die Spuren, die zweite Stimme und aufgezeichnete Filter-/Resonanz-Fahrten."""
+        aend = generator.synth_bann(self.projekt)
+        for t_ in sorted(set(i for i, _, _ in aend) | ({t} if t is not None else set())):
+            for b in M.befehle_spur(self.projekt, t_):
+                self.ton.cmd(**b)
+        for b in M.befehle_zweit(self.projekt):
+            self.ton.cmd(**b)
+        for m in range(M.NPAT):
+            if any(k_.startswith("p:") and k_.rsplit(":", 1)[-1] in ("cut", "res") for k_ in (self.projekt["muster"][m].get("auto") or {})):
+                for b in M.befehle_auto(self.projekt, m):
+                    self.ton.cmd(**b)
+        return aend
 
     def klang_zeile_bewerten(self, t, gut):
         """Wurfkarte, Abschnitt „Klänge“: antippen / rechts drehen = gut (nochmal = offen), links drehen = raus (sofort ein anderer)"""

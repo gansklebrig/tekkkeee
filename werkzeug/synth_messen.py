@@ -34,6 +34,7 @@ import generator  # noqa: E402
 import geschmack  # noqa: E402
 import lied_hoerprobe as LH  # noqa: E402
 import maschine  # noqa: E402
+import mastering  # noqa: E402
 import modell as M  # noqa: E402
 
 RATE = abgleich.RATE
@@ -96,8 +97,15 @@ def einzelstimme(p0, t, sek, einst=None):
     for i, sp in enumerate(p["spuren"]):
         sp["p"]["mute"] = 0 if i == t else 1
     e = dict({"master_an": False}, **(einst or {}))
-    x = abgleich.rechnen(p["stil"], p.get("saat"), sek, einst=e, projekt=p)[0]
-    return x
+    LH.stauchen(p, sek)
+    m, lg = abgleich.maschine_fuer(p)
+    # die Regie fährt die Entwicklung (Filter, Resonanz, Hall der Stimme) – aber ohne Fills und Übergangs-Klänge: Becken, Einschläge
+    # und Rauschfahnen kämen sonst mit in die Messung der Einzelstimme (sie hängen an keiner Spur)
+    lauf = LH.Lauf(p, {"fills": "aus", "uebergaenge": "aus"}, m=m)
+    for b in lg:
+        m.befehl(b)
+    abgleich.einstellungen_senden(m, p, e)
+    return lauf.rechnen(sek)
 
 
 def messen(stile, saaten, sek, einst=None, ausgabe=True):
@@ -144,9 +152,9 @@ def zusammenfassen(zeilen):
 # ---------------------------------------------------------------------------------------------------------
 # Oszillator-Test: Aliasing bei hohen Tönen
 # ---------------------------------------------------------------------------------------------------------
-def oszillator(welle, midi, sek=1.5, mehr=()):
-    """Ein gehaltener Ton der Welle bei ganz offenem Filter, ohne Zerre → Anteil der Energie neben den Obertönen in dB
-    mehr: abweichende Regler, z. B. (("cut", 0.5), ("res", 0.8), ("drive", 0.5)) – die Zerre hinter dem Filter"""
+def ton(welle, midi, sek=1.5, mehr=(), helligkeit=None, anschlag=100):
+    """Ein gehaltener Ton auf der Melodie-Spur direkt am Kern (Filter ganz offen, ohne Zerre, Hall und Echo – außer „mehr“ sagt
+    es anders: (("cut", 0.5), ("res", 0.8), …)). helligkeit: Einstellung „Synth-Helligkeit“ 0 … 1. → Mono-Ton (float64)"""
     kern = maschine.Kern(RATE)
     kern.je_block = 1 << 30
     lib = kern.lib
@@ -158,20 +166,29 @@ def oszillator(welle, midi, sek=1.5, mehr=()):
     for name, v in (("root", 36), ("transpose", 0), ("filter", 0.5), ("leben", 0.0)):
         if name in GI:
             lib.tm_set_g(GI[name], ctypes.c_float(float(v)))
-    if hasattr(lib, "tm_master"):
-        lib.tm_master(0, ctypes.c_float(0.0))           # Mastering aus: nur die Stimme
-    lib.tm_trigger(5, int(midi) - 36, 100)
+    if helligkeit is not None and hasattr(mastering, "SHELL"):
+        lib.tm_master(mastering.SHELL, ctypes.c_float(float(helligkeit)))
+    lib.tm_trigger(5, int(midi) - 36, int(anschlag))
     bl = 256
     a, b = np.zeros(bl, np.float32), np.zeros(bl, np.float32)
     aus = np.zeros(int(sek * RATE / bl) * bl, np.float32)
     for i in range(len(aus) // bl):
         lib.tm_process(bl, None, None, a.ctypes.data, b.ctypes.data, ctypes.addressof(kern.mi), 0, ctypes.addressof(kern.mo), ctypes.addressof(kern.nmo), 256)
         aus[i * bl:(i + 1) * bl] = 0.5 * (a + b)
+    return aus.astype(np.float64)
+
+
+def spektrum(x, n=32768):
+    """Leistungsspektrum der letzten n Werte → (Frequenzen, Leistung)"""
+    x = np.asarray(x, np.float64)[-n:]
+    return np.fft.rfftfreq(len(x), 1.0 / RATE), np.abs(np.fft.rfft(x * np.blackman(len(x)))) ** 2
+
+
+def oszillator(welle, midi, sek=1.5, mehr=()):
+    """Ein gehaltener Ton der Welle bei ganz offenem Filter, ohne Zerre → Anteil der Energie neben den Obertönen in dB
+    mehr: abweichende Regler, z. B. (("cut", 0.5), ("res", 0.8), ("drive", 0.5)) – die Zerre hinter dem Filter"""
     n = 32768
-    x = aus[len(aus) - n:].astype(np.float64)
-    w = np.blackman(n)
-    p = np.abs(np.fft.rfft(x * w)) ** 2
-    f = np.fft.rfftfreq(n, 1.0 / RATE)
+    f, p = spektrum(ton(welle, midi, sek, mehr), n)
     f0 = 440.0 * 2 ** ((midi - 69) / 12.0)
     hoerbar = (f >= 30) & (f < 20000)
 
@@ -187,7 +204,7 @@ def oszillator(welle, midi, sek=1.5, mehr=()):
 
 def oszillator_test(ausgabe=True):
     aus = {}
-    for welle, name in ((0, "Säge"), (1, "Rechteck"), (2, "Sinus")):
+    for welle, name in [(0, "Säge"), (1, "Rechteck"), (2, "Sinus")] + ([(3, "Dreieck")] if len(M.WELLEN) > 3 else []):
         for midi in (60, 72, 84, 96):
             aus[f"{name} {midi}"] = oszillator(welle, midi)[0]
             if ausgabe:

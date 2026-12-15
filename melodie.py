@@ -587,79 +587,79 @@ def zitate_fuer(stil):
 # ---------------------------------------------------------------------------------------------------------
 LEADARTEN = {
     "Rolling-Arp": dict(typen=("hook", "lang"), fig="arp16", ziel=69,
-                        klang=dict(wave=0, cut=(0.44, 0.56), res=(0.45, 0.58), envmod=(0.45, 0.6), fdecay=(0.12, 0.2), decay=0.18, rel=0.04,
+                        klang=dict(wave=(0, 0, 3), cut=(0.38, 0.48), res=(0.36, 0.5), envmod=(0.35, 0.5), fdecay=(0.12, 0.2), decay=0.18, rel=0.04,
                                    glide=0.0, accent=0.75, dly=0.32, rev=0.2, fat=0.55),
                         text="gebrochene Akkorde in Sechzehnteln mit Gate – rollt mit dem Bass"),
     "Acid-Riff": dict(typen=("riff",), fig="motiv", ziel=57, gleiten=0.22,
-                      klang=dict(wave=0, cut=(0.3, 0.42), res=(0.74, 0.86), envmod=(0.55, 0.7), fdecay=(0.2, 0.34), decay=0.45, rel=0.05,
+                      klang=dict(wave=0, cut=(0.28, 0.38), res=(0.66, 0.8), envmod=(0.45, 0.6), fdecay=(0.2, 0.34), decay=0.45, rel=0.05,
                                  glide=0.3, accent=0.85, dly=0.3, rev=0.14),
                       text="303-Riff mit Akzenten und Slides"),
     "Ruf": dict(typen=("lang", "hook"), fig="ruf", ziel=70,
-                klang=dict(wave=0, cut=(0.46, 0.56), res=(0.32, 0.46), envmod=(0.25, 0.4), fdecay=(0.5, 0.8), decay=0.9, rel=0.3, glide=0.45,
-                           dly=0.45, rev=0.35, fat=0.6),
+                klang=dict(wave=(3, 3, 0), cut=(0.4, 0.5), res=(0.2, 0.34), envmod=(0.2, 0.32), fdecay=(0.5, 0.8), decay=0.9, rel=0.3, glide=0.45,
+                           dly=0.45, rev=0.4, fat=0.6),
                 text="lange Rufe, die von unten hineingleiten (Pitchbend)"),
     "Oktav-Hook": dict(typen=("hook", "riff"), fig="oktav", ziel=64,
-                       klang=dict(wave=1, cut=(0.46, 0.58), res=(0.38, 0.52), envmod=(0.4, 0.55), fdecay=(0.15, 0.25), decay=0.3, rel=0.06,
+                       klang=dict(wave=(1, 3), cut=(0.4, 0.5), res=(0.3, 0.44), envmod=(0.32, 0.45), fdecay=(0.15, 0.25), decay=0.3, rel=0.06,
                                   glide=0.08, dly=0.38, rev=0.2, fat=0.5),
                        text="Hook, der zwischen den Oktaven springt"),
     "Echo-Antwort": dict(typen=("hook", "stab", "riff", "hypno"), fig="echo", ziel=69,
-                         klang=dict(wave=1, cut=(0.5, 0.6), res=(0.32, 0.46), envmod=(0.45, 0.55), fdecay=(0.12, 0.2), decay=0.22, rel=0.05,
+                         klang=dict(wave=(1, 3), cut=(0.42, 0.52), res=(0.26, 0.4), envmod=(0.35, 0.45), fdecay=(0.12, 0.2), decay=0.22, rel=0.05,
                                     dly=0.55, rev=0.3, fat=0.4),
                          text="kurzer Ruf, das Echo antwortet in der Pause"),
     "Gate-Pad": dict(typen=("lang",), fig="gatepad", ziel=64,
-                     klang=dict(wave=0, chord=(5, 6), cut=(0.5, 0.6), res=(0.22, 0.32), envmod=0.2, fdecay=0.4, decay=0.9, rel=0.05, fat=0.8,
+                     klang=dict(wave=0, chord=(5, 6), cut=(0.42, 0.52), res=(0.18, 0.28), envmod=0.2, fdecay=0.4, decay=0.9, rel=0.05, fat=0.8,
                                 dly=0.3, rev=0.4),
                      text="gegatete Quint-Fläche in Sechzehnteln"),
     "Stab-Reibung": dict(typen=("stab", "chrom"), fig="stab", ziel=62,
-                         klang=dict(wave=1, cut=(0.4, 0.5), res=(0.5, 0.64), envmod=0.55, fdecay=(0.1, 0.16), decay=0.14, rel=0.03, dly=0.45,
+                         klang=dict(wave=1, cut=(0.34, 0.44), res=(0.4, 0.54), envmod=0.45, fdecay=(0.1, 0.16), decay=0.14, rel=0.03, dly=0.45,
                                     rev=0.3),
                          text="kurze, dunkle Stabs mit Pausen und Halbton-Reibung"),
     "Kletterer": dict(typen=("chrom", "stab"), fig="motiv", ziel=60, gleiten=0.15,
-                      klang=dict(wave=0, cut=(0.34, 0.44), res=(0.68, 0.8), envmod=(0.5, 0.62), fdecay=(0.18, 0.3), decay=0.4, rel=0.05, glide=0.25,
+                      klang=dict(wave=(0, 3), cut=(0.3, 0.4), res=(0.5, 0.64), envmod=(0.4, 0.52), fdecay=(0.18, 0.3), decay=0.4, rel=0.05, glide=0.25,
                                  dly=0.35, rev=0.2),
                       text="chromatische Klettermotive"),
     "Rückwärts": dict(typen=("lang", "stab"), fig="rueck", ziel=66,
-                      klang=dict(wave=0, cut=(0.4, 0.5), res=(0.45, 0.6), envmod=0.35, fdecay=(0.5, 0.7), decay=0.8, rel=0.35, glide=0.5, dly=0.4,
+                      klang=dict(wave=(0, 3), cut=(0.36, 0.46), res=(0.32, 0.46), envmod=0.3, fdecay=(0.5, 0.7), decay=0.8, rel=0.35, glide=0.5, dly=0.4,
                                  rev=0.45),
                       text="Töne, die rückwärts anschwellen und hineingleiten"),
     "Raser": dict(typen=("lang", "hook"), fig="raser", ziel=71,
-                  klang=dict(wave=0, cut=(0.5, 0.6), res=(0.42, 0.56), envmod=(0.5, 0.6), fdecay=(0.1, 0.15), decay=0.16, rel=0.03, dly=0.25,
+                  klang=dict(wave=(0, 3), cut=(0.42, 0.52), res=(0.32, 0.46), envmod=(0.4, 0.5), fdecay=(0.1, 0.15), decay=0.16, rel=0.03, dly=0.25,
                              rev=0.25, fat=0.5),
                   text="rasende Sechzehntel mit wandernden Akzenten um eine tragende Linie"),
     "Tragend": dict(typen=("lang", "hook"), fig="tragend", ziel=69,
-                    klang=dict(wave=0, cut=(0.42, 0.52), res=(0.3, 0.45), envmod=(0.2, 0.35), fdecay=(0.4, 0.7), decay=0.9, rel=0.32, glide=0.28,
-                               dly=0.38, rev=0.42, fat=0.45, accent=0.4),
+                    klang=dict(wave=(3, 3, 0), cut=(0.38, 0.48), res=(0.2, 0.34), envmod=(0.18, 0.3), fdecay=(0.4, 0.7), decay=0.9, rel=0.32, glide=0.28,
+                               dly=0.38, rev=0.45, fat=0.5, accent=0.4),
                     text="lange, singende Töne über dem schnellen Beat"),
     "Zwitscher": dict(typen=("zwitscher",), fig="zwitscher", ziel=76,
-                      klang=dict(wave=0, cut=(0.4, 0.52), res=(0.78, 0.88), envmod=(0.6, 0.75), fdecay=(0.14, 0.24), decay=0.3, glide=0.4, dly=0.4,
+                      klang=dict(wave=0, cut=(0.36, 0.46), res=(0.64, 0.76), envmod=(0.5, 0.62), fdecay=(0.14, 0.24), decay=0.3, glide=0.4, dly=0.4,
                                  rev=0.15),
                       text="zwitschernde Mikro-Motive mit Wirbeln und Oktavsprüngen"),
     "Hypno": dict(typen=("hypno",), fig="hypno", ziel=58,
-                  klang=dict(wave=1, cut=(0.4, 0.5), res=(0.2, 0.38), envmod=(0.2, 0.35), fdecay=0.25, decay=0.28, glide=0.0, accent=0.5, dly=0.4,
+                  klang=dict(wave=1, cut=(0.36, 0.46), res=(0.2, 0.36), envmod=(0.2, 0.35), fdecay=0.25, decay=0.28, glide=0.0, accent=0.5, dly=0.4,
                              drive=0.15),
                   text="hypnotische Sequenz aus ein bis drei Tönen, der Filter wandert"),
     "Hupe": dict(typen=("hupe",), fig="hupe", ziel=62,
-                 klang=dict(wave=1, chord=(0, 5), cut=(0.55, 0.65), res=(0.28, 0.38), envmod=0.3, fdecay=0.25, decay=0.35, rel=0.08, fat=0.5,
+                 klang=dict(wave=1, chord=(0, 5), cut=(0.48, 0.58), res=(0.24, 0.34), envmod=0.3, fdecay=0.25, decay=0.35, rel=0.08, fat=0.5,
                             glide=0.05),
                  text="einprägsame Hupen-Hooks auf dem Offbeat"),
     "Lead-Hook": dict(typen=("hook",), fig="motiv", ziel=66,
-                      klang=dict(wave=1, cut=(0.5, 0.6), res=(0.35, 0.5), envmod=(0.3, 0.45), decay=0.5, rel=0.1, glide=0.12, fat=0.45),
+                      klang=dict(wave=1, cut=(0.44, 0.54), res=(0.3, 0.44), envmod=(0.28, 0.4), decay=0.5, rel=0.1, glide=0.12, fat=0.45),
                       text="singbarer Lead-Hook"),
     "Melodica": dict(typen=("hook", "lang"), fig="motiv", ziel=67, klang={},
                      text="sparsame Melodica-Phrasen mit viel Platz fürs Echo"),
     "Bläsersatz": dict(typen=("hook",), fig="motiv", ziel=67, klang={},
                        text="kurze, gemeinsame Phrasen des Bläsersatzes – Posaune, Trompete, Saxofon antworten dem Riddim"),
     "Singend": dict(typen=("lang", "hook"), fig="singend", ziel=67,
-                    klang=dict(wave=0, cut=(0.45, 0.55), res=(0.15, 0.3), envmod=0.2, fdecay=0.6, decay=0.9, rel=0.4, glide=0.2, dly=0.4, rev=0.5),
+                    klang=dict(wave=(0, 3), cut=(0.4, 0.5), res=(0.15, 0.3), envmod=0.2, fdecay=0.6, decay=0.9, rel=0.4, glide=0.2, dly=0.4, rev=0.5),
                     text="gehaltene, singbare Linie"),
     "Glocken": dict(typen=("glocke", "lang"), fig="glocke", ziel=74,
                     klang=dict(wave=2, cut=(0.55, 0.65), res=(0.15, 0.3), envmod=0.3, fdecay=0.3, decay=0.5, rel=0.3, dly=0.5, rev=0.5),
                     text="luftige Glocken-Töne mit Echo"),
     "Synth-Arp": dict(typen=("arp", "hook"), fig="akkord_arp", ziel=64,
-                      klang=dict(wave=0, cut=(0.5, 0.6), res=(0.3, 0.4), envmod=0.45, fdecay=0.15, decay=0.2, rel=0.05, dly=0.4, rev=0.3),
+                      klang=dict(wave=0, cut=(0.44, 0.54), res=(0.25, 0.35), envmod=0.4, fdecay=0.15, decay=0.2, rel=0.05, dly=0.4, rev=0.3),
                       text="arpeggierte Akkorde"),
     "Synth-Hook": dict(typen=("hook", "lang"), fig="singend", ziel=69,
-                       klang=dict(wave=0, cut=(0.55, 0.65), res=(0.25, 0.35), envmod=0.3, decay=0.7, rel=0.25, glide=0.2, fat=0.7, dly=0.4, rev=0.4),
+                       klang=dict(wave=0, cut=(0.48, 0.58), res=(0.22, 0.32), envmod=0.3, decay=0.7, rel=0.25, glide=0.2, fat=0.7, dly=0.4, rev=0.4),
                        text="Lead mit Hook"),
     "Klage": dict(typen=("lang",), fig="singend", ziel=64, klang={},
                   text="fallende, klagende Linie"),
@@ -672,6 +672,8 @@ LEADARTEN = {
     "Chip-Arp": dict(typen=("arp", "riff"), fig="motiv", ziel=70, klang={},
                      text="Chip-Arpeggio"),
 }
+
+LEAD_HOCH = 84                                         # C6: höher soll das Gerüst einer Synth-Melodie nicht liegen (ab 1.46)
 
 # Lead-Arten je Stil (Gewichte)
 STIL_LEADS = {
@@ -1356,14 +1358,15 @@ def klang_setzen(p, stil, art, r):
         if isinstance(v, tuple):
             v = r.choice(v) if k in ("chord", "wave") else round(r.uniform(*v), 3)
         q[k] = v
-    if stil == "Acid":                                    # die 303: Resonanz und Gleiten bleiben
-        q.update(res=max(float(q.get("res", 0)), 0.74), glide=max(float(q.get("glide", 0)), 0.28), chord=0)
+    if stil == "Acid":                                    # die 303: Resonanz und Gleiten bleiben (ab 1.46 etwas zahmer: 0,68 statt 0,74 –
+        # die Spitze deckelt ohnehin der Kern, und wer „scharf“ verbannt hat, bekommt sie über generator.synth_bann kernig)
+        q.update(res=max(float(q.get("res", 0)), 0.68), glide=max(float(q.get("glide", 0)), 0.28), chord=0)
     if stil in ("Ambient-Techno", "Dub-Techno"):         # nichts quietscht
         q["res"] = min(float(q.get("res", 0)), 0.5)
     if stil == "Techno":
         q["glide"] = 0.0
     if stil == "Hi-Tech":
-        q["res"] = max(float(q.get("res", 0)), 0.6)
+        q["res"] = max(float(q.get("res", 0)), 0.5)
 
 
 def _okt_und_lage(p, noten, art, skala):
@@ -1380,6 +1383,9 @@ def _okt_und_lage(p, noten, art, skala):
         bass_hoch = 36 + gt + 12 * int(float(p["spuren"][4]["p"].get("okt", 0))) + 12
         while okt < 3 and 36 + gt + 12 * okt + toene[0] < bass_hoch + 7:
             okt += 1
+        # (ab 1.46) nicht über C6 hinaus, solange darunter Platz über dem Bass ist: ganz oben wurde der Lead schrill
+        while okt > 1 and 36 + gt + 12 * okt + toene[-1] > LEAD_HOCH and 36 + gt + 12 * (okt - 1) + toene[0] >= bass_hoch + 7:
+            okt -= 1
         q["okt"] = okt
         return 0
     try:
@@ -1390,6 +1396,26 @@ def _okt_und_lage(p, noten, art, skala):
     except Exception:
         return 0
     return max(-24, min(24, 12 * int(round((ziel - basis - mitte) / 12.0))))
+
+
+def _lage_deckeln(p):
+    """(ab 1.46) Die fertige Synth-Melodie soll nicht dauerhaft über C6 liegen: gemessen reichten die Figuren (Oktavsprünge, Wirbel)
+    bis D7 – dort klingt jeder Synth schrill. Liegt sie zu hoch, eine Oktave tiefer, solange sie über dem Bass bleibt. Einzelne
+    Spitzentöne dürfen bleiben (es zählt, wo 95 % der Töne liegen); unten genügt eine Oktave über dem Grundton des Basses.
+    Die Noten selbst ändern sich nicht."""
+    q = p["spuren"][5]["p"]
+    if float(q.get("typ", 0)) < 0.5:
+        return
+    toene = sorted(int(s[1]) for mu in p["muster"][:13] for s in mu["spuren"][5][:mu["len"]] if s)
+    if len(toene) < 2:
+        return
+    gt = int(p.get("grundton", 0)) % 12
+    hoch, tief = toene[int(0.95 * (len(toene) - 1))], toene[int(0.1 * (len(toene) - 1))]
+    okt = int(float(q.get("okt", 1)))
+    bass_hoch = 36 + gt + 12 * int(float(p["spuren"][4]["p"].get("okt", 0))) + 12
+    while okt > 1 and 36 + gt + 12 * okt + hoch > LEAD_HOCH + 2 and 36 + gt + 12 * (okt - 1) + tief >= bass_hoch:
+        okt -= 1
+    q["okt"] = okt
 
 
 def _geschmack_gewicht(stil, lead):
@@ -1602,7 +1628,8 @@ def satz(p, stil, saat=None):
     if int(float(sp5["p"].get("folgt", 0))) == 1:
         sp5["p"]["folgt"] = FOLGT_DIATONISCH
     lage = _okt_und_lage(p, ger if zitat else _aus_motiv(motiv_klang), art_klang, skala)
-    klang_setzen(p, stil, art_klang, rk)
+    klang_setzen(p, stil, art, rk)                         # (ab 1.46: der Klang gehört zur Lead-Art, die wirklich spielt – bis 1.45 zur zuerst gewürfelten;
+                                                           #  so sang ein „Tragend“ manchmal mit dem Klang des „Raser“)
     try:                                                   # wie dicht die Melodie je Platz sein darf (Energie des Platzes, Arrangeur)
         import generator as _g
         lead_ = _g.ARR.get(_g.bau_familie(stil), _g.ARR["tekk"])["lead"]
@@ -1640,6 +1667,7 @@ def satz(p, stil, saat=None):
                    "steigend2": 0.95, "gipfel": 1.05}.get(rolle, 1.0)
         schreiben(mu, noten, laenge, skala, staerke, lage)
     _andeuten(p, stil, ger, kand, art_r, skala, lage, min(4, grenze_.get(0, 4)))
+    _lage_deckeln(p)
     p["melodie"] = {"art": art, "motiv": motiv.name, "quelle": motiv.quelle, "form": form, "zitat": zitat,
                     "text": la.get("text", "")}
     if ohrwurm is not None:

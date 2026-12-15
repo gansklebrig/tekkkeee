@@ -1283,7 +1283,7 @@ def _art_klaenge(r, projekt, stil, setz):
             setz(6, "Dunkel", r.choice(geschmack.filtern(dunkle)), "ton", mal=0.9, rev=0.55, sc=0.4)
             projekt["_flaeche"] = True
         if sp[5]["p"]["typ"] >= 0.5:
-            sp[5]["p"].update(okt=0, drive=min(1.0, sp[5]["p"].get("drive", 0.3) + 0.2))
+            sp[5]["p"].update(okt=0, drive=min(1.0, sp[5]["p"].get("drive", 0.3) + 0.1))
         projekt["g"].update(filter=0.45, rev_damp=0.65, drive=min(0.5, projekt["g"].get("drive", 0) + 0.06))
     elif art == "Minimal":
         for i in range(1, NT):
@@ -1293,7 +1293,7 @@ def _art_klaenge(r, projekt, stil, setz):
         projekt["g"]["drive"] = min(0.6, projekt["g"].get("drive", 0) + 0.12)
         sp[0]["p"]["drive"] = min(1.0, sp[0]["p"].get("drive", 0) + 0.1)
         if sp[5]["p"]["typ"] >= 0.5:
-            sp[5]["p"].update(res=min(0.92, sp[5]["p"].get("res", 0.7) + 0.08), drive=min(1.0, sp[5]["p"].get("drive", 0.3) + 0.2))
+            sp[5]["p"].update(res=min(0.85, sp[5]["p"].get("res", 0.7) + 0.05), drive=min(1.0, sp[5]["p"].get("drive", 0.3) + 0.15))
     # (ab 1.46) Für die Aufgabe der Melodie-Spur ist keine Synth-Sorte mehr erlaubt (alle verbannt, oder so viele, dass sie als
     # aufgegeben gilt): eine Aufnahme statt des Synths. Nur das Genre Acid behält seine 303 – dort in der zahmsten Fassung
     # (synth_bann). Bis 1.45 fiel der Würfel hier still auf eine verbannte Sorte zurück.
@@ -1444,15 +1444,27 @@ def synth_bann(projekt, r=None, zweit_auch=True):
         rolle, stufen = teile
         q = spur["p"]
         cut0, res0 = float(q.get("cut", 1.0)), float(q.get("res", 0.1))
-        if not geschmack.synth_erlaubt(rolle, stufen, g):
+        if geschmack.synth_alle_verbannt(rolle, g):
+            # Die Aufgabe ist ganz verbannt (oder aufgegeben) und spielt trotzdem als Synth – im Genre Acid, auf einer festgehaltenen
+            # Spur, im laufenden Track: so zahm wie möglich (Dreieck, dunkel, weich, wenig Zerre) – und es steht in der Wurfkarte
+            ziel = (stufen[0] if rolle in geschmack.SYNTH_BASS_ROLLEN else 3, 0, 0)
+            q["drive"] = round(min(float(q.get("drive", 0.0)), 0.2), 3)
+            hinweis.append(f"Synth „{rolle}“: jede Sorte ist verbannt – hier die dunkelste, weichste Fassung")
+            if stufen != ziel:
+                synth_setzen(spur, ziel, r)
+        elif not geschmack.synth_erlaubt(rolle, stufen, g):
             ziel = next((s_ for s_ in synth_nachbarn(stufen) if geschmack.synth_erlaubt(rolle, s_, g)), None)
-            if ziel is None:                           # nichts mehr erlaubt: so zahm wie möglich – und es steht in der Wurfkarte
-                ziel = (stufen[0] if rolle in geschmack.SYNTH_BASS_ROLLEN else 3, 0, 0)
-                q["drive"] = round(min(float(q.get("drive", 0.0)), 0.2), 3)
-                hinweis.append(f"Synth „{rolle}“: jede Sorte ist verbannt – hier die dunkelste, weichste Fassung")
-            synth_setzen(spur, ziel, r)
+            if ziel is not None:
+                synth_setzen(spur, ziel, r)
         # knapp unter einer Schwelle, hinter der Verbanntes liegt: Abstand halten (sonst klingt es wie die verbannte Sorte)
         w, t, b = geschmack.synth_stufen(q)
+        if geschmack.synth_alle_verbannt(rolle, g):    # (die zahmste Fassung bleibt, wo sie ist: mitten in „dunkel“ und „weich“, ohne Fahrt nach oben)
+            raum[str(i)] = [0.0, 0.0]
+            _fahrt_begrenzen(projekt, i, "cut", float(q.get("cut", 1.0)) - cut0, float(q.get("cut", 1.0)))
+            _fahrt_begrenzen(projekt, i, "res", float(q.get("res", 0.1)) - res0, float(q.get("res", 0.1)))
+            if geschmack.synth_kennung(spur) != k:
+                aend.append((i, k, geschmack.synth_kennung(spur)))
+            continue
         if t < 2 and not geschmack.synth_erlaubt(rolle, (w, t + 1, b), g):
             oben = geschmack.SYNTH_TON_GRENZEN[t] - geschmack.SYNTH_ABSTAND_TON
             if float(q.get("cut", 1.0)) > oben:
@@ -1699,14 +1711,17 @@ def _klaenge_grund(r, projekt, stil):
     else:
         setz(4, "Bass", typ=1, wave=r.choice([0, 1]), okt=0, cut=0.4, res=0.3, envmod=0.45, fdecay=0.28, decay=0.4, rel=0.08,
              sub=0.6, vol=0.85, sc=0.35, drive=0.3 + d["zerre"])
-    setz(5, "Acid", typ=1, wave=r.choice([0, 0, 1]), okt=1, cut=r.uniform(0.3, 0.42), res=r.uniform(0.7, 0.85), envmod=r.uniform(0.45, 0.65),
-         fdecay=r.uniform(0.2, 0.4), decay=0.5, rel=0.06, glide=0.25, accent=0.85, drive=0.35 + d["zerre"], vol=0.55, dly=0.3,
+    # (ab 1.46) Synth-Stimmen wärmer: Filter tiefer, weniger Resonanz und Hüllkurven-Hub, weniger Zerre hinter dem Filter – gemessen
+    # saß das Schrille bei 2–5 kHz (Resonanz-Spitze, die mit der Hüllkurve hochfährt, dahinter die Zerre). Die Zahl der Würfelzüge
+    # bleibt, nur die Bereiche wandern: der Rest des Wurfs (Noten, Drums) ist je Saat derselbe wie vorher.
+    setz(5, "Acid", typ=1, wave=r.choice([0, 0, 1]), okt=1, cut=r.uniform(0.28, 0.4), res=r.uniform(0.62, 0.78), envmod=r.uniform(0.4, 0.58),
+         fdecay=r.uniform(0.2, 0.4), decay=0.5, rel=0.06, glide=0.25, accent=0.8, drive=0.24 + 0.8 * d["zerre"], vol=0.55, dly=0.3,
          rev=0.12, sc=0.25)
     if psy:
         sp[5]["p"].update(glide=0.35, dly=0.45, rev=0.25, wave=r.choice([0, 1, 1]))
     if stil in ("Tekk", "Hardtekk"):                   # Tekk/Hardtekk: ein hüpfender, rauer Lead (Rechteck, wenig Resonanz) – die Quietsch-Linie gehört dem Acid
         sp[5]["name"] = "Lead"
-        sp[5]["p"].update(wave=1, res=r.uniform(0.35, 0.55), envmod=r.uniform(0.3, 0.45), glide=0.12, fat=0.45,
+        sp[5]["p"].update(wave=1, res=r.uniform(0.3, 0.48), envmod=r.uniform(0.28, 0.4), glide=0.12, fat=0.45,
                           drive=min(1.0, sp[5]["p"].get("drive", 0.4) + (0.15 if stil == "Hardtekk" else 0.0)))
     if stil == "Techno":                               # Techno: kurze, trockene Sequenz statt quietschender Acid-Linie
         sp[5]["name"] = "Sequenz"
@@ -1716,11 +1731,11 @@ def _klaenge_grund(r, projekt, stil):
         sp[5]["p"]["fx2"] = 0.35
         projekt["g"].update(fx2_art=r.choice([0, 1]), fx2_rate=r.uniform(0.25, 0.55), fx2_tiefe=r.uniform(0.45, 0.75))
     if psy == 3:                                       # Hi-Tech: heller, quietschender, schneller Lead
-        sp[5]["p"].update(okt=1, cut=r.uniform(0.4, 0.52), res=r.uniform(0.78, 0.88), envmod=r.uniform(0.6, 0.75), fdecay=r.uniform(0.14, 0.24),
+        sp[5]["p"].update(okt=1, cut=r.uniform(0.36, 0.46), res=r.uniform(0.64, 0.76), envmod=r.uniform(0.5, 0.62), fdecay=r.uniform(0.14, 0.24),
                           decay=0.3, glide=0.4, dly=0.4, rev=0.15)
     elif psy == 4:                                     # Psycore: ein singender Lead für lange, tragende Töne – weich gebunden, mit Raum
-        sp[5]["p"].update(okt=1, wave=r.choice([0, 0, 1]), cut=r.uniform(0.42, 0.52), res=r.uniform(0.3, 0.45), envmod=r.uniform(0.2, 0.35),
-                          fdecay=r.uniform(0.4, 0.7), decay=r.uniform(0.8, 1.0), rel=r.uniform(0.25, 0.4), drive=0.3, dly=0.38, rev=0.42,
+        sp[5]["p"].update(okt=1, wave=r.choice([3, 0, 3]), cut=r.uniform(0.38, 0.48), res=r.uniform(0.2, 0.34), envmod=r.uniform(0.18, 0.3),
+                          fdecay=r.uniform(0.4, 0.7), decay=r.uniform(0.8, 1.0), rel=r.uniform(0.25, 0.4), drive=0.2, dly=0.38, rev=0.45,
                           vol=0.5, glide=0.28, fat=0.45, accent=0.4)
         sp[4]["p"].update(cut=r.uniform(0.22, 0.27), drive=min(1.0, 0.45 + d["zerre"]), decay=0.13)
         projekt["g"].update(rev_size=0.85, dly_fb=0.6)
@@ -1746,10 +1761,10 @@ def _klaenge_grund(r, projekt, stil):
         weich = [k for k in _da(AMBIENT_MELODIE) if _lage(k)]
         if weich:
             setz(5, "Melodie", r.choice(weich), "ton", mal=0.9, rev=0.6, dly=r.choice([0.4, 0.5, 0.6]), pan=r.uniform(-0.25, 0.25), sc=0.2)
-        setz(6, "Fläche", typ=1, wave=0, okt=2, chord=r.choice([3, 7, 4]), fat=0.9, cut=0.5, res=0.15, envmod=0.15, fdecay=0.9,
+        setz(6, "Fläche", typ=1, wave=0, okt=2, chord=r.choice([3, 7, 4]), fat=0.9, cut=0.45, res=0.15, envmod=0.15, fdecay=0.9,
              decay=1.0, rel=0.75, vol=0.42, rev=0.8, dly=0.4, sc=0.5)
     else:
-        setz(6, "Stab", typ=1, wave=0, okt=2, chord=r.choice([1, 1, 3, 4]), fat=0.75, cut=r.uniform(0.5, 0.62), res=0.3, envmod=0.35,
+        setz(6, "Stab", typ=1, wave=0, okt=2, chord=r.choice([1, 1, 3, 4]), fat=0.75, cut=r.uniform(0.42, 0.52), res=0.25, envmod=0.3,
              fdecay=0.25, decay=0.28, rel=0.2, vol=0.5, rev=0.45, dly=0.4, sc=0.4, pan=0.1)
     if psy:
         setz(7, "Psy", _nimm(r, psy_klaenge(psy)), "fx", rev=0.4, dly=0.45, pan=r.uniform(-0.4, 0.4), var=0.15, fx2=0.5)
@@ -1782,9 +1797,9 @@ def _klaenge_welle(r, projekt, stil, setz, welle):
     else:                                              # satt und warm, mit Biss beim Anschlag
         setz(4, "Bass", typ=1, wave=0, okt=0, cut=r.uniform(0.4, 0.48), res=0.2, envmod=0.4, fdecay=0.22, decay=0.32, rel=0.06,
              sub=0.4, fat=0.25, vol=0.85, sc=0.4, drive=0.12)
-        setz(5, "Arp", typ=1, wave=r.choice([0, 0, 1]), okt=r.choice([1, 2]), cut=r.uniform(0.55, 0.68), res=0.25, envmod=0.3, fdecay=0.2, decay=0.3,
+        setz(5, "Arp", typ=1, wave=r.choice([0, 0, 1]), okt=r.choice([1, 2]), cut=r.uniform(0.48, 0.6), res=0.25, envmod=0.3, fdecay=0.2, decay=0.3,
              rel=0.12, fat=0.5, vol=0.45, dly=0.45, rev=0.3, sc=0.25, pan=-0.1)
-        setz(6, "Fläche", typ=1, wave=0, okt=1, chord=r.choice([3, 7, 4]), fat=0.95, cut=r.uniform(0.5, 0.6), res=0.15, envmod=0.15, fdecay=0.9,
+        setz(6, "Fläche", typ=1, wave=0, okt=1, chord=r.choice([3, 7, 4]), fat=0.95, cut=r.uniform(0.45, 0.55), res=0.15, envmod=0.15, fdecay=0.9,
              decay=1.0, rel=0.75, vol=0.42, rev=0.75, dly=0.35, sc=0.5, pan=0.1)
     setz(7, "FX", _nimm(r, ["fx/Crash", "frei/fx Swoosh", "frei/fx Swash", "frei/fx Chimes"] + [f"frei/fx Aufbau {i}" for i in (1, 2, 3)], "fx", 0.2), "fx", rev=0.6, dly=0.3)
 
@@ -4241,7 +4256,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         p["muster"][12]["auto"] = {"g:filter": {str(i): round(0.66 + 0.2 * (i / (L - 1)) ** 1.5, 3) for i in range(L)}}
     cut0 = p["spuren"][5]["p"]["cut"]
     if p["spuren"][5]["p"]["typ"] >= 0.5:              # nur die Synth-Linie bekommt die Filterfahrt
-        p["muster"][7]["auto"] = {"p:5:cut": {str(i): round(cut0 + 0.25 * i / (L - 1), 3) for i in range(L)}}
+        p["muster"][7]["auto"] = {"p:5:cut": {str(i): round(cut0 + 0.15 * i / (L - 1), 3) for i in range(L)}}    # (bis 1.45: +0,25 – das fuhr „dunkel“ bis „hell“)
     # nie zweimal derselbe Aufbau hintereinander (das klingt wie ein Hänger): meist beide nacheinander, sonst einer von beiden
     wahl_ = r.random()
     aufbau = [9, 12] if wahl_ < 0.6 else ([9] if wahl_ < 0.8 else [12])

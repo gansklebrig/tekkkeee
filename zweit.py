@@ -308,7 +308,8 @@ def regler(p, stil, art, r):
     if quelle == 6:
         d["okt"] = int(round(float(q5.get("oct", 0)) - float(q6.get("oct", 0))))
     elif synth5:
-        d["welle"] = {0: 1, 1: 0, 2: 1}.get(int(float(q5.get("wave", 0))), -1)       # derselbe Synth, andere Welle: verwandt, aber nicht derselbe Klang
+        # derselbe Synth, andere Welle: verwandt, aber nicht derselbe Klang (zum Dreieck – ab 1.46 – der Sinus: weich bleibt weich)
+        d["welle"] = {0: 1, 1: 0, 2: 1, 3: 2}.get(int(float(q5.get("wave", 0))), -1)
     if art == "Antwort":
         d["echo"] = 0.2 if stil in ("Dub", "Dub-Techno") else 0.1
     if art in ("Bordun", "Gegenstimme"):

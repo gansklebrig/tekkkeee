@@ -52,9 +52,22 @@ def pruef(ok, text):
 
 
 def summe(p):
-    """Prüfsumme des ganzen Tracks – ohne die neuen Angaben und ohne die Anzeige-Zahl „eingängig … %“ (melodie.punkte): die ist
-    eine gerundete Summe von Kommazahlen und fällt je nach Python-Fassung (sum() rechnet ab 3.12 genauer) in der zweiten Stelle
-    anders aus. Die Noten hängen nicht daran."""
+    """Prüfsumme der NOTEN des Tracks (ab 1.46): jede Variation Schritt für Schritt (Anschlag, Ton, Länge, Chance, Wirbel, Bindung,
+    Versatz), Längen, Lied-Kette, Akkordfolge, Tonart, Tempo, Liedform, Lead-Art und Motiv, dazu die Namen der Spuren und welche
+    Aufnahmen spielen. Die Regler der Synth-Stimmen (Welle, Filter, Resonanz, Oktave …) gehören nicht dazu: 1.46 stellt sie mit
+    Absicht dunkler und wärmer ein – „Kurz = 1.43“ heißt seitdem: dieselben Noten, nicht mehr derselbe Klang. Die Referenz wurde
+    mit dieser Funktion am unveränderten Stand 1.45 gezogen (dort war „Kurz“ Wert für Wert der Track von 1.43).
+    Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""
+    noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
+             "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),
+             "bpm": p["g"].get("bpm"), "form": p.get("form"), "bau": p.get("bau"), "art": p.get("art"),
+             "melodie": {k: v for k, v in (p.get("melodie") or {}).items() if k in ("art", "motiv", "zitat", "form")},
+             "spuren": [[sp["name"], sp.get("eigen") or "", int(sp["p"].get("sample", 0)) if float(sp["p"].get("typ", 0)) < 0.5 else "synth"] for sp in p["spuren"]]}
+    return hashlib.sha256(json.dumps(noten, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
+
+
+def summe_ganz(p):
+    """Prüfsumme des ganzen Tracks ohne die Angaben von Bogen und zweiter Stimme (für: „der Schritt legt nur seine Angaben dazu“)"""
     p = {k: v for k, v in p.items() if k not in NEU}
     if isinstance(p.get("melodie"), dict):
         p["melodie"] = {k: v for k, v in p["melodie"].items() if k != "punkte"}
@@ -82,7 +95,8 @@ with open(REFERENZ, encoding="utf-8") as f:
     ref = json.load(f)
 ist = referenz_bauen()
 anders = [k for k in ref if ist.get(k) != ref[k]]
-pruef(len(ref) == 216 and not anders, "216 Würfe (18 Stile × 6 Saaten, frei und in D Moll): Note für Note der Track von 1.43" + (f" – anders: {anders[:5]}" if anders else ""))
+pruef(len(ref) == 216 and not anders, "216 Würfe (18 Stile × 6 Saaten, frei und in D Moll): Note für Note der Track von 1.43 (Noten, Kette, Akkorde, Aufnahmen – "
+      "der Klang der Synth-Stimmen ist ab 1.46 mit Absicht wärmer)" + (f" – anders: {anders[:5]}" if anders else ""))
 b_, z_ = generator.bogen, generator.zweit
 ohne = []
 for stil in generator.STIL_NAMEN:
@@ -90,7 +104,7 @@ for stil in generator.STIL_NAMEN:
     a = generator.erzeugen(stil, saat=5, grundton=2)
     generator.bogen, generator.zweit = b_, z_
     b = generator.erzeugen(stil, saat=5, grundton=2)
-    ohne.append(not any(k in a for k in NEU) and summe(a) == summe(b) and "bogen" in b and "zweit" in b)
+    ohne.append(not any(k in a for k in NEU) and summe_ganz(a) == summe_ganz(b) and "bogen" in b and "zweit" in b)
 pruef(all(ohne), "der Schritt „Bögen und zweite Stimme“ legt nur seine eigenen Angaben dazu – der Track bleibt Wert für Wert gleich")
 p = generator.erzeugen("Tekk", saat=4, grundton=2)
 pruef("spielmethode" not in p and M.spielmethode(p) == "kurz" and M.zweitstimme(p) == "aus", "ein Wurf ohne Angabe spielt „Kurz“ ohne zweite Stimme (die Oberfläche setzt die Wahl des Nutzers)")
