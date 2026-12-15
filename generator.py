@@ -1226,8 +1226,8 @@ def _art_klaenge(r, projekt, stil, setz):
                 raus.append(k)
         return raus
 
-    def melodie_instr(namen, **mehr):
-        if stil in KENNSTIMME_SYNTH:                              # die Kennstimme bleibt der Synth (die 303 im Acid, der Zwitscher-Lead im Hi-Tech)
+    def melodie_instr(namen, auch_kennstimme=False, **mehr):
+        if stil in KENNSTIMME_SYNTH and not auch_kennstimme:      # die Kennstimme bleibt der Synth (die 303 im Acid, der Zwitscher-Lead im Hi-Tech)
             return
         k = passend(namen, 52, 82)
         if k:
@@ -1294,6 +1294,15 @@ def _art_klaenge(r, projekt, stil, setz):
         sp[0]["p"]["drive"] = min(1.0, sp[0]["p"].get("drive", 0) + 0.1)
         if sp[5]["p"]["typ"] >= 0.5:
             sp[5]["p"].update(res=min(0.92, sp[5]["p"].get("res", 0.7) + 0.08), drive=min(1.0, sp[5]["p"].get("drive", 0.3) + 0.2))
+    # (ab 1.46) Für die Aufgabe der Melodie-Spur ist keine Synth-Sorte mehr erlaubt (alle verbannt, oder so viele, dass sie als
+    # aufgegeben gilt): eine Aufnahme statt des Synths. Nur das Genre Acid behält seine 303 – dort in der zahmsten Fassung
+    # (synth_bann). Bis 1.45 fiel der Würfel hier still auf eine verbannte Sorte zurück.
+    projekt.pop("synth_hinweis", None)
+    if sp[5]["p"]["typ"] >= 0.5 and stil != "Acid" and geschmack.synth_alle_verbannt(sp[5]["name"]):
+        rolle_alt = sp[5]["name"]
+        melodie_instr(INSTR_DUNKEL + INSTR_MELODIE if art == "Dunkel" else INSTR_MELODIE, auch_kennstimme=True)
+        if sp[5]["p"]["typ"] < 0.5:
+            projekt["synth_hinweis"] = [f"Melodie: eine Aufnahme statt des Synths – die Synth-Sorten „{rolle_alt}“ sind verbannt"]
 
 
 def _art_muster(r, p, art):
@@ -1347,19 +1356,21 @@ def synth_nachbarn(stufen):
     schärfer und heller – wer etwas verbannt, dem war es selten zu zahm."""
     w0, t0, b0 = stufen
     alle = []
-    for w in range(3):
+    for w in range(len(geschmack.SYNTH_WELLEN)):
         for t in range(3):
             for b in range(3):
                 if (w, t, b) == (w0, t0, b0):
                     continue
                 weit = abs(b - b0) + 1.2 * abs(t - t0) + (1.6 if w != w0 else 0.0) + (0.3 if b > b0 else 0.0) + (0.3 if t > t0 else 0.0) \
-                    + (0.5 if w == 2 and w0 != 2 else 0.0)        # (auf Sinus nur zur Not: der klingt nach Bass, nicht nach Melodie)
+                    + (0.5 if w == 2 and w0 != 2 else 0.0) \
+                    - (0.2 if w == 3 and w0 != 3 else 0.0)        # (auf Sinus nur zur Not: der klingt nach Bass, nicht nach Melodie – das Dreieck ist die weiche Wahl)
                 alle.append((weit, (w, t, b)))
     return [x for _, x in sorted(alle)]
 
 
 def synth_setzen(spur, stufen, r=random):
-    """Die Spur auf diese Sorte stellen – nur, was sich ändern muss (Welle; Filter und Resonanz in die Mitte der neuen Stufe)."""
+    """Die Spur auf diese Sorte stellen – nur, was sich ändern muss (Welle; Filter und Resonanz in die Mitte der neuen Stufe).
+    Wird sie dunkler oder weicher, gehen Filter-Hüllkurve und Akzent mit (sonst reißt die Hüllkurve das Filter gleich wieder auf)."""
     q = spur["p"]
     w0, t0, b0 = geschmack.synth_stufen(q)
     w, t, b = stufen
@@ -1367,23 +1378,139 @@ def synth_setzen(spur, stufen, r=random):
         q["wave"] = w
     if t != t0:
         q["cut"] = round(geschmack.SYNTH_TON_MITTE[t] + r.uniform(-0.03, 0.03), 3)
+        if t < t0:
+            q["envmod"] = round(min(float(q.get("envmod", 0.3)), 0.45 if t == 1 else 0.35), 3)
     if b != b0:
         q["res"] = round(geschmack.SYNTH_BISS_MITTE[b] + r.uniform(-0.05, 0.05), 3)
+        if b < b0:
+            q["accent"] = round(min(float(q.get("accent", 0.6)), 0.7), 3)
 
 
 def synth_ausweichen(spur, r=random):
-    """Die Sorte dieser Synth-Spur ist verbannt: auf die nächstgelegene stellen, die es nicht ist. → neue Kennung (oder None,
-    wenn die Spur kein Synth ist oder jede Sorte dieser Aufgabe verbannt wurde)."""
+    """Die Sorte dieser Synth-Spur ist verbannt: auf die nächstgelegene stellen, die erlaubt ist (weder verbannt noch in einer
+    gemiedenen Richtung, geschmack.synth_erlaubt). → neue Kennung (oder None, wenn die Spur kein Synth ist oder für diese
+    Aufgabe keine Sorte mehr erlaubt ist – dann stellt synth_bann die dunkelste, weichste Fassung ein)."""
     k = geschmack.synth_kennung(spur)
     teile = geschmack.synth_teile(k) if k else None
     if not teile:
         return None
-    raus = set(geschmack.laden()["raus"])
+    g = geschmack.synth_gemieden()
     for stufen in synth_nachbarn(teile[1]):
-        if geschmack.synth_bauen(teile[0], stufen) not in raus:
+        if geschmack.synth_erlaubt(teile[0], stufen, g):
             synth_setzen(spur, stufen, r)
             return geschmack.synth_kennung(spur)
     return None
+
+
+# ---- Der Bann gilt am Endzustand (ab 1.46) ----
+# Belegt an den Bewertungen vom 15.12.2026: alle 27 Sorten der Aufgabe „Acid“ verbannt (eine nach der anderen, in 90 Sekunden) –
+# und der nächste Wurf brachte wieder „Acid Säge dunkel scharf“. Nachgestellt (200 Würfe je Stil): mit dieser Liste trug in
+# Dark Psy, Psycore, Psytrance, Psy-Bounce, Hi-Tech und Acid JEDER Wurf mit Synth-Melodie eine verbannte Sorte; mit einer Liste,
+# die nur die hellen und scharfen Sorten verbannt, fuhren Filterfahrt, Regie und zweite Stimme sie in 30–100 % der Würfe wieder
+# hinein. synth_bann() ist deshalb der letzte Schritt des Würfels und läuft nach jeder späteren Änderung an einer Synth-Stimme.
+def _fahrt_begrenzen(projekt, i, kennwert, d_alt, grenze):
+    """Aufgezeichnete Fahrten p:<i>:<kennwert> aller Muster um d_alt verschieben und bei grenze deckeln"""
+    for m in projekt.get("muster", []):
+        fahrt = (m.get("auto") or {}).get(f"p:{i}:{kennwert}")
+        if isinstance(fahrt, dict):
+            for s_ in fahrt:
+                try:
+                    fahrt[s_] = round(max(0.02, min(grenze, float(fahrt[s_]) + d_alt)), 3)
+                except (TypeError, ValueError):
+                    pass
+
+
+def synth_bann(projekt, r=None, zweit_auch=True):
+    """Letzte Prüfung am fertigen Track: keine Synth-Stimme klingt als verbannte oder gemiedene Sorte – auch nicht über eine
+    Filterfahrt, die Regie, den Bogen oder die zweite Stimme, und nicht knapp unter einer Schwelle, hinter der Verbanntes liegt.
+      • verbannte Sorte → die nächstgelegene erlaubte; ist für die Aufgabe keine mehr erlaubt, die dunkelste, weichste Fassung
+      • aufgezeichnete Filter-/Resonanz-Fahrten der Spur fahren mit und werden gedeckelt
+      • projekt["synth_raum"] = {"5": [Filter, Resonanz]}: so weit dürfen Regie und Bogen die Stimme noch öffnen (regie.py)
+      • zweite Stimme: leiht sie sich eine andere Welle, die nicht sein darf → dieselbe Welle wie die Melodie
+    → Liste der Änderungen [(Spur, Kennung vorher, Kennung nachher)]; ohne Synth-Urteile ändert sich nichts."""
+    projekt.pop("synth_raum", None)
+    hinweis = [h for h in (projekt.get("synth_hinweis") or []) if not str(h).startswith("Synth ")]
+    g = geschmack.synth_gemieden()
+    if not g["raus"]:
+        projekt.pop("synth_hinweis", None)
+        return []
+    r = r or random.Random(f"{projekt.get('stil')}/{projekt.get('saat')}/bann")
+    aend, raum = [], {}
+    for i, spur in enumerate(projekt["spuren"]):
+        k = geschmack.synth_kennung(spur)
+        teile = geschmack.synth_teile(k) if k else None
+        if not teile:
+            continue
+        rolle, stufen = teile
+        q = spur["p"]
+        cut0, res0 = float(q.get("cut", 1.0)), float(q.get("res", 0.1))
+        if not geschmack.synth_erlaubt(rolle, stufen, g):
+            ziel = next((s_ for s_ in synth_nachbarn(stufen) if geschmack.synth_erlaubt(rolle, s_, g)), None)
+            if ziel is None:                           # nichts mehr erlaubt: so zahm wie möglich – und es steht in der Wurfkarte
+                ziel = (stufen[0] if rolle in geschmack.SYNTH_BASS_ROLLEN else 3, 0, 0)
+                q["drive"] = round(min(float(q.get("drive", 0.0)), 0.2), 3)
+                hinweis.append(f"Synth „{rolle}“: jede Sorte ist verbannt – hier die dunkelste, weichste Fassung")
+            synth_setzen(spur, ziel, r)
+        # knapp unter einer Schwelle, hinter der Verbanntes liegt: Abstand halten (sonst klingt es wie die verbannte Sorte)
+        w, t, b = geschmack.synth_stufen(q)
+        if t < 2 and not geschmack.synth_erlaubt(rolle, (w, t + 1, b), g):
+            oben = geschmack.SYNTH_TON_GRENZEN[t] - geschmack.SYNTH_ABSTAND_TON
+            if float(q.get("cut", 1.0)) > oben:
+                q["cut"] = round(oben - r.uniform(0.0, 0.02), 3)
+        if b < 2 and not geschmack.synth_erlaubt(rolle, (w, t, b + 1), g):
+            oben = geschmack.SYNTH_BISS_GRENZEN[b] - geschmack.SYNTH_ABSTAND_BISS
+            if float(q.get("res", 0.1)) > oben:
+                q["res"] = round(oben - r.uniform(0.0, 0.03), 3)
+        d_cut, d_res = geschmack.synth_spielraum(spur, g)
+        cut1, res1 = float(q.get("cut", 1.0)), float(q.get("res", 0.1))
+        _fahrt_begrenzen(projekt, i, "cut", cut1 - cut0, min(1.0, cut1 + d_cut))
+        _fahrt_begrenzen(projekt, i, "res", res1 - res0, min(1.0, res1 + d_res))
+        if d_cut < 1.0 or d_res < 1.0:
+            raum[str(i)] = [d_cut, d_res]
+        k1 = geschmack.synth_kennung(spur)
+        if k1 != k or abs(cut1 - cut0) > 1e-6 or abs(res1 - res0) > 1e-6:
+            aend.append((i, k, k1))
+    if raum:
+        projekt["synth_raum"] = raum
+    if zweit_auch:
+        _zweit_bann(projekt, g)
+    projekt.pop("synth_hinweis", None)
+    if hinweis:
+        projekt["synth_hinweis"] = hinweis
+    return aend
+
+
+def _zweit_bann(projekt, g=None):
+    """Die zweite Stimme spielt den Synth ihrer Quell-Spur – mit anderer Welle und eigenem Filter-Versatz. Wäre das eine Sorte,
+    die nicht sein darf: dieselbe Welle wie die Quelle, und nie heller als sie."""
+    z = projekt.get("zweit")
+    if not isinstance(z, dict):
+        return
+    g = g if g is not None else geschmack.synth_gemieden()
+    if not g["raus"]:
+        return
+    try:
+        qu = 6 if int(z.get("quelle", 5)) == 6 else 5
+        sp = projekt["spuren"][qu]
+        q = sp["p"]
+        if float(q.get("typ", 0)) < 0.5:
+            return
+        rolle = geschmack.synth_teile(geschmack.synth_kennung(sp))[0]
+
+        def darf(welle, versatz):
+            probe = dict(q, cut=float(q.get("cut", 1.0)) + versatz)
+            if welle >= 0:
+                probe["wave"] = welle
+            return geschmack.synth_erlaubt(rolle, geschmack.synth_stufen(probe), g)
+
+        welle, versatz = int(z.get("welle", -1)), float(z.get("cut", 0.0))
+        for w_, v_ in ((welle, versatz), (welle, min(versatz, -0.1)), (-1, versatz), (-1, min(versatz, 0.0)), (-1, 0.0)):
+            if darf(w_, v_):
+                z["welle"], z["cut"] = w_, round(v_, 3)
+                return
+        z["welle"], z["cut"] = -1, 0.0                 # (wie die Quelle – die ist geprüft)
+    except (KeyError, TypeError, ValueError, IndexError):
+        pass
 
 
 def _synth_geschmack(projekt, stil):
@@ -1391,7 +1518,7 @@ def _synth_geschmack(projekt, stil):
         return
     r = random.Random(f"{stil}/{projekt.get('saat')}/synth")        # eigener Würfel: der Rest des Wurfs bleibt, wie er ist
     s = geschmack.laden()
-    raus, punkte = set(s["raus"]), (s["punkte"] if geschmack.EINFLUSS else {})
+    gemieden, punkte = geschmack.synth_gemieden(), (s["punkte"] if geschmack.EINFLUSS else {})
     for i, spur in enumerate(projekt["spuren"]):
         k = geschmack.synth_kennung(spur)
         teile = geschmack.synth_teile(k) if k else None
@@ -1399,7 +1526,7 @@ def _synth_geschmack(projekt, stil):
             continue
         rolle, cut_vorher = teile[0], float(spur["p"].get("cut", 1.0))
         gute = sorted(g for g, n in s["gut"].items() if n and g.startswith(f"synth/{rolle} ") and geschmack.synth_teile(g))
-        if k in raus or (punkte.get(k, 0.0) <= SYNTH_MEIDEN_AB and r.random() < 0.6):
+        if not geschmack.synth_erlaubt(rolle, teile[1], gemieden) or (punkte.get(k, 0.0) <= SYNTH_MEIDEN_AB and r.random() < 0.6):
             ziel = r.choice(gute) if (gute and r.random() < 0.5) else None
             if ziel:
                 synth_setzen(spur, geschmack.synth_teile(ziel)[1], r)
@@ -2661,6 +2788,7 @@ def festhalten(neu, alt, spuren):
                 if key.startswith(f"p:{t}:"):
                     n.setdefault("auto", {})[key] = dict(werte)
     neu["fest"] = sorted(set(int(t) for t in spuren if 0 <= t < NT))
+    synth_bann(neu)                                    # (ab 1.46) auch eine festgehaltene Synth-Spur klingt nicht als verbannte Sorte weiter
     return neu
 
 
@@ -4163,11 +4291,12 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     _synth_geschmack(p, stil)                          # ganz am Schluss: erst jetzt steht der Lead-Klang fest (melodie.klang_setzen)
     if schliff is not None:
         schliff.fertig(p, stil, saat)                  # Feinschliff: Kick-Maß, Pegel je Rolle, Platz im Spektrum, Raum (schliff.py)
-    spielweisen(p, stil, saat)
+    spielweisen(p, stil, saat, bann=False)
+    synth_bann(p)                                      # (ab 1.46) der Bann gilt am Endzustand: nach Schliff, Bogen, zweiter Stimme, Filterfahrten
     return p
 
 
-def spielweisen(p, stil=None, saat=None):
+def spielweisen(p, stil=None, saat=None, bann=True):
     """Lange Bögen und zweite Stimme zum fertigen Track legen (ab 1.44): p["bogen"] und p["zweit"] – beide Spielmethoden stehen
     danach im Projekt, welche klingt, sagen p["spielmethode"] und p["zweitstimme"] (fehlen sie: „kurz“ und „aus“, wie bis 1.43).
     Am Track selbst ändert sich nichts. Auch zum Nachrüsten (älteres Projekt, von Hand geänderte Melodie)."""
@@ -4179,6 +4308,11 @@ def spielweisen(p, stil=None, saat=None):
     except Exception:                                   # ein Fehler hier darf nie einen Wurf verhindern – dann bleibt es bei „kurz“
         p.pop("bogen", None)
         p.pop("zweit", None)
+    if bann:                                            # (ab 1.46) die neu gerechnete zweite Stimme leiht sich keine verbannte Sorte
+        try:
+            _zweit_bann(p)
+        except Exception:
+            pass
     return p
 
 

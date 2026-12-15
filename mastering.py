@@ -29,6 +29,9 @@ except ImportError:
 AN, ZIEL, WAERME, BREITE, TIEF, MITTE, LUFT, KLEBER, MEHRBAND, SAETT, OBERTON, DUCK, MONO, PBREITE, STUFE = range(15)
 # ab 1.39 – Feinschliff: ein gemeinsamer Raum, Breite je Rolle, Leben in den Drums (die Werte je Stil stehen in schliff.py)
 RAUM, RVOR, RHP, RDUCK, BR_DRUMS, BR_MUSIK, BR_FX, DLEBEN, DZEIT, SAAT = range(15, 25)
+# ab 1.46 – Synth-Helligkeit: ein Regler für alle Synth-Stimmen (0 dunkler … 1 heller, Grundwert 0,4)
+SHELL = 25
+SYNTH_HELL_GRUND = 0.4
 
 LAUTHEIT = [("auftritt", "Auftritt", -12.0), ("zuhause", "Zuhause", -14.0), ("club", "Club", -9.0)]
 LAUT_WERT = {k: v for k, _, v in LAUTHEIT}
@@ -90,6 +93,15 @@ def schliff_einstellung(e):
     return (bool(e.get("klaenge_stimmen", True)), _zahl(e.get("raum"), 0.5), _zahl(e.get("drum_leben"), 0.5))
 
 
+def synth_hell(e):
+    """Einstellung „Synth-Helligkeit“ 0 … 1 (Grundwert 0,4): versetzt Filter und Höhen-Abfall aller Synth-Stimmen im Kern"""
+    return _zahl(e.get("synth_hell"), SYNTH_HELL_GRUND)
+
+
+def synth_hell_text(v):
+    return f"{v * 100:.0f} %" + (" · Grundwert" if abs(v - SYNTH_HELL_GRUND) < 0.005 else (" · dunkler" if v < SYNTH_HELL_GRUND else " · heller"))
+
+
 def einstellung(e):
     """(an, lautheit, wärme, breite, profil-wahl) aus den Einstellungen – mit Standardwerten (an, Auftritt)"""
     laut = e.get("master_laut", "auftritt")
@@ -127,6 +139,7 @@ def werte(e, stil, stufe=1, projekt=None):
             saat = 0.0
         w += [[RAUM, raum_faktor(raum)], [RVOR, r["vor"]], [RHP, r["hp"]], [RDUCK, r["duck"]], [BR_DRUMS, r["breite"][0]], [BR_MUSIK, r["breite"][1]],
               [BR_FX, r["breite"][2]], [DLEBEN, leben], [DZEIT, r["zeit"]], [SAAT, saat]]
+    w.append([SHELL, synth_hell(e)])
     return w + [[AN, 1.0 if an else 0.0]]
 
 
@@ -183,12 +196,12 @@ def wert_dreh(app, key, d):
     _speichern(app)
 
 
-GRUNDWERTE = {"master_waerme": 0.5, "master_breite": 0.5, "raum": 0.5, "drum_leben": 0.5}
+GRUNDWERTE = {"master_waerme": 0.5, "master_breite": 0.5, "raum": 0.5, "drum_leben": 0.5, "synth_hell": SYNTH_HELL_GRUND}
 
 
 def schliff_dreh(app, key, d):
     """Raum und Leben in den Drums: 0 … 100 % in Schritten von 5 %"""
-    app.e[key] = round(min(1.0, max(0.0, _zahl(app.e.get(key), 0.5) + 0.05 * (d or 1))), 2)
+    app.e[key] = round(min(1.0, max(0.0, _zahl(app.e.get(key), GRUNDWERTE.get(key, 0.5)) + 0.05 * (d or 1))), 2)
     _speichern(app)
 
 
@@ -344,7 +357,9 @@ def menue_zeilen(app):
             {"text": "Breite (Hats, Flächen, Effekte breit – Bass, Kick, Melodie mittig)", "wert": lambda: stufen_text(einstellung(e)[3], "schmal"),
              "dreh": lambda d=1: wert_dreh(app, "master_breite", d), "ok": lambda: grundwert(app, "master_breite")},
             {"text": "Leben in den Drums (kein Schlag wie der andere)", "wert": lambda: stufen_text(schliff_einstellung(e)[2]),
-             "dreh": lambda d=1: schliff_dreh(app, "drum_leben", d), "ok": lambda: grundwert(app, "drum_leben")}]
+             "dreh": lambda d=1: schliff_dreh(app, "drum_leben", d), "ok": lambda: grundwert(app, "drum_leben")},
+            {"text": "Synth-Helligkeit (alle Synth-Stimmen: dunkler … heller)", "wert": lambda: synth_hell_text(synth_hell(e)),
+             "dreh": lambda d=1: schliff_dreh(app, "synth_hell", d), "ok": lambda: grundwert(app, "synth_hell")}]
 
 
 # ---------------------------------------------------------------- Fernbedienung (Handy)
@@ -353,7 +368,8 @@ def fern_stand(app):
     z = getattr(app, "z", None)
     stimmen_an, raum, leben = schliff_einstellung(app.e)
     return {"an": an, "laut": laut, "lauten": [[k, n, v] for k, n, v in LAUTHEIT], "waerme": waerme, "breite": breite,
-            "profil": aktuelles_profil(app), "mess": mess_text(z), "raum": raum, "drum_leben": leben, "klaenge_stimmen": stimmen_an}
+            "profil": aktuelles_profil(app), "mess": mess_text(z), "raum": raum, "drum_leben": leben, "klaenge_stimmen": stimmen_an,
+            "synth_hell": synth_hell(app.e)}
 
 
 def vom_handy(app, b):
@@ -364,8 +380,8 @@ def vom_handy(app, b):
         app.e["master_laut"] = b["laut"]
     elif v in ("waerme", "breite") and isinstance(b.get("x"), (int, float)):
         app.e["master_" + v] = round(_zahl(b["x"], 0.5), 2)
-    elif v in ("raum", "drum_leben") and isinstance(b.get("x"), (int, float)):
-        app.e[v] = round(_zahl(b["x"], 0.5), 2)
+    elif v in ("raum", "drum_leben", "synth_hell") and isinstance(b.get("x"), (int, float)):
+        app.e[v] = round(_zahl(b["x"], GRUNDWERTE[v]), 2)
     elif v == "klaenge_stimmen" and isinstance(b.get("an"), bool):
         if b["an"] != schliff_einstellung(app.e)[0]:
             stimmen_schalten(app)

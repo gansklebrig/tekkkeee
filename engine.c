@@ -51,6 +51,7 @@ typedef struct {
     Svf hf; float subf, subph, subenv, zlp;
     double wph;                                              /* Wobble: Phase des Filter-LFOs (in Perioden) */
     float fan_x;                                             /* Filter-Anstieg (ab 1.14): wie weit die Filter-Hüllkurve schon offen ist */
+    float lage_g, hoch_z;                                    /* Synth ab 1.46: Pegel-Ausgleich über die Lage (gleitend), Höhen-Abfall */
 } Trk;
 
 static struct {
@@ -469,7 +470,7 @@ void tm_zweit(int an, int quelle, float gain, float pan, float okt, float cut, f
           && hall > -1e6f && hall < 1e6f && echo > -1e6f && echo < 1e6f)) return;
     ZS.quelle = quelle == 6 ? 6 : 5; ZS.gain = clampf(gain, 0, 2.0f); ZS.pan = clampf(pan, -1, 1);
     ZS.okt = clampf(floorf(okt + 0.5f), -3, 3); ZS.cut = clampf(cut, -1, 1); ZS.hall = clampf(hall, -1, 1); ZS.echo = clampf(echo, -1, 1);
-    ZS.frei = frei ? 1 : 0; ZS.welle = (welle >= 0 && welle <= 2) ? welle : -1;
+    ZS.frei = frei ? 1 : 0; ZS.welle = (welle >= 0 && welle <= 3) ? welle : -1;
     ZS.an = an ? 1 : 0;
 }
 void tm_lang_gleich(void) { if (LG.vor) lang_uebernehmen(); }    /* Vorgemerktes sofort (neues Projekt, Würfel-Übergang: wie die Schritte der Muster) */
@@ -876,13 +877,16 @@ float tm_in_tune_halbton(void) { return AT.halbton; }
    Ein- und Ausschalten blendet über (80 ms); die Laufzeit (≈ 2 ms) bleibt dabei immer gleich – kein Sprung, kein Knacks.
    Der Begrenzer sitzt hinter dem Überblenden: auch ausgeschaltet und beim Umschalten bleibt alles unter −1 dBTP (Decke −1,4).
    Profil-Werte gleiten (rund 3 s): ein Stilwechsel morpht den Klang, er springt nie. */
+#define SHELL_GRUND 0.4f               /* Grundwert der Synth-Helligkeit */
 enum { MA_AN, MA_ZIEL, MA_WAERME, MA_BREITE, MA_TIEF, MA_MITTE, MA_LUFT, MA_KLEBER, MA_MEHRBAND, MA_SAETT, MA_OBERTON,
        MA_DUCK, MA_MONO, MA_PBREITE, MA_STUFE,
        /* ab 1.39 – Feinschliff (gehören zur Mischung, wirken auch bei ausgeschaltetem Mastering):
           Raum: Anteil des Hall-Rückwegs (1 = wie gemischt), Vorverzögerung (ms), Hochpass (Hz), Ducking durch die Kick (0 … 1)
           Breite je Rolle: Hats/Percussion, Fläche/Akkorde (die Melodie ein Drittel davon), Effekte – als dekorrelierte Seite (mono-fest)
           Leben in den Drums: Stärke (0 … 1, 0,5 = Grundwert), größter Timing-Verzug (ms), Saat des Tracks (fester Zufall) */
-       MA_RAUM, MA_RVOR, MA_RHP, MA_RDUCK, MA_BR_DRUMS, MA_BR_MUSIK, MA_BR_FX, MA_DLEBEN, MA_DZEIT, MA_SAAT, MA_N };
+       MA_RAUM, MA_RVOR, MA_RHP, MA_RDUCK, MA_BR_DRUMS, MA_BR_MUSIK, MA_BR_FX, MA_DLEBEN, MA_DZEIT, MA_SAAT,
+       /* ab 1.46 – Synth-Helligkeit: 0 dunkler … 1 heller, Grundwert 0,4 (versetzt Filter und Höhen-Abfall aller Synth-Stimmen) */
+       MA_SHELL, MA_N };
 typedef struct { float b0, b1, b2, a1, a2; } Bq;
 typedef struct { float z1, z2; } BqZ;
 static inline float bq(const Bq *c, BqZ *s, float x) {
@@ -956,7 +960,7 @@ static void ms_init(double sr) {
     memset(&MS, 0, sizeof(MS));
     MS.sr = s;
     float std[MA_N] = { 0, -12, 0.5f, 0.5f, 1.5f, -1.5f, 1.5f, 0.5f, 0.5f, 0.35f, 0.4f, 2.0f, 1.0f, 1.1f, 1,
-                        1.0f, 12.0f, 180.0f, 0.3f, 0.3f, 0.45f, 0.5f, 0.5f, 2.0f, 1.0f };
+                        1.0f, 12.0f, 180.0f, 0.3f, 0.3f, 0.45f, 0.5f, 0.5f, 2.0f, 1.0f, SHELL_GRUND };
     memcpy(MS.ziel, std, sizeof(std)); memcpy(MS.ist, std, sizeof(std));
     MS.stufe = 1; MS.lufs_st = MS.lufs_mom = -70; MS.g_lin = 1; MS.kref = 0.05f; MS.ob_env = 0.01f; MS.rhp_stand = -1;
     ms_rollen();
@@ -1028,8 +1032,8 @@ static void ms_leeren(void) {
 }
 void tm_master(int id, float v) {
     if (id < 0 || id >= MA_N || !(v > -1e6f && v < 1e6f)) return;
-    static const float LO[MA_N] = { 0, -24, 0, 0, -3, -6, -3, 0, 0, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-    static const float HI[MA_N] = { 1, -6, 1, 1, 6, 0, 6, 1, 1, 1, 1, 8, 1, 1.6f, 1, 2, 120, 600, 1, 0.9f, 0.9f, 0.9f, 1, 12, 16777215.0f };
+    static const float LO[MA_N] = { 0, -24, 0, 0, -3, -6, -3, 0, 0, 0, 0, 0, 0, 0.5f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+    static const float HI[MA_N] = { 1, -6, 1, 1, 6, 0, 6, 1, 1, 1, 1, 8, 1, 1.6f, 1, 2, 120, 600, 1, 0.9f, 0.9f, 0.9f, 1, 12, 16777215.0f, 1 };
     v = clampf(v, LO[id], HI[id]);
     if (id == MA_SAAT) { MS.ziel[id] = MS.ist[id] = floorf(v); return; }   /* die Saat gleitet nicht */
     if (!MS.aktiv && id != MA_AN && id != MA_STUFE) MS.ist[id] = v;        /* vor dem ersten Einschalten: gleich am Ziel (kein Morphen vom Grundwert) */
@@ -1415,6 +1419,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     float sc0 = E.sc; E.sc *= powf(sc_coef, n);
     regie_gleiten(n);
     if (ZS.an) zw_regler();
+    float sh_hoch = 1.0f - expf(-2 * PI * clampf(6500.0f * exp2f((MS.ist[MA_SHELL] - SHELL_GRUND) * 2.5f), 2500.0f, 0.42f * sr) / sr);
     for (int ti = 0; ti < NT + (ZS.an || E.t[ZW].active || E.t[ZW].sv[0].on || E.t[ZW].sv[1].on ? 1 : 0); ti++) {
         Trk *t = &E.t[ti];
         int tr = ti < NT ? ti : 5;                              /* die zweite Stimme (ti = ZW) gehört zur Melodie: deren Regie-Versätze, Bus und Breite */
@@ -1463,10 +1468,21 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             float fdc = expf(-1.0f / (sr * (0.025f + 1.2f * t->p[P_FDECAY] * t->p[P_FDECAY])));
             float fan = t->p[P_FAN], fak = 1.0f - expf(-1.0f / (sr * (0.01f + 1.6f * fan * fan)));   /* Filter-Anstieg: 10 ms … 1,6 s */
             float nrm = 0.5f / sqrtf((float)no * (1.0f + fat));
+            /* Weniger schrill (ab 1.46) – gemessen saß die Schärfe der Synth-Stimmen nicht im Oszillator (der ist bandbegrenzt),
+               sondern im Filter: bis +28 dB Resonanz-Spitze, die mit der Hüllkurve durch 2–6 kHz fuhr, dahinter die Zerre.
+                 Helligkeit  ein Regler für alle Synth-Stimmen (Grundwert 0,4; der Bass folgt nur halb)
+                 Lage        das Filter geht mit der Tonhöhe ein Stück mit (tiefe Töne schnarren weniger, hohe werden kaum heller),
+                             und über c'' wird die Stimme je Oktave 1,5 dB leiser – der Bass bleibt, wie er ist
+                 Resonanz    gedeckelt: unten darf sie beißen (bis +15 dB), je weiter das Filter offen ist, desto weniger */
+            float sh_cut = (MS.ist[MA_SHELL] - SHELL_GRUND) * 0.35f * (tr == 4 ? 0.5f : 1.0f);
+            float lage = (t->lastmidi - 72.0f) / 12.0f;
+            float lage_cut = tr == 4 ? 0.0f : clampf(0.3f * 0.105f * lage, -0.06f, 0.03f);
+            float lage_ziel = (tr != 4 && lage > 0) ? exp2f(-0.25f * (lage > 3.0f ? 3.0f : lage)) : 1.0f;
+            if (t->lage_g <= 0) t->lage_g = lage_ziel;
             for (int i = 0; i < n; i++) {
                 if (t->fcount-- <= 0) {
                     t->fcount = 15;
-                    float cz = clampf(t->p[P_CUT] + RV(tr, RV_CUT) + (tr >= 4 ? 0.07f * E.g[G_LEBEN] * leben_welle(tr, 0) : 0.0f), 0.02f, 1.0f);
+                    float cz = clampf(t->p[P_CUT] + sh_cut + lage_cut + RV(tr, RV_CUT) + (tr >= 4 ? 0.07f * E.g[G_LEBEN] * leben_welle(tr, 0) : 0.0f), 0.02f, 1.0f);
                     int wb = (int)(t->p[P_WOB] + 0.5f);
                     if (wb > 0) {                            /* Wobble: Filter-LFO im Takt (½ … ⅟₃₂, auch Triolen) – der Dubstep-Bass */
                         static const double PER[8] = {1, 8, 4, 2, 4.0 / 3.0, 1, 2.0 / 3.0, 0.5};
@@ -1476,7 +1492,11 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                         t->cut_s += (cz - t->cut_s) * 0.5f;  /* schneller folgen, sonst verschmiert der LFO */
                     } else
                     t->cut_s += (cz - t->cut_s) * 0.12f;
-                    svf_set(t->cut_s + t->p[P_ENVMOD] * t->fenv * (fan > 0.01f ? t->fan_x : 1.0f) * (0.55f + 0.25f * t->acc), clampf(t->p[P_RES] + RV(tr, RV_RES), 0, 0.97f) + 0.12f * t->acc, &t->g, &t->k);
+                    float ce = t->cut_s + t->p[P_ENVMOD] * t->fenv * (fan > 0.01f ? t->fan_x : 1.0f) * (0.55f + 0.25f * t->acc);
+                    float re = clampf(t->p[P_RES] + RV(tr, RV_RES), 0, 0.97f) + 0.12f * t->acc;
+                    float rmax = 0.92f - 0.27f * clampf((ce - 0.55f) / 0.3f, 0, 1);      /* bis ~1 kHz voll, ab ~8 kHz nur noch +3 dB */
+                    svf_set(ce, re < rmax ? re : rmax, &t->g, &t->k);
+                    t->lage_g += (lage_ziel - t->lage_g) * 0.03f;                         /* gleitet in rund 10 ms – kein Sprung beim Binden */
                 }
                 t->freq += (t->ftarget - t->freq) * glc;
                 double inc = t->freq / sr; float x = 0;
@@ -1484,11 +1504,12 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                     double di = inc * rat[c], ph = t->ph[c];
                     if (wave == 0) x += (float)(2.0 * ph - 1.0) - blep(ph, di);
                     else if (wave == 1) { double p2 = ph + 0.5; if (p2 >= 1) p2 -= 1; x += (ph < 0.5 ? 1.0f : -1.0f) + blep(ph, di) - blep(p2, di); }
+                    else if (wave == 3) x += 4.0f * fabsf((float)ph - 0.5f) - 1.0f;      /* Dreieck (ab 1.46): weich, die Obertöne fallen von selbst */
                     else x += sinf(2 * PI * (float)ph);
                     ph += di; if (ph >= 1) ph -= 1; t->ph[c] = ph;
                     if (fat > 0.01f) {
                         double d2 = di * (1.0 + 0.012 * fat), p = t->ph2[c];
-                        x += fat * ((float)(2.0 * p - 1.0) - blep(p, d2)); p += d2; if (p >= 1) p -= 1; t->ph2[c] = p;
+                        x += fat * (wave == 3 ? 4.0f * fabsf((float)p - 0.5f) - 1.0f : (float)(2.0 * p - 1.0) - blep(p, d2)); p += d2; if (p >= 1) p -= 1; t->ph2[c] = p;
                     }
                 }
                 x *= nrm;
@@ -1497,7 +1518,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
                 else t->aenv *= rel;
                 t->fenv *= fdc;
                 if (fan > 0.01f) t->fan_x += (1.0f - t->fan_x) * fak;
-                b[i] = svf_lp(&t->f, x, t->g, t->k, 0) * t->aenv * t->vel * (1.0f + 0.4f * t->acc);
+                b[i] = svf_lp(&t->f, x, t->g, t->k, 0) * t->aenv * t->vel * (1.0f + 0.4f * t->acc) * t->lage_g;
             }
             if (t->aenv < 2e-4f && (!t->gate || t->stage == 1)) { t->active = 0; t->f.ic1 = t->f.ic2 = 0; }
         }
@@ -1533,6 +1554,12 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             float c = 1.0f - expf(-2 * PI * 5000.0f / sr), z = t->zlp;
             for (int i = 0; i < n; i++) { z += (b[i] - z) * c; b[i] = z; }
             t->zlp = z;
+        } else if (tr != 4 && t->p[P_TYPE] >= 0.5f) {
+            /* Synth-Stimmen (ab 1.46): sanfter Höhen-Abfall hinter Filter und Zerre – 6 dB je Oktave ab rund 6,5 kHz (Grundwert der
+               Helligkeit; ganz dunkel 3,3 kHz, ganz hell 18 kHz). Nimmt das Zischeln, das die Zerre aus der Resonanz macht. */
+            float z = t->hoch_z;
+            for (int i = 0; i < n; i++) { z += (b[i] - z) * sh_hoch; b[i] = z; }
+            t->hoch_z = fabsf(z) < 1e-15f ? 0 : z;
         }
         if (t->p[P_TYPE] < 0.5f && t->p[P_SUB] > 0.01f && t->subf > 0) {
             /* Sub-Schicht unter einem Sample-Bass: folgt der Hüllkurve der Aufnahme, damit kurze Töne kurz bleiben */
@@ -2008,7 +2035,7 @@ void tm_set_p(int t, int id, float v) {
     float a = 0, b = 1;
     switch (id) {
         case P_VOL: b = 2; break; case P_PAN: a = -1; break; case P_TUNE: a = -48; b = 48; break; case P_OCT: a = -4; b = 4; break;
-        case P_WAVE: b = 2; break; case P_CHORD: b = 7; break; case P_MIDICH: b = 16; break; case P_SAMPLE: a = -1; b = NSAMP - 1; break;
+        case P_WAVE: b = 3; break; case P_CHORD: b = 7; break; case P_MIDICH: b = 16; break; case P_SAMPLE: a = -1; b = NSAMP - 1; break;
         case P_KEYREF: b = 11; break; case P_FOLGT: b = 3; break; case P_GRUND: b = 127; break; case P_TIEF: b = 400; break; case P_WOB: b = 7; break; default: break;
     }
     E.t[t].p[id] = clampf(v, a, b);

@@ -179,7 +179,7 @@ def filtern(liste):
 # bekommt er eine Kennung aus dem, was man hört: Aufgabe der Spur (Acid, Bass, Stab, Fläche …) · Welle · Klangfarbe (wie weit
 # das Filter offen ist) · Biss (Resonanz). Beispiel: „synth/Acid Säge hell scharf“. Die Stufen sind grob – so trifft ein Bann die
 # ganze nervige Sorte und nicht nur eine Zufallszahl; der Würfel weicht dann auf die nächstgelegene Sorte aus (generator.py).
-SYNTH_WELLEN = ("Säge", "Rechteck", "Sinus")
+SYNTH_WELLEN = ("Säge", "Rechteck", "Sinus", "Dreieck")       # (Dreieck ab 1.46)
 SYNTH_TON = ("dunkel", "warm", "hell")              # Filter: unter 36 % · unter 52 % · darüber
 SYNTH_BISS = ("weich", "kernig", "scharf")          # Resonanz: unter 30 % · unter 60 % · darüber
 SYNTH_TON_GRENZEN, SYNTH_BISS_GRENZEN = (0.36, 0.52), (0.30, 0.60)
@@ -201,7 +201,7 @@ def synth_stufen(p):
         w = int(float(p.get("wave", 0)))
     except (TypeError, ValueError):
         w = 0
-    return max(0, min(2, w)), _stufe(p.get("cut", 1.0), SYNTH_TON_GRENZEN), _stufe(p.get("res", 0.1), SYNTH_BISS_GRENZEN)
+    return max(0, min(len(SYNTH_WELLEN) - 1, w)), _stufe(p.get("cut", 1.0), SYNTH_TON_GRENZEN), _stufe(p.get("res", 0.1), SYNTH_BISS_GRENZEN)
 
 
 def synth_bauen(rolle, stufen):
@@ -230,6 +230,103 @@ def synth_teile(kennung):
     if len(t) != 4 or t[1] not in SYNTH_WELLEN or t[2] not in SYNTH_TON or t[3] not in SYNTH_BISS or not t[0]:
         return None
     return t[0], (SYNTH_WELLEN.index(t[1]), SYNTH_TON.index(t[2]), SYNTH_BISS.index(t[3]))
+
+
+# ---- Der Bann gilt am Endzustand (ab 1.46) ----
+# Bis 1.45 sah der Würfel nur einmal nach (direkt nach der Klangwahl) und nur auf die genaue Kennung. Dadurch kam Verbanntes
+# wieder: (1) waren alle 27 Sorten einer Aufgabe verbannt, blieb still die gewürfelte – also eine verbannte; (2) Filterfahrten,
+# Regie und zweite Stimme fuhren eine erlaubte Sorte hörbar in eine verbannte; (3) ein Klang knapp unter einer Schwelle
+# (Filter 51 % „warm“) klang wie die verbannte Sorte darüber („hell“), hieß aber anders.
+# Dazu die Richtung (wie die Unterfamilien der Samples): wer mehrere schrille Sorten verbannt, will die ganze Ecke nicht.
+SYNTH_BASS_ROLLEN = ("Bass", "Wobble", "Sub")       # tragende Stimmen: für sie gelten nur ihre eigenen Urteile
+RICHTUNG_AB = 3                                     # so viele verbannte Sorten „Welle + hell“ bzw. „scharf“ → die Richtung wird gemieden
+WELLE_AB = 6                                        # so viele verbannte Sorten einer Welle in EINER Aufgabe (von neun) → die Welle dort ganz
+AUFGEGEBEN_AB = 18                                  # so viele Sorten EINER Aufgabe ausdrücklich verbannt (die Hälfte): die Aufgabe gilt als
+                                                    # ganz verbannt – wer eine Sorte nach der anderen hinauswirft, will dort keinen Synth
+SYNTH_ABSTAND_TON, SYNTH_ABSTAND_BISS = 0.035, 0.05  # so weit bleibt ein Klang unter einer Schwelle, hinter der Verbanntes liegt
+
+
+def synth_gemieden():
+    """Was aus den verbannten Synth-Sorten folgt → {"raus": {Kennung}, "hell": {Welle}, "scharf": bool, "wellen": {(Aufgabe, Welle)}}
+      hell    Wellen, von denen mindestens drei Sorten „… hell …“ verbannt sind (über alle Melodie-Aufgaben): diese Welle kommt
+              nirgends mehr hell (auch nicht in einer anderen Aufgabe – „Säge hell“ ist überall dieselbe Säge)
+      scharf  mindestens drei verbannte Sorten „… scharf“: nichts Scharfes mehr
+      wellen  in einer Aufgabe sechs von neun Sorten einer Welle verbannt: dort die ganze Welle
+    Richtungen gelten nur mit „Bewertungen beeinflussen den Würfel“ und nie für Bass-Stimmen; ausdrücklich Verbanntes immer."""
+    s = laden()
+    raus = set(k for k in s["raus"] if k.startswith("synth/"))
+    aus = {"raus": raus, "hell": set(), "scharf": False, "wellen": set()}
+    if not raus or not EINFLUSS:
+        return aus
+    hell, welle, scharf = collections.Counter(), collections.Counter(), 0
+    for k in raus:
+        t = synth_teile(k)
+        if not t:
+            continue
+        rolle, (w, ton, biss) = t
+        welle[(rolle, w)] += 1
+        if rolle in SYNTH_BASS_ROLLEN:
+            continue
+        if ton == 2:
+            hell[w] += 1
+        if biss == 2:
+            scharf += 1
+    aus["hell"] = set(w for w, n in hell.items() if n >= RICHTUNG_AB)
+    aus["scharf"] = scharf >= RICHTUNG_AB
+    aus["wellen"] = set(k for k, n in welle.items() if n >= WELLE_AB)
+    return aus
+
+
+def synth_erlaubt(rolle, stufen, gemieden=None):
+    """Darf diese Sorte klingen? Nein, wenn sie verbannt ist oder in einer gemiedenen Richtung liegt (ausdrücklich Gutes bleibt)."""
+    g = gemieden if gemieden is not None else synth_gemieden()
+    k = synth_bauen(rolle, stufen)
+    if k in g["raus"]:
+        return False
+    if laden()["gut"].get(k):
+        return True
+    w, ton, biss = stufen
+    if (rolle, w) in g["wellen"]:
+        return False
+    if rolle in SYNTH_BASS_ROLLEN:
+        return True
+    return not ((ton == 2 and w in g["hell"]) or (biss == 2 and g["scharf"]))
+
+
+def synth_alle_verbannt(rolle, gemieden=None):
+    """Ist für diese Aufgabe keine einzige Sorte mehr erlaubt – oder so viele ausdrücklich verbannt, dass sie als aufgegeben gilt?
+    Dann nimmt der Würfel, wo der Stil es zulässt, eine Aufnahme statt des Synths – sonst die dunkelste, weichste Fassung."""
+    g = gemieden if gemieden is not None else synth_gemieden()
+    if not g["raus"]:
+        return False
+    if sum(1 for k in g["raus"] if k.startswith(f"synth/{rolle} ") and synth_teile(k)) >= AUFGEGEBEN_AB:
+        return True
+    return not any(synth_erlaubt(rolle, (w, t, b), g) for w in range(len(SYNTH_WELLEN)) for t in range(3) for b in range(3))
+
+
+def synth_spielraum(spur, gemieden=None):
+    """Wie weit dürfen Filter und Resonanz dieser Synth-Stimme nach oben gefahren werden (Filterfahrt, Regie, Bogen), ohne dass
+    sie hörbar zu einer verbannten oder gemiedenen Sorte wird? → (Filter, Resonanz) als Abstand nach oben; 1.0 = frei."""
+    k = synth_kennung(spur)
+    t = synth_teile(k) if k else None
+    if not t:
+        return 1.0, 1.0
+    g = gemieden if gemieden is not None else synth_gemieden()
+    if not g["raus"]:
+        return 1.0, 1.0
+    rolle, (w, ton, biss) = t
+    cut, res = float(spur["p"].get("cut", 1.0)), float(spur["p"].get("res", 0.1))
+    d_cut = d_res = 1.0
+    for t2 in range(ton + 1, 3):                       # die nächste Klangfarbe darüber, die nicht sein darf (mit jeder Resonanz bis hierher)
+        if not synth_erlaubt(rolle, (w, t2, biss), g):
+            d_cut = max(0.0, SYNTH_TON_GRENZEN[t2 - 1] - SYNTH_ABSTAND_TON - cut)
+            break
+    erreichbar = [ton] + [t2 for t2 in range(ton + 1, 3) if SYNTH_TON_GRENZEN[t2 - 1] - cut <= d_cut]     # (so hell kann sie beim Fahren werden)
+    for b2 in range(biss + 1, 3):
+        if any(not synth_erlaubt(rolle, (w, t2, b2), g) for t2 in erreichbar):
+            d_res = max(0.0, SYNTH_BISS_GRENZEN[b2 - 1] - SYNTH_ABSTAND_BISS - res)
+            break
+    return round(d_cut, 4), round(d_res, 4)
 
 
 def klang_name(kennung):

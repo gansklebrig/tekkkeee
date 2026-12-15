@@ -36,7 +36,7 @@ SKALEN = {
     "Harmonisch": [0, 2, 3, 5, 7, 8, 11], "Dur": [0, 2, 4, 5, 7, 9, 11], "Pentatonik": [0, 3, 5, 7, 10],
     "Hijaz": [0, 1, 4, 5, 7, 8, 10], "Chromatisch": list(range(12)),
 }
-WELLEN = ["Säge", "Rechteck", "Sinus"]
+WELLEN = ["Säge", "Rechteck", "Sinus", "Dreieck"]        # (Dreieck ab 1.46: die weiche Welle für dunkle Leads)
 AKKORDE = ["Einzelton", "Moll", "Dur", "Moll 7", "Sus 4", "Quinte", "Oktave", "Moll 9"]
 DLY_ZEITEN = [(1, "1/16"), (1.5, "1/16."), (2, "1/8"), (3, "1/8."), (4, "1/4"), (6, "1/4."), (8, "1/2")]
 MUSTER_NAMEN = [f"{'ABCD'[i // 4]}{i % 4 + 1}" for i in range(NPAT)]
@@ -86,7 +86,7 @@ SPUR_REGLER = {
     "envmod": ("Filter-Hüllk.", 0, 1, 0.01, _pz), "fdecay": ("Hüllk.-Zeit", 0, 1, 0.01, _pz), "glide": ("Gleiten", 0, 1, 0.02, _pz),
     "okt": ("Oktave", -2, 3, 1, lambda v: f"{int(v):+d}"), "fat": ("Fett", 0, 1, 0.02, _pz), "sub": ("Sub", 0, 1, 0.02, _pz),
     "rel": ("Nachklang", 0, 1, 0.01, _pz), "accent": ("Akzent", 0, 1, 0.02, _pz),
-    "wave": ("Welle", 0, 2, 1, lambda v: WELLEN[int(v)]), "chord": ("Akkord", 0, 7, 1, lambda v: AKKORDE[int(v)]),
+    "wave": ("Welle", 0, 3, 1, lambda v: WELLEN[int(v)]), "chord": ("Akkord", 0, 7, 1, lambda v: AKKORDE[int(v)]),
     "var": ("Lebendig", 0, 1, 0.05, _pz), "fx2": ("Psy-Effekt", 0, 1, 0.02, _pz),
     "folgt": ("Folgt", 0, 3, 1, lambda v: ["nein", "Akkord + Tonart", "nur Tonart", "Akkord in der Leiter"][int(v)]),
     "midich": ("MIDI-Kanal raus", 0, 16, 1, lambda v: "aus" if v < 1 else str(int(v))),
@@ -466,7 +466,7 @@ SPIELMETHODE_TEXT = {"kurz": "Kurz (4 Takte)", "bogen": "Bögen"}
 ZWEITSTIMME = ("aus", "drop", "immer")
 ZWEITSTIMME_TEXT = {"aus": "aus", "drop": "im Drop", "immer": "durchgehend"}
 ZWEIT_REGLER = {"quelle": (5, 5, 6), "gain": (0.5, 0.0, 2.0), "pan": (0.0, -1.0, 1.0), "okt": (0, -3, 3), "cut": (0.0, -1.0, 1.0),
-                "hall": (0.0, -1.0, 1.0), "echo": (0.0, -1.0, 1.0), "frei": (0, 0, 1), "welle": (-1, -1, 2)}      # (Grundwert, von, bis)
+                "hall": (0.0, -1.0, 1.0), "echo": (0.0, -1.0, 1.0), "frei": (0, 0, 1), "welle": (-1, -1, 3)}      # (Grundwert, von, bis)
 DROP_MUSTER = (2, 6, 7, 8)                       # die vollen Teile (Voll, Voll 2, Voll 3, Gipfel): dort spielt die zweite Stimme „im Drop“
 
 

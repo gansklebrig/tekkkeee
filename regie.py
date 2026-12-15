@@ -850,6 +850,17 @@ class Regie:
             if (von_t, von_s) <= jetzt_k:
                 w[ziel] = max(w.get(ziel, 0.0), wert)
         self.kurz = rest
+        # (ab 1.46) Der Würfel sagt je Synth-Stimme, wie weit Filter und Resonanz noch aufgehen dürfen, ohne dass sie hörbar zu einer
+        # verbannten Sorte wird (projekt["synth_raum"], generator.synth_bann) – Entwicklung und Bogen bleiben darunter.
+        raum = (projekt or {}).get("synth_raum") if isinstance((projekt or {}).get("synth_raum"), dict) else None
+        if raum:
+            for (spur_, art_), v_ in list(w.items()):
+                grenze = raum.get(str(spur_))
+                if grenze and art_ in ("cut", "res"):
+                    try:
+                        w[(spur_, art_)] = min(v_, max(0.0, float(grenze[0 if art_ == "cut" else 1])))
+                    except (TypeError, ValueError, IndexError):
+                        pass
         senden = []
         for ziel in set(self.versatz_ist) | set(w):
             spur, art = ziel
