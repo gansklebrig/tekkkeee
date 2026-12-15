@@ -479,3 +479,17 @@ Alles, was am Zynthian seit 1.27 dazukam, ist jetzt auch in der App:
 - **Nicht in der App:** das Vermessen eigener Aufnahmen im Hintergrund (die App hat keine eigenen Klänge).
 - Rechenlast des Kerns: rund 4 % mehr (am PC gemessen) – eine Sparstufe war dafür nicht nötig; „Einfache Stufe (spart Akku)“
   gibt es weiter.
+
+## Neu in 1.56 (Kern der Tekk-Maschine 1.41)
+
+- **Eingängigere Melodien:** 66 neue Haken mit eigenem Rhythmus; je Wurf fünf Hook-Kandidaten, der eingängigste gewinnt (fest je
+  Saat). Der Hook zieht sich durchs Lied: das Intro deutet ihn an, der Breakdown hält seine Töne.
+- **Track-Blatt** (auf den Namen tippen): neue Zeile „Hook: Lead-Art · Name · eingängig … %“. Der Wert steht auch in den
+  Bewertungen, die die App meldet – deine Urteile eichen die Messung.
+- **Instrumente vorn:** in den Würfel-Arten Instrumente, Orchester und Verträumt stand eine Aufnahme als Melodie oder Akkord
+  bisher 5–13 dB zu leise – jetzt ist sie zu hören.
+- **Dub-Techno** mit Akkord-Puls und eigenen Klängen, Ambient-Techno mit Fläche und Melodie weiter vorn, Techno etwas weniger
+  basslastig, Hi-Tech seltener mit Rolling-Arp.
+- **„Kurz erklärt“** (☰) nennt jetzt auch Kette hält, das Track-Blatt mit Bewertungen und den Feinschliff.
+- Für den Bau: neu ist `ohrwurm.py` (Dateiliste in `werkzeug/bauen.py`, Ladeliste in `web/kern.js`).
+- Dieselbe Saat klingt anders als in 1.55 (andere Melodie, anders gemischt). Gespeicherte Projekte bleiben, wie sie sind.
