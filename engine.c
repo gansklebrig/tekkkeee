@@ -2149,8 +2149,19 @@ static int innen_kaputt(void) {
         for (int j = 0; j < 4; j++) if (!ok_(E.cst[c][j], 1e6f)) return 1;
     }
     if (!ok_(E.br_hp, 1e6f) || !ok_(MS.rhpz.z1, 1e6f) || !ok_(MS.rhpz.z2, 1e6f)) return 1;
+    /* Dazu (ab 1.51) die Zustände, die eine Spur still stellen können, ohne dass am Ausgang ein NaN ankäme: der gleitende
+       Pegel und der gleitende Filter je Spur, die Spur-Filter selbst, und die Verstärkung der Lautheits-Regelung samt
+       Begrenzer-Hüllkurve. Ein NaN darin bliebe NaN – und NaN mal irgendetwas ist Stille, nicht Krach. */
+    for (int i = 0; i <= NT; i++) {
+        const Trk *t = &E.t[i];
+        if (!ok_(t->vol_s, 1e6f) || !ok_(t->cut_s, 1e6f) || !ok_(t->f.ic1, 1e6f) || !ok_(t->f.ic2, 1e6f) || !ok_(t->hf.ic1, 1e6f) || !ok_(t->hf.ic2, 1e6f)) return 1;
+    }
+    if (!ok_(MS.g_lin, 1e6f) || !ok_(MS.g_db, 300.0f) || !ok_(MS.lenv, 1e6f) || !ok_(MS.korr, 300.0f) || !ok_(E.vol_s, 1e6f) || !ok_(E.fk_s, 1e6f)) return 1;
     return !ok_(E.kdet, 1e12f) || !ok_(E.kmit, 300.0f) || !ok_(E.kgr, 300.0f) || !ok_(AT.lp, 1e6f) || !ok_(AT.halbton, 1e3f);
 }
+/* Von außen heilen (ab 1.51): die Ton-Maschine ruft das, wenn der Ausgang still bleibt, obwohl etwas klingen müsste –
+   lieber ein Block Stille und alles frisch als ein Abriss, der bis zum Neustart bleibt. */
+void tm_heilen(void) { heilen(); }
 
 static void verarbeiten(int n, const float *inL, const float *inR, float *oL, float *oR, const MEv *mi, int nmi, MEv *mo, int *nmo, int maxmo) {
     E.mo = mo; E.nmo = *nmo; E.maxmo = maxmo;

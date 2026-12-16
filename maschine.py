@@ -154,6 +154,10 @@ class Kern:
         L.tm_zweit.argtypes = [ctypes.c_int, ctypes.c_int] + [ctypes.c_float] * 6 + [ctypes.c_int, ctypes.c_int]
         L.tm_zweit_energie.argtypes = [ctypes.c_void_p]
         L.tm_lang_gleich.argtypes = []
+        try:
+            L.tm_heilen.argtypes = []                          # innere Zustände zurücksetzen (ab 1.51, siehe ton_wache)
+        except AttributeError:
+            pass
         self.rate = int(rate)
         if not L.tm_init(float(rate)):
             raise RuntimeError("Kern: zu wenig Speicher")
@@ -469,6 +473,11 @@ class Maschine:
         self.zg_anschluss = {}                     # JACK-Portname einer Quelle → Anschluss im MIDI-Weg („din“, „usb:tr-8s“ …) für die Lämpchen
         self.testton = None                        # Bühnen-Check: 1 s leiser Testton am Ausgang (im Ton-Faden, siehe _lauf)
         self.ton_fertig = False                    # der Kern hat den laufenden Block schon gerechnet
+        self.still_seit = 0.0                      # Ton-Wache: seit wann kommt kein Pegel, obwohl etwas klingen müsste (0 = alles gut)
+        self.still_geheilt = 0                     # … wie oft schon geheilt
+        self.still_zeit = 0.0                      # … wann zuletzt
+        self.wache_zaehler = 0                     # … Stand des Zustands-Zählers beim letzten Blick (erkennt einen stehenden Ton-Rückruf)
+        self.wache_zeit = 0.0
         self.ui = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
         self.ui.setblocking(False)             # hängt die Oberfläche, darf die Maschine nie mit hängen
         self.block_nr = 0
@@ -498,6 +507,7 @@ class Maschine:
         self.zaehler += 1
         z = self.kern.zustand()
         self.hoerbar = bool(z[0] > 0.5 or z[62] > 0.5)          # spielt oder Pads/Eingang klingen (wie tekk.klingt())
+        self._still_zaehlen(z)
         if self.auto or self.auto_soll:
             self._auto(z)
         if z[19] > 0:                                           # live eingespielte Noten → Oberfläche trägt sie ein
@@ -506,6 +516,58 @@ class Maschine:
         z[63] = self.werk_stand                                  # Fortschritt beim Klänge-Bauen (1 = fertig)
         ZUSTAND.pack_into(self.zm, 0, *z.tolist(), self.zaehler, self.rate, self.aussetzer, self.last, self.backend,
                           1 if self.rec_q is not None else 0, self.block)
+
+    # ---- Ton-Wache: der Ton reißt nie ab (ab 1.51) ----
+    # Der vorhandene Wächter merkt, wenn der Ton-Server (JACK) weg ist. Er merkt NICHT, wenn JACK munter weiterläuft und
+    # trotzdem nichts mehr kommt: ein kaputter innerer Zustand im Kern (ein NaN in Filter, Hall oder Begrenzer bleibt NaN,
+    # und NaN mal irgendetwas ist Stille) oder ein Ton-Rückruf, der nicht mehr drankommt. Beides sah man bisher erst daran,
+    # dass nichts zu hören war – und half nur ein Neustart. Darum: spielt die Maschine, ist die Summe aufgedreht und ist
+    # nicht alles stumm, dann MUSS Pegel kommen. Tut er das 1,5 s lang nicht, setzt der Kern seine inneren Zustände zurück
+    # (tm_heilen); bleibt es danach still, endet die Ton-Maschine – die Oberfläche startet sie frisch, der Track läuft
+    # weiter. Die paar Vergleiche je Zustands-Schreiben (rund 45-mal je Sekunde) fallen nicht ins Gewicht.
+
+    def _still_zaehlen(self, z):
+        if z[0] <= 0.5:                                         # steht die Maschine, ist Stille richtig
+            self.still_seit = 0.0
+            return
+        stumm = int(z[37]) & 255                                # Spuren, die auf stumm stehen
+        solo = int(self.kern.lib.tm_get_g(GI["solomask"])) & 255
+        hoerbar = (solo if solo else 255) & ~stumm & 255
+        if not hoerbar or self.kern.lib.tm_get_g(GI["vol"]) <= 0.0:
+            self.still_seit = 0.0                               # alles stumm oder Summe zu: Stille ist gewollt
+            return
+        if max(z[13], z[14]) > 0.0:
+            self.still_seit = 0.0
+        elif not self.still_seit:
+            self.still_seit = time.monotonic()
+
+    def ton_wache(self):
+        """aus dem Hauptfaden, alle paar Sekunden (siehe lauf)"""
+        jetzt = time.monotonic()
+        # 1. Der Ton-Rückruf kommt nicht mehr dran, obwohl der Ton-Server läuft (die Uhr läuft erst ab dem Stillstand weiter)
+        if self.zaehler != self.wache_zaehler or not self.wache_zeit:
+            self.wache_zaehler, self.wache_zeit = self.zaehler, jetzt
+        elif self.backend == 1 and jetzt - self.wache_zeit > 2.0:
+            notiz(f"Ton-Wache: der Ton-Rückruf steht seit {jetzt - self.wache_zeit:.1f} s – Ton-Maschine startet neu")
+            self.melden("F Ton neu gestartet")
+            self.laeuft = False
+            return
+        # 2. Der Rückruf läuft, aber es kommt kein Pegel, obwohl etwas klingen müsste
+        if not self.still_seit or jetzt - self.still_seit < 1.5:
+            return
+        self.still_seit = 0.0
+        if jetzt - self.still_zeit > 60.0:                      # lange alles gut: der nächste Fall fängt wieder sanft an
+            self.still_geheilt = 0
+        self.still_zeit = jetzt
+        self.still_geheilt += 1
+        if self.still_geheilt <= 2 and hasattr(self.kern.lib, "tm_heilen"):
+            notiz(f"Ton-Wache: kein Pegel, obwohl etwas klingen müsste – Kern wird geheilt ({self.still_geheilt}.)")
+            self.kern.befehl(self.kern.lib.tm_heilen)           # läuft im Ton-Rückruf, nicht hier
+            self.melden("F Ton neu gestartet")
+        else:
+            notiz("Ton-Wache: bleibt still – Ton-Maschine startet neu")
+            self.melden("F Ton neu gestartet")
+            self.laeuft = False
 
     # ---- aufgezeichnete Regler-Bewegungen (läuft im Ton-Rückruf, je Block) ----
     def _setz(self, ziel, v):
@@ -1621,7 +1683,7 @@ class Maschine:
             pass
         gc.disable()
         sys.setswitchinterval(0.0005)        # der Ton-Faden bekommt Python binnen einer halben Millisekunde, auch wenn hier gerade Befehle gelesen werden
-        probe = lage = time.monotonic()
+        probe = lage = wache = time.monotonic()
         if self.backend == 1:
             notiz(f"läuft über JACK ({self.rate} Hz, Block {self.block})")
         threading.Thread(target=self.werk_laden, daemon=True).start()
@@ -1656,6 +1718,9 @@ class Maschine:
                     self.kern.muell.popleft()
                 except IndexError:
                     break
+            if time.monotonic() - wache > 0.5:
+                wache = time.monotonic()
+                self.ton_wache()
             if time.monotonic() - lage > 5.0:
                 lage = time.monotonic()
                 self.lage_pruefen()

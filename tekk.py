@@ -1083,8 +1083,8 @@ class App:
     def spur_aendern(self, t, key, d=0, wert=None):
         name, mn, mx, st, fmt = M.SPUR_REGLER[key]
         p = self.projekt["spuren"][t]["p"]
-        v = p[key] + d * st if wert is None else wert
-        v = max(mn, min(mx, round(v / st) * st))
+        v = M.regler_wert(p[key], mn, mx, st, M.P_STANDARD.get(key)) + d * st if wert is None else wert
+        v = M.regler_wert(v, mn, mx, st, M.P_STANDARD.get(key))
         if key == "folgt" and v >= 0.5 and p[key] < 0.5:      # ab jetzt zieht die Spur bei Tonart-Wechseln mit – Bezug ist die jetzige Tonart
             p["keyref"] = int(self.projekt["grundton"]) % 12
             self.ton.cmd(c="p", t=t, k=M.PI["keyref"], v=p["keyref"])
@@ -1096,8 +1096,8 @@ class App:
     def glob_aendern(self, key, d=0, wert=None):
         name, mn, mx, st, fmt = M.GLOBAL_REGLER[key]
         g = self.projekt["g"]
-        v = g[key] + d * st if wert is None else wert
-        v = max(mn, min(mx, round(v / st) * st))
+        v = M.regler_wert(g[key], mn, mx, st, M.G_STANDARD.get(key)) + d * st if wert is None else wert
+        v = M.regler_wert(v, mn, mx, st, M.G_STANDARD.get(key))
         g[key] = v
         self.ton.cmd(c="g", k=key, v=M.DLY_ZEITEN[int(v)][0] if key == "dly_time" else wechsel.nutzer_wert(self, ("g", key), v))
         self.auto_schreiben(f"g:{key}", M.DLY_ZEITEN[int(v)][0] if key == "dly_time" else v)

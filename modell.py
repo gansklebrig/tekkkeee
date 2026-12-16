@@ -122,6 +122,21 @@ P_STANDARD = {"vol": 0.8, "pan": 0, "mute": 0, "dly": 0, "rev": 0, "cut": 1.0, "
               "sample": 0, "fat": 0, "sub": 0, "chord": 0, "rel": 0.1, "accent": 0.6, "var": 0, "fx2": 0, "folgt": 0, "keyref": 0, "grund": 0, "tief": 0, "wob": 0, "fan": 0}
 
 
+def regler_wert(v, mn, mx, st, std=None):
+    """Ein Regler-Wert kommt hier immer als endliche Zahl im erlaubten Bereich heraus (ab 1.51). Krumm heißt: der
+    Grundwert, sonst die Mitte des Bereichs. Vorher brach round() bei NaN und Unendlich mit einer Ausnahme ab – und ein
+    Wert, der als leerer Text oder mit Komma statt Punkt kam, stand danach im Projekt. Der Klang-Kern wirft so etwas
+    selbst weg (tm_set_p/tm_set_g); diese Schranke steht davor, damit es auch nicht gespeichert wird."""
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        v = float("nan")
+    if not (v == v and -1e9 < v < 1e9):
+        v = float(std) if isinstance(std, (int, float)) else (mn + mx) / 2.0
+    st = st if st and st > 0 else 0.01
+    return max(mn, min(mx, round(v / st) * st))
+
+
 def schritt(vel=100, note=0, laenge=1, prob=100, ratch=1, slide=0, versatz=0):
     return [int(vel), int(note), int(laenge), int(prob), int(ratch), int(slide), int(versatz)]
 

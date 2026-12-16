@@ -102,6 +102,8 @@ jobs:
         run: python3 tests/bewertung_test.py /tmp/tm-fotos
       - name: Ton-Fehler-Suche am Klang-Kern (jeder Stil, Stop, gehaltene Effekte, Tausch im Leisen)
         run: python3 tests/ton_test.py
+      - name: Ton-Wache (der Ton reißt nie ab – Heilen im Lauf, stehender Ton-Rückruf, krumme Regler-Werte)
+        run: python3 tests/ton_wache_test.py
       - name: Klang-Pack (Rezept, Holen aus nachgestelltem privatem Repository, Abbruch und Fortsetzen)
         run: python3 tests/pack_test.py
       - name: Pads (jede Bank vollständig, vor dem Drop wird gesprochen)
