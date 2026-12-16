@@ -919,6 +919,7 @@ static inline float zu_db(float x) { return 20.0f * lg10(x + 1e-12f); }
 #define MS_VMAX 512                                  /* Verzögerung für den unbearbeiteten Weg */
 #define MS_TPN 16                                    /* Zwischenwert-Schätzung: 16 Abgriffe je Phase (Polyphasen-FIR, 4-fach) */
 #define MS_KT 16                                     /* Regelwerte alle 16 Werte */
+#define MS_G_RUHIG 1.5f                              /* so wenig darf die Verstärkung über 3 s gewandert sein, damit die Nachregelung rechnet (ab 1.49) */
 static struct {
     float ziel[MA_N], ist[MA_N]; int aktiv; float mix, stufe;
     /* Busse */
@@ -927,6 +928,7 @@ static struct {
     /* Lautheit (K-Gewichtung, 100-ms-Blöcke) */
     Bq k1, k2; BqZ kein[2][2], kaus[2][2]; double e_ein, e_aus; int bn, blen;
     float bl_aus[30], bl_ein[4]; int bi, bv, bj; float lufs_st, lufs_mom, lein_lang; int lein_da; float korr, g_db, g_lin, g_schritt, schnell;
+    float g_hist[30];                                 /* die Verstärkung der letzten 30 Blöcke (3 s) – so weit zurück wie lufs_st reicht (ab 1.49) */
     /* EQ */
     Bq hp, ls, gl, hs; BqZ eq[2][4]; float eq_stand[3];
     /* Kleber */
@@ -1018,6 +1020,7 @@ static void ms_leeren(void) {
     if (!(MS.e_ein >= 0 && MS.e_ein < 1e12) || !(MS.e_aus >= 0 && MS.e_aus < 1e12)) { MS.e_ein = MS.e_aus = 0; MS.bn = 0; }
     for (int i = 0; i < 30; i++) if (!(MS.bl_aus[i] >= 0 && MS.bl_aus[i] < 1e6f)) MS.bl_aus[i] = 0;
     for (int i = 0; i < 4; i++) if (!(MS.bl_ein[i] >= 0 && MS.bl_ein[i] < 1e6f)) MS.bl_ein[i] = 0;
+    for (int i = 0; i < 30; i++) if (!(MS.g_hist[i] > -40.0f && MS.g_hist[i] < 40.0f)) MS.g_hist[i] = MS.g_db;
     for (int i = 0; i < MA_N; i++) if (!(MS.ist[i] > -1e6f && MS.ist[i] < 1e6f)) MS.ist[i] = MS.ziel[i];
     MS.l_gr_max = 0; MS.spitze = 0; MS.eq_stand[0] = MS.eq_stand[1] = MS.eq_stand[2] = 99;
     memset(MS.bmono, 0, sizeof(MS.bmono)); memset(MS.kein, 0, sizeof(MS.kein)); memset(MS.kaus, 0, sizeof(MS.kaus));
@@ -1154,7 +1157,8 @@ static void ms_regeln(void) {
 static void ms_block_fertig(void) {
     float e_aus = (float)(MS.e_aus / MS.blen), e_ein = (float)(MS.e_ein / MS.blen);
     MS.e_aus = MS.e_ein = 0; MS.bn = 0;
-    MS.bl_aus[MS.bi] = e_aus; MS.bi = (MS.bi + 1) % 30; if (MS.bv < 30) MS.bv++;
+    MS.bl_aus[MS.bi] = e_aus; MS.g_hist[MS.bi] = MS.g_db;                      /* zu jedem Block auch die Verstärkung, mit der er klang */
+    MS.bi = (MS.bi + 1) % 30; if (MS.bv < 30) MS.bv++;
     double s = 0; for (int i = 0; i < MS.bv; i++) s += MS.bl_aus[i];
     MS.lufs_st = -0.691f + 10.0f * lg10((float)(s / MS.bv) + 1e-12f);
     MS.bl_ein[MS.bj] = e_ein; MS.bj = (MS.bj + 1) & 3;
@@ -1163,17 +1167,32 @@ static void ms_block_fertig(void) {
     if (mom_ein > -55.0f) {
         if (!MS.lein_da) { MS.lein_lang = mom_ein; MS.lein_da = 1; MS.schnell = 40; }
         else if (mom_ein > MS.lein_lang - 12.0f) {                             /* leise Pausen zählen nicht (wie das relative Tor in R128) */
-            float a = MS.schnell > 0 ? 0.25f : 1.0f / 80.0f;
+            /* Wird es lauter, folgt die lange Lautheit schnell (rund 2 s), wird es leiser, langsam (rund 12 s) – ab 1.49.
+               Vorher war beides gleich (8 s): dadurch stand die Verstärkung in einem Intro, das sich aufbaut, sekundenlang
+               um Grade zu hoch, und das Intro lief in den Begrenzer. Langsam zurück heißt: ein leiser Teil bleibt leise. */
+            float a = mom_ein > MS.lein_lang ? (MS.schnell > 0 ? 0.25f : 1.0f / 20.0f) : 1.0f / 120.0f;
             float lin = db_zu(MS.lein_lang) * db_zu(MS.lein_lang), neu = db_zu(mom_ein) * db_zu(mom_ein);
             MS.lein_lang = 10.0f * lg10(lin + (neu - lin) * a + 1e-12f);
         }
-        if (MS.mix > 0.5f && MS.bv >= 30 && MS.lufs_st > T - 12.0f)              /* Nachregelung am Ausgang: was Kleber und Begrenzer wegnehmen */
-            MS.korr = clampf(MS.korr + (MS.schnell > 0 ? 0.08f : 0.02f) * (T - MS.lufs_st), -6.0f, 9.0f);
+        /* Nachregelung am Ausgang: was die Kette (EQ, Sättigung, Kleber, Begrenzer) im Beharrungszustand wegnimmt.
+           Sie darf nur rechnen, wenn die Verstärkung selbst ruhig steht (ab 1.49): lufs_st mittelt über 3 s, und solange die
+           Verstärkung in diesen 3 s noch um mehr als G_RUHIG dB gewandert ist, sagt der Abstand zum Ziel nichts über die Kette,
+           sondern nur, dass die Regelung noch einschwingt. Genau das hat die Intros aufgeblasen: am Anfang eines Tracks ist der
+           Ausgang leise, WEIL die Verstärkung noch steigt – korr las das als Verlust und legte bis zu +9 dB darauf. */
+        float g_weg = MS.g_db - MS.g_hist[MS.bi];                                /* MS.bi zeigt schon auf den ältesten Eintrag (30 Blöcke = 3 s) */
+        if (g_weg < 0) g_weg = -g_weg;
+        if (MS.mix > 0.5f && MS.bv >= 30 && MS.lufs_st > T - 12.0f && g_weg <= MS_G_RUHIG)
+            MS.korr = clampf(MS.korr + 0.02f * (T - MS.lufs_st), -6.0f, 9.0f);
         if (MS.schnell > 0) MS.schnell -= 1;
     }
     if (MS.lein_da) {
-        float soll = clampf(T - MS.lein_lang + MS.korr, -20.0f, 24.0f), d = soll - MS.g_db, mx = MS.schnell > 0 ? 1.0f : 0.2f;
-        MS.g_db += clampf(d, -mx, mx);
+        /* Die Verstärkung hebt nichts mehr beliebig weit an (ab 1.49): höchstens so weit, dass eine Summe von −24 dBFS das Ziel
+           gerade erreicht. Was leiser ist als das (ein Intro aus einem einzelnen Klang, eine stumm geschaltete Bühne), bleibt
+           entsprechend leise – statt mit +22 dB auf Drop-Lautheit gezogen zu werden und beim ersten vollen Takt in den Begrenzer
+           zu rennen. Und sie geht schnell herunter (die Musik kommt), aber langsam herauf (ein leiser Teil bleibt leise). */
+        float soll = clampf(T - MS.lein_lang + MS.korr, -20.0f, T + 24.0f), d = soll - MS.g_db;
+        float ab = MS.schnell > 0 ? 1.0f : 0.8f, auf = MS.schnell > 0 ? 1.0f : 0.2f;
+        MS.g_db += clampf(d, -ab, auf);
     }
     float ziel = db_zu(MS.g_db);
     MS.g_schritt = (ziel - MS.g_lin) / MS.blen;
@@ -2210,9 +2229,10 @@ void tm_state(float *o) {
     for (int i = 0; i < E.nrec; i++) memcpy(&o[20 + 4 * i], E.rec[i], 4 * sizeof(float));
     o[41] = E.vorpeak; E.vorpeak = 0;
     /* Mastering: Lautheit (LUFS, 3 s), Kleber, Begrenzer (größte Absenkung seit dem letzten Lesen), Spitze (dBFS), Anteil, Stufe,
-       Verstärkung der Lautheits-Regelung, größte Band-Absenkung */
+       Verstärkung der Lautheits-Regelung, größte Band-Absenkung – dazu (55, 56) Nachregelung und lange Eingangs-Lautheit */
     o[42] = MS.aktiv ? MS.lufs_st : -70.0f; o[43] = MS.kl_gr; o[44] = MS.l_gr_max; o[45] = zu_db(MS.spitze); o[46] = MS.mix; o[47] = MS.stufe;
     o[48] = MS.g_db; o[49] = MS.bgr[0] > MS.bgr[1] ? (MS.bgr[0] > MS.bgr[2] ? MS.bgr[0] : MS.bgr[2]) : (MS.bgr[1] > MS.bgr[2] ? MS.bgr[1] : MS.bgr[2]);
+    o[55] = MS.korr; o[56] = MS.lein_lang;   /* Lautheits-Regelung (ab 1.49, für die Fehlersuche): Nachregelung, lange Eingangs-Lautheit */
     MS.l_gr_max = 0; MS.spitze = 0;
     { int ra = ZU.an ? 1 : 0; for (int i = 0; i < NRK; i++) if (RK[i].an) ra |= RK[i].an == 2 ? 2 : 4; if (BAND.an) ra |= 8; o[50] = (float)ra; }
     { int bl = LG.len[E.cur][0]; o[51] = bl > 0 ? (float)((k % bl) / 16 + 1) + 0.001f * (float)(bl / 16) : 0.0f; }   /* Bogen: Takt (ab 1) + Länge/1000 */

@@ -2940,3 +2940,46 @@ werden vorab gebaut und als fertige Schritte geschickt. Im Kern ist kein Mehrauf
 schief, spielt die Maschine einfach normal weiter. Ist „hört zu“ aus, verhält sich alles exakt wie bisher – kein einziger
 Befehl geht an den Kern. Läuft eine Probe („Probe mitschreiben“), stehen in der Mitschrift Zeilen wie
 „hört zu: du spielst“, „hört zu: Pause“ und „hört zu: Antwort Echo (Umkehrung)“.
+
+## Neu in Version 1.49 – Warum Intros lauter waren als der Drop (und die Intro-Andeutung kommt zurück)
+
+Seit 1.42/1.43 war die **Intro-Andeutung des Hooks** in der Psy-Familie und in Hi-Tech abgeschaltet: in einzelnen Würfen war das
+Intro 6–8 dB lauter als der Drop. Die Ursache war damals nicht aufgeklärt, nur umgangen. Jetzt ist sie gefunden – sie lag gar
+nicht in der Melodie, sondern in der **Lautheits-Regelung des Masterings** (engine.c). Drei Dinge zusammen:
+
+1. **Die Nachregelung „korr“ las das Einschwingen als Verlust.** Sie soll zurückholen, was die Kette (EQ, Sättigung, Kleber,
+   Begrenzer) an Lautheit wegnimmt, und misst dafür den Abstand der Kurzzeit-Lautheit am Ausgang zum Ziel. Am Anfang eines
+   Tracks ist der Ausgang aber nur deshalb leise, **weil die Verstärkung noch steigt**. Gemessen (Psycore, Saat 29): zwischen
+   Sekunde 3 und 8 wuchs `korr` von 0 auf **+5,4 dB**, während der Begrenzer nachweislich **0,0 dB** wegnahm – es gab nichts
+   zurückzuholen. Jetzt rechnet `korr` nur, wenn die Verstärkung über die letzten 3 s um weniger als 1,5 dB gewandert ist
+   (so weit zurück, wie die Kurzzeit-Lautheit reicht). Im Beharrungszustand ändert sich dadurch nichts.
+2. **Die lange Eingangs-Lautheit folgte einem Intro, das sich aufbaut, erst nach 8 s.** Jetzt folgt sie nach oben schnell
+   (rund 2 s), nach unten langsam (rund 12 s): wird es lauter, geht die Verstärkung sofort zurück; wird es leiser, bleibt ein
+   leiser Teil leise. Das ist die übliche Richtung bei einer Lautheits-Regelung – vorher war beides gleich schnell.
+3. **Die Verstärkung hob eine fast leere Spur um über 20 dB an.** Gemessen (Dark Psy/Instrumente, Saat 24): in den ersten
+   9 Sekunden stand sie bei **+22 dB**, weil das Intro aus einem einzelnen Klang bestand; beim ersten vollen Takt lief das
+   Intro dann in den Begrenzer. Jetzt hebt sie höchstens so weit an, dass eine Summe von −24 dBFS das Ziel gerade erreicht
+   (bei „Auftritt“ also +12 dB), und sie geht schnell herunter (0,8 dB je 100 ms), aber langsam herauf (0,2 dB). Was leiser ist
+   als −24 dBFS – ein Intro aus einem Klang, eine fast stumm geschaltete Bühne – bleibt entsprechend leise.
+
+**Gemessen** (90 s je Wurf, Lautheit je Liedteil, `werkzeug/teil_lautheit.py`):
+
+| Wurf | Intro gegen den ersten Drop, vorher | nachher |
+|---|---|---|
+| Psycore Saat 29, ohne Andeutung | +0,64 LU (kurz +2,71) | −1,01 LU (kurz +0,64) |
+| Psycore Saat 29, mit Andeutung | **+4,31 LU (kurz +7,16)** | −0,67 LU (kurz −0,22) |
+| Dark Psy/Instrumente Saat 24, mit Andeutung | +1,37 LU (kurz +5,59) | −0,54 LU (kurz −0,65) |
+
+Über 36 Würfe (12 Stile, drei Saaten) war vorher in **25** ein Teil vor dem ersten Drop lauter als der Drop, nachher nur noch in
+**10** – und dort höchstens um 1,3 LU, meist um Hundertstel (Ambient-Techno „Schwebe“ 1,31 · Techno „Hypnose“ 0,63 · der Rest
+unter 0,6 LU). Der schlimmste Fall ging von +2,20 auf +1,31 LU zurück, und das **mit** wieder eingeschalteter Intro-Andeutung.
+Die Lautheit der Tracks bleibt, wo sie war (−12,1 … −12,3 LUFS, Ziel −12 ±1; Mess-Abgleich aller 18 Stile ohne neuen Ausreißer),
+der Begrenzer bleibt unter −1 dBTP (höchster Wert −1,27).
+
+- **Die Intro-Andeutung gibt es wieder in der ganzen Psy-Familie** (Psytrance, Dark Psy, Psycore, Hi-Tech, Psy-Bounce) – leise
+  und nur mit dem Kopf des Hooks, wie überall. Ohne Andeutung bleiben weiter Dub (dort gehört das Intro dem Riddim) und die
+  Wellen (Synthwave, Darkwave – sie beginnen mit der ganzen Linie oder gar nicht).
+- **Neuer Test `tests/liedteil_test.py`:** „kein Liedteil vor dem ersten Drop ist lauter als der Drop“ über alle Stile mit
+  Drop-Liedformen (Kurzzeit-Lautheit je Teil, wenige Saaten, gut eine Minute). Damit kann die Umgehung nicht wiederkommen.
+- **Neues Werkzeug `werkzeug/teil_lautheit.py`:** misst Intro, Aufbau, Drop, Breakdown, Groove und Outro einzeln – mit
+  `--verlauf` auch den Verlauf von Lautheit, Begrenzer und Verstärkung über das Lied.
