@@ -2500,8 +2500,11 @@ def _mehr(lang=True, drop="Drop", gipfel="Gipfel", groove="Groove", bridge="Brea
     ]
     if ruhig:
         formen += [
-            ("Durchlauf", 16, f"Intro:I{g} | {H}:H{h} H{h} | {H} 2:N{n} H{h} | {H} 3:H{h} H{h} | Outro:O{g}",
-             "ein durchlaufendes Stück: kein Drop, kein Breakdown – es verändert sich nur langsam"),
+            # („Durchlauf“ muss volle Variationen enthalten: aus I, H, N und O allein kann in den ruhigen Stilen ein ganzes Lied
+            #  ohne eine einzige Melodie entstehen – dort tragen nur die vollen Teile eine. Die Teil-Namen bleiben ruhig, es
+            #  gibt also weiter keinen Drop; das Stück füllt sich nur, ohne je aufzureißen.)
+            ("Durchlauf", 16, f"Intro:I{g} | {H}:H{h} H{h} | {H} 2:N{n} V{v} | {H} 3:H{h} V{v} | Outro:O{g}",
+             "ein durchlaufendes Stück: kein Drop, kein Breakdown – es füllt sich nur langsam und läuft wieder leer"),
             ("Insel", 14, f"Intro:I{g} | {H}:H{h} | {G}:V{v} | Insel:B{g} B{g} | {H} 2:N{n} | {G} 2:G{v} | Outro:O{g}",
              "in der Mitte eine Ambient-Insel: alles tritt zurück, nur Fläche und zweite Stimme bleiben"),
         ]
@@ -4050,7 +4053,7 @@ def _gehalten_binden(p, stil):
             sp[k][5] = 1
 
 
-def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None, bpm=None):
+def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None, bpm=None, charakter=None):
     if stil not in STILE:
         stil = "Tekk"
     if stil == "Dub" and dub is None:
@@ -4074,7 +4077,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
             ch_zuletzt = [c_ for c_ in gedaechtnis.charaktere(stil, 2) if c_]
         except Exception:
             ch_zuletzt = []
-    p["charakter"] = ch_mod.waehlen(random.Random(f"{stil}/{saat}/charakter"), stil, ch_zuletzt)
+    # charakter: ausdrücklich vorgegeben (Tests, Hörproben) – sonst gewürfelt
+    p["charakter"] = charakter if charakter in ch_mod.CHARAKTERE else ch_mod.waehlen(random.Random(f"{stil}/{saat}/charakter"), stil, ch_zuletzt)
     p["charaktere_zuletzt"] = ch_zuletzt
     reg = ch_mod.fuer(p)
     lo, hi = d["bpm"]

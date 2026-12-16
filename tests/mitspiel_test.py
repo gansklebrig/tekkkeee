@@ -421,10 +421,17 @@ except Exception as e_:                                        # pragma: no cove
     print("   übersprungen:", e_)
     np = None
 if np is not None:
+    # Der Track für diese Mess-Strecke ist festgelegt (ab 1.62): Gemessen wird, wie der Zuhörer die Melodie zurücknimmt und in
+    # den Pausen antwortet – dafür muss die Melodie durchspielen. Seit 1.59 würfelt der Track-Charakter auch absichtlich
+    # sparsame Melodien („Weite“: wenige Töne, viel Raum), und in Ambient-Techno tragen Haupt, Break und Nackt ohnehin keine.
+    # Mit dem gewürfelten Charakter landete die Messung auf Takten ohne einen einzigen Melodieton und verglich Stille mit
+    # Stille. Charakter und Liedform sind darum vorgegeben; am Zuhörer ändert das nichts.
+    HOERT_TRACK = (("Ambient-Techno",), dict(saat=7, grundton=2, charakter="Erzähler", form="Flächen-Aufbau"))
+
     def kern_lauf(hoert_an, platz="ganz", antwort="Hook", sek=24.0, m=None, dynamik=False):
         """Lied mit Regie rechnen und dabei „Tekk hört zu“ mitlaufen lassen.
         → (Ton, [(Sekunde, Energie der Melodie)], Befehle des Zuhörers, Rechenzeiten)"""
-        p = H.stauchen(generator.erzeugen("Ambient-Techno", saat=7, grundton=2), sek)
+        p = H.stauchen(generator.erzeugen(*HOERT_TRACK[0], **HOERT_TRACK[1]), sek)
         lauf = H.Lauf(p, None, m=m)
         bpm = float(p["g"]["bpm"])
         takt_s = mitspiel.takt_sekunden(bpm)
@@ -474,7 +481,7 @@ if np is not None:
     m_kern = H.maschine_neu()
     x_an, kurve_an, ms_an, lauf_an = kern_lauf(True, platz="ganz", antwort="Hook", m=m_kern)
     x_aus, kurve_aus, _ms, lauf_aus = kern_lauf(False, m=m_kern)
-    takt_s = mitspiel.takt_sekunden(float(generator.erzeugen("Ambient-Techno", saat=7, grundton=2)["g"]["bpm"]))
+    takt_s = mitspiel.takt_sekunden(float(generator.erzeugen(*HOERT_TRACK[0], **HOERT_TRACK[1])["g"]["bpm"]))
     f_an, f_aus = fenster(kurve_an), fenster(kurve_aus)
     # während er spielt (Takt 1–4, also ~0 … 4 Takte) soll die Melodie leiser sein als in seiner Pause (Takt 5–8)
     spielt_db = [d for t, d in f_an if 1.5 * takt_s <= t < 4.0 * takt_s]
