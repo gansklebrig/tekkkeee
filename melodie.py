@@ -507,6 +507,184 @@ _B = {
         ("Hüpfball", "riff", "1 . 8 . | . 5 . . | 1 . 8 . | . 3 . ."),
     ],
 }
+# ---- Neue Haken (ab 1.59): je Familie ein Dutzend wirklich verschiedene Rhythmus-Gestalten ----
+# Gemessen (werkzeug/vielfalt.py) lag die Ähnlichkeit zweier Würfe nicht am Hook-Rhythmus (33 verschiedene in 40 Würfen),
+# sondern daran, dass jede Melodie auf der Eins und auf dem Grundton begann. Trotzdem war der Vorrat an Rhythmus-Gestalten
+# klein: fast alle Motive setzten auf der Eins ein und füllten gleichmäßige Achtel oder Viertel. Die neuen Haken bringen die
+# Gestalten mit, die fehlten – Dreier-Gruppen (3-3-2), Auftakt, punktiert, nur Offbeat, Pochen auf einem Ton, Pendel aus zwei
+# Tönen über acht Takte, Lücke in der Mitte, Bindung über die Taktgrenze, wachsende Dichte, spiegelbildlicher Rhythmus.
+_B_NEU = {
+    "psy": [
+        ("Drei-drei-zwei", "riff", "1 . . 5 | . . 1 . | 3 . . 5 | . . 1 ."),
+        ("Auftakt-Anker", "hook", ". . . 5 | 1 - - . | . . . 3 | 1 - - ."),
+        ("Punktierter Sog", "riff", "8 - - 7 | 5 - - . | 3 - - 2 | 1 - - ."),
+        ("Nur das Und", "riff", ". . 1 . | . . 5 . | . . 3 . | . . 1 ."),
+        ("Pochen", "hypno", "1 . 1 1 | . 1 . . | 1 . 1 1 | . 1 . ."),
+        ("Pendel aus zwei", "hypno", "1 - - - | 5 - - - | 1 - - - | 5 - - - | 1 - - - | 5 - - - | 1 - - - | - - - -"),
+        ("Loch in der Mitte", "hook", "1 . 3 5 | 3 . 1 . | . . . . | . . . . | 1 . 3 5 | 8 . 5 . | 3 . 2 . | 1 . . ."),
+        ("Bindung", "riff", ". . . 5 | - - 1 . | . . . 3 | - - 1 ."),
+        ("Wachsende Dichte", "riff", "1 . . . | 1 . 3 . | 1 3 5 . | 1 3 5 8"),
+        ("Spiegelrhythmus", "hook", "1 . 3 . | . 5 . . | . . 5 . | . 3 . 1"),
+        ("Zwei kurz eine lang", "hook", "1 1 5 - | - - . . | 3 3 8 - | - - . ."),
+        ("Später Einsatz", "lang", ". . . . | . . 5 - | - - - - | - - . . | . . . . | . . 1 - | - - - - | - - . ."),
+        ("Hinkender Anker", "riff", "1 . 1 . | . 1 . 1 | . . 1 . | 5 . . ."),
+    ],
+    "dark": [
+        ("Drei-drei-zwei dunkel", "stab", "1 . . 5b | . . 1 . | 4# . . 5 | . . 1 ."),
+        ("Auftakt aus dem Keller", "stab", ". . . -2 | 1 - - . | . . . -4 | 1 - - ."),
+        ("Punktierter Schatten", "chrom", "5 - - 4# | 4 - - . | 3 - - 2 | 1 - - ."),
+        ("Nur das Und", "stab", ". . 1 . | . . 4# . | . . 5 . | . . 1 ."),
+        ("Pochen im Dunkeln", "hypno", "1 . 1 1 | . 1 . . | 1 . 1 1 | . 1 . ."),
+        ("Zwei Töne acht Takte", "hypno", "1 - - - | - - - - | 2b - - - | - - - - | 1 - - - | - - - - | 2b - - - | - - - -"),
+        ("Loch vor dem Fall", "stab", "1 . 1 . | 5b . . . | . . . . | . . . . | 1 . 1 . | 5 . 4# . | 3 . 2b . | 1 . . ."),
+        ("Bindung über die Eins", "chrom", ". . . 4# | - - 5 . | . . . 2b | - - 1 ."),
+        ("Verdichtung", "stab", "1 . . . | 1 . 2b . | 1 2b 3 . | 1 2b 3 4#"),
+        ("Spiegel im Nebel", "stab", "1 . 5b . | . 5 . . | . . 5 . | . 5b . 1"),
+        ("Zwei kurz eine lange", "stab", "1 1 5b - | - - . . | 1 1 5 - | - - . ."),
+        ("Fernruf", "lang", ". . . . | . . 5 - | - - - - | - - . . | . . . . | . . 1 - | - - - - | - - . ."),
+        ("Gegenzeit", "stab", ". 1 . . | . 5b . . | . 1 . . | . 4# . ."),
+        ("Herzschlag", "stab", "1 1 . . | . . . . | 1 1 . . | . . 5b ."),
+        # (Dark Psy kannte bis 1.58 nur drei lange und keinen einzigen singbaren Haken – „Ruf“ und „Rolling-Arp“ hatten darum
+        #  nur drei Motive zur Wahl; diese acht füllen die Lücke, ohne dem Stil sein Finsteres zu nehmen)
+        ("Nebelbogen", "lang", "5 - - - | - - - - | 4# - - - | - - - - | 5 - - - | - - - - | 1 - - - | - - - -"),
+        ("Aus der Tiefe", "lang", "-2 - - - | - - - - | 1 - - - | - - - - | 3 - - - | - - 2b - | 1 - - - | - - - -"),
+        ("Letzter Atem", "lang", "8 - - - | - - - - | - - 7b - | 5 - - - | - - - - | - - 4# - | 5 - - - | - - - -"),
+        ("Hohler Ruf", "lang", "1 - - - | - - - - | . . . . | . . 5b~ 5 | 8 - - - | - - - - | . . . . | . . . ."),
+        ("Finsterer Haken", "hook", "1 . 1 . | 5b . 5 . | 1 . 1 . | 4# . 3 ."),
+        ("Krähenruf", "hook", "8 . 5 . | 4# . 5 . | 8 . 5 . | 3 . 1 ."),
+        ("Schaukel im Dunkeln", "hook", "1 - 2b - | 3 - - - | 1 - 2b - | 5b - - - | 1 - 2b - | 3 - 4# - | 5 - - - | 1 - - -"),
+        ("Dunkle Terzen", "hook", "5 . 3 . | 1 . 3 . | 5 . 3 . | 2b . 1 ."),
+    ],
+    "core": [
+        ("Drei-drei-zwei weit", "hook", "1 - - 5 | - - 3 - | 8 - - 5 | - - 1 -"),
+        ("Auftakt zur Klage", "lang", ". . . 5 | 8 - - - | - - - - | - - 7 - | . . . 5 | 3 - - - | - - 2 - | 1 - - -"),
+        ("Punktierter Sturz", "lang", "10 - - 8 | - - - - | 5 - - 3 | - - - - | 8 - - 5 | - - - - | 3 - - 1 | - - - -"),
+        ("Nur das Und", "hook", ". . 1 . | . . 5 . | . . 8 . | . . 5 ."),
+        ("Pochen der Raserei", "hypno", "1 . 1 1 | . 1 . . | 1 . 1 1 | . 1 . ."),
+        ("Pendel am Abgrund", "hypno", "5 - - - | - - - - | 3 - - - | - - - - | 5 - - - | - - - - | 3 - - - | - - - -"),
+        ("Loch in der Klage", "lang", "8 - - - | - - 7 - | . . . . | . . . . | 5 - - - | - - 3 - | 2 - - - | 1 - - -"),
+        ("Bindung ins Leere", "hook", ". . . 8 | - - 5 . | . . . 3 | - - 1 ."),
+        ("Verdichtung zum Gipfel", "hook", "1 - - - | 1 - 3 - | 1 3 5 - | 1 3 5 8"),
+        ("Spiegel der Nacht", "hook", "1 . 5 . | . 8 . . | . . 8 . | . 5 . 1"),
+        ("Zwei kurz eine lange", "hook", "5 5 8 - | - - . . | 3 3 5 - | - - . ."),
+        ("Später Aufschrei", "lang", ". . . . | . . . . | 10 - - - | - - - - | - - 8 - | 5 - - - | - - 3 - | 1 - - -"),
+        ("Atemzug", "lang", "5 - - - | - - - - | - - - - | . . . . | 3 - - - | - - - - | 1 - - - | . . . ."),
+    ],
+    "hitech": [
+        ("Drei-drei-zwei klein", "zwitscher", "8 . . 12 | . . 8 . | 10 . . 12 | . . 8 ."),
+        ("Auftakt-Piep", "zwitscher", ". . . 5 | 8* . . . | . . . 3 | 8* . . ."),
+        ("Punktiertes Flirren", "zwitscher", "12 - - 10 | 8 - - . | 10 - - 8 | 5 - - ."),
+        ("Nur das Und", "zwitscher", ". . 8 . | . . 10 . | . . 12 . | . . 8 ."),
+        ("Pochen schnell", "zwitscher", "8 . 8 8 | . 8 . . | 8 . 8 8 | . 8 . ."),
+        ("Pendel klein", "zwitscher", "8 . . . | 10 . . . | 8 . . . | 10 . . ."),
+        ("Loch im Funkeln", "zwitscher", "8 10 12 . | 10 . 8 . | . . . . | . . . . | 8 10 12 . | 15 . 12 . | 10 . 9 . | 8 . . ."),
+        ("Bindung klein", "zwitscher", ". . . 10 | - - 8 . | . . . 12 | - - 8 ."),
+        ("Verdichtung klein", "zwitscher", "8 . . . | 8 . 10 . | 8 10 12 . | 8 10 12 15"),
+        ("Spiegel klein", "zwitscher", "8 . 10 . | . 12 . . | . . 12 . | . 10 . 8"),
+        ("Zwei kurz eine lang", "zwitscher", "8 8 12 - | - - . . | 10 10 15 - | - - . ."),
+        ("Später Funke", "zwitscher", ". . . . | . . 12* . | . . . . | . . 8 ."),
+    ],
+    "techno": [
+        ("Drei-drei-zwei hypno", "hypno", "1 . . 5 | . . 1 . | 1 . . 5 | . . 1 ."),
+        ("Auftakt-Puls", "hypno", ". . . 5 | 1 - - . | . . . 5 | 1 - - ."),
+        ("Punktierter Puls", "hypno", "5 - - 3 | 1 - - . | 5 - - 3 | 1 - - ."),
+        ("Nur das Und", "hypno", ". . 1 . | . . 1 . | . . 5 . | . . 1 ."),
+        ("Pochen", "hypno", "1 . 1 1 | . 1 . . | 1 . 1 1 | . 1 . ."),
+        ("Pendel acht Takte", "hypno", "1 - - - | - - - - | 2 - - - | - - - - | 1 - - - | - - - - | 2 - - - | - - - -"),
+        ("Loch in der Schleife", "hypno", "1 . . 5 | . . 1 . | . . . . | . . . . | 1 . . 5 | . . 3 . | 2 . . . | 1 . . ."),
+        ("Bindung", "hypno", ". . . 3 | - - 1 . | . . . 5 | - - 1 ."),
+        ("Verdichtung", "hypno", "1 . . . | 1 . 1 . | 1 1 1 . | 1 1 1 1"),
+        ("Spiegel", "hypno", "1 . 3 . | . 5 . . | . . 5 . | . 3 . 1"),
+        ("Zwei kurz eine lange", "hook", "1 1 5 - | - - . . | 1 1 3 - | - - . ."),
+        ("Später Ton", "hypno", ". . . . | . . 1 - | - - - - | - - . . | . . . . | . . 5 - | - - - - | - - . ."),
+    ],
+    "acid": [
+        ("Drei-drei-zwei sauer", "riff", "1! . . 5 | . . 1~ . | 3 . . 5 | . . 1~ ."),
+        ("Auftakt-Säure", "riff", ". . . 5~ | 1! - - . | . . . 3~ | 1! - - ."),
+        ("Punktierte Säure", "riff", "8! - - 7~ | 5 - - . | 3! - - 2~ | 1 - - ."),
+        ("Nur das Und", "riff", ". . 1! . | . . 5~ . | . . 3! . | . . 1~ ."),
+        ("Pochen sauer", "riff", "1! . 1 1 | . 1~ . . | 1! . 1 1 | . 1~ . ."),
+        ("Pendel sauer", "riff", "1! - - - | 8~ - - - | 1! - - - | 8~ - - -"),
+        ("Loch in der Linie", "riff", "1! . 3 5 | 3~ . 1 . | . . . . | . . . . | 1! . 3 5 | 8~ . 5 . | 3 . 2 . | 1 . . ."),
+        ("Bindung sauer", "riff", ". . . 5~ | - - 1! . | . . . 3~ | - - 1! ."),
+        ("Verdichtung sauer", "riff", "1! . . . | 1 . 3~ . | 1 3 5~ . | 1 3 5 8~"),
+        ("Spiegel sauer", "riff", "1! . 3 . | . 5~ . . | . . 5 . | . 3~ . 1"),
+        ("Zwei kurz eine lange", "riff", "1! 1 5~ - | - - . . | 3! 3 8~ - | - - . ."),
+        ("Spätes Quietschen", "riff", ". . . . | . . 8! - | - 7~ 5 . | . . . ."),
+    ],
+    "tekk": [
+        ("Drei-drei-zwei Hupe", "hupe", "1 . . 5 | . . 1 . | 3 . . 5 | . . 1 ."),
+        ("Auftakt-Fanfare", "hook", ". . . 5 | 8 - - . | . . . 3 | 5 - - ."),
+        ("Punktierte Hupe", "hupe", "5 - - 3 | 1 - - . | 8 - - 7 | 5 - - ."),
+        ("Nur das Und", "hupe", ". . 1 . | . . 5 . | . . 8 . | . . 5 ."),
+        ("Pochen", "hupe", "1 . 1 1 | . 1 . . | 1 . 1 1 | . 1 . ."),
+        ("Pendel", "hupe", "5 - - - | 8 - - - | 5 - - - | 8 - - -"),
+        ("Loch vor dem Knall", "hook", "1 . 3 5 | 3 . 1 . | . . . . | . . . . | 1 . 3 5 | 8 . 5 . | 3 . 2 . | 1 . . ."),
+        ("Bindung", "hook", ". . . 5 | - - 1 . | . . . 3 | - - 1 ."),
+        ("Verdichtung", "hook", "1 . . . | 1 . 3 . | 1 3 5 . | 1 3 5 8"),
+        ("Spiegel", "hook", "1 . 3 . | . 5 . . | . . 5 . | . 3 . 1"),
+        ("Zwei kurz eine lange", "hook", "1 1 5 - | - - . . | 3 3 8 - | - - . ."),
+        ("Später Ruf", "hook", ". . . . | . . 8 - | - - 5 . | . . . ."),
+    ],
+    "ambient": [
+        ("Drei-drei-zwei weich", "hook", "1 - - 5 | - - 3 - | 5 - - 8 | - - 5 -"),
+        ("Auftakt-Atem", "lang", ". . . 3 | 5 - - - | - - - - | - - - - | . . . 2 | 1 - - - | - - - - | - - - -"),
+        ("Punktierte Weite", "lang", "8 - - 7 | - - - - | 5 - - 3 | - - - - | 5 - - 4 | - - - - | 3 - - 1 | - - - -"),
+        ("Nur das Und", "glocke", ". . 5 . | . . 8 . | . . 10 . | . . 8 ."),
+        ("Pochen weich", "glocke", "5 . 5 5 | . 5 . . | 5 . 5 5 | . 5 . ."),
+        ("Pendel acht Takte", "lang", "5 - - - | - - - - | 6 - - - | - - - - | 5 - - - | - - - - | 6 - - - | - - - -"),
+        ("Loch in der Lichtung", "lang", "5 - - - | - - 3 - | . . . . | . . . . | 3 - - - | - - 2 - | 1 - - - | - - - -"),
+        ("Bindung", "glocke", ". . . 8 | - - 5 . | . . . 10 | - - 5 ."),
+        ("Verdichtung weich", "glocke", "5 . . . | 5 . 8 . | 5 8 10 . | 5 8 10 12"),
+        ("Spiegel", "glocke", "5 . 8 . | . 10 . . | . . 10 . | . 8 . 5"),
+        ("Zwei kurz eine lange", "hook", "3 3 5 - | - - . . | 1 1 3 - | - - . ."),
+        ("Später Tropfen", "glocke", ". . . . | . . . . | . . 10 . | . . . . | . . . . | . . . . | . . 5 . | . . . ."),
+    ],
+    "dub": [
+        ("Drei-drei-zwei Riddim", "hook", "1 . . 5 | . . 3 . | . . . . | . . . . | 1 . . 5 | . . 1 . | . . . . | . . . ."),
+        ("Auftakt-Melodica", "hook", ". . . 5 | 8 - - . | . . . . | . . . . | . . . 3 | 1 - - . | . . . . | . . . ."),
+        ("Punktierter Skank", "hook", "5 - - 3 | 1 - - . | . . . . | . . . . | 8 - - 7 | 5 - - . | . . . . | . . . ."),
+        ("Nur das Und", "hook", ". . 1 . | . . 5 . | . . . . | . . . . | . . 3 . | . . 1 . | . . . . | . . . ."),
+        ("Pochen im Hall", "hook", "5 . 5 5 | . . . . | . . . . | . . . . | 3 . 3 3 | . . . . | . . . . | . . . ."),
+        ("Pendel im Echo", "lang", "5 - - - | - - - - | . . . . | . . . . | 3 - - - | - - - - | . . . . | . . . ."),
+        ("Bindung", "hook", ". . . 5 | - - 1 . | . . . . | . . . . | . . . 3 | - - 1 . | . . . . | . . . ."),
+        ("Verdichtung", "hook", "1 . . . | 1 . 3 . | . . . . | . . . . | 1 3 5 . | 1 3 5 8 | . . . . | . . . ."),
+        ("Spiegel", "hook", "1 . 3 . | . 5 . . | . . . . | . . . . | . . 5 . | . 3 . 1 | . . . . | . . . ."),
+        ("Zwei kurz eine lange", "hook", "1 1 5 - | - - . . | . . . . | . . . . | 3 3 8 - | - - . . | . . . . | . . . ."),
+        ("Später Pfiff", "hook", ". . . . | . . 8 - | - - 5 . | . . . . | . . . . | . . . . | . . . . | . . . ."),
+    ],
+    "welle": [
+        ("Drei-drei-zwei Neon", "hook", "1 - - 5 | - - 3 - | 5 - - 8 | - - 5 -"),
+        ("Auftakt-Nachtfahrt", "hook", ". . . 5 | 8 - - - | - - 7 - | 5 - - - | . . . 3 | 5 - - - | - - 2 - | 1 - - -"),
+        ("Punktierte Nacht", "lang", "8 - - 7 | 5 - - - | 3 - - 2 | 1 - - -"),
+        ("Nur das Und", "arp", ". . 1 . | . . 5 . | . . 8 . | . . 5 ."),
+        ("Pochen kalt", "arp", "1 . 1 1 | . 1 . . | 5 . 5 5 | . 5 . ."),
+        ("Pendel", "lang", "5 - - - | - - - - | 3 - - - | - - - - | 5 - - - | - - - - | 3 - - - | - - - -"),
+        ("Loch im Neon", "hook", "1 . 3 5 | 3 . 1 . | . . . . | . . . . | 1 . 3 5 | 8 . 5 . | 3 . 2 . | 1 . . ."),
+        ("Bindung", "hook", ". . . 5 | - - 1 . | . . . 3 | - - 1 ."),
+        ("Verdichtung", "arp", "1 . . . | 1 . 3 . | 1 3 5 . | 1 3 5 8"),
+        ("Spiegel", "arp", "1 . 3 . | . 5 . . | . . 5 . | . 3 . 1"),
+        ("Zwei kurz eine lange", "hook", "3 3 5 - | - - . . | 1 1 3 - | - - . ."),
+        ("Später Horizont", "lang", ". . . . | . . 5 - | - - - - | - - . . | . . . . | . . 1 - | - - - - | - - . ."),
+    ],
+    "hiphop": [
+        ("Drei-drei-zwei Boom", "hook", "1 . . 5 | . . 3 . | 5 . . 8 | . . 5 ."),
+        ("Auftakt-Kiste", "hook", ". . . 5 | 3 - - . | . . . 2 | 1 - - ."),
+        ("Punktierter Staub", "hook", "5 - - 3 | 1 - - . | 8 - - 7 | 5 - - ."),
+        ("Nur das Und", "glocke", ". . 8 . | . . 5 . | . . 3 . | . . 5 ."),
+        ("Pochen", "glocke", "5 . 5 5 | . 5 . . | 5 . 5 5 | . 5 . ."),
+        ("Pendel", "hook", "3 - - - | 5 - - - | 3 - - - | 5 - - -"),
+        ("Loch im Beat", "hook", "1 . 3 5 | 3 . 1 . | . . . . | . . . . | 1 . 3 5 | 8 . 5 . | 3 . 2 . | 1 . . ."),
+        ("Bindung", "hook", ". . . 5 | - - 1 . | . . . 3 | - - 1 ."),
+        ("Verdichtung", "arp", "1 . . . | 1 . 3 . | 1 3 5 . | 1 3 5 8"),
+        ("Spiegel", "hook", "1 . 3 . | . 5 . . | . . 5 . | . 3 . 1"),
+        ("Zwei kurz eine lange", "hook", "1 1 5 - | - - . . | 3 3 8 - | - - . ."),
+        ("Später Haken", "hook", ". . . . | . . 8 - | - - 5 . | . . . ."),
+    ],
+}
+for _fam, _liste in _B_NEU.items():
+    _da = {n for n, _, _ in _B[_fam]}
+    _B[_fam] = _B[_fam] + [x for x in _liste if x[0] not in _da]
 BIBLIOTHEK = {fam: [Motiv(n, t, typ) for n, typ, t in liste] for fam, liste in _B.items()}
 try:                                     # Eingängigkeit (ab 1.40): Haken mit eigenem Rhythmus und die Auswahl des besten Kandidaten
     import ohrwurm
@@ -514,6 +692,11 @@ try:                                     # Eingängigkeit (ab 1.40): Haken mit e
         BIBLIOTHEK[_fam] += [Motiv(n, t, typ) for n, typ, t in _liste]
 except ImportError:                      # (ältere Handy-Fassung ohne ohrwurm.py: die Engine würfelt wie bis 1.39)
     ohrwurm = None
+try:                                     # Track-Charakter und Gedächtnis der letzten Würfe (ab 1.59)
+    import charakter as ch_mod
+    import gedaechtnis
+except ImportError:                      # pragma: no cover (ältere Handy-Fassung ohne die Dateien)
+    ch_mod = gedaechtnis = None
 
 # ---------------------------------------------------------------------------------------------------------
 # Zitate: gemeinfreie Melodien (Volkslieder, Kirchengesang, Klassik vor 1929), in die Leiter des Tracks übertragen und im
@@ -677,25 +860,29 @@ LEAD_HOCH = 84                                         # C6: höher sollen 95 % 
 LEAD_MITTE_TIEF = 68                                   # Gis4: tiefer soll die Mitte einer Synth-Melodie nach dem Herunterrücken nicht liegen
 
 # Lead-Arten je Stil (Gewichte)
+# Ab 1.59 hat jeder Stil mindestens vier Lead-Arten, die auch eine Aufnahme spielen kann, und die Gewichte sind flacher –
+# eine Lead-Art prägt den Klang eines Tracks mehr als alles andere, und drei davon dürfen nicht 80 % der Würfe decken.
 STIL_LEADS = {
-    "Psytrance": [("Rolling-Arp", 22), ("Acid-Riff", 18), ("Ruf", 14), ("Oktav-Hook", 16), ("Echo-Antwort", 14), ("Gate-Pad", 8)],
-    "Psy-Bounce": [("Acid-Riff", 26), ("Oktav-Hook", 26), ("Echo-Antwort", 18), ("Hupe", 14), ("Rolling-Arp", 16)],
-    "Dark Psy": [("Stab-Reibung", 26), ("Kletterer", 24), ("Rückwärts", 16), ("Echo-Antwort", 12), ("Ruf", 12), ("Rolling-Arp", 10)],
-    "Psycore": [("Raser", 45), ("Tragend", 40), ("Ruf", 15)],
-    "Hi-Tech": [("Zwitscher", 54), ("Oktav-Hook", 22), ("Rolling-Arp", 8), ("Echo-Antwort", 16)],
-    "Techno": [("Hypno", 60), ("Echo-Antwort", 20), ("Oktav-Hook", 20)],
-    "Acid": [("Acid-Riff", 80), ("Hypno", 20)],
-    "Tekk": [("Lead-Hook", 40), ("Hupe", 35), ("Oktav-Hook", 25)],
-    "Hardtekk": [("Lead-Hook", 45), ("Hupe", 40), ("Oktav-Hook", 15)],
-    "Ambient-Techno": [("Singend", 40), ("Glocken", 40), ("Echo-Antwort", 20)],
-    "Downtempo": [("Singend", 50), ("Glocken", 25), ("Loop-Motiv", 25)],
+    "Psytrance": [("Rolling-Arp", 20), ("Acid-Riff", 16), ("Ruf", 14), ("Oktav-Hook", 16), ("Echo-Antwort", 14), ("Gate-Pad", 8),
+                  ("Tragend", 10), ("Lead-Hook", 8)],
+    "Psy-Bounce": [("Acid-Riff", 24), ("Oktav-Hook", 22), ("Echo-Antwort", 18), ("Hupe", 14), ("Rolling-Arp", 14), ("Lead-Hook", 10)],
+    "Dark Psy": [("Stab-Reibung", 22), ("Kletterer", 20), ("Rückwärts", 14), ("Echo-Antwort", 12), ("Ruf", 12), ("Rolling-Arp", 8),
+                 ("Oktav-Hook", 12), ("Tragend", 8)],
+    "Psycore": [("Raser", 32), ("Tragend", 28), ("Ruf", 14), ("Klage", 14), ("Oktav-Hook", 10)],
+    "Hi-Tech": [("Zwitscher", 38), ("Oktav-Hook", 20), ("Rolling-Arp", 8), ("Echo-Antwort", 16), ("Lead-Hook", 10), ("Tragend", 8)],
+    "Techno": [("Hypno", 48), ("Echo-Antwort", 18), ("Oktav-Hook", 18), ("Loop-Motiv", 10), ("Stab-Reibung", 6)],
+    "Acid": [("Acid-Riff", 74), ("Hypno", 18), ("Oktav-Hook", 8)],
+    "Tekk": [("Lead-Hook", 34), ("Hupe", 30), ("Oktav-Hook", 22), ("Echo-Antwort", 8), ("Glocken", 6)],
+    "Hardtekk": [("Lead-Hook", 40), ("Hupe", 34), ("Oktav-Hook", 16), ("Echo-Antwort", 10)],
+    "Ambient-Techno": [("Singend", 32), ("Glocken", 32), ("Echo-Antwort", 18), ("Tragend", 10), ("Hypno", 8)],
+    "Downtempo": [("Singend", 38), ("Glocken", 22), ("Loop-Motiv", 22), ("Klage", 10), ("Tragend", 8)],
     "Dub": [("Melodica", 45), ("Echo-Antwort", 20), ("Singend", 15), ("Bläsersatz", 12), ("Glocken", 8)],
-    "Dub-Techno": [("Glocken", 40), ("Singend", 30), ("Hypno", 30)],
-    "Synthwave": [("Synth-Hook", 60), ("Synth-Arp", 40)],
-    "Darkwave": [("Klage", 50), ("Kalt-Arp", 30), ("Synth-Hook", 20)],
-    "Hip-Hop": [("Loop-Motiv", 60), ("Singend", 20), ("Trap-Glocke", 20)],
-    "Dubstep": [("Trap-Glocke", 50), ("Singend", 50)],
-    "Glitch-Hop": [("Chip-Arp", 50), ("Loop-Motiv", 50)],
+    "Dub-Techno": [("Glocken", 32), ("Singend", 26), ("Hypno", 26), ("Tragend", 10), ("Echo-Antwort", 6)],
+    "Synthwave": [("Synth-Hook", 46), ("Synth-Arp", 32), ("Singend", 12), ("Glocken", 10)],
+    "Darkwave": [("Klage", 40), ("Kalt-Arp", 26), ("Synth-Hook", 18), ("Singend", 10), ("Glocken", 6)],
+    "Hip-Hop": [("Loop-Motiv", 46), ("Singend", 18), ("Trap-Glocke", 18), ("Glocken", 10), ("Klage", 8)],
+    "Dubstep": [("Trap-Glocke", 40), ("Singend", 40), ("Loop-Motiv", 12), ("Klage", 8)],
+    "Glitch-Hop": [("Chip-Arp", 42), ("Loop-Motiv", 42), ("Trap-Glocke", 10), ("Hupe", 6)],
 }
 # Dub: Bläser spielen Sätze, Gezupftes und Geschlagenes klingt aus (keine langen Haltetöne), Flöte und Shehnai singen
 DUB_LEADS = {"Melodica": [("Melodica", 60), ("Echo-Antwort", 25), ("Singend", 15)],
@@ -711,21 +898,37 @@ BAU_LEAD = {"Erzähler": ("Tragend", "Ruf", "Singend", "Klage", "Synth-Hook", "L
             "Weite": ("Echo-Antwort", "Glocken", "Ruf", "Klage", "Melodica"),
             "Gesang": ("Synth-Hook", "Singend", "Lead-Hook", "Tragend", "Klage")}
 # Lead-Arten, die ein Instrument (Aufnahme statt Synth) gut spielen kann – schnelle Figuren bleiben dem Synth
+# Welche Lead-Arten auch eine Aufnahme spielen kann (die schnellen Sechzehntel-Figuren bleiben dem Synth). Ab 1.59 kommen
+# „Kletterer“ und „Hypno“ dazu: ein chromatisches Klettermotiv und eine Sequenz aus ein bis drei Tönen kann jedes Instrument
+# spielen. Gemessen war das der Grund dafür, dass die drei häufigsten Lead-Arten 80 % der Dark-Psy-Würfe deckten – in den
+# Würfel-Arten mit Aufnahme (zusammen rund 84 % der Würfe) blieben dort nur DREI Lead-Arten übrig.
 FUER_INSTRUMENT = ("Ruf", "Oktav-Hook", "Echo-Antwort", "Tragend", "Lead-Hook", "Melodica", "Bläsersatz", "Singend", "Glocken", "Synth-Hook", "Klage",
-                   "Loop-Motiv", "Trap-Glocke", "Kalt-Arp", "Hupe", "Stab-Reibung")
+                   "Loop-Motiv", "Trap-Glocke", "Kalt-Arp", "Hupe", "Stab-Reibung", "Kletterer", "Hypno")
 # Familien, deren Bass in Sechzehnteln rollt: dort sitzt keine einzelne Note auf einer Bass-Nebennote
 ROLL_STILE = ("Psytrance", "Dark Psy", "Psycore", "Hi-Tech")
 
 # Formen für vier Takte (A = Motiv, B = zweiter Takt/Fortsetzung, C = Antwort, die nach Hause kommt, A' = A mit offenem Ende,
 # S = Sequenz (A eine Stufe höher), U = Umkehrung)
+# Phrasen-Formen (vier Takte, je Takt ein Baustein). Bausteine: A das Motiv · B sein zweiter Takt · C die Antwort, schließt ·
+# A' offen · B' schließt · S Sequenz aufwärts · T Sequenz abwärts · U Umkehrung · K Krebs · L ausgedünnt · V verziert ·
+# R nur der Rhythmus auf einem Ton · D Diminution (zweimal halb so lang) · G Augmentation (doppelt so lang) · W um ein Achtel
+# versetzt · P Pause (ein ganzer Takt Stille – Pausen gehören zur Gestalt). Ab 1.59: aus drei bis vier Formen je Familie
+# wurden zehn bis zwölf.
 FORMEN = {
-    "psy": [("A A A C", 30), ("A B A C", 30), ("A A' A C", 20), ("A S A C", 20)],
-    "techno": [("A A A A'", 45), ("A A A C", 35), ("A A' A A", 20)],
-    "tekk": [("A B A C", 40), ("A A' A C", 30), ("A B A B'", 30)],
-    "ruhig": [("A B A C", 45), ("A B C A'", 25), ("A S A C", 30)],
-    "welle": [("A B A C", 50), ("A A' A C", 30), ("A U A C", 20)],
-    "hiphop": [("A A A C", 50), ("A A' A A", 30), ("A B A C", 20)],
-    "dub": [("A B A C", 50), ("A A' A C", 50)],
+    "psy": [("A A A C", 20), ("A B A C", 20), ("A A' A C", 14), ("A S A C", 14), ("A K A C", 10), ("A A P C", 8),
+            ("A B A W", 8), ("A L A S", 8), ("A V A C", 8), ("A A T C", 6), ("A R A C", 5), ("A D A C", 5)],
+    "techno": [("A A A A'", 24), ("A A A C", 20), ("A A' A A", 12), ("A A R A", 10), ("A P A A'", 8), ("A A L A", 8),
+               ("A W A A'", 8), ("A A A R", 6), ("A G A C", 5), ("A A K A", 5)],
+    "tekk": [("A B A C", 22), ("A A' A C", 18), ("A B A B'", 16), ("A K A B'", 10), ("A V A C", 9), ("A A P C", 8),
+             ("A S A C", 8), ("A B A W", 7), ("A D A C", 5), ("A L A S", 5)],
+    "ruhig": [("A B A C", 24), ("A B C A'", 14), ("A S A C", 16), ("A P A C", 10), ("A G A C", 10), ("A L A S", 8),
+              ("A B P C", 8), ("A V A C", 7), ("A K A C", 6), ("A A T C", 5)],
+    "welle": [("A B A C", 26), ("A A' A C", 16), ("A U A C", 12), ("A K A C", 9), ("A V A C", 9), ("A S A C", 8),
+              ("A B A W", 7), ("A L A S", 6), ("A A P C", 6), ("A G A C", 5)],
+    "hiphop": [("A A A C", 26), ("A A' A A", 16), ("A B A C", 14), ("A A P C", 10), ("A L A S", 8), ("A A R A", 8),
+               ("A W A A'", 7), ("A V A C", 6), ("A D A C", 5), ("A K A C", 5)],
+    "dub": [("A B A C", 28), ("A A' A C", 22), ("A A P C", 12), ("A L A C", 10), ("A V A C", 9), ("A K A C", 8),
+            ("A B P C", 7), ("A G A C", 6)],
 }
 STIL_FORM = {"Psytrance": "psy", "Psy-Bounce": "psy", "Dark Psy": "psy", "Psycore": "ruhig", "Hi-Tech": "psy", "Techno": "techno",
              "Acid": "techno", "Tekk": "tekk", "Hardtekk": "tekk", "Ambient-Techno": "ruhig", "Downtempo": "ruhig", "Dub": "dub",
@@ -808,6 +1011,84 @@ def _antwort(noten, r):
     return raus
 
 
+# ---- Motiv-Verwandlungen (ab 1.59): die Bausteine der Phrasen-Formen ----
+def _krebs(noten, laenge=16):
+    """Krebs: der Takt rückwärts – aus lang–kurz wird kurz–lang, die Gestalt bleibt zu erkennen"""
+    if not noten:
+        return noten
+    ein = sorted(n["p"] for n in noten)
+    ende = max(n["p"] + max(1, n["d"]) for n in noten)
+    raus = []
+    for n in sorted(noten, key=lambda x: x["p"]):
+        raus.append(dict(n, p=max(0, min(laenge - 1, ende - n["p"] - max(1, n["d"])))))
+    raus.sort(key=lambda x: x["p"])
+    for i, n in enumerate(raus):                           # Dauern an die neuen Abstände anpassen
+        bis = raus[i + 1]["p"] if i + 1 < len(raus) else laenge
+        n["d"] = max(1, min(n["d"], bis - n["p"]))
+    return [n for n in raus if n["p"] < laenge] or [dict(noten[0], p=ein[0])]
+
+
+def _lichtung(noten):
+    """Ausdünnen: nur die Töne auf den Vierteln bleiben, sie klingen dafür länger (aus einem Lauf wird ein Gerüst)"""
+    stark = [dict(n) for n in sorted(noten, key=lambda x: x["p"]) if n["p"] % 4 == 0] or [dict(min(noten, key=lambda x: x["p"]))]
+    for i, n in enumerate(stark):
+        bis = stark[i + 1]["p"] if i + 1 < len(stark) else 16
+        n["d"] = max(1, bis - n["p"])
+    return stark
+
+
+def _verzieren(noten, r):
+    """Verzieren: vor einen gehaltenen Ton kommt seine Nebennote (Vorschlag) – aus wenigen Tönen wird eine Figur"""
+    raus, ein = [], {n["p"] for n in noten}
+    for n in sorted(noten, key=lambda x: x["p"]):
+        if n["d"] >= 3 and n["p"] + 1 not in ein and n["p"] + n["d"] - 1 > n["p"] + 1 and not n["z"]:
+            raus.append(dict(n, d=max(1, n["d"] - 2)))
+            raus.append(_n(n["p"] + max(1, n["d"] - 2), 1, n["s"] + r.choice([1, -1, 2]), grund="wechselnote"))
+            raus.append(_n(n["p"] + max(1, n["d"] - 1), 1, n["s"], grund="motiv"))
+        else:
+            raus.append(dict(n))
+    return sorted(raus, key=lambda x: x["p"])
+
+
+def _ein_ton(noten):
+    """Nur der Rhythmus, auf einem einzigen Ton – der Haken lebt dann allein von seiner Gestalt"""
+    if not noten:
+        return noten
+    s0 = min(noten, key=lambda n: n["p"])["s"]
+    return [dict(n, s=s0, c=0) for n in noten]
+
+
+def _diminution(noten):
+    """Diminution: das Motiv halb so lang – es passt zweimal in den Takt"""
+    halb = [dict(n, p=n["p"] // 2, d=max(1, n["d"] // 2)) for n in sorted(noten, key=lambda x: x["p"]) if n["p"] // 2 < 8]
+    raus, da = [], set()
+    for n in halb:
+        if n["p"] in da:
+            continue
+        da.add(n["p"])
+        raus.append(n)
+    return raus + [dict(n, p=n["p"] + 8) for n in raus]
+
+
+def _augmentation(noten):
+    """Augmentation: das Motiv doppelt so lang – nur die erste Hälfte, jeder Ton hält doppelt"""
+    raus = [dict(n, p=n["p"] * 2, d=max(2, n["d"] * 2)) for n in sorted(noten, key=lambda x: x["p"]) if n["p"] * 2 < 16]
+    for i, n in enumerate(raus):
+        bis = raus[i + 1]["p"] if i + 1 < len(raus) else 16
+        n["d"] = max(1, min(n["d"], bis - n["p"]))
+    return raus
+
+
+def _versetzt(noten, d=2, laenge=16):
+    """Im Takt verschoben: derselbe Haken, aber ein Achtel später – er greift anders ins Raster"""
+    raus = [dict(n, p=(n["p"] + d) % laenge) for n in noten]
+    raus.sort(key=lambda x: x["p"])
+    for i, n in enumerate(raus):
+        bis = raus[i + 1]["p"] if i + 1 < len(raus) else laenge
+        n["d"] = max(1, min(n["d"], bis - n["p"]))
+    return raus
+
+
 def phrase(motiv, form, r, zitat=False):
     """Motiv + Form → Noten über vier Takte (64 Schritte)"""
     alle = _aus_motiv(motiv, zitat)
@@ -820,7 +1101,12 @@ def phrase(motiv, form, r, zitat=False):
         return A + _an(B_, 16) + _an(A, 32) + _an(_zu(B_), 48)
     leer_b = motiv.takte >= 2 and not B                     # (zweiter Takt leer – Platz fürs Echo: die Antwort kommt im vierten Takt)
     teile = {"A": A, "B": _offen(B) if motiv.takte < 2 else B, "C": _zu(_antwort(A, r)) if (motiv.takte < 2 or leer_b) else _zu(B),
-             "A'": _offen(A), "B'": _zu(B), "S": _offen(_transp(A, r.choice([1, 2]))), "U": _offen(_umkehren(A))}
+             "A'": _offen(A), "B'": _zu(B), "S": _offen(_transp(A, r.choice([1, 2]))), "U": _offen(_umkehren(A)),
+             # ab 1.59: mehr Verwandlungen – Krebs, Ausdünnen, Verzieren, ein Ton, Diminution, Augmentation, Versatz, Pause,
+             # Sequenz abwärts. Sie machen aus demselben Motiv eine andere Gestalt, ohne das Motiv zu verlassen.
+             "K": _offen(_krebs(A)), "L": _lichtung(A), "V": _offen(_verzieren(A, r)), "R": _ein_ton(A),
+             "D": _offen(_diminution(A)), "G": _augmentation(A), "W": _offen(_versetzt(A, r.choice([2, 2, 4]))),
+             "P": [], "T": _offen(_transp(A, r.choice([-1, -2])))}
     raus = []
     for t, x in enumerate(form.split()):
         raus += _an(_kopie(teile.get(x, A)), 16 * t)
@@ -1420,6 +1706,13 @@ def _lage_deckeln(p):
     q["okt"] = okt
 
 
+# Grenzen für den Geschmack und die Wiederholung (ab 1.59): „gut“ hebt an, schließt aber nichts aus; dieselbe Lead-Art kommt
+# nicht gleich wieder. LEAD_SPERRE: so viele der letzten Würfe werden angesehen.
+LEAD_SPERRE = 3
+LEAD_GLEICH = 0.12                      # dieselbe Lead-Art wie im letzten Wurf
+LEAD_NAH = 0.5                          # eine aus den letzten Würfen
+
+
 def _geschmack_gewicht(stil, lead):
     """Track-Bewertungen „Melodie“ (Wurfkarte): Lead-Arten, die in diesem Stil mehrfach schlecht waren, kommen seltener."""
     try:
@@ -1442,8 +1735,23 @@ def _lead_waehlen(p, stil, r, synth):
                 if _geschmack_gewicht(stil, a) < 0.5 and len(arten) > 1:
                     continue                                   # in diesem Stil mehrfach schlecht bewertet: die Bauart erzwingt sie nicht mehr
                 return a
-    # (ohne Bewertungen sind alle Faktoren 1 – der Würfel rollt dann genau wie bisher)
-    return r.choices([a for a, _ in arten], [w * _geschmack_gewicht(stil, a) for a, w in arten])[0]
+    # Gedächtnis (ab 1.59): dieselbe Lead-Art soll nicht in Folge kommen. Gemessen deckten die drei häufigsten Lead-Arten
+    # 77,5 % der Dark-Psy-Würfe; eine Lead-Art prägt den Klang eines Tracks mehr als alles andere.
+    letzte = []
+    if gedaechtnis is not None:
+        try:
+            letzte = [str(x.get("lead") or "") for x in reversed(gedaechtnis.hooks(stil))][:LEAD_SPERRE]
+        except Exception:
+            letzte = []
+    gew = []
+    for a, w in arten:
+        f = w * _geschmack_gewicht(stil, a)
+        if letzte and a == letzte[0]:
+            f *= LEAD_GLEICH                               # direkt noch einmal: nur noch ein Achtel so oft
+        elif a in letzte:
+            f *= LEAD_NAH                                  # in den letzten Würfen schon dagewesen: halb so oft
+        gew.append(max(0.01, f))
+    return r.choices([a for a, _ in arten], gew)[0]
 
 
 def _art_wuerfel(r):
@@ -1511,9 +1819,18 @@ def _reibt_fuer(p):
     return reibt
 
 
-def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, reibt):
-    """Ein Hook-Kandidat: Motiv, Phrasen-Formen und Spielweise aus einem eigenen Würfel – dazu der Hook, wie er im vollen Teil klänge
-    (Figur, Atemzug, gerichtet), damit ohrwurm.waehlen() ihn bewerten kann."""
+# Auf welchem Akkordton der Haken anfängt (ab 1.59). Gemessen begann in 33 von 40 Dark-Psy-Würfen die Melodie auf dem
+# Grundton und in 38 von 40 auf der Eins – das war der größte einzelne Grund dafür, dass die Melodien einander glichen.
+LAGEN = ((0, 50), (2, 30), (4, 20))                        # Grundton · Terz · Quinte (diatonische Stufen – bleibt Akkordton)
+# Wo der Haken einsetzt. „auftakt“ zieht ihn vor die Eins (im Schleifen-Raster: er wandert ans Ende), „nach“ setzt ihn eine
+# Sechzehntel/ein Achtel später, „synkope“ auf ein ungerades Achtel. Wie oft etwas anderes als die Eins kommt, sagt der
+# Track-Charakter (charakter.regler „start_frei“).
+ANFAENGE = ("eins", "auftakt", "nach", "synkope")
+
+
+def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, reibt, reg=None):
+    """Ein Hook-Kandidat: Motiv, Lage, Einsatz, Phrasen-Formen und Spielweise aus einem eigenen Würfel – dazu der Hook, wie er im
+    vollen Teil klänge (Figur, Atemzug, gerichtet), damit ohrwurm.waehlen() ihn bewerten kann."""
     r = _random.Random(f"{stil}/{saat}/melodie/{art}/{k}")
     la = LEADARTEN[art]
     fig = la["fig"]
@@ -1526,12 +1843,25 @@ def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, re
     else:
         motiv = r.choice(motive_fuer(stil, la["typen"]))
     formen = FORMEN[STIL_FORM.get(stil, "psy")]
-    form = ("A B A B" if motiv.takte >= 2 else "A A A A") if "Hypnose" in bau else r.choices([f for f, _ in formen], [w for _, w in formen])[0]
+    pausen = float((reg or {}).get("pausen", 1.0))          # sparsame Charaktere mögen Formen mit einem Pausen-Takt
+    gew = [w * (pausen if (" P" in f or f.endswith(" R") or " R " in f) else 1.0) for f, w in formen]
+    form = ("A B A B" if motiv.takte >= 2 else "A A A A") if "Hypnose" in bau else r.choices([f for f, _ in formen], gew)[0]
     form2 = r.choice([f for f, _ in formen if f != form] or [form])
     if "Hypnose" in bau:
         form2 = "A B A B'" if motiv.takte >= 2 else "A A A A'"
     ger = phrase(motiv, form, r, bool(zitat))
     ger2 = phrase(motiv, form2, r, bool(zitat)) if not zitat or motiv.takte < 4 else _kopie(ger)
+    # Lage und Einsatz dieses Kandidaten (nie bei einem Zitat – das bringt seine eigene Gestalt mit)
+    lage_st, anfang, versatz = 0, "eins", 0
+    if not zitat:
+        frei = float((reg or {}).get("start_frei", 0.5))
+        lage_st = r.choices([x for x, _ in LAGEN], [w for _, w in LAGEN])[0]
+        if lage_st:
+            ger, ger2 = _transp(ger, lage_st), _transp(ger2, lage_st)
+        anfang = r.choices(ANFAENGE, [100.0 - 62.0 * frei, 22.0 * frei, 24.0 * frei, 16.0 * frei])[0]
+        versatz = {"eins": 0, "auftakt": -r.choice([2, 3, 4]), "nach": r.choice([1, 2]), "synkope": r.choice([3, 6])}[anfang]
+        if versatz:
+            ger, ger2 = _versetzt(ger, versatz, 64), _versetzt(ger2, versatz, 64)
     art_r = _art_wuerfel(r)
     art_r["gleiten"] = la.get("gleiten", 0.0)
     if stil == "Acid":
@@ -1544,7 +1874,8 @@ def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, re
     if fig not in ("arp16", "raser", "gatepad", "akkord_arp") and not roll:
         hook = _atmen(hook, 64)
     hook = richten(hook, skala, neben, bass_toene, reibt)
-    return dict(motiv=motiv, form=form, ger=ger, ger2=ger2, art_r=art_r, fig=fig, hook=hook, r=r, saat_figur=saat_figur)
+    return dict(motiv=motiv, form=form, ger=ger, ger2=ger2, art_r=art_r, fig=fig, hook=hook, r=r, saat_figur=saat_figur,
+                lage=lage_st, anfang=anfang, versatz=versatz)
 
 
 # (im Dub gehört das Intro dem Riddim – die Melodica kommt mit ihrem Einsatz; die Wellen beginnen mit der ganzen Linie oder gar nicht)
@@ -1580,6 +1911,15 @@ def _andeuten(p, stil, ger, kand, art_r, skala, lage, hoechstens=4):
         schreiben(mu, noten, 64, skala, 0.62, lage)
 
 
+def _hook_merkmal(kand):
+    """Der Merkzettel eines Hook-Kandidaten – dieselben Felder wie gedaechtnis.eintrag, damit ohrwurm.abstand beides vergleicht."""
+    noten = sorted(kand["hook"], key=lambda n: n["p"])
+    stufen = [n["s"] for n in noten]
+    return {"onsets": [n["p"] for n in noten],
+            "kontur": "".join("+" if b > a else ("-" if b < a else "0") for a, b in zip(stufen, stufen[1:])),
+            "motiv": kand["motiv"].name, "lead": "", "lage": kand.get("lage", 0), "anfang": kand.get("anfang", "eins")}
+
+
 def satz(p, stil, saat=None):
     """Die Melodie (Spur 6, intern 5) aller Variationen neu setzen. Welche Variationen eine Melodie haben, bleibt, wie Plan, Bauart und
     Würfel-Art es vorgegeben haben; was sie spielen, kommt von hier. Eigener Würfel – der Rest des Wurfs bleibt, wie er war."""
@@ -1611,6 +1951,8 @@ def satz(p, stil, saat=None):
     bau = str(p.get("bau") or "")
     # Eingängigkeit (ab 1.40): mehrere Kandidaten (Motiv, Phrasen-Form, Spielweise) würfeln, den Hook jedes Kandidaten so setzen, wie er
     # im vollen Teil klingt, und den besten nehmen – fest je Saat. Ein Zitat bleibt, wie es ist (ein Kandidat).
+    reg = ch_mod.fuer(p) if ch_mod is not None else None
+    gedacht = gedaechtnis.hooks(stil) if gedaechtnis is not None else []
     mu2 = p["muster"][2] if len(p["muster"]) > 2 else None
     bass2 = mu2["spuren"][4] if mu2 else []
     n2 = mu2["len"] if mu2 else 0
@@ -1620,10 +1962,11 @@ def satz(p, stil, saat=None):
 
     def bester(art_):
         anzahl = 1 if (zitat or ohrwurm is None) else ohrwurm.KANDIDATEN
-        ks = [_kandidat(stil, saat, k, art_, zitat, bau, skala, roll, neben2, bt2, reibt2) for k in range(anzahl)]
+        ks = [_kandidat(stil, saat, k, art_, zitat, bau, skala, roll, neben2, bt2, reibt2, reg) for k in range(anzahl)]
         if anzahl == 1:
             return ks[0]
-        return ks[ohrwurm.waehlen([(k["hook"], 64, art_) for k in ks], f"{stil}/{saat}/{art_}")]
+        return ks[ohrwurm.waehlen([(k["hook"], 64, art_) for k in ks], f"{stil}/{saat}/{art_}",
+                                  merkmale=[_hook_merkmal(k) for k in ks], gedaechtnis=gedacht)]
     kand_klang = bester(art_klang)
     motiv_klang = kand_klang["motiv"]
     kand = kand_klang if art == art_klang else bester(art)
@@ -1671,8 +2014,11 @@ def satz(p, stil, saat=None):
         schreiben(mu, noten, laenge, skala, staerke, lage)
     _lage_deckeln(p)                                       # (vor der Andeutung: über die Oktavlage entscheidet die Melodie selbst,
     _andeuten(p, stil, ger, kand, art_r, skala, lage, min(4, grenze_.get(0, 4)))   # nicht der leise Hinweis im Intro)
+    merk = _hook_merkmal(kand)
+    merk["lead"] = art
     p["melodie"] = {"art": art, "motiv": motiv.name, "quelle": motiv.quelle, "form": form, "zitat": zitat,
-                    "text": la.get("text", "")}
+                    "text": la.get("text", ""), "lage": kand.get("lage", 0), "anfang": kand.get("anfang", "eins"),
+                    "hook": {"onsets": merk["onsets"], "kontur": merk["kontur"]}}
     if ohrwurm is not None:
         try:                                               # Eingängigkeit des Hooks, so wie er jetzt im vollen Teil steht (Wurfkarte, Tagebuch)
             p["melodie"]["punkte"] = round(float(ohrwurm.messen(p)["punkte"]), 2)

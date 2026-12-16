@@ -132,7 +132,8 @@ kurven_fehl = []
 kurven_n = 0
 for stil in g.STIL_NAMEN:
     for form, _ in g.FORM_VORRAT[stil]:
-        p = g.erzeugen(stil, saat=11, form=form)
+      for saat_ in (11, 12):                           # (zwei Saaten: welche der beiden Aufbau-Variationen wohin fällt, würfelt die Form)
+        p = g.erzeugen(stil, saat=saat_, form=form)
         en = []
         _, _, takte = simulieren(p, dict(regie.STANDARD, fills="aus"), saat=1, energie=en)
         teile_ = collections.OrderedDict()
@@ -153,7 +154,21 @@ for stil in g.STIL_NAMEN:
             if rolle == "drop" and j > 0 and liste[j - 1][0] == "aufbau" and not mi >= liste[j - 1][1][0]:
                 kurven_fehl.append((stil, form, "Drop schwächer als der Anfang des Aufbaus", round(mi, 1)))
 pruef(not kurven_fehl, f"Energiekurve (gemessen Takt für Takt, {kurven_n} Formen): Aufbau steigt, Breakdown fällt, der Drop danach ist voll {kurven_fehl[:3]}")
-pruef(all(3 <= len(f) <= 6 for f in g.FORMEN.values()) and set(g.FORMEN) == set(g.STIL_NAMEN), "je Stil 3–6 eigene Liedformen")
+pruef(all(10 <= len(f) <= 20 for f in g.FORMEN.values()) and set(g.FORMEN) == set(g.STIL_NAMEN), "je Stil 10–20 eigene Liedformen (ab 1.59)")
+# die Stellen, an denen der erste Drop liegen kann (ab 1.59: nicht mehr nur vier je Stil)
+stellen = {}
+for stil in g.STIL_NAMEN:
+    stellen[stil] = set()
+    for form, _ in g.FORM_VORRAT[stil]:
+        tl = g.form_teile(stil, form)
+        bis_ = 0
+        for nm, ro, en_, st_ in tl:
+            if ro == "drop":
+                break
+            bis_ += sum(t for _, t in st_)
+        stellen[stil].add(bis_)
+pruef(all(len(v) >= 6 for v in stellen.values()),
+      f"der erste Drop liegt je Stil an mindestens sechs verschiedenen Stellen (am wenigsten: {min(stellen, key=lambda k: len(stellen[k]))} {min(len(v) for v in stellen.values())})")
 erwartet = {"Dub": "Platte und Version", "Psytrance": "Doppel-Drop", "Ambient-Techno": "Flächen-Aufbau", "Downtempo": "Strophe und Refrain",
             "Dubstep": "Build-Drop-Switch", "Synthwave": "Strophe und Refrain"}
 pruef(all(any(n == f for n, _ in g.FORM_VORRAT[s]) for s, f in erwartet.items()), "die genretypischen Formen sind da (Platte und Version, Doppel-Drop, Flächen-Aufbau …)")

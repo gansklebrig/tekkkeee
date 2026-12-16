@@ -13,6 +13,11 @@ import collections
 import math
 import random
 
+import charakter as ch_mod
+try:
+    import gedaechtnis                    # Gedächtnis der letzten Würfe (ab 1.59) – der Würfel liest es nur
+except ImportError:                      # pragma: no cover (ältere Handy-Fassung ohne die Datei)
+    gedaechtnis = None
 import geschmack
 import json
 import klang
@@ -2436,8 +2441,54 @@ TEIL_ART = {"Intro": ("intro", 0.25), "Aufbau": ("aufbau", 0.55), "Schwebe": ("a
             "Breakdown": ("breakdown", 0.3), "Groove": ("groove", 0.7), "Outro": ("outro", 0.2), "Strophe": ("groove", 0.55),
             "Refrain": ("drop", 0.85), "Hook": ("drop", 0.85), "Bridge": ("breakdown", 0.4), "Switch": ("drop", 1.0), "Riddim": ("groove", 0.6),
             "Vokal": ("drop", 0.8), "Echo-Loch": ("breakdown", 0.25), "Version": ("groove", 0.55), "Hall-Fahne": ("aufbau", 0.4),
-            "Filter-Fahrt": ("aufbau", 0.5), "Alle": ("drop", 0.9), "Drum & Bass": ("groove", 0.5), "Stopp": ("breakdown", 0.35), "Beat": ("groove", 0.6)}
+            "Filter-Fahrt": ("aufbau", 0.5), "Alle": ("drop", 0.9), "Drum & Bass": ("groove", 0.5), "Stopp": ("breakdown", 0.35), "Beat": ("groove", 0.6),
+            # ab 1.59
+            "Gipfel": ("drop", 0.95), "Insel": ("breakdown", 0.22), "Stille": ("breakdown", 0.08), "Anlauf": ("aufbau", 0.5)}
 # je Stil: (Name, Gewicht, Teile, was man hört). Ruhige und drängende Namen stehen in FORM_RUHIG / FORM_DRANG.
+# ---- Mehr Reihenfolgen und Proportionen (ab 1.59) ----
+# Gemessen (werkzeug/vielfalt.py, 40 Würfe Dark Psy auf Stand 1.57): vier Liedformen je Stil, vier Reihenfolgen der Teile, die
+# drei häufigsten deckten 82,5 % – und der erste Drop lag nur je auf Takt 24, 48, 56 oder 88. Deshalb gibt es jetzt je Stil
+# zehn bis vierzehn Formen, und vor allem verschiedene **Stellen** für den ersten Drop: sofort, nach vier Takten, in der Mitte,
+# erst im letzten Drittel – oder gar nicht. Die Spannungskurve wird für jede neue Form Takt für Takt geprüft (tests/lied_test.py).
+def _mehr(lang=True, drop="Drop", gipfel="Gipfel", groove="Groove", bridge="Breakdown", ruhig=False):
+    """Die zusätzlichen Formen einer Stil-Familie. lang: Intro, Breakdown und „nackt“ 16 Takte (Psy, die Ruhigen) oder 8 (Tekk,
+    Techno, Beat-Familie). drop/gipfel/groove/bridge: wie die Teile in diesem Stil heißen („Drop“, „Höhepunkt“, „Refrain“ …).
+    ruhig: zusätzlich zwei Formen ganz ohne Drop (ein durchlaufendes Stück) – nur für die ruhigen Stile."""
+    g = 16 if lang else 8
+    h, v, n = 16, 16, g
+    D, G, H, B = drop, gipfel, groove, bridge
+    formen = [
+        ("Sofort voll", 14, f"{D}:V{v} V{v} | {H}:H{h} | {B}:B{g} | Aufbau:N6 A | {D} 2:G{v} V{v} | {H} 2:N{n} | Outro:O8",
+         "kein Intro, kein Aufbau – es geht sofort voll los, Luft kommt erst später"),
+        ("Falscher Drop", 13, f"Intro:I{g} | Aufbau:N8 H8 A | {D}:V4 | {B}:B8 | Aufbau 2:N6 Z | {D} 2:V{v} G{v} | Outro:O8",
+         "der erste Drop bricht nach vier Takten ab – der echte kommt erst nach dem Breakdown"),
+        ("Später Drop", 13, f"Intro:I{g} | {H}:H{h} H{h} | {H} 2:N{n} H{h} | Aufbau:N6 A | {D}:V{v} V{v} | Outro:O{g}",
+         "zwei Drittel Groove, dann erst der Drop"),
+        ("Zwei Gipfel", 14, f"Intro:I8 | {H}:H{h} | Aufbau:N6 A | {D}:V{v} | {H} 2:N{n} H{h} | Aufbau 2:N6 Z | {G}:G{v} V{v} | Outro:O8",
+         "zwei Höhepunkte, dazwischen Luft zum Atmen"),
+        ("Treppe", 12, f"Intro:I8 | Aufbau:N6 A | {D}:V8 | Aufbau 2:N6 Z | {D} 2:V{v} | {B}:B8 | Aufbau 3:N6 A | {G}:G{v} | Outro:O8",
+         "drei Drops, jeder größer als der davor"),
+        ("Mini-Drop", 11, f"Intro:I{g} | Aufbau:N8 H8 A | {D}:V4 | Aufbau 2:N6 Z | {D} 2:V{v} V{v} | {B}:B8 | {D} 3:G{v} | Outro:O8",
+         "ein sehr langer Aufbau, ein winziger Drop – und dann der große"),
+        ("Spiegel", 12, f"Intro:I8 | {H}:H{h} | {D}:V{v} | {B}:B{g} | {D} 2:V{v} | {H} 2:H{h} | Outro:O8",
+         "gleichmäßig gebaut: in der Mitte der Breakdown, außen die Drops"),
+        ("Tunnel", 11, f"{H}:N{n} H{h} H{h} | Aufbau:N6 A | {D}:V{v} V{v} G{v} | Outro:O{g}",
+         "ein langer Tunnel und ein einziger großer Drop, kein Breakdown"),
+        ("Dreisatz", 11, f"Intro:I8 | {H}:H{h} | {D}:V{v} | {B}:B8 | {H} 2:N{n} | {D} 2:V{v} | {B} 2:B8 | Aufbau:N6 Z | {G}:G{v} | Outro:O8",
+         "drei gleich lange Blöcke, jeder mit eigenem Drop"),
+        ("Flucht", 10, f"{D}:V8 | {H}:H8 | {D} 2:V8 | {B}:B8 | Aufbau:N6 A | {D} 3:G8 V8 | {H} 2:H8 | {D} 4:V8 | Outro:O8",
+         "lauter kurze Teile, es bleibt nie lange stehen"),
+    ]
+    if ruhig:
+        formen += [
+            ("Durchlauf", 16, f"Intro:I{g} | {H}:H{h} H{h} | {H} 2:N{n} H{h} | {H} 3:H{h} H{h} | Outro:O{g}",
+             "ein durchlaufendes Stück: kein Drop, kein Breakdown – es verändert sich nur langsam"),
+            ("Insel", 14, f"Intro:I{g} | {H}:H{h} | {G}:V{v} | Insel:B{g} B{g} | {H} 2:N{n} | {G} 2:G{v} | Outro:O{g}",
+             "in der Mitte eine Ambient-Insel: alles tritt zurück, nur Fläche und zweite Stimme bleiben"),
+        ]
+    return formen
+
+
 _TEKK_FORMEN = [
     ("Rave-Bogen", 30, "Intro:N8 I8 | Groove:H16 | Aufbau:H6 A | Drop:V16 V16 | Breakdown:B8 | Aufbau 2:N6 Z | Drop 2:G16 V8 | Outro:O8",
      "Intro mit Kick, Groove, Aufbau, ein langer Drop, Breakdown, zweiter Aufbau, zweiter Drop, Outro"),
@@ -2486,7 +2537,7 @@ FORMEN = {
          "die Flächen bauen sich auf, kein harter Drop – es blüht auf und atmet wieder aus"),
         ("Gezeiten", 22, "Intro:I8 N8 | Groove:H16 | Höhepunkt:V16 | Breakdown:B8 | Groove 2:H16 | Schwebe:A N6 | Höhepunkt 2:G16 | Outro:O16",
          "füllt sich, läuft leer, füllt sich wieder"),
-        ("Langer Atem", 22, "Intro:N16 I8 | Groove:H16 H16 | Schwebe:A N6 | Höhepunkt:V16 V16 | Outro:O16", "lange Grooves, ein weiter Höhepunkt"),
+        ("Langer Atem", 22, "Intro:N16 I8 | Groove:H16 H16 | Schwebe:N6 A | Höhepunkt:V16 V16 | Outro:O16", "lange Grooves, ein weiter Höhepunkt"),
         ("Nachtfahrt", 14, "Groove:N8 H16 | Höhepunkt:V16 | Breakdown:B8 | Schwebe:Z H6 | Höhepunkt 2:G16 V16 | Outro:O16", "gleich unterwegs, zwei Höhepunkte"),
     ],
     "Psytrance": [
@@ -2595,9 +2646,35 @@ FORMEN = {
         ("Kaltstart", 12, "Drop:V16 | Groove:H16 | Bridge:B8 | Beat:N6 | Stopp:A | Drop 2:G16 V8 | Outro:N8 O8", "gleich mit dem Drop"),
     ],
 }
+# ---- je Stil die zehn bis zwölf zusätzlichen Formen aus _mehr() (ab 1.59) ----
+for _s, _arg in (("Tekk", dict(lang=False)), ("Hardtekk", dict(lang=False)), ("Techno", dict(lang=False)), ("Acid", dict(lang=False)),
+                 ("Psy-Bounce", dict()), ("Psytrance", dict()), ("Dark Psy", dict()), ("Hi-Tech", dict()), ("Psycore", dict()),
+                 ("Ambient-Techno", dict(drop="Höhepunkt", gipfel="Höhepunkt", groove="Schwebe", ruhig=True)),
+                 ("Dub-Techno", dict(drop="Höhepunkt", gipfel="Höhepunkt", groove="Schwebe", ruhig=True)),
+                 ("Downtempo", dict(drop="Refrain", gipfel="Refrain", groove="Strophe", bridge="Bridge", ruhig=True)),
+                 ("Synthwave", dict(drop="Refrain", gipfel="Refrain", groove="Strophe", bridge="Bridge")),
+                 ("Darkwave", dict(drop="Refrain", gipfel="Refrain", groove="Strophe", bridge="Bridge")),
+                 ("Hip-Hop", dict(lang=False, drop="Hook", gipfel="Hook", groove="Strophe", bridge="Bridge")),
+                 ("Glitch-Hop", dict(lang=False, drop="Hook", gipfel="Hook", groove="Strophe", bridge="Bridge")),
+                 ("Dubstep", dict(lang=False))):
+    _da_ = {n for n, _, _, _ in FORMEN[_s]}
+    FORMEN[_s] = FORMEN[_s] + [f for f in _mehr(**_arg) if f[0] not in _da_]
+# Dub baut seine Formen aus Mischpult-Zuständen – er bekommt eigene Reihenfolgen statt der gemeinsamen
+FORMEN["Dub"] = FORMEN["Dub"] + [
+    ("Sofort voll", 12, "Alle:#8/16 | Riddim:#1/14 #4/2 | Echo-Loch:B4 | Vokal:#2/14 #7/2 | Version:#5/14 #4/2 | Drum & Bass:#10/8 | Outro:O8",
+     "gleich alles auf einmal, danach wird abgebaut"),
+    ("Später Drop", 12, "Intro:I4 | Riddim:#1/14 #4/2 #10/8 | Version:#5/14 #4/2 | Echo-Loch:B4 | Filter-Fahrt:#12/2 | Alle:#8/16 #6/14 #7/2 | Outro:O8",
+     "lange im Riddim, der volle Satz kommt erst zum Schluss"),
+    ("Insel", 12, "Intro:I4 | Riddim:#1/14 #4/2 | Vokal:#2/14 #7/2 | Insel:B4 B4 | Hall-Fahne:#9/2 | Alle:#8/16 | Version:#5/14 #4/2 | Outro:O8",
+     "in der Mitte eine Insel: nur Hall, Fläche und zweite Stimme"),
+    ("Spiegel", 10, "Intro:I4 | Riddim:#1/14 #4/2 | Alle:#8/16 | Echo-Loch:B4 | Alle 2:#6/14 #7/2 | Version:#5/14 #4/2 | Outro:O8",
+     "außen die vollen Teile, in der Mitte das Echo-Loch"),
+    ("Durchlauf", 10, "Riddim:#1/14 #4/2 | Version:#5/8 #1/6 #4/2 | Vokal:#2/14 #7/2 | Drum & Bass:#10/8 | Riddim 2:#1/14 #4/2 | Vokal 2:#6/14 #7/2 | Outro:O8",
+     "läuft durch, ohne je ganz aufzumachen"),
+]
 FORM_RUHIG = ("Langer Atem", "Sitzung", "Schleife", "Ebbe und Flut", "Langes Intro", "Nachtfahrt", "Gezeiten", "Nebelbank", "Hypnose", "DJ-Werkzeug",
-              "Halbzeit-Reise", "Langer Anlauf")
-FORM_DRANG = ("Kaltstart", "Doppel-Drop", "Dauerdruck", "Tür ins Haus", "Dauerfeuer", "Sturm", "Soundsystem")
+              "Halbzeit-Reise", "Langer Anlauf", "Später Drop", "Tunnel", "Durchlauf", "Insel", "Spiegel")
+FORM_DRANG = ("Kaltstart", "Doppel-Drop", "Dauerdruck", "Tür ins Haus", "Dauerfeuer", "Sturm", "Soundsystem", "Sofort voll", "Flucht", "Treppe")
 FORM_VORRAT = {stil: [(n, w) for n, w, _, _ in f] for stil, f in FORMEN.items()}
 LIEDFORMEN = {}
 for _f in FORMEN.values():
@@ -2615,10 +2692,17 @@ def formen_fuer(stil):
     return FORMEN.get(stil) or FORMEN["Tekk"]
 
 
-def form_waehlen(r, stil, art="Klassisch", vermeiden=()):
-    """Die Liedform für diesen Wurf: aus den Formen des Stils, nach der Würfel-Art gewichtet – ohne die zuletzt gespielten."""
+def form_waehlen(r, stil, art="Klassisch", vermeiden=(), reg=None):
+    """Die Liedform für diesen Wurf: aus den Formen des Stils, nach der Würfel-Art und dem Track-Charakter gewichtet – ohne die
+    zuletzt gespielten. reg: die Regler des Charakters (charakter.regler) – wild zieht an den drängenden Formen, ruhig an den
+    ruhigen, erzählend an denen mit vielen Teilen."""
     mal = {"Minimal": (2.5, 0.3), "Verträumt": (2.5, 0.3), "Wild": (0.3, 2.5), "Dunkel": (1.5, 0.8)}.get(art, (1.0, 1.0))
-    v = [(n, w * (mal[0] if n in FORM_RUHIG else mal[1] if n in FORM_DRANG else 1.0)) for n, w, _, _ in formen_fuer(stil)]
+    reg = reg or ch_mod.NEUTRAL
+    mal = (mal[0] * reg.get("form_ruhig", 1.0), mal[1] * reg.get("form_drang", 1.0))
+    lang = reg.get("form_lang", 1.0)
+    v = [(n, w * (mal[0] if n in FORM_RUHIG else mal[1] if n in FORM_DRANG else 1.0)
+          * (lang if len(form_teile(stil, n)) >= 8 else (1.0 / lang if len(form_teile(stil, n)) <= 6 else 1.0)))
+         for n, w, _, _ in formen_fuer(stil)]
     frei = [(n, w) for n, w in v if n not in set(vermeiden or ())] or v
     # Track-Bewertungen „Struktur/Aufbau“: mehrfach schlecht bewertete Formen dieses Stils seltener (ohne Bewertungen: Faktor 1)
     return r.choices([n for n, _ in frei], [w * geschmack.track_gewicht("struktur", stil, n) for n, w in frei])[0]
@@ -2650,7 +2734,7 @@ def form_teile(stil, form):
 _ERSATZ = {"N": "H", "H": "N", "B": "N", "G": "V", "V": "G", "O": "N", "I": "N", "A": "Z", "Z": "A"}
 
 
-def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None, form=None, r=None, vermeiden=(), anteil=None):
+def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None, form=None, r=None, vermeiden=(), anteil=None, reg=None):
     """Eine Liedform ausschreiben → {"form", "teile", "kette", "kette_n", "kette_teil"}.
       teile       [{"name", "rolle", "energie", "takte"}] – die Teile mit Rolle und Energie (für Regie und Anzeige)
       kette_teil  zu jedem Ketten-Eintrag der Index seines Teils
@@ -2704,7 +2788,7 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
             gesamt = sum(n_ * tpp(m_) for m_, n_ in zip(alt_kette, alt_n[:len(alt_kette)])) or 1
             anteil = sum(n_ * tpp(m_) for m_, n_ in zip(vorher_k, vorher_n)) / float(gesamt)
     if form not in [n for n, _, _, _ in formen_fuer(stil)]:
-        form = form_waehlen(r, stil, stimmung, vermeiden)
+        form = form_waehlen(r, stil, stimmung, vermeiden, reg)
     plan = form_teile(stil, form)
     start = 0
     if ab > 0:                                             # an der Stelle weiter, die ähnlich weit hinten liegt (das Outro bleibt immer)
@@ -2783,7 +2867,7 @@ def kette_ab_hier(p, vorn, m, saat=0):
             tl0 = tl0[:max(kt0) + 1 if kt0 else 0] + [{"name": name, "rolle": rolle, "energie": _teil_art(name)[1]}]
             kt0 = kt0 + [len(tl0) - 1]
     vor_p = dict(p, kette=k0, kette_n=n0, kette_teil=kt0, teile=tl0, kette_teil_zu=list(k0))
-    lf = liedform(stil, p.get("art") or "Klassisch", ab_position=len(k0), projekt=vor_p, saat=saat, anteil=anteil,
+    lf = liedform(stil, p.get("art") or "Klassisch", ab_position=len(k0), projekt=vor_p, saat=saat, anteil=anteil, reg=ch_mod.fuer(p),
                   vermeiden=[p.get("form")] if p.get("form") else ())
     k, n, kt, tl = lf["kette"], lf["kette_n"], lf["kette_teil"], lf["teile"]
     neu = []
@@ -2944,6 +3028,10 @@ def ausduennen(t, hoechstens, L_=L):
 def _arrangieren(p, stil, r):
     fam = bau_familie(stil)
     arr = ARR.get(fam, ARR["tekk"])
+    mal = ch_mod.fuer(p)["spuren"]                           # Track-Charakter: sparsam dünnt aus, dicht lässt mehr stehen
+    if abs(mal - 1.0) > 0.01:
+        arr = {k: tuple(max(2, int(round(x * mal))) for x in v) if k != "voll" else
+               tuple(max(1, min(3, int(round(x * (1.0 + 0.5 * (mal - 1.0)))))) for x in v) for k, v in arr.items()}
     sk = p["skala"]
     mus = p["muster"]
     d = STILE.get(stil, {})
@@ -3188,7 +3276,7 @@ LEBEN = {"dub": 0.7, "ruhig": 0.8, "hiphop": 0.55, "welle": 0.6, "techno": 0.6, 
 def _groove(p, stil, r):
     """Groove: Snare, Becken und Percussion sitzen nicht starr im Raster. Je Familie ein eigenes Gefühl – fest je Stelle im Schlag
     (wie ein Schlagzeuger, der immer gleich spielt), nicht zufällig je Schlag; dazu leicht wechselnde Anschlagstärke.
-    Versatz in % eines Sechzehntels (− früher, + später)."""
+    Versatz in % eines Sechzehntels (− früher, + später). Der Track-Charakter bestimmt mit, wie sehr es lebt (roh = mehr)."""
     fam = bau_familie(stil)
     art = p.get("hiphop_art")
     zurueck = r.uniform(0.7, 1.3)                                  # wie stark dieser Wurf „hinten“ sitzt
@@ -3224,7 +3312,7 @@ def _groove(p, stil, r):
                     s_[6] = int(round(max(-20, min(20, v * zurueck))))
                 if streu and t_ in (2, 3):
                     s_[0] = max(30, min(127, s_[0] + r.randint(-streu, streu)))
-    p["g"]["leben"] = LEBEN.get(fam, 0.5)
+    p["g"]["leben"] = round(max(0.15, min(1.0, LEBEN.get(fam, 0.5) * ch_mod.fuer(p)["leben"])), 3)
 
 
 # Stimmen: wie oft ein Wurf einen Vocal-Chop als Melodie bekommt und wie oft vor dem Drop gerufen wird (je Familie)
@@ -3350,6 +3438,30 @@ def _wobble(p, saat):
                 akt = float(rr.choice(raten))
             werte[str(i)] = akt
         mu.setdefault("auto", {})["p:4:wob"] = werte
+
+
+def _charakter_feinheiten(p, stil):
+    """Der Track-Charakter färbt den Klang (ab 1.59): Filterlage der tonalen Stimmen (dunkel ↔ schimmernd), Sättigung
+    (roh ↔ poliert) und der Anteil von Hall und Echo (Effekte). Die Spannen sind klein gehalten – die Zielkorridore je Stil
+    (GENRES.md, werkzeug/abgleich.py) bleiben eingehalten; Pegel und Raum macht danach schliff.fertig.
+
+    Nebenwirkung mit Absicht: Weil die Filterlage mitwandert, trägt ein Wurf auch eine andere **Synth-Sorte**
+    („Bass Säge dunkel kernig“ ⇄ „… warm kernig“). Bis 1.58 war die Sorte des Psy-Basses in allen 40 gemessenen Würfen
+    dieselbe – das war der größte einzelne Grund dafür, dass zwei Würfe gleich klangen."""
+    reg = ch_mod.fuer(p)
+    dcut, drv, fx = reg["cut"], reg["drive"], reg["fx"]
+    for t_ in (5, 6, 7):
+        q = p["spuren"][t_]["p"]
+        if dcut and q.get("typ", 0) >= 0.5:
+            q["cut"] = round(max(0.14, min(0.95, float(q.get("cut", 0.5)) + dcut)), 3)
+        if abs(drv - 1.0) > 0.01 and t_ != 7:
+            q["drive"] = round(max(0.0, min(1.0, float(q.get("drive", 0.0)) * drv)), 3)
+        if abs(fx - 1.0) > 0.01:
+            q["dly"] = round(max(0.0, min(0.9, float(q.get("dly", 0.0)) * fx)), 3)
+            q["rev"] = round(max(0.0, min(0.9, float(q.get("rev", 0.0)) * fx)), 3)
+    q4 = p["spuren"][4]["p"]
+    if dcut and q4.get("typ", 0) >= 0.5:                          # der Bass geht halb mit (sein Filter trägt den Ton)
+        q4["cut"] = round(max(0.14, min(0.8, float(q4.get("cut", 0.3)) + 0.6 * dcut)), 3)
 
 
 def _feinschliff(p, stil):
@@ -3921,8 +4033,22 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     d = STILE[stil]
     if skala is None and art in ("Dunkel", "Verträumt"):     # (die Würfel-Art färbt – aber nur mit Tonleitern, die der Stil kennt)
         p["skala"] = r.choice(skalen_fuer(stil, art))
+    # Track-Charakter (ab 1.59): die Persönlichkeit dieses Wurfs – eigener Würfel, nicht derselbe wie in den letzten Würfen
+    ch_zuletzt = [c_ for c_ in ((alt.get("charaktere_zuletzt") or []) + [alt.get("charakter")] if alt else []) if isinstance(c_, str) and c_][-2:]
+    if not ch_zuletzt and gedaechtnis is not None:           # kein Vorgänger-Projekt (Neustart, Handy): das Gedächtnis weiß es trotzdem
+        try:
+            ch_zuletzt = [c_ for c_ in gedaechtnis.charaktere(stil, 2) if c_]
+        except Exception:
+            ch_zuletzt = []
+    p["charakter"] = ch_mod.waehlen(random.Random(f"{stil}/{saat}/charakter"), stil, ch_zuletzt)
+    p["charaktere_zuletzt"] = ch_zuletzt
+    reg = ch_mod.fuer(p)
     lo, hi = d["bpm"]
     spanne = {"Verträumt": (lo, lo + (hi - lo) // 3), "Wild": (hi - (hi - lo) // 3, hi)}.get(art, (lo, hi))
+    if spanne == (lo, hi) and abs(reg["tempo"]) > 0.05:      # der Charakter wählt, wo in der Spanne des Stils (wild oben, ruhig unten)
+        t_ = reg["tempo"]
+        spanne = (lo + int(round((hi - lo) * 0.45 * max(0.0, t_))), hi - int(round((hi - lo) * 0.45 * max(0.0, -t_))))
+        spanne = (min(spanne[0], hi), max(spanne[1], spanne[0]))
     p["g"] = dict(G_STANDARD)
     p["g"].update(bpm=r.randint(*spanne), swing=d["swing"], rev_size=0.45 + 0.5 * d["hall"], drive=d["zerre"] * 0.5,
                   dly_time=r.choice([3, 3, 2, 4]))
@@ -4277,7 +4403,12 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     # dehnt die Teile; die Formen der letzten Würfe kommen nicht gleich wieder (Gedächtnis im Projekt)
     rk = random.Random(f"{stil}/{saat}/liedform" + ("" if art == "Klassisch" else "/" + art))    # eigener Würfel – der Rest des Wurfs bleibt, wie er ist
     zuletzt = [f_ for f_ in ((alt.get("formen_zuletzt") or []) + [alt.get("form")] if alt else []) if isinstance(f_, str)][-3:]
-    lf = liedform(stil, art, r=rk, form=form if form in [n_ for n_, _ in FORM_VORRAT.get(stil, [])] else None, vermeiden=zuletzt)
+    if not zuletzt and gedaechtnis is not None:
+        try:
+            zuletzt = [f_ for f_ in gedaechtnis.formen(stil, 3) if f_]
+        except Exception:
+            zuletzt = []
+    lf = liedform(stil, art, r=rk, form=form if form in [n_ for n_, _ in FORM_VORRAT.get(stil, [])] else None, vermeiden=zuletzt, reg=reg)
     p["form"], p["kette"], p["kette_n"], p["kette_teil"], p["teile"] = lf["form"], lf["kette"], lf["kette_n"], lf["kette_teil"], lf["teile"]
     p["kette_teil_zu"] = list(p["kette"])                # (die Teile gelten für genau diese Kette – wird sie von Hand umgebaut, zählen die Rollen)
     p["formen_zuletzt"] = zuletzt
@@ -4309,6 +4440,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     _anschlag(p, stil, random.Random(f"{stil}/{saat}/anschlag"))
     _handschrift(p, stil, random.Random(f"{stil}/{saat}/handschrift"))
     _wobble(p, saat)
+    _charakter_feinheiten(p, stil)                     # Track-Charakter: Filterlage, Sättigung, Effekt-Anteil (vor dem Synth-Geschmack)
     _ruf_setzen(p)
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"

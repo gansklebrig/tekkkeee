@@ -36,7 +36,9 @@ SOLL = {"lang": ((1.0, 5.0), (0.0, 0.6), 2), "hook": ((2.5, 9.0), (0.2, 0.7), 3)
 GEWICHT = {"rhythmus": 0.17, "profil": 0.17, "akkord": 0.12, "kontur": 0.11, "gipfel": 0.09, "atem": 0.10, "form": 0.11, "kopf": 0.13}
 # „luft“ (Dub: ein Ruf, dann antwortet das Echo): die Wiederholung macht das Echo, nicht die Phrase – Rhythmus-Wiederkehr zählt weniger
 GEWICHT_LUFT = {"rhythmus": 0.08, "profil": 0.2, "akkord": 0.14, "kontur": 0.14, "gipfel": 0.1, "atem": 0.16, "form": 0.08, "kopf": 0.1}
-KANDIDATEN = 5                          # so viele Hooks würfelt die Engine je Track und nimmt den besten
+KANDIDATEN = 12                         # so viele Hooks würfelt die Engine je Track (bis 1.58: fünf)
+MINDEST = 0.62                          # so gut muss ein Kandidat mindestens sein, um in die engere Wahl zu kommen
+ABSTAND_ZUM_BESTEN = 0.10               # … und höchstens so viel schlechter als der beste
 AKKORD = (0, 2, 4)
 
 
@@ -206,16 +208,68 @@ def messen(p):
     return w
 
 
-def waehlen(kandidaten, saat_text):
-    """[(Noten, Länge, Lead-Art, …)] → Index des besten Kandidaten. Ein kleines, je Saat festes Rauschen hält die Vielfalt: zwei fast
-    gleich gute Hooks wechseln sich ab, ein deutlich besserer gewinnt immer."""
+def _jac_liste(a, b):
+    sa, sb = set(a or ()), set(b or ())
+    if not sa and not sb:
+        return 0.0
+    return 1.0 - len(sa & sb) / float(len(sa | sb))
+
+
+def _folge_abstand(a, b):
+    a, b = str(a or ""), str(b or "")
+    if not a and not b:
+        return 0.0
+    n = min(len(a), len(b))
+    gleich = sum(1 for i in range(n) if a[i] == b[i])
+    return 1.0 - gleich / float(max(len(a), len(b)) or 1)
+
+
+def abstand(m, alt):
+    """Abstand zweier Hook-Merkzettel (gedaechtnis.eintrag / melodie._hook_merkmal) – 0 gleich … 1 völlig verschieden."""
+    teile = [
+        _jac_liste(m.get("onsets"), alt.get("onsets")),                       # Motiv-Rhythmus
+        _folge_abstand(m.get("kontur"), alt.get("kontur")),                   # Tonhöhen-Kontur
+        0.0 if m.get("motiv") == alt.get("motiv") else 1.0,
+        0.0 if m.get("lead") == alt.get("lead") else 1.0,
+        0.0 if int(m.get("lage") or 0) == int(alt.get("lage") or 0) else 1.0,
+        0.0 if m.get("anfang") == alt.get("anfang") else 1.0,
+    ]
+    return sum(teile) / float(len(teile))
+
+
+def waehlen(kandidaten, saat_text, merkmale=None, gedaechtnis=None):
+    """[(Noten, Länge, Lead-Art, …)] → Index des Kandidaten, der genommen wird.
+
+    Bis 1.58 gewann schlicht der mit den meisten Punkten (aus fünf Kandidaten). Gemessen (werkzeug/vielfalt.py) kostet das
+    Vielfalt: mit zwölf Kandidaten und reinem Maximum sank die Zahl verschiedener Motive in 40 Dark-Psy-Würfen von 16 auf 11
+    und die der Hook-Rhythmen von 36 auf 28 – wer eine einzige Kennzahl maximiert, landet immer bei derselben Gestalt.
+
+    Ab 1.59 gilt darum **Mindest-Güte statt Maximum**: Alle Kandidaten ab MINDEST und höchstens ABSTAND_ZUM_BESTEN unter dem
+    besten kommen in die engere Wahl (mindestens drei, damit immer etwas zu wählen bleibt). Aus dieser Wahl gewinnt der, der
+    sich vom **Gedächtnis der letzten Würfe** dieses Stils am stärksten unterscheidet (gedaechtnis.py); ohne Gedächtnis der,
+    der sich von den übrigen Kandidaten am stärksten unterscheidet. Alles fest je Saat – gleiche Saat und gleiches Gedächtnis
+    geben denselben Track."""
     r = _random.Random(saat_text + "/ohrwurm")
-    beste, wert = 0, -1.0
-    for i, k in enumerate(kandidaten):
-        x = werte(k[0], k[1], k[2])["punkte"] + r.uniform(0.0, 0.08)
-        if x > wert:
-            beste, wert = i, x
-    return beste
+    punkte = [werte(k[0], k[1], k[2])["punkte"] + r.uniform(0.0, 0.04) for k in kandidaten]
+    if not punkte:
+        return 0
+    best = max(punkte)
+    eng = [i for i, x in enumerate(punkte) if x >= max(MINDEST, best - ABSTAND_ZUM_BESTEN)]
+    if len(eng) < 3:                                       # zu streng: die drei besten
+        eng = sorted(range(len(punkte)), key=lambda i: -punkte[i])[:min(3, len(punkte))]
+    if not merkmale or len(merkmale) != len(kandidaten):
+        return max(eng, key=lambda i: (punkte[i], -i))
+    alt = list(gedaechtnis or ())
+
+    def weite(i):
+        if alt:                                            # Abstand zu den letzten Würfen – die jüngsten zählen am meisten
+            n = len(alt)
+            gew = [0.5 + 0.5 * (j + 1) / n for j in range(n)]
+            return sum(g * abstand(merkmale[i], a) for g, a in zip(gew, alt)) / sum(gew)
+        andere = [j for j in eng if j != i]
+        return (sum(abstand(merkmale[i], merkmale[j]) for j in andere) / len(andere)) if andere else 0.0
+    # Der Abstand entscheidet, die Punkte wiegen mit – ein deutlich besserer Hook gewinnt trotzdem
+    return max(eng, key=lambda i: (round(0.75 * weite(i) + 0.25 * punkte[i], 4), -i))
 
 
 # ---------------------------------------------------------------------------------------------------------

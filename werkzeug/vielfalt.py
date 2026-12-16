@@ -3,7 +3,7 @@
 """Vielfalt messen (ab 1.58): Wie verschieden klingen zwei Würfe desselben Stils?
 
   python3 werkzeug/vielfalt.py [Würfe je Stil] [--stile "Dark Psy,Psycore"] [--json datei] [--vergleich datei]
-                              [--geschmack datei] [--kandidaten 5] [--fortsetzen ordner] [--kurz]
+                              [--geschmack datei] [--kandidaten 12] [--fortsetzen ordner] [--kurz] [--ohne-gedaechtnis]
 
 Je Stil werden N Würfe gewürfelt (Saat 1 … N, Würfel-Art gemischt wie im Betrieb) und **paarweise** verglichen – in fünf
 Dimensionen, jede 0 (gleich) … 1 (völlig verschieden):
@@ -43,6 +43,7 @@ if _opt("--geschmack"):
     with open(_opt("--geschmack"), encoding="utf-8") as _f, open(os.path.join(DATEN, "geschmack.json"), "w", encoding="utf-8") as _z:
         _z.write(_f.read())
 
+import gedaechtnis               # noqa: E402
 import generator as g            # noqa: E402
 import geschmack                 # noqa: E402
 import ohrwurm                   # noqa: E402
@@ -131,11 +132,14 @@ def _fill_vorschau(p, stil, saat):
     return fills, uebs
 
 
-def merkmale(stil, saat, art=None):
-    """Ein Wurf → sein Merkmals-Blatt (alles, was die Vielfalt ausmacht)."""
+def merkmale(stil, saat, art=None, merken=True):
+    """Ein Wurf → sein Merkmals-Blatt (alles, was die Vielfalt ausmacht). merken: den Wurf danach ins Gedächtnis legen – so
+    misst das Werkzeug das, was am Gerät wirklich passiert (dort merkt die Oberfläche jeden Wurf)."""
     if art is None:
         art = random.Random(f"art/{stil}/{saat}").choices([a for a, _ in g.ART_GEWICHT], [w for _, w in g.ART_GEWICHT])[0]
     p = g.erzeugen(stil, saat=saat, art=art)
+    if merken:
+        gedaechtnis.merken(p)
     noten, laenge = _hook(p)
     stufen = [n["s"] for n in noten]
     schritte = [b - a for a, b in zip(stufen, stufen[1:])]
@@ -360,7 +364,8 @@ def drei_liste(blaetter):
 
 
 def stil_messen(stil, wuerfe, ab=1):
-    blaetter = [merkmale(stil, s) for s in range(ab, ab + wuerfe)]
+    gedaechtnis.leeren(stil)
+    blaetter = [merkmale(stil, s, merken="--ohne-gedaechtnis" not in sys.argv) for s in range(ab, ab + wuerfe)]
     paare = [abstand(blaetter[i], blaetter[j]) for i in range(len(blaetter)) for j in range(i + 1, len(blaetter))]
     mittel = {k: statistics.mean(d[k] for d in paare) for k in (DIMENSIONEN + ("vielfalt",))} if paare else {}
     mittel["zwillinge"] = (sum(1 for d in paare if d["vielfalt"] < 0.35) / float(len(paare))) if paare else 0.0
