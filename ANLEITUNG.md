@@ -601,7 +601,7 @@ Akkord selbst – ist er dunkel, bekommt er mehr Obertöne und ein etwas offener
 Dazu stehen die **Hats 0,8 dB weiter vorn**. Dunkel, tief und weit bleibt der Stil. (Gemessen am Zynthian: Würfe außerhalb der
 Zielkorridore 2 → 1 von 12.)
 
-## Neu in Fassung 1.65 (Kern 1.60) – Vielfalt: zwei Würfe desselben Stils klingen verschieden
+## Neu in Fassung 1.66 (Kern 1.61) – Vielfalt: zwei Würfe desselben Stils klingen verschieden
 
 Der Würfel ist derselbe wie am Zynthian (Kern 1.59/1.60) – was dort neu ist, ist auch hier neu. Das Wichtigste:
 

@@ -550,9 +550,9 @@ function menue() {
   h += klapp("menue:vielfalt", "Vielfalt: Charakter, Überraschungen, Gedächtnis", () =>
     `<div class="leise" style="line-height:1.5">Jeder Wurf bekommt einen <b>Charakter</b> (Sog, Katakombe, Maschinenraum, Gewitter, Fieber, Erzähler, Schimmer, Weite, Karussell, Predigt, Werkbank, Glut, Flirren, Scherbe) – er steuert Melodie-Dichte, Besetzung, Liedform, Tempo in der Spanne des Stils, Fills und Effekt-Anteil. Er steht in der Wurfkarte.</div>
     <div class="reihe" style="margin-top:8px"><span class="leise">Überraschungen:</span>` +
-    [["aus", "aus"], ["selten", "selten (jeder sechste Wurf)"], ["oefter", "öfter (jeder dritte)"]].map(([v, n]) =>
+    [["aus", "aus"], ["selten", "selten"], ["oefter", "öfter"]].map(([v, n]) =>
       `<button class="chip klein${ueberraschungen() === v ? " an" : ""}" data-a="ueberraschungen" data-v="${v}">${n}</button>`).join("") + `</div>
-    <div class="leise" style="margin-top:4px;line-height:1.5">Ein Takt Loch vor dem Drop · Kick aus · Halbtempo · Taktart-Wechsel · Mediante · Melodie allein eine Oktave höher · Rückwärts-Teil · Stotter-Fill · nur Percussion. Immer taktgenau, nie lauter als der Drop, höchstens eine je Wurf – sie steht in der Wurfkarte und liegt auf der Variation D2.</div>
+    <div class="leise" style="margin-top:4px;line-height:1.5">„selten“ = etwa jeder sechste Wurf, „öfter“ = etwa jeder dritte. Ein Takt Loch vor dem Drop · Kick aus · Halbtempo · Taktart-Wechsel · Mediante · Melodie allein eine Oktave höher · Rückwärts-Teil · Stotter-Fill · nur Percussion. Immer taktgenau, nie lauter als der Drop, höchstens eine je Wurf – sie steht in der Wurfkarte und liegt auf der Variation D2.</div>
     <div class="liste" style="margin-top:8px"><button data-a="gedaechtnisLeeren" class="leise">Gedächtnis der letzten Würfe leeren (der Würfel meidet, was zuletzt kam)</button></div>`,
     "Überraschungen " + UEBERRASCHUNG_NAMEN[ueberraschungen()]);
   h += klapp("menue:melodie", "Melodie: Bögen und zweite Stimme", () => spielweiseHTML() +
