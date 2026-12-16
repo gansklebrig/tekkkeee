@@ -64,7 +64,7 @@ class TekkTon extends AudioWorkletProcessor {
   }
 
   // ---- Regler: Grundwert merken (dorthin kehrt eine aufgezeichnete Bewegung zurück) ----
-  /* Nummer von Spur und Regler werden hier geprüft (ab 1.61): eine fehlende Regler-Nummer (T.PI[name] undefined) wurde zu
+  /* Nummer von Spur und Regler werden hier geprüft (ab 1.62): eine fehlende Regler-Nummer (T.PI[name] undefined) wurde zu
      „p:3:undefined“ und daraus in WebAssembly die Zahl 0 – damit landete ein beliebiger Wert auf Regler 0, dem Pegel. */
   setz(ziel, v) {
     const t = ziel.split(":");

@@ -21,7 +21,7 @@ function py(name, ...argumente) {
   return JSON.parse(pyRuf(name, JSON.stringify(argumente)));
 }
 const SOFORT = { sample: 1, sample_weg: 1, trig: 1, los: 1, play: 1, takt: 1 };
-/* Gürtel und Hosenträger für die Werte, die in den Klang-Kern gehen (ab 1.61). Ein Regler-Wert, der als leerer Text, als NaN
+/* Gürtel und Hosenträger für die Werte, die in den Klang-Kern gehen (ab 1.62). Ein Regler-Wert, der als leerer Text, als NaN
    oder als Unendlich ankäme (Schieber-Ereignis ohne Wert, Komma statt Punkt, Division durch null in einer Normierung,
    dB→linear mit log(0)), vergiftet sonst die Summe – und ein einziges NaN in Filter, Hall oder Begrenzer bleibt NaN.
    Der Kern wirft solche Werte selbst weg (tm_set_p/tm_set_g), ton.js auch; hier ist die dritte Schranke, und nur hier
@@ -233,9 +233,9 @@ async function tonStarten() {
   }
 }
 
-/* ---------------------------------------------------------------- Ton-Wächter (ab 1.61)
+/* ---------------------------------------------------------------- Ton-Wächter (ab 1.62)
    Die Grundregel lautet: der Ton reißt nie ab. Es gibt aber drei Arten, wie der Web-Ton stehen bleiben kann, ohne dass die
-   Oberfläche etwas merkt – und aus keiner kam man bis 1.60 ohne App-Neustart zurück:
+   Oberfläche etwas merkt – und aus keiner kam man bis 1.61 ohne App-Neustart zurück:
      • der AudioContext wird angehalten (das System nimmt den Ton weg, Anruf, Kopfhörer, Doze) und resume() greift nicht,
      • der Ton-Faden (AudioWorklet) stirbt an einer Ausnahme im Rückruf – der Browser stellt ihn dauerhaft still,
      • die Verbindung zum Ausgang ist weg.
@@ -462,7 +462,7 @@ function wechselSchritt(z) {
   // hat der Nutzer inzwischen etwas am neuen Track geändert, bekommt der Übergang den Stand (sonst würde er es am Ende zurückdrehen)
   // (auch die Schritte: der Übergang schickt die Spuren des neuen Tracks Etappe für Etappe – ohne sie überschrieb er,
   //  was man im Raster während des Übergangs gesetzt oder gelöscht hatte, und es kam nie im Klang-Kern an)
-  /* Solange ein Finger an einem Regler zieht, geht der Stand NICHT mit (ab 1.61): sonst wanderte bei jeder Finger-Bewegung
+  /* Solange ein Finger an einem Regler zieht, geht der Stand NICHT mit (ab 1.62): sonst wanderte bei jeder Finger-Bewegung
      der ganze Track durch JSON in den Würfel – 37-mal je Sekunde, je Finger. Das hat auf dem Handy den Haupt-Faden
      sekundenlang belegt. Losgelassen wird einmal nachgereicht (T.aendNr bleibt ungleich, also kommt es im nächsten Takt). */
   let stand = null;
@@ -595,7 +595,7 @@ let schnellFaellig = false, schnellZeit = null;
 function sichern(gruendlich) {
   clearTimeout(sicherZeit);
   if (T.p && pyRuf && kernBereit) {
-    try {                                          // (ab 1.61: ein Fehler beim Packen darf den Rest des Sicherns nicht mitnehmen)
+    try {                                          // (ab 1.62: ein Fehler beim Packen darf den Rest des Sicherns nicht mitnehmen)
       lagern("tekk.aktuell", py("packen", T.p));
       T.sicherNr = Date.now() + ":" + T.aendNr;
       lagern("tekk.aktuell.nr", T.sicherNr);       // der Stand für den schnellen Start gilt nur, wenn er dieselbe Nummer trägt

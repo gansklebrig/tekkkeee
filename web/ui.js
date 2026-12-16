@@ -96,7 +96,7 @@ function klangKennung(t) {
 }
 
 // ------------------------------------------------------------------------------------------------ Regler ändern
-/* Ein Regler-Wert verlässt diese Funktion immer als endliche Zahl im erlaubten Bereich (ab 1.61 auch dann, wenn etwas
+/* Ein Regler-Wert verlässt diese Funktion immer als endliche Zahl im erlaubten Bereich (ab 1.62 auch dann, wenn etwas
    Krummes hereinkommt: ein Schieber-Ereignis ohne Wert, ein Text mit Komma statt Punkt, eine Division durch null in einer
    Normierung). Vorher kam NaN hier durch – Math.max/Math.min reichen NaN weiter und (+"NaN") bleibt NaN – und stand danach
    im Projekt. Krumm heißt jetzt: der Grundwert, sonst die Mitte des Bereichs; nie NaN, nie Unendlich. */
@@ -128,7 +128,7 @@ function globAendern(key, v) {
 
 /* Ein Regler im Bild trägt data-r:  p:cut (gewählte Spur) · p:3:vol (Spur 3) · g:filter · s:vel (gewählter Schritt) · x:dichte …
    Der Stand, den ein Regler anzeigt, geht beim Ziehen als Anfangswert in die Rechnung ein (siehe ui2.js). Fehlt er im Projekt
-   oder ist er krumm, käme sonst NaN heraus und stünde danach im Projekt – darum hier schon der Grundwert (ab 1.61). */
+   oder ist er krumm, käme sonst NaN heraus und stünde danach im Projekt – darum hier schon der Grundwert (ab 1.62). */
 function reglerWert(v, std, r) { v = +v; return (v === v && v > -1e9 && v < 1e9) ? v : (std === +std && std != null ? +std : (r.min + r.max) / 2); }
 function reglerInfo(id) {
   const t = id.split(":");
