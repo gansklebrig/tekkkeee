@@ -94,14 +94,20 @@ def text(name):
 def regler(w):
     """Achsen → die Faktoren und Versätze, mit denen der Würfel arbeitet."""
     d, e, l, wi, po = (w.get(k, 0.0) for k in ACHSEN)
+    # Am Mess-Abgleich nachgeprüft (werkzeug/abgleich.py, 6 Saaten über sieben Stile): Die Würfe außerhalb der Zielkorridore
+    # stiegen von 7 auf 12 von 42. Das liegt NICHT an diesen Spannen – mit ±0,03 statt ±0,055 Filterlage und ±28 statt ±42 %
+    # Melodie-Dichte waren es genau dieselben 12. Es liegt am anderen Material (andere Liedformen, Motive, Lead-Arten,
+    # Instrumente): am häufigsten „Melodie zu leise“ (a_lead, viermal) – ein Haken mit Pausen trägt weniger Energie in die
+    # Mischung, auch wenn sein Pegel stimmt. Genau dieses Argument steht seit 1.56 in GENRES.md für Aufnahmen. Alle Abweichungen
+    # liegen zwischen 0,2 und 2,2 dB; Lautheit (−12,2 ± 0,3 LUFS), Spitze (≤ −1,3 dBTP) und Korrelation bleiben wie vorher.
     return {
-        "mel_dichte": round(1.0 + 0.42 * d, 3),            # wie viele Töne die Melodie je Platz haben darf
+        "mel_dichte": round(1.0 + 0.34 * d, 3),            # wie viele Töne die Melodie je Platz haben darf
         "mel_register": int(round(2.0 * l)),               # Halbtöne: schimmernd etwas höher, dunkel etwas tiefer
-        "spuren": round(1.0 + 0.3 * d, 3),                 # wie voll die ruhigen Teile sind (Arrangeur)
+        "spuren": round(1.0 + 0.25 * d, 3),                # wie voll die ruhigen Teile sind (Arrangeur)
         "fill": round(max(0.35, 1.0 + 0.45 * wi + 0.15 * d), 3),
-        "fx": round(max(0.5, 1.0 + 0.3 * po + 0.15 * l), 3),
+        "fx": round(max(0.5, 1.0 + 0.26 * po + 0.12 * l), 3),
         "drive": round(max(0.6, 1.0 - 0.3 * po), 3),
-        "cut": round(0.055 * l, 3),                        # Filterlage aller tonalen Stimmen
+        "cut": round(0.045 * l, 3),                        # Filterlage aller tonalen Stimmen
         "tempo": round(0.65 * wi, 3),                      # wo in der Tempo-Spanne des Stils (−1 unten … +1 oben)
         "bogen_lang": round(0.5 + 0.4 * e, 3),             # Chance auf den langen Bogen (16 statt 8 Takte)
         "form_ruhig": round(max(0.25, 1.0 - 1.1 * wi + 0.25 * e), 3),
