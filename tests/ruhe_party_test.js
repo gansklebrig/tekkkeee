@@ -44,7 +44,7 @@ async function ablauf(p, name) {
   const zurueck = () => p.evaluate(() => { while (window.tekkZurueck()); });
   const musik = async (an) => { if (!!(await T(p, "T.spielt")) !== an) await p.click("#spiel"); await warte(p, 700); };
   await zurueck();
-  pruefe(await T(p, "(() => { delete T.e.party_ruhebild; delete T.e.gans_joint; return tekkRuhe.partySek() === 300 && tekkRuhe.joint(); })()"), "Standard: Party nach 5 min, Gans mit Joint");
+  pruefe(await T(p, "(() => { delete T.e.party_musik; delete T.e.gans_joint; return tekkRuhe.partyMusik() && tekkRuhe.joint(); })()"), "Standard: Party sobald Musik läuft, Gans mit Joint");
   // ruhig, Gans mit Joint
   await musik(false);
   pruefe(await schlafen(1000), "Ruhebild erscheint");
@@ -68,15 +68,11 @@ async function ablauf(p, name) {
   await p.touchscreen.tap(30, p.viewportSize().height - 30);   // (oben links liegen jetzt Play und Stop)
   await warte(p, 300);
   pruefe(await T(p, "!tekkRuhe.an"), "erste Berührung holt zurück");
-  // Party nur mit Musik nach der eingestellten Zeit
-  await T(p, "T.e.party_ruhebild = 120");
+  // ab 1.61: Party, sobald Musik läuft
   await musik(true);
-  await schlafen(100);
-  await messen(p, 20);
-  pruefe(await T(p, "tekkRuhe.an && !tekkRuhe.bild.party()"), "mit Musik nach 100 s (eingestellt 2 min): noch ruhig");
-  await T(p, "tekkRuhe.letzteEingabe = performance.now() - 125000, tekkRuhe.pruefen()");
+  await schlafen(46);
   m = await messen(p, 60);
-  pruefe(m.pf === 1, `mit Musik nach 2 min: Party (${m.pf.toFixed(2)})`);
+  pruefe(m.pf === 1, `mit Musik gleich nach dem Einschlafen: Party (${m.pf.toFixed(2)})`);
   pruefe(m.blau < 0.0005, "Party: kein Blau");
   pruefe(m.median < 15, `Party: ${m.median.toFixed(1)} ms je Bild (Median; Mittel ${m.mittel.toFixed(1)}, höchstens ${m.max.toFixed(1)}; Grenze 15 ms)`);
   console.log(`  Party: ${m.median.toFixed(1)} ms je Bild (Median), Mittel ${m.mittel.toFixed(1)}, höchstens ${m.max.toFixed(1)}`);
@@ -94,8 +90,9 @@ async function ablauf(p, name) {
   await schlafen(200);
   await messen(p, 40);
   pruefe(await T(p, "tekkRuhe.bild.party()"), "Party wieder da");
-  await p.evaluate(() => ton({ c: "play", an: 0 }));
+  await p.evaluate(() => { T.stopZeit = Date.now(); ton({ c: "play", an: 0 }); });
   await warte(p, 500);
+  await T(p, "tekkRuhe.pruefen()");
   m = await messen(p, 45);
   pruefe(m.pf === 0 && (await T(p, "tekkRuhe.an")), "Musik aus → die Szene beruhigt sich, das Ruhebild bleibt");
   await p.touchscreen.tap(30, p.viewportSize().height - 30);   // (oben links liegen jetzt Play und Stop)
@@ -105,10 +102,12 @@ async function ablauf(p, name) {
   await p.click("#mehr");
   await warte(p, 200);
   pruefe(await p.locator('#blatt [data-a="ruheJetzt"]').count() === 1, "Menü: genau ein „🦆 Ruhebild jetzt zeigen“");
-  pruefe(await p.locator('#blatt [data-a="partyNach"]').count() === 5, "Menü: „Party-Ruhebild nach“ nie · 2 · 5 · 10 · 20 min");
+  pruefe(await p.locator('#blatt [data-a="partyMusik"]').count() === 2, "Menü: „Party im Ruhebild“ sobald Musik läuft · nie");
   pruefe(await p.locator('#blatt [data-a="gansJoint"]').count() === 2, "Menü: „Gans: mit Joint · ohne“");
-  await p.click('#blatt [data-a="partyNach"][data-v="600"]');
-  pruefe(await T(p, "T.e.party_ruhebild === 600 && JSON.parse(localStorage.getItem('tekk.e')).party_ruhebild === 600"), "Party-Zeit wird gespeichert");
+  await p.click('#blatt [data-a="partyMusik"][data-v="0"]');
+  pruefe(await T(p, "T.e.party_musik === false && JSON.parse(localStorage.getItem('tekk.e')).party_musik === false && !tekkRuhe.partyMusik()"), "„Party: nie“ wird gespeichert");
+  await p.click('#blatt [data-a="partyMusik"][data-v="1"]');
+  pruefe(await T(p, "T.e.party_musik === true"), "„sobald Musik läuft“ wird gespeichert");
   await p.click('#blatt [data-a="gansJoint"][data-v="0"]');
   pruefe(await T(p, "T.e.gans_joint === false && !tekkRuhe.joint()"), "„ohne“ wird gespeichert");
   await p.click('#blatt [data-a="gansJoint"][data-v="1"]');
@@ -148,6 +147,27 @@ async function ablauf(p, name) {
   await p.waitForFunction("!wurfLaeuft", null, { timeout: 10000 }).catch(() => {});
   await warte(p, 400);
   pruefe(await T(p, "tekkRuhe.an") && (await T(p, "T.p.name + '|' + T.p.saat")) !== name0, "Würfel im Ruhebild: neuer Track, das Ruhebild bleibt");
+  await T(p, "tekkRuhe.pruefen()");
+  m = await messen(p, 30);
+  pruefe(m.pf > 0.6 && (await T(p, "T.spielt")), `nach dem Würfeln im Ruhebild bleibt die Party (${m.pf.toFixed(2)})`);
+  // Sternschnuppe (ab 1.61): eine erzwingen und sehen, dass sie gezeichnet wird und nicht in die Boxen fällt
+  const sch = await p.evaluate(async () => {
+    const c = document.getElementById("ruhe"), g = c.getContext("2d"), rb = tekkRuhe.bild, n0 = rb.schnuppen;
+    rb.schnuppeNaechst = 0; rb.schnuppe = null;
+    let tief = -999, gesehen = false;
+    for (let i = 0; i < 14; i++) {
+      rb.zeichnen(g, c.width, c.height, performance.now() / 1000, T.z);
+      if (rb.schnuppe) {
+        gesehen = true;
+        const [, x, y, dx, dy] = rb.schnuppe;
+        const unter = rb.spitzen.filter(([sx]) => sx > Math.min(x, x + dx) - 30 && sx < Math.max(x, x + dx) + 30).map(([, sy]) => sy);
+        tief = Math.max(tief, y + dy - Math.min(60, ...unter));
+      }
+      await new Promise((r) => setTimeout(r, 83));
+    }
+    return { neu: rb.schnuppen - n0, gesehen, tief };
+  });
+  pruefe(sch.neu >= 1 && sch.gesehen && sch.tief < 0, `Sternschnuppe fliegt und verglüht über den Boxen (Abstand ${(-sch.tief).toFixed(0)})`);
   pruefe(await T(p, "T.rueck.length") >= 1 && await T(p, "performance.now() - tekkRuhe.wurfZeit > 100"), "Doppeltipp würfelt nicht zweimal");
   await p.screenshot({ path: `${fotos}/${name}-ruhebild-knoepfe.png` });
   [x, y] = await mitte("stop");
@@ -162,7 +182,7 @@ async function ablauf(p, name) {
   await warte(p, 200);
   pruefe(await T(p, "!tekkRuhe.an"), "eine Taste beendet es");
   await musik(false);
-  await p.evaluate(() => { T.e.party_ruhebild = 300; T.e.gans_joint = true; lagern("tekk.e", T.e); window.TEKK_RUHE_TEST = false; });
+  await p.evaluate(() => { T.e.party_musik = true; T.e.gans_joint = true; lagern("tekk.e", T.e); window.TEKK_RUHE_TEST = false; });
 }
 
 (async () => {

@@ -561,3 +561,14 @@ Nachtrag zu 1.59: Eine Synth-Melodie rückt nur noch dann eine Oktave tiefer, we
 unter Gis4, klar über dem Bass) – in 1.59 lag sie in einzelnen Würfen zu tief und wurde dort mulmig. Dafür schließt der
 Klang-Kern das Filter jeder Synth-Stimme über C6 wieder ein Stück: ganz oben klingt nichts mehr grell. Bann-Liste,
 „Aufnahme statt Synth“ und die Einstellung **Synth-Helligkeit** (☰ → Mastering) wie in 1.59.
+
+## Neu in 1.61 (Kern der Tekk-Maschine 1.50) – Ruhebild: ruhig = Stille, Party = Musik · Sternschnuppen
+
+- **Entweder – oder:** Steht die Musik, zeigt das Ruhebild die ruhige Szene (die Gans sitzt am Teich), **läuft Musik,
+  kommt gleich die Party** (die Gans tanzt mit den Waldtieren) – nicht mehr erst nach Minuten. Startet oder stoppt die Musik,
+  während das Ruhebild zu sehen ist, wechselt die Szene weich hinüber. So sieht man auf einen Blick, ob Musik läuft.
+- **Würfeln im Ruhebild** beendet die Party nicht: kurze Lücken (bis 2,5 s) werden überbrückt; nur Stop macht es gleich ruhig.
+- **Sternschnuppen:** hin und wieder zieht eine über den Himmel und verglüht vor den Boxen (in der Party öfter).
+- **☰ → „Party im Ruhebild“: sobald Musik läuft · nie** (Standard: sobald Musik läuft). „Party-Ruhebild nach“ entfällt.
+- Wie in der Tekk-Maschine am Zynthian (1.50).
+

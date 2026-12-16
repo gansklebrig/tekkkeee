@@ -28,7 +28,7 @@ Bau auch in der App.
 - Muster: Kopie, Variation, Lied-Kette, Übergang, Tonart, Akkordfolge, Auto-Fill
 - Live: Filterfeld, Fill, Aufbau, Stotter, Break, Drums weg, Melodie weg, Echo-Wurf, Springen
 - Projekte speichern und als Datei sichern – im selben Format wie am Zynthian (hin und her tauschbar)
-- Ruhebild „Teich mit Soundsystem“ nach einer Weile ohne Berührung (wie am Zynthian; nie · 20 s · 45 s · 1½ min · 3 min) – mit der Gans am Ufer (wahlweise mit Joint) und, wenn lange Musik läuft, als Party mit tanzenden Waldtieren (nie · 2 · 5 · 10 · 20 min); „🦆 Ruhebild jetzt zeigen“ im Menü
+- Ruhebild „Teich mit Soundsystem“ nach einer Weile ohne Berührung (wie am Zynthian; nie · 20 s · 45 s · 1½ min · 3 min) – mit der Gans am Ufer (wahlweise mit Joint) und, sobald Musik läuft, als Party mit tanzenden Waldtieren (ruhig = Stille, Party = Musik; abschaltbar), dazu ab und zu eine Sternschnuppe; „🦆 Ruhebild jetzt zeigen“ im Menü
 - nie still, solange Musik läuft: die Lückenfahne des Klang-Kerns (Tekk-Maschine 1.18) hält Dub-Lücken und Drop-outs hörbar
 - läuft ohne Internet, hoch und quer
 

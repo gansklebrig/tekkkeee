@@ -7,8 +7,9 @@
    und dem Takt (z[1], z[4]). Sparsam: Hintergrund einmal vorgezeichnet, etwa 10 Bilder je Sekunde.
    Die erste Berührung holt nur die App zurück und löst nichts aus; die Musik läuft ungestört weiter. Kein Blau.
    Seit 1.43 (wie Tekk-Maschine 0.94, ab 1.46 größer und direkt am Wasser): am rechten Teichufer sitzt die Gans aus dem Ladebild, schaut herum, blinzelt und raucht
-   (☰ → „Gans: mit Joint · ohne“). Läuft lange Musik ohne Berührung (☰ → „Party-Ruhebild nach“: nie · 2 · 5 · 10 · 20 min),
-   wird es zur Party: die Boxenwand schallert, die Gans tanzt in der Mitte, Fuchs, Hase, Igel, Eichhörnchen, Eule und Frosch
+   (☰ → „Gans: mit Joint · ohne“). Seit 1.61 (wie Tekk-Maschine 1.50): sobald Musik läuft, wird es zur Party, ohne Musik bleibt
+   es ruhig – so zeigt das Ruhebild auf einen Blick, ob Musik läuft (☰ → „Party im Ruhebild: sobald Musik läuft · nie“). Kurze
+   Lücken (Würfeln) beenden die Party nicht, nur Stop. Hin und wieder fliegt eine Sternschnuppe über den Himmel. Party: die Boxenwand schallert, die Gans tanzt in der Mitte, Fuchs, Hase, Igel, Eichhörnchen, Eule und Frosch
    tanzen mit. Gans und Tiere sind fertige Bildchen (tiere.js, gans.js), die nur verschoben werden; höchstens 12 Bilder/s. */
 (function () {
   "use strict";
@@ -93,6 +94,8 @@
       this.froschSprung = null; this.froschNaechst = 35 + r.uni(0, 30); this.froschGespritzt = null;
       this.joint = true; this.gansPose = 0; this.gansPoseBis = 6; this.rauch = []; this.rauchNaechst = 0; this.ausgeatmet = -1;
       this.partySoll = false; this.partyF = 0; this.partyRichtung = 0; this.viertel = 0; this.bildZeit = null;
+      this.spielte = -99;                                      // wann zuletzt Musik lief (kurze Lücken beenden die Party nicht)
+      this.schnuppe = null; this.schnuppeNaechst = 5 + r.uni(0, 8); this.schnuppen = 0;   // Sternschnuppen (ab 1.61)
       this.bilder = new Map(); this.zeiten = []; this.versatz = [];
       this.key = "";
       this.rezept(r);
@@ -337,7 +340,8 @@
       this.puls = puls;
       const musik = pegel > 0.03;
       const alt = this.partyF;
-      this.partyF = this.partySoll && spielt ? Math.min(1, alt + dt / 1.8) : Math.max(0, alt - dt / 2.6);
+      if (spielt) this.spielte = jetzt;
+      this.partyF = this.partySoll && (spielt || jetzt - this.spielte < 2.5) ? Math.min(1, alt + dt / 1.8) : Math.max(0, alt - dt / 2.6);
       this.partyRichtung = Math.sign(this.partyF - alt);
       const pf = this.partyF;
       this.vorrat();
@@ -351,6 +355,7 @@
         });
       } else this.versatz = this.stapel.map(() => [0, 0]);
       this.sterneMalen(g, t);
+      this.schnuppeMalen(g, t, pf);
       if (musik) { this.membranen(g, puls, pegel, pf); this.kugelLicht(g, t, puls, pegel, pf); }
       this.kugelMalen(g, t, musik);
       this.lichterkette(g, t, puls, pegel, musik, pf);
@@ -510,6 +515,35 @@
         } else { const z = this.P(x, y), st = this.P(von, y); px = st[0] + (z[0] - st[0]) * f; py = z[1]; }
         const b = this.bauen(["tier", name, neigung, hoch]);
         g.drawImage(b.c, px - b.anker[0], py - b.anker[1] - hop);
+      }
+    }
+    /* hin und wieder eine Sternschnuppe: schräg nach unten über den Himmel, verglüht, bevor sie eine Box erreicht */
+    schnuppeMalen(g, t, pf) {
+      if (!this.schnuppe) {
+        if (t < this.schnuppeNaechst) return;
+        const rechts = Math.random() < 0.5, weit = 80 + Math.random() * 60;
+        const x = rechts ? 10 + Math.random() * (360 - weit) : 10 + weit + Math.random() * (360 - weit), xe = x + (rechts ? weit : -weit);
+        const unter = this.spitzen.filter(([sx]) => sx > Math.min(x, xe) - 30 && sx < Math.max(x, xe) + 30).map(([, sy]) => sy);
+        const oben = Math.min(60, ...unter) - 6;
+        const y = 3 + Math.random() * Math.max(0.5, Math.min(16, oben - 8) - 3);
+        const dy = Math.max(1, Math.min(weit * (0.3 + 0.2 * Math.random()), oben - y));
+        this.schnuppe = [t, x, y, xe - x, dy, 1 + Math.random() * 0.5];
+        this.schnuppen++;
+        this.schnuppeNaechst = t + (pf > 0.5 ? 4 + Math.random() * 7 : 9 + Math.random() * 15);
+      }
+      const [t0, x, y, dx, dy, dauer] = this.schnuppe, u = (t - t0) / dauer;
+      if (u >= 1 || u < 0) { this.schnuppe = null; return; }
+      const hell = Math.min(1, u * 6) * Math.min(1, (1 - u) / 0.45), kopf = u ** 0.8, schweif = 0.38, teile = 8;
+      for (let i = 0; i < teile; i++) {
+        const a = Math.max(0, kopf - schweif * (i + 1) / teile), b = Math.max(0, kopf - schweif * i / teile);
+        if (b <= a) continue;
+        const h = hell * (1 - i / teile) ** 1.4;
+        linie(g, this.P(x + dx * a, y + dy * a), this.P(x + dx * b, y + dy * b), mix(HIMMEL, [255, 236, 190], h), i < 3 ? Math.max(1, this.L(1.5)) : Math.max(1, this.L(0.7)));
+      }
+      if (hell > 0.15) {
+        const k = this.P(x + dx * kopf, y + dy * kopf);
+        leuchten(g, [255, 220, 150], k[0], k[1], this.L(5), 0.75 * hell);
+        kreis(g, k[0], k[1], Math.max(1, this.L(1.2)), mix(HIMMEL, [255, 248, 225], hell));
       }
     }
     sterneMalen(g, t) {
@@ -740,30 +774,25 @@
   // ---------------------------------------------------------------- Ablauf in der App
   const STUFEN = [0, 20, 45, 90, 180];
   const NAMEN = { 0: "nie", 20: "20 s", 45: "45 s", 90: "1½ min", 180: "3 min" };
-  const PARTY_STUFEN = [0, 120, 300, 600, 1200];
-  const PARTY_NAMEN = { 0: "nie", 120: "2 min", 300: "5 min", 600: "10 min", 1200: "20 min" };
   const R = window.tekkRuhe = {
-    an: false, bild: null, letzteEingabe: performance.now(), geschluckt: new Set(), klickBis: 0, uhr: 0, canvas: null, sofort: false,
-    STUFEN, NAMEN, PARTY_STUFEN, PARTY_NAMEN,
-    partySek() {
-      const e = typeof T !== "undefined" && T.e ? T.e.party_ruhebild : undefined, v = e == null ? 300 : +e;
-      return PARTY_STUFEN.includes(v) ? v : 300;
-    },
-    partyText() { return PARTY_NAMEN[R.partySek()]; },
+    an: false, bild: null, letzteEingabe: performance.now(), geschluckt: new Set(), klickBis: 0, uhr: 0, canvas: null, spielteDatum: 0,
+    STUFEN, NAMEN,
+    /* ab 1.61: Party, sobald Musik läuft (☰ → „Party im Ruhebild“: sobald Musik läuft · nie) */
+    partyMusik() { return !(typeof T !== "undefined" && T.e && T.e.party_musik === false); },
+    partyText() { return R.partyMusik() ? "sobald Musik läuft" : "nie"; },
     joint() { return !(typeof T !== "undefined" && T.e && T.e.gans_joint === false); },
     spielt() { return typeof T !== "undefined" && !!(T.z && T.z[0] > 0.5); },
-    /* Party nur mit Musik: nach der eingestellten Zeit ohne Berührung – oder gleich, wenn es mit „Ruhebild jetzt zeigen“ kam */
+    /* Party, sobald Musik läuft – ohne Musik ruhig. Kurze Lücken (Würfeln, Variation laden) überbrückt (2,5 s); mit Stop
+       angehalten (T.stopZeit) wird es gleich ruhig. */
     party() {
-      if (!R.spielt()) return false;
-      if (R.sofort) return true;
-      const s = R.partySek();
-      if (!s || (navigator.webdriver && !window.TEKK_RUHE_TEST)) return false;
-      return (performance.now() - R.letzteEingabe) / 1000 >= s;
+      if (!R.partyMusik()) return false;
+      if (R.spielt()) { R.spielteDatum = Date.now(); return true; }
+      if (typeof T !== "undefined" && T.stopZeit && T.stopZeit >= R.spielteDatum - 300) return false;
+      return Date.now() - R.spielteDatum < 2500;
     },
-    /* ☰ → „Ruhebild jetzt zeigen“: läuft Musik, gleich die Party, sonst ruhig (und danach wie gewohnt je nach Musik) */
+    /* ☰ → „Ruhebild jetzt zeigen“: läuft Musik, Party, sonst ruhig */
     jetzt() {
       if (typeof window.tekkZurueck === "function") { let n = 0; while (window.tekkZurueck() && n++ < 20); }
-      R.sofort = true;
       R.zeigen();
     },
     sek() {
@@ -859,7 +888,6 @@
     },
     wecken() {
       R.an = false;
-      R.sofort = false;
       if (R.bild) { R.bild.partySoll = false; R.bild.partyF = 0; }   // beim nächsten Mal beginnt es wieder ruhig
       clearTimeout(R.uhr);
       if (R.canvas) R.canvas.hidden = true;
