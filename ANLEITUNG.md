@@ -3534,3 +3534,20 @@ Landete dasselbe Objekt an zwei Stellen des Baums, konnte das Verbiegen daraus e
 Verzeichnisse hinab), und `json.dump` brach mit „Circular reference detected“ ab – ein Fall, den es als Datei nie gibt. Seit
 1.59 hat ein Projekt ein paar Felder mehr (Charakter, Überraschung), und damit trat es wirklich auf. Jedes Stück Unsinn ist
 jetzt eine eigene Kopie.
+
+## Neu in Version 1.63 – „Durchlauf“ bekommt volle Variationen
+
+Die neue Liedform **„Durchlauf“** (ein durchlaufendes Stück ohne Drop, für die ruhigen Stile – siehe 1.59) stellte ihre Kette
+aus Halb- und Nebenvariationen zusammen. Bei Ambient-Techno konnte das ein ganzes Lied ergeben, in dessen **Kette keine
+einzige Melodie-Note** steht: die Melodie liegt in den vollen Variationen, und die kamen in dieser Form nicht vor. Hörbar war
+das als ein Stück, das nur atmet und nie singt – und `tests/mitspiel_test.py` fiel darüber (der Mitspiel-Modus fand nichts, auf
+das er antworten konnte). „Durchlauf“ hat jetzt volle Variationen in der Kette. Geprüft über **alle Stile x alle Formen x vier
+Saaten**: kein Lied mehr ohne eine Melodie in der Kette.
+
+Dazu zwei Kleinigkeiten:
+
+* `generator.erzeugen(..., charakter="Erzähler")` nagelt den Charakter fest. Tests, die einen bestimmten Track brauchen
+  (mitspiel_test), hängen sonst daran, welchen Charakter die Saat gerade würfelt – und der ändert sich, sobald die Liste der
+  Charaktere je Stil wächst.
+* `tests/kurz_referenz.json` (die Note-für-Note-Referenz von `bogen_test`) ist neu erzeugt, weil sich mit der Form auch die
+  Melodien geändert haben.
