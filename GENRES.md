@@ -642,6 +642,11 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
   offeneres Filter, der **Hall-Rückweg** ist weniger gedämpft (0,60 → 0,48 – die Fahne des Akkords soll Obertöne behalten, nicht
   zu Mulm werden), die **Hats** behalten ihr oberes Ende. Gemessen über 12 Saaten: Präsenz −24,2 → −22,6 dB, untere Mitten
   −13,3 → −12,3 dB, Tracks außerhalb der Korridore 3 → 2 von 12, Lautheit unverändert. Dunkel, tief und weit bleibt der Stil.
+- **Geschärft in 1.57:** die Sättigung des Akkords richtet sich jetzt nach dem **gewürfelten Akkord selbst** – liegt sein
+  gemessener Schwerpunkt unter 550 Hz, bekommt er mehr Obertöne (0,44 statt 0,30) und ein etwas offeneres Filter (0,96 statt
+  0,93); ein heller Akkord bleibt, wie er war. Dazu stehen die **Hats 0,8 dB weiter vorn** (−13,0 → −12,2 dB gegen die Kick):
+  das Luft-Band lag in mehreren Würfen genau auf der unteren Kante. Gemessen über 12 Saaten: Tracks außerhalb der Korridore
+  **2 → 1 von 12**, Präsenz im dunkelsten Wurf −29,8 → −29,0 dB, Lautheit unverändert.
 - **Verbote:** Psy-Effekt · Acid-Linie · Bauarten Halbzeit und Bruch
 - **Übergänge:** Kaskade, Abbau, Nebel
 - **Mischung · Raum · Breite · Timing (ab 1.39):** tief und dunkel – die Akkorde sind der Klang des Stils und stehen jetzt 7 dB weiter vorn im großen, gedämpften Raum; die Kick weich darunter. *Pegel gegen die Kick (dB):* Snare −10,0 · Hats −14,5 · Bass −4,0 · Melodie −10,5 · Akkorde/Fläche −8,5. *Raum:* Vorverzögerung 28 ms, Hochpass 180 Hz, Ducking 35 %, Dämpfung 60 %, Hats 10 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 55 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* leicht zurückgelehnt – Snare, Hats, Percussion bis 2,0 ms später.

@@ -144,7 +144,10 @@ _Z = {
     "Psycore":        (-7.5, -12.5, -14.5, -3.0, -5.0, -10.5, -13.0),
     "Downtempo":      (-6.5, -14.0, -15.0, -3.5, -7.5, -13.0, -19.0),
     "Dub":            (None, None, None, -4.8, None, None, None),
-    "Dub-Techno":     (-10.0, -13.0, -15.0, -4.0, -10.5, -7.5, -19.0),     # (ab 1.41: Hats/Percussion 1–1,5 dB und der Akkord 1 dB vor – weniger dumpf)
+    # (ab 1.41: Hats/Percussion 1–1,5 dB und der Akkord 1 dB vor – weniger dumpf; ab 1.57 die Hats noch 0,8 dB vor: das
+    #  Luft-Band lag in mehreren Würfen genau an der unteren Kante des Korridors – der Stil darf dunkel sein, aber oben
+    #  nicht zu sein. Saat 23: Luft -36,0 bei einem Korridor ab -36,0.)
+    "Dub-Techno":     (-10.0, -12.2, -15.0, -4.0, -10.5, -7.5, -19.0),
     "Synthwave":      (-6.0, -11.5, -9.5, -2.5, -6.0, -9.5, -13.5),
     "Darkwave":       (-6.2, -12.5, -9.5, -2.6, -5.5, -10.5, -14.0),
     "Hip-Hop":        (-3.5, -14.0, -16.0, -2.7, -8.0, -11.5, -19.0),

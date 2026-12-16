@@ -3149,3 +3149,25 @@ ohne eine gemeinsame Ursache; nur noch **31 von 504** Tracks weichen überhaupt 
 17 von 72 fast unverändert – dort lag schon vorher wenig im Argen, und der Stil ist dem Besitzer ohnehin der liebste nicht.
 Der Pegel der Spuren hängt weiterhin nur am Klang und an seinen Reglern, nie am Muster: dieselbe Saat klingt in jeder Bauart
 gleich (tests/kern_test.py).
+
+## Neu in Version 1.57 – Dub-Techno: nur noch ein Wurf von zwölf außerhalb
+
+Nachtrag zu 1.56. Zwei Würfe von zwölf lagen noch knapp daneben; beide sind an der Ursache angegangen, nicht am Maßstab:
+
+- **Die Sättigung des Akkords richtet sich nach dem gewürfelten Akkord selbst.** In 1.56 bekam jeder Dub-Akkord dieselbe
+  Sättigung. Liegt der gemessene Schwerpunkt des Klangs aber unter 550 Hz (`samples/merkmale.json`, Wert „hell“), reicht das
+  nicht: Saat 22 zog lauter dunkle Klänge (Kick „Samt“, Tom, Kalimba, Akkord 2) und landete mit der Präsenz bei −29,8 dB,
+  0,5 dB unter dem Korridor. Ein dunkler Akkord bekommt jetzt mehr Obertöne (0,44 statt 0,30) und ein etwas offeneres Filter
+  (0,96 statt 0,93) – ein heller bleibt, wie er war. Saat 22 liegt damit bei −29,1 dB, im Korridor.
+- **Die Hats stehen 0,8 dB weiter vorn** (−13,0 → −12,2 dB gegen die Kick). Das Luft-Band lag in mehreren Würfen genau auf der
+  unteren Kante (Saat 23: −35,9 dB bei einem Korridor ab −36,0); eine kleine Änderung an der Musik war ehrlicher, als die Kante
+  zu verschieben. Der Stil bleibt dunkel – es geht um das oberste Band, nicht um helle Hats.
+
+Gemessen über dieselben 12 Saaten (`werkzeug/abgleich.py --stile Dub-Techno`): **Ausreißer 2 → 1 von 12**, Lautheit unverändert
+(−12,0 LUFS), Spitze −1,5 dBTP.
+
+**Was offen bleibt:** Saat 28 liegt mit „tief“ (alles unter 200 Hz) bei −3,7 dB statt −3,0 … −0,4. Dort würfelt der Stil einen
+gezupften E-Bass („E-Bass S“), der unter 60 Hz nichts mitbringt. Der Klang-Kern hat dafür eine Sub-Schicht unter einem
+Sample-Bass (ein Sinus, der der Hüllkurve der Aufnahme folgt) – sie ist **wirkungslos**: mit dem Bass allein gemessen ist das
+Ergebnis mit Sub 0 und Sub 0,9 auf zwei Nachkommastellen identisch (Sub-Band −26,67 dB in beiden Fällen). Das ist ein eigener
+Fehler im Klang-Kern und gehört in ein eigenes Paket; der Bass-Klang bleibt bis dahin, wie er ist.

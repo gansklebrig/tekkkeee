@@ -2019,10 +2019,16 @@ def _klaenge_ruhig(r, projekt, stil, setz):
     # (Dub-Techno ab 1.41: der Akkord etwas offener – er war oft zu dumpf; ab 1.56 dazu Sättigung: der gefilterte Akkord ist der
     #  Kern des Stils und braucht Obertöne zwischen 800 Hz und 3 kHz, sonst klingt der ganze Track dunkel und hohl in den
     #  unteren Mitten. Gemessen lag die Präsenz in 2 von 12 Würfen unter dem Korridor, die unteren Mitten in einem weiteren.)
-    setz(6, "Akkord" if dub else "Fläche", r.choice(fl) if fl else "perc/Handpan", "ton", mal=0.8 if dub else 0.7,
+    akkord = r.choice(fl) if fl else "perc/Handpan"
+    # (ab 1.57) Die Sättigung richtet sich danach, wie dunkel der gewürfelte Akkord selbst ist (gemessene Helligkeit in
+    #  samples/merkmale.json): ein Akkord mit Schwerpunkt unter 550 Hz bekommt mehr Obertöne, sonst bleibt der ganze Wurf
+    #  unter dem Präsenz-Korridor (Saat 22: Präsenz -29,8 dB bei lauter dunklen Klängen).
+    dunkel_akk = (klang.merkmal(akkord) or {}).get("hell", 9999) < 550
+    drive_akk = 0.44 if dunkel_akk else 0.30
+    setz(6, "Akkord" if dub else "Fläche", akkord, "ton", mal=0.8 if dub else 0.7,
          rev=0.5 * hall, dly=0.75 if dub else 0.2, sc=(0.2 if satt else 0.35) if d["ruhig"] != 2 else 0.1, pan=0.12,
-         cut=(0.93 if d["ruhig"] == 3 else 0.8) if dub else 1.0,
-         **({"drive": 0.30} if d["ruhig"] == 3 else {}))
+         cut=((0.96 if dunkel_akk else 0.93) if d["ruhig"] == 3 else 0.8) if dub else 1.0,
+         **({"drive": drive_akk} if d["ruhig"] == 3 else {}))
     setz(7, "FX", nimm(DUB_FX if d["ruhig"] == 2 else RUHIG_FX, "fx/Crash"), "fx", mal=0.7, rev=0.5, dly=0.5)
     projekt["g"].update(dly_fb=r.uniform(0.55, 0.72) if dub else 0.45, dly_time=r.choice([2, 3, 3]) if dub else r.choice([3, 4]))
     if satt:                                           # ein Hauch Band-Sättigung über allem: dichter, wärmer
