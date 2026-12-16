@@ -601,7 +601,7 @@ Akkord selbst – ist er dunkel, bekommt er mehr Obertöne und ein etwas offener
 Dazu stehen die **Hats 0,8 dB weiter vorn**. Dunkel, tief und weit bleibt der Stil. (Gemessen am Zynthian: Würfe außerhalb der
 Zielkorridore 2 → 1 von 12.)
 
-## Neu in Fassung 1.66 (Kern 1.61) – Vielfalt: zwei Würfe desselben Stils klingen verschieden
+## Neu in Fassung 1.67 (Kern 1.61) – Vielfalt: zwei Würfe desselben Stils klingen verschieden
 
 Der Würfel ist derselbe wie am Zynthian (Kern 1.59/1.60) – was dort neu ist, ist auch hier neu. Das Wichtigste:
 
@@ -623,3 +623,10 @@ Der Würfel ist derselbe wie am Zynthian (Kern 1.59/1.60) – was dort neu ist, 
 
 Gemessen über 18 Stile (`werkzeug/vielfalt.py` am Zynthian): Vielfalt 38,5 → 43,3 %, „Zwillinge“ (zwei Würfe, die einander
 sehr ähneln) 28 → 7 %, Eingängigkeit unverändert (92,7 → 92,9 %).
+
+**Nachtrag in 1.67:** `tests/start_test.js` hat sich in ein Rennen gesetzt. Der Stand für den schnellen Start gilt nur, wenn
+seine Nummer noch zu `tekk.aktuell.nr` passt; ein selbsttätiges Sichern (es läuft ja Musik) dreht die Nummer weiter, während
+der Schnell-Stand erst nach seiner Wartezeit nachzieht. Trifft der Test genau dieses Fenster, startet die App beim nächsten Mal
+auf dem Weg „gemerkter Stand, andere Fassung“ und wartet auf den Würfel – richtig so, aber der Test wartete dann 30 Sekunden
+auf einen Ton, der erst nach dem Würfel kommen kann. Er wartet jetzt, bis beide Nummern wieder gleich sind, und sagt bei einem
+Hänger, woran es lag (Weg, Marken, Stand, Audio-Zustand) statt nur „Timeout“.

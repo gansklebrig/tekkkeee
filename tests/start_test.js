@@ -122,6 +122,15 @@ async function pegel(p, ms) {
   await p.click("#spiel");                                                  // Stop
   await warte(p, 3000);                                                     // (ein weicher Übergang darf ausklingen)
   await p.evaluate("wechselAbbrechen(); sichern(true)");
+  // Der Stand für den schnellen Start gilt nur, wenn seine Nummer noch zu „tekk.aktuell.nr“ passt. Ein selbsttätiges Sichern
+  // (es läuft Musik) kann die Nummer danach weiterdrehen, während der Schnell-Stand erst nach seiner Wartezeit nachzieht –
+  // dann startet die App beim nächsten Mal auf dem Weg „gemerkter Stand, andere Fassung“ und wartet auf den Würfel. Das ist
+  // richtig so; der Test darf sich aber nicht in dieses Rennen setzen, sondern wartet, bis beide Nummern wieder gleich sind.
+  for (let i = 0; i < 20; i++) {
+    if (await p.evaluate("lager('tekk.schnell', {}).nr === lager('tekk.aktuell.nr', 0)")) break;
+    await warte(p, 200);
+    await p.evaluate("sichern(true)");
+  }
   const gemerkt = await p.evaluate("({ saat: T.p.saat, name: T.p.name, p: JSON.stringify(T.p), schnell: !!localStorage.getItem('tekk.schnell'), nr: lager('tekk.schnell', {}).nr === lager('tekk.aktuell.nr', 0) })");
   pruefe(gemerkt.schnell && gemerkt.nr, "der Stand für den schnellen Start wurde nicht gemerkt");
   const gepackt = await p.evaluate("localStorage.getItem('tekk.aktuell')"), einst = await p.evaluate("localStorage.getItem('tekk.e')");
