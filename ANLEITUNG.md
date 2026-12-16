@@ -3464,3 +3464,19 @@ verfehlte Dark Psy Saat 29 die Regel „kein Liedteil vor dem ersten Drop ist la
 +1,41 bzw. +0,78 LU, erlaubt sind +0,6): Der Aufbau davor ist eine sich aufbauende Rauschfahne, und ein sehr kurzer Drop
 misst integriert weniger als sie. Mit einem halb so langen Drop wie sonst (16 statt 32 Takte) ist der Abbruch immer noch
 deutlich zu hören – und die Bühnen-Regel hält. Dasselbe gilt für „Mini-Drop“.
+
+## Neu in Version 1.60 – Nachtrag zu 1.59: zwei Tests, die am neuen Würfel hängen blieben
+
+- **Mastering, „Club −9“:** Der Test rechnete 30 Sekunden und maß ab Sekunde 12. Die lange Eingangs-Lautheit folgt nach oben
+  bewusst langsam (ab 1.49, damit ein leiser Teil leise bleibt) – bei einem **sparsamen, hypnotischen** Track, wie ihn der
+  Charakter „Sog“ seit 1.59 mit Absicht würfelt, braucht sie länger. Gemessen an Techno Saat 8 (Charakter „Sog“, 130 BPM):
+  ab Sekunde 12 erst −10,0 LUFS, ab Sekunde 25 schon −9,7; alle anderen geprüften Tracks (Techno 5, Tekk 8, Dark Psy 8) liegen
+  von Anfang an auf −9,0 ± 0,15, und der True Peak bleibt überall bei −1,4 dBTP, also unter der Decke. Der Test rechnet jetzt
+  42 Sekunden und misst ab Sekunde 24 – er prüft damit das Ergebnis statt des Einschwingens. Am Klang-Kern ändert sich nichts.
+- **Bewertungen, „viermal gut kommt leicht öfter“:** Dieser Test war schon in 1.58 rot – also vor jeder Würfel-Änderung. Er
+  zählt, wie oft eine selten gewürfelte Lead-Art nach vier guten Bewertungen vorkommt, und verlangte „höchstens doppelt so oft
+  plus drei“. Seit jeder Stil mehr Lead-Arten mit flacheren Gewichten hat (1.59), ist die Zahl je Art kleiner und streut
+  stärker. Entscheidend ist der Faktor, und der bleibt bei ×1,5 gedeckelt; die Grenze steht jetzt bei „dreifach plus drei“.
+- **`tests/ui_test.py`, „Springen wechselt jeden Takt die Variation“:** wartet nicht mehr acht Sekunden nach der Uhr, sondern
+  auf sechs Takte, die der Klang-Kern wirklich gespielt hat (harte Grenze 60 s). Auf einem langsamen Läufer vergingen in acht
+  Sekunden weniger als drei Takte – der Test wurde sporadisch rot, obwohl das Springen tat, was es soll.

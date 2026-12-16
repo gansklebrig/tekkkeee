@@ -192,12 +192,17 @@ for stil, saat in STILE:
         wav_raus(os.path.join(HOERPROBEN, f"{n_}-3-nachher-club.wav"), rechnen(m, 30))
 
 print("Lautheit: Zuhause −14 und Club −9")
+# Gemessen wird der Wert NACH dem Einschwingen. Wie lange das dauert, hängt am Material: Die lange Eingangs-Lautheit folgt
+# nach oben langsam (ab 1.49, damit ein leiser Teil leise bleibt), und bei einem sparsamen, hypnotischen Track – seit 1.59
+# würfelt der Charakter solche absichtlich – braucht sie länger. Gemessen an Techno Saat 8 („Sog“, 130 BPM): ab Sekunde 12
+# erst −10,0 LUFS, ab Sekunde 25 schon −9,7 (alle anderen geprüften Tracks liegen von Anfang an auf −9,0 ± 0,15). Darum
+# rechnet dieser Test 42 Sekunden und misst ab Sekunde 24 – sonst misst er das Einschwingen statt des Ergebnisses.
 for laut, ziel in (("zuhause", -14.0), ("club", -9.0)):
     m = neue_maschine()
     track(m, "Techno", 8)
     master(m, dict(EINST, master_laut=laut), "Techno")
-    x = rechnen(m, 30)
-    L = lufs_integriert(x[RATE * 12:])
+    x = rechnen(m, 42)
+    L = lufs_integriert(x[RATE * 24:])
     pruef(abs(L - ziel) <= 1.0 and true_peak_db(x) <= -1.0, f"{laut}: {L:.2f} LUFS (Ziel {ziel:.0f} ±1), {true_peak_db(x):.2f} dBTP")
 
 print("Gesamt-Lautstärke wirkt HINTER dem Mastering (1.23: bei 4 % so laut wie bei 80 % – der Lautheits-Ausgleich hob sie auf)")
