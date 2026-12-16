@@ -612,8 +612,8 @@ Der Würfel ist derselbe wie am Zynthian (Kern 1.59/1.60) – was dort neu ist, 
 - **Überraschungen**: Etwa jeder sechste Wurf bekommt ein seltenes, gut gebautes Ereignis – ein Takt Loch vor dem Drop, die
   Kick setzt zwei Takte aus, ein Halbtempo-Teil, ein Taktart-Wechsel, eine Mediante im zweiten Drop, die Melodie einmal eine
   Oktave höher und ganz allein, zwei Takte rückwärts, ein Stotter-Fill, zwei Takte nur Percussion. Es steht in der Wurfkarte
-  und liegt auf der Variation **D2** – man kann es also auch von Hand antippen. Einstellbar unter **☰ → „Vielfalt: Charakter,
-  Überraschungen, Gedächtnis“**: *aus · selten (jeder sechste Wurf) · öfter (jeder dritte)*, ab Werk „selten“.
+  und liegt auf der Variation **D2** – man kann es also auch von Hand antippen. Einstellbar unter **☰ → „Vielfalt und
+  Überraschungen“**: *aus · selten (jeder sechste Wurf) · öfter (jeder dritte)*, ab Werk „selten“.
 - **Gedächtnis der letzten Würfe**: Der Würfel meidet, was zuletzt kam (Charakter, Liedform, Lead-Art, Hook, zweite Stimme) –
   die letzten zwölf Würfe je Stil. Zwei Würfel-Drücke hintereinander geben dadurch deutlich verschiedene Tracks. Zurücksetzen
   unter ☰ → „Gedächtnis der letzten Würfe leeren“.
@@ -634,3 +634,16 @@ Hänger, woran es lag (Weg, Marken, Stand, Audio-Zustand) statt nur „Timeout�
 **Nachtrag in 1.68:** Der Titel der neuen Menü-Klappe war zu lang. Die Titel stehen in einer Zeile, die nicht umbricht
 (`.klapp-kopf span { flex: none }`) – ein langer Titel macht das ganze Blatt breiter, und `tests/bann_test.js` prüft „das
 Blatt ragt nicht seitlich hinaus“. Sie heißt jetzt **„Vielfalt und Überraschungen“**.
+
+**Nachtrag in 1.69 (Kern 1.63):** Zwei Dinge.
+
+1. Der Würfel ist jetzt Kern 1.63: die Liedform „Durchlauf“ (das durchlaufende Stück ohne Drop) hatte Ketten-Einträge ohne
+   eine einzige Melodie – bei Ambient-Techno konnte ein ganzes Lied herauskommen, das nur atmet und nie singt. Behoben.
+2. `tests/start_test.js`, Schritt 3 („zweiter Start“), ging auf dem Läufer von GitHub reihum rot, hier nie. Grund: Beim
+   Schließen sichert die App über `pagehide` noch einmal – richtig so, die App wird ja beendet. Dieses letzte Sichern
+   schreibt zwei Dinge (`tekk.aktuell.nr` und `tekk.schnell`); bricht es dazwischen ab, gilt der gemerkte Stand nicht mehr
+   als vollständig und die App startet beim nächsten Mal auf dem Weg „gemerkter Stand, andere Fassung“: Bild sofort, Ton
+   erst mit dem Würfel. Das ist das gewollte Verhalten und hat einen eigenen Schritt (6.). Schritt 3. will dagegen den
+   **vollständigen** Stand prüfen – er legt den Stand, den er vorher selbst geprüft hat, jetzt vor dem zweiten Start in den
+   Speicher und schreibt in die Ausgabe, wenn die App beim Schließen noch etwas geändert hat. Dazu sagt die Wartefunktion bei
+   einem Hänger, welches Feld nicht passte (Bau-Nummer, Stand-Nummer, Befehle), statt nur „Timeout“.
