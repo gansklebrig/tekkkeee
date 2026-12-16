@@ -472,6 +472,65 @@ warten_bis(lambda: len(tagebuch_zeilen()) >= 60, 10)
 pruef(tagebuch_zeilen() == [f"probe {i}" for i in range(60)],
       "60 Einträge kurz hintereinander stehen in ihrer Reihenfolge im Tagebuch (bis 1.33 je Zeile ein eigener Faden: manchmal vertauscht – daran scheiterte bewertung_test)")
 
+print("Update: nach jedem Update aufräumen (gemeinsame Bibliothek ab ZynSimple 11.72)")
+import zg as _zg  # noqa: E402
+_zg_update_echt = getattr(_zg, "update", None)
+try:
+    # ohne die neue Bibliothek: genau das alte Verhalten
+    class _AlteBib:                                            # (wie bis ZynSimple 11.65: kein auto_aufraeumen_nebenher, kein platz_schaffen)
+        App = getattr(_zg_update_echt, "App", object)
+    _zg.update = _AlteBib
+    pruef(aktualisieren.nach_update_aufraeumen() is False, "ohne die neue Bibliothek: es wird nichts angestoßen (altes Verhalten)")
+    try:
+        aktualisieren.platz_machen(TMP, 10 ** 15)
+        _fehlt = "kein Fehler"
+    except RuntimeError as e_:
+        _fehlt = str(e_)
+    pruef("Zu wenig Platz" in _fehlt, f"… und zu wenig Platz wird wie bisher nur gemeldet: {_fehlt[:60]}")
+    # mit der neuen Bibliothek: beides wird angestoßen, mit Namen und App
+    gerufen = []
+
+    class _NeueBib:
+        App = getattr(_zg_update_echt, "App", object)
+
+        @staticmethod
+        def auto_aufraeumen_nebenher(name, app=None, ordner=None, muster=None):
+            gerufen.append(("auto", name, app is not None))
+
+        @staticmethod
+        def platz_schaffen(ordner, noetig, name, app=None):
+            gerufen.append(("platz", ordner, noetig, name, app is not None))
+            return True
+    _zg.update = _NeueBib
+    da_vorher = _zg.da
+    _zg.da = True
+    pruef(aktualisieren.nach_update_aufraeumen() is True and gerufen and gerufen[0][:2] == ("auto", "Tekk-Maschine") and gerufen[0][2],
+          f"mit der Bibliothek: auto_aufraeumen_nebenher(„Tekk-Maschine“, app=…) wird gerufen ({gerufen[:1]})")
+    aktualisieren.platz_machen(TMP, 12345)
+    pruef(("platz", TMP, 12345, "Tekk-Maschine", True) in gerufen, f"vor dem Entpacken: platz_schaffen(…) statt nur nachsehen ({gerufen[-1:]})")
+
+    class _KaputteBib(_NeueBib):                               # eine Bibliothek, die dabei stolpert, darf kein Update verhindern
+        @staticmethod
+        def auto_aufraeumen_nebenher(*a, **k):
+            raise OSError("geht nicht")
+
+        @staticmethod
+        def platz_schaffen(*a, **k):
+            raise OSError("geht nicht")
+    _zg.update = _KaputteBib
+    pruef(aktualisieren.nach_update_aufraeumen() is False, "scheitert das Aufräumen, läuft das Update trotzdem durch")
+    aktualisieren.platz_machen(TMP, 1)
+    pruef(True, "… und platz_schaffen fällt auf das bloße Nachsehen zurück")
+    _zg.da = da_vorher
+finally:
+    if _zg_update_echt is not None:
+        _zg.update = _zg_update_echt
+    else:
+        try:
+            del _zg.update
+        except AttributeError:
+            pass
+
 print("Update: beschädigte Update-Dateien")
 os.makedirs(aktualisieren.CACHE, exist_ok=True)
 heil = os.path.join(TMP, "heil.zip")

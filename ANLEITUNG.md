@@ -214,6 +214,13 @@ WAV-Dateien (mono oder stereo, beliebige Rate, bis 30 s) nach
 MENU → „Nach Updates suchen“. Kanal „Stabil“ bekommt nur Versionen, deren Tests grün sind. Abgebrochene Updates werden
 fortgesetzt, alte Dateien räumt „Alte Update-Dateien aufräumen“ weg. Das Repository steht in der Datei `REPO`.
 
+**Nach jedem Update wird von selbst aufgeräumt** (ab 1.52): Gleich nach „Fertig!“ sucht die Maschine nach alten
+Installationsdateien und räumt sie weg – und vor dem Laden und Entpacken schafft sie nötigenfalls Platz, statt nur zu
+melden, dass er fehlt. Gemacht wird das von der gemeinsamen Bibliothek (ab ZynSimple 11.72, im eigenen Faden – die
+Oberfläche wartet nie): Dort stehen auch der Schalter **„Nach Updates aufräumen“** (ab Werk an) und die Regel
+„laufende Fassung plus eine vorige bleiben liegen“, für alle Programme gleich. Ist eine ältere Bibliothek installiert,
+bleibt alles wie bisher.
+
 ## Wenn etwas nicht geht
 
 **„kein Ton!“ oben im Bild:** Der Ton-Server des Zynthian (JACK) war weg. Die Tekk-Maschine stößt ihn alle paar Sekunden
@@ -2941,6 +2948,20 @@ werden vorab gebaut und als fertige Schritte geschickt. Im Kern ist kein Mehrauf
 schief, spielt die Maschine einfach normal weiter. Ist „hört zu“ aus, verhält sich alles exakt wie bisher – kein einziger
 Befehl geht an den Kern. Läuft eine Probe („Probe mitschreiben“), stehen in der Mitschrift Zeilen wie
 „hört zu: du spielst“, „hört zu: Pause“ und „hört zu: Antwort Echo (Umkehrung)“.
+
+**Gemessen** (`werkzeug/hoert_hoerprobe.py`, zwei Tracks in D, 90 s, künstlicher Handpan-Part mit zwei Takten Phrase und
+zwei Takten Pause; Anteil der Melodie-Spur im Ton, während er spielt, gegenüber „hört zu aus“):
+
+| Stil | Platz machen „mittel“ | Platz machen „ganz“ |
+|---|---|---|
+| Ambient-Techno (121 BPM) | −2,3 dB | −17,5 dB |
+| Downtempo (99 BPM) | −8,2 dB | −29,3 dB |
+
+Bei „mittel“ hängt es davon ab, wie viel die Melodie **hält**: lange Töne laufen weiter (so ist „ausgedünnt“ gemeint),
+nur die Läufe fallen weg. Die Ambient-Techno-Melodie dieses Wurfs liegt viel in langen Tönen, darum bleibt dort mehr
+stehen. Wer durchgehend mehr Platz braucht, nimmt „ganz“. Der gesendete Pegel-Versatz ändert sich je Bild um höchstens
+0,013 (von 1,0) und gleitet im Kern zusätzlich über 0,3 s; die Hüllkurve des Tons springt nicht stärker als ohne
+Zuhörer – also kein Knackser.
 
 ## Neu in Version 1.49 – Warum Intros lauter waren als der Drop (und die Intro-Andeutung kommt zurück)
 

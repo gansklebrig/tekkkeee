@@ -68,6 +68,19 @@ def platz_pruefen(ordner, noetig):
         return
     if frei < noetig:
         raise RuntimeError(f"Zu wenig Platz in {ordner}: {groesse_text(frei)} frei, {groesse_text(noetig)} nötig")
+
+
+def platz_machen(ordner, noetig):
+    """Platz vor dem Laden und vor dem Entpacken: Kann es die gemeinsame Bibliothek (ab ZynSimple 11.72), räumt sie dabei
+    alte Installationsdateien weg (Regel „laufende + eine vorige Fassung“, Schalter „Nach Updates aufräumen“ – alles dort).
+    Sonst wie bisher: nur nachsehen und sagen, wo es fehlt."""
+    zu = getattr(zg, "update", None) if zg.da else None
+    if zu is not None and hasattr(zu, "platz_schaffen"):
+        try:
+            return zu.platz_schaffen(ordner, noetig, "Tekk-Maschine", app=zg_app())
+        except Exception as e:                                  # nie an einem Aufräumversuch scheitern
+            print(f"Platz schaffen ging nicht ({e!r}) – nur nachsehen", flush=True)
+    return platz_pruefen(ordner, noetig)
 APT_CACHE = "/var/cache/apt/archives"
 
 
@@ -245,6 +258,23 @@ def gesperrt():
     return (True, "Auftritts-Modus") if os.path.exists(datei) else (False, "")
 
 
+def nach_update_aufraeumen():
+    """Nach jedem Update nach alten Installationsdateien suchen und aufräumen – das macht die gemeinsame Bibliothek
+    (ab ZynSimple 11.72) nebenher in ihrem eigenen Faden: Schalter „Nach Updates aufräumen“ (Standard an) und die Regel
+    „laufende + eine vorige Fassung“ stehen dort, hier wird nur angestoßen. Der ZIP-Weg des gemeinsamen Updaters räumt
+    selbst auf; nötig ist das nur auf dem eigenen sparsamen Weg (aktualisieren.py --jetzt, so ruft die Zentrale an).
+    Fehlt die neue Bibliothek, bleibt alles wie bisher."""
+    zu = getattr(zg, "update", None) if zg.da else None
+    if zu is None or not hasattr(zu, "auto_aufraeumen_nebenher"):
+        return False
+    try:
+        zu.auto_aufraeumen_nebenher("Tekk-Maschine", app=zg_app())
+        return True
+    except Exception as e:
+        print(f"Aufräumen nach dem Update ging nicht ({e!r})", flush=True)
+        return False
+
+
 def zg_app():
     """Die Tekk-Maschine für den gemeinsamen Updater (gleiche Ordner, gleiche ZIP-Namen tekk-<version>.zip wie bisher)."""
     return zg.update.App("tekk", REPO, HIER, DATEN, "tekk.py", dienst="tekk-maschine", user_agent=UA["User-Agent"])
@@ -339,7 +369,7 @@ class Updater:
             raise RuntimeError("Dateiliste passt nicht")
         shutil.rmtree(ENTPACK, ignore_errors=True)
         os.makedirs(ENTPACK, exist_ok=True)
-        platz_pruefen(ENTPACK, sum(int(e.get("size", 0)) for e in dateien) + 30_000_000)
+        platz_machen(ENTPACK, sum(int(e.get("size", 0)) for e in dateien) + 30_000_000)
         tmp = tempfile.mkdtemp(prefix="tekk-update-", dir=ENTPACK)
         src = os.path.join(tmp, "neu")
         holen, gleich = [], 0
@@ -406,7 +436,7 @@ class Updater:
                 os.remove(alt)
             except OSError:
                 pass
-        platz_pruefen(CACHE, 200_000_000)
+        platz_machen(CACHE, 200_000_000)
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r, \
                     open(teil, "wb") as f:
@@ -445,7 +475,7 @@ class Updater:
                 if name.startswith("/") or ".." in name.split("/"):
                     raise RuntimeError("Ungültige ZIP-Datei")
             # ausgepackt + die neue Kopie im Programm-Ordner (die alte bleibt als „.vorher“ liegen)
-            platz_pruefen(ENTPACK, 2 * sum(i.file_size for i in z.infolist()) + 20_000_000)
+            platz_machen(ENTPACK, 2 * sum(i.file_size for i in z.infolist()) + 20_000_000)
             tmp = tempfile.mkdtemp(prefix="tekk-update-", dir=ENTPACK)
             try:
                 z.extractall(tmp)
@@ -536,4 +566,5 @@ if __name__ == "__main__":
     if u.stand.get("fehler"):
         print("FEHLER " + str(u.stand["fehler"]))
         sys.exit(1)
+    nach_update_aufraeumen()
     print("Fertig! " + str(u.stand["text"]))
