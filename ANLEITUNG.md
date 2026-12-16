@@ -3019,3 +3019,9 @@ der Begrenzer bleibt unter −1 dBTP (höchster Wert −1,27).
 - **Einstellen:** Menü → Anzeige → **„Party im Ruhebild“: sobald Musik läuft · nie (nur ruhiges Bild)** – Standard: sobald
   Musik läuft. Die frühere Einstellung „Party-Ruhebild nach“ entfällt. „Ruhebild nach“ und „Gans im Ruhebild“ bleiben.
 - Die Handy-Fassung macht es genauso.
+
+## Neu in Version 1.53 – Absturz beim Antippen einer Variation behoben
+
+- Lief ein Lied mit Kette und war die Kette inzwischen kürzer geworden als die Stelle, an der sie stand, stürzte die
+  Oberfläche beim Antippen einer Variation ab (der Ton lief weiter, der Wächter startete die Oberfläche neu). Jetzt geht es
+  einfach an der nächsten passenden Stelle der Kette weiter. Gefunden vom Zufallstest.

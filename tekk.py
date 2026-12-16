@@ -1445,7 +1445,10 @@ class App:
         self.kette_pos = pos_alt
         stellen = [i for i, x in enumerate(kette) if x == m]
         if stellen:                                         # steht in der Kette: von ihrer (nächsten) Stelle aus weiter
-            pos = next((i for i in stellen if i > pos_alt), stellen[0]) if m != kette[pos_alt] else pos_alt
+            if 0 <= pos_alt < len(kette) and m == kette[pos_alt]:
+                pos = pos_alt
+            else:                                           # (die Kette kann kürzer geworden sein als die alte Stelle)
+                pos = next((i for i in stellen if i > pos_alt), stellen[0])
         else:
             pos = self.variation_in_kette(m, True)
             if pos is None:                                 # „einmal spielen“: danach das nächste Ketten-Element
