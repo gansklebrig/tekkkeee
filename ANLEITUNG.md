@@ -3171,3 +3171,59 @@ gezupften E-Bass („E-Bass S“), der unter 60 Hz nichts mitbringt. Der Klang-K
 Sample-Bass (ein Sinus, der der Hüllkurve der Aufnahme folgt) – sie ist **wirkungslos**: mit dem Bass allein gemessen ist das
 Ergebnis mit Sub 0 und Sub 0,9 auf zwei Nachkommastellen identisch (Sub-Band −26,67 dB in beiden Fällen). Das ist ein eigener
 Fehler im Klang-Kern und gehört in ein eigenes Paket; der Bass-Klang bleibt bis dahin, wie er ist.
+
+## Neu in Version 1.58 – Vielfalt messen: warum zwei Würfe desselben Stils so ähnlich klingen
+
+Nach längerem Hören von Dark Psy: „Man erkennt direkt, dass oft eine sehr ähnliche Melodie erwürfelt wird und fast jeder
+Aufbau genau gleich klingt.“ Bevor daran etwas geändert wird, ist es gemessen – raten hilft hier nicht.
+
+**Das Werkzeug:** `python3 werkzeug/vielfalt.py [Würfe je Stil] [--stile "Dark Psy,Psycore"] [--json datei]
+[--vergleich datei] [--geschmack datei] [--kandidaten 5] [--fortsetzen ordner] [--kurz]`
+
+Es würfelt je Stil N Tracks (Saat 1 … N, Würfel-Art gemischt wie im Betrieb) und vergleicht sie **paarweise** in fünf
+Dimensionen – jede 0 (gleich) bis 1 (völlig verschieden):
+
+| Dimension | was verglichen wird |
+|---|---|
+| **melodie** | Motiv-Rhythmus (Einsätze des Hooks) · Tonhöhen-Kontur · Intervall-Verteilung · Tonumfang · Dichte · Hook-Position · Register · Phrasenlänge · Motiv · Lead-Art · Phrasen-Form |
+| **aufbau** | Liedform · Reihenfolge der Teile · ihre Längen · wo der erste Drop liegt · Zahl der Breaks und Drops · Gesamtlänge · erster Teil · Fills · Übergänge |
+| **besetzung** | Klänge und Klangfamilien aller acht Spuren und der zweiten Stimme · Klang der Melodie · Art der zweiten Stimme · Würfel-Art · Bauart · Effekt-Anteil |
+| **groove** | Tempo · Swing · Kick-, Hat- und Bass-Einsätze |
+| **klang** | geschätzter Spektral-Schwerpunkt · Dynamik (Energie-Spanne der Teile) · Mastering-Profil · Leiter |
+
+Daraus je Stil die Kennzahl **vielfalt** (das Mittel der fünf) und **zwillinge** (wie oft zwei Würfe näher als 0,35
+beieinanderliegen). Wichtiger als die Zahl ist die Liste **„was ist in fast jedem Wurf gleich“**: je Merkmal der häufigste
+Wert und wie oft er vorkommt – und für Merkmale mit vielen Werten, wie viel die **drei häufigsten** zusammen abdecken.
+
+Nichts davon braucht Ton: nur der Würfel, rund 70 ms je Wurf. 40 Dark-Psy-Würfe samt allen Paaren dauern unter drei Sekunden.
+
+### Was die erste Messung zeigt (40 Würfe Dark Psy, 20 je anderem Stil, Stand 1.57)
+
+| Stil | melodie | aufbau | besetzung | groove | klang | **vielfalt** | zwillinge |
+|---|---|---|---|---|---|---|---|
+| Dark Psy | 53,0 % | 43,7 % | 65,1 % | 16,6 % | 17,8 % | **39,2 %** | 23,5 % |
+| Psycore | 41,3 % | 45,9 % | 64,1 % | 20,2 % | 19,7 % | **38,2 %** | 28,4 % |
+| Psytrance | 53,9 % | 41,9 % | 63,9 % | 14,5 % | 22,0 % | **39,3 %** | 27,9 % |
+| Hi-Tech | 50,3 % | 46,9 % | 59,5 % | 17,8 % | 18,0 % | **38,5 %** | 27,9 % |
+| Tekk | 40,8 % | 39,4 % | 69,3 % | 23,5 % | 16,6 % | **37,9 %** | 30,0 % |
+| Ambient-Techno | 40,1 % | 38,7 % | 72,2 % | 25,4 % | 20,3 % | **39,3 %** | 21,6 % |
+| Downtempo | 39,5 % | 38,6 % | 73,1 % | 34,7 % | 18,9 % | **41,0 %** | 11,6 % |
+| Acid | 36,9 % | 42,6 % | 63,6 % | 16,8 % | 19,8 % | **36,0 %** | 40,5 % |
+| Darkwave | 38,0 % | 28,8 % | 68,6 % | 23,7 % | 18,4 % | **35,5 %** | 43,7 % |
+| Dub-Techno | 39,1 % | 36,8 % | 67,6 % | 23,7 % | 13,6 % | **36,2 %** | 41,1 % |
+
+Was in Dark Psy in fast jedem der 40 Würfe gleich ist:
+
+- 40 von 40: dasselbe **Mastering-Profil** (das gehört zum Stil – kein Mangel)
+- **38 von 40: die Melodie beginnt auf der Eins** · **33 von 40: sie beginnt auf dem Grundton**
+- 33 von 40: der Track fängt mit einem **Intro** an · 33 von 40: genau **ein Breakdown**
+- 32 von 40: **dasselbe Kick-Muster** (gerade Viertel)
+- 40 von 40: **dieselbe Hat-Familie**, 40 von 40 **dieselbe Synth-Sorte für den Bass** („Bass Säge dunkel kernig“), nur
+  2 Snare- und 4 Kick-Familien
+- die drei häufigsten **Liedformen** decken 82,5 %, die drei häufigsten **Reihenfolgen der Teile** ebenfalls 82,5 %, die drei
+  häufigsten **Lead-Arten** 77,5 %
+
+Dagegen ist der **Hook-Rhythmus** selbst erstaunlich beweglich: 33 verschiedene in 40 Würfen, die drei häufigsten decken nur
+20 %. Die Ähnlichkeit kommt also nicht daher, dass derselbe Rhythmus gewürfelt wird, sondern daher, dass **jede** Melodie auf
+der Eins und auf dem Grundton anfängt, im selben Register liegt, dieselbe Lead-Art hat – und darunter dieselbe Kick, dieselbe
+Hat und derselbe Bass-Klang laufen.
