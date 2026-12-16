@@ -409,7 +409,7 @@ def _pegel(p, stil):
         if sp.get("name") in (p.get("ausreisser") or ()):
             d = min(d, 0.0)                             # (ein verspielter Ausreißer bleibt, was er ist – nur nicht lauter)
         elif rolle == "lead" and synth:
-            d += lead_ausgleich(q)
+            d += lead_ausgleich(q) + lead_dichte_ausgleich(p)
         if stil == "Dub" and t == 3 and sp.get("name") == "Bubble":
             continue
         aend[t] = max(-9.0, min(oben, d))
@@ -422,6 +422,29 @@ def _pegel(p, stil):
         d = aend.get(t, 0.0) - runter
         if abs(d) > 0.05:
             _mal(p["spuren"][t]["p"], "vol", d, (0.03, VMAX))
+
+
+LEAD_DICHTE_REF = 6.0                                   # Anschläge je Takt, auf die der feste Ausgleich je Stil gerechnet ist
+LEAD_DICHTE_MAX = 1.5                                   # so viel darf eine sparsame Melodie höchstens dazubekommen (dB)
+
+
+def lead_dichte_ausgleich(p):
+    """(ab 1.60) Ein Haken mit Pausen trägt bei gleichem Pegel weniger Energie in die Mischung als einer, der durchläuft. Seit
+    1.59 würfelt der Track-Charakter sparsame Melodien mit Absicht – gemessen stand der Energie-Anteil der Melodie („a_lead“,
+    werkzeug/abgleich.py) dann bis zu 1,6 dB unter dem Korridor des Stils, obwohl ihr Pegel gegen die Kick stimmte. Das ist
+    dasselbe Argument, das seit 1.56 für Aufnahmen gilt (GENRES.md: „der Energie-Anteil der Melodie ist für eine Aufnahme kein
+    brauchbares Maß – er hängt auch daran, wie dicht und wie lang sie spielt“). Der Ausgleich hebt nur an, nie ab, und
+    höchstens um LEAD_DICHTE_MAX dB."""
+    try:
+        mu = p["muster"][2]
+        ln = (mu.get("tlen") or [0] * 8)[5] or mu["len"]
+        n = sum(1 for s_ in mu["spuren"][5][:ln] if s_)
+        je_takt = n / max(1.0, ln / 16.0)
+    except (KeyError, IndexError, TypeError, ZeroDivisionError):
+        return 0.0
+    if je_takt >= LEAD_DICHTE_REF:
+        return 0.0
+    return round(min(LEAD_DICHTE_MAX, LEAD_DICHTE_MAX * (LEAD_DICHTE_REF - je_takt) / LEAD_DICHTE_REF), 2)
 
 
 def lead_ausgleich(q):

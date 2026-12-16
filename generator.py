@@ -1711,9 +1711,20 @@ def _klaenge_grund(r, projekt, stil):
         # Bis 1.58 war die Sorte dieses Basses in ALLEN 40 gemessenen Würfen dieselbe („synth/Bass Säge dunkel kernig“):
         # Welle fest, Filter 0,27–0,33 (immer „dunkel“), Resonanz fest 0,35 (immer „kernig“). Der rollende Psy-Bass bleibt,
         # was er ist – kurz, trocken, tief – aber seine Farbe darf wechseln (ab 1.59).
-        setz(4, "Bass", typ=1, wave=r.choice([0, 0, 0, 1]), okt=0, cut=r.uniform(0.24, 0.42), res=r.choice([0.22, 0.35, 0.35, 0.48, 0.64]),
+        # Die Welle bleibt die Säge (ab 1.60): ein kurzes, helles Rechteck bringt zu wenig Grundton mit – Dark Psy Saat 27 fiel
+        # damit auf sub −15,4 dB (Korridor ab −12,5), auch mit mehr Sub und ohne scharfe Resonanz. Die Farbe wechselt über
+        # Filter und Resonanz; das sind vier Sorten statt der einen bis 1.58 („Säge dunkel/warm × weich/kernig“).
+        welle_ = 0
+        cut_ = r.uniform(0.24, 0.42)
+        # Der Sub hängt am Filter: ein helleres Filter bringt weniger Grundton mit – mehr Sub holt das zurück, ohne dass der
+        # Bass weicher wird (er sitzt unter dem Filter, nicht darin).
+        # Resonanz höchstens „kernig“ (ab 1.60): eine scharfe Resonanz auf dem Bass macht eine Spitze in den Mitten und frisst
+        # den Grundton – Dark Psy Saat 27 („Rechteck warm scharf“) fiel damit auf sub −15,4 dB (Korridor ab −12,5). Der
+        # rollende Psy-Bass ist kein Quietscher; die Farbe wechselt über Welle und Filter.
+        setz(4, "Bass", typ=1, wave=welle_, okt=0, cut=cut_, res=r.choice([0.22, 0.30, 0.35, 0.35, 0.45]),
              envmod=r.uniform(0.44, 0.58), fdecay=r.uniform(0.1, 0.15), decay=r.uniform(0.14, 0.19), rel=0.03,
-             sub=r.uniform(0.18, 0.28), vol=0.85, sc=0.6, drive=0.3 + d["zerre"])
+             sub=round(min(0.5, 0.2 + 0.7 * max(0.0, cut_ - 0.26)), 3),
+             vol=0.85, sc=0.6, drive=0.3 + d["zerre"])
     elif d["bass"] == "rumpel":                         # Techno: tief, dunkel, klingt ein wenig nach
         setz(4, "Bass", typ=1, wave=0, okt=0, cut=r.uniform(0.32, 0.4), res=0.15, envmod=0.25, fdecay=0.3, decay=0.55, rel=0.12,
              sub=0.7, vol=0.85, sc=0.6, drive=0.22)

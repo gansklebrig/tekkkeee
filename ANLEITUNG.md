@@ -3480,3 +3480,25 @@ deutlich zu hören – und die Bühnen-Regel hält. Dasselbe gilt für „Mini-D
 - **`tests/ui_test.py`, „Springen wechselt jeden Takt die Variation“:** wartet nicht mehr acht Sekunden nach der Uhr, sondern
   auf sechs Takte, die der Klang-Kern wirklich gespielt hat (harte Grenze 60 s). Auf einem langsamen Läufer vergingen in acht
   Sekunden weniger als drei Takte – der Test wurde sporadisch rot, obwohl das Springen tat, was es soll.
+
+## Neu in Version 1.61 – Nachtrag zu 1.59: die Zielkorridore halten wieder
+
+Der Mess-Abgleich (`tests/abgleich_test.py`, zwei Saaten je Stil gegen die Zielkorridore) war nach 1.59 rot. Zwei Ursachen,
+beide an der Wurzel angegangen – und beide sind dieselbe Art von Befund wie 1.56 („Instrumente vorn“):
+
+- **„Melodie zu leise“ (Psytrance Saat 21: `a_lead` −14,0 dB, Korridor ab −13,0).** Ein Haken mit Pausen trägt bei gleichem
+  Pegel weniger Energie in die Mischung als einer, der durchläuft – und seit 1.59 würfelt der Charakter sparsame Melodien mit
+  Absicht. Genau dieses Argument steht seit 1.56 in GENRES.md für Aufnahmen; jetzt gilt es auch für den Synth.
+  Neu: `schliff.lead_dichte_ausgleich` – liegt die Melodie im vollen Teil unter sechs Anschlägen je Takt, bekommt sie bis zu
+  **1,5 dB** dazu (nie weniger, nie mehr). Der Pegel gegen die Kick bleibt damit, wo der Stil ihn haben will.
+- **„zu wenig Sub“ (Dark Psy Saat 27: `sub` −15,4 dB, Korridor ab −12,5).** 1.59 ließ den rollenden Psy-Bass auch als
+  **Rechteck** würfeln, damit seine Farbe wechselt. Ein kurzes, helles Rechteck bringt aber zu wenig Grundton mit – auch mit
+  mehr Sub und ohne scharfe Resonanz blieb das Band 2,9 dB unter dem Korridor. Die Welle bleibt deshalb die **Säge**; die Farbe
+  wechselt über Filter (0,24 … 0,42 statt 0,27 … 0,33) und Resonanz (fünf Stufen bis „kernig“ statt einer festen). Das sind
+  **vier Sorten statt der einen** bis 1.58 („Säge dunkel/warm × weich/kernig“) – gemessen in 40 Dark-Psy-Würfen alle vier.
+  Dazu hängt der Sub jetzt am Filter: je heller es steht, desto mehr Sub (bis 0,5), damit der Grundton nicht mit dem Filter
+  mitgeht. Eine **scharfe Resonanz** bekommt der Bass nicht mehr – sie macht eine Spitze in den Mitten und frisst den Grundton.
+
+Gemessen über sieben Stile und sechs Saaten (`werkzeug/abgleich.py --saaten 6`): Würfe außerhalb der Korridore vorher (1.58)
+7 von 42, nach 1.59 12 von 42, jetzt wieder 7 von 42. Lautheit, True Peak und Korrelation lagen die ganze Zeit unverändert
+(−12,2 ± 0,3 LUFS, Spitze ≤ −1,3 dBTP).
