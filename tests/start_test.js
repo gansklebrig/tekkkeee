@@ -30,6 +30,26 @@ async function seite(c, halten, pfad) {
   await p.goto(pfad || adresse);
   return p;
 }
+/* Warten, bis der Ton möglich ist – und wenn nicht, sagen, woran es lag (ab 1.66). Vorher war ein Hänger hier nur ein
+   „Timeout 30000ms exceeded“ ohne jeden Hinweis; auf dem Läufer von GitHub trat er auf, auf dem Entwicklungsrechner nie. */
+async function warteTon(p, wo, ms) {
+  try {
+    await p.waitForFunction("tekkStart.marken.ton_moeglich != null", null, { timeout: ms || 30000 });
+  } catch (e) {
+    let lage = "(nichts zu holen)";
+    try {
+      lage = JSON.stringify(await p.evaluate(() => ({
+        weg: window.tekkStart && tekkStart.weg, marken: window.tekkStart && tekkStart.marken,
+        bau: window.T && T.bau, stand: (() => { try { const x = JSON.parse(localStorage.getItem("tekk.schnell") || "null"); return x && { bau: x.bau, nr: x.nr, befehle: Array.isArray(x.befehle) && x.befehle.length, stil: x.p && x.p.stil, saat: x.p && x.p.saat, charakter: x.p && x.p.charakter, ueberraschung: x.p && x.p.ueberraschung, muster: x.p && x.p.muster && x.p.muster.length, laengen: x.p && x.p.muster && x.p.muster.map((m) => m.len) }; } catch (f) { return "kaputt"; } })(),
+        nr_aktuell: localStorage.getItem("tekk.aktuell.nr"), ctx: window.ctx && ctx.state, kern: typeof kernDa === "function" && kernDa(),
+        klaenge_geladen: window.geladen ? geladen.size : null, hinweis: (document.getElementById("hinweis") || {}).textContent,
+      })));
+    } catch (f) { lage = "(" + f.message + ")"; }
+    pruefe(false, `${wo}: der Ton wurde nicht möglich – ${lage}`);
+    throw e;
+  }
+}
+
 async function fertig(p) {
   await p.waitForFunction("window.tekkBereit || window.tekkFehler", null, { timeout: 180000 });
   const f = await p.evaluate("window.tekkFehler");
@@ -49,7 +69,7 @@ async function pegel(p, ms) {
   console.log("— allererster Start (Würfel angehalten)");
   let c = await kontext(browser, "erst");
   let p = await seite(c, true);
-  await p.waitForFunction("tekkStart.marken.ton_moeglich != null", null, { timeout: 30000 });
+  await warteTon(p, "erster Start");
   pruefe(await p.evaluate("!kernDa() && !window.tekkBereit && tonDa()"), "erster Start: Ton sollte bereit sein, der Würfel noch nicht");
   pruefe(await p.evaluate("tekkStart.weg") === "erster Start", "erster Start: falscher Weg – " + await p.evaluate("tekkStart.weg"));
   pruefe(await p.evaluate("!!T.p && T.p.spuren.length === 8 && !document.getElementById('start')"), "erster Start: kein Track oder die Lade-Seite steht noch");
@@ -110,7 +130,7 @@ async function pegel(p, ms) {
   // ---------------------------------------------------------------- 3. zweiter Start: der gespeicherte Stand vor dem Würfel
   console.log("— zweiter Start (Würfel angehalten)");
   p = await seite(c, true);
-  await p.waitForFunction("tekkStart.marken.ton_moeglich != null", null, { timeout: 30000 });
+  await warteTon(p, "zweiter Start");
   pruefe(await p.evaluate("tekkStart.weg") === "gemerkter Stand", "zweiter Start: falscher Weg – " + await p.evaluate("tekkStart.weg"));
   pruefe(await p.evaluate("!kernDa() && tekkStart.marken.py_import == null"), "zweiter Start: der Würfel war schon da?");
   pruefe(await p.evaluate("JSON.stringify(T.p)") === gemerkt.p, "zweiter Start: es erscheint nicht der gespeicherte Track");
