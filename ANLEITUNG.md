@@ -600,3 +600,26 @@ Nachtrag zu 1.63: **Dub-Techno** klingt oben offener. Die Sättigung des Dub-Akk
 Akkord selbst – ist er dunkel, bekommt er mehr Obertöne und ein etwas offeneres Filter; ein heller Akkord bleibt, wie er war.
 Dazu stehen die **Hats 0,8 dB weiter vorn**. Dunkel, tief und weit bleibt der Stil. (Gemessen am Zynthian: Würfe außerhalb der
 Zielkorridore 2 → 1 von 12.)
+
+## Neu in Fassung 1.65 (Kern 1.60) – Vielfalt: zwei Würfe desselben Stils klingen verschieden
+
+Der Würfel ist derselbe wie am Zynthian (Kern 1.59/1.60) – was dort neu ist, ist auch hier neu. Das Wichtigste:
+
+- **Track-Charakter**: Jeder Wurf bekommt eine Persönlichkeit – **Sog · Katakombe · Maschinenraum · Gewitter · Fieber ·
+  Erzähler · Schimmer · Weite · Karussell · Predigt · Werkbank · Glut · Flirren · Scherbe**. Sie steuert Melodie-Dichte,
+  Besetzung, Liedform, Tempo innerhalb der Spanne des Stils, Bogenlänge, Fill-Häufigkeit, Filterlage, Sättigung und
+  Effekt-Anteil. Der Name steht in der **Wurfkarte** (oben auf den Track-Namen tippen), mit einem Satz dazu.
+- **Überraschungen**: Etwa jeder sechste Wurf bekommt ein seltenes, gut gebautes Ereignis – ein Takt Loch vor dem Drop, die
+  Kick setzt zwei Takte aus, ein Halbtempo-Teil, ein Taktart-Wechsel, eine Mediante im zweiten Drop, die Melodie einmal eine
+  Oktave höher und ganz allein, zwei Takte rückwärts, ein Stotter-Fill, zwei Takte nur Percussion. Es steht in der Wurfkarte
+  und liegt auf der Variation **D2** – man kann es also auch von Hand antippen. Einstellbar unter **☰ → „Vielfalt: Charakter,
+  Überraschungen, Gedächtnis“**: *aus · selten (jeder sechste Wurf) · öfter (jeder dritte)*, ab Werk „selten“.
+- **Gedächtnis der letzten Würfe**: Der Würfel meidet, was zuletzt kam (Charakter, Liedform, Lead-Art, Hook, zweite Stimme) –
+  die letzten zwölf Würfe je Stil. Zwei Würfel-Drücke hintereinander geben dadurch deutlich verschiedene Tracks. Zurücksetzen
+  unter ☰ → „Gedächtnis der letzten Würfe leeren“.
+- **Mehr Material**: 340 statt 130 Motive (je Familie ein Dutzend neuer Rhythmus-Gestalten), zehn bis sechzehn Liedformen je
+  Stil statt vier (mit ganz verschiedenen Stellen für den ersten Drop), mehr Lead-Arten je Stil, und der Haken beginnt nicht
+  mehr immer auf der Eins und auf dem Grundton.
+
+Gemessen über 18 Stile (`werkzeug/vielfalt.py` am Zynthian): Vielfalt 38,5 → 43,3 %, „Zwillinge“ (zwei Würfe, die einander
+sehr ähneln) 28 → 7 %, Eingängigkeit unverändert (92,7 → 92,9 %).
