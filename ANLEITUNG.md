@@ -3503,6 +3503,29 @@ Gemessen über sieben Stile und sechs Saaten (`werkzeug/abgleich.py --saaten 6`)
 7 von 42, nach 1.59 12 von 42, jetzt wieder 7 von 42. Lautheit, True Peak und Korrelation lagen die ganze Zeit unverändert
 (−12,2 ± 0,3 LUFS, Spitze ≤ −1,3 dBTP).
 
+### Die Entscheidung dahinter: Korridore halten, Charakter-Spannen bleiben
+
+Der Track-Charakter verschiebt Messwerte – das ist seine Aufgabe. Damit stand die Wahl: **die Korridore weiten**, bis sie die
+Charakter-Spannen abdecken, oder **die Spannen begrenzen**, bis die Korridore halten. Beides wäre vertretbar gewesen; dies ist
+die Entscheidung und ihre Begründung:
+
+1. **Zuerst gemessen, ob die Spannen überhaupt die Ursache sind.** Mit ±0,03 statt ±0,055 Filterlage und ±28 statt ±42 %
+   Melodie-Dichte waren es **genau dieselben 12 Ausreißer von 42**. Die Verschiebung kommt also nicht vom Färben, sondern vom
+   **anderen Material** (andere Liedformen, Motive, Lead-Arten, Instrumente). Eine Begrenzung der Spannen hätte Vielfalt
+   gekostet, ohne einen einzigen Ausreißer zu verhindern – sie wäre reine Selbstberuhigung gewesen. Die Spannen bleiben daher,
+   wie sie sind (±0,045 Filterlage, ±34 % Melodie-Dichte, ±25 % Spuren).
+2. **Kein Korridor wurde geweitet.** Die beiden Ausreißer, die der Test wirklich anschlägt, sind an der Ursache behoben: eine
+   sparsame Melodie bekommt den Pegel, der ihr zusteht (`lead_dichte_ausgleich`), und der rollende Psy-Bass behält die Welle,
+   die seinen Grundton trägt. Das sind Mischungs- und Klangregeln, keine verschobenen Messlatten.
+3. **Was wirklich zählt, stimmt unverändert:** Lautheit −12,2 ± 0,3 LUFS, True Peak ≤ −1,3 dBTP, kein Liedteil vor dem ersten
+   Drop lauter als der Drop, Korrelation im Plus, Pflicht und Verbote jedes Stils.
+
+Ehrlich dazugesagt: Die **Zahl** der Würfe, die 0,2 bis 2,2 dB neben einem Korridor liegen, ist mit 1.59 nicht kleiner
+geworden – sie ist nur wieder so groß wie vorher. Die Korridore sind an „Klassisch“ gemessen und beschreiben einen
+*durchschnittlichen* Wurf des Stils; ein Stil, der absichtlich auch sparsame und dichte Würfe kennt, streut darum breiter.
+Wer das eines Tages sauber haben will, misst die Korridore je **Charakter** nach – so, wie es 1.56 für die Würfel-Arten
+gemacht hat.
+
 ## Neu in Version 1.62 – Nachtrag: ein geteiltes Stück Unsinn im Zufallstest
 
 `tests/robust_test.py` verbiegt 1500-mal ein gutes Projekt und prüft, dass die Maschine jede beschädigte Datei abweist. Das
