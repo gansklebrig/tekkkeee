@@ -261,7 +261,7 @@ def tun(i):
         neue_aktion()
     else:
         was = r.choice(["wuerfeln", "werk", "leer", "zurueck", "auto", "hilfe", "lang", "kaputt", "wlan", "passwort", "bluetooth", "schnitt", "bank", "schnitt",
-                        "handpan", "bewerten"])
+                        "handpan", "bewerten", "hoertzu", "hoertzu"])
         verlauf.append(f"aktion {was}")
         if was == "wuerfeln":
             app.wuerfeln(r.choice(tekk.generator.STIL_NAMEN))
@@ -274,6 +274,23 @@ def tun(i):
                 app.handpan_note(grund_ + r.choice([0, 0, 7, 8, 10, 12, 14, 15, 17, 19, r.randint(0, 24)]), r.choice([0, 1, 1, 5]))
             if r.random() < 0.4:
                 app.handpan_uebernehmen()
+        elif was == "hoertzu":                          # „Tekk hört zu“ (1.48): Griffe umstellen und eine MIDI-Flut einspeisen
+            app.e["hoert_zu"] = r.random() < 0.7
+            app.e["hoert_platz"] = r.choice(list(tekk.mitspiel.PLATZ) + ["Unsinn"])
+            app.e["hoert_antwort"] = r.choice(list(tekk.mitspiel.ANTWORT) + [None])
+            app.e["hoert_pause"] = r.choice(list(tekk.mitspiel.PAUSE_TAKTE) + ["x", 99])
+            app.e["hoert_dynamik"] = r.random() < 0.5
+            app.mitspiel.stellen(app.e)
+            grund_ = r.randint(36, 72)
+            for _ in range(r.randint(0, 400)):          # MIDI-Flut: bis zu 400 Noten in einem Bild
+                app.handpan_note(grund_ + r.randint(-24, 36), r.choice([0, 1, 1, 5, 16]), r.choice([1, 40, 100, 127]))
+            for _ in range(r.randint(1, 6)):
+                app.hoert_takt_lauf(time.monotonic() + r.uniform(0, 4.0), app.z)
+                app.hoert_tempo(time.monotonic() + r.uniform(0, 4.0))
+            if r.random() < 0.3:
+                app.hoert_tempo_uebernehmen()
+            if r.random() < 0.3:
+                app.hoert_schalten()
         elif was == "bewerten":                         # Pad-Blatt (Daumen hoch / Favorit / Daumen runter), Wurfkarte mit Track-Bewertung
             [lambda: app.pad_bewerten(r.randint(0, 7)), app.wurfkarte, lambda: app.track_bewerten(r.choice(["klang", "melodie", "struktur"])),
              app.pad_ausgeblendet_liste][r.randint(0, 3)]()

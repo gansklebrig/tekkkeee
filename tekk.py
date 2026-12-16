@@ -673,7 +673,7 @@ class App:
         self.hoert_takt = -1                            # letzter Takt, in dem der Zuhörer gerechnet hat
         self.hp_tempo = (0.0, 0.0, 0.0)                 # Tempo-Vorschlag aus dem Spiel: (BPM, Sicherheit, wann gerechnet)
         self.hoert_zusatz = False                       # liegt gerade eine Antwort als Zusatzmuster im Kern?
-        self._zweit_ist = True                          # was der Kern von der zweiten Stimme zuletzt gehört hat
+        self._zweit_aus = False                         # hält der Zuhörer die zweite Stimme gerade zurück?
         self.track_bewertet = (None, {})                # (Wurf, {"klang" | "melodie" | "struktur": +1 / −1})
         geschmack.EINFLUSS = bool(self.e.get("wuerfel_bewertungen", True))
         self.dreh_gedreht = [False] * 4
@@ -909,6 +909,7 @@ class App:
 
     def spielweise_senden(self):
         """Spielmethode/zweite Stimme an den Kern: er wechselt am Phrasenende (taktgenau, klingende Töne laufen aus)."""
+        self._zweit_aus = False                            # der Kern kennt wieder den Stand des Projekts
         for b in M.befehle_spielweise(self.projekt):
             self.ton.cmd(**b)
         self.dirty()
@@ -996,6 +997,8 @@ class App:
             wechsel.live_zurueck(self)
         if getattr(self, "regie", None):                    # neuer Stand: die Regie fängt frisch an (Versätze neutral)
             self.regie.zuruecksetzen()
+        self._zweit_aus = False                             # (der Kern bekommt gleich den Stand des Projekts)
+        self.hoert_zusatz = False
         t = self.ton
         for b in M.befehle(self.projekt):
             t.cmd(**b)
@@ -2455,15 +2458,14 @@ class App:
         self.dirty()
 
     def _zweit_setzen(self, an):
-        """Die zweite Stimme im Kern an/aus, ohne das Projekt zu ändern (tm_zweit gilt sofort, klingende Töne laufen aus)."""
-        an = bool(an)
-        if an == getattr(self, "_zweit_ist", True):
+        """Die zweite Stimme im Kern an/aus, ohne das Projekt zu ändern (tm_zweit gilt sofort: klingende Töne laufen aus,
+        es kommen nur keine neuen dazu). Gemerkt wird nur, ob der Zuhörer sie gerade zurückhält – schickt die Oberfläche
+        die Spielweise neu (Würfel, Laden, Umschalten), setzt sie die Marke zurück und der Zuhörer hält sie wieder an."""
+        if bool(an) == (not self._zweit_aus):
             return
-        self._zweit_ist = an
+        self._zweit_aus = not bool(an)
         for b in M.befehle_zweit(self.projekt):
-            if not an:
-                b = dict(b, an=0)
-            self.ton.cmd(**b)
+            self.ton.cmd(**(dict(b, an=0) if self._zweit_aus else b))
 
     def hoert_takt_lauf(self, jetzt, z):
         """Je Bild: Spielaktivität fortschreiben, Platz machen, Antworten setzen. → Versätze für die Regie ({} = nichts).
@@ -2741,6 +2743,7 @@ class App:
         for t_ in sorted(set(i for i, _, _ in aend) | ({t} if t is not None else set())):
             for b in M.befehle_spur(self.projekt, t_):
                 self.ton.cmd(**b)
+        self._zweit_aus = False
         for b in M.befehle_zweit(self.projekt):
             self.ton.cmd(**b)
         for m in range(M.NPAT):

@@ -14,7 +14,7 @@ passiert, hängt nur an den mitgehörten MIDI-Noten:
                 tm_regie_versatz: Pegel, Filter, Dichte je Spur, im Kern über 0,3 s gleitend) und über tm_zweit. Kein
                 neuer DSP, keine Note wird abgeschnitten: ein Versatz hält nur neue Töne zurück, klingende laufen aus.
                   leicht    Melodie −5 dB und dunkler, zweite Stimme aus
-                  mittel    zusätzlich ausgedünnt (nur noch die wichtigen Schritte: Hook-Kopf und lange Töne)
+                  mittel    −6 dB und ausgedünnt (nur noch die wichtigen Schritte: Hook-Kopf und lange Töne)
                   ganz      Melodie und zweite Stimme pausieren (Pegel 0) – Akkord/Fläche, Drums und Bass laufen weiter
                 Dazu wird der Bereich der Handpan (etwa 150–1200 Hz) freigeräumt: Akkord/Fläche etwas leiser und dunkler,
                 die Effekt-Spur (Stab/Würfe) zurückgenommen. Die Übergänge laufen über 1 Takt hinein, 2 Takte hinaus.
@@ -73,7 +73,7 @@ SUMME = -1
 PLATZ_WERTE = {
     # (Pegel-Faktor Melodie, Filter-Versatz Melodie, Dichte Melodie, zweite Stimme an?)
     "leicht": (0.562, -0.10, 1.0, False),         # −5,0 dB
-    "mittel": (0.667, -0.14, 0.35, False),        # −3,5 dB und ausgedünnt
+    "mittel": (0.501, -0.16, 0.30, False),        # −6,0 dB und ausgedünnt (lange Töne bleiben, Läufe fallen weg)
     "ganz": (0.0, -0.20, 0.0, False),             # Melodie pausiert
 }
 AKKORD_PEGEL = 0.85             # −1,4 dB: der Bereich der Handpan wird frei
@@ -375,7 +375,7 @@ def tempo_schaetzen(anschlaege, ref=110.0):
     neff = (sw * sw / sw2) if sw2 > 0 else 0.0
     roh = _bewerten(an, bb, ref) + 0.12 * abs(math.log(bb / ref, 2))
     sicher = roh - 0.6 / math.sqrt(max(1.0, neff))
-    if neff < 10.0 or sicher < T_SCHWELLE * 0.5:
+    if neff < 12.0 or sicher < T_SCHWELLE:                      # freies Spiel ohne Puls: kein Vorschlag
         return 0.0, round(sicher, 3)
     return round(bb, 1), round(sicher, 3)
 
@@ -552,7 +552,7 @@ class Mitspiel:
         self.f += max(-schritt_f, min(schritt_f, self.ziel - self.f))
         self.f = max(0.0, min(1.0, self.f))
         plan["versatz"] = self.versatz(platz, bool(wert(e, "hoert_dynamik")))
-        plan["zweit_an"] = not (self.f > 0.02 or self.antwort is not None)
+        plan["zweit_an"] = not (self.ohr.spielt or self.antwort is not None or self.f > 0.02)
         self.zweit_an = plan["zweit_an"]
         # ---- Anzeige ----
         if self.antwort is not None:

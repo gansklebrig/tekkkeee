@@ -86,6 +86,7 @@ class Lauf:
         self.block = 0
         self.zeit = []
         self.ereignisse = []                   # (Sekunde, Text)
+        self.versatz_dazu = {}                 # Versätze von außen (siehe regie.Regie.tick) – „Tekk hört zu“ setzt sie je Block
 
     def _senden(self, **b):
         self.befehle.append((self.block, b))
@@ -126,7 +127,7 @@ class Lauf:
                     self.m.befehl({"c": "muster", "m": nxt})
             self.vor = vor + (self.pos, self.rest)
         text_vorher = self.regie.text
-        self.regie.tick(p, self.e, z, lied=self.anzeige(), jetzt=self.block * BLOCK / RATE)
+        self.regie.tick(p, self.e, z, lied=self.anzeige(), jetzt=self.block * BLOCK / RATE, versatz_dazu=self.versatz_dazu)
         if self.regie.text and self.regie.text.split(" – ")[0] != text_vorher.split(" – ")[0]:
             self.ereignisse.append((round(self.block * BLOCK / RATE, 1), self.regie.text))
         self.block += 1

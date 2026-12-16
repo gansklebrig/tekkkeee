@@ -385,6 +385,9 @@ so verschiebt sie sich gegen die anderen und das Muster klingt länger nicht gle
   Track darauf um. „Tonart folgt der Handpan“ (aus / vorschlagen / automatisch, seit 1.31 – siehe unten) macht das von selbst. Ob die gespielten Noten einen
   Klang der Maschine auslösen, schaltet die Zeile „Gespielte Noten (Handpan, Keytar …) lösen einen Klang der Maschine aus“
   (Standard: aus – nur mithören). Das Tempo kommt wie immer per Tipp auf TEMPO.
+- **Tekk hört zu (seit 1.48):** Die Maschine dünnt die Melodie aus, solange du spielst, und antwortet in deinen Pausen
+  (Platz machen leicht/mittel/ganz · Antwort Hook/Echo/Frage–Antwort · Pause ab ½/1/2 Takte · Dynamik folgen). Ab Werk aus;
+  MENU → „Mitspielen: Tekk hört zu“ oder MIXER halten + REC – siehe „Neu in Version 1.48“.
 
 ## Sparsame Updates
 
@@ -2879,3 +2882,61 @@ bei der Entwicklung (`synth-hoerproben`).
   liegt in den Synth-Stilen 0,3–2,8 dB tiefer (am meisten in Psytrance), die Lautheit bleibt (−11,6 … −12,0 LUFS).
 - Bann und Bedienung wie in 1.46 beschrieben. Mit 1.47 kommt beides auch im Kanal „Stabil“ an (1.46 trug eine
   Workflow-Änderung und wurde deshalb nicht automatisch dorthin gestellt).
+
+## Neu in Version 1.48 – Mitspielen: „Tekk hört zu“
+
+Die Tekk-Maschine hört deiner Handpan zu: Sie dünnt die Melodie aus, sobald du spielst, und antwortet in deinen Pausen.
+Gedacht für die Bühne – die Neotone schickt ihre Noten über die DIN-Buchse, die TR-8S gibt den Takt. **Ab Werk aus** (du
+entscheidest); nur am Zynthian, denn nur dort kommen MIDI-Noten an.
+
+**Einschalten:** MENU → Abschnitt „Mitspielen: Tekk hört zu“ – oder **MIXER halten + REC** (die Taste leuchtet grün,
+solange es an ist, und sagt, wie stark Platz gemacht wird). In der Leiste steht dann klein „hört zu · du spielst“ bzw.
+„hört zu · antwortet“ oder „hört zu · Pause“ – kein Dialog, keine Rückfrage.
+
+**1. Erkennen.** Aus deinen Anschlägen entsteht eine geglättete Spielaktivität (Anschläge je Takt, Anschlagstärke).
+Daraus „du spielst“ / „Pause“ mit Hysterese, alles taktbezogen: Zum Einsetzen genügen zwei Anschläge in einem
+Dreiviertel-Takt (oder ein Akzent), zum Aufhören eine ganze Pause – **„Pause ab“** ½ · 1 · 2 Takte. Ein einzelner Ton
+zwischendurch ändert nichts; ein kurzer Wirbel zählt als Spiel und ist danach gleich wieder vorbei. Gilt im MIDI-Weg ein
+„Kanal rein“, zählt nur dieser Kanal (die Keytar auf einem anderen Kanal stört nicht). Kommen keine Noten, passiert nichts
+– das Menü sagt „keine Handpan-Noten gesehen“.
+
+**2. Platz machen** (weich, taktgenau, nie abrupt – hinein über einen Takt, wieder heraus über zwei):
+
+| Stärke | Melodie-Spur | zweite Stimme |
+|---|---|---|
+| leicht | −5 dB, Filter etwas zu | aus |
+| mittel | −6 dB, Filter zu, **ausgedünnt** (nur noch Hook-Kopf und lange Töne statt Läufe) | aus |
+| ganz | pausiert (Pegel 0) – Akkord/Fläche, Drums und Bass laufen weiter | aus |
+
+Dazu wird der Bereich deiner Handpan frei: Akkord/Fläche −1,4 dB und etwas dunkler, die Effekt-Spur (Stab-/Effekt-Würfe)
+−2,5 dB und ausgedünnt. Alles läuft über die Versätze der Regie – kein Ton wird abgeschnitten, es kommen nur keine neuen
+dazu, und klingende Töne laufen aus.
+
+**3. Antworten** in deinen Pausen – immer auf der Eins des nächsten Takts, höchstens 1–2 Takte (nie länger als deine
+Phrase), als Zusatzmuster auf der Melodie-Spur; deine gespeicherte Variation bleibt unangetastet:
+
+- **Hook** – der Kopf des Track-Hooks kommt zurück.
+- **Echo** – die Tekk greift dein zuletzt gespieltes Motiv auf: deine letzten 3–8 Töne, aufs Sechzehntel-Raster
+  quantisiert, in die Leiter des Tracks gelegt, in die Lage der Melodie gebracht und **variiert** (Umkehrung · Sequenz ·
+  ausgedünnt, der Reihe nach) – nie eine stumpfe Wiederholung.
+- **Frage–Antwort** – du fragst, die Tekk antwortet mit dem Nachsatz des Bogens und **endet auf dem Grundton**.
+
+Setzt du wieder ein, hört die Antwort sofort auf, neue Töne zu setzen (Ausklang, kein Abschneiden), und der Platz wird
+wieder gemacht. Liegt im nächsten Takt schon ein Fill oder ein Snare-Build, wartet die Antwort eine Taktgrenze.
+
+**4. Dynamik folgen** (an/aus, ab Werk aus): Spielst du dicht und kräftig, gehen Becken und Percussion und das
+Master-Filter einen Hauch auf; spielst du leise und spärlich, wieder zurück – sehr behutsam (höchstens ±0,5 dB, Filter nur
+ein Stück). Die Liedform bleibt unberührt.
+
+**5. Takt.** Normalerweise kommt die Clock von der TR-8S – daran ändert sich nichts. Kommt **keine** Clock und **steht**
+die Musik, schlägt die Maschine das Tempo deines Spiels vor: „Handpan: ~96 BPM – übernehmen?“ in der Leiste (und als
+Menüzeile). Nur antippen übernimmt – von selbst ändert die Maschine das laufende Tempo nie, und die Takt-Quelle wird nach
+wie vor allein im MIDI-Weg umgestellt. Gerechnet wie in ZynSimple: Phasen-Kohärenz auf Viertel, Achtel und Sechzehntel,
+Halbtempo-Regel, Einrasten erst bei zweimal demselben Ergebnis; freies Spiel ohne Puls ergibt keinen Vorschlag.
+
+**Auftrittssicher.** Im Ton-Rückruf passiert nichts: Die Anschläge kommen über denselben Weg wie das Gehör (begrenzte
+Warteschlange), gerechnet wird im Oberflächen-Faden (gemessen 8 µs je Bild = 0,03 % eines Bildes), die Antwort-Noten
+werden vorab gebaut und als fertige Schritte geschickt. Im Kern ist kein Mehraufwand messbar. Geht in der Erkennung etwas
+schief, spielt die Maschine einfach normal weiter. Ist „hört zu“ aus, verhält sich alles exakt wie bisher – kein einziger
+Befehl geht an den Kern. Läuft eine Probe („Probe mitschreiben“), stehen in der Mitschrift Zeilen wie
+„hört zu: du spielst“, „hört zu: Pause“ und „hört zu: Antwort Echo (Umkehrung)“.
