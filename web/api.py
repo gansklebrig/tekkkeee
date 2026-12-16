@@ -200,6 +200,37 @@ def _eintrag(was, p, t=None, k=None):
         return None
 
 
+def zweit_klang_bewerten(p, gut, stil=None):
+    """Der eigene Klang der zweiten Stimme (ab 1.54): antippen = gut ⇄ offen · „raus“ = sofort die nächste passende Paarung
+    (die Linie bleibt, nur die Farbe wechselt). Hat ein älteres Projekt noch keinen eigenen Klang, rüstet „raus“ einen nach.
+    → {"text", "geschmack", "eintrag", "p", "befehle"}"""
+    z = p.get("zweit") if isinstance(p.get("zweit"), dict) else None
+    zw = getattr(generator, "zweit", None)
+    if not z or zw is None:
+        return {"text": "Dieser Track hat keine zweite Stimme"}
+    k = str(z.get("klang") or "")
+    if gut and not k:
+        return {"text": "Die zweite Stimme leiht sich hier den Klang der Melodie – nach „raus“ bekommt sie einen eigenen"}
+    if gut:
+        if geschmack.urteil(k) == "gut":
+            geschmack.neutral(k)
+            return {"text": "Bewertung zurückgenommen", "geschmack": geschmack.laden(), "eintrag": _eintrag("zweit neutral", p, 5, k)}
+        geschmack.gut(k)
+        return {"text": f"Gemerkt: zweite Stimme „{k.split('/')[-1]}“ kommt öfter", "geschmack": geschmack.laden(),
+                "eintrag": _eintrag("zweit gut", p, 5, k)}
+    if k:
+        geschmack.raus(k)
+    neu = zw.klang_tauschen(p, stil or p.get("stil"), weiter=1 if k else 0)
+    try:
+        generator.synth_bann(p)                              # (der Bann gilt am Endzustand – auch nach einem Tausch)
+    except Exception:
+        pass
+    text = (f"„{k.split('/')[-1]}“ kommt nie wieder · zweite Stimme jetzt: " if k else "Zweite Stimme bekommt einen eigenen Klang: ")
+    text += (neu.split("/")[-1] if neu else "wie die Melodie")
+    return {"text": text, "geschmack": geschmack.laden() if k else None, "eintrag": _eintrag("zweit raus" if k else "zweit neu", p, 5, k or neu),
+            "p": p, "befehle": list(M.befehle_zweit(p))}
+
+
 def daumen_hoch(p, t):
     k = spur_kennung(p, t)
     if not k:
@@ -603,7 +634,7 @@ def wechsel_ende():
 
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spielweise, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
                                     kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
-                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
+                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, zweit_klang_bewerten, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss, klaenge_stimmen,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
 

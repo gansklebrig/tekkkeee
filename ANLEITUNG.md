@@ -572,3 +572,24 @@ Klang-Kern das Filter jeder Synth-Stimme über C6 wieder ein Stück: ganz oben k
 - **☰ → „Party im Ruhebild“: sobald Musik läuft · nie** (Standard: sobald Musik läuft). „Party-Ruhebild nach“ entfällt.
 - Wie in der Tekk-Maschine am Zynthian (1.50).
 
+
+## Neu in 1.63 (Kern der Tekk-Maschine 1.56) – die zweite Stimme bekommt einen eigenen Klang
+
+- **Eigener Klang:** Die zweite Stimme (☰ oder Track-Blatt: *aus · im Drop · durchgehend*) borgt sich nicht mehr den Klang
+  der Melodie, sondern spielt ein **eigenes Instrument**. Welches, entscheiden musikalische Paarungsregeln je Stil und Art:
+  *Antwort* antwortet mit einem gegensätzlichen Instrument (Gezupftes auf Gestrichenes und umgekehrt), *Gegenstimme* hält
+  lang gegen eine kurze Melodie (Streicher, Bläser, Fläche), *Bordun* brummt aus der Welt-Familie (Didgeridoo, Tanpura,
+  tiefe Streicher), *Schatten* nimmt ein dunkles Instrument eine Oktave tiefer, *Umspielung* etwas Perkussiv-Tonales
+  (Kalimba, Vibraphon, Harfe, Glocken), *Parallele* ein verwandtes. Nie zwei gleiche Lagen mit gleicher Hüllkurve, nie
+  schrill, nie Gesang oder Sprache.
+- **Auf dem Track-Blatt steht ihr Klang mit Namen** und ist dort zu bewerten: antippen = *gut* ⇄ *offen*, nach links =
+  *raus* – dann wechselt die zweite Stimme sofort zur nächsten passenden Paarung. Verbannte Klänge und der Synth-Bann
+  gelten auch für sie.
+- **Pegel:** Die zweite Stimme liegt 4–8 dB unter der Melodie, gerechnet aus der gemessenen Lautheit *beider* Klänge statt
+  aus festen Werten. Panorama und Filter wie bisher.
+- Im Bewertungs-Bericht steht der eigene Klang mit (neunter Eintrag bei „Klänge“, dazu die Zeile „zweit“); ältere Berichte
+  bleiben lesbar.
+- Dazu aus dem Kern: **Intro nie lauter als der Drop** (die Lautheits-Regelung hielt den Aufbau vor dem ersten Drop für
+  einen Verlust und drehte auf – behoben, die *Intro-Andeutung* des Hooks ist in der Psy-Familie wieder an),
+  **eigene Mess-Korridore je Würfel-Art** (Instrumente, Orchester, Verträumt, Dunkel, Minimal, Wild klingen nach ihrer Art
+  und werden nicht mehr an Synth-Klassisch gemessen) und **Dub-Techno mit mehr Präsenz** im gefilterten Akkord.

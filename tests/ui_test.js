@@ -549,7 +549,9 @@ async function ablauf(p, name) {
     await tipp(p, '#blatt [data-a="wurfUrteil"][data-v="1"]');
     await tipp(p, '#blatt [data-a="blattZu"]');
     const e = await T(p, "tagebuch().slice(-1)[0]");
-    pruefe((await T(p, "tagebuch().length")) === vorher + 1 && e.was === "wurf gut" && e.stil === "Dub" && "bau" in e && "form" in e && e.klaenge.length === 8,
+    // (ab 1.63: hinter den acht Spuren steht ein neunter Eintrag – der eigene Klang der zweiten Stimme, „“ wenn sie keinen hat)
+    pruefe((await T(p, "tagebuch().length")) === vorher + 1 && e.was === "wurf gut" && e.stil === "Dub" && "bau" in e && "form" in e
+      && e.klaenge.length === 9 && "zweit" in e,
       "Bewertung steht nicht mit Stil, Bauart, Liedform und Klängen im Tagebuch: " + JSON.stringify(e).slice(0, 160));
     await p.evaluate(() => bewertungenSenden(false));
     await warte(p, 300);

@@ -75,6 +75,16 @@ void tw_zusatz_setzen(int maske, int stumm, int ab, int len) { tm_zusatz(maske, 
 static uint8_t lang[LANG_N * 7];
 uint8_t *tw_lang(void) { return lang; }
 void tw_lang_setzen(int p, int stimme, int len) { tm_set_lang(p, stimme, len, len > 0 ? (const Step *)lang : 0); }
+/* Eigener Klang der zweiten Stimme (Kern ab Tekk-Maschine 1.54): Sample-Platz, Stimmung, Ausklang, Pegel und ihre Lagen.
+   Die Felder liegen hier, damit die Oberfläche sie füllen kann – tm_zweit_klang bekommt nur Zeiger darauf. */
+static int zw_slots[8];
+static float zw_basis[8], zw_gain[8];
+int *tw_zweit_slots(void) { return zw_slots; }
+float *tw_zweit_basis(void) { return zw_basis; }
+float *tw_zweit_gain(void) { return zw_gain; }
+void tw_zweit_klang(int slot, float tune, float keyref, float decay, float rel, float vol, int n) {
+    tm_zweit_klang(slot, tune, keyref, decay, rel, vol, n, zw_slots, zw_basis, zw_gain);
+}
 uint8_t *tw_midi_ein(void) { return (uint8_t *)midi_ein; }
 uint8_t *tw_midi_aus(void) { return (uint8_t *)midi_aus; }
 int tw_schritt_bytes(void) { return (int)sizeof(Step); }

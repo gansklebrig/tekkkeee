@@ -85,7 +85,7 @@ async function erstHolen() {                       // allererster Start: einer d
 /* Den gemerkten Stand an den Klang-Kern schicken – dasselbe wie allesSenden(), nur mit den gemerkten Befehlen statt mit Python. */
 async function schnellSenden(s) {
   const p = T.p;
-  await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)));
+  await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)).concat([zweitKlangLaden()]));
   s.befehle.map(wandeln).concat(einstBefehle()).forEach(ton);
   ton({ c: "muster", m: p.akt, kette: true });
   if (s.master) { T.masterW = s.master; ton({ c: "master", w: s.master }); }
@@ -381,6 +381,7 @@ function aufraeumen() {                          // beim Stöbern im Regal samme
   if (geladen.size <= 72 && summe <= 96e6) return;
   const gebraucht = new Set(T.klaenge.werk.map((_, i) => i));
   if (T.p) T.p.spuren.forEach((sp) => gebraucht.add(sp.p.sample | 0));
+  for (const s of zweitPlaetze()) gebraucht.add(s);     // der eigene Klang der zweiten Stimme bleibt geladen
   const alt = [...geladen.entries()].filter(([s]) => !gebraucht.has(s)).sort((a, b) => a[1].zeit - b[1].zeit);
   for (const [slot, g] of alt) {
     if (geladen.size <= 56 && summe <= 72e6) break;
@@ -399,6 +400,27 @@ function spurPlatz(t) {
   } else if (name) sp.p.sample = 0;               // eigene WAV vom Zynthian: gibt es am Handy nicht
   else if (!(sp.p.sample >= 0 && sp.p.sample < T.klaenge.werk.length)) sp.p.sample = 0;
   return sp.p.sample | 0;
+}
+
+/* Eigener Klang der zweiten Stimme (ab Tekk-Maschine 1.54): sein Sample-Platz und die seiner Lagen – wie bei einer Spur aus
+   dem Namen gerechnet, damit die Liste mit neuen Versionen wachsen darf. */
+function zweitPlaetze() {
+  const z = T.p && T.p.zweit, name = (z && z.klang) || "";
+  if (!name.startsWith("frei/")) return [];
+  const i = T.klaenge.frei.indexOf(name.slice(5));
+  if (i < 0) return [];
+  const raus = [T.klaenge.frei_ab + i];
+  for (const e of (z.lagen || [])) {
+    const n2 = String((e && e[0]) || "");
+    if (!n2.startsWith("frei/")) continue;
+    const j = T.klaenge.frei.indexOf(n2.slice(5));
+    if (j >= 0) raus.push(T.klaenge.frei_ab + j);
+  }
+  return raus;
+}
+
+function zweitKlangLaden() {
+  return Promise.all(zweitPlaetze().map((s) => klangLaden(s).catch(() => {})));
 }
 
 function spurKlangLaden(t, anspielen) {
@@ -429,7 +451,7 @@ function ketteAn() { return !!T.e.lied && !T.bearbeiten && !T.ketteHaelt; }
 async function allesSenden(imTakt) {
   const p = T.p;
   wechselAbbrechen();                            // was jetzt kommt, ersetzt alles – ein laufender Übergang ist damit erledigt
-  await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)));
+  await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)).concat([zweitKlangLaden()]));
   if (p !== T.p) return;                         // inzwischen wurde schon wieder gewürfelt
   const liste = py("befehle", p).map(wandeln).concat(einstBefehle());
   if (imTakt && T.spielt) {
@@ -492,7 +514,7 @@ function wechselFertig(alles) {
 async function wechselStarten(alt) {
   /* alt = der Track, der noch klingt; T.p = der neue. Erst alle neuen Klänge laden (die alten bleiben), dann planen. */
   const p = T.p;
-  await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)));
+  await Promise.all(p.spuren.map((_, t) => spurKlangLaden(t)).concat([zweitKlangLaden()]));
   if (p !== T.p) return false;                   // inzwischen wurde schon wieder gewürfelt
   if (!T.spielt || !T.z) { await allesSenden(); return false; }
   const ziel = ketteWeiter(alt, p);

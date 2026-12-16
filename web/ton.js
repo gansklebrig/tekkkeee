@@ -174,6 +174,16 @@ class TekkTon extends AudioWorkletProcessor {
     } else if (c === "zweit") {
       const z = (v, s) => (v == null || v !== v) ? s : +v;
       if (x.tm_zweit) x.tm_zweit(b.an ? 1 : 0, b.quelle === 6 ? 6 : 5, z(b.gain, 0.5), z(b.pan, 0), z(b.okt, 0), z(b.cut, 0), z(b.hall, 0), z(b.echo, 0), b.frei ? 1 : 0, b.welle == null ? -1 : b.welle | 0);
+    } else if (c === "zweit_klang") {                    // eigener Klang der zweiten Stimme (Kern ab Tekk-Maschine 1.54)
+      if (!x.tw_zweit_klang) return;
+      const z = (v, s) => (v == null || v !== v) ? s : +v;
+      const sl = b.s || [], ba = b.b || [], ga = b.g || [];
+      const n = Math.min(8, sl.length, ba.length, ga.length);
+      const si = new Int32Array(x.memory.buffer, x.tw_zweit_slots(), 8);
+      const bi = new Float32Array(x.memory.buffer, x.tw_zweit_basis(), 8);
+      const gi = new Float32Array(x.memory.buffer, x.tw_zweit_gain(), 8);
+      for (let i = 0; i < n; i++) { si[i] = sl[i] | 0; bi[i] = z(ba[i], 0); gi[i] = z(ga[i], 1); }
+      x.tw_zweit_klang(b.slot == null ? -1 : b.slot | 0, z(b.tune, 0), z(b.keyref, 0), z(b.decay, 0.6), z(b.rel, 0.25), z(b.vol, 1) || 1, n);
     }
     else if (c === "play") {
       if (b.an) {

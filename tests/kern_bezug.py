@@ -67,6 +67,15 @@ for b in befehle:
     elif c == "zweit" and hasattr(L, "tm_zweit"):
         L.tm_zweit.argtypes = [ctypes.c_int, ctypes.c_int] + [ctypes.c_float] * 6 + [ctypes.c_int, ctypes.c_int]
         L.tm_zweit(int(b["an"]), int(b["quelle"]), float(b["gain"]), float(b["pan"]), float(b["okt"]), float(b["cut"]), float(b["hall"]), float(b["echo"]), int(b["frei"]), int(b["welle"]))
+    elif c == "zweit_klang" and hasattr(L, "tm_zweit_klang"):   # eigener Klang der zweiten Stimme (Kern ab 1.54)
+        L.tm_zweit_klang.argtypes = ([ctypes.c_int] + [ctypes.c_float] * 5 + [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p])
+        sl = [int(x) for x in (b.get("s") or [])][:8]
+        ba = [float(x) for x in (b.get("b") or [])][:8]
+        ga = [float(x) for x in (b.get("g") or [])][:8]
+        n_ = min(len(sl), len(ba), len(ga))
+        cs, cb, cg = (ctypes.c_int * 8)(*sl[:n_]), (ctypes.c_float * 8)(*ba[:n_]), (ctypes.c_float * 8)(*ga[:n_])
+        L.tm_zweit_klang(int(b["slot"]), float(b["tune"]), float(b["keyref"]), float(b["decay"]), float(b["rel"]), float(b["vol"]) or 1.0,
+                         n_, ctypes.addressof(cs), ctypes.addressof(cb), ctypes.addressof(cg))
 if BOGEN:
     assert any(b["c"] == "lang" and b["st"] == 0 and b["n"] >= 128 and b["m"] == 2 for b in befehle), "kein Bogen im vollen Teil"
     assert any(b["c"] == "lang" and b["st"] == 1 and b["n"] > 0 and b["m"] == 2 for b in befehle), "keine zweite Stimme im vollen Teil"

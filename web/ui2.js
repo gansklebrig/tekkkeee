@@ -256,13 +256,28 @@ function spielmethode() { return T.p && T.p.spielmethode === "bogen" ? "bogen" :
 function zweitstimme() { return T.p && ZWEIT_NAMEN[T.p.zweitstimme] ? T.p.zweitstimme : "aus"; }
 function spielmethodeText() { const b = T.p.bogen; return spielmethode() === "bogen" ? "Bögen" + (b && b.form ? ` · ${b.form} (${b.takte || 8} Takte)` : "") : "Kurz (4 Takte)"; }
 function zweitText() { const z = T.p.zweit; return ZWEIT_NAMEN[zweitstimme()] + (zweitstimme() !== "aus" && z && z.art ? " · " + z.art : ""); }
+/* Ihr eigener Klang (ab Tekk-Maschine 1.54): ein zweites Instrument aus dem Klangvorrat statt des geliehenen der Melodie */
+function zweitKlangText() {
+  const z = T.p && T.p.zweit, k = (z && z.klang) || "";
+  if (!z) return "–";
+  if (!k) return "wie die Melodie";
+  const g = py("geschmack_stand");
+  return k.split("/").pop() + (g && g.gut && g.gut[k] ? "  + gut" : "");
+}
+function zweitKlangHTML() {
+  if (zweitstimme() === "aus") return "";
+  return `<div class="reihe spielweise" style="margin-top:6px"><span class="leise">Ihr Klang:</span>` +
+    `<button class="chip klein gruen" data-a="zweitKlang" data-v="1">gut</button>` +
+    `<button class="chip klein rot" data-a="zweitKlang" data-v="0">raus</button>` +
+    `</div><div class="leise" id="zweit-klang-text">${esc(zweitKlangText())}</div>`;
+}
 function spielweiseHTML() {
   return `<div class="reihe spielweise" style="margin-top:8px"><span class="leise">Melodie:</span>` +
     [["kurz", "Kurz (4 Takte)"], ["bogen", "Bögen"]].map(([v, n]) => `<button class="chip${spielmethode() === v ? " an" : ""}" style="min-height:44px" data-a="spielweise" data-k="methode" data-v="${v}">${n}</button>`).join("") +
     `</div><div class="leise" id="bogen-text">${esc(spielmethodeText())}</div>
     <div class="reihe spielweise" style="margin-top:6px"><span class="leise">Zweite Stimme:</span>` +
     Object.entries(ZWEIT_NAMEN).map(([v, n]) => `<button class="chip${zweitstimme() === v ? " an" : ""}" style="min-height:44px" data-a="spielweise" data-k="zweit" data-v="${v}">${n}</button>`).join("") +
-    `</div><div class="leise" id="zweit-text">${esc(zweitText())}</div>`;
+    `</div><div class="leise" id="zweit-text">${esc(zweitText())}</div>` + zweitKlangHTML();
 }
 function wurfkarte() {
   const p = T.p, u = T.uebZuletzt, ausr = p.ausreisser || [];
@@ -1247,6 +1262,16 @@ const A = {
     if (r.p) { T.p = r.p; (r.befehle || []).map(wandeln).forEach(ton); geaendert(); }      // Synth-Sorte verbannt (Kern ab 1.46): der Bann gilt am ganzen Track
     melde(r.text + (r.spur || r.p ? " (↶ holt ihn zurück)" : ""), 3.5);
     if (inKarte) wurfkarte();
+    zeichnen();
+  },
+  zweitKlang(el) {
+    const gut = el.dataset.v === "1";
+    if (!gut) merken();
+    const r = py("zweit_klang_bewerten", T.p, gut, T.e.stil);
+    tagebuchMerken(r.eintrag);
+    if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
+    if (r.p) { T.p = r.p; (r.befehle || []).map(wandeln).forEach(ton); zweitKlangLaden(); geaendert(); }
+    melde(r.text + (r.p ? " (↶ holt ihn zurück)" : ""), 3.5);
     zeichnen();
   },
   // ---- Mischer ----
