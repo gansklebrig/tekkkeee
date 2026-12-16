@@ -105,14 +105,15 @@ def bauen(erzwingen=False):
     except OSError:
         pass
     os.makedirs(os.path.dirname(ziel), exist_ok=True)
-    cmd = [os.environ.get("CC", "gcc"), "-O2", "-fPIC", "-shared", "-o", ziel + ".neu", quelle, "-lm"]
+    roh = f"{ziel}.{os.getpid()}.neu"                     # eigener Name je Prozess: bauen zwei zugleich (Oberfläche und Ton-Maschine
+    cmd = [os.environ.get("CC", "gcc"), "-O2", "-fPIC", "-shared", "-o", roh, quelle, "-lm"]   # oder ein Test daneben), nimmt keiner dem anderen die Datei weg
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
     except FileNotFoundError:
         raise RuntimeError("Der Übersetzer gcc fehlt – einmal mit Internet „tekk-maschine installieren“ ausführen")
     if r.returncode != 0:
         raise RuntimeError("Der Klang-Kern ließ sich nicht bauen: " + r.stderr.strip()[-300:])
-    os.replace(ziel + ".neu", ziel)
+    os.replace(roh, ziel)
     return ziel
 
 

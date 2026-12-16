@@ -30,11 +30,13 @@ import pygame  # noqa: E402
 
 import bogen  # noqa: E402
 import generator  # noqa: E402
+import maschine  # noqa: E402
 import mitspiel  # noqa: E402
 import modell as M  # noqa: E402
 
 FOTOS = sys.argv[1] if len(sys.argv) > 1 else None
 fehler = []
+maschine.bauen()                   # den Klang-Kern gleich hier übersetzen: später bauen die Oberfläche und der Lauf am Kern sonst gleichzeitig
 
 
 def pruef(ok, text):
