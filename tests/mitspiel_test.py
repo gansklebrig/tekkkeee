@@ -304,6 +304,12 @@ for _ in range(5):
     werte_a.append(mitspiel.wert(app.e, "hoert_antwort"))
     za["dreh"](1)
 pruef(werte_a == ["Hook", "Echo", "Frage–Antwort", "aus", "Hook"], f"Antwort drehen: {werte_a}")
+# Regler drücken = zurück auf den Grundwert
+for zl_, key_ in ((zp, "hoert_platz"), (za, "hoert_antwort"),
+                  (next(z_ for z_ in app.liste.zeilen if str(z_.get("text", "")).startswith("Pause ab")), "hoert_pause")):
+    zl_["dreh"](1)
+    zl_["ok"]()
+    pruef(mitspiel.wert(app.e, key_) == mitspiel.STANDARD[key_], f"Regler drücken = Grundwert ({key_} → {mitspiel.wert(app.e, key_)})")
 foto("menue")
 app.liste = None
 app.e["hoert_antwort"] = "Hook"
@@ -370,6 +376,25 @@ pruef(v.get((5, "vol"), 1.0) <= 1.0 and any(b.get("c") == "zweit" and b.get("an"
 app.hoert_schalten(False)
 pruef(any(b.get("c") == "zweit" and b.get("an") == 1 for b in befehle), "„hört zu“ aus: die zweite Stimme kommt zurück")
 app.kette_haelt = False
+
+# zusammen mit „Tonart folgt der Handpan“
+app.hoert_schalten(True)
+app.e["tonart_handpan"] = "vorschlagen"
+app.ohr = __import__("gehoer").Ohr()
+app.ohr.halte_s = 0.0
+app.mitspiel.ohr.vergessen()
+app.projekt = generator.erzeugen("Techno", saat=11, grundton=9, skala="Dorisch")
+app.alles_senden()
+import random as _r  # noqa: E402
+_rr = _r.Random(3)
+for _ in range(40):
+    app.handpan_note(D_KURD[0] if _rr.random() < 0.22 else _rr.choice(D_KURD[1:]), 1, 100)
+app.hoert_takt_lauf(time.monotonic(), None)
+pruef(app.hp_vorschlag is not None and len(app.mitspiel.ohr.anschlaege) > 0,
+      "„Tonart folgt der Handpan“ und „Tekk hört zu“ hören zusammen mit (Vorschlag da, Anschläge gezählt)")
+hp2 = app.handpan_leiste()
+pruef(hp2 is not None and hp2[0].startswith("Handpan: ") and hp2[2], f"der Tonart-Vorschlag geht vor der Zeile des Zuhörers ({hp2[0] if hp2 else None})")
+app.e["tonart_handpan"] = "aus"
 
 # Probe-Mitschrift
 zeilen_ms = []
