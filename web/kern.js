@@ -146,6 +146,7 @@ async function starten(melden, zeigen) {
   pyRuf = w.ruf;
   st.wuerfel = w.weg + (Wuerfel.laden.abbildFehler ? " (Abbild: " + Wuerfel.laden.abbildFehler + ")" : "");
   try { py("einfluss", T.e.wuerfel_bewertungen !== false); } catch (e) { /* älterer Würfel ohne den Schalter */ }
+  try { py("ueberraschungen", T.e.ueberraschungen || "selten"); } catch (e) { /* älterer Würfel ohne Überraschungen */ }
   try { py("klaenge_stimmen", T.e.klaenge_stimmen !== false, null); } catch (e) { /* älterer Würfel ohne den Schalter */ }
   startMarke("wuerfel_da");
   if (!(schnell && schnell.voll)) {

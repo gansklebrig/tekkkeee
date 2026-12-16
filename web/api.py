@@ -18,6 +18,12 @@ if "numpy" not in sys.modules:                     # klang.py rechnet auf dem Zy
 
 import generator                                   # noqa: E402
 import geschmack                                   # noqa: E402
+try:                                               # Vielfalt (Kern ab 1.59): Gedächtnis der letzten Würfe, Überraschungen
+    import charakter                               # noqa: E402,F401
+    import gedaechtnis                             # noqa: E402
+    import ueberraschung                           # noqa: E402
+except ImportError:                                # pragma: no cover (älterer Kern ohne die Dateien)
+    charakter = gedaechtnis = ueberraschung = None
 import klang                                       # noqa: E402
 import mastering                                   # noqa: E402
 import modell as M                                 # noqa: E402
@@ -84,6 +90,29 @@ def wuerfeln(alt, stil, art, bpm=0, methode=None, zweit=None):
         p["spielmethode"] = methode if methode in M.SPIELMETHODEN else "bogen"
         p["zweitstimme"] = zweit if zweit in M.ZWEITSTIMME else "drop"
     return p
+
+
+def gedaechtnis_merken(p):
+    """(Kern ab 1.59) Einen Wurf ins Gedächtnis legen – die App ruft das, nachdem gewürfelt wurde. Der Würfel selbst schreibt
+    nie hinein, damit „gleiche Saat = gleicher Track“ gilt und alte Projekte unverändert laden."""
+    if gedaechtnis is not None:
+        gedaechtnis.merken(p)
+    return True
+
+
+def gedaechtnis_leeren():
+    """Einstellung „Vielfalt: Gedächtnis der letzten Würfe leeren“."""
+    if gedaechtnis is not None:
+        gedaechtnis.leeren()
+    return True
+
+
+def ueberraschungen(menge):
+    """Einstellung „Überraschungen: aus · selten · öfter“ → an den Würfel weitergeben. → die geltende Menge."""
+    if ueberraschung is None:
+        return "aus"
+    ueberraschung.MENGE = str(menge) if str(menge) in ueberraschung.CHANCE else "selten"
+    return ueberraschung.MENGE
 
 
 def spielweise(p, methode=None, zweit=None):
@@ -636,7 +665,8 @@ _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spielweise, kette_ansch
                                     kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, zweit_klang_bewerten, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss, klaenge_stimmen,
-                                    befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste)}
+                                    befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste,
+                                    gedaechtnis_merken, gedaechtnis_leeren, ueberraschungen)}
 
 
 # ---- Speicherabbild (schneller Start ab 1.57): der Bau zieht ein Abbild des fertig gestarteten Würfels, die App lädt es ----
@@ -671,6 +701,8 @@ def nach_abbild():
                     if isinstance(innen, random.Random):
                         innen.seed()
     geschmack._stand = None
+    if gedaechtnis is not None:                 # (Kern ab 1.59) das Gedächtnis der letzten Würfe gehört genauso zu dem,
+        gedaechtnis._stand = None               # was je Start frisch von der Platte gelesen werden muss
     return True
 
 

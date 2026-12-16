@@ -279,6 +279,26 @@ function spielweiseHTML() {
     Object.entries(ZWEIT_NAMEN).map(([v, n]) => `<button class="chip${zweitstimme() === v ? " an" : ""}" style="min-height:44px" data-a="spielweise" data-k="zweit" data-v="${v}">${n}</button>`).join("") +
     `</div><div class="leise" id="zweit-text">${esc(zweitText())}</div>` + zweitKlangHTML();
 }
+/* Die Charaktere des Würfels (ab Kern 1.59, charakter.py) – ihr Name steht in der Wurfkarte, damit man weiß, was dieser
+   Wurf anders macht. Der Text steht hier noch einmal, damit die Karte ohne einen Ruf in den Würfel auskommt. */
+const CHARAKTER_TEXT = {
+  "Sog": "kreist um wenige Töne und zieht nach unten",
+  "Katakombe": "sparsam, finster, viel Platz zwischen den Schlägen",
+  "Maschinenraum": "dicht und hypnotisch, alles greift ineinander",
+  "Gewitter": "dicht, dunkel und außer sich",
+  "Fieber": "schnell, hell und ohne Ruhe",
+  "Erzähler": "entwickelt eine Linie von vorn bis hinten",
+  "Schimmer": "hell, weich, fast schwebend",
+  "Weite": "wenige Töne, viel Raum, langer Atem",
+  "Karussell": "dreht sich, hüpft und wechselt ständig die Farbe",
+  "Predigt": "dunkel und erzählend, eine Stimme führt",
+  "Werkbank": "roh zusammengeschraubt, wiederholt sich gern",
+  "Glut": "dunkel und warm, glimmt vor sich hin",
+  "Flirren": "hell, dicht und nervös",
+  "Scherbe": "scharfkantig, löchrig, unberechenbar",
+};
+const UEBERRASCHUNG_NAMEN = { aus: "aus", selten: "selten", oefter: "öfter" };
+function ueberraschungen() { return UEBERRASCHUNG_NAMEN[T.e.ueberraschungen] ? T.e.ueberraschungen : "selten"; }
 function wurfkarte() {
   const p = T.p, u = T.uebZuletzt, ausr = p.ausreisser || [];
   const kurz = (sp) => sp.p.typ >= 0.5 ? "Synth: " + synthKennung(sp).slice(6 + synthRolle(sp).length + 1).split(" ").join(" · ") : (sp.eigen ? sp.eigen.split("/").pop() : (T.klaenge.werk[sp.p.sample | 0] || "Werk"));
@@ -289,7 +309,8 @@ function wurfkarte() {
     return `<button class="chip klein gruen${g.gut[k] ? " an" : ""}" data-a="daumen" data-v="1" data-t="${t}" aria-label="${esc(p.spuren[t].name)}: gut">gut</button><button class="chip klein rot" data-a="daumen" data-v="0" data-t="${t}" aria-label="${esc(p.spuren[t].name)}: raus">raus</button>`;
   };
   let h = `<div class="blatt-kopf"><b>${esc(p.name || "")}${p.hiphop_art ? " · " + esc(p.hiphop_art) : ""}</b><button data-a="blattZu">Fertig</button></div>
-    <div class="leise" style="line-height:1.6">${Math.round(p.g.bpm)} BPM · ${esc(tonartText())}<br>Art ${esc(p.art || "")} · Bauart ${esc(p.bau || "Grundform")} · Liedform ${esc(p.form || "–")}${p.melodie && p.melodie.art ? `<br>Hook: ${esc(p.melodie.art)} · „${esc(p.melodie.motiv || "")}“${p.melodie.punkte ? " · eingängig " + Math.round(100 * p.melodie.punkte) + " %" : ""}` : ""}</div>
+    <div class="leise" style="line-height:1.6">${Math.round(p.g.bpm)} BPM · ${esc(tonartText())}<br>Art ${esc(p.art || "")} · Bauart ${esc(p.bau || "Grundform")} · Liedform ${esc(p.form || "–")}${p.melodie && p.melodie.art ? `<br>Hook: ${esc(p.melodie.art)} · „${esc(p.melodie.motiv || "")}“${p.melodie.punkte ? " · eingängig " + Math.round(100 * p.melodie.punkte) + " %" : ""}` : ""}${p.charakter ? `<br>Charakter: <b>${esc(p.charakter)}</b>${CHARAKTER_TEXT[p.charakter] ? " – " + esc(CHARAKTER_TEXT[p.charakter]) : ""}` : ""}</div>
+    ${p.ueberraschung ? `<div class="leise" style="line-height:1.5;color:#f2a33a">Überraschung: <b>${esc(p.ueberraschung)}</b>${p.ueberraschung_text ? " – " + esc(p.ueberraschung_text) : ""}</div>` : ""}
     ` + ((p.synth_hinweis || []).length ? `<div class="leise synth-hinweis" style="line-height:1.5;color:#f2a33a">${p.synth_hinweis.slice(0, 3).map(esc).join("<br>")}</div>` : "") + spielweiseHTML() + `
     <div class="karte-klaenge bewertbar">` + p.spuren.map((sp, t) => `<div${ausr.includes(sp.name) ? ' class="ausreisser"' : ""}><span>${ausr.includes(sp.name) ? "✦ " : ""}${esc(sp.name)}</span><b>${esc(kurz(sp))}</b><i>${daumen(t)}</i></div>`).join("") + `</div>
     <div class="leise" style="margin-top:4px">„raus“ = kommt nie wieder, die Spur bekommt sofort einen anderen · ☰ → „Verbannte Klänge wieder zulassen“</div>
@@ -526,6 +547,14 @@ function menue() {
   h += `<div class="liste"><button data-a="padAusgeblendet" class="leise">Ausgeblendete Pads wieder zeigen (${padWeg().length}) · Pad 2 s halten = bewerten</button>
     <button data-a="verbannt" class="leise">Verbannte Klänge wieder zulassen (${(lager("tekk.geschmack", {}).raus || []).length}) · Samples und Synth-Klänge</button></div>`;
   h += `<div class="reihe" style="margin-top:8px"><button class="chip gruen${wuerfelEinfluss() ? " an" : ""}" data-a="wuerfelEinfluss">Bewertungen beeinflussen den Würfel</button></div>`;
+  h += klapp("menue:vielfalt", "Vielfalt: Charakter, Überraschungen, Gedächtnis", () =>
+    `<div class="leise" style="line-height:1.5">Jeder Wurf bekommt einen <b>Charakter</b> (Sog, Katakombe, Maschinenraum, Gewitter, Fieber, Erzähler, Schimmer, Weite, Karussell, Predigt, Werkbank, Glut, Flirren, Scherbe) – er steuert Melodie-Dichte, Besetzung, Liedform, Tempo in der Spanne des Stils, Fills und Effekt-Anteil. Er steht in der Wurfkarte.</div>
+    <div class="reihe" style="margin-top:8px"><span class="leise">Überraschungen:</span>` +
+    [["aus", "aus"], ["selten", "selten (jeder sechste Wurf)"], ["oefter", "öfter (jeder dritte)"]].map(([v, n]) =>
+      `<button class="chip klein${ueberraschungen() === v ? " an" : ""}" data-a="ueberraschungen" data-v="${v}">${n}</button>`).join("") + `</div>
+    <div class="leise" style="margin-top:4px;line-height:1.5">Ein Takt Loch vor dem Drop · Kick aus · Halbtempo · Taktart-Wechsel · Mediante · Melodie allein eine Oktave höher · Rückwärts-Teil · Stotter-Fill · nur Percussion. Immer taktgenau, nie lauter als der Drop, höchstens eine je Wurf – sie steht in der Wurfkarte und liegt auf der Variation D2.</div>
+    <div class="liste" style="margin-top:8px"><button data-a="gedaechtnisLeeren" class="leise">Gedächtnis der letzten Würfe leeren (der Würfel meidet, was zuletzt kam)</button></div>`,
+    "Überraschungen " + UEBERRASCHUNG_NAMEN[ueberraschungen()]);
   h += klapp("menue:melodie", "Melodie: Bögen und zweite Stimme", () => spielweiseHTML() +
     `<div class="leise" style="margin-top:6px;line-height:1.5">Direktvergleich: am laufenden Track umschalten – derselbe Track, nur die Melodie ist anders gestaltet; gewechselt wird am Phrasenende. Gilt auch für neue Würfe. Dieselben Knöpfe stehen im Track-Blatt (auf den Namen oben tippen).</div>`,
     (spielmethode() === "bogen" ? "Bögen" : "Kurz") + " · 2. Stimme " + ZWEIT_NAMEN[zweitstimme()]);
@@ -1021,6 +1050,9 @@ async function wuerfeln() {
     $("#wurf").classList.remove("dreht"); void $("#wurf").offsetWidth; $("#wurf").classList.add("dreht");
     const zielBpm = wurfBpmZiel(alt);                 // Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
     T.p = py("wuerfeln", T.p, T.e.stil, T.e.art, zielBpm || 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop");
+    // (Kern ab 1.59) Jetzt liegt der Wurf auf dem Tisch: der nächste soll anders werden. Nur hier – der Würfel selbst schreibt
+    // nie ins Gedächtnis, damit „gleiche Saat = gleicher Track“ gilt und alte Projekte unverändert laden.
+    try { py("gedaechtnis_merken", T.p); } catch (e) { /* älterer Würfel: kein Gedächtnis */ }
     T.cur = 0; T.seite = 0; T.figurNr = {}; T.figurName = {};
     liveAus();
     const weich = war && T.e.im_takt && T.e.weich !== false;
@@ -1145,6 +1177,17 @@ const A = {
   ruheNach(el) { T.e.ruhebild = +el.dataset.v; lagern("tekk.e", T.e); melde(+el.dataset.v ? `Ruhebild nach ${tekkRuhe.NAMEN[+el.dataset.v]} ohne Berührung` : "Kein Ruhebild", 2); menue(); },
   startSeite(el) { T.e.start_seite = el.dataset.v; lagern("tekk.e", T.e); melde(`Die App startet ab jetzt mit „${SEITEN_NAMEN[el.dataset.v]}“`, 2); menue(); },
   wuerfeln,
+  ueberraschungen(v) {
+    T.e.ueberraschungen = UEBERRASCHUNG_NAMEN[v] ? v : "selten";
+    lager("tekk.e", T.e, true);
+    try { py("ueberraschungen", ueberraschungen()); } catch (e) { /* älterer Würfel: kennt sie noch nicht */ }
+    melde("Überraschungen: " + UEBERRASCHUNG_NAMEN[ueberraschungen()], 2);
+    blattNeu();
+  },
+  gedaechtnisLeeren() {
+    try { py("gedaechtnis_leeren"); } catch (e) { /* älterer Würfel: kein Gedächtnis */ }
+    melde("Gedächtnis der letzten Würfe geleert", 2);
+  },
   wurfBlatt, tempoBlatt, menue, bauenBlatt, schrittBlatt, blattZu,
   rueckgaengig() { if (zurueck()) { melde("Zurückgenommen", 1.5); blattNeu(); } else melde("Nichts zum Zurücknehmen", 1.5); },
   stil(el) { T.e.stil = el.dataset.v; geaendert(); kopfZeichnen(); blattNeu(); },
