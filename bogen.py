@@ -473,7 +473,16 @@ def setzen(p, stil=None, saat=None):
     d = STIL.get(stil, STIL_SONST)
     r = _random.Random(f"{stil}/{saat}/bogen")
     form = r.choices([f for f, _ in d["formen"]], [g for _, g in d["formen"]])[0]
+    # Der Track-Charakter wählt die Länge mit (ab 1.59): „erzählend“ nimmt lieber den langen Bogen, „hypnotisch“ den kurzen.
+    # Gemessen hatten 24 von 40 Dark-Psy-Würfen dieselbe Phrasenlänge, obwohl der Stil beide kennt.
     stil_takte = r.choice(d["takte"])
+    if len(set(d["takte"])) > 1:
+        try:
+            import charakter as _ch
+            lang_ = _ch.fuer(p)["bogen_lang"]
+            stil_takte = max(d["takte"]) if r.random() < lang_ else min(d["takte"])
+        except Exception:
+            pass
     laengen = takte_je_muster(p, stil_takte)
     reibt = _mel._reibt_fuer(p)
     phrasen, richter = {}, {}
@@ -488,7 +497,8 @@ def setzen(p, stil=None, saat=None):
         neben = {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}
         bt = _mel._bass_toene(bass, mu["len"])
         phrasen[m] = P
-        richter[m] = (lambda noten, neben=neben, bt=bt: _mel.richten(noten, skala, neben, bt, reibt))
+        akk_ = _mel._akk_schritte(p)
+        richter[m] = (lambda noten, neben=neben, bt=bt, akk_=akk_: _mel.richten(noten, skala, neben, bt, reibt, akk_))
     raus = {"form": form, "takte": stil_takte, "muster": {}}
     if not phrasen:
         p["bogen"] = raus

@@ -65,7 +65,9 @@ def eintrag(p):
     hook = m.get("hook") or {}
     return {"onsets": list(hook.get("onsets") or []), "kontur": str(hook.get("kontur") or ""), "motiv": str(m.get("motiv") or ""),
             "lead": str(m.get("art") or ""), "lage": int(m.get("lage") or 0), "anfang": str(m.get("anfang") or ""),
-            "form": str(p.get("form") or ""), "charakter": str(p.get("charakter") or "")}
+            "form": str(p.get("form") or ""), "charakter": str(p.get("charakter") or ""),
+            "zweit": str(((p.get("zweit") if isinstance(p.get("zweit"), dict) else {}) or {}).get("art") or ""),
+            "ueberraschung": str(p.get("ueberraschung") or "")}
 
 
 def merken(p):

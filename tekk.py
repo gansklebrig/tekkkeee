@@ -34,15 +34,18 @@ import gemeinsam as GM  # noqa: E402
 import zg  # noqa: E402
 import bericht  # noqa: E402
 import bild as B  # noqa: E402
+import charakter  # noqa: E402
 import eingang  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
 import gehoer  # noqa: E402
+import gedaechtnis  # noqa: E402
 import geschmack  # noqa: E402
 import lieblinge  # noqa: E402
 import mastering  # noqa: E402
 import mitschrift  # noqa: E402
 import mitspiel  # noqa: E402
+import ueberraschung  # noqa: E402
 import klang  # noqa: E402
 import numpy as np  # noqa: E402
 import mikro  # noqa: E402
@@ -100,7 +103,7 @@ PROGRAMME = [("Mischpult (ZynSimple)", [BEFEHL, "zynthian"], None),
              ("Bard Hero", ["/usr/local/bin/bard-hero", "start"], "/usr/local/bin/bard-hero")]
 STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "midi_kanal": 0, "metronom": False,
             "ein_monitor": True, "eingang_an": None, "eingang_laut": 1.0, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
-            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "tonart_handpan": "aus", "tonart_laufend": False, "wuerfel_bewertungen": True, "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_musik": True, "gans_joint": True,
+            "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "tonart_handpan": "aus", "tonart_laufend": False, "wuerfel_bewertungen": True, "ueberraschungen": "selten", "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_musik": True, "gans_joint": True,
             "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen",
             "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft",
             "melodie_boegen": "bogen", "zweite_stimme": "drop"}        # (ab 1.44: Spielmethode der Melodie und zweite Stimme für neue Würfe)
@@ -676,6 +679,8 @@ class App:
         self._zweit_aus = False                         # hält der Zuhörer die zweite Stimme gerade zurück?
         self.track_bewertet = (None, {})                # (Wurf, {"klang" | "melodie" | "struktur": +1 / −1})
         geschmack.EINFLUSS = bool(self.e.get("wuerfel_bewertungen", True))
+        ueberraschung.MENGE = self.einst_wahl("ueberraschungen", list(ueberraschung.CHANCE))
+        gedaechtnis.laden(True)                             # Gedächtnis der letzten Würfe (ab 1.59) – der Würfel liest es
         self.dreh_gedreht = [False] * 4
         self.set = None
         self.muster_fx = {}                # im Muster-Fenster gedrückte F-Tasten → was sie gerade halten
@@ -2240,6 +2245,9 @@ class App:
         ziel_bpm = self.wurf_bpm_ziel(alt)                  # Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
         self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_, bpm=ziel_bpm)
         self.spielweise_neu(self.projekt)
+        gedaechtnis.merken(self.projekt)                    # (ab 1.59) jetzt liegt der Wurf auf dem Tisch: der nächste soll anders werden.
+        # Nur hier – der Würfel selbst schreibt nie ins Gedächtnis, damit „gleiche Saat = gleicher Track“ gilt und alte
+        # Projekte unverändert laden.
         self.festhalten = self.kopie = None
         self.kette_haelt = False                            # neuer Track: die Kette läuft wieder
         if vorgabe:
@@ -2663,6 +2671,10 @@ class App:
              {"text": "Tempo · Tonart", "wert": lambda: f"{float(g['bpm']):.0f} BPM · {M.tonart_text(p)}"},
              {"text": "Art · Bauart", "wert": lambda: f"{p.get('art', '')} · {p.get('bau', '') or 'Grundform'}"},
              {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"},
+             # ab 1.59: der Track-Charakter und die Überraschung – damit man weiß, was dieser Wurf anders macht
+             {"text": "Charakter", "wert": lambda: (f"{p['charakter']} – {charakter.text(p['charakter'])}" if p.get("charakter") else "–")},
+             {"text": "Überraschung", "wert": lambda: (p.get("ueberraschung_text") or p.get("ueberraschung") or "–"),
+              "farbe": B.GOLD if p.get("ueberraschung") else None},
              {"text": "Melodie", "wert": lambda: (lambda m_: f"{m_.get('art', '')} · {m_.get('motiv', '')}" + (f" ({m_.get('quelle')})" if m_.get("zitat") else "")
                                                   + (f" · {round(100 * float(m_['punkte']))} %" if m_.get("punkte") else "")
                                                   if m_.get("art") else "–")(p.get("melodie") or {})},
@@ -3453,6 +3465,14 @@ class App:
               {"text": "Daumen-Tasten im Klang-Fenster (Klänge bewerten)", "wert": janein("daumen"), "dreh": schalter("daumen", False)},
               {"text": "Bewertungen beeinflussen den Würfel (oft schlecht Bewertetes kommt seltener, Gutes etwas öfter)", "wert": janein("wuerfel_bewertungen"),
                "dreh": lambda d=0: (schalter("wuerfel_bewertungen", False)(), setattr(geschmack, "EINFLUSS", bool(e["wuerfel_bewertungen"])))},
+              {"text": "Überraschungen (seltene, gut gebaute Ereignisse: ein Takt Stille vor dem Drop, Halbtempo, Taktart-Wechsel, "
+                       "Mediante, Melodie allein, rückwärts, Stotter-Fill, Kick aus, nur Percussion – sie stehen in der Wurfkarte)",
+               "wert": lambda: {"aus": "aus", "selten": "selten (etwa jeder sechste Wurf)", "oefter": "öfter (etwa jeder dritte)"}.get(
+                   self.einst_wahl("ueberraschungen", list(ueberraschung.CHANCE)), "selten"),
+               "dreh": lambda d=1: (wahl("ueberraschungen", ["aus", "selten", "oefter"], False)(d or 1),
+                                    setattr(ueberraschung, "MENGE", self.einst_wahl("ueberraschungen", list(ueberraschung.CHANCE))))},
+              {"text": "Vielfalt: Gedächtnis der letzten Würfe leeren (der Würfel meidet, was zuletzt kam – Charakter, Liedform, "
+                       "Lead-Art, Hook)", "ok": lambda: (gedaechtnis.leeren(), self.melde("Gedächtnis der letzten Würfe geleert", 2))},
               {"kopf": True, "text": "Anzeige"},
               {"text": "Halte-Tasten F1–F4 belegen ▸", "wert": lambda: " · ".join(self.F_EFFEKTE[self.f_belegung(f)].split(" ")[0] for f in ("F1", "F2", "F3", "F4")), "ok": self.f_liste},
               {"text": "Hilfs-Anzeige (drehen): Wegweiser = unten steht, was die Tasten gerade tun · Tastenspiegel = alle 20 Tasten rechts im Bild",

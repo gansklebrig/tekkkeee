@@ -378,7 +378,9 @@ _FORM = {"name": str, "datei": str, "stil": str, "skala": str, "art": str, "bau"
          "spielmethode": str, "zweitstimme": str, "saat": int, "grundton": int, "titel": [str], "formen_zuletzt": [str], "ausreisser": [str], "folge": [int], "kette_teil": [int],
          "kette_teil_zu": [int], "gehalten": [int], "teile": [{"name": str, "rolle": str, "energie": _ZAHL, "takte": int}],
          "melodie": {"art": (str, type(None)), "form": (str, type(None)), "motiv": (str, type(None)), "quelle": (str, type(None)),
-                     "text": (str, type(None)), "zitat": (str, type(None))}}
+                     "text": (str, type(None)), "zitat": (str, type(None)), "anfang": (str, type(None))},
+         # ab 1.59: Track-Charakter und Überraschung (charakter.py, ueberraschung.py)
+         "charakter": str, "charaktere_zuletzt": [str], "ueberraschung": str, "ueberraschung_text": str}
 
 
 def _form_passt(v, form):

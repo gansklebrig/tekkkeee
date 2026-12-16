@@ -1708,8 +1708,12 @@ def _klaenge_grund(r, projekt, stil):
         # (Sinus allein war auf kleinen Boxen unhörbar: Säge hinter dem Tiefpass, etwas Sättigung – rund, aber mit Obertönen)
         setz(4, "Bass", typ=1, wave=0, okt=0, cut=0.3, envmod=0.1, decay=0.8, rel=0.3, sub=0.6, vol=0.75, sc=0.7, drive=0.2)
     elif psy:                                          # kurzer, trockener Roll-Bass – das Herz von Psy
-        setz(4, "Bass", typ=1, wave=0, okt=0, cut=r.uniform(0.27, 0.33), res=0.35, envmod=0.5, fdecay=0.12, decay=0.16, rel=0.03,
-             sub=0.2, vol=0.85, sc=0.6, drive=0.3 + d["zerre"])
+        # Bis 1.58 war die Sorte dieses Basses in ALLEN 40 gemessenen Würfen dieselbe („synth/Bass Säge dunkel kernig“):
+        # Welle fest, Filter 0,27–0,33 (immer „dunkel“), Resonanz fest 0,35 (immer „kernig“). Der rollende Psy-Bass bleibt,
+        # was er ist – kurz, trocken, tief – aber seine Farbe darf wechseln (ab 1.59).
+        setz(4, "Bass", typ=1, wave=r.choice([0, 0, 0, 1]), okt=0, cut=r.uniform(0.24, 0.42), res=r.choice([0.22, 0.35, 0.35, 0.48, 0.64]),
+             envmod=r.uniform(0.44, 0.58), fdecay=r.uniform(0.1, 0.15), decay=r.uniform(0.14, 0.19), rel=0.03,
+             sub=r.uniform(0.18, 0.28), vol=0.85, sc=0.6, drive=0.3 + d["zerre"])
     elif d["bass"] == "rumpel":                         # Techno: tief, dunkel, klingt ein wenig nach
         setz(4, "Bass", typ=1, wave=0, okt=0, cut=r.uniform(0.32, 0.4), res=0.15, envmod=0.25, fdecay=0.3, decay=0.55, rel=0.12,
              sub=0.7, vol=0.85, sc=0.6, drive=0.22)

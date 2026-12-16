@@ -642,7 +642,15 @@ def setzen(p, stil=None, saat=None):
     skala = p.get("skala") or "Moll"
     r = _random.Random(f"{stil}/{saat}/zweit")
     vorrat = [(a, g) for a, g in STIL.get(stil, STIL_SONST) if not (a == "Parallele" and stil in NIE_PARALLEL and stil != "Darkwave")]
-    art = r.choices([a for a, _ in vorrat], [g for _, g in vorrat])[0]
+    # Gedächtnis (ab 1.59): nicht zweimal hintereinander dieselbe Art – sie prägt, wie die zweite Stimme antwortet
+    letzte = []
+    try:
+        import gedaechtnis as _ged
+        letzte = [str((x.get("zweit") or "")) for x in reversed(_ged.hooks(stil))][:2]
+    except Exception:
+        letzte = []
+    gew = [g * (0.2 if a == (letzte[0] if letzte else None) else (0.6 if a in letzte else 1.0)) for a, g in vorrat]
+    art = r.choices([a for a, _ in vorrat], gew)[0]
     haupt = 2 if any(p["muster"][2]["spuren"][5]) else next((m for m in range(13) if any(p["muster"][m]["spuren"][5])), None)
     raus = {"art": art, "kurz": {}, "bogen": {}}
     if haupt is None:
@@ -650,7 +658,11 @@ def setzen(p, stil=None, saat=None):
         p["zweit"] = raus
         return raus
     # trägt die gewürfelte Art beim Hook nichts (z. B. Antwort ohne Pausen), die nächste des Stils
-    for a in [art] + [a for a, _ in sorted(vorrat, key=lambda x: -x[1]) if a != art] + ["Schatten"]:
+    # Trägt die gewürfelte Art nichts, kam bis 1.58 immer die schwerste des Stils – in Dark Psy landete darum jeder zweite Wurf
+    # beim „Schatten“. Ab 1.59 entscheidet der Würfel auch über die Reihenfolge der Ausweichmöglichkeiten.
+    rest = [a for a, _ in vorrat if a != art]
+    r.shuffle(rest)
+    for a in [art] + rest + ["Schatten"]:
         Z, N = linie(p, haupt, "kurz", a, f"{stil}/{saat}/zweit/{a}", skala)
         if len(Z) >= max(2, N // 32):
             art = a
