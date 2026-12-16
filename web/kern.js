@@ -21,8 +21,25 @@ function py(name, ...argumente) {
   return JSON.parse(pyRuf(name, JSON.stringify(argumente)));
 }
 const SOFORT = { sample: 1, sample_weg: 1, trig: 1, los: 1, play: 1, takt: 1 };
+/* Gürtel und Hosenträger für die Werte, die in den Klang-Kern gehen (ab 1.61). Ein Regler-Wert, der als leerer Text, als NaN
+   oder als Unendlich ankäme (Schieber-Ereignis ohne Wert, Komma statt Punkt, Division durch null in einer Normierung,
+   dB→linear mit log(0)), vergiftet sonst die Summe – und ein einziges NaN in Filter, Hall oder Begrenzer bleibt NaN.
+   Der Kern wirft solche Werte selbst weg (tm_set_p/tm_set_g), ton.js auch; hier ist die dritte Schranke, und nur hier
+   lässt sich noch melden, WO es herkam. Verworfen wird einzeln: der Rest des Befehls-Schwalls läuft weiter. */
+let krummGemeldet = 0;
+function endlich(v) { return typeof v === "number" ? (v === v && v > -1e9 && v < 1e9) : false; }
+function tonPruefen(b) {
+  if (b.c !== "p" && b.c !== "g") return true;
+  const k = b.c === "p" ? b.k : (typeof b.k === "string" ? T.GI[b.k] : b.k);
+  const ok = endlich(b.v) && k != null && k === (k | 0) && k >= 0 && (b.c !== "p" || (b.t === (b.t | 0) && b.t >= 0 && b.t < NT));
+  if (!ok) {
+    console.warn("Krummer Wert für den Klang-Kern – verworfen:", JSON.stringify(b));
+    if (Date.now() - krummGemeldet > 5000 && window.melde) { krummGemeldet = Date.now(); window.melde("Ein Regler-Wert war ungültig und wurde übergangen", 2.5); }
+  }
+  return ok;
+}
 function ton(b) {
-  if (!knoten) return;
+  if (!knoten || !tonPruefen(b)) return;
   /* Wartet ein gewürfelter Track noch auf die nächste Eins, reihen sich spätere Änderungen dahinter ein –
      sonst würde der wartende Track sie gleich wieder überschreiben. */
   if (T.taktOffen && !SOFORT[b.c]) knoten.port.postMessage({ c: "takt", befehle: [b] });
@@ -179,6 +196,7 @@ async function klangHolen(slot) {
   return holen(".flac");
 }
 
+let weckerDa = false;
 async function tonStarten() {
   const AC = window.AudioContext || window.webkitAudioContext;
   try { ctx = new AC({ sampleRate: 48000, latencyHint: "interactive" }); } catch (e) { ctx = new AC(); }
@@ -200,16 +218,102 @@ async function tonStarten() {
       if (d.bereit !== undefined) { tonBereit = d.bereit; T.rate = d.rate; return d.bereit ? gut() : schlecht(new Error("Der Klang-Kern startet nicht")); }
       if (d.fehler && window.melde) window.melde("Ton: " + d.fehler, 4);
     };
-    knoten.onprocessorerror = () => { if (window.melde) window.melde("Der Ton-Faden ist stehen geblieben – App neu starten", 10); schlecht(new Error("Ton-Faden")); };
+    /* Wirft der Ton-Rückruf eine Ausnahme, stellt der Browser den Worklet still – für immer. Bis 1.60 stand hier nur
+       „App neu starten“; jetzt baut der Wächter den Ton-Weg selbst neu auf (die Grundregel: der Ton reißt nie ab). */
+    knoten.onprocessorerror = () => { tonHinueber("Ton-Faden gestorben"); schlecht(new Error("Ton-Faden")); };
   });
   knoten.connect(ctx.destination);
-  const wecken = () => { if (ctx.state !== "running") ctx.resume(); };
-  document.addEventListener("pointerdown", wecken, true);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) wecken(); });
+  tonLebt = performance.now();
+  if (!weckerDa) {
+    weckerDa = true;
+    const wecken = () => { if (ctx && ctx.state !== "running") { try { ctx.resume(); } catch (e) { /* egal */ } } };
+    document.addEventListener("pointerdown", wecken, true);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) wecken(); });
+    setInterval(tonWache, 500);
+  }
 }
+
+/* ---------------------------------------------------------------- Ton-Wächter (ab 1.61)
+   Die Grundregel lautet: der Ton reißt nie ab. Es gibt aber drei Arten, wie der Web-Ton stehen bleiben kann, ohne dass die
+   Oberfläche etwas merkt – und aus keiner kam man bis 1.60 ohne App-Neustart zurück:
+     • der AudioContext wird angehalten (das System nimmt den Ton weg, Anruf, Kopfhörer, Doze) und resume() greift nicht,
+     • der Ton-Faden (AudioWorklet) stirbt an einer Ausnahme im Rückruf – der Browser stellt ihn dauerhaft still,
+     • die Verbindung zum Ausgang ist weg.
+   Der Worklet meldet seinen Zustand rund 37-mal je Sekunde. Bleibt diese Meldung länger als 1,5 s aus, obwohl der Ton
+   bereit ist, dann läuft der Rückruf nicht mehr: erst sanft wecken (resume + neu verbinden), und hilft das binnen 1,2 s
+   nicht, den ganzen Ton-Weg neu aufbauen – mit demselben Track, an derselben Stelle, und mit Play wieder an. */
+let tonLebt = 0, tonHeilt = false, tonHeilZeit = 0, tonHeilungen = 0;
+/* Sollte gerade etwas zu hören sein? (Play läuft, die Summe ist aufgedreht und mindestens eine Spur ist weder stumm
+   noch vom Solo ausgeblendet und hat Pegel.) Nur dann heißt „kein Pegel“ auch wirklich „kaputt“ – wer alles stumm
+   schaltet, soll keinen Neustart des Ton-Wegs bekommen. */
+function sollteKlingen() {
+  if (!T.spielt || !T.p || !(T.p.g.vol > 0)) return false;
+  const solo = T.solo | 0;
+  return T.p.spuren.some((sp, t) => !sp.p.mute && sp.p.vol > 0 && (!solo || (solo >> t & 1)));
+}
+let wacheZaehler = 0, stillSeit = 0, stillVersucht = 0;
+function tonWache() {
+  if (!tonFertig || tonHeilt || !ctx || !knoten) return;
+  /* Zweiter Fall: der Ton-Faden lebt und meldet, aber aus dem Kern kommt kein einziger Pegel, obwohl etwas klingen müsste.
+     Erst noch einmal den ganzen Track hinschicken (das kostet keine Lücke), und hilft auch das nicht, den Ton-Weg neu. */
+  if (T.z && performance.now() - tonLebt < 1500) {
+    if (!sollteKlingen() || T.z[13] > 0 || T.z[14] > 0) { stillSeit = 0; stillVersucht = 0; }
+    else if (!stillSeit) stillSeit = performance.now();
+    else if (performance.now() - stillSeit > 2500) {
+      stillSeit = performance.now();
+      if (!stillVersucht++ && pyRuf && kernBereit) { console.warn("Ton-Wächter: kein Pegel, obwohl etwas klingen müsste – Track noch einmal hin"); allesSenden().catch(() => {}); }
+      else if (stillVersucht > 1) { stillSeit = 0; stillVersucht = 0; tonHinueber("Kern bleibt still"); }
+    }
+  }
+  /* Eine abgerissene Verbindung zum Ausgang meldet der Worklet nicht – er rechnet weiter und schickt weiter Pegel.
+     Darum alle 4 s einfach noch einmal verbinden: eine schon bestehende Verbindung ändert das nicht (Web-Audio zählt
+     ein Paar nur einmal), eine verlorene ist damit wieder da. */
+  if (++wacheZaehler % 8 === 0) { try { knoten.connect(ctx.destination); } catch (e) { /* egal */ } }
+  if (performance.now() - tonLebt < 1500) return;
+  tonHinueber(ctx.state !== "running" ? "Ton angehalten (" + ctx.state + ")" : "kein Pegel vom Ton-Faden");
+}
+function tonHinueber(grund) {
+  if (tonHeilt || !tonFertig) return;
+  if (performance.now() - tonHeilZeit < 8000) return;            // nicht im Kreis: höchstens alle 8 s ein Versuch
+  tonHeilt = true; tonHeilZeit = performance.now();
+  console.warn("Ton-Wächter:", grund);
+  tonRetten(grund).catch((e) => { console.warn("Ton-Wächter:", e); if (window.melde) window.melde("Der Ton lässt sich nicht neu starten – bitte die App neu starten", 10); })
+    .then(() => { tonHeilt = false; tonHeilZeit = performance.now(); });
+}
+async function tonRetten(grund) {
+  // 1. sanft: anhalten aufheben und neu verbinden – das genügt, wenn nur der Kontext schlief
+  try { if (ctx.state !== "running") await ctx.resume(); } catch (e) { /* egal */ }
+  try { knoten.connect(ctx.destination); } catch (e) { /* schon verbunden: egal */ }
+  await new Promise((w) => setTimeout(w, 1200));
+  if (performance.now() - tonLebt < 1200) {                      // der Pegel ist zurück
+    tonHeilungen++;
+    if (window.melde) window.melde("Ton neu gestartet", 2.5);
+    console.warn("Ton-Wächter: Ton war angehalten und läuft wieder (" + grund + ")");
+    return;
+  }
+  // 2. hart: ganzer Ton-Weg neu – neuer Kontext, neuer Ton-Faden, Klänge und Track noch einmal hin
+  const spielte = T.spielt, pos = T.lauf;
+  const alt = ctx, altK = knoten;
+  try { altK.port.onmessage = null; altK.onprocessorerror = null; altK.disconnect(); } catch (e) { /* egal */ }
+  knoten = null; tonFertig = false; T.taktOffen = false;
+  geladen.clear();                                               // die Klänge lagen im Speicher des alten Kerns
+  try { await alt.close(); } catch (e) { /* egal */ }
+  await tonStarten();
+  const s = schnellLesen();
+  if (pyRuf && kernBereit) await allesSenden();
+  else if (s && s.voll) await schnellSenden(s);                  // Würfel noch nicht da: der gemerkte Stand reicht zum Weiterspielen
+  tonFertig = true;
+  if (spielte) ton({ c: "play", an: 1, m: pos });               // derselbe Track, dieselbe Variation – der Track läuft weiter
+  tonHeilungen++;
+  if (window.melde) window.melde("Ton neu gestartet", 3);
+  if (window.zeichnen) window.zeichnen();
+  console.warn("Ton-Wächter: Ton-Weg neu aufgebaut (" + grund + "), Nr. " + tonHeilungen);
+}
+window.tekkTonStand = () => ({ heilungen: tonHeilungen, lebt: Math.round(performance.now() - tonLebt), ctx: ctx ? ctx.state : "–" });
 
 function zustand(z) {
   T.z = z;
+  tonLebt = performance.now();                   // Lebenszeichen des Ton-Fadens (siehe tonWache)
   T.spielt = z[0] > 0.5;
   T.pos = z[1] | 0;
   T.lauf = z[2] | 0;
@@ -358,8 +462,11 @@ function wechselSchritt(z) {
   // hat der Nutzer inzwischen etwas am neuen Track geändert, bekommt der Übergang den Stand (sonst würde er es am Ende zurückdrehen)
   // (auch die Schritte: der Übergang schickt die Spuren des neuen Tracks Etappe für Etappe – ohne sie überschrieb er,
   //  was man im Raster während des Übergangs gesetzt oder gelöscht hatte, und es kam nie im Klang-Kern an)
+  /* Solange ein Finger an einem Regler zieht, geht der Stand NICHT mit (ab 1.61): sonst wanderte bei jeder Finger-Bewegung
+     der ganze Track durch JSON in den Würfel – 37-mal je Sekunde, je Finger. Das hat auf dem Handy den Haupt-Faden
+     sekundenlang belegt. Losgelassen wird einmal nachgereicht (T.aendNr bleibt ungleich, also kommt es im nächsten Takt). */
   let stand = null;
-  if (T.aendNr !== T.wechselNr) { T.wechselNr = T.aendNr; stand = { g: T.p.g, p: T.p.spuren.map((sp) => sp.p), mu: T.p.muster }; }
+  if (T.aendNr !== T.wechselNr && !(window.reglerZieht && window.reglerZieht())) { T.wechselNr = T.aendNr; stand = { g: T.p.g, p: T.p.spuren.map((sp) => sp.p), mu: T.p.muster }; }
   try { wechselAntwort(py("wechsel_schritt", Array.from(z.subarray(0, 8)), stand)); }
   catch (e) { wechselFertig(true); if (window.melde) window.melde("Übergang abgebrochen: " + e, 4); }
 }
@@ -452,7 +559,7 @@ let regieZaehler = 0;
 function regieSchritt(z) {
   if (!pyRuf || !T.p || (regieZaehler++ & 3)) return;
   try {
-    const stand = T.regieNr !== T.aendNr ? (T.regieNr = T.aendNr, T.p) : null;
+    const stand = (T.regieNr !== T.aendNr && !(window.reglerZieht && window.reglerZieht())) ? (T.regieNr = T.aendNr, T.p) : null;   // (am Regler: erst beim Loslassen – siehe wechselSchritt)
     const lied = ketteAn() && (T.p.kette || []).length && z[47] >= 0 ? [z[47] | 0, Math.max(1, z[48] | 0)] : null;
     const e = { fills: T.e.fills, fill_groesse: T.e.fill_groesse, uebergaenge: T.e.uebergaenge, entwicklung: T.e.entwicklung };
     const a = py("regie_tick", stand, [z[0], z[1], z[2], z[18], z[51] || 0], lied, !!(T.wechsel || z[42] || T.sprungAn || T.bearbeiten), e, performance.now() / 1000);
@@ -488,10 +595,12 @@ let schnellFaellig = false, schnellZeit = null;
 function sichern(gruendlich) {
   clearTimeout(sicherZeit);
   if (T.p && pyRuf && kernBereit) {
-    lagern("tekk.aktuell", py("packen", T.p));
-    T.sicherNr = Date.now() + ":" + T.aendNr;
-    lagern("tekk.aktuell.nr", T.sicherNr);         // der Stand für den schnellen Start gilt nur, wenn er dieselbe Nummer trägt
-    schnellFaellig = true;
+    try {                                          // (ab 1.61: ein Fehler beim Packen darf den Rest des Sicherns nicht mitnehmen)
+      lagern("tekk.aktuell", py("packen", T.p));
+      T.sicherNr = Date.now() + ":" + T.aendNr;
+      lagern("tekk.aktuell.nr", T.sicherNr);       // der Stand für den schnellen Start gilt nur, wenn er dieselbe Nummer trägt
+      schnellFaellig = true;
+    } catch (e) { console.warn("Sichern:", e); }
   }
   lagern("tekk.e", T.e);
   clearTimeout(schnellZeit);

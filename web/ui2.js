@@ -1402,6 +1402,14 @@ let letzterTipp = { el: null, zeit: 0 }, fingerTipp = 0;
 const zuege = new Map();                           // Finger → Zug (Filter-Feld, Regler) oder angetippter Knopf
 const gehalten = new Map();                        // Finger → gehaltene Live-Fläche
 const padHalt = { id: null, uhr: 0 };              // Finger auf einem Pad: nach 2 s geht das Bewertungsfeld auf
+/* Zieht gerade ein Finger an einem Regler? Regie und Übergang holen sich den ganzen Track dann nicht bei jeder Bewegung
+   (kern.js) – das hat auf dem Handy den Haupt-Faden belegt. Abgeleitet statt gezählt: ein verlorener Finger (Loslassen kam
+   nie an, zuege wird dann irgendwann geleert) kann die Antwort nicht dauerhaft auf „ja“ stehen lassen. */
+window.reglerZieht = function () {
+  const jetzt = Date.now();
+  for (const z of zuege.values()) if (z.r && jetzt - z.zeit < 3000) return true;
+  return false;
+};
 /* Schneller Start: die Oberfläche steht, bevor der Würfel (Python) geladen ist. Bis dahin gehen Play/Stop und die Seiten; alles
    andere wird hier – ganz vorn, bevor irgendein anderer Teil die Berührung sieht – abgefangen. Ein Tipp auf den Würfel wird
    gemerkt und ausgeführt, sobald er da ist; Play wartet, bis der Klang-Kern die Klänge des Tracks hat. */
@@ -1464,7 +1472,7 @@ document.addEventListener("pointerdown", (e) => {
   if (el) {
     const r = reglerInfo(el.dataset.r);
     if (!r) return;
-    const zug = { el, r, x: e.clientX, y: e.clientY, senk: el.classList.contains("fd"), aktiv: false, start: r.wert, kasten: el.getBoundingClientRect() };
+    const zug = { el, r, x: e.clientX, y: e.clientY, zeit: Date.now(), senk: el.classList.contains("fd"), aktiv: false, start: r.wert, kasten: el.getBoundingClientRect() };
     zuege.set(e.pointerId, zug);
     if (zug.senk) { zug.aktiv = true; el.classList.add("zieht"); }
     return;

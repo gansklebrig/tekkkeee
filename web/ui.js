@@ -96,10 +96,19 @@ function klangKennung(t) {
 }
 
 // ------------------------------------------------------------------------------------------------ Regler ändern
-function rund(v, r) { return +(grenze(Math.round(v / r.schritt) * r.schritt, r.min, r.max)).toFixed(4); }
+/* Ein Regler-Wert verlässt diese Funktion immer als endliche Zahl im erlaubten Bereich (ab 1.61 auch dann, wenn etwas
+   Krummes hereinkommt: ein Schieber-Ereignis ohne Wert, ein Text mit Komma statt Punkt, eine Division durch null in einer
+   Normierung). Vorher kam NaN hier durch – Math.max/Math.min reichen NaN weiter und (+"NaN") bleibt NaN – und stand danach
+   im Projekt. Krumm heißt jetzt: der Grundwert, sonst die Mitte des Bereichs; nie NaN, nie Unendlich. */
+function rund(v, r, std) {
+  v = +v;
+  if (!(v === v && v > -1e9 && v < 1e9)) v = (std === +std && std != null) ? +std : (r.min + r.max) / 2;
+  const s = r.schritt > 0 ? r.schritt : 0.01;
+  return +(grenze(Math.round(v / s) * s, r.min, r.max)).toFixed(4);
+}
 function spurAendern(t, key, v) {
   const p = T.p.spuren[t].p;
-  v = rund(v, I().spur_regler[key]);
+  v = rund(v, I().spur_regler[key], I().p_standard[key]);
   if (key === "folgt" && v >= 0.5 && p.folgt < 0.5) {       // ab jetzt zieht die Spur bei Tonart-Wechseln mit – Bezug ist die jetzige Tonart
     p.keyref = (T.p.grundton | 0) % 12;
     ton({ c: "p", t, k: T.PI.keyref, v: p.keyref });
@@ -110,24 +119,28 @@ function spurAendern(t, key, v) {
   return v;
 }
 function globAendern(key, v) {
-  v = rund(v, I().global_regler[key]);
+  v = rund(v, I().global_regler[key], I().g_standard[key]);
   T.p.g[key] = v;
   ton({ c: "g", k: key, v: key === "dly_time" ? I().dly_zeiten[v | 0][0] : v });
   geaendert();
   return v;
 }
 
-/* Ein Regler im Bild trägt data-r:  p:cut (gewählte Spur) · p:3:vol (Spur 3) · g:filter · s:vel (gewählter Schritt) · x:dichte … */
+/* Ein Regler im Bild trägt data-r:  p:cut (gewählte Spur) · p:3:vol (Spur 3) · g:filter · s:vel (gewählter Schritt) · x:dichte …
+   Der Stand, den ein Regler anzeigt, geht beim Ziehen als Anfangswert in die Rechnung ein (siehe ui2.js). Fehlt er im Projekt
+   oder ist er krumm, käme sonst NaN heraus und stünde danach im Projekt – darum hier schon der Grundwert (ab 1.61). */
+function reglerWert(v, std, r) { v = +v; return (v === v && v > -1e9 && v < 1e9) ? v : (std === +std && std != null ? +std : (r.min + r.max) / 2); }
 function reglerInfo(id) {
   const t = id.split(":");
   if (t[0] === "p") {
     const spur = t.length === 3 ? +t[1] : T.spur, key = t[t.length - 1], r = I().spur_regler[key];
-    return { name: r.name, min: r.min, max: r.max, schritt: r.schritt, wert: T.p.spuren[spur].p[key], std: I().p_standard[key], text: (v) => spurText(key, v),
+    const std = I().p_standard[key];
+    return { name: r.name, min: r.min, max: r.max, schritt: r.schritt, wert: reglerWert(T.p.spuren[spur].p[key], std, r), std, text: (v) => spurText(key, v),
       setz: (v) => spurAendern(spur, key, v), mitte: key === "pan" };
   }
   if (t[0] === "g") {
-    const key = t[1], r = I().global_regler[key];
-    return { name: r.name, min: r.min, max: r.max, schritt: r.schritt, wert: T.p.g[key], std: I().g_standard[key], text: (v) => globText(key, v), setz: (v) => globAendern(key, v),
+    const key = t[1], r = I().global_regler[key], std = I().g_standard[key];
+    return { name: r.name, min: r.min, max: r.max, schritt: r.schritt, wert: reglerWert(T.p.g[key], std, r), std, text: (v) => globText(key, v), setz: (v) => globAendern(key, v),
       mitte: key === "filter" || key === "transpose", nach: key === "bpm" ? kopfZeichnen : null };
   }
   if (t[0] === "s") {

@@ -64,10 +64,20 @@ class TekkTon extends AudioWorkletProcessor {
   }
 
   // ---- Regler: Grundwert merken (dorthin kehrt eine aufgezeichnete Bewegung zurück) ----
+  /* Nummer von Spur und Regler werden hier geprüft (ab 1.61): eine fehlende Regler-Nummer (T.PI[name] undefined) wurde zu
+     „p:3:undefined“ und daraus in WebAssembly die Zahl 0 – damit landete ein beliebiger Wert auf Regler 0, dem Pegel. */
   setz(ziel, v) {
     const t = ziel.split(":");
-    if (t[0] === "p") this.x.tm_set_p(+t[1], +t[2], (+t[2] === this.volK && this.blende[+t[1]] < 1) ? v * this.blende[+t[1]] : v);
-    else this.x.tm_set_g(+t[1], (+t[1] === this.GI.bpm && this.tempoMal !== 1) ? Math.max(40, Math.min(300, v * this.tempoMal)) : v);
+    if (!(v === v && v > -1e9 && v < 1e9)) return;
+    if (t[0] === "p") {
+      const sp = +t[1], k = +t[2];
+      if (!(sp >= 0 && sp < 8 && sp === (sp | 0)) || !(k >= 0 && k === (k | 0))) return;
+      this.x.tm_set_p(sp, k, (k === this.volK && this.blende[sp] < 1) ? v * this.blende[sp] : v);
+    } else {
+      const k = +t[1];
+      if (!(k >= 0 && k === (k | 0))) return;
+      this.x.tm_set_g(k, (k === this.GI.bpm && this.tempoMal !== 1) ? Math.max(40, Math.min(300, v * this.tempoMal)) : v);
+    }
   }
   blenden() {                                            // Lautstärken und Tempo neu an den Kern geben (mit Blende und Tempo-Gleiten)
     if (this.volK < 0) return;
