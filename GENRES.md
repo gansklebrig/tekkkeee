@@ -18,8 +18,8 @@ echten Klang: `python3 werkzeug/genre_klang.py`.
 
 Seit 1.59 hat jeder Stil **zehn bis sechzehn Liedformen** statt vier. Zu seinen eigenen Formen kommen in jedem Stil (mit dem
 Namen, den er für seinen vollen Teil benutzt – „Drop“, „Höhepunkt“, „Refrain“, „Hook“): **Sofort voll** (kein Intro, kein
-Aufbau) · **Falscher Drop** (der erste bricht nach vier Takten ab) · **Später Drop** (zwei Drittel Groove) · **Zwei Gipfel** ·
-**Treppe** (drei Drops, jeder größer) · **Mini-Drop** (sehr langer Aufbau, winziger Drop, dann der große) · **Spiegel** ·
+Aufbau) · **Falscher Drop** (der erste bricht nach der halben Zeit ab) · **Später Drop** (zwei Drittel Groove) · **Zwei Gipfel** ·
+**Treppe** (drei Drops, jeder größer) · **Mini-Drop** (sehr langer Aufbau, halber Drop, dann der doppelte) · **Spiegel** ·
 **Tunnel** (ein langer Tunnel, ein Drop, kein Breakdown) · **Dreisatz** · **Flucht** (lauter kurze Teile); die ruhigen Stile
 dazu **Durchlauf** (kein Drop, kein Breakdown) und **Insel** (in der Mitte eine Ambient-Insel). Dadurch liegt der **erste Drop**
 je Stil an mindestens sechs (meist zehn bis dreizehn) verschiedenen Stellen statt an vier. Dub bekommt eigene zusätzliche
@@ -230,7 +230,7 @@ wird es in der Oberfläche, nachdem ein Wurf auf dem Tisch liegt – darum gilt 
 ### Überraschungen (`ueberraschung.py`)
 
 Etwa jeder sechste Wurf bekommt **ein** seltenes Ereignis (Einstellung „Überraschungen: aus · selten · öfter“, ab Werk
-„selten“): *Stille vor dem Drop* · *Kick aus* · *Halbtempo* · *Taktart* (vier Durchläufe in Dreivierteln) · *Mediante* ·
+„selten“): *Loch vor dem Drop* (alles bricht weg bis auf die Fläche) · *Kick aus* · *Halbtempo* · *Taktart* (vier Durchläufe in Dreivierteln) · *Mediante* ·
 *Melodie allein* (eine Oktave höher) · *Rückwärts* · *Stotter-Fill* · *Nur Percussion*. Jede sitzt **taktgenau** auf einer
 Grenze der Lied-Kette, ist **nie lauter als der Drop** (sie nimmt weg oder verschiebt, sie legt nie eine Spur dazu), gilt nur
 in den Stilen, zu denen sie passt (Dub bekommt keine – dort ist die Kette eine genaue Folge von Mischpult-Zuständen), und es

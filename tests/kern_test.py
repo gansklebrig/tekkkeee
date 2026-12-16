@@ -179,8 +179,8 @@ for stil in generator.STIL_NAMEN:
             k_, n_ = pf["kette"], pf["kette_n"]
             # ab 1.59: eine Überraschung darf den Variations-Platz 13 in die Kette legen (ueberraschung.py) – die Muster 0–12
             # bleiben davon unberührt, und die Kette bleibt eine gültige Kette.
-            if not (pf["form"] == form_ and all(a_ != b_ for a_, b_ in zip(k_, k_[1:])) and (8 <= len(k_) <= 17 or form_ == "Bogen") and k_[-1] == 11 and len(k_) == len(n_)
-                    and any(m_ in (9, 12) for m_ in k_) and all(x_ == 1 for m_, x_ in zip(k_, n_) if m_ in (9, 12))
+            if not (pf["form"] == form_ and all(a_ != b_ for a_, b_ in zip(k_, k_[1:])) and (8 <= len(k_) <= 16 or form_ == "Bogen") and k_[-1] == 11 and len(k_) == len(n_)
+                    and (any(m_ in (9, 12) for m_ in k_) or form_ in generator.FORM_OHNE_AUFBAU) and all(x_ == 1 for m_, x_ in zip(k_, n_) if m_ in (9, 12))
                     and all(not modell.muster_leer(pf["muster"][m_]) for m_ in k_)
                     and all(m_ <= 13 for m_ in k_)
                     and pf["muster"][:13] == generator.erzeugen(stil, saat=9500 + saat, form="Bogen")["muster"][:13]):
@@ -209,7 +209,9 @@ for stil in generator.STIL_NAMEN:
     pruef(all(a_ != b_ for a_, b_ in zip(p["kette"], p["kette"][1:])) and 8 <= len(p["kette"]) <= 16 and p["kette"][-1] == 11
           and all(not modell.muster_leer(p["muster"][m_]) for m_ in p["kette"]), f"Kette: {len(p['kette'])} Abschnitte, nichts doppelt hintereinander, endet im Outro")
     kn_ = list(zip(p["kette"], p["kette_n"]))
-    pruef(all(n_ == 1 for m_, n_ in kn_ if m_ in (9, 12)) and any(m_ in (9, 12) for m_, _ in kn_) and len(p["kette"]) == len(p["kette_n"])
+    # ab 1.59: „Spiegel“, „Durchlauf“ und „Insel“ kommen mit Absicht ohne Aufbau aus (Drop ohne Aufbau, durchlaufendes Stück)
+    pruef(all(n_ == 1 for m_, n_ in kn_ if m_ in (9, 12))
+          and (any(m_ in (9, 12) for m_, _ in kn_) or p.get("form") in generator.FORM_OHNE_AUFBAU) and len(p["kette"]) == len(p["kette_n"])
           and p["muster"][9]["spuren"] != p["muster"][12]["spuren"], f"Kette: kein Aufbau wird wiederholt ({[m_ for m_, _ in kn_ if m_ in (9, 12)]}), die zwei Aufbauten sind verschieden")
     pruef(all(sp["p"]["typ"] or int(sp["p"]["sample"]) in VORRAT or not VORRAT for sp in p["spuren"]), "alle Sample-Plätze sind belegt")
     m = neue_maschine()
@@ -506,7 +508,8 @@ schief, instr, leer = [], 0, []
 for stil in generator.STIL_NAMEN:
     for art in generator.ART_NAMEN:
         p = generator.erzeugen(stil, saat=7, art=art)
-        if sum(1 for mu in p["muster"] if not modell.muster_leer(mu)) != 13 or any(k_.startswith("_") for k_ in p):
+        # ab 1.59: eine Überraschung füllt zusätzlich den Platz 13 (D2)
+        if sum(1 for mu in p["muster"] if not modell.muster_leer(mu)) != (14 if p.get("ueberraschung") else 13) or any(k_.startswith("_") for k_ in p):
             leer.append((stil, art))
         for i, sp in enumerate(p["spuren"]):
             if sp["p"]["typ"] < 0.5 and sp["p"]["folgt"] >= 0.5:

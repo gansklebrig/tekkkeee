@@ -938,11 +938,17 @@ runde(3)
 pruef(app.wurf and app.sprung is not None, "ALT + F1 = Echo-Wurf, ALT + F3 = Springen")
 start = app.sprung["von"]
 gesehen = set()
-t0 = time.time()
-while time.time() - t0 < 8 and len(gesehen) < 3:
+# Nicht nach der Uhr warten, sondern nach den Takten, die der Klang-Kern wirklich gespielt hat: auf einem langsamen Läufer
+# vergehen in acht Sekunden weniger als drei Takte, und der Test wurde sporadisch rot, obwohl das Springen tat, was es soll.
+takte, letzt, t0 = 0, None, time.time()
+while takte < 6 and len(gesehen) < 3 and time.time() - t0 < 60:
     runde(1, 0.03)
     gesehen.add(int(app.z[2]))
-pruef(len(gesehen) >= 3, f"Springen wechselt jeden Takt die Variation ({sorted(gesehen)})")
+    key = (int(app.z[2]), int(app.z[1]) // 16)
+    if letzt is not None and key != letzt:
+        takte += 1
+    letzt = key
+pruef(len(gesehen) >= 3, f"Springen wechselt jeden Takt die Variation ({sorted(gesehen)}, {takte} Takte gespielt)")
 app.taste("ALT", False)
 runde(3)
 pruef(not app.wurf and app.sprung is None, "ALT loslassen beendet beides")

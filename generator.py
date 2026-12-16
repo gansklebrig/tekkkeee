@@ -2468,17 +2468,17 @@ def _mehr(lang=True, drop="Drop", gipfel="Gipfel", groove="Groove", bridge="Brea
     formen = [
         ("Sofort voll", 14, f"{D}:V{v} V{v} | {H}:H{h} | {B}:B{g} | Aufbau:N6 A | {D} 2:G{v} V{v} | {H} 2:N{n} | Outro:O8",
          "kein Intro, kein Aufbau – es geht sofort voll los, Luft kommt erst später"),
-        ("Falscher Drop", 13, f"Intro:I{g} | Aufbau:N8 H8 A | {D}:V4 | {B}:B8 | Aufbau 2:N6 Z | {D} 2:V{v} G{v} | Outro:O8",
-         "der erste Drop bricht nach vier Takten ab – der echte kommt erst nach dem Breakdown"),
+        ("Falscher Drop", 13, f"Intro:I{g} H{h} | Aufbau:N6 A | {D}:V{v} | {B}:B8 | Aufbau 2:N8 H8 Z | {D} 2:V{v} G{v} | Outro:O8",
+         "der erste Drop bricht nach der halben Zeit ab – der ganze kommt erst nach dem Breakdown"),
         ("Später Drop", 13, f"Intro:I{g} | {H}:H{h} H{h} | {H} 2:N{n} H{h} | Aufbau:N6 A | {D}:V{v} V{v} | Outro:O{g}",
          "zwei Drittel Groove, dann erst der Drop"),
         ("Zwei Gipfel", 14, f"Intro:I8 | {H}:H{h} | Aufbau:N6 A | {D}:V{v} | {H} 2:N{n} H{h} | Aufbau 2:N6 Z | {G}:G{v} V{v} | Outro:O8",
          "zwei Höhepunkte, dazwischen Luft zum Atmen"),
         ("Treppe", 12, f"Intro:I8 | Aufbau:N6 A | {D}:V8 | Aufbau 2:N6 Z | {D} 2:V{v} | {B}:B8 | Aufbau 3:N6 A | {G}:G{v} | Outro:O8",
          "drei Drops, jeder größer als der davor"),
-        ("Mini-Drop", 11, f"Intro:I{g} | Aufbau:N8 H8 A | {D}:V4 | Aufbau 2:N6 Z | {D} 2:V{v} V{v} | {B}:B8 | {D} 3:G{v} | Outro:O8",
-         "ein sehr langer Aufbau, ein winziger Drop – und dann der große"),
-        ("Spiegel", 12, f"Intro:I8 | {H}:H{h} | {D}:V{v} | {B}:B{g} | {D} 2:V{v} | {H} 2:H{h} | Outro:O8",
+        ("Mini-Drop", 11, f"Intro:I{g} | Aufbau:N8 H8 A | {D}:V{v} | Aufbau 2:N6 Z | {D} 2:V{v} V{v} | {B}:B8 | {D} 3:G{v} | Outro:O8",
+         "ein sehr langer Aufbau, ein halber Drop – und dann der doppelte"),
+        ("Spiegel", 12, f"Intro:I8 N8 | {H}:H{h} | {D}:V{v} | {B}:B{g} | {D} 2:V{v} | {H} 2:H{h} | Outro:N8 O8",
          "gleichmäßig gebaut: in der Mitte der Breakdown, außen die Drops"),
         ("Tunnel", 11, f"{H}:N{n} H{h} H{h} | Aufbau:N6 A | {D}:V{v} V{v} G{v} | Outro:O{g}",
          "ein langer Tunnel und ein einziger großer Drop, kein Breakdown"),
@@ -2594,8 +2594,8 @@ FORMEN = {
         ("Platte und Version", 34, "Intro:I4 | Riddim:#1/14 #4/2 | Vokal:#2/14 #7/2 | Echo-Loch:B4 | Drum & Bass:#10/8 | Version:#5/14 #4/2 | Hall-Fahne:#9/2 | "
          "Alle:#8/16 | Vokal 2:#2/14 #7/2 | Drum & Bass 2:#10/14 #12/2 | Outro:O8",
          "erst die Platte mit Melodie, dann die Version auf der B-Seite: zerlegt, im Echo"),
-        ("Sitzung", 20, "Intro:I4 | Riddim:#1/14 #4/2 #10/8 | Vokal:#2/14 #7/2 | Version:#5/8 #1/6 #4/2 | Echo-Loch:B4 | Hall-Fahne:#9/2 | "
-         "Alle:#8/8 #6/6 #7/2 | Drum & Bass:#10/8 | Outro:O8",
+        ("Sitzung", 20, "Intro:I4 | Riddim:#1/14 #4/2 | Vokal:#2/14 #7/2 | Version:#5/8 #1/6 #4/2 | Echo-Loch:B4 | Hall-Fahne:#9/2 | "
+         "Alle:#8/8 #6/6 #7/2 | Drum & Bass:#10/8 #12/2 | Outro:O8",
          "lange im Riddim, der Mischer spielt"),
         ("Schleife", 16, "Riddim:#10/4 #1/10 #4/2 | Version:#5/8 #1/6 #4/2 | Echo-Loch:B4 | Filter-Fahrt:#12/2 | Vokal:#2/14 #7/2 | Drum & Bass:#10/8 | "
          "Alle:#8/16 #6/14 #7/2 | Outro:O8",
@@ -2669,17 +2669,20 @@ for _s, _arg in (("Tekk", dict(lang=False)), ("Hardtekk", dict(lang=False)), ("T
     FORMEN[_s] = FORMEN[_s] + [f for f in _mehr(**_arg) if f[0] not in _da_]
 # Dub baut seine Formen aus Mischpult-Zuständen – er bekommt eigene Reihenfolgen statt der gemeinsamen
 FORMEN["Dub"] = FORMEN["Dub"] + [
-    ("Sofort voll", 12, "Alle:#8/16 | Riddim:#1/14 #4/2 | Echo-Loch:B4 | Vokal:#2/14 #7/2 | Version:#5/14 #4/2 | Drum & Bass:#10/8 | Outro:O8",
+    ("Sofort voll", 12, "Alle:#8/16 | Riddim:#1/14 #4/2 | Echo-Loch:B4 | Filter-Fahrt:#12/2 | Vokal:#2/14 #7/2 | Version:#5/14 #4/2 | Drum & Bass:#10/8 | Outro:O8",
      "gleich alles auf einmal, danach wird abgebaut"),
     ("Später Drop", 12, "Intro:I4 | Riddim:#1/14 #4/2 #10/8 | Version:#5/14 #4/2 | Echo-Loch:B4 | Filter-Fahrt:#12/2 | Alle:#8/16 #6/14 #7/2 | Outro:O8",
      "lange im Riddim, der volle Satz kommt erst zum Schluss"),
-    ("Insel", 12, "Intro:I4 | Riddim:#1/14 #4/2 | Vokal:#2/14 #7/2 | Insel:B4 B4 | Hall-Fahne:#9/2 | Alle:#8/16 | Version:#5/14 #4/2 | Outro:O8",
+    ("Insel", 12, "Intro:I4 | Riddim:#1/14 #4/2 | Vokal:#2/14 #7/2 | Insel:B4 B4 | Hall-Fahne:#9/2 | Filter-Fahrt:#12/2 | Alle:#8/16 | Version:#5/14 #4/2 | Outro:O8",
      "in der Mitte eine Insel: nur Hall, Fläche und zweite Stimme"),
-    ("Spiegel", 10, "Intro:I4 | Riddim:#1/14 #4/2 | Alle:#8/16 | Echo-Loch:B4 | Alle 2:#6/14 #7/2 | Version:#5/14 #4/2 | Outro:O8",
+    ("Spiegel", 10, "Intro:I4 | Riddim:#1/14 #4/2 | Alle:#8/16 | Echo-Loch:B4 | Filter-Fahrt:#12/2 | Alle 2:#6/14 #7/2 | Version:#5/14 #4/2 | Outro:O8",
      "außen die vollen Teile, in der Mitte das Echo-Loch"),
-    ("Durchlauf", 10, "Riddim:#1/14 #4/2 | Version:#5/8 #1/6 #4/2 | Vokal:#2/14 #7/2 | Drum & Bass:#10/8 | Riddim 2:#1/14 #4/2 | Vokal 2:#6/14 #7/2 | Outro:O8",
+    ("Durchlauf", 10, "Riddim:#1/14 #4/2 | Version:#5/8 #1/6 #4/2 | Vokal:#2/14 #7/2 | Drum & Bass:#10/8 #12/2 | Riddim 2:#1/14 #4/2 | Vokal 2:#6/14 #7/2 | Outro:O8",
      "läuft durch, ohne je ganz aufzumachen"),
 ]
+# Formen, die mit Absicht ohne Aufbau auskommen (ab 1.59): „Drop ohne Aufbau“ und das durchlaufende Stück. Der Test
+# tests/kern_test.py kennt sie – überall sonst gehört in jede Kette ein Aufbau.
+FORM_OHNE_AUFBAU = ("Spiegel", "Durchlauf", "Insel")
 FORM_RUHIG = ("Langer Atem", "Sitzung", "Schleife", "Ebbe und Flut", "Langes Intro", "Nachtfahrt", "Gezeiten", "Nebelbank", "Hypnose", "DJ-Werkzeug",
               "Halbzeit-Reise", "Langer Anlauf", "Später Drop", "Tunnel", "Durchlauf", "Insel", "Spiegel")
 FORM_DRANG = ("Kaltstart", "Doppel-Drop", "Dauerdruck", "Tür ins Haus", "Dauerfeuer", "Sturm", "Soundsystem", "Sofort voll", "Flucht", "Treppe")

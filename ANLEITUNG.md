@@ -3321,11 +3321,11 @@ jedem Stil (mit dem Namen, den der Stil für seinen vollen Teil benutzt – „D
 | Form | was man hört |
 |---|---|
 | **Sofort voll** | kein Intro, kein Aufbau – es geht sofort voll los, Luft kommt erst später |
-| **Falscher Drop** | der erste Drop bricht nach vier Takten ab – der echte kommt erst nach dem Breakdown |
+| **Falscher Drop** | der erste Drop bricht nach der halben Zeit ab – der ganze kommt erst nach dem Breakdown |
 | **Später Drop** | zwei Drittel Groove, dann erst der Drop |
 | **Zwei Gipfel** | zwei Höhepunkte, dazwischen Luft zum Atmen |
 | **Treppe** | drei Drops, jeder größer als der davor |
-| **Mini-Drop** | ein sehr langer Aufbau, ein winziger Drop – und dann der große |
+| **Mini-Drop** | ein sehr langer Aufbau, ein halber Drop – und dann der doppelte |
 | **Spiegel** | gleichmäßig gebaut: in der Mitte der Breakdown, außen die Drops |
 | **Tunnel** | ein langer Tunnel und ein einziger großer Drop, kein Breakdown |
 | **Dreisatz** | drei gleich lange Blöcke, jeder mit eigenem Drop |
@@ -3342,7 +3342,7 @@ Ereignis, und es steht mit Namen in der **Wurfkarte**:
 
 | Überraschung | was man hört |
 |---|---|
-| **Stille vor dem Drop** | ein Takt Stille, dann fällt der Drop hinein |
+| **Loch vor dem Drop** | ein Takt bricht alles weg bis auf die Fläche, dann fällt der Drop hinein |
 | **Kick aus** | die Kick setzt zwei Takte aus, alles andere läuft weiter |
 | **Halbtempo** | die Trommeln spielen zwei Takte halb so schnell, die Melodie bleibt |
 | **Taktart** | vier Durchläufe in Dreivierteln, dann geht es wieder gerade weiter |
@@ -3355,7 +3355,10 @@ Ereignis, und es steht mit Namen in der **Wurfkarte**:
 Regeln, an die sich jede hält: **taktgenau** auf einer Taktgrenze der Lied-Kette · **nie lauter als der Drop** (sie nimmt weg
 oder verschiebt, sie legt nie eine Spur dazu – `tests/liedteil_test.py` bleibt grün) · **sie sprengt den Stil nicht** (je
 Überraschung eine Liste der Stile; Dub bekommt keine, dort ist die Kette eine genaue Folge) · **eine je Wurf** · **regelbar**:
-MENU → „Überraschungen: aus · selten (etwa jeder sechste Wurf) · öfter (etwa jeder dritte)“, ab Werk „selten“. Technisch
+MENU → „Überraschungen: aus · selten (etwa jeder sechste Wurf) · öfter (etwa jeder dritte)“, ab Werk „selten“. Der Takt vor
+dem Drop ist bewusst **kein** ganz stiller: „Nie still, solange Musik läuft“ (`tests/stille_test.py` – kein Fenster von 300 ms
+unter −45 dBFS) ist eine Auftritts-Regel, und ein ganzer Takt dauert bei 170 BPM 1,4 Sekunden. Trommeln, Bass und Melodie
+brechen weg, die Fläche bleibt 20 % leiser stehen – auf der Bühne ist das ein Loch, aber nie eine tote Anlage. Technisch
 belegt sie den Variations-Platz **D2** und bekommt dort einen Namen („Stille“, „Halbtempo“, „Mediante“ …) – man kann sie also
 auch von Hand antippen. **D3 und D4 bleiben frei** für eigene Kopien.
 
@@ -3455,3 +3458,9 @@ im Projekt).
 `tests/kurz_referenz.json` hält fest, dass die Spielmethode „Kurz“ Note für Note den Track von 1.43 gibt. Der Würfel hat sich in
 1.59 **mit Absicht** geändert – die Referenz ist mit `python3 tests/bogen_test.py --referenz` neu geschrieben. Ein Projekt, das
 mit einer älteren Fassung gewürfelt wurde, klingt unverändert: es bringt seine Muster mit.
+
+**Warum der falsche Drop die halbe Zeit dauert und nicht vier Takte.** Zuerst waren es vier Takte, dann acht. Beide Male
+verfehlte Dark Psy Saat 29 die Regel „kein Liedteil vor dem ersten Drop ist lauter als der Drop“ (`tests/liedteil_test.py`:
++1,41 bzw. +0,78 LU, erlaubt sind +0,6): Der Aufbau davor ist eine sich aufbauende Rauschfahne, und ein sehr kurzer Drop
+misst integriert weniger als sie. Mit einem halb so langen Drop wie sonst (16 statt 32 Takte) ist der Abbruch immer noch
+deutlich zu hören – und die Bühnen-Regel hält. Dasselbe gilt für „Mini-Drop“.

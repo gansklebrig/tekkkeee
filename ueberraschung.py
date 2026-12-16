@@ -69,7 +69,9 @@ def _einfuegen(p, pos, m, n=1):
     """Variation m an Stelle pos der Kette einfügen (n Durchläufe) – der Liedteil davor wird um ihre Takte länger.
     Nie zweimal dieselbe Variation hintereinander. → True, wenn es geklappt hat."""
     k, kn, kt = list(p.get("kette") or []), list(p.get("kette_n") or []), list(p.get("kette_teil") or [])
-    if not k or len(k) >= 32 or not (0 <= pos <= len(k)):
+    # Die Lied-Kette hat je Form acht bis sechzehn Abschnitte – eine Überraschung darf sie nicht länger machen
+    # (tests/kern_test.py prüft das für jede Form und jeden Stil).
+    if not k or len(k) >= 16 or not (0 <= pos <= len(k)):
         return False
     if (pos > 0 and k[pos - 1] == m) or (pos < len(k) and k[pos] == m):
         return False
@@ -133,19 +135,31 @@ def _leiser(q, spuren, mal):
 # Die Überraschungen
 # ---------------------------------------------------------------------------------------------------------
 def _stille_vor_dem_drop(p, stil, r):
-    """Ein Takt Stille vor dem Drop – das Loch, in das der Drop fällt."""
+    """Ein Takt Loch vor dem Drop: Trommeln, Bass und Melodie brechen weg, nur die Fläche bleibt stehen – und in sie hinein
+    fällt der Drop. Ganz still darf der Takt nicht sein: „Nie still, solange Musik läuft“ (tests/stille_test.py – kein Fenster
+    von 300 ms unter −45 dBFS) ist eine Auftritts-Regel, und ein ganzer Takt bei 170 BPM dauert 1,4 Sekunden."""
     frei = _frei(p)
     pos = _stelle(p, "drop", 0)
     if not frei or pos is None or pos == 0:
         return None
+    k = p.get("kette") or []
+    von = k[pos - 1]
+    if von in PLAETZE:
+        return None
     nr = frei[0]
-    q = p["muster"][nr]
-    q["len"] = 16
-    q["tlen"] = [0] * len(q["tlen"])
-    _titel(p, nr, "Stille")
+    q = _kopie(p, von, nr, laenge=16)
+    _leeren(q, (0, 1, 2, 3, 4, 5, 7))
+    if not any(q["spuren"][6][:16]):                       # keine Fläche in diesem Teil: die des vollen Teils leihen
+        voll = p["muster"][2]["spuren"][6]
+        for i in range(16):
+            q["spuren"][6][i] = list(voll[i]) if voll[i] else None
+    _leiser(q, (6,), 0.8)
+    if not any(q["spuren"][6][:16]):
+        return None
+    _titel(p, nr, "Loch")
     if not _einfuegen(p, pos, nr, 1):
         return None
-    return "ein Takt Stille vor dem Drop"
+    return "ein Takt Loch vor dem Drop – nur die Fläche bleibt stehen"
 
 
 def _kick_setzt_aus(p, stil, r):
@@ -329,7 +343,7 @@ def _nur_percussion(p, stil, r):
 
 # (Name, was man hört, in welchen Stilen, Gewicht, Funktion)
 KATALOG = [
-    ("Stille vor dem Drop", "ein Takt Stille, dann fällt der Drop hinein", TREIBEND, 16, _stille_vor_dem_drop),
+    ("Loch vor dem Drop", "ein Takt bricht alles weg bis auf die Fläche, dann fällt der Drop hinein", TREIBEND, 16, _stille_vor_dem_drop),
     ("Kick aus", "die Kick setzt zwei Takte aus, alles andere läuft weiter", TREIBEND, 12, _kick_setzt_aus),
     ("Halbtempo", "ein Teil in Halbtempo", ALLE, 12, _halbtempo),
     ("Taktart", "vier Durchläufe in einer anderen Taktart", ALLE, 9, _taktart),

@@ -2673,8 +2673,8 @@ class App:
              {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"},
              # ab 1.59: der Track-Charakter und die Überraschung – damit man weiß, was dieser Wurf anders macht
              {"text": "Charakter", "wert": lambda: (f"{p['charakter']} – {charakter.text(p['charakter'])}" if p.get("charakter") else "–")},
-             {"text": "Überraschung", "wert": lambda: (p.get("ueberraschung_text") or p.get("ueberraschung") or "–"),
-              "farbe": B.GOLD if p.get("ueberraschung") else None},
+             dict({"text": "Überraschung", "wert": lambda: (p.get("ueberraschung_text") or p.get("ueberraschung") or "–")},
+                  **({"farbe": B.GOLD} if p.get("ueberraschung") else {})),
              {"text": "Melodie", "wert": lambda: (lambda m_: f"{m_.get('art', '')} · {m_.get('motiv', '')}" + (f" ({m_.get('quelle')})" if m_.get("zitat") else "")
                                                   + (f" · {round(100 * float(m_['punkte']))} %" if m_.get("punkte") else "")
                                                   if m_.get("art") else "–")(p.get("melodie") or {})},

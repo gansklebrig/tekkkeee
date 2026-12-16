@@ -319,7 +319,9 @@ for _ in range(4):
     geschmack.track("melodie", m2, 1)
 leads2 = zaehlen()[0]
 g2 = geschmack.track_gewicht("melodie", "Psytrance", selten_lead)
-pruef(1.0 < g2 <= 1.5 and leads2[selten_lead] >= leads0[selten_lead] and leads2[selten_lead] <= 2 * leads0[selten_lead] + 3,
+# (ab 1.59 hat jeder Stil mehr Lead-Arten mit flacheren Gewichten – die Zahl je Art ist kleiner und streut darum stärker;
+#  entscheidend ist der Faktor, der bei ×1,5 gedeckelt bleibt)
+pruef(1.0 < g2 <= 1.5 and leads2[selten_lead] >= leads0[selten_lead] and leads2[selten_lead] <= 3 * leads0[selten_lead] + 3,
       f"viermal gut: „{selten_lead}“ kommt leicht öfter ({leads0[selten_lead]} → {leads2[selten_lead]}, Faktor {g2:.2f}) – dezent")
 app.menue()
 schalter_zeile = [z for z in app.liste.zeilen if str(z.get("text", "")).startswith("Bewertungen beeinflussen den Würfel")]
