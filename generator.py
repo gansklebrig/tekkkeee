@@ -3548,6 +3548,9 @@ def _in_lage(n, mitte):
     return n
 
 
+ANTWORT_HOECHSTENS = {"Psycore": 4}                              # so viele Antworten höchstens im ganzen Wurf (None = ohne Grenze)
+
+
 def _antwort(p, stil, r):
     """Frage und Antwort: wo die Melodie Luft holt (mindestens ein Viertel Pause), antwortet eine zweite Stimme mit einer kurzen
     Figur aus den letzten Melodietönen – das Arpeggio/der Stab (Spur 6), wenn er in dieser Variation kurze Töne spielt, sonst
@@ -3556,6 +3559,11 @@ def _antwort(p, stil, r):
     fam = bau_familie(stil)
     if p.get("art") == "Minimal":                                # Minimal bleibt minimal
         return
+    # Höchstens so viele Antworten im ganzen Wurf (ab 1.59). Psycore soll luftig bleiben – seit die Melodien mehr Pausen als
+    # Gestaltmittel nutzen (melodie.py: Formen mit Pausen-Takt, ausgedünnte Phrasen, verschobene Einsätze) gäbe es sonst in
+    # jeder Lücke eine Antwort, und der Stil verlöre seinen Platz zwischen den Tönen.
+    hoechstens = ANTWORT_HOECHSTENS.get(stil)
+    gesamt = [0]
     sk = SKALEN.get(p.get("skala"), SKALEN["Moll"])
     skank = STILE.get(stil, {}).get("ruhig", 0) >= 2
     for nr, mu in enumerate(p["muster"][:13]):
@@ -3573,6 +3581,8 @@ def _antwort(p, stil, r):
         bass = [(k, s_) for k, s_ in enumerate(sp[4][:L_]) if s_]
         takte = set()
         for von, bis, motiv in _melodie_luecken(mu):
+            if hoechstens is not None and gesamt[0] >= hoechstens:
+                return
             if not motiv or r.random() < 0.15:                   # (manchmal bleibt die Pause einfach eine Pause)
                 continue
             start = von + 1 + (von + 1) % 2                      # erst einen Atemzug lassen, dann auf ein Achtel
@@ -3591,6 +3601,7 @@ def _antwort(p, stil, r):
                     gesetzt += 1
                 if gesetzt:
                     takte.add(start // 16)
+                    gesamt[0] += gesetzt                     # (die Grenze zählt Töne, nicht Antworten)
                 continue
             if not bass:
                 continue
@@ -3613,6 +3624,7 @@ def _antwort(p, stil, r):
             vel = int(min(105, max(60, 0.8 * sum(s_[0] for _, s_ in bass) / len(bass))))
             sp[4][k] = list(schritt(vel=vel, note=n, laenge=1 if fam in ("psy", "core", "tekk", "techno") else 2))
             takte.add(start // 16)
+            gesamt[0] += 1
 
 
 def _satt(p, stil, r):

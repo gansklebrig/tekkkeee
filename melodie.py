@@ -1496,7 +1496,7 @@ def rolle_noten(rolle, ger, ger2, r, fig, stil, oktavantwort=False):
 
 
 # ---- Jede Note hat einen Grund ----
-def richten(noten, skala, roll_bass=None, bass_ton=None, reibt=None):
+def richten(noten, skala, roll_bass=None, bass_ton=None, reibt=None, akkord_schritte=0):
     """Betonte Zählzeiten (Viertel) tragen Akkordtöne; dazwischen nur Durchgänge, Wechselnoten und Vorhalte, die sich im nächsten Ton
     um höchstens zwei Stufen (chromatisch: einen Halbton) auflösen. Was keinen Grund hat, rückt auf den nächsten Akkordton.
     Vorher: keine einzelne Note auf einem ungeraden Sechzehntel, auf dem der Bass eine Nebennote spielt (über dem rollenden Psy-Bass
@@ -1546,20 +1546,39 @@ def richten(noten, skala, roll_bass=None, bass_ton=None, reibt=None):
             n["c"] = 0
             n["grund"] = "akkord"
     # 3. kein Halbton gegen den klingenden Bass auf einem Schlag (der Bass spielt auch Quinten, Septimen, Durchgänge)
-    if bass_ton:
-        if reibt is None:
-            def reibt(ton, b):
-                return (ton - b) % 12 in (1, 11)
+    if reibt is None:
+        def reibt(ton, b):
+            return (ton - b) % 12 in (1, 11)
+
+    def _stellen(n):
+        """Wo dieser Ton gegen den Bass geprüft wird: sein Anschlag auf einem Schlag – und die Akkordgrenze, an der ihn
+        generator.an_akkorden_teilen neu anschlägt, wenn er darüber hinaus klingt (ab 1.59; dort entstand die Reibung,
+        nachdem der Haken nicht mehr immer auf der Eins beginnt)."""
+        raus = [] if n["p"] % 4 else [n["p"]]
+        if akkord_schritte >= 1:
+            g = ((n["p"] // akkord_schritte) + 1) * akkord_schritte
+            if n["p"] < g < n["p"] + max(1, int(n["d"])):
+                raus.append(g)
+        return raus
+
+    def entreiben():
+        if not bass_ton:
+            return
         for n in noten:
-            b = bass_ton.get(n["p"] % 32)
-            if n["z"] or n["grund"] == "reibung" or b is None or n["p"] % 4:
+            if n["z"] or n["grund"] == "reibung":
                 continue
-            if reibt(halbton(n["s"], n["c"], skala), b):
+            for pos in _stellen(n):
+                b = bass_ton.get(pos % 32)
+                if b is None or not reibt(halbton(n["s"], n["c"], skala), b):
+                    continue
                 k = sprosse(naechster_akkordton(n["s"]))
                 for kk in (k + 1, k - 1, k + 2, k - 2):
-                    if not reibt(halbton(leiter_akkord(kk), 0, skala), b):
-                        n["s"], n["c"], n["grund"] = leiter_akkord(kk), 0, "akkord"
+                    kand = leiter_akkord(kk)
+                    if all(not reibt(halbton(kand, 0, skala), bass_ton.get(q % 32)) for q in _stellen(n) if bass_ton.get(q % 32) is not None):
+                        n["s"], n["c"], n["grund"] = kand, 0, "akkord"
                         break
+                break
+    entreiben()
     # 4. Kontur
     vor = None
     for n in noten:
@@ -1569,6 +1588,10 @@ def richten(noten, skala, roll_bass=None, bass_ton=None, reibt=None):
                 n["s"] += -7 if d > 0 else 7
                 d = halbton(n["s"], n["c"], skala) - halbton(vor["s"], vor["c"], skala)
         vor = n
+    # 5. noch einmal gegen den Bass (ab 1.59): der Kontur-Ausgleich in Schritt 4 klappt Töne um eine Oktave oder eine Quinte –
+    # dabei konnte er auf einem Schlag eine neue Reibung aufmachen (gemessen in Synthwave, Hip-Hop und Glitch-Hop: 1,3 bis 2,3 %
+    # statt höchstens 1 %). Die Umklappung ändert die Stufe, nicht die Gestalt – darum darf hier noch einmal gerichtet werden.
+    entreiben()
     return noten
 
 
@@ -1794,14 +1817,25 @@ def _duennen(noten, hoechstens):
 
 
 def _bass_toene(bass, laenge):
-    """welcher Bass-Ton (Halbtöne über dem Grundton) an jeder Stelle klingt"""
+    """Welcher Bass-Ton (Halbtöne über dem Grundton) an jeder Stelle gilt: der, der klingt – und wo keiner mehr klingt, der
+    zuletzt angeschlagene. Genau so misst messen() die Reibung („der klingende Bass“); bis 1.58 sah richten() nur die wirklich
+    klingenden Töne und ließ darum Reibungen stehen, die die Messung zählte (gemessen in Hip-Hop und Glitch-Hop)."""
     raus, an = {}, None
     for k in range(laenge):
         if bass[k]:
             an = (k, bass[k])
-        if an and an[0] + max(1, int(an[1][2])) > k:
+        if an:
             raus[k] = int(an[1][1])
     return raus
+
+
+def _akk_schritte(p):
+    """An welchem Raster generator.an_akkorden_teilen gehaltene Töne neu anschlägt (0 = der Akkord wechselt nicht)."""
+    ak = p.get("akkorde") or {}
+    n = int(ak.get("n", 1) or 1)
+    st = int(ak.get("schritte", 16) or 16)
+    stu = (ak.get("stufen") or [0] * 8)[:n]
+    return st if (n > 1 and st >= 1 and len(set(stu)) > 1) else 0
 
 
 def _reibt_fuer(p):
@@ -1828,7 +1862,7 @@ LAGEN = ((0, 50), (2, 30), (4, 20))                        # Grundton · Terz ·
 ANFAENGE = ("eins", "auftakt", "nach", "synkope")
 
 
-def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, reibt, reg=None):
+def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, reibt, reg=None, akk_st=0):
     """Ein Hook-Kandidat: Motiv, Lage, Einsatz, Phrasen-Formen und Spielweise aus einem eigenen Würfel – dazu der Hook, wie er im
     vollen Teil klänge (Figur, Atemzug, gerichtet), damit ohrwurm.waehlen() ihn bewerten kann."""
     r = _random.Random(f"{stil}/{saat}/melodie/{art}/{k}")
@@ -1873,7 +1907,7 @@ def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, re
     hook = FIGUREN[fig](_kopie(ger), _random.Random(saat_figur), 64, art_r)
     if fig not in ("arp16", "raser", "gatepad", "akkord_arp") and not roll:
         hook = _atmen(hook, 64)
-    hook = richten(hook, skala, neben, bass_toene, reibt)
+    hook = richten(hook, skala, neben, bass_toene, reibt, akk_st)
     return dict(motiv=motiv, form=form, ger=ger, ger2=ger2, art_r=art_r, fig=fig, hook=hook, r=r, saat_figur=saat_figur,
                 lage=lage_st, anfang=anfang, versatz=versatz)
 
@@ -1904,9 +1938,9 @@ def _andeuten(p, stil, ger, kand, art_r, skala, lage, hoechstens=4):
     noten = [n for n in noten if n["p"] < 14]
     bass = mu["spuren"][4]
     neben = {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}
-    noten = richten(noten, skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p))
+    noten = richten(noten, skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p), _akk_schritte(p))
     if len(noten) > hoechstens:                          # nie dichter, als die Energie des Intros erlaubt (Arrangeur) – die ersten Töne des Kopfs
-        noten = richten(sorted(noten, key=lambda n: n["p"])[:hoechstens], skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p))
+        noten = richten(sorted(noten, key=lambda n: n["p"])[:hoechstens], skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p), _akk_schritte(p))
     if 2 <= len(noten) <= hoechstens:
         schreiben(mu, noten, 64, skala, 0.62, lage)
 
@@ -1952,6 +1986,7 @@ def satz(p, stil, saat=None):
     # Eingängigkeit (ab 1.40): mehrere Kandidaten (Motiv, Phrasen-Form, Spielweise) würfeln, den Hook jedes Kandidaten so setzen, wie er
     # im vollen Teil klingt, und den besten nehmen – fest je Saat. Ein Zitat bleibt, wie es ist (ein Kandidat).
     reg = ch_mod.fuer(p) if ch_mod is not None else None
+    akk_st = _akk_schritte(p)
     gedacht = gedaechtnis.hooks(stil) if gedaechtnis is not None else []
     mu2 = p["muster"][2] if len(p["muster"]) > 2 else None
     bass2 = mu2["spuren"][4] if mu2 else []
@@ -1962,7 +1997,7 @@ def satz(p, stil, saat=None):
 
     def bester(art_):
         anzahl = 1 if (zitat or ohrwurm is None) else ohrwurm.KANDIDATEN
-        ks = [_kandidat(stil, saat, k, art_, zitat, bau, skala, roll, neben2, bt2, reibt2, reg) for k in range(anzahl)]
+        ks = [_kandidat(stil, saat, k, art_, zitat, bau, skala, roll, neben2, bt2, reibt2, reg, akk_st) for k in range(anzahl)]
         if anzahl == 1:
             return ks[0]
         return ks[ohrwurm.waehlen([(k["hook"], 64, art_) for k in ks], f"{stil}/{saat}/{art_}",
@@ -2006,9 +2041,9 @@ def satz(p, stil, saat=None):
             noten = _atmen(noten, laenge)
         bass = mu["spuren"][4]
         neben = {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}        # Bass-Nebennoten: dort sitzt keine einzelne Note
-        noten = richten(noten, skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p))
+        noten = richten(noten, skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p), akk_st)
         if grenze_ and nr in grenze_:
-            noten = richten(_duennen(noten, grenze_[nr]), skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p))
+            noten = richten(_duennen(noten, grenze_[nr]), skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p), akk_st)
         staerke = {"anfang": 0.82, "ausklang": 0.85, "keim": 0.92, "keim2": 0.92, "keim3": 0.9, "gehalten": 0.88, "steigend": 0.9,
                    "steigend2": 0.95, "gipfel": 1.05}.get(rolle, 1.0)
         schreiben(mu, noten, laenge, skala, staerke, lage)
@@ -2042,7 +2077,8 @@ def neu_wuerfeln(p, nr, saat):
     laenge = laenge if mu["len"] == 32 else mu["len"]
     noten = FIGUREN[f_](noten, r, laenge, _art_wuerfel(r))
     bass = mu["spuren"][4]
-    noten = richten(noten, skala, {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}, _bass_toene(bass, mu["len"]))
+    noten = richten(noten, skala, {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}, _bass_toene(bass, mu["len"]),
+                    akkord_schritte=_akk_schritte(p))
     schreiben(mu, noten, laenge, skala)
 
 
@@ -2068,7 +2104,8 @@ def figur_motiv(projekt, muster_nr, nr):
     mu = projekt["muster"][muster_nr]
     bass = mu["spuren"][4]
     ln = min(32, mu["len"])
-    noten = richten(noten, skala, {k for k in range(ln) if bass[k] and bass[k][0] < 110}, _bass_toene(bass, ln))
+    noten = richten(noten, skala, {k for k in range(ln) if bass[k] and bass[k][0] < 110}, _bass_toene(bass, ln),
+                    akkord_schritte=_akk_schritte(projekt))
     probe = {"len": 32, "tlen": [0] * 8, "spuren": [[None] * 64 for _ in range(8)]}
     schreiben(probe, noten, 32, skala)
     return m.name, {k: s for k, s in enumerate(probe["spuren"][5][:32]) if s}
