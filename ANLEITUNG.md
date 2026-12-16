@@ -3502,3 +3502,12 @@ beide an der Wurzel angegangen – und beide sind dieselbe Art von Befund wie 1.
 Gemessen über sieben Stile und sechs Saaten (`werkzeug/abgleich.py --saaten 6`): Würfe außerhalb der Korridore vorher (1.58)
 7 von 42, nach 1.59 12 von 42, jetzt wieder 7 von 42. Lautheit, True Peak und Korrelation lagen die ganze Zeit unverändert
 (−12,2 ± 0,3 LUFS, Spitze ≤ −1,3 dBTP).
+
+## Neu in Version 1.62 – Nachtrag: ein geteiltes Stück Unsinn im Zufallstest
+
+`tests/robust_test.py` verbiegt 1500-mal ein gutes Projekt und prüft, dass die Maschine jede beschädigte Datei abweist. Das
+Stück Unsinn, das es einsetzt, kam aus einer festen Liste – und in dieser Liste stehen auch **Listen und Verzeichnisse**.
+Landete dasselbe Objekt an zwei Stellen des Baums, konnte das Verbiegen daraus einen **Ring** bauen (es steigt ja in Listen und
+Verzeichnisse hinab), und `json.dump` brach mit „Circular reference detected“ ab – ein Fall, den es als Datei nie gibt. Seit
+1.59 hat ein Projekt ein paar Felder mehr (Charakter, Überraschung), und damit trat es wirklich auf. Jedes Stück Unsinn ist
+jetzt eine eigene Kopie.

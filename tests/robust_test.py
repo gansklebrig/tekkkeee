@@ -158,18 +158,25 @@ r = random.Random(SAAT)
 UNSINN = [None, [], {}, "x", "12", -1, 0, 1e12, -1e12, 3.7, True, [1, 2], {"a": 1}, 99999, "", [None], [[]], {"x": None}, float("nan"), float("inf")]
 
 
+def unsinn():
+    """ein Stück Unsinn – immer eine eigene Kopie. Die Liste enthält Listen und Verzeichnisse; würde dasselbe Objekt an zwei
+    Stellen des Baums landen, könnte das Verbiegen daraus einen Ring bauen (es steigt ja in Listen und Verzeichnisse hinab),
+    und json.dump bricht dann mit „Circular reference detected“ ab – ein Fall, den es als Datei nie gibt."""
+    return copy.deepcopy(r.choice(UNSINN))
+
+
 def verbiegen(o):
     """eine zufällige Stelle im Baum durch Unsinn ersetzen"""
     if isinstance(o, dict) and o:
         s_ = r.choice(list(o))
         if r.random() < 0.35 or not isinstance(o[s_], (dict, list)) or not o[s_]:
-            o[s_] = r.choice(UNSINN)
+            o[s_] = unsinn()
         else:
             verbiegen(o[s_])
     elif isinstance(o, list) and o:
         i_ = r.randrange(len(o))
         if r.random() < 0.35 or not isinstance(o[i_], (dict, list)) or not o[i_]:
-            o[i_] = r.choice(UNSINN)
+            o[i_] = unsinn()
         else:
             verbiegen(o[i_])
 
