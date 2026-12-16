@@ -22,11 +22,13 @@ async function kontext(browser, name) {
   c.name = name;
   return c;
 }
-async function seite(c, halten, pfad) {
+async function seite(c, halten, pfad, speicher) {
   const p = await c.newPage();
   p.on("console", (m) => { if (m.type() === "error") { fehler.push(`[${c.name}] Konsole: ${m.text().slice(0, 300)}`); console.log("  ✗ Konsole:", m.text().slice(0, 300)); } });
   p.on("pageerror", (e) => { fehler.push(`[${c.name}] Fehler: ${e.message}`); console.log("  ✗ Fehler:", e.message); });
   if (halten) await p.addInitScript(HALT);
+  // „speicher“ legt den gemerkten Stand vor dem Start in den Speicher des Geräts – genau den, den dieser Test geprüft hat
+  if (speicher) await p.addInitScript((e) => { try { for (const [k, v] of e) { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } } catch (f) { /* ohne Speicher */ } }, speicher);
   await p.goto(pfad || adresse);
   return p;
 }
@@ -38,11 +40,14 @@ async function warteTon(p, wo, ms) {
   } catch (e) {
     let lage = "(nichts zu holen)";
     try {
+      // (T, ctx und geladen stehen im Skript-Bereich, nicht am window – darum ohne „window.“ lesen)
       lage = JSON.stringify(await p.evaluate(() => ({
         weg: window.tekkStart && tekkStart.weg, marken: window.tekkStart && tekkStart.marken,
-        bau: window.T && T.bau, stand: (() => { try { const x = JSON.parse(localStorage.getItem("tekk.schnell") || "null"); return x && { bau: x.bau, nr: x.nr, befehle: Array.isArray(x.befehle) && x.befehle.length, stil: x.p && x.p.stil, saat: x.p && x.p.saat, charakter: x.p && x.p.charakter, ueberraschung: x.p && x.p.ueberraschung, muster: x.p && x.p.muster && x.p.muster.length, laengen: x.p && x.p.muster && x.p.muster.map((m) => m.len) }; } catch (f) { return "kaputt"; } })(),
-        nr_aktuell: localStorage.getItem("tekk.aktuell.nr"), ctx: window.ctx && ctx.state, kern: typeof kernDa === "function" && kernDa(),
-        klaenge_geladen: window.geladen ? geladen.size : null, hinweis: (document.getElementById("hinweis") || {}).textContent,
+        bau: typeof T === "undefined" ? "kein T" : String(T.bau),
+        voll: (() => { try { const s_ = schnellLesen(); return s_ ? { voll: !!s_.voll, bau_gleich: s_.bau === T.bau, nr_gleich: s_.nr === lager("tekk.aktuell.nr", null), befehle: Array.isArray(s_.befehle) } : "kein Stand"; } catch (f) { return "(" + f.message + ")"; } })(),
+        stand: (() => { try { const x = JSON.parse(localStorage.getItem("tekk.schnell") || "null"); return x && { bau: x.bau, nr: x.nr, befehle: Array.isArray(x.befehle) && x.befehle.length, stil: x.p && x.p.stil, saat: x.p && x.p.saat, charakter: x.p && x.p.charakter, ueberraschung: x.p && x.p.ueberraschung, laengen: x.p && x.p.muster && x.p.muster.map((m) => m.len).join(",") }; } catch (f) { return "kaputt"; } })(),
+        nr_aktuell: localStorage.getItem("tekk.aktuell.nr"), ctx: typeof ctx === "undefined" ? "kein ctx" : ctx.state,
+        kern: typeof kernDa === "function" && kernDa(), hinweis: (document.getElementById("hinweis") || {}).textContent,
       })));
     } catch (f) { lage = "(" + f.message + ")"; }
     pruefe(false, `${wo}: der Ton wurde nicht möglich – ${lage}`);
@@ -126,19 +131,33 @@ async function pegel(p, ms) {
   // (es läuft Musik) kann die Nummer danach weiterdrehen, während der Schnell-Stand erst nach seiner Wartezeit nachzieht –
   // dann startet die App beim nächsten Mal auf dem Weg „gemerkter Stand, andere Fassung“ und wartet auf den Würfel. Das ist
   // richtig so; der Test darf sich aber nicht in dieses Rennen setzen, sondern wartet, bis beide Nummern wieder gleich sind.
-  for (let i = 0; i < 20; i++) {
-    if (await p.evaluate("lager('tekk.schnell', {}).nr === lager('tekk.aktuell.nr', 0)")) break;
+  for (let i = 0; i < 25; i++) {
+    if (await p.evaluate("(() => { const s = schnellLesen(); return !!(s && s.voll); })()")) break;
     await warte(p, 200);
     await p.evaluate("sichern(true)");
   }
+  pruefe(await p.evaluate("(() => { const s = schnellLesen(); return !!(s && s.voll); })()"),
+         "der gemerkte Stand gilt nicht als vollständig – " + await p.evaluate("(() => { const s = schnellLesen(); return JSON.stringify(s ? { bau: s.bau, T_bau: T.bau, nr: s.nr, nr_aktuell: lager('tekk.aktuell.nr', null), befehle: Array.isArray(s.befehle) } : 'kein Stand'); })()"));
   const gemerkt = await p.evaluate("({ saat: T.p.saat, name: T.p.name, p: JSON.stringify(T.p), schnell: !!localStorage.getItem('tekk.schnell'), nr: lager('tekk.schnell', {}).nr === lager('tekk.aktuell.nr', 0) })");
   pruefe(gemerkt.schnell && gemerkt.nr, "der Stand für den schnellen Start wurde nicht gemerkt");
   const gepackt = await p.evaluate("localStorage.getItem('tekk.aktuell')"), einst = await p.evaluate("localStorage.getItem('tekk.e')");
+  /* Genau diesen geprüften Stand bekommt der zweite Start zu sehen. Beim Schließen sichert die App über „pagehide“ noch einmal
+     (richtig so: die App wird beendet). Auf dem Läufer von GitHub kann dieses letzte Sichern mitten im Schreiben abbrechen –
+     dann trägt „tekk.schnell“ noch die alte Nummer, „tekk.aktuell.nr“ schon die neue, und die App startet beim nächsten Mal
+     auf dem Weg „gemerkter Stand, andere Fassung“: Bild sofort, Ton erst mit dem Würfel. Das ist das richtige Verhalten und
+     hat einen eigenen Schritt (6.); Schritt 3. soll den vollständigen Stand prüfen und darf sich nicht in dieses Rennen setzen. */
+  const stand3 = await p.evaluate("['tekk.schnell', 'tekk.aktuell', 'tekk.aktuell.nr', 'tekk.e'].map((k) => [k, localStorage.getItem(k)])");
   await p.close();
+  try {
+    const o = ((await c.storageState()).origins || []).find((x) => x.localStorage) || { localStorage: [] };
+    const nach = new Map(o.localStorage.map((x) => [x.name, x.value]));
+    const anders = stand3.filter(([k, v]) => (nach.get(k) || null) !== v).map(([k]) => k);
+    if (anders.length) console.log("  (beim Schließen hat die App noch einmal gesichert: " + anders.join(", ") + " – der Test nimmt den geprüften Stand)");
+  } catch (e) { /* storageState kann der Browser verweigern – dann einfach zurückschreiben */ }
 
   // ---------------------------------------------------------------- 3. zweiter Start: der gespeicherte Stand vor dem Würfel
   console.log("— zweiter Start (Würfel angehalten)");
-  p = await seite(c, true);
+  p = await seite(c, true, null, stand3);
   await warteTon(p, "zweiter Start");
   pruefe(await p.evaluate("tekkStart.weg") === "gemerkter Stand", "zweiter Start: falscher Weg – " + await p.evaluate("tekkStart.weg"));
   pruefe(await p.evaluate("!kernDa() && tekkStart.marken.py_import == null"), "zweiter Start: der Würfel war schon da?");
