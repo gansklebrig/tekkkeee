@@ -3025,3 +3025,73 @@ der Begrenzer bleibt unter −1 dBTP (höchster Wert −1,27).
 - Lief ein Lied mit Kette und war die Kette inzwischen kürzer geworden als die Stelle, an der sie stand, stürzte die
   Oberfläche beim Antippen einer Variation ab (der Ton lief weiter, der Wächter startete die Oberfläche neu). Jetzt geht es
   einfach an der nächsten passenden Stelle der Kette weiter. Gefunden vom Zufallstest.
+
+## Neu in Version 1.54 – Die zweite Stimme bekommt einen eigenen Klang
+
+Seit 1.44 gibt es die zweite Stimme (Antwort, Parallele, Gegenstimme, Schatten, Bordun, Umspielung). Sie spielt über eine
+neunte, unsichtbare Stimme im Klang-Kern – und **lieh** sich bis 1.49 den Klang der Melodie-Spur: bei einem Synth mit einer
+anderen Welle, bei einer Aufnahme dasselbe Instrument eine Oktave tiefer. Wer alle Synth-Sorten der Melodie verbannt hat, hörte
+darum fast immer „dasselbe Instrument tiefer“ – zwei Stimmen, aber nur eine Farbe.
+
+**Jetzt bekommt sie ein eigenes Instrument** aus dem Klangvorrat, auf einem eigenen Sample-Platz im Kern, gewählt nach
+musikalischen Paarungs-Regeln je Stil und Art:
+
+| Art | wer antwortet | Regel |
+|---|---|---|
+| **Antwort** | ein kontrastierendes Instrument | gezupft antwortet auf gestrichen oder geblasen – und umgekehrt |
+| **Gegenstimme** | ein lang klingendes Instrument | Streicher, Bläser oder Fläche gegen einen kurzen Lead |
+| **Bordun** | die Welt-Familie | Didgeridoo, Tanpura, Sitar, gestrichener Kontrabass, Orgelpedal, tiefe Streicher, Klangschale |
+| **Schatten** | ein dunkles Instrument | Helligkeit unter 2 kHz, unter der Melodie |
+| **Umspielung** | etwas Perkussiv-Tonales | Kalimba, Vibraphon, Marimba, Harfe, Glocken, Celesta, Gezupftes |
+| **Parallele** | ein verwandtes Instrument | dieselbe Familie, ein anderes Mitglied |
+
+Dazu gelten für jede Art: nie zwei Instrumente im selben Register mit derselben Hüllkurve (sie verschmelzen zu Matsch), nie
+etwas Schrilles (Helligkeit höchstens 6,5 kHz), nie über der Melodie, **nie Gesang oder Sprache** – und Geschmack und Bann
+gelten wie überall. Die kuratierten Listen je Stil stehen in GENRES.md („Die zweite Stimme und ihr eigener Klang“).
+
+- **Im Kern:** `tm_zweit_klang` gibt der neunten Stimme einen eigenen Sample-Platz, eine eigene Grundstimmung
+  (`samples/stimmung.json`), einen eigenen Ausklang, einen eigenen Pegel und eigene Lagen (weitere Aufnahmen desselben
+  Instruments). Es sind nur Zahlen – nichts wartet, nichts fordert Speicher an. Geladen wird wie jeder andere Klang im eigenen
+  Faden; ein Tausch reißt den Ton nie ab, denn eine klingende Stimme hat ihren Platz schon gemerkt und läuft darauf aus.
+- **Register:** Ihre Linie steht in Halbtönen über dem Grundton. Damit das trägt, wird die Oktavlage ihres Klangs an die der
+  Melodie angeglichen (ein Cello mit Grundton C4 unter einer Flöte mit C6 klänge sonst zwei Oktaven zu tief) und danach so weit
+  angehoben, dass kein Ton unter 131 Hz rutscht – dort schneidet der Hochpass des Kerns, der unten Platz für Kick und Bass hält.
+- **Pegel:** Er kommt jetzt aus der **gemessenen** Lautheit beider Klänge statt aus festen Werten je Art. Dabei zählt nicht nur,
+  wie laut ein Klang insgesamt ist („ew“), sondern wie laut er **in der Tondauer ist, die wirklich gespielt wird**: ein
+  gestrichenes Cello schwingt langsam ein und liegt über die ersten 0,3 s 8 dB unter seinem Gesamtwert, Geigen sogar 16 dB – ein
+  E-Piano dagegen 2 dB darüber. Dafür steht in `samples/merkmale.json` ein neuer Messwert **`ea`** (Pegel über die ersten 0,3 s,
+  gebaut von `werkzeug/energie_messen.py`). Melodie und zweite Stimme werden mit derselben Rechnung vorhergesagt – so hebt sich
+  auf, was beide gleichermaßen verändert (Filter, Sidechain, Hochpass, Lage).
+- **Gemessen** (`werkzeug/abgleich.py --zweit immer`, 144 Würfe: 18 Stile × 5 Saaten als „Instrumente“ und × 3 als „Klassisch“,
+  Abstand `p_lead − p_zweit`):
+
+  | Art | Ziel | Median | Spanne |
+  |---|---|---|---|
+  | Antwort | 6,0 dB | 6,5 / 7,7 | −1,9 … 15,2 |
+  | Gegenstimme | 6,0 dB | 6,1 / 5,3 | −0,8 … 10,7 |
+  | Schatten | 6,5 dB | 6,6 / 7,7 | −0,2 … 13,4 |
+  | Bordun | 7,0 dB | 6,9 / 7,3 | 4,6 … 13,4 |
+  | Umspielung | 6,0 dB | 6,0 / 6,0 | 4,4 … 8,3 |
+  | Parallele | 6,5 dB | 5,2 / 7,3 | 4,3 … 8,1 |
+
+  Der Median jeder Art trifft ihr Ziel auf ±1,7 dB. In das enge Fenster 4–8 dB fallen **56 %** der Würfe; die Streuung um den
+  Median beträgt 2,7 dB (ein Sigma), 90 % liegen innerhalb von ±5,4 dB. Das **Ziel von 90 % im Fenster 4–8 dB ist damit nicht
+  erreicht** – ehrlich gesagt: mit einem eigenen Instrument ist es enger nicht zu schaffen, solange der Pegel vorhergesagt und
+  nicht gemessen wird. Die geliehene Fassung bis 1.49 traf dasselbe Fenster zu 72 % (Streuung 1,6 dB) – aber nur, weil sie
+  denselben Klang spielte wie die Melodie und sich dadurch jeder Fehler von selbst aufhob. Was davon übrig ist, hängt am
+  einzelnen Wurf (Lage, Tondauer, Zusammenspiel mit dem Stil), nicht mehr am Instrument: die Abweichung je Instrumenten-Familie
+  liegt bei höchstens ±1,8 dB.
+- **Bewerten und tauschen:** Der Klang der zweiten Stimme steht auf dem Track-Blatt unter „Zweite Stimme“ in einer eigenen
+  Zeile. Antippen = gut ⇄ offen, nach links drehen = **raus** – dann wechselt sie sofort auf die nächste passende Paarung
+  (die Linie bleibt, nur die Farbe wechselt). Im Bewertungs-Tagebuch steht sie als neunter Eintrag im Feld `klaenge` und
+  zusätzlich unter `zweit`; ältere Einträge haben dort acht Einträge und bleiben lesbar.
+- **Ältere Projekte** behalten ihr altes Verhalten: ein gespeicherter Track, dessen zweite Stimme sich den Klang der Melodie
+  leiht, klingt genau wie vorher – es wird nichts still nachgerüstet. Auf dem Track-Blatt steht dort „wie die Melodie“; ein Dreh
+  nach links gibt ihr auf Wunsch einen eigenen Klang (mit Rückgängig). Neu gewürfelt wird sie ohnehin neu besetzt.
+- **Unverändert:** „Zweite Stimme aus“ klingt Wert für Wert wie bisher, und „Kurz (4 Takte)“ bleibt Ton für Ton das Verhalten
+  von 1.43 (für die Psy-Familie seit 1.49 mit der wieder eingeschalteten Intro-Andeutung – sonst Wurf für Wurf dieselbe
+  Referenz, `tests/kurz_referenz.json`).
+
+**Auch neu in 1.54 – die Fernbedienung kennt mehr:** Auf der Handy-Seite (`http://<zynthian>:8085`) stehen jetzt auch
+**Kurz ⇄ Bögen**, die **zweite Stimme** (aus · im Drop · durchgehend, mit ihrer Art und ihrem Klang) und die
+**Synth-Helligkeit** – bisher musste man dafür ans Gerät.

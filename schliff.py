@@ -444,9 +444,121 @@ ZWEIT_AUSGLEICH = {"Antwort": (2.0, 4.6, 2.0), "Parallele": (0.8, 3.0, 0.8), "Ge
 ZWEIT_WELLE = {1: -1.5, 0: 1.3}
 
 
-def zweit_pegel(p, stil, art, quelle=5, welle=-1):
+EA_KURZ, EA_LANG = 0.3, 1.5                             # bis 0,3 s hört man nur den Einschwingvorgang („ea“), ab 1,5 s den ganzen Klang („ew“)
+
+
+def klang_pegel_bei(m, dauer):
+    """Pegel eines Klangs in dBFS (wie p_… im Abgleich misst), wenn davon ein Ton von „dauer“ Sekunden gespielt wird.
+
+    Ein gestrichenes Cello schwingt langsam ein: über die ersten 0,3 s liegt es 8 dB unter dem Wert des ganzen Klangs, Geigen
+    sogar 16 dB – ein E-Piano dagegen 2 dB darüber. Wer kurze Töne nach „ew“ pegelt, liegt darum um bis zu 20 dB daneben."""
+    if not m or m.get("ew") is None:
+        return None
+    ew = float(m["ew"])
+    ea = float(m["ea"]) if m.get("ea") is not None else ew          # (Pack-Klänge ohne „ea“: wie bisher)
+    if dauer and dauer >= EA_LANG:
+        return ew
+    k = math.log(max(0.03, dauer or 0.03) / EA_KURZ) / math.log(EA_LANG / EA_KURZ)
+    return ea + (ew - ea) * max(-1.5, k)               # unter 0,3 s mit derselben Steigung weiter (höchstens anderthalb Stufen)
+
+
+def _spiel(vs, ds, schritt):
+    """Aus Anschlagstärken und Längen (in Schritten) einer Linie: (wirksame Anschlagstärke, mittlere Tondauer in Sekunden).
+    Beides energiegewichtet – so, wie Σx⁴/Σx² es gewichtet: die lauten, langen Töne zählen."""
+    if not vs:
+        return 100.0, 1.0
+    g = [float(v) ** 6 for v in vs]
+    summe = sum(g) or 1.0
+    vel = (sum(float(v) ** 8 for v in vs) / summe) ** 0.5
+    dauer = sum(w * max(1, int(d)) for w, d in zip(g, ds)) / summe * schritt
+    return vel, dauer
+
+
+def schritt_sek(p):
+    """Wie lang ein Schritt (Sechzehntel) dauert"""
+    try:
+        return 60.0 / max(40.0, float(p["g"]["bpm"])) / 4.0
+    except (KeyError, TypeError, ValueError):
+        return 0.1
+
+
+def _spur_spiel(p, t):
+    """(wirksame Anschlagstärke, mittlere Tondauer in Sekunden) einer Spur"""
+    schritte = [s for mu in p["muster"][:13] for s in mu["spuren"][t][:mu["len"]] if s]
+    return _spiel([s[0] for s in schritte], [s[2] for s in schritte], schritt_sek(p))
+
+
+def _lead_klang_pegel(p, stil):
+    """Der Pegel des Melodie-KLANGS allein (dBFS, ohne ihren Fader und ohne ihre Anschlagstärke) – die Bezugsgröße für den
+    eigenen Klang der zweiten Stimme. Spielt die Melodie eine vermessene Aufnahme, kommt er aus der gemessenen Klang-Energie
+    über ihre Tondauer; ist sie ein Synth (Acid, Hi-Tech), bleibt nur das Ziel des Stils, aus dem der Fader herausgerechnet wird."""
+    sp5 = p["spuren"][5]
+    vol = float(sp5["p"].get("vol", 0.8))
+    if float(sp5["p"].get("typ", 0)) < 0.5 and klang is not None:
+        m = klang.merkmal(_kennung(sp5)) or {}
+        pg = klang_pegel_bei(m, _spur_spiel(p, 5)[1])
+        if pg is not None:
+            return pg
+    ziel = lead_pegel(p, stil, wie_zweit=True)
+    if ziel is None or vol <= 0:
+        return None
+    return ziel - _db(vol) - 40.0 * math.log10(max(40.0, _spur_spiel(p, 5)[0]) / 127.0)
+
+
+def lead_pegel(p, stil, wie_zweit=False):
+    """Wo die Melodie nach dem Feinschliff liegt (dBFS, wie p_lead gemessen): aus der Kick und dem Ziel des Stils – so gilt
+    dieselbe Rechnung für einen Synth-Lead wie für eine Aufnahme. Ohne Ziel: aus dem Klang selbst. None, wenn beides fehlt.
+
+    wie_zweit=True (ab 1.54, für die zweite Stimme): spielt die Melodie eine vermessene Aufnahme, wird ihr Pegel mit GENAU
+    derselben Rechnung vorhergesagt wie der der zweiten Stimme (Klang-Energie + Regler + Anschlag²). Beide Vorhersagen tragen
+    dann denselben systematischen Fehler – Filter, Sidechain, Hochpass, Lage –, und der hebt sich im Abstand der beiden auf.
+    Nur wenn die Melodie ein Synth ist (Acid, Hi-Tech), bleibt es beim Ziel des Stils."""
+    if wie_zweit and klang is not None:
+        sp5 = p["spuren"][5]
+        if float(sp5["p"].get("typ", 0)) < 0.5:
+            m = klang.merkmal(_kennung(sp5)) or {}
+            vel, dauer = _spur_spiel(p, 5)
+            pg = klang_pegel_bei(m, dauer)
+            if pg is not None:
+                return pg + _db(float(sp5["p"].get("vol", 0.8))) + 40.0 * math.log10(max(40.0, vel) / 127.0)
+    z = (ZIEL.get(stil) or {}).get("lead")
+    kick = pegel_vorhersage(p, 0)
+    nach = LEAD_SYNTH_NACH if (wie_zweit and float(p["spuren"][5]["p"].get("typ", 0)) >= 0.5) else 0.0
+    if z is not None and kick is not None:
+        return kick + z + nach
+    v = pegel_vorhersage(p, 5)
+    return None if v is None else v + nach
+
+
+# Eigener Klang der zweiten Stimme (ab 1.54): ihr Pegel wird aus der GEMESSENEN Lautheit beider Klänge gerechnet
+# (klang.merkmal „ew“: Pegel bei vollem Anschlag, genau wie p_… im Abgleich misst) statt aus festen Werten je Art – darum streut
+# er nicht mehr, wenn Aufnahmen gewürfelt werden. Dazu kommt, womit sie wirklich spielt: ihre Anschlagstärke (der Kern rechnet
+# den Pegel eines Samples mit (vel/127)², siehe engine.c) und ihr Filter-Versatz. Übrig bleibt je Art ein kleiner Nachtrag für
+# die Spielweise der Linie (liegende Töne tragen mehr Energie als kurze), gemessen mit werkzeug/abgleich.py --zweit immer.
+ZWEIT_EIGEN = {"Antwort": 3.9, "Parallele": -0.2, "Gegenstimme": -0.9, "Schatten": 2.5, "Bordun": 1.4, "Umspielung": -0.2}
+# Ist die Melodie ein Synth, gibt es für sie keine gemessene Klang-Energie: dann bleibt es beim Ziel des Stils (Kick + ZIEL).
+# Gemessen liegt ein Synth-Lead im Mittel so viel über diesem Ziel (31 Würfe, beide Würfel-Arten).
+LEAD_SYNTH_NACH = 3.5
+
+
+def zweit_pegel(p, stil, art, quelle=5, welle=-1, eigen=None, vel=None, dauer=None):
     """Pegel-Faktor der zweiten Stimme auf den Pegel ihrer Quell-Spur: sie soll ZWEIT_UNTER dB unter der Melodie stehen.
-    Leiht sie sich den Klang der Akkord-Spur, zählt deren Abstand zur Melodie im Stil mit (ZIEL)."""
+    Leiht sie sich den Klang der Akkord-Spur, zählt deren Abstand zur Melodie im Stil mit (ZIEL).
+    eigen: hat sie einen eigenen Klang (ab 1.54), wird der Faktor aus den gemessenen Lautheiten gerechnet.
+    vel/dauer: Anschlagstärke und mittlere Tondauer ihrer Linie (sonst 80 und „kurz“)."""
+    if eigen and klang is not None:
+        # Mit eigenem Klang hängt sie am Fader der Melodie (engine.c: P_VOL = Melodie × gain). Darum zählt hier nur der
+        # UNTERSCHIED der beiden Klänge – alles, was beide gleichermaßen trifft (Kick-Maß, Ziel des Stils, Feinschliff, Filter
+        # des Busses), hebt sich dadurch von selbst auf. Genau das machte die geliehene Fassung bis 1.49 so treffsicher.
+        mz = klang.merkmal(eigen.get("klang")) or {}
+        pz = klang_pegel_bei(mz, dauer)
+        pl = _lead_klang_pegel(p, stil)
+        if pz is not None and pl is not None:
+            v = max(40.0, min(120.0, float(vel or 80.0)))
+            vl = max(40.0, min(127.0, _spur_spiel(p, 5)[0]))
+            db = (-ZWEIT_UNTER.get(art, 6.0) + ZWEIT_EIGEN.get(art, 0.0) - (pz - pl)
+                  - 40.0 * math.log10(v / vl) - _db(float(eigen.get("vol") or 1.0)))
+            return round(max(0.05, min(4.0, 10 ** (db / 20.0))), 3)
     q = p["spuren"][quelle]["p"]
     synth = float(q.get("typ", 0)) >= 0.5
     aus = ZWEIT_AUSGLEICH.get(art, (0.0, 3.5, 1.0))

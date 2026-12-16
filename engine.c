@@ -445,7 +445,11 @@ static struct {
     Step s[NPAT][2][LANG_N]; int len[NPAT][2];                       /* gilt */
     Step v[NPAT][2][LANG_N]; int vlen[NPAT][2]; unsigned char vda[NPAT][2]; int vor;   /* vorgemerkt bis zum Phrasenende */
 } LG;
-static struct { int an, quelle, frei, welle; float gain, pan, okt, cut, hall, echo; } ZS;
+/* eigener Klang (ab 1.54): slot < 0 = sie leiht sich den Klang der Quell-Spur (wie 1.44–1.47) */
+static struct {
+    int an, quelle, frei, welle; float gain, pan, okt, cut, hall, echo;
+    int slot, nlage, lslot[NLAGE]; float tune, keyref, decay, rel, vol, lbasis[NLAGE], lgain[NLAGE];
+} ZS;
 static double zw_energie, zw_aktiv;                                /* Mess-Zähler der zweiten Stimme (wie sp_energie) */
 static void lang_uebernehmen(void) {
     for (int p = 0; p < NPAT; p++) for (int st = 0; st < 2; st++) if (LG.vda[p][st]) {
@@ -468,10 +472,33 @@ void tm_set_lang(int p, int stimme, int len, const Step *d) {
 void tm_zweit(int an, int quelle, float gain, float pan, float okt, float cut, float hall, float echo, int frei, int welle) {
     if (!(gain > -1e6f && gain < 1e6f && pan > -1e6f && pan < 1e6f && okt > -1e6f && okt < 1e6f && cut > -1e6f && cut < 1e6f
           && hall > -1e6f && hall < 1e6f && echo > -1e6f && echo < 1e6f)) return;
-    ZS.quelle = quelle == 6 ? 6 : 5; ZS.gain = clampf(gain, 0, 2.0f); ZS.pan = clampf(pan, -1, 1);
+    ZS.quelle = quelle == 6 ? 6 : 5; ZS.gain = clampf(gain, 0, 4.0f);   /* ab 1.54 bis 4: mit eigenem Klang ist es ein Faktor auf dessen Pegel */ ZS.pan = clampf(pan, -1, 1);
     ZS.okt = clampf(floorf(okt + 0.5f), -3, 3); ZS.cut = clampf(cut, -1, 1); ZS.hall = clampf(hall, -1, 1); ZS.echo = clampf(echo, -1, 1);
     ZS.frei = frei ? 1 : 0; ZS.welle = (welle >= 0 && welle <= 3) ? welle : -1;
     ZS.an = an ? 1 : 0;
+}
+/* Eigener Klang der zweiten Stimme (ab 1.54): statt sich den Klang der Melodie zu leihen, spielt sie ein eigenes Sample auf
+   einem eigenen Platz im Kern – mit eigener Grundstimmung (samples/stimmung.json), eigenem Ausklang, eigenem Pegel und eigenen
+   Lagen (weitere Aufnahmen desselben Instruments). slot < 0 = wieder geliehen.
+   Es sind nur Zahlen: nichts wartet, nichts fordert Speicher an. Das Sample selbst kommt wie jedes andere über tm_sample auf
+   seinen Platz (eigener Faden) – ein Tausch reißt den Ton nie ab, denn eine klingende Stimme hat ihren Platz schon gemerkt
+   (SVoice.slot) und läuft darauf aus. */
+void tm_zweit_klang(int slot, float tune, float keyref, float decay, float rel, float vol, int n, const int *slots, const float *basis, const float *gain) {
+    if (!(tune > -72.0f && tune < 72.0f && decay >= 0.0f && decay <= 4.0f && rel >= 0.0f && rel <= 4.0f && vol > 0.0f && vol < 4.0f)) {
+        ZS.slot = -1; ZS.nlage = 0; return;
+    }
+    ZS.tune = tune; ZS.keyref = clampf(keyref, 0, 11); ZS.decay = decay; ZS.rel = rel; ZS.vol = vol;
+    ZS.slot = (slot >= 0 && slot < NSAMP) ? slot : -1;
+    int m = 0;
+    if (ZS.slot >= 0 && n > 0 && slots && basis) {
+        if (n > NLAGE) n = NLAGE;
+        for (int i = 0; i < n; i++) {
+            if (slots[i] < 0 || slots[i] >= NSAMP || !(basis[i] > -60.0f && basis[i] < 60.0f)) continue;
+            float g = gain ? gain[i] : 1.0f;
+            ZS.lslot[m] = slots[i]; ZS.lbasis[m] = basis[i]; ZS.lgain[m] = (g > 0.25f && g < 4.0f) ? g : 1.0f; m++;
+        }
+    }
+    ZS.nlage = m;
 }
 void tm_lang_gleich(void) { if (LG.vor) lang_uebernehmen(); }    /* Vorgemerktes sofort (neues Projekt, Würfel-Übergang: wie die Schritte der Muster) */
 void tm_zweit_energie(double *o) { o[0] = zw_energie; o[1] = zw_aktiv; zw_energie = zw_aktiv = 0; }
@@ -483,9 +510,19 @@ static void zw_regler(void) {
     z->nlage = q->nlage; memcpy(z->lslot, q->lslot, sizeof(z->lslot)); memcpy(z->lbasis, q->lbasis, sizeof(z->lbasis)); memcpy(z->lgain, q->lgain, sizeof(z->lgain));
     z->p[P_VOL] = clampf(q->p[P_VOL] * ZS.gain, 0, 1.5f); z->p[P_PAN] = ZS.pan; z->p[P_MUTE] = 0; z->p[P_MIDICH] = 0;
     z->p[P_CHORD] = 0; z->p[P_WOB] = 0; z->p[P_SUB] = 0; z->p[P_VAR] = 0;
+    float cut_basis = q->p[P_CUT];
+    if (ZS.slot >= 0) {                                             /* eigener Klang (ab 1.54): eigenes Sample statt des geliehenen */
+        z->p[P_TYPE] = 0; z->p[P_SAMPLE] = (float)ZS.slot; z->p[P_TUNE] = ZS.tune; z->p[P_KEYREF] = ZS.keyref;
+        z->p[P_DECAY] = ZS.decay; z->p[P_REL] = ZS.rel; z->p[P_RES] = 0; z->p[P_DRIVE] = 0; z->p[P_FAT] = 0; z->p[P_GLIDE] = 0;
+        z->p[P_VOL] = clampf(q->p[P_VOL] * ZS.vol * ZS.gain, 0, 1.5f);   /* am Fader der Melodie: was sie lauter macht, macht auch sie lauter */
+        z->nlage = ZS.nlage;
+        for (int i = 0; i < ZS.nlage; i++) { z->lslot[i] = ZS.lslot[i]; z->lbasis[i] = ZS.lbasis[i]; z->lgain[i] = ZS.lgain[i]; }
+        cut_basis = 1.0f;                                           /* eine Aufnahme kommt offen – der Versatz schließt sie etwas */
+    }
     if (z->p[P_TYPE] < 0.5f) z->p[P_TUNE] += 12.0f * ZS.okt; else z->p[P_OCT] += ZS.okt;
-    z->p[P_CUT] = clampf(q->p[P_CUT] + ZS.cut, 0.05f, 1.0f);
-    z->p[P_REV] = clampf(q->p[P_REV] + ZS.hall, 0, 1); z->p[P_DLY] = clampf(q->p[P_DLY] + ZS.echo, 0, 1);
+    z->p[P_CUT] = clampf(cut_basis + ZS.cut, 0.05f, 1.0f);
+    z->p[P_REV] = clampf((ZS.slot >= 0 ? 0.0f : q->p[P_REV]) + ZS.hall, 0, 1);
+    z->p[P_DLY] = clampf((ZS.slot >= 0 ? 0.0f : q->p[P_DLY]) + ZS.echo, 0, 1);
     z->p[P_FOLGT] = ZS.frei ? (z->p[P_TYPE] < 0.5f ? 2.0f : 0.0f) : (E.t[5].p[P_FOLGT] > 0.5f ? E.t[5].p[P_FOLGT] : 3.0f);
     if (ZS.welle >= 0 && z->p[P_TYPE] >= 0.5f) z->p[P_WAVE] = (float)ZS.welle;
     if (z->p[P_TIEF] < 140.0f) z->p[P_TIEF] = 140.0f;               /* unten bleibt Platz für Kick und Bass */
@@ -2028,7 +2065,7 @@ int tm_init(double sr) {
     pad_fx = 0; pad_fx_st = 0.5f; pad_tief_s = 1.0f; pad_r_ein = 1e-6f; pad_r_g = 1.0f; pad_radio_naechst = 1.0f;
     zu_still = zu_still_vorher = 0;
     for (int i = 0; i <= NT; i++) sp_energie[i] = sp_aktiv[i] = 0;
-    memset(&LG, 0, sizeof(LG)); memset(&ZS, 0, sizeof(ZS)); ZS.quelle = 5; ZS.gain = 0.5f; ZS.welle = -1; zw_energie = zw_aktiv = 0;
+    memset(&LG, 0, sizeof(LG)); memset(&ZS, 0, sizeof(ZS)); ZS.quelle = 5; ZS.gain = 0.5f; ZS.welle = -1; ZS.slot = -1; ZS.vol = 1.0f; zw_energie = zw_aktiv = 0;
     return NT;
 }
 void tm_set_g(int id, float v) {

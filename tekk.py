@@ -909,6 +909,7 @@ class App:
     def spielweise_senden(self):
         """Spielmethode/zweite Stimme an den Kern: er wechselt am Phrasenende (taktgenau, klingende Töne laufen aus)."""
         self._zweit_aus = False                            # der Kern kennt wieder den Stand des Projekts
+        self.zweit_klang_laden()                           # (ab 1.54: ihr eigener Klang muss auf seinem Platz liegen)
         for b in M.befehle_spielweise(self.projekt):
             self.ton.cmd(**b)
         self.dirty()
@@ -931,6 +932,65 @@ class App:
         art = M.zweitstimme(p)
         z = p.get("zweit") or {}
         return M.ZWEITSTIMME_TEXT[art] + (f" · {z['art']}" if art != "aus" and z.get("art") else "")
+
+    def zweit_klang_text(self):
+        """Der eigene Klang der zweiten Stimme (ab 1.54) mit seinem Urteil – oder „wie die Melodie“ (so war es bis 1.49)"""
+        z = self.projekt.get("zweit") or {}
+        k = str(z.get("klang") or "")
+        if not k:
+            return "wie die Melodie" if z else "–"
+        return geschmack.klang_name(k) + {"gut": "  + gut", "raus": "  − raus"}.get(geschmack.urteil(k), "")
+
+    def zweit_klang_bewerten(self, gut):
+        """Wurfkarte: der Klang der zweiten Stimme – antippen = gut ⇄ offen · nach links drehen = raus (sofort die nächste Paarung)"""
+        if self.dauertest_sperrt("Bewerten"):
+            return
+        z = self.projekt.get("zweit") or {}
+        if not z:
+            return self.melde("Dieser Track hat keine zweite Stimme", 2)
+        k = str(z.get("klang") or "")
+        if not k and gut:
+            return self.melde("Die zweite Stimme leiht sich hier den Klang der Melodie (so war es bis 1.49) – "
+                              "nach links drehen gibt ihr einen eigenen", 4)
+        self.merken()
+        if not k:                                            # älteres Projekt: jetzt einen eigenen Klang nachrüsten
+            self.geschmack_geaendert = time.monotonic()
+            neu = generator.zweit.klang_tauschen(self.projekt, self.projekt.get("stil"), weiter=0) if generator.zweit else None
+            generator.synth_bann(self.projekt)
+            self.zweit_klang_laden()
+            self.dirty()
+            self.wurfkarte_auffrischen()
+            return self.melde(f"Zweite Stimme bekommt einen eigenen Klang: {geschmack.klang_name(neu)}" if neu
+                              else "Hier passt kein eigener Klang – sie bleibt bei dem der Melodie", 4)
+        self.geschmack_geaendert = time.monotonic()
+        if gut:
+            if geschmack.urteil(k) == "gut":
+                geschmack.neutral(k)
+                self.melde(f"„{geschmack.klang_name(k)}“ ist wieder offen", 2)
+            else:
+                geschmack.gut(k)
+                geschmack.notieren("zweit gut", self.projekt, 5, k)
+                self.melde(f"Zweite Stimme „{geschmack.klang_name(k)}“ kommt jetzt öfter", 2.5)
+            self.dirty()
+            return self.wurfkarte_auffrischen()
+        geschmack.raus(k)
+        geschmack.notieren("zweit raus", self.projekt, 5, k)
+        neu = generator.zweit.klang_tauschen(self.projekt, self.projekt.get("stil")) if generator.zweit else None
+        generator.synth_bann(self.projekt)                   # (der Bann gilt am Endzustand – auch nach einem Tausch)
+        self.zweit_klang_laden()
+        self.dirty()
+        self.melde(f"„{k.split('/')[-1]}“ kommt nie wieder · zweite Stimme jetzt: "
+                   f"{geschmack.klang_name(neu) if neu else 'wie die Melodie'} (Rückgängig holt ihn zurück)", 4)
+        self.wurfkarte_auffrischen()
+
+    def wurfkarte_auffrischen(self):
+        """Die Wurfkarte neu aufbauen, ohne die Stelle in der Liste zu verlieren"""
+        if self.liste is None:
+            return
+        wahl = self.liste.wahl
+        self.wurfkarte()
+        if self.liste is not None:
+            self.liste.wahl = min(wahl, len(self.liste.zeilen) - 1)
 
     def spielmethode_setzen(self, wert=None):
         """Kurz ⇄ Bögen – am laufenden Track (Direktvergleich): gilt für diesen Track und für neue Würfe. Mit Rückgängig."""
@@ -1008,6 +1068,7 @@ class App:
             self.eigene, self.geladen = {}, set()
         for i in range(M.NT):
             self.eigen_laden(i)
+        self.zweit_klang_laden()
         self.dirty()
 
     def einst_senden(self):
@@ -1027,6 +1088,19 @@ class App:
         t.cmd(c="midi", ein_aus=e["ein_aus"], aus_aus=e["aus_aus"], thru=bool(e.get("midi_thru", True)),
               thru_rein=kanal_zahl(e.get("thru_rein")), thru_raus=kanal_zahl(e.get("thru_raus")))
         mastering.senden(self, erzwingen=True)
+
+    def zweit_klang_laden(self):
+        """Der eigene Klang der zweiten Stimme (ab 1.54) und seine Lagen: Sample-Plätze laden, falls noch nicht geschehen, und
+        die Regler schicken. Geladen wird im eigenen Faden (wie jeder andere Klang) – der Ton reißt dabei nie ab."""
+        slot, lg = M.zweit_plaetze(self.projekt)
+        if slot >= 0:
+            z = self.projekt.get("zweit") or {}
+            for s_, name in [(slot, str(z.get("klang") or ""))] + [(e[0], n[0]) for e, n in zip(lg, (z.get("lagen") or []))]:
+                if s_ not in self.geladen and name.startswith("frei/"):
+                    self.geladen.add(s_)
+                    self.ton.cmd(c="sample", slot=s_, pfad=klang.frei_pfad(name[5:]))
+        for b in M.befehle_zweit(self.projekt):
+            self.ton.cmd(**b)
 
     def eigen_laden(self, t, anspielen=False):
         """Spur mit eigenem („datei.wav“) oder mitgeliefertem freien Klang („frei/kick Tek“): den Sample-Platz bestimmen
@@ -2595,7 +2669,9 @@ class App:
              {"text": "Melodie-Bögen (antippen: Kurz ⇄ Bögen)", "wert": self.spielmethode_text, "ok": self.spielmethode_setzen,
               "dreh": lambda d=1: self.spielmethode_setzen("bogen" if d > 0 else "kurz"), "farbe": B.GOLD},
              {"text": "Zweite Stimme (antippen: aus → im Drop → durchgehend)", "wert": self.zweitstimme_text, "ok": self.zweitstimme_setzen,
-              "dreh": lambda d=1: self.zweitstimme_setzen(d=d), "farbe": B.GOLD}]
+              "dreh": lambda d=1: self.zweitstimme_setzen(d=d), "farbe": B.GOLD},
+             {"text": "  ihr Klang (antippen = gut ⇄ offen · links = raus, nächste Paarung)", "wert": self.zweit_klang_text,
+              "ok": lambda: self.zweit_klang_bewerten(True), "dreh": lambda d=1: self.zweit_klang_bewerten(d > 0), "farbe": B.GOLD}]
         for h_ in (p.get("synth_hinweis") or [])[:3]:            # (ab 1.46) der Würfel sagt, wenn er wegen verbannter Synth-Sorten umbesetzt hat
             z.append({"text": str(h_), "farbe": B.GLUT})
         z.append({"kopf": True, "text": "Track bewerten (antippen wechselt: gut · schlecht · offen)"})
@@ -2747,8 +2823,7 @@ class App:
             for b in M.befehle_spur(self.projekt, t_):
                 self.ton.cmd(**b)
         self._zweit_aus = False
-        for b in M.befehle_zweit(self.projekt):
-            self.ton.cmd(**b)
+        self.zweit_klang_laden()
         for m in range(M.NPAT):
             if any(k_.startswith("p:") and k_.rsplit(":", 1)[-1] in ("cut", "res") for k_ in (self.projekt["muster"][m].get("auto") or {})):
                 for b in M.befehle_auto(self.projekt, m):

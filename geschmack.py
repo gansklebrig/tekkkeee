@@ -416,9 +416,13 @@ def eintrag(was, projekt, spur=None, kennung=None, mehr=None):
          "eingaengig": (p.get("melodie") or {}).get("punkte"),          # (ab 1.40: Messwert des Hooks – so lässt sich die Messung an seinen Urteilen eichen)
          "bpm": round(float(p["g"].get("bpm", 0))), "grundton": int(p.get("grundton", 0)) % 12, "skala": p.get("skala", ""),
          "muster": p.get("titel", [""] * 16)[int(p.get("akt", 0)) % 16] if p.get("titel") else int(p.get("akt", 0)),
-         # Synth-Spuren ab 1.37 mit Kennung („synth/Acid Säge hell scharf“); ältere Zeilen haben dort nur „synth“
+         # Synth-Spuren ab 1.37 mit Kennung („synth/Acid Säge hell scharf“); ältere Zeilen haben dort nur „synth“.
+         # Ab 1.54 steht hinter den acht Spuren ein NEUNTER Eintrag: der eigene Klang der zweiten Stimme („“ = sie leiht sich
+         # den der Melodie, wie bis 1.49, oder sie ist aus). Ältere Zeilen haben acht Einträge und bleiben so lesbar.
          "klaenge": [((synth_kennung(sp) or "synth") if sp["p"].get("typ", 0) >= 0.5 else (sp.get("eigen") or f"werk/{int(sp['p'].get('sample', 0))}"))
-                     for sp in p["spuren"]]}
+                     for sp in p["spuren"]] + [str((p.get("zweit") or {}).get("klang") or "")],
+         "zweit": (lambda z: {"art": z.get("art", ""), "klang": str(z.get("klang") or ""), "gain": z.get("gain")} if z else None)(
+             p.get("zweit") if isinstance(p.get("zweit"), dict) else None)}
     if spur is not None:
         sp = p["spuren"][spur]
         e.update(spur=spur, kennung=kennung, einstellung={k: round(float(sp["p"].get(k, 0)), 3) for k in ("vol", "tune", "decay", "cut", "res", "dly", "rev", "drive")})

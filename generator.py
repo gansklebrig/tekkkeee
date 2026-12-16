@@ -1498,6 +1498,8 @@ def _zweit_bann(projekt, g=None):
     z = projekt.get("zweit")
     if not isinstance(z, dict):
         return
+    if str(z.get("klang") or ""):                      # (ab 1.54) sie hat einen eigenen Klang – eine Aufnahme, keine Synth-Sorte
+        return
     g = g if g is not None else geschmack.synth_gemieden()
     if not g["raus"]:
         return

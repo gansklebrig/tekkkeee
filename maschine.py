@@ -152,6 +152,8 @@ class Kern:
         L.tm_regie_aus.argtypes = []
         L.tm_set_lang.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_char_p]      # lange Bögen und zweite Stimme (ab 1.44)
         L.tm_zweit.argtypes = [ctypes.c_int, ctypes.c_int] + [ctypes.c_float] * 6 + [ctypes.c_int, ctypes.c_int]
+        L.tm_zweit_klang.argtypes = ([ctypes.c_int] + [ctypes.c_float] * 5
+                                    + [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p])   # eigener Klang (ab 1.54)
         L.tm_zweit_energie.argtypes = [ctypes.c_void_p]
         L.tm_lang_gleich.argtypes = []
         try:
@@ -180,6 +182,13 @@ class Kern:
         n = min(8, len(slots), len(basis), len(gain))
         s, b, g = (ctypes.c_int * 8)(*slots[:n]), (ctypes.c_float * 8)(*basis[:n]), (ctypes.c_float * 8)(*gain[:n])
         self.lib.tm_set_lagen(int(t), n, ctypes.addressof(s), ctypes.addressof(b), ctypes.addressof(g))
+
+    def zweit_klang_setzen(self, slot, tune, keyref, decay, rel, vol, slots, basis, gain):
+        """Eigener Klang der zweiten Stimme (ab 1.54) – samt ihren Lagen. Nur Zahlen; die Felder bleiben bis zum Aufruf gültig."""
+        n = min(8, len(slots), len(basis), len(gain))
+        s, b, g = (ctypes.c_int * 8)(*slots[:n]), (ctypes.c_float * 8)(*basis[:n]), (ctypes.c_float * 8)(*gain[:n])
+        self.lib.tm_zweit_klang(int(slot), float(tune), float(keyref), float(decay), float(rel), float(vol), n,
+                                ctypes.addressof(s), ctypes.addressof(b), ctypes.addressof(g))
 
     def sample_setzen(self, slot, daten):
         h1, h2 = klang.oktaven(daten[:-1])                      # (hier, nicht in der Ton-Schleife: das Filtern dauert)
@@ -1555,6 +1564,17 @@ class Maschine:
             k.befehl(L.tm_zweit, int(b.get("an", 0)), int(b.get("quelle", 5)), float(b.get("gain", 0.5)), float(b.get("pan", 0.0)),
                      float(b.get("okt", 0)), float(b.get("cut", 0.0)), float(b.get("hall", 0.0)), float(b.get("echo", 0.0)),
                      int(b.get("frei", 0)), int(b.get("welle", -1)))
+        elif c == "zweit_klang":                                # eigener Klang der zweiten Stimme (ab 1.54)
+            def zahl(x, std=0.0):
+                try:
+                    x = float(x)
+                    return x if x == x and abs(x) < 1e6 else std
+                except (TypeError, ValueError):
+                    return std
+            s_ = [int(zahl(x, -1)) for x in (b.get("s") or [])][:8]
+            k.befehl(k.zweit_klang_setzen, int(zahl(b.get("slot"), -1)), zahl(b.get("tune")), zahl(b.get("keyref")),
+                     zahl(b.get("decay"), 0.6), zahl(b.get("rel"), 0.25), zahl(b.get("vol"), 0.5) or 0.5,
+                     s_, [zahl(x) for x in (b.get("b") or [])][:8], [zahl(x, 1.0) for x in (b.get("g") or [1.0] * len(s_))][:8])
         elif c == "tlen":
             k.befehl(L.tm_set_tlen, int(b["m"]), int(b["t"]), int(b["v"]))
         elif c == "play":

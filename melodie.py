@@ -1669,8 +1669,8 @@ def satz(p, stil, saat=None):
         staerke = {"anfang": 0.82, "ausklang": 0.85, "keim": 0.92, "keim2": 0.92, "keim3": 0.9, "gehalten": 0.88, "steigend": 0.9,
                    "steigend2": 0.95, "gipfel": 1.05}.get(rolle, 1.0)
         schreiben(mu, noten, laenge, skala, staerke, lage)
-    _andeuten(p, stil, ger, kand, art_r, skala, lage, min(4, grenze_.get(0, 4)))
-    _lage_deckeln(p)
+    _lage_deckeln(p)                                       # (vor der Andeutung: über die Oktavlage entscheidet die Melodie selbst,
+    _andeuten(p, stil, ger, kand, art_r, skala, lage, min(4, grenze_.get(0, 4)))   # nicht der leise Hinweis im Intro)
     p["melodie"] = {"art": art, "motiv": motiv.name, "quelle": motiv.quelle, "form": form, "zitat": zitat,
                     "text": la.get("text", "")}
     if ohrwurm is not None:

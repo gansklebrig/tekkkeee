@@ -78,6 +78,72 @@ Psytrance, Dark Psy, Psycore; Akkorde auch Acid, Ambient-Techno, Synthwave, Dark
   Psytrance bei −9 statt −13, in Dark Psy bei −7 statt −12. Der Rest liegt meist 1–3 dB neben einem Korridor, der für Synths gebaut
   ist – das ist Absicht, nicht nachgeregelt.
 
+## Für alle Stile: Die zweite Stimme und ihr eigener Klang (ab 1.54)
+
+Die zweite Stimme (zweit.py) spielt seit 1.44 über eine neunte, unsichtbare Stimme im Kern. Bis 1.49 **lieh** sie sich den Klang
+der Melodie-Spur: bei einem Synth mit anderer Welle, bei einer Aufnahme dasselbe Instrument eine Oktave tiefer. Wer alle
+Synth-Sorten der Melodie verbannt hat, bekam darum fast immer „dasselbe Instrument tiefer“ – zwei Stimmen, eine Farbe.
+
+Ab 1.54 bekommt sie **ein eigenes Instrument** aus dem Klangvorrat, auf einem eigenen Sample-Platz im Kern
+(`engine.c: tm_zweit_klang`), gewählt nach musikalischen Paarungs-Regeln je Stil und Art.
+
+### Die Paarungs-Regeln (je Art der zweiten Stimme)
+
+| Art | wer antwortet | Regel |
+|---|---|---|
+| **Antwort** | ein kontrastierendes Instrument | gezupft antwortet auf gestrichen oder geblasen – und umgekehrt |
+| **Gegenstimme** | ein lang klingendes Instrument | Streicher, Bläser oder Fläche gegen einen kurzen Lead (gehalten, Ausklang ≥ 0,8 s) |
+| **Bordun** | die Welt-Familie | Didgeridoo, Tanpura, Sitar (Raga), gestrichener Kontrabass, Orgelpedal, tiefe Streicher, Klangschale |
+| **Schatten** | ein dunkles Instrument | Helligkeit unter 2 kHz, eine Oktave unter der Melodie (die Linie liegt ohnehin tiefer) |
+| **Umspielung** | etwas Perkussiv-Tonales | Kalimba, Vibraphon, Marimba, Harfe, Glocken, Celesta, Gezupftes |
+| **Parallele** | ein verwandtes Instrument | dieselbe Familie, ein anderes Mitglied (nur hier darf es dieselbe sein) |
+
+Dazu gelten für jede Art:
+
+- **Nie zwei Instrumente im selben Register mit derselben Hüllkurve** – gleiche Spielweise, weniger als sieben Halbtöne
+  Abstand in der Lage und ein Ausklang innerhalb des halben bis doppelten der Melodie: sie verschmelzen zu Matsch.
+- **Nie schrill:** Helligkeit höchstens 6,5 kHz. Warm und organisch, nicht stechend.
+- **Nie über der Melodie:** der Grundton des Instruments liegt höchstens zwei Halbtöne über dem der Melodie. Die Lage muss
+  stimmbar sein (`samples/stimmung.json`) und in den Bereich der Art fallen (Bordun 26–62, Schatten 30–66, sonst 40–78).
+- **Nie Gesang oder Sprache** – nie automatisch, auch nicht als zweite Stimme (Stimmen-Chops, Ansagen, Lesungen, Rufe).
+  Ebenso keine Trommeln, Hats, Geräusche und Psy-Effekte (außer Bass-Instrumenten für Bordun und Schatten).
+- **Geschmack und Bann gelten** (`geschmack.filtern`): Verbanntes kommt nie, Gutes öfter, gemiedene Unterfamilien selten.
+  Ein Synth als zweite Stimme bleibt möglich – aber nur, wenn sich kein Instrument findet; dann wie bis 1.49 über die Welle.
+- **Höchstens zwei Aufnahmen desselben Instruments** in der Kandidaten-Liste, damit „raus“ wirklich die Farbe wechselt.
+
+### Kuratierte Listen je Stil (`zweit.STIL_KLANG`)
+
+Erst wird aus der Liste des Stils gezogen (was zu seinem Klangbild gehört), dann aus dem ganzen Vorrat der Art.
+
+- **Psy-Familie** – dunkel und organisch, die Welt-Familie trägt: Psytrance Didgeridoo, Tanpura, Sitar, Celli, Kalimba,
+  Bassflöte, Streicher weich · Dark Psy Didgeridoo (auch der Bordun), Tanpura, Celli (auch Tremolo), Drone, Klangschale ·
+  Psycore Didgeridoo, Celli (auch Tremolo), Tanpura, gestrichener Kontrabass, Dröhnen · Hi-Tech Kalimba, Mbira, Koto,
+  Didgeridoo, Celli, Vibraphon weich · Psy-Bounce E-Gitarre, Kalimba, Celli, Tenorsax kurz, Rhodes
+- **Tekk, Hardtekk, Techno, Acid** – E-Gitarre, E-Bass, Tenorsax kurz, Geigen Tremolo, E-Piano, Rhodes, Celli, Marimba,
+  Truhenorgel, Nylon
+- **Die Ruhigen** – Ambient-Techno Streicher weich, Fläche warm, Truhenorgel, Klangschale, Handpan, Tanpura, Celli Tremolo ·
+  Dub-Techno Fläche warm, Streicher weich, Truhenorgel, Orgelpedal, Celli, Klangschale · Downtempo Rhodes, E-Piano, Nylon,
+  Vibraphon, Tenorsax kurz, Harfe, Geigen Tremolo · Dub Melodica, Posaune, E-Bass, Truhenorgel, Tenorsax kurz, E-Gitarre
+- **Die Wellen** – Synthwave E-Piano, Celli, Horn, Fläche warm, Glockenspiel · Darkwave Celli (auch Tremolo), E-Piano, Horn, Chor
+- **Beat-Familie** – Hip-Hop, Dubstep, Glitch-Hop: Rhodes, E-Bass, Vibraphon, Harfe, Wurli, Nylon, Kalimba, Celli
+
+### Pegel
+
+Ihr Pegel wird aus der **gemessenen** Lautheit beider Klänge gerechnet (`schliff.zweit_pegel`), nicht mehr aus festen Werten je
+Art: Ziel-Pegel der Melodie im Stil (Kick + `schliff.ZIEL`) minus der Abstand der Art (`ZWEIT_UNTER`, 6–7 dB), davon abgezogen,
+was ihr eigener Klang bei vollem Anschlag misst (`klang.merkmal` „ew“), sein Rollen-Pegel und ihre wirkliche Anschlagstärke
+(der Kern rechnet bei Samples mit (vel/127)²). Dadurch streut der Abstand nicht mehr mit dem gewürfelten Instrument.
+
+Gemessen (144 Würfe): der Median jeder Art trifft ihr Ziel auf ±1,7 dB, 56 % der Würfe liegen im Fenster 4–8 dB, die Streuung
+um den Median beträgt 2,7 dB. Je Instrumenten-Familie bleibt höchstens ±1,8 dB – der Rest hängt am einzelnen Wurf.
+
+### Bedienung
+
+Der Klang der zweiten Stimme steht in der **Wurfkarte** unter „Zweite Stimme“ und auf dem Track-Blatt. Antippen = gut ⇄ offen,
+nach links drehen = **raus** – dann wechselt sie sofort auf die nächste passende Paarung (die Linie bleibt, nur die Farbe
+wechselt). Im Bewertungs-Tagebuch steht sie als neunter Eintrag im Feld `klaenge` und zusätzlich unter `zweit`; ältere
+Einträge haben dort acht Einträge und bleiben lesbar.
+
 ## Für alle Stile: Melodie und Bass
 
 - **Melodie = Motiv.** Ein kurzer Haken, der wiederkehrt (Frage und Antwort, Sequenz); auf den betonten Zählzeiten stehen

@@ -45,6 +45,7 @@ from scipy import signal  # noqa: E402
 import generator  # noqa: E402
 import klang  # noqa: E402
 import maschine  # noqa: E402
+import modell  # noqa: E402
 import mastering  # noqa: E402
 import lied_hoerprobe as LH  # noqa: E402
 
@@ -95,6 +96,12 @@ def maschine_fuer(p, lagen=True):
                 ls.append((s_, basis, gain))
         if ls:
             lg_bef.append({"c": "lagen", "t": t, "s": [x[0] for x in ls], "b": [x[1] for x in ls], "g": [x[2] for x in ls]})
+    slot, zlg = modell.zweit_plaetze(p)                  # der eigene Klang der zweiten Stimme (ab 1.50) und seine Lagen
+    if slot >= 0:
+        z = p.get("zweit") or {}
+        for s_, name in [(slot, str(z.get("klang") or ""))] + [(e[0], n[0]) for e, n in zip(zlg, (z.get("lagen") or []))]:
+            if name.startswith("frei/"):
+                m.kern.sample_setzen(s_, _klang_daten(s_, klang.frei_pfad(name[5:])))
     return m, lg_bef
 
 

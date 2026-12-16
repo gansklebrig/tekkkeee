@@ -480,8 +480,11 @@ SPIELMETHODEN = ("kurz", "bogen")
 SPIELMETHODE_TEXT = {"kurz": "Kurz (4 Takte)", "bogen": "Bögen"}
 ZWEITSTIMME = ("aus", "drop", "immer")
 ZWEITSTIMME_TEXT = {"aus": "aus", "drop": "im Drop", "immer": "durchgehend"}
-ZWEIT_REGLER = {"quelle": (5, 5, 6), "gain": (0.5, 0.0, 2.0), "pan": (0.0, -1.0, 1.0), "okt": (0, -3, 3), "cut": (0.0, -1.0, 1.0),
-                "hall": (0.0, -1.0, 1.0), "echo": (0.0, -1.0, 1.0), "frei": (0, 0, 1), "welle": (-1, -1, 3)}      # (Grundwert, von, bis)
+ZWEIT_REGLER = {"quelle": (5, 5, 6), "gain": (0.5, 0.0, 4.0), "pan": (0.0, -1.0, 1.0), "okt": (0, -3, 3), "cut": (0.0, -1.0, 1.0),
+                "hall": (0.0, -1.0, 1.0), "echo": (0.0, -1.0, 1.0), "frei": (0, 0, 1), "welle": (-1, -1, 3),
+                # eigener Klang (ab 1.54): Stimmung, Ausklang und Pegel des eigenen Instruments
+                "klang_nr": (0, 0, 63), "tune": (0.0, -72.0, 72.0), "keyref": (0, 0, 11), "decay": (0.6, 0.0, 4.0),
+                "rel": (0.25, 0.0, 4.0), "vol": (0.5, 0.0, 4.0)}                                               # (Grundwert, von, bis)
 DROP_MUSTER = (2, 6, 7, 8)                       # die vollen Teile (Voll, Voll 2, Voll 3, Gipfel): dort spielt die zweite Stimme „im Drop“
 
 
@@ -531,7 +534,8 @@ def _bogen_entpacken(basis):
         basis.pop("bogen", None)
     z = basis.get("zweit")
     if isinstance(z, dict):
-        neu = {"art": str(z.get("art", ""))[:40], "kurz": _linien_sauber(z.get("kurz")), "bogen": _linien_sauber(z.get("bogen"))}
+        neu = {"art": str(z.get("art", ""))[:40], "kurz": _linien_sauber(z.get("kurz")), "bogen": _linien_sauber(z.get("bogen")),
+               "klang": str(z.get("klang", ""))[:80], "lagen": _zweit_lagen(z.get("lagen"))}
         for k, (std, von, bis) in ZWEIT_REGLER.items():
             v = _zahl_oder(z.get(k), std)
             neu[k] = max(von, min(bis, int(v) if isinstance(std, int) else float(v)))
@@ -606,12 +610,54 @@ def befehle_lang(projekt, m, gleich=True, prozent=100):
         yield b
 
 
+def _zweit_lagen(x, hoechstens=8):
+    """Die Lagen des eigenen Klangs: [[Kennung, Halbtöne darüber, Pegel-Ausgleich], …] – geprüft"""
+    raus = []
+    if isinstance(x, (list, tuple)):
+        for e in list(x)[:hoechstens]:
+            if not isinstance(e, (list, tuple)) or len(e) < 3 or not isinstance(e[0], str):
+                continue
+            b, g = _zahl_oder(e[1], None), _zahl_oder(e[2], None)
+            if b is None or g is None or not -60.0 < b < 60.0 or not 0.25 < g < 4.0:
+                continue
+            raus.append([e[0][:80], round(float(b), 2), round(float(g), 3)])
+    return raus
+
+
+def zweit_plaetze(projekt):
+    """Die Sample-Plätze des eigenen Klangs der zweiten Stimme (ab 1.54) → (Platz, [(Platz, Halbtöne, Pegel), …]).
+    (−1, []), wenn sie keinen eigenen Klang hat oder er nicht im Regal steht (dann leiht sie sich wieder den der Melodie)."""
+    z = projekt.get("zweit") if isinstance(projekt.get("zweit"), dict) else {}
+    name = str(z.get("klang") or "")
+    if not name.startswith("frei/"):
+        return -1, []
+    try:
+        import klang
+    except ImportError:
+        return -1, []
+    slot = klang.frei_slot(name[5:])
+    if slot is None:
+        return -1, []
+    lg = []
+    for kennung, basis, gain in _zweit_lagen(z.get("lagen")):
+        s_ = klang.frei_slot(kennung[5:]) if kennung.startswith("frei/") else None
+        if s_ is not None:
+            lg.append((s_, basis, gain))
+    return slot, lg
+
+
 def befehle_zweit(projekt):
+    """Die Regler der zweiten Stimme an den Kern – samt ihrem eigenen Klang (ab 1.54). Das Sample selbst lädt, wer die Klänge
+    lädt (die Oberfläche, die Werkzeuge); hier stehen nur die Plätze."""
     z = projekt.get("zweit") if isinstance(projekt.get("zweit"), dict) else {}
     b = {"c": "zweit", "an": 1 if (zweitstimme(projekt) != "aus" and z) else 0}
     for k, (std, _, _) in ZWEIT_REGLER.items():
         b[k] = z.get(k, std)
     yield b
+    slot, lg = zweit_plaetze(projekt)
+    yield {"c": "zweit_klang", "slot": slot, "tune": float(z.get("tune", 0.0)), "keyref": int(z.get("keyref", 0)),
+           "decay": float(z.get("decay", 0.6)), "rel": float(z.get("rel", 0.25)), "vol": float(z.get("vol", 0.5)) or 0.5,
+           "s": [e[0] for e in lg], "b": [e[1] for e in lg], "g": [e[2] for e in lg]}
 
 
 def befehle_spielweise(projekt):

@@ -835,6 +835,18 @@ for b_ in ({"c": "muster", "v": 2}, {"c": "stumm", "v": 3}, {"c": "play"}, {"c":
     _ur.urlopen(_ur.Request("http://127.0.0.1:8097/api/tun", data=_js.dumps(b_).encode(), method="POST"), timeout=3).read()
 runde(15, 0.03)
 pruef(app.projekt["akt"] == 2 and app.projekt["spuren"][3]["p"]["mute"] == 1 and app.spielt() and app.projekt["g"]["filter"] == 0.3, "Befehle vom Handy: Muster, stumm, Start, Filter (Unsinn wird übergangen)")
+# Melodie und Synth-Helligkeit am Handy (ab 1.54)
+me_ = st_.get("melodie") or {}
+pruef(me_.get("methode") in ("kurz", "bogen") and me_.get("zweit") in ("aus", "drop", "immer") and "Synth-Helligkeit" in seite
+      and "me_zweit" in seite and "me_methode" in seite, "Handy-Seite kennt Kurz/Bögen, zweite Stimme und Synth-Helligkeit")
+for b_ in ({"c": "methode", "v": "bogen"}, {"c": "zweit", "v": "immer"}, {"c": "master", "v": "synth_hell", "x": 0.7},
+           {"c": "methode", "v": "quatsch"}, {"c": "zweit", "v": 7}):
+    _ur.urlopen(_ur.Request("http://127.0.0.1:8097/api/tun", data=_js.dumps(b_).encode(), method="POST"), timeout=3).read()
+runde(15, 0.03)
+pruef(M.spielmethode(app.projekt) == "bogen" and M.zweitstimme(app.projekt) == "immer" and abs(app.e["synth_hell"] - 0.7) < 0.01,
+      "… und schaltet sie um (Unsinn wird übergangen)")
+app.spielmethode_setzen("kurz")
+app.zweitstimme_setzen("aus")
 tt("STOP")
 app.glob_aendern("filter", wert=0.5)
 app.stumm(3)

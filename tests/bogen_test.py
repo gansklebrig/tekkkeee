@@ -33,6 +33,8 @@ os.environ.update(TM_DATEN=TMP, TM_TON_SHM=TMP + "/zustand", TM_UI_SOCK=TMP + "/
 
 import bogen  # noqa: E402
 import generator  # noqa: E402
+import geschmack  # noqa: E402
+import klang  # noqa: E402
 import melodie  # noqa: E402
 import modell as M  # noqa: E402
 import ohrwurm  # noqa: E402
@@ -56,7 +58,10 @@ def summe(p):
     Versatz), Längen, Lied-Kette, Akkordfolge, Tonart, Tempo, Liedform, Lead-Art und Motiv, dazu die Namen der Spuren und welche
     Aufnahmen spielen. Die Regler der Synth-Stimmen (Welle, Filter, Resonanz, Oktave …) gehören nicht dazu: 1.46 stellt sie mit
     Absicht dunkler und wärmer ein – „Kurz = 1.43“ heißt seitdem: dieselben Noten, nicht mehr derselbe Klang. Die Referenz wurde
-    mit dieser Funktion am unveränderten Stand 1.45 gezogen (dort war „Kurz“ Wert für Wert der Track von 1.43).
+    mit dieser Funktion am unveränderten Stand 1.45 gezogen (dort war „Kurz“ Wert für Wert der Track von 1.43) und ab 1.49 für die
+    Psy-Familie neu gezogen: dort deutet das Intro den Hook wieder an (1.42/1.43 war das abgeschaltet, weil das Intro zu laut
+    wurde – die Ursache lag im Mastering und ist behoben, siehe ANLEITUNG „Neu in Version 1.49“). Betroffen waren genau die
+    56 Würfe der fünf Psy-Stile; alle anderen 160 blieben Wert für Wert gleich.
     Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),
@@ -246,7 +251,7 @@ for (stil, saat), p in alle.items():
     arten.setdefault(stil, set()).add(z["art"])
     ok_art &= z["art"] in zweit.ARTEN and z["art"] in [a for a, _ in zweit.STIL[stil]] + ["Schatten", "Gegenstimme"]
     ok_psy &= not (stil in PSY and z["art"] == "Parallele")
-    ok_regler &= 0.1 <= z["gain"] <= 1.6 and 0.2 <= abs(z["pan"]) <= 0.4 and z["quelle"] in (5, 6) and (z["frei"] == 1) == (z["art"] == "Bordun")
+    ok_regler &= 0.05 <= z["gain"] <= 4.0 and 0.2 <= abs(z["pan"]) <= 0.4 and z["quelle"] in (5, 6) and (z["frei"] == 1) == (z["art"] == "Bordun")
     if z["quelle"] == 6:
         ok_regler &= p["spuren"][5]["p"]["typ"] >= 0.5 and p["spuren"][6]["p"]["typ"] >= 0.5
     for meth in ("kurz", "bogen"):
@@ -264,6 +269,51 @@ pruef(ok_psy, "nie Terz-/Sext-Parallelen in der Psy-Familie")
 pruef(not any(verstoesse.values()), f"{linien} Linien: keine Stimmkreuzung, keine Sekunde auf schwerer Zeit, kein Halbton gegen den Bass, keine Akzente {verstoesse}")
 pruef(ok_regler, "Pegel, Seite, Quelle: leiser, seitlich, Akkord-Klang nur wenn beide Synths sind; der Bordun folgt den Akkorden nicht")
 pruef(all("2" in p["zweit"]["kurz"] for p in alle.values() if any(p["muster"][2]["spuren"][5])), "jeder Hook hat eine zweite Stimme (für „Kurz“)")
+
+print("3b. Ihr eigener Klang (ab 1.54)")
+eigen_n = ok_eigen = ok_lage = ok_hell = ok_fremd = ok_bann = ok_pegel = True
+eigen_da = 0
+raus_ = set(geschmack.laden()["raus"]) if geschmack is not None else set()
+for (stil, saat), p in alle.items():
+    z = p["zweit"]
+    k = str(z.get("klang") or "")
+    if not k:
+        continue
+    eigen_da += 1
+    gt = int(p.get("grundton", 0)) % 12
+    m = klang.merkmal(k) or {}
+    name = k[5:] if k.startswith("frei/") else k
+    ok_eigen &= k.startswith("frei/") and klang.frei_slot(name) is not None and bool(m)
+    ok_eigen &= not any(name.startswith(x) for x in ("stimme ", "pad ", "psy ", "fx ", "kick ", "snare ", "hat ", "perc "))
+    lage = zweit._lage(k, gt)
+    von, bis = zweit.TON_LAGE.get(z["art"], zweit.TON_LAGE_SONST)
+    ok_lage &= lage is not None and von <= lage <= bis
+    ok_hell &= float(m.get("hell", 9999)) <= zweit.HELL_MAX
+    if z["art"] != "Parallele":
+        ok_fremd &= zweit._familie(k) != zweit._familie(p["spuren"][5].get("eigen") or "")
+    ok_bann &= k not in raus_
+    ok_pegel &= 0.05 <= float(z["gain"]) <= 4.0 and abs(float(z["vol"]) - 1.0) < 1e-6 and -2 <= int(z["okt"]) <= 3
+pruef(eigen_da >= 0.8 * len(alle), f"fast jeder Wurf bekommt einen eigenen Klang ({eigen_da} von {len(alle)})")
+pruef(ok_eigen, "er steht im Klang-Regal, ist vermessen – und ist nie Gesang, Sprache, Geräusch oder eine Trommel")
+pruef(ok_lage, "er ist gestimmt und liegt in der Lage seiner Art (Bordun und Schatten dürfen tiefer)")
+pruef(ok_hell, f"er ist nie schrill (Helligkeit höchstens {zweit.HELL_MAX} Hz)")
+pruef(ok_fremd, "er ist ein ANDERES Instrument als die Melodie (nur die Parallele darf dasselbe)")
+pruef(ok_bann, "nie ein verbannter Klang")
+pruef(ok_pegel, "Pegel, Lage und Faktor im Rahmen (mit eigenem Klang hängt sie am Fader der Melodie: der ganze Pegel steckt im Faktor)")
+# „raus“ tauscht auf die nächste Paarung – die Linie bleibt
+p = copy.deepcopy(alle[("Psytrance", 3)])
+vorher_k, vorher_linie = p["zweit"].get("klang"), json.dumps(p["zweit"]["kurz"], sort_keys=True)
+neu_k = zweit.klang_tauschen(p, "Psytrance")
+pruef(bool(vorher_k) and bool(neu_k) and neu_k != vorher_k and json.dumps(p["zweit"]["kurz"], sort_keys=True) == vorher_linie,
+      f"„raus“ tauscht sofort auf die nächste Paarung ({str(vorher_k)[5:]} → {str(neu_k)[5:]}) – die Linie bleibt, wie sie war")
+# ältere Projekte: ohne „klang“ leiht sie sich wieder den der Melodie (slot −1)
+p2 = copy.deepcopy(alle[("Psytrance", 3)])
+p2["zweit"].pop("klang", None)
+p2["zweit"]["lagen"] = []
+bef2 = [b for b in M.befehle_zweit(p2) if b["c"] == "zweit_klang"]
+pruef(len(bef2) == 1 and bef2[0]["slot"] == -1, "ein älteres Projekt ohne eigenen Klang leiht sich wieder den der Melodie")
+bef3 = [b for b in M.befehle_zweit(alle[("Psytrance", 3)]) if b["c"] == "zweit_klang"]
+pruef(len(bef3) == 1 and bef3[0]["slot"] >= klang.FREI_AB, "mit eigenem Klang geht sein Sample-Platz an den Kern")
 p = copy.deepcopy(alle[("Psytrance", 3)])
 p["zweitstimme"] = "drop"
 lang1 = {b["m"]: b["n"] for b in M.befehle(p) if b["c"] == "lang" and b["st"] == 1}

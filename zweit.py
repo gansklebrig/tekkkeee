@@ -33,6 +33,15 @@ try:
 except ImportError:                      # pragma: no cover
     schliff = None
 
+try:
+    import klang as _klang
+except ImportError:                      # pragma: no cover
+    _klang = None
+try:
+    import geschmack as _geschmack
+except ImportError:                      # pragma: no cover
+    _geschmack = None
+
 ARTEN = ("Antwort", "Parallele", "Gegenstimme", "Schatten", "Bordun", "Umspielung")
 ART_TEXT = {"Antwort": "antwortet in den Pausen des Hooks", "Parallele": "Terz oder Sexte unter der Melodie", "Gegenstimme": "lange Töne in Gegenbewegung",
             "Schatten": "die tragenden Töne eine Oktave tiefer", "Bordun": "der Grundton liegt (Orgelpunkt)", "Umspielung": "gebrochene Akkordtöne unter langen Tönen"}
@@ -59,6 +68,236 @@ STIL = {
 STIL_SONST = STIL["Tekk"]
 NIE_PARALLEL = ("Psytrance", "Dark Psy", "Psycore", "Hi-Tech", "Psy-Bounce", "Darkwave")   # (Darkwave: nur über die Tabelle oben, selten)
 ABSTAND = 3                              # so viele Halbtöne bleibt sie mindestens unter dem klingenden Melodieton
+
+
+# =========================================================================================================
+# Der eigene Klang der zweiten Stimme (ab 1.54)
+#
+# Bis 1.47 lieh sie sich den Klang der Melodie-Spur: bei einem Synth mit anderer Welle, bei einer Aufnahme mit demselben
+# Instrument eine Oktave tiefer. Wer alle Synth-Sorten der Melodie verbannt hat, hörte darum immer „dasselbe Instrument tiefer“ –
+# keine zweite Farbe. Jetzt bekommt sie ein EIGENES Instrument aus dem Klangvorrat, auf einem eigenen Sample-Platz im Kern
+# (engine.c: tm_zweit_klang), gewählt nach musikalischen Paarungs-Regeln je Stil und Art:
+#
+#   Antwort      ein kontrastierendes Instrument – gezupft antwortet auf gestrichen oder geblasen und umgekehrt
+#   Gegenstimme  ein lang klingendes Instrument (Streicher, Bläser, Fläche) gegen einen kurzen Lead
+#   Bordun       Didgeridoo, Tanpura, Shruti-Artiges, tiefer Streicher – die Welt-Familie, die unter allem liegt
+#   Schatten     ein dunkles Instrument, eine Oktave unter der Melodie
+#   Umspielung   etwas Perkussiv-Tonales: Kalimba, Vibraphon, Harfe, Glocken, Gezupftes
+#   Parallele    ein verwandtes Instrument (dieselbe Familie, ein anderes Mitglied)
+#
+# Nie zwei Instrumente im selben Register mit derselben Hüllkurve (sie verschmelzen zu Matsch), nie etwas Schrilles, nie Gesang
+# oder Sprache. Die kuratierten Listen je Stil stehen in STIL_KLANG, die Begründung in GENRES.md.
+# =========================================================================================================
+# Spielweise einer Familie: wie ein Ton entsteht und wie er endet
+GEZUPFT = ("saite ", "ton ", "taste ", "bass ")         # angerissen oder angeschlagen – er klingt von selbst ab
+GEHALTEN = ("streich ", "blas ", "atmo ")               # gestrichen, geblasen oder liegend – er hält, solange man will
+ORGEL = ("Orgel", "Akkordeon", "Harmonium")             # Tasten, die trotzdem halten (der Balg hört nicht auf)
+HELL_MAX = 6500                                         # heller darf die zweite Stimme nicht sein (sie soll warm tragen, nicht stechen)
+# In dieser Lage muss ihr Grundton liegen (gestimmt auf den Grundton der Tonart) – Bordun und Schatten dürfen tiefer
+TON_LAGE = {"Bordun": (26, 62), "Schatten": (30, 66)}
+TON_LAGE_SONST = (40, 78)
+NIE = ("stimme ", "pad ", "psy ", "fx ", "kick ", "snare ", "hat ", "perc ")   # nie Gesang, Sprache, Kreischen, Geräusche, Trommeln
+
+# Antwort: gezupft antwortet auf gestrichen/geblasen – und umgekehrt
+ANTWORT_GEZUPFT = ["ton Kalimba", "ton Marimba", "ton Vibraphon", "ton Mbira", "ton Balafon", "ton Glockenspiel", "ton Glöckchen weich",
+                   "saite Harfe", "saite Volksharfe", "saite Nylon", "saite Jazzgitarre", "saite E-Gitarre", "saite Koto", "saite Psalter",
+                   "taste Rhodes", "taste E-Piano", "taste Celesta", "taste Wurli", "taste Clavi", "taste Vibraphon weich",
+                   "streich Geigen Pizzicato", "streich Celli Pizzicato", "bass Kontrabass Pizzicato"]
+ANTWORT_GEHALTEN = ["blas Tenorsax kurz", "blas Tenorsax", "blas Altsax", "blas Klarinette B", "blas Querflöte gerade", "blas Melodica",
+                    "blas Horn", "blas Posaune", "blas Okarina", "blas Panflöte", "blas Saxello", "blas Mundharmonika", "blas Altflöte",
+                    "streich Violine", "streich Geigen", "streich Bratschen", "streich Celli"]
+# Gegenstimme: etwas, das lange klingt
+GEGEN_LANG = ["streich Geigen", "streich Celli", "streich Bratschen", "streich Violine", "streich Geigen Tremolo", "streich Celli Tremolo",
+              "streich Violine Tremolo", "blas Horn", "blas Posaune", "blas Klarinette", "blas Fagott", "blas Bassflöte", "blas Altflöte",
+              "atmo Streicher weich", "atmo Fläche warm", "atmo Chor", "atmo Fläche Glas", "taste Pfeifenorgel Flöten", "taste Truhenorgel",
+              "taste Orgel leise"]
+# Bordun: die Welt-Familie, die unter allem liegt (passt zu Handpan und Didgeridoo)
+BORDUN_KLANG = ["blas Didgeridoo Bordun", "blas Didgeridoo", "saite Tanpura", "saite Sitar Raga", "bass Kontrabass Bogen",
+                "bass Kontrabass gestrichen", "bass Orgelpedal", "streich Celli Tremolo", "streich Celli", "atmo Drone", "atmo Dröhnen",
+                "taste Truhenorgel", "taste Pfeifenorgel Flöten", "ton Klangschale"]
+# Schatten: dunkel, eine Oktave unter der Melodie
+SCHATTEN_KLANG = ["bass Kontrabass", "bass E-Bass", "bass Jazzbass", "saite Cello", "saite E-Gitarre dunkel", "streich Celli",
+                  "blas Baritonsax", "blas Bassflöte", "blas Fagott", "blas Posaune", "blas Tuba", "taste Rhodes", "taste E-Piano",
+                  "ton Marimba", "taste Marimba weich"]
+# Umspielung: perkussiv-tonal
+UMSPIEL_KLANG = ["ton Kalimba", "ton Kalimba weich", "ton Vibraphon", "ton Marimba", "ton Mbira", "ton Balafon", "ton Glockenspiel",
+                 "ton Glöckchen weich", "ton Glocke weich", "ton Röhrenglocke", "ton Zungentrommel", "saite Harfe", "saite Volksharfe",
+                 "saite Koto", "saite Psalter", "taste Celesta", "taste Spieluhr", "taste Steeldrum", "taste Vibraphon weich",
+                 "streich Geigen Pizzicato"]
+ART_KLANG = {"Antwort": ANTWORT_GEZUPFT + ANTWORT_GEHALTEN, "Gegenstimme": GEGEN_LANG, "Bordun": BORDUN_KLANG,
+             "Schatten": SCHATTEN_KLANG, "Umspielung": UMSPIEL_KLANG, "Parallele": ANTWORT_GEZUPFT + ANTWORT_GEHALTEN + GEGEN_LANG}
+
+# Was zum Stil gehört (kuratiert, Begründung in GENRES.md „Zweite Stimme“): diese Instrumente werden zuerst gezogen – alles
+# andere aus der Liste der Art bleibt als Ausweichmöglichkeit dahinter.
+STIL_KLANG = {
+    # Psy-Familie: dunkel und organisch, die Welt-Familie trägt (Didgeridoo, Tanpura, Sitar, Kalimba, tiefe Streicher)
+    "Psytrance": ["blas Didgeridoo", "saite Tanpura", "saite Sitar", "streich Celli", "ton Kalimba", "blas Bassflöte", "atmo Streicher weich"],
+    "Dark Psy": ["blas Didgeridoo Bordun", "blas Didgeridoo", "saite Tanpura", "streich Celli", "streich Celli Tremolo", "atmo Drone", "ton Klangschale"],
+    "Psycore": ["blas Didgeridoo", "streich Celli", "streich Celli Tremolo", "saite Tanpura", "bass Kontrabass Bogen", "atmo Dröhnen"],
+    "Hi-Tech": ["ton Kalimba", "ton Mbira", "saite Koto", "blas Didgeridoo", "streich Celli", "taste Vibraphon weich"],
+    "Psy-Bounce": ["saite E-Gitarre", "ton Kalimba", "streich Celli", "blas Tenorsax kurz", "taste Rhodes"],
+    # Tekk und Hardtekk: was er gut findet – E-Gitarre, E-Bass, Tenorsax, Geigen Tremolo, E-Piano
+    "Tekk": ["saite E-Gitarre", "bass E-Bass", "blas Tenorsax kurz", "streich Geigen Tremolo", "taste E-Piano", "streich Celli"],
+    "Hardtekk": ["saite E-Gitarre", "bass E-Bass", "streich Celli", "blas Posaune", "taste E-Piano"],
+    "Techno": ["taste Rhodes", "taste E-Piano", "streich Celli", "ton Marimba", "taste Truhenorgel", "bass E-Bass"],
+    "Acid": ["taste Rhodes", "ton Marimba", "streich Celli", "taste E-Piano", "saite Nylon"],
+    # Ruhige: Flächen, weiche Tasten, Welt-Töne
+    "Ambient-Techno": ["atmo Streicher weich", "atmo Fläche warm", "taste Truhenorgel", "ton Klangschale", "ton Handpan weich",
+                       "saite Tanpura", "streich Celli Tremolo"],
+    "Dub-Techno": ["atmo Fläche warm", "atmo Streicher weich", "taste Truhenorgel", "bass Orgelpedal", "streich Celli", "ton Klangschale"],
+    "Downtempo": ["taste Rhodes", "taste E-Piano", "saite Nylon", "ton Vibraphon", "blas Tenorsax kurz", "saite Harfe", "streich Geigen Tremolo"],
+    "Dub": ["blas Melodica", "blas Posaune", "bass E-Bass", "taste Truhenorgel", "blas Tenorsax kurz", "saite E-Gitarre"],
+    # Die Wellen: weiche Tasten, Streicher, Hörner
+    "Synthwave": ["taste E-Piano", "streich Celli", "blas Horn", "atmo Fläche warm", "ton Glockenspiel"],
+    "Darkwave": ["streich Celli", "streich Celli Tremolo", "taste E-Piano", "blas Horn", "atmo Chor"],
+    # Beat-Familie: Rhodes, E-Bass, Vibraphon, Harfe
+    "Hip-Hop": ["taste Rhodes", "bass E-Bass", "ton Vibraphon", "saite Harfe", "taste Wurli", "saite Nylon"],
+    "Dubstep": ["taste Rhodes", "bass E-Bass", "ton Vibraphon", "streich Celli", "saite Harfe"],
+    "Glitch-Hop": ["taste Rhodes", "ton Kalimba", "ton Vibraphon", "bass E-Bass", "saite Harfe"],
+}
+
+
+def _spielweise(kennung):
+    """„gezupft“ (angerissen/angeschlagen), „gehalten“ (gestrichen/geblasen/liegend) oder „“ (unbekannt, z. B. ein Synth)"""
+    if not kennung or not kennung.startswith("frei/"):
+        return ""
+    name = kennung[5:]
+    if "Pizzicato" in name or "Zupfer" in name:
+        return "gezupft"
+    if " Tremolo" in name or " Bogen" in name or " gestrichen" in name or any(w in name for w in ORGEL):
+        return "gehalten"
+    if name.startswith(GEHALTEN):
+        return "gezupft" if " kurz" in name else "gehalten"
+    return "gezupft" if name.startswith(GEZUPFT) else ""
+
+
+def _familie(kennung):
+    """„frei/saite Harfe 3“ → „saite Harfe“ (das Instrument, nicht die einzelne Aufnahme)"""
+    if not kennung or "/" not in kennung:
+        return str(kennung or "")
+    name = kennung.split("/", 1)[1]
+    t = name.rsplit(" ", 1)
+    return t[0] if len(t) == 2 and t[1].isdigit() else name
+
+
+def _merkmal(k):
+    return (_klang.merkmal(k) or {}) if _klang is not None else {}
+
+
+def _lage(k, grundton):
+    """Wo der Klang nach dem Stimmen liegt (MIDI-Note) – None, wenn er sich nicht stimmen lässt"""
+    m = _merkmal(k)
+    st = _klang.stimmung(k, grundton, (0,)) if _klang is not None else None
+    if not m or m.get("ton") is None or st is None:
+        return None
+    return float(m["ton"]) + float(st)
+
+
+def _taugt(k, grundton, lead, art):
+    """Taugt dieser Klang als zweite Stimme? lead: {fam, weise, lage, lang} der Melodie (lage/lang None bei einem Synth).
+
+    Verlangt: gestimmt und in der Lage, warm (nicht schrill), vermessen (sonst nicht sauber einzupegeln), ein anderes
+    Instrument als die Melodie – und nie zwei Instrumente im selben Register mit derselben Hüllkurve."""
+    name = k[5:] if k.startswith("frei/") else k
+    tief_erlaubt = art in ("Schatten", "Bordun") and name.startswith("bass ")
+    if any(name.startswith(x) for x in NIE) and not tief_erlaubt:
+        return False
+    m = _merkmal(k)
+    if not m or m.get("hell") is None or float(m["hell"]) > HELL_MAX or m.get("ew") is None:
+        return False
+    lage = _lage(k, grundton)
+    von, bis = TON_LAGE.get(art, TON_LAGE_SONST)
+    if lage is None or not von <= lage <= bis:
+        return False
+    if art != "Parallele" and _familie(k) == lead["fam"]:        # ein zweites Instrument – nicht dasselbe noch einmal
+        return False
+    weise, lang = _spielweise(k), float(m.get("lang", 0.5))
+    if art == "Antwort" and lead["weise"] and weise and weise == lead["weise"]:
+        return False                                             # Antwort: Kontrast in der Spielweise
+    if art == "Gegenstimme" and (weise != "gehalten" or lang < 0.8):
+        return False                                             # Gegenstimme: etwas, das wirklich lange klingt
+    if art == "Umspielung" and weise != "gezupft":
+        return False                                             # Umspielung: perkussiv-tonal, nichts Liegendes
+    if art == "Bordun" and lang < 0.8 and " Bordun" not in name:
+        return False                                             # ein Orgelpunkt muss liegen können
+    if art == "Schatten" and float(m["hell"]) > 2000:
+        return False                                             # ein Schatten ist dunkel
+    if lead["lage"] is not None and lage > lead["lage"] + 2:
+        return False                                             # sie steht unter der Melodie, nicht darüber
+    if (art != "Parallele" and weise and weise == lead["weise"] and lead["lage"] is not None
+            and abs(lage - lead["lage"]) < 7 and lead["lang"] and 0.5 < lang / max(0.05, lead["lang"]) < 2.0):
+        return False                                             # gleiches Register, gleiche Hüllkurve: sie verschmelzen zu Matsch
+    return True
+
+
+def kandidaten(p, stil, art, hoechstens=12):
+    """Die passenden Klänge für die zweite Stimme, beste Paarung zuerst (fest je Stil, Art und Saat).
+    „raus“ in der Wurfkarte rückt einen Platz weiter – darum eine geordnete Liste statt einer einzelnen Wahl."""
+    if _klang is None:
+        return []
+    grundton = int(p.get("grundton", 0)) % 12
+    sp5 = p["spuren"][5]
+    lead_kennung = sp5.get("eigen") or ""
+    lead_m = _merkmal(lead_kennung) if lead_kennung else {}
+    lead = {"fam": _familie(lead_kennung) if lead_kennung else "", "weise": _spielweise(lead_kennung),
+            "lage": _lage(lead_kennung, grundton) if lead_kennung else None,
+            "lang": float(lead_m["lang"]) if lead_m.get("lang") is not None else None}
+    if not lead["weise"] and float(sp5["p"].get("typ", 0)) >= 0.5:
+        lead["weise"] = "gezupft"                        # ein Synth-Lead zirpt und sticht: die zweite Stimme darf tragen
+    stil_liste = STIL_KLANG.get(stil, STIL_KLANG["Tekk"])
+    art_liste = ART_KLANG.get(art, ANTWORT_GEZUPFT)
+    raus = set(_geschmack.laden()["raus"]) if _geschmack is not None else set()
+    alle = ["frei/" + n for n in _klang.frei_liste()]
+
+    def treffer(namen):
+        """genau die Aufnahmen dieser Instrumente („saite Harfe“ → „frei/saite Harfe 1 … 5“, nicht „saite Harfe laut“)"""
+        n = set(namen)
+        return [k for k in alle if _familie(k) in n]
+
+    # erst die kuratierte Liste des Stils (was zu seinem Klangbild gehört), dann der ganze Vorrat der Art als Ausweg.
+    # Welche davon zur Art passen, entscheidet _taugt – darum darf die Stil-Liste breit sein.
+    stufen = [treffer(stil_liste), treffer(art_liste)]
+    gesehen, geordnet = set(), []
+    for stufe, liste in enumerate(stufen):
+        gut = [k for k in liste if k not in raus and k not in gesehen and _taugt(k, grundton, lead, art)]
+        if not gut:
+            continue
+        # innerhalb einer Stufe nach Geschmack gewichtet mischen (fest je Saat) – eine Familie höchstens zweimal
+        r = _random.Random(f"{stil}/{p.get('saat', 0)}/zweitklang/{art}/{stufe}")
+        gewichtet = _geschmack.filtern(sorted(gut)) if _geschmack is not None else sorted(gut)
+        je_familie = {}
+        while gewichtet and len(geordnet) < hoechstens:
+            k = r.choice(gewichtet)
+            gewichtet = [x for x in gewichtet if x != k]
+            fam = _familie(k)
+            if je_familie.get(fam, 0) >= 2:
+                continue
+            je_familie[fam] = je_familie.get(fam, 0) + 1
+            gesehen.add(k)
+            geordnet.append(k)
+        if len(geordnet) >= hoechstens:
+            break
+    return geordnet
+
+
+def klang_regler(p, stil, art, kennung):
+    """Die Regler des eigenen Klangs → {klang, tune, keyref, decay, rel, vol, lagen} (oder None)"""
+    if _klang is None or not kennung:
+        return None
+    grundton = int(p.get("grundton", 0)) % 12
+    st = _klang.stimmung(kennung, grundton, (0,))
+    m = _merkmal(kennung)
+    if st is None or not m:
+        return None
+    lang = float(m.get("lang", 0.5))
+    # Ausklang: liegende Arten dürfen klingen, kurze Arten enden zügig – aber nie länger, als die Aufnahme hergibt
+    decay = {"Bordun": 1.0, "Gegenstimme": 1.0, "Schatten": 0.7, "Parallele": 0.7, "Antwort": 0.55, "Umspielung": 0.4}.get(art, 0.6)
+    if lang < 0.4:
+        decay = min(decay, 0.5)
+    lagen = [(k, b, g) for k, b, g in _klang.lagen(kennung) if _klang.frei_slot(k[5:]) is not None]
+    # vol bleibt 1: der ganze Pegel steckt im Faktor auf den Fader der Melodie (schliff.zweit_pegel)
+    return {"klang": kennung, "tune": round(float(st), 2), "keyref": grundton, "decay": round(decay, 3), "rel": 0.25,
+            "vol": 1.0, "lagen": [[k, b, g] for k, b, g in lagen[:6]]}
 
 
 def _t(s, skala, c=0):
@@ -296,16 +535,68 @@ def linie(p, m, methode, art, r_saat, skala=None):
     return Z, N
 
 
-def regler(p, stil, art, r):
-    """Der Klang der zweiten Stimme → Regler für den Kern (tm_zweit)"""
+def _spiel(p, raus):
+    """(wirksame Anschlagstärke, mittlere Tondauer in Sekunden) der geschriebenen Linie – so gewichtet, wie p_zweit misst"""
+    schritte = [s for d in (raus.get("kurz") or {}).values() for s in (d.get("s") or {}).values() if s]
+    if not schritte or schliff is None:
+        return 80.0, 0.5
+    return schliff._spiel([s[0] for s in schritte], [s[2] for s in schritte], schliff.schritt_sek(p))
+
+
+def _spanne(raus):
+    """tiefster und höchster Ton der geschriebenen Linie (Halbtöne über dem Grundton) – oder (None, None)"""
+    ts = [s[1] for d in (raus.get("kurz") or {}).values() for s in (d.get("s") or {}).values() if s]
+    return (min(ts), max(ts)) if ts else (None, None)
+
+
+def _lead_basis(p, grundton):
+    """Wo der Klang der Melodie liegt (MIDI-Note des Grundtons, so wie der Kern ihn spielt) – Synth wie Aufnahme"""
+    sp5 = p["spuren"][5]
+    q = sp5["p"]
+    if float(q.get("typ", 0)) >= 0.5:
+        return 36 + grundton + 12 * int(float(q.get("okt", 1)))
+    lg = _lage(sp5.get("eigen") or "", grundton)
+    return lg if lg is not None else 36 + grundton + 24
+
+
+def _oktave(p, art, kennung, tief, hoch):
+    """Um wie viele Oktaven der eigene Klang verschoben wird, damit die zweite Stimme im Register unter der Melodie sitzt.
+
+    Die Linie ist in Halbtönen über dem Grundton geschrieben – das trägt nur, wenn der Klang der zweiten Stimme in derselben
+    Oktavlage steht wie der der Melodie. Ein Cello (Grundton C4) unter einer Flöte (C6) klänge sonst zwei Oktaven zu tief; der
+    Schatten darunter landete bei 55 Hz und fiele dem Hochpass des Kerns (140 Hz) zum Opfer. Darum: erst die Lagen angleichen,
+    dann dafür sorgen, dass kein Ton unter MIDI 48 (131 Hz) rutscht – aber nie so weit hinauf, dass sie die Melodie kreuzt."""
+    grundton = int(p.get("grundton", 0)) % 12
+    basis = _lage(kennung, grundton)
+    if basis is None or tief is None:
+        return 0
+    okt = int(round((_lead_basis(p, grundton) - basis) / 12.0))
+    grenze = okt + 1                                             # höchstens eine Oktave über der angeglichenen Lage (sonst kreuzt sie)
+    while okt < grenze and basis + 12 * okt + tief < 48:         # nicht in den Keller (Hochpass des Kerns)
+        okt += 1
+    return max(-2, min(3, okt))
+
+
+def regler(p, stil, art, r, klang_nr=0, vel=None, dauer=None, spanne=(None, None)):
+    """Der Klang der zweiten Stimme → Regler für den Kern (tm_zweit, tm_zweit_klang).
+
+    Ab 1.54 bekommt sie zuerst einen EIGENEN Klang (klang_waehlen); findet sich keiner, leiht sie sich wie bis 1.47 den der
+    Melodie- oder Akkord-Spur. klang_nr: welche Paarung (0 = die beste; „raus“ in der Wurfkarte rückt weiter)."""
     q5, q6 = p["spuren"][5]["p"], p["spuren"][6]["p"]
     synth5, synth6 = float(q5.get("typ", 0)) >= 0.5, float(q6.get("typ", 0)) >= 0.5
-    quelle = 6 if (synth5 and synth6 and art in ("Gegenstimme", "Bordun", "Umspielung")) else 5
+    ks = kandidaten(p, stil, art)
+    eigen = klang_regler(p, stil, art, ks[int(klang_nr) % len(ks)]) if ks else None
+    quelle = 5 if eigen else (6 if (synth5 and synth6 and art in ("Gegenstimme", "Bordun", "Umspielung")) else 5)
     pan5 = float(q5.get("pan", 0))
     seite = -1.0 if pan5 > 0.01 else (1.0 if pan5 < -0.01 else r.choice([-1.0, 1.0]))
-    d = {"quelle": quelle, "pan": round(0.3 * seite, 2), "okt": 0, "cut": -0.1 if quelle == 5 else 0.0, "hall": 0.08, "echo": 0.0, "frei": 1 if art == "Bordun" else 0,
-         "welle": -1}
-    if quelle == 6:
+    d = {"quelle": quelle, "pan": round(0.3 * seite, 2), "okt": 0, "cut": -0.1 if quelle == 5 else 0.0, "hall": 0.08, "echo": 0.0,
+         "frei": 1 if art == "Bordun" else 0, "welle": -1, "klang": "", "klang_nr": int(klang_nr) % max(1, len(ks)),
+         "tune": 0.0, "keyref": 0, "decay": 0.6, "rel": 0.25, "vol": 0.5, "lagen": []}
+    if eigen:
+        d.update(eigen)
+        d["cut"] = -0.15 if art in ("Bordun", "Gegenstimme") else -0.1   # etwas dunkler als die Melodie (ihre Linie liegt ohnehin tiefer)
+        d["okt"] = _oktave(p, art, eigen["klang"], spanne[0], spanne[1])
+    elif quelle == 6:
         d["okt"] = int(round(float(q5.get("oct", 0)) - float(q6.get("oct", 0))))
     elif synth5:
         # derselbe Synth, andere Welle: verwandt, aber nicht derselbe Klang (zum Dreieck – ab 1.46 – der Sinus: weich bleibt weich)
@@ -314,8 +605,33 @@ def regler(p, stil, art, r):
         d["echo"] = 0.2 if stil in ("Dub", "Dub-Techno") else 0.1
     if art in ("Bordun", "Gegenstimme"):
         d["hall"] = 0.12
-    d["gain"] = schliff.zweit_pegel(p, stil, art, quelle, d["welle"]) if schliff is not None and hasattr(schliff, "zweit_pegel") else 0.5
+    if schliff is not None and hasattr(schliff, "zweit_pegel"):
+        try:
+            d["gain"] = schliff.zweit_pegel(p, stil, art, quelle, d["welle"], eigen, vel, dauer)
+        except TypeError:                                 # (ältere Fassung ohne eigenen Klang)
+            d["gain"] = schliff.zweit_pegel(p, stil, art, quelle, d["welle"])
+    else:
+        d["gain"] = 0.5
     return d
+
+
+def klang_tauschen(p, stil=None, art=None, weiter=1):
+    """„raus“ in der Wurfkarte: sofort auf die nächste passende Paarung (die Linie bleibt, nur der Klang wechselt).
+    → die neue Kennung oder None (kein eigener Klang möglich)."""
+    stil = stil or p.get("stil") or "Tekk"
+    z = p.get("zweit") if isinstance(p.get("zweit"), dict) else None
+    if not z:
+        return None
+    art = art or z.get("art") or "Schatten"
+    ks = kandidaten(p, stil, art)
+    if not ks:
+        return None
+    r = _random.Random(f"{stil}/{p.get('saat', 0)}/zweit")
+    nr = (int(z.get("klang_nr", 0)) + int(weiter)) % len(ks)
+    vel_, dauer_ = _spiel(p, z)
+    neu = regler(p, stil, art, r, klang_nr=nr, vel=vel_, dauer=dauer_, spanne=_spanne(z))
+    z.update(neu)
+    return z.get("klang") or None
 
 
 def setzen(p, stil=None, saat=None):
@@ -353,7 +669,8 @@ def setzen(p, stil=None, saat=None):
             Z, N = linie(p, m, "bogen", art, f"{stil}/{saat}/zweit/{art}", skala)
             if Z:
                 raus["bogen"][str(m)] = {"n": N, "s": _schritte(Z, N, skala), "zu": zu}
-    raus.update(regler(p, stil, art, r))
+    vel_, dauer_ = _spiel(p, raus)
+    raus.update(regler(p, stil, art, r, vel=vel_, dauer=dauer_, spanne=_spanne(raus)))
     p["zweit"] = raus
     return raus
 

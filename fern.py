@@ -2,7 +2,7 @@
 """
 Tekk-Maschine – Bedienung vom Handy: eine kleine Seite im WLAN (http://<zynthian>:8085), auch aus der Zynthian-Zentrale
 verlinkt. Start/Stop, Muster wechseln, Spuren stumm, Szenen, Übergang, Würfeln, Tempo, Filter, Live-Effekte, Kette hält,
-Eingang (Handpan).
+Eingang (Handpan), Melodie (Kurz ⇄ Bögen, zweite Stimme) und Mastering samt Synth-Helligkeit.
 
 Der Server läuft in einem eigenen Faden und fasst die Maschine nie selbst an: Befehle landen in einer Schlange, die
 die Oberfläche bei jedem Bild abarbeitet; der Stand wird viermal je Sekunde von der Oberfläche bereitgelegt.
@@ -33,7 +33,13 @@ def stand(app):
             "szenen": [s is not None for s in p["szenen"]], "filter": p["g"]["filter"], "vol": p["g"]["vol"], "stil": app.stil(), "stile": generator.STIL_NAMEN,
             "live": dict(app.live), "kette": app.e["lied"], "start": app.start_variation() if (not app.spielt() or app.wartet_auf_takt()) else -1,
             "wartet": app.wartet_auf_takt(), "ueb": bool(app.ueb), "rec": app.rec, "master": mastering.fern_stand(app),
-            "haelt": bool(getattr(app, "kette_haelt", False)), "eingang": eingang.an(app)}
+            "haelt": bool(getattr(app, "kette_haelt", False)), "eingang": eingang.an(app),
+            # Melodie: Spielmethode, zweite Stimme und ihr eigener Klang (am Handy ab 1.54)
+            "melodie": {"methode": M.spielmethode(p), "methoden": [[k, M.SPIELMETHODE_TEXT[k]] for k in M.SPIELMETHODEN],
+                        "bogen": (p.get("bogen") or {}).get("form", ""),
+                        "zweit": M.zweitstimme(p), "zweite": [[k, M.ZWEITSTIMME_TEXT[k]] for k in M.ZWEITSTIMME],
+                        "zweit_art": (p.get("zweit") or {}).get("art", ""),
+                        "zweit_klang": str((p.get("zweit") or {}).get("klang") or "").split("/")[-1]}}
 
 
 def ausfuehren(app, b):
@@ -70,7 +76,11 @@ def ausfuehren(app, b):
         app.kette_halten()
     elif c == "eingang":                                    # Eingang (Handpan) hörbar an/aus – dieselbe Einstellung wie am Gerät
         eingang.schalten(app, bool(b["an"]) if isinstance(b.get("an"), bool) else None)
-    elif c == "master":                                     # Mastering: an/aus, Lautheit, Wärme, Breite
+    elif c == "methode" and v in M.SPIELMETHODEN:           # Melodie: Kurz ⇄ Bögen (am Handy ab 1.54)
+        app.spielmethode_setzen(v)
+    elif c == "zweit" and v in M.ZWEITSTIMME:               # zweite Stimme: aus · im Drop · durchgehend
+        app.zweitstimme_setzen(v)
+    elif c == "master":                                     # Mastering: an/aus, Lautheit, Wärme, Breite, Synth-Helligkeit
         mastering.vom_handy(app, b)
     elif c in ("wlan_suchen", "wlan_verbinden"):              # WLAN: Netz wählen, Passwort mit der Handy-Tastatur
         netzwahl.vom_handy(app, c, b)
