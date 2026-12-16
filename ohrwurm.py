@@ -39,6 +39,8 @@ GEWICHT_LUFT = {"rhythmus": 0.08, "profil": 0.2, "akkord": 0.14, "kontur": 0.14,
 KANDIDATEN = 12                         # so viele Hooks würfelt die Engine je Track (bis 1.58: fünf)
 MINDEST = 0.62                          # so gut muss ein Kandidat mindestens sein, um in die engere Wahl zu kommen
 ABSTAND_ZUM_BESTEN = 0.10               # … und höchstens so viel schlechter als der beste
+RHYTHMUS_MINDEST = 0.35                 # … und sein Rhythmus muss wiederkehren
+KOPF_MINDEST = 0.45                     # … und sein Kopf muss zurückkommen
 AKKORD = (0, 2, 4)
 
 
@@ -250,11 +252,18 @@ def waehlen(kandidaten, saat_text, merkmale=None, gedaechtnis=None):
     der sich von den übrigen Kandidaten am stärksten unterscheidet. Alles fest je Saat – gleiche Saat und gleiches Gedächtnis
     geben denselben Track."""
     r = _random.Random(saat_text + "/ohrwurm")
-    punkte = [werte(k[0], k[1], k[2])["punkte"] + r.uniform(0.0, 0.04) for k in kandidaten]
+    alle_w = [werte(k[0], k[1], k[2]) for k in kandidaten]
+    punkte = [w["punkte"] + r.uniform(0.0, 0.04) for w in alle_w]
     if not punkte:
         return 0
     best = max(punkte)
     eng = [i for i, x in enumerate(punkte) if x >= max(MINDEST, best - ABSTAND_ZUM_BESTEN)]
+    # Wiedererkennung ist nicht verhandelbar: ein Haken, dessen Rhythmus nicht wiederkehrt und dessen Kopf nicht zurückkommt,
+    # ist kein Haken – egal wie verschieden er von den letzten Würfen ist (sonst verfehlen die sparsamen Stile die Pflicht
+    # „die Melodie ist ein Motiv“).
+    fest = [i for i in eng if alle_w[i]["rhythmus"] >= RHYTHMUS_MINDEST and alle_w[i]["kopf"] >= KOPF_MINDEST]
+    if len(fest) >= 2:
+        eng = fest
     if len(eng) < 3:                                       # zu streng: die drei besten
         eng = sorted(range(len(punkte)), key=lambda i: -punkte[i])[:min(3, len(punkte))]
     if not merkmale or len(merkmale) != len(kandidaten):

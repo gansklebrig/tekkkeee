@@ -875,7 +875,7 @@ STIL_LEADS = {
     "Tekk": [("Lead-Hook", 34), ("Hupe", 30), ("Oktav-Hook", 22), ("Echo-Antwort", 8), ("Glocken", 6)],
     "Hardtekk": [("Lead-Hook", 40), ("Hupe", 34), ("Oktav-Hook", 16), ("Echo-Antwort", 10)],
     "Ambient-Techno": [("Singend", 32), ("Glocken", 32), ("Echo-Antwort", 18), ("Tragend", 10), ("Hypno", 8)],
-    "Downtempo": [("Singend", 38), ("Glocken", 22), ("Loop-Motiv", 22), ("Klage", 10), ("Tragend", 8)],
+    "Downtempo": [("Singend", 40), ("Glocken", 28), ("Loop-Motiv", 24), ("Klage", 8)],
     "Dub": [("Melodica", 45), ("Echo-Antwort", 20), ("Singend", 15), ("Bläsersatz", 12), ("Glocken", 8)],
     "Dub-Techno": [("Glocken", 32), ("Singend", 26), ("Hypno", 26), ("Tragend", 10), ("Echo-Antwort", 6)],
     "Synthwave": [("Synth-Hook", 46), ("Synth-Arp", 32), ("Singend", 12), ("Glocken", 10)],
@@ -913,18 +913,22 @@ ROLL_STILE = ("Psytrance", "Dark Psy", "Psycore", "Hi-Tech")
 # A' offen · B' schließt · S Sequenz aufwärts · T Sequenz abwärts · U Umkehrung · K Krebs · L ausgedünnt · V verziert ·
 # R nur der Rhythmus auf einem Ton · D Diminution (zweimal halb so lang) · G Augmentation (doppelt so lang) · W um ein Achtel
 # versetzt · P Pause (ein ganzer Takt Stille – Pausen gehören zur Gestalt). Ab 1.59: aus drei bis vier Formen je Familie
-# wurden zehn bis zwölf.
+# wurden neun bis zwölf.
+# In den Familien mit sparsamen Melodien (techno, ruhig, welle) hat jede Form die Gestalt „A ? A ?“: Takt 1 und Takt 3 sind
+# immer das Motiv. Ohne diese Regel verfehlten Downtempo, Dub-Techno und Synthwave die Pflicht „die Melodie ist ein Motiv“
+# (gemessen: 2 bis 3 von 40 Würfen statt höchstens 2) – dort trägt die Melodie wenige Töne, und ein ausgedünnter oder
+# versetzter dritter Takt lässt das Motiv verschwinden.
 FORMEN = {
     "psy": [("A A A C", 20), ("A B A C", 20), ("A A' A C", 14), ("A S A C", 14), ("A K A C", 10), ("A A P C", 8),
             ("A B A W", 8), ("A L A S", 8), ("A V A C", 8), ("A A T C", 6), ("A R A C", 5), ("A D A C", 5)],
-    "techno": [("A A A A'", 24), ("A A A C", 20), ("A A' A A", 12), ("A A R A", 10), ("A P A A'", 8), ("A A L A", 8),
-               ("A W A A'", 8), ("A A A R", 6), ("A G A C", 5), ("A A K A", 5)],
+    "techno": [("A A A A'", 22), ("A A A C", 18), ("A A' A A", 12), ("A R A A'", 9), ("A P A A'", 9), ("A L A A'", 8),
+               ("A W A A'", 8), ("A G A C", 7), ("A K A A'", 7)],
     "tekk": [("A B A C", 22), ("A A' A C", 18), ("A B A B'", 16), ("A K A B'", 10), ("A V A C", 9), ("A A P C", 8),
              ("A S A C", 8), ("A B A W", 7), ("A D A C", 5), ("A L A S", 5)],
-    "ruhig": [("A B A C", 24), ("A B C A'", 14), ("A S A C", 16), ("A P A C", 10), ("A G A C", 10), ("A L A S", 8),
-              ("A B P C", 8), ("A V A C", 7), ("A K A C", 6), ("A A T C", 5)],
-    "welle": [("A B A C", 26), ("A A' A C", 16), ("A U A C", 12), ("A K A C", 9), ("A V A C", 9), ("A S A C", 8),
-              ("A B A W", 7), ("A L A S", 6), ("A A P C", 6), ("A G A C", 5)],
+    "ruhig": [("A B A C", 26), ("A S A C", 14), ("A P A C", 12), ("A G A C", 11), ("A L A C", 9), ("A V A C", 9),
+              ("A K A C", 7), ("A T A C", 7), ("A B A W", 5)],
+    "welle": [("A B A C", 24), ("A A' A C", 16), ("A U A C", 12), ("A K A C", 9), ("A V A C", 9), ("A S A C", 9),
+              ("A B A W", 7), ("A L A C", 7), ("A P A C", 7), ("A G A C", 6)],
     "hiphop": [("A A A C", 26), ("A A' A A", 16), ("A B A C", 14), ("A A P C", 10), ("A L A S", 8), ("A A R A", 8),
                ("A W A A'", 7), ("A V A C", 6), ("A D A C", 5), ("A K A C", 5)],
     "dub": [("A B A C", 28), ("A A' A C", 22), ("A A P C", 12), ("A L A C", 10), ("A V A C", 9), ("A K A C", 8),
@@ -1880,7 +1884,12 @@ def _kandidat(stil, saat, k, art, zitat, bau, skala, roll, neben, bass_toene, re
     pausen = float((reg or {}).get("pausen", 1.0))          # sparsame Charaktere mögen Formen mit einem Pausen-Takt
     gew = [w * (pausen if (" P" in f or f.endswith(" R") or " R " in f) else 1.0) for f, w in formen]
     form = ("A B A B" if motiv.takte >= 2 else "A A A A") if "Hypnose" in bau else r.choices([f for f, _ in formen], gew)[0]
-    form2 = r.choice([f for f, _ in formen if f != form] or [form])
+    # Die zweite Form („Voll 2“ spielt eine andere Form desselben Hooks) soll den Anfang teilen – sonst ist das Haupt-Motiv in
+    # den Variationen nicht mehr zu erkennen (gemessen an Downtempo: motiv_treue fiel auf 0,3, die Pflicht „die Melodie ist ein
+    # Motiv“ verfehlte 4 von 40 Würfen).
+    andere = [f for f, _ in formen if f != form]
+    nah = [f for f in andere if f.split()[:2] == form.split()[:2]] or [f for f in andere if f.split()[:1] == form.split()[:1]]
+    form2 = r.choice(nah or andere or [form])
     if "Hypnose" in bau:
         form2 = "A B A B'" if motiv.takte >= 2 else "A A A A'"
     ger = phrase(motiv, form, r, bool(zitat))
@@ -1939,6 +1948,14 @@ def _andeuten(p, stil, ger, kand, art_r, skala, lage, hoechstens=4):
     bass = mu["spuren"][4]
     neben = {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}
     noten = richten(noten, skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p), _akk_schritte(p))
+    # Nur Einsätze, die auch im Hook vorkommen (ab 1.59): seit der Haken nicht mehr immer auf der Eins beginnt, kann die Figur
+    # der Andeutung sonst neben dem Hook liegen – dann wäre es kein Wiedersehen, sondern ein zweiter Fremder.
+    mu2 = p["muster"][2] if len(p["muster"]) > 2 else None
+    if mu2:
+        hook_ein = {k for k in range(16) if mu2["spuren"][5][k]}
+        gleich = [n for n in noten if n["p"] in hook_ein]
+        if len(gleich) >= 2:
+            noten = gleich
     if len(noten) > hoechstens:                          # nie dichter, als die Energie des Intros erlaubt (Arrangeur) – die ersten Töne des Kopfs
         noten = richten(sorted(noten, key=lambda n: n["p"])[:hoechstens], skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p), _akk_schritte(p))
     if 2 <= len(noten) <= hoechstens:

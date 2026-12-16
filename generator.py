@@ -35,6 +35,10 @@ try:
 except ImportError:                      # pragma: no cover
     schliff = None
 try:
+    import ueberraschung                 # Überraschungen (ab 1.59): ein seltenes, gut gebautes Ereignis je Wurf
+except ImportError:                      # pragma: no cover (ältere Handy-Fassung ohne die Datei)
+    ueberraschung = None
+try:
     import bogen                         # lange Bögen und zweite Stimme (ab 1.44): letzter Schritt des Würfels – ändert am Track sonst nichts
     import zweit
 except ImportError:                      # pragma: no cover (Handy-Fassung, solange die Dateien dort noch nicht in der Liste stehen)
@@ -4452,6 +4456,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     _anschlag(p, stil, random.Random(f"{stil}/{saat}/anschlag"))
     _handschrift(p, stil, random.Random(f"{stil}/{saat}/handschrift"))
     _wobble(p, saat)
+    if ueberraschung is not None:                      # Überraschung: nach Melodie, Arrangeur und Liedform, vor dem Feinschliff
+        ueberraschung.anwenden(p, stil, saat)
     _charakter_feinheiten(p, stil)                     # Track-Charakter: Filterlage, Sättigung, Effekt-Anteil (vor dem Synth-Geschmack)
     _ruf_setzen(p)
     p["akt"] = 1
