@@ -96,7 +96,7 @@ with open(REFERENZ, encoding="utf-8") as f:
 ist = referenz_bauen()
 anders = [k for k in ref if ist.get(k) != ref[k]]
 pruef(len(ref) == 216 and not anders, "216 Würfe (18 Stile × 6 Saaten, frei und in D Moll): Note für Note der Track von 1.43 (Noten, Kette, Akkorde, Aufnahmen – "
-      "der Klang der Synth-Stimmen ist ab 1.46 mit Absicht wärmer)" + (f" – anders: {anders[:5]}" if anders else ""))
+      "der Klang der Synth-Stimmen ist ab 1.46 mit Absicht wärmer, die Psy-Familie und Hi-Tech deuten ab 1.49 im Intro wieder an)" + (f" – anders: {anders[:5]}" if anders else ""))
 b_, z_ = generator.bogen, generator.zweit
 ohne = []
 for stil in generator.STIL_NAMEN:
