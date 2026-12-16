@@ -1993,7 +1993,7 @@ def _klaenge_ruhig(r, projekt, stil, setz):
         setz(1, "Snare", nimm(["snare Satt"] if w_ < 0.45 else ["snare Boom Bap"], "snare/Rim"), "snare", mal=1.0, rev=0.3 * hall, dly=0.05)
     else:
         setz(1, "Rim" if d["ruhig"] >= 2 else "Snare", nimm(art["snare"], "snare/Rim"), "snare", mal=0.9, rev=0.35 * hall, dly=0.25 if d["ruhig"] >= 2 else 0.05)
-    setz(2, "Hat", nimm(art["hat"], "hat/Zu"), "hat", pan=-0.15, cut=0.9, var=0.2, sc=0.1)
+    setz(2, "Hat", nimm(art["hat"], "hat/Zu"), "hat", pan=-0.15, cut=0.95 if d["ruhig"] == 3 else 0.9, var=0.2, sc=0.1)
     setz(3, "Perc", nimm(RUHIG_PERC, "perc/Rim"), "perc", pan=0.2, rev=0.3 * hall, dly=r.choice([0, 0.2, 0.35]), var=0.2)
     baesse = [k for k in _da(DUB_BASS if d["ruhig"] == 2 else (DUBTECHNO_BASS if d["ruhig"] == 3 else RUHIG_BASS)) if hoehe(k, 24, 46)]
     satte = [k for k in _da(["bass Satt"]) if hoehe(k, 24, 46)]
@@ -2016,9 +2016,13 @@ def _klaenge_ruhig(r, projekt, stil, setz):
     if satt and breit and r.random() < 0.5:
         fl = breit
     dub = d["ruhig"] >= 2
+    # (Dub-Techno ab 1.41: der Akkord etwas offener – er war oft zu dumpf; ab 1.56 dazu Sättigung: der gefilterte Akkord ist der
+    #  Kern des Stils und braucht Obertöne zwischen 800 Hz und 3 kHz, sonst klingt der ganze Track dunkel und hohl in den
+    #  unteren Mitten. Gemessen lag die Präsenz in 2 von 12 Würfen unter dem Korridor, die unteren Mitten in einem weiteren.)
     setz(6, "Akkord" if dub else "Fläche", r.choice(fl) if fl else "perc/Handpan", "ton", mal=0.8 if dub else 0.7,
          rev=0.5 * hall, dly=0.75 if dub else 0.2, sc=(0.2 if satt else 0.35) if d["ruhig"] != 2 else 0.1, pan=0.12,
-         cut=(0.88 if d["ruhig"] == 3 else 0.8) if dub else 1.0)     # (Dub-Techno ab 1.41: der Akkord etwas offener – er war oft zu dumpf)
+         cut=(0.93 if d["ruhig"] == 3 else 0.8) if dub else 1.0,
+         **({"drive": 0.30} if d["ruhig"] == 3 else {}))
     setz(7, "FX", nimm(DUB_FX if d["ruhig"] == 2 else RUHIG_FX, "fx/Crash"), "fx", mal=0.7, rev=0.5, dly=0.5)
     projekt["g"].update(dly_fb=r.uniform(0.55, 0.72) if dub else 0.45, dly_time=r.choice([2, 3, 3]) if dub else r.choice([3, 4]))
     if satt:                                           # ein Hauch Band-Sättigung über allem: dichter, wärmer

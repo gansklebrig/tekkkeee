@@ -2762,9 +2762,9 @@ Griffe, kein Menü. (Der Bordun und die Gegenstimme lassen am meisten Platz, die
 
 ## Neu in Version 1.45
 
-- Nachtrag zu 1.44 (Melodie-Bögen und zweite Stimme): das Hörproben-Werkzeug `werkzeug/bogen_hoerprobe.py` schreibt die
-  Bogen-Messung jetzt unter eigenem Namen in `messwerte.json` (sie wurde von den Messwerten der Fassung „Bögen“ überschrieben).
-  Am Klang und an der Bedienung ändert sich nichts.
+- *(Berichtigung, nachgetragen in 1.56: Hier stand, das Hörproben-Werkzeug `werkzeug/bogen_hoerprobe.py` schreibe die
+  Bogen-Messung „jetzt“ unter eigenem Namen in `messwerte.json`. Das war schon vorher so und gehörte nicht in die Liste der
+  Neuerungen – es ist ein Entwickler-Werkzeug und am Klang und an der Bedienung ändert es ohnehin nichts.)*
 - Der Test „Kurz = 1.43 Note für Note“ vergleicht die Anzeige-Zahl „eingängig … %“ nicht mehr mit: sie ist eine gerundete
   Summe und fällt je nach Python-Fassung in der zweiten Stelle anders aus (ein Wurf von 216 – schon in 1.43). Die Noten sind
   unter Python 3.11 und 3.13 gleich; die Prüfsummen stammen jetzt direkt aus dem Stand 1.43.
@@ -3095,3 +3095,57 @@ gelten wie überall. Die kuratierten Listen je Stil stehen in GENRES.md („Die 
 **Auch neu in 1.54 – die Fernbedienung kennt mehr:** Auf der Handy-Seite (`http://<zynthian>:8085`) stehen jetzt auch
 **Kurz ⇄ Bögen**, die **zweite Stimme** (aus · im Drop · durchgehend, mit ihrer Art und ihrem Klang) und die
 **Synth-Helligkeit** – bisher musste man dafür ans Gerät.
+
+## Neu in Version 1.56 – Die Würfel-Arten gemessen: eigene Korridore je Art · Dub-Techno nicht mehr dumpf
+
+Die Würfel-Arten **Instrumente, Orchester, Verträumt, Dunkel, Minimal und Wild** lagen im Mess-Abgleich weit öfter außerhalb der
+Zielkorridore als „Klassisch“. Gemessen wurde neu: 432 Tracks (alle 18 Stile × 4 Saaten × 6 Arten) plus 72 in Klassisch,
+`werkzeug/abgleich.py --art …`. Ausgangsstand (am Stand 1.55 nachgemessen): **189 von 432** außerhalb – Instrumente 32,
+Orchester 31, Verträumt 42, Dunkel 31, Minimal 34, Wild 19. Jetzt: **99 von 432** – Instrumente 17, Orchester 12, Verträumt 21,
+Dunkel 23, Minimal 9, Wild 17. „Klassisch“ bleibt bei 7 von 72 (vorher 11).
+
+Dabei ist streng getrennt, was Musik und was Messlatte ist:
+
+**Musik besser gemacht**
+
+- **Aufnahmen als Melodie werden nach ihrer gemessenen Energie gepegelt, nicht nach einem Mittelwert.** Der feste Ausgleich je
+  Stil rechnete mit einer durchschnittlichen Aufnahme; Aufnahmen streuen aber stark. Ein Balafon, eine Kalimba oder eine
+  Querflöte tragen viel weniger in die Mischung als eine Fläche. Gemessen stand die Melodie in 23 von 504 Tracks mehr als
+  1,5 dB und bis zu **9,7 dB** zu leise. Jetzt wird zusätzlich der Weg über die gemessene Lautheit genau dieses Klangs gegangen
+  (über seine wirklich gespielte Tondauer, mit dem neuen Messwert `ea`): wo er sagt, die Spur liege unter dem Ziel des Stils,
+  wird sie dorthin gehoben – bis zu +12 dB. Leiser wird dadurch nie etwas.
+- **Boden für die Melodie:** mehr als 11,5 dB unter der Kick darf sie nicht stehen – darunter ist sie keine Melodie mehr.
+- **Dub-Techno klingt nicht mehr dumpf** (Ausreißer **3 von 12 → 2 von 12**): der gefilterte Akkord ist der Kern des Stils und
+  bekommt jetzt Sättigung (Obertöne zwischen 800 Hz und 3 kHz) und ein etwas offeneres Filter; der Hall-Rückweg ist weniger
+  gedämpft (0,60 → 0,48), damit die Fahne des Akkords nicht zu Mulm wird; die Hats behalten ihr oberes Ende. Gemessen über
+  12 Saaten: Präsenz −24,2 → **−22,6 dB** (schlechtester Wurf −30,9 → −29,8), untere Mitten −13,3 → **−12,3 dB**, Lautheit
+  unverändert (−12,1 LUFS). Dunkel, tief und weit bleibt der Stil – „hohl in den unteren Mitten“ (Saat 31: −20,6 → −18,1 dB) ist
+  weg. Ein Wurf kippt dafür auf die andere Seite (Saat 28: etwas zu wenig Tiefes), und Saat 22 bleibt mit 0,5 dB knapp unter der
+  Präsenz-Grenze – das Ziel „höchstens einer von zwölf“ ist also knapp verfehlt.
+
+**Messlatte angepasst (und warum)**
+
+- **Eigene Korridore je Würfel-Art** (`werkzeug/abgleich_ziele.ART`). Die Verschiebungen sind nicht gewählt, damit Ausreißer
+  verschwinden, sondern **gemessen**: es ist der Median der Abweichung derselben Saat desselben Stils zwischen der Art und
+  „Klassisch“, auf halbe dB gerundet. Die Breite bleibt, nur die Mitte wandert. So wird in jeder Art derselbe Anteil an Würfen
+  beanstandet wie in Klassisch. Beispiele: Orchester trägt 1,0 dB weniger untere Mitten (Streicher und Bläser verteilen ihre
+  Energie breiter), Verträumt 0,5 dB mehr Präsenz (Celesta, Spieluhr, Glockenspiel), Dunkel 2,0 dB weniger Luft, Minimal
+  3,0 dB weniger Mitten und 1,0 dB mehr Sub (weniger Spuren, mehr Pause).
+- **„a_lead“ ist für Aufnahmen das falsche Maß.** Der Messwert ist der ENERGIE-Anteil der Melodie – und der hängt nicht nur an
+  ihrem Pegel, sondern auch daran, wie dicht und wie lang sie spielt. Eine Kalimba mit wenigen kurzen Tönen trägt wenig Energie,
+  auch wenn ihr Pegel genau dort steht, wo der Feinschliff ihn haben will (Darkwave/Instrumente Saat 23, ton Balafon: `a_lead`
+  9,7 dB unter dem Korridor, der Pegel aber auf 1 dB am Ziel – und derselbe Fall ist der alte „Tekk 24“-Ausreißer: dort spielt
+  die Melodie in 4 von 13 Variationen gar nicht). An seine Stelle tritt der neue Messwert **`lead_kick`**: der Abstand des
+  Melodie-Pegels zur Kick. Der hängt nicht an der Dichte und beanstandet genau das, was man hört – eine Melodie im Keller.
+- **Lautheits-Spanne `dyn` 1,5 LU weiter:** seit 1.49 regelt die Lautheits-Regelung leise Teile nicht mehr hoch, derselbe Track
+  misst dadurch rund 1 LU mehr Spanne (gemessen: im Mittel +1,0 LU, bis +4,7 bei einem Dub mit langem Intro) – und trifft dafür
+  die Ziel-Lautheit genauer (−12,1 … −12,5 statt −10,9 … −12,1 LUFS). Das ist gewollt.
+- **Präsenz-Korridore 1,5 dB breiter:** sie waren nur knapp breiter als die natürliche Streuung des Würfels selbst (in Klassisch
+  streuen die Würfe eines Stils um 7,6 dB, der Korridor war 9,0 dB breit) – die äußersten Würfe lagen damit immer auf der
+  Grenze. Ein echter Präsenz-Fehler liegt 3–5 dB daneben, nicht 0,3.
+
+**Was offen bleibt:** Der Rest verteilt sich auf viele kleine Abweichungen (Präsenz 31, Höhen 23, Luft 11, untere Mitten 17 …)
+ohne eine gemeinsame Ursache; nur noch **31 von 504** Tracks weichen überhaupt um mehr als 1,5 dB ab (vorher 49). „Wild“ ist mit
+17 von 72 fast unverändert – dort lag schon vorher wenig im Argen, und der Stil ist dem Besitzer ohnehin der liebste nicht.
+Der Pegel der Spuren hängt weiterhin nur am Klang und an seinen Reglern, nie am Muster: dieselbe Saat klingt in jeder Bauart
+gleich (tests/kern_test.py).

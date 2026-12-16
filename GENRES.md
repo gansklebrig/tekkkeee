@@ -144,6 +144,20 @@ nach links drehen = **raus** – dann wechselt sie sofort auf die nächste passe
 wechselt). Im Bewertungs-Tagebuch steht sie als neunter Eintrag im Feld `klaenge` und zusätzlich unter `zweit`; ältere
 Einträge haben dort acht Einträge und bleiben lesbar.
 
+## Für alle Stile: Die Würfel-Arten haben eigene Korridore (ab 1.56)
+
+Die Zielkorridore des Mess-Abgleichs sind an „Klassisch“ gemessen – dort spielt in den meisten Stilen ein Synth die Melodie. In
+den Würfel-Arten Instrumente, Orchester, Verträumt, Dunkel, Minimal und Wild spielt dort eine Aufnahme, und die klingt messbar
+anders. Die Verschiebungen je Art (`werkzeug/abgleich_ziele.ART`) sind der gemessene Median der Abweichung derselben Saat
+desselben Stils gegen „Klassisch“ (432 Tracks): Orchester −1,0 dB untere Mitten und Mitten (Streicher und Bläser verteilen ihre
+Energie breiter), Instrumente −0,5 dB untere Mitten und +0,5 dB Höhen/Luft (Saiten, Tasten, Glocken), Verträumt +0,5 dB Präsenz
+und Höhen (Celesta, Spieluhr, Glockenspiel), Dunkel −1,0 dB Höhen und −2,0 dB Luft, Minimal −3,0 dB Mitten, −1,5 dB Präsenz und
+untere Mitten, dafür +1,0 dB Sub und +0,5 dB Bass und Tiefes (weniger Spuren, mehr Pause), Wild −0,5 dB Luft.
+
+Dazu: Der **Energie-Anteil der Melodie** („a_lead“) ist für eine Aufnahme kein brauchbares Maß – er hängt auch daran, wie dicht
+und wie lang sie spielt. Eine Kalimba mit wenigen kurzen Tönen trägt wenig Energie, auch wenn ihr Pegel stimmt. An seiner Stelle
+steht der **Pegel-Abstand der Melodie zur Kick** („lead_kick“, höchstens 14 dB darunter) – der hängt nicht an der Dichte.
+
 ## Für alle Stile: Melodie und Bass
 
 - **Melodie = Motiv.** Ein kurzer Haken, der wiederkehrt (Frage und Antwort, Sequenz); auf den betonten Zählzeiten stehen
@@ -624,6 +638,10 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
 - **Tempo** 114–124 BPM · **Mastering** `Weit`
 - **Pflicht:** gerade, weiche Kick · **Dub-Akkorde neben dem Schlag** mit langem Echo · viel Hall
 - **Geschärft in 1.41:** der Akkord ist der Puls – jede Figur schlägt je Takt mindestens zweimal neben dem Schlag (Offbeat-Achtel, drei versetzte Schläge, „und“ nach Zwei und Vier …), ein Schlag betont, die anderen leiser; vorher fiel oft nur ein Schlag je Takt (hohl in den unteren Mitten). Bass nur tief und rund (Sub, Dub, Warm, Reese weich, FM tief, E-Bass – kein Kontrabass, kein Jazzbass) mit etwas Sättigung; Melodie ein Ton im Echo (Tasten, Glöckchen, Schlagwerk, Zupfer – keine Solo-Bläser); Akkord etwas offener, Hats und Akkord 1–1,5 dB weiter vorn.
+- **Geschärft in 1.56:** der gefilterte Akkord bekommt **Sättigung** (Obertöne zwischen 800 Hz und 3 kHz) und ein etwas
+  offeneres Filter, der **Hall-Rückweg** ist weniger gedämpft (0,60 → 0,48 – die Fahne des Akkords soll Obertöne behalten, nicht
+  zu Mulm werden), die **Hats** behalten ihr oberes Ende. Gemessen über 12 Saaten: Präsenz −24,2 → −22,6 dB, untere Mitten
+  −13,3 → −12,3 dB, Tracks außerhalb der Korridore 3 → 2 von 12, Lautheit unverändert. Dunkel, tief und weit bleibt der Stil.
 - **Verbote:** Psy-Effekt · Acid-Linie · Bauarten Halbzeit und Bruch
 - **Übergänge:** Kaskade, Abbau, Nebel
 - **Mischung · Raum · Breite · Timing (ab 1.39):** tief und dunkel – die Akkorde sind der Klang des Stils und stehen jetzt 7 dB weiter vorn im großen, gedämpften Raum; die Kick weich darunter. *Pegel gegen die Kick (dB):* Snare −10,0 · Hats −14,5 · Bass −4,0 · Melodie −10,5 · Akkorde/Fläche −8,5. *Raum:* Vorverzögerung 28 ms, Hochpass 180 Hz, Ducking 35 %, Dämpfung 60 %, Hats 10 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 55 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* leicht zurückgelehnt – Snare, Hats, Percussion bis 2,0 ms später.

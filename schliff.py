@@ -46,7 +46,9 @@ RAUM = {
     "Psycore":        dict(vor=18, hp=330, duck=0.60, daempf=0.40, hat=0.04, breite=(0.30, 0.50, 0.60), zeit=0.0),
     "Downtempo":      dict(vor=22, hp=170, duck=0.25, daempf=0.55, hat=0.10, breite=(0.40, 0.55, 0.55), zeit=4.0),
     "Dub":            dict(vor=34, hp=200, duck=0.20, daempf=None, hat=0.08, breite=(0.30, 0.40, 0.50), zeit=5.0),
-    "Dub-Techno":     dict(vor=28, hp=180, duck=0.35, daempf=0.60, hat=0.10, breite=(0.35, 0.50, 0.55), zeit=2.0),
+    # (ab 1.56) Dub-Techno: der Hall-Rückweg war mit 0,60 so gedämpft, dass die Fahne des Akkords nur noch Mulm war – der Stil lebt
+    # vom gefilterten Akkord MIT Echo- und Hall-Fahne. 0,48 lässt der Fahne Obertöne, der Raum bleibt groß und weit.
+    "Dub-Techno":     dict(vor=28, hp=180, duck=0.35, daempf=0.48, hat=0.10, breite=(0.35, 0.50, 0.55), zeit=2.0),
     "Synthwave":      dict(vor=24, hp=200, duck=0.30, daempf=0.40, hat=0.08, breite=(0.30, 0.30, 0.40), zeit=0.5),
     "Darkwave":       dict(vor=28, hp=200, duck=0.30, daempf=0.50, hat=0.08, breite=(0.30, 0.30, 0.40), zeit=0.5),
     "Hip-Hop":        dict(vor=10, hp=220, duck=0.30, daempf=0.55, hat=0.06, breite=(0.30, 0.40, 0.45), zeit=5.0),
@@ -337,6 +339,29 @@ def _bass_unten(p, stil, fam):
         q["sub"] = round(max(float(q.get("sub", 0)), 0.45 if fam in ("dub", "ruhig", "hiphop") else 0.3), 2)
 
 
+# Eine Aufnahme als Melodie oder Akkord steht bewusst etwas unter dem Ziel des Stils: ein echtes Instrument trägt breiter und
+# länger als ein Synth-Lead (so schon seit 1.41, dort als Teil von SAMPLE_NACH).
+AUFNAHME_UNTER = {"lead": -2.5, "stab": -4.0}
+MELODIE_BODEN = -11.5                                   # so tief darf die Melodie höchstens unter der Kick stehen (ab 1.56)
+
+
+NENN_SCHRITTE, NENN_VEL = 4, 100                        # ein Viertel bei vollem, nicht übertriebenem Anschlag
+
+
+def _spur_pegel(p, t):
+    """Wo eine Sample-Spur nach dem Feinschliff liegen wird (dBFS, wie p_… misst): gemessene Klang-Energie über ihre Tondauer,
+    ihr Regler und ihre Anschlagstärke. None für Synths und unvermessene Klänge.
+
+    Gerechnet wird mit einer NENN-Tondauer (ein Viertel beim Tempo des Stils) und einem Nenn-Anschlag, nicht mit den Tönen, die
+    gerade dastehen: der Pegel einer Spur darf nur am Klang und an seinen Reglern hängen, nicht am Muster – sonst klänge
+    dieselbe Saat in jeder Bauart anders (tests/kern_test.py hält das fest)."""
+    sp = p["spuren"][t]
+    if float(sp["p"].get("typ", 0)) >= 0.5 or klang is None:
+        return None
+    pg = klang_pegel_bei(klang.merkmal(_kennung(sp)) or {}, schritt_sek(p) * NENN_SCHRITTE)
+    return None if pg is None else pg + _db(float(sp["p"].get("vol", 0.8))) + 40.0 * math.log10(NENN_VEL / 127.0)
+
+
 def _pegel(p, stil):
     """Jede Spur auf ihren Platz gegen die Kick: ein fester Ausgleich je Stil und Rolle (TRIMM für Synths, TRIMM_S für Samples) auf den
     Pegel, den der Würfel nach dem Gehör gesetzt hat. Danach alle gemeinsam so, dass kein Pegel über VMAX liegt – es zählen nur die
@@ -351,12 +376,31 @@ def _pegel(p, stil):
         d = (TRIMM if synth else TRIMM_S).get(stil, {}).get(rolle)
         if d is None:
             continue
+        oben = 8.0
         if rolle == "bass" and not synth:
             # ein Bass, der lange steht (808, Sub), trägt bei gleichem Pegel viel mehr Energie in die Mischung als ein gezupfter
             # (Kontrabass, E-Bass): der eine tritt zurück, der andere kommt vor. „e − ew“ ist die wirksame Dauer des Klangs.
             m = klang.merkmal(_kennung(sp)) or {}
             if m.get("e") is not None and m.get("ew") is not None:
                 d += max(-6.0, min(2.5, -0.75 * (float(m["e"]) - float(m["ew"]) + 4.0)))
+        if rolle in ("lead", "stab") and not synth:
+            # (ab 1.55) Der feste Ausgleich je Stil rechnet mit einer DURCHSCHNITTLICHEN Aufnahme. Aufnahmen streuen aber stark:
+            # ein Balafon, eine Kalimba oder eine Querflöte tragen viel weniger Energie in die Mischung als eine Fläche, und sie
+            # schwingen zum Teil langsam ein. Gemessen stand die Melodie in 23 von 504 Tracks mehr als 1,5 dB und bis zu 9,7 dB
+            # zu leise – fast immer ein kurzer, leiser Klang (ton Balafon, ton Kalimba, saite Nylon, blas Querflöte).
+            # Darum zusätzlich der Weg über die gemessene Lautheit DIESES Klangs: wo er sagt, die Spur liege unter dem Ziel des
+            # Stils, wird sie dorthin gehoben. Leiser wird dadurch nie etwas – was heute stimmt, bleibt, wie es ist.
+            ist, kick_p = _spur_pegel(p, t), _spur_pegel(p, 0)
+            z_ = ZIEL.get(stil, {}).get(rolle)
+            if ist is not None and kick_p is not None and z_ is not None:
+                # Boden (ab 1.56): mehr als MELODIE_BODEN dB unter der Kick ist eine Melodie keine Melodie mehr. In Dub-Techno
+                # liegt das Ziel des Stils bei −10,5 dB; mit dem Abschlag für Aufnahmen käme die Melodie auf −13 (gemessen:
+                # Saat 26 und 27 genau dort) und ist kaum noch zu hören.
+                soll = kick_p + z_ + AUFNAHME_UNTER.get(rolle, 0.0)
+                if rolle == "lead":
+                    soll = max(soll, kick_p + MELODIE_BODEN)
+                d = max(d, min(12.0, soll - ist))
+                oben = 12.0
         if rolle == "fx" and sp.get("name") != "Schicht":
             d = min(d, 0.0)                             # Effekte werden nie hochgezogen (Rauschen bleibt Hintergrund) – nur die zweite Flächen-Schicht
         if sp.get("name") in (p.get("ausreisser") or ()):
@@ -365,7 +409,7 @@ def _pegel(p, stil):
             d += lead_ausgleich(q)
         if stil == "Dub" and t == 3 and sp.get("name") == "Bubble":
             continue
-        aend[t] = max(-9.0, min(8.0, d))
+        aend[t] = max(-9.0, min(oben, d))
     if not aend:
         return
     # gemeinsam verschieben: was über VMAX käme, holt alle anderen (auch die Kick) entsprechend herunter
