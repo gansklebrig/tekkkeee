@@ -4452,7 +4452,9 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     _gehalten_binden(p, stil)
     if stil != "Dub":
         _handschrift_muster(p, stil, random.Random(f"{stil}/{saat}/handschrift-muster"))
-    _feinschliff(p, stil)
+    if ueberraschung is not None:                      # Überraschung (ab 1.59): nach Melodie, Arrangeur, Liedform und Handschrift –
+        ueberraschung.anwenden(p, stil, saat)          # aber VOR dem Feinschliff, damit Hochpass, Pegel und Raum auch für die
+    _feinschliff(p, stil)                              # neuen Variationen stimmen (eine Mediante rückt Töne nach unten)
     if stil == "Dub":                                  # Dub: Mischpult-Bewegungen und das zurückgelehnte Timing (dub.py)
         dub.fertig(p, saat)
     else:
@@ -4460,8 +4462,6 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     _anschlag(p, stil, random.Random(f"{stil}/{saat}/anschlag"))
     _handschrift(p, stil, random.Random(f"{stil}/{saat}/handschrift"))
     _wobble(p, saat)
-    if ueberraschung is not None:                      # Überraschung: nach Melodie, Arrangeur und Liedform, vor dem Feinschliff
-        ueberraschung.anwenden(p, stil, saat)
     _charakter_feinheiten(p, stil)                     # Track-Charakter: Filterlage, Sättigung, Effekt-Anteil (vor dem Synth-Geschmack)
     _ruf_setzen(p)
     p["akt"] = 1

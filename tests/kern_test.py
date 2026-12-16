@@ -177,10 +177,13 @@ for stil in generator.STIL_NAMEN:
         for saat in range(1, 9):
             pf = generator.erzeugen(stil, saat=9500 + saat, form=form_)
             k_, n_ = pf["kette"], pf["kette_n"]
-            if not (pf["form"] == form_ and all(a_ != b_ for a_, b_ in zip(k_, k_[1:])) and (8 <= len(k_) <= 16 or form_ == "Bogen") and k_[-1] == 11 and len(k_) == len(n_)
+            # ab 1.59: eine Überraschung darf den Variations-Platz 13 in die Kette legen (ueberraschung.py) – die Muster 0–12
+            # bleiben davon unberührt, und die Kette bleibt eine gültige Kette.
+            if not (pf["form"] == form_ and all(a_ != b_ for a_, b_ in zip(k_, k_[1:])) and (8 <= len(k_) <= 17 or form_ == "Bogen") and k_[-1] == 11 and len(k_) == len(n_)
                     and any(m_ in (9, 12) for m_ in k_) and all(x_ == 1 for m_, x_ in zip(k_, n_) if m_ in (9, 12))
                     and all(not modell.muster_leer(pf["muster"][m_]) for m_ in k_)
-                    and pf["muster"] == generator.erzeugen(stil, saat=9500 + saat, form="Bogen")["muster"]):
+                    and all(m_ <= 13 for m_ in k_)
+                    and pf["muster"][:13] == generator.erzeugen(stil, saat=9500 + saat, form="Bogen")["muster"][:13]):
                 _ffehl.append((stil, form_, saat, k_))
     for saat in range(60):
         _fges[fam].add(generator.erzeugen(stil, saat=9600 + saat)["form"])
@@ -188,8 +191,8 @@ for stil in generator.STIL_NAMEN:
             f_ = generator.erzeugen(stil, saat=9600 + saat, art=art_)["form"]
             _fart[(art_, "ruhig" if f_ in generator.FORM_RUHIG else "drang" if f_ in generator.FORM_DRANG else "")] += 1
 pruef(not _ffehl, f"jede Liedform in jedem Stil: 8–16 Abschnitte, nichts doppelt hintereinander, Aufbau einmal, endet im Outro, Muster unberührt {_ffehl[:2] if _ffehl else ''}")
-pruef(all(3 <= len(v) for v in _fges.values()) and all(4 <= len(v) <= 6 for v in generator.FORM_VORRAT.values()),
-      "je Stil vier bis sechs eigene Liedformen, je Familie mindestens drei gewürfelt: " + ", ".join(f"{f_} {len(v)}" for f_, v in _fges.items()))
+pruef(all(6 <= len(v) for v in _fges.values()) and all(10 <= len(v) <= 16 for v in generator.FORM_VORRAT.values()),
+      "je Stil zehn bis sechzehn eigene Liedformen, je Familie mindestens sechs gewürfelt (ab 1.59): " + ", ".join(f"{f_} {len(v)}" for f_, v in _fges.items()))
 pruef(_fart[("Minimal", "ruhig")] > 2 * _fart[("Minimal", "drang")] and _fart[("Wild", "drang")] > 2 * _fart[("Wild", "ruhig")],
       f"die Würfel-Art lenkt die Form: Minimal ruhig {_fart[('Minimal', 'ruhig')]} / drängend {_fart[('Minimal', 'drang')]}, Wild {_fart[('Wild', 'ruhig')]} / {_fart[('Wild', 'drang')]}")
 
@@ -198,8 +201,11 @@ for stil in generator.STIL_NAMEN:
     p = generator.erzeugen(stil, saat=7)
     pruef(generator.erzeugen(stil, saat=7) == p, "gleiche Saat = gleicher Track")
     voll = [modell._packen(p)["muster"][i]["spuren"] for i in range(13)]
-    pruef(all(not modell.muster_leer(p["muster"][i]) for i in range(13)) and all(modell.muster_leer(p["muster"][i]) for i in range(13, 16))
-          and len({str(v) for v in voll}) == 13 and modell._entpacken(modell._packen(p)) == p, "dreizehn verschiedene Muster (zwölf + zweiter Aufbau auf D1), D2–D4 frei, speicherbar")
+    # ab 1.59: D2 (Platz 13) kann eine Überraschung tragen (ueberraschung.py) – D3 und D4 bleiben frei für eigene Kopien
+    pruef(all(not modell.muster_leer(p["muster"][i]) for i in range(13)) and all(modell.muster_leer(p["muster"][i]) for i in range(14, 16))
+          and (modell.muster_leer(p["muster"][13]) or p.get("ueberraschung"))
+          and len({str(v) for v in voll}) == 13 and modell._entpacken(modell._packen(p)) == p,
+          "dreizehn verschiedene Muster (zwölf + zweiter Aufbau auf D1), D2 frei oder Überraschung, D3–D4 frei, speicherbar")
     pruef(all(a_ != b_ for a_, b_ in zip(p["kette"], p["kette"][1:])) and 8 <= len(p["kette"]) <= 16 and p["kette"][-1] == 11
           and all(not modell.muster_leer(p["muster"][m_]) for m_ in p["kette"]), f"Kette: {len(p['kette'])} Abschnitte, nichts doppelt hintereinander, endet im Outro")
     kn_ = list(zip(p["kette"], p["kette_n"]))

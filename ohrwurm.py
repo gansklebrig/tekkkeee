@@ -36,9 +36,13 @@ SOLL = {"lang": ((1.0, 5.0), (0.0, 0.6), 2), "hook": ((2.5, 9.0), (0.2, 0.7), 3)
 GEWICHT = {"rhythmus": 0.17, "profil": 0.17, "akkord": 0.12, "kontur": 0.11, "gipfel": 0.09, "atem": 0.10, "form": 0.11, "kopf": 0.13}
 # „luft“ (Dub: ein Ruf, dann antwortet das Echo): die Wiederholung macht das Echo, nicht die Phrase – Rhythmus-Wiederkehr zählt weniger
 GEWICHT_LUFT = {"rhythmus": 0.08, "profil": 0.2, "akkord": 0.14, "kontur": 0.14, "gipfel": 0.1, "atem": 0.16, "form": 0.08, "kopf": 0.1}
-KANDIDATEN = 12                         # so viele Hooks würfelt die Engine je Track (bis 1.58: fünf)
-MINDEST = 0.62                          # so gut muss ein Kandidat mindestens sein, um in die engere Wahl zu kommen
-ABSTAND_ZUM_BESTEN = 0.10               # … und höchstens so viel schlechter als der beste
+# Gemessen (werkzeug/vielfalt.py, sechs Stile, je 16 Würfe): mit zwölf Kandidaten, Mindest-Güte 0,62 und einem Fenster von 0,10
+# lag die Eingängigkeit im Mittel bei 90,8 %, mit 24 Kandidaten, 0,78 und 0,045 bei 93,0 % – bei **gleicher** Vielfalt (42,8 %).
+# Die Vielfalt kommt also nicht aus einer weichen Auswahl, sondern aus mehr Material (Motive, Formen, Charaktere, Lead-Arten);
+# die Auswahl darf darum streng bleiben. Ein Wurf kostet dabei rund 90 ms – wie mit fünf Kandidaten.
+KANDIDATEN = 24                         # so viele Hooks würfelt die Engine je Track (bis 1.58: fünf)
+MINDEST = 0.78                          # so gut muss ein Kandidat mindestens sein, um in die engere Wahl zu kommen
+ABSTAND_ZUM_BESTEN = 0.045              # … und höchstens so viel schlechter als der beste
 RHYTHMUS_MINDEST = 0.35                 # … und sein Rhythmus muss wiederkehren
 KOPF_MINDEST = 0.45                     # … und sein Kopf muss zurückkommen
 AKKORD = (0, 2, 4)

@@ -16,6 +16,15 @@ Akkord-Dichte und -Lage, Hall und Echo, Mischpult-Bewegungen, Klang der Melodie 
 Lied-Kette, so oft gewichtet, wie sie gespielt werden. Messen ohne Test: `python3 werkzeug/genre_messen.py`, Bass-Fülle am
 echten Klang: `python3 werkzeug/genre_klang.py`.
 
+Seit 1.59 hat jeder Stil **zehn bis sechzehn Liedformen** statt vier. Zu seinen eigenen Formen kommen in jedem Stil (mit dem
+Namen, den er für seinen vollen Teil benutzt – „Drop“, „Höhepunkt“, „Refrain“, „Hook“): **Sofort voll** (kein Intro, kein
+Aufbau) · **Falscher Drop** (der erste bricht nach vier Takten ab) · **Später Drop** (zwei Drittel Groove) · **Zwei Gipfel** ·
+**Treppe** (drei Drops, jeder größer) · **Mini-Drop** (sehr langer Aufbau, winziger Drop, dann der große) · **Spiegel** ·
+**Tunnel** (ein langer Tunnel, ein Drop, kein Breakdown) · **Dreisatz** · **Flucht** (lauter kurze Teile); die ruhigen Stile
+dazu **Durchlauf** (kein Drop, kein Breakdown) und **Insel** (in der Mitte eine Ambient-Insel). Dadurch liegt der **erste Drop**
+je Stil an mindestens sechs (meist zehn bis dreizehn) verschiedenen Stellen statt an vier. Dub bekommt eigene zusätzliche
+Folgen, weil seine Variationen Mischpult-Zustände sind.
+
 Das Feld **Mastering** nennt das Profil der Summen-Kette im Ton-Kern (EQ, Kompressor, Sättigung, Begrenzer – siehe `mastering.py`);
 es steht im Würfel unter `STILE[stil]["mastering"]` und in jedem Projekt unter `p["mastering"]`.
 
@@ -158,6 +167,75 @@ Dazu: Der **Energie-Anteil der Melodie** („a_lead“) ist für eine Aufnahme k
 und wie lang sie spielt. Eine Kalimba mit wenigen kurzen Tönen trägt wenig Energie, auch wenn ihr Pegel stimmt. An seiner Stelle
 steht der **Pegel-Abstand der Melodie zur Kick** („lead_kick“, höchstens 14 dB darunter) – der hängt nicht an der Dichte.
 
+## Für alle Stile: Vielfalt (ab 1.59)
+
+Zwei Würfe desselben Stils sollen sich deutlich unterscheiden – in Melodie, Aufbau und Charakter –, ohne den Stil zu verlassen.
+Gemessen wird das mit `python3 werkzeug/vielfalt.py` (fünf Dimensionen, paarweise Abstände, dazu die Liste „was ist in fast
+jedem Wurf gleich“). Pflicht und Verbote der Stile gehen immer vor.
+
+### Track-Charakter (`charakter.py`)
+
+Jeder Wurf bekommt eine **Persönlichkeit** – einen Punkt in fünf Achsen (je −1 … +1): *sparsam ↔ dicht* ·
+*hypnotisch ↔ erzählend* · *dunkel ↔ schimmernd* · *ruhig ↔ wild* · *roh ↔ poliert*. Sie steht in der Wurfkarte.
+
+| Charakter | was er macht |
+|---|---|
+| **Sog** | kreist um wenige Töne und zieht nach unten |
+| **Katakombe** | sparsam, finster, viel Platz zwischen den Schlägen |
+| **Maschinenraum** | dicht und hypnotisch, alles greift ineinander |
+| **Gewitter** | dicht, dunkel und außer sich |
+| **Fieber** | schnell, hell und ohne Ruhe |
+| **Erzähler** | entwickelt eine Linie von vorn bis hinten |
+| **Schimmer** | hell, weich, fast schwebend |
+| **Weite** | wenige Töne, viel Raum, langer Atem |
+| **Karussell** | dreht sich, hüpft und wechselt ständig die Farbe |
+| **Predigt** | dunkel und erzählend, eine Stimme führt |
+| **Werkbank** | roh zusammengeschraubt, wiederholt sich gern |
+| **Glut** | dunkel und warm, glimmt vor sich hin |
+| **Flirren** | hell, dicht und nervös |
+| **Scherbe** | scharfkantig, löchrig, unberechenbar |
+
+Je Stil gilt eine eigene Liste mit Gewichten (keiner über 25 %), und nie kommt derselbe wie in den letzten zwei Würfen. Der
+Charakter stellt: Melodie-Dichte · wie voll die ruhigen Teile sind · Tempo innerhalb der Spanne des Stils · die Gewichtung der
+Liedformen (ruhig ↔ drängend, wenige ↔ viele Teile) · Bogenlänge · Fill-Häufigkeit · Filterlage der tonalen Stimmen (±0,055,
+und damit auch die Synth-Sorte) · Sättigung · Hall- und Echo-Anteil · wie sehr die Drums leben · wie oft der Haken nicht auf
+der Eins beginnt · Pausen als Gestaltmittel.
+
+### Lage und Einsatz des Hakens
+
+Der Haken beginnt auf dem **Grundton** (50 %), der **Terz** (30 %) oder der **Quinte** (20 %) – alles Akkordtöne, die Linie
+bleibt in der Harmonie – und setzt auf der **Eins**, im **Auftakt** (zwei bis vier Sechzehntel davor, im Schleifen-Raster also
+am Ende), **nach der Eins** oder **synkopiert** ein. Ein Zitat behält seine eigene Gestalt.
+
+### Phrasen-Formen und Motiv-Verwandlungen
+
+Eine Phrase sind vier Takte, je Takt ein Baustein: **A** das Motiv · **B** sein zweiter Takt · **C** die Antwort (schließt) ·
+**A'** offen · **B'** schließt · **S** Sequenz aufwärts · **T** Sequenz abwärts · **U** Umkehrung · **K** Krebs (der Takt
+rückwärts) · **L** ausgedünnt (nur die Viertel, dafür länger) · **V** verziert (Nebennote vor dem gehaltenen Ton) · **R** nur
+der Rhythmus auf einem Ton · **D** Diminution (zweimal halb so lang) · **G** Augmentation (doppelt so lang) · **W** um ein
+Achtel versetzt · **P** ein ganzer Takt Pause. Aus drei bis vier Formen je Familie wurden neun bis zwölf.
+
+In den Familien mit **sparsamen** Melodien (techno, ruhig, welle) hat jede Form die Gestalt **„A ? A ?“** – Takt 1 und Takt 3
+sind immer das Motiv. Ohne diese Regel verfehlten Downtempo, Dub-Techno und Synthwave die Pflicht „die Melodie ist ein Motiv“:
+dort trägt die Melodie wenige Töne, und ein ausgedünnter oder versetzter dritter Takt lässt das Motiv verschwinden.
+
+### Auswahl mit Abstand statt Maximum
+
+Die Engine würfelt **24** Hook-Kandidaten (bis 1.58: fünf). In die engere Wahl kommt, wer die **Mindest-Güte** 0,78 erreicht,
+höchstens 0,045 unter dem besten liegt **und** dessen Rhythmus wiederkehrt (≥ 0,35) und dessen Kopf zurückkommt (≥ 0,45).
+Daraus gewinnt der, der sich vom **Gedächtnis der letzten zwölf Würfe** dieses Stils am stärksten unterscheidet
+(Hook-Einsätze, Kontur, Motiv, Lead-Art, Lage, Einsatz – `gedaechtnis.py`). Der Würfel liest das Gedächtnis nur; geschrieben
+wird es in der Oberfläche, nachdem ein Wurf auf dem Tisch liegt – darum gilt weiterhin „gleiche Saat = gleicher Track“.
+
+### Überraschungen (`ueberraschung.py`)
+
+Etwa jeder sechste Wurf bekommt **ein** seltenes Ereignis (Einstellung „Überraschungen: aus · selten · öfter“, ab Werk
+„selten“): *Stille vor dem Drop* · *Kick aus* · *Halbtempo* · *Taktart* (vier Durchläufe in Dreivierteln) · *Mediante* ·
+*Melodie allein* (eine Oktave höher) · *Rückwärts* · *Stotter-Fill* · *Nur Percussion*. Jede sitzt **taktgenau** auf einer
+Grenze der Lied-Kette, ist **nie lauter als der Drop** (sie nimmt weg oder verschiebt, sie legt nie eine Spur dazu), gilt nur
+in den Stilen, zu denen sie passt (Dub bekommt keine – dort ist die Kette eine genaue Folge von Mischpult-Zuständen), und es
+gibt höchstens eine je Wurf. Sie belegt den Variations-Platz **D2** und bekommt dort einen Namen; D3 und D4 bleiben frei.
+
 ## Für alle Stile: Melodie und Bass
 
 - **Melodie = Motiv.** Ein kurzer Haken, der wiederkehrt (Frage und Antwort, Sequenz); auf den betonten Zählzeiten stehen
@@ -246,31 +324,46 @@ den Bass auf einem Schlag höchstens 1 % – Dark Psy darf reiben, gezählt, hö
 Gewürfelt nach Gewicht; die Bauarten Erzähler, Lauf, Arpeggio, Weite und Gesang wählen die passende Lead-Art. Spielt ein Instrument
 (Aufnahme) die Melodie, bleiben die schnellen Figuren dem Synth.
 
+Ab 1.59 hat jeder Stil mindestens **vier** Lead-Arten, die auch eine **Aufnahme** spielen kann (in den Würfel-Arten mit
+Aufnahme – zusammen rund 84 % der Würfe – blieben in Dark Psy sonst nur drei übrig), und die Gewichte sind flacher. Neu als
+„auch für Instrumente“ gelten **Kletterer** und **Hypno**: ein chromatisches Klettermotiv und eine Sequenz aus ein bis drei
+Tönen kann jedes Instrument spielen. Dieselbe Lead-Art kommt nicht gleich wieder (×0,12 direkt danach, ×0,5 in den letzten
+drei Würfen – Gedächtnis in `gedaechtnis.py`).
+
 | Stil | Lead-Arten |
 |---|---|
-| Psytrance | Rolling-Arp (22) · Acid-Riff (18) · Ruf (14) · Oktav-Hook (16) · Echo-Antwort (14) · Gate-Pad (8) |
-| Psy-Bounce | Acid-Riff (26) · Oktav-Hook (26) · Echo-Antwort (18) · Hupe (14) · Rolling-Arp (16) |
-| Dark Psy | Stab-Reibung (26) · Kletterer (24) · Rückwärts (16) · Echo-Antwort (12) · Ruf (12) · Rolling-Arp (10) |
-| Psycore | Raser (45) · Tragend (40) · Ruf (15) |
-| Hi-Tech | Zwitscher (54) · Oktav-Hook (22) · Rolling-Arp (8) · Echo-Antwort (16) |
-| Techno | Hypno (60) · Echo-Antwort (20) · Oktav-Hook (20) |
-| Acid | Acid-Riff (80) · Hypno (20) |
-| Tekk | Lead-Hook (40) · Hupe (35) · Oktav-Hook (25) |
-| Hardtekk | Lead-Hook (45) · Hupe (40) · Oktav-Hook (15) |
-| Ambient-Techno | Singend (40) · Glocken (40) · Echo-Antwort (20) |
-| Downtempo | Singend (50) · Glocken (25) · Loop-Motiv (25) |
+| Psytrance | Rolling-Arp (20) · Acid-Riff (16) · Oktav-Hook (16) · Ruf (14) · Echo-Antwort (14) · Tragend (10) · Gate-Pad (8) · Lead-Hook (8) |
+| Psy-Bounce | Acid-Riff (24) · Oktav-Hook (22) · Echo-Antwort (18) · Hupe (14) · Rolling-Arp (14) · Lead-Hook (10) |
+| Dark Psy | Stab-Reibung (22) · Kletterer (20) · Rückwärts (14) · Echo-Antwort (12) · Ruf (12) · Oktav-Hook (12) · Rolling-Arp (8) · Tragend (8) |
+| Psycore | Raser (32) · Tragend (28) · Ruf (14) · Klage (14) · Oktav-Hook (10) |
+| Hi-Tech | Zwitscher (38) · Oktav-Hook (20) · Echo-Antwort (16) · Lead-Hook (10) · Rolling-Arp (8) · Tragend (8) |
+| Techno | Hypno (48) · Echo-Antwort (18) · Oktav-Hook (18) · Loop-Motiv (10) · Stab-Reibung (6) |
+| Acid | Acid-Riff (74) · Hypno (18) · Oktav-Hook (8) |
+| Tekk | Lead-Hook (34) · Hupe (30) · Oktav-Hook (22) · Echo-Antwort (8) · Glocken (6) |
+| Hardtekk | Lead-Hook (40) · Hupe (34) · Oktav-Hook (16) · Echo-Antwort (10) |
+| Ambient-Techno | Singend (32) · Glocken (32) · Echo-Antwort (18) · Tragend (10) · Hypno (8) |
+| Downtempo | Singend (40) · Glocken (28) · Loop-Motiv (24) · Klage (8) |
 | Dub | je nach Instrument – Melodica/Mundharmonika: Melodica (60) · Echo-Antwort (25) · Singend (15); Bläser: Bläsersatz (50) · Melodica (30) · Echo-Antwort (20); Flöte/Shehnai: Singend · Melodica · Echo-Antwort; Sitar/Kalimba/Handpan/Zither: Melodica · Echo-Antwort · Glocken |
-| Dub-Techno | Glocken (40) · Singend (30) · Hypno (30) |
-| Synthwave | Synth-Hook (60) · Synth-Arp (40) |
-| Darkwave | Klage (50) · Kalt-Arp (30) · Synth-Hook (20) |
-| Hip-Hop | Loop-Motiv (60) · Singend (20) · Trap-Glocke (20) |
-| Dubstep | Trap-Glocke (50) · Singend (50) |
-| Glitch-Hop | Chip-Arp (50) · Loop-Motiv (50) |
+| Dub-Techno | Glocken (32) · Singend (26) · Hypno (26) · Tragend (10) · Echo-Antwort (6) |
+| Synthwave | Synth-Hook (46) · Synth-Arp (32) · Singend (12) · Glocken (10) |
+| Darkwave | Klage (40) · Kalt-Arp (26) · Synth-Hook (18) · Singend (10) · Glocken (6) |
+| Hip-Hop | Loop-Motiv (46) · Singend (18) · Trap-Glocke (18) · Glocken (10) · Klage (8) |
+| Dubstep | Trap-Glocke (40) · Singend (40) · Loop-Motiv (12) · Klage (8) |
+| Glitch-Hop | Chip-Arp (42) · Loop-Motiv (42) · Trap-Glocke (10) · Hupe (6) |
 
 ### Die Bibliothek (alle Motive eigen)
 
 Alle Motive der Bibliothek sind für die Tekk-Maschine geschrieben (eigen, keine Melodie eines geschützten Songs). Sie stehen als
 Stufen relativ zur Tonart in `melodie.py`; der Würfel überträgt sie in die Leiter des Tracks, formt sie zu Phrasen und wandelt sie ab.
+**Ab 1.59 sind es 340 Motive** (vorher 130 plus 66 Haken): je Familie kam ein Dutzend neuer **Rhythmus-Gestalten** dazu, weil
+der Vorrat an Gestalten klein war, obwohl die Zahl der Motive groß aussah – fast alle setzten auf der Eins ein und füllten
+gleichmäßige Achtel oder Viertel. Neu je Familie: *Drei-drei-zwei* (3-3-2-Gruppen) · *Auftakt* · *punktiert* (lang–kurz) ·
+*Nur das Und* (alles auf dem Offbeat) · *Pochen* (nur der Rhythmus auf einem Ton) · *Pendel* (zwei Töne über acht Takte) ·
+*Loch in der Mitte* (ein Takt Pause) · *Bindung* (über die Taktgrenze gehalten) · *Verdichtung* (wachsende Dichte) ·
+*Spiegel* (spiegelbildlicher Rhythmus) · *Zwei kurz eine lange* · *später Einsatz*. Dark Psy bekam zusätzlich acht lange und
+singbare Haken (*Nebelbogen, Aus der Tiefe, Letzter Atem, Hohler Ruf, Finsterer Haken, Krähenruf, Schaukel im Dunkeln, Dunkle
+Terzen*) – der Stil kannte bis 1.58 drei lange und keinen einzigen singbaren, darum hatten „Ruf“ und „Rolling-Arp“ dort nur
+drei Motive zur Wahl.
 
 - **psy** (Psytrance, Psy-Bounce, Hi-Tech): Rollende Anker (riff) · Kreisel (riff) · Gate-Treppe (riff) · Sog nach unten (riff) · Phrygische Wende (riff) · Offbeat-Stich (riff) · Wellenlauf (riff) · Oktavpendel (hook) · Hüpfer (hook) · Spiegel (hook) · Zwei-Takt-Frage (hook) · Leiter hinauf (hook) · Ruf und Echo (lang) · Weiter Bogen (lang) · Gate-Fläche (lang)
 - **dark** (Dark Psy): Kletterer (chrom) · Stich und Pause (stab) · Tritonus-Schatten (chrom) · Fallende Chromatik (chrom) · Stabs (stab) · Dunkle Achse (stab) · Spinne (stab) · Abgrund (lang) · Ruf aus dem Nebel (lang) · Tritonus-Ruf (chrom) · Halbton-Pendel (stab) · Kriecher (chrom) · Schleicher (riff)

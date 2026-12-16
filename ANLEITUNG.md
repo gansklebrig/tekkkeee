@@ -3227,3 +3227,231 @@ Dagegen ist der **Hook-Rhythmus** selbst erstaunlich beweglich: 33 verschiedene 
 20 %. Die Ähnlichkeit kommt also nicht daher, dass derselbe Rhythmus gewürfelt wird, sondern daher, dass **jede** Melodie auf
 der Eins und auf dem Grundton anfängt, im selben Register liegt, dieselbe Lead-Art hat – und darunter dieselbe Kick, dieselbe
 Hat und derselbe Bass-Klang laufen.
+
+## Neu in Version 1.59 – Vielfalt: zwei Würfe desselben Stils klingen verschieden
+
+„Es hört sich jetzt schon ziemlich gut an. Man erkennt jedoch direkt, dass oft eine sehr ähnliche Melodie erwürfelt wird und
+fast jeder Aufbau genau gleich klingt.“ – Die Messung aus 1.58 (`werkzeug/vielfalt.py`) sagt, woran das lag; 1.59 setzt genau
+dort an. **Ohne die gewonnene Qualität aufzugeben:** Eingängigkeit, Zielkorridore, Lautheit der Liedteile und alle Pflichten
+und Verbote der Stile bleiben, wie sie waren (Zahlen unten).
+
+### Was die Messung ergab – die sechs Verdächtigen, einzeln geprüft
+
+| Verdacht | Ergebnis |
+|---|---|
+| **1. „Der beste von fünf“ frisst die Vielfalt** | **bestätigt, aber klein.** Mit einem Kandidaten statt fünf: 16 statt 15 verschiedene Motive und 36 statt 33 Hook-Rhythmen in 40 Dark-Psy-Würfen, Melodie-Abstand 54,4 statt 53,0 % – dafür Eingängigkeit 83 statt 90 %. Mit zwölf Kandidaten und reinem Maximum: nur noch 11 Motive und 28 Hook-Rhythmen. Wer eine Kennzahl maximiert, landet wirklich bei derselben Gestalt – nur kostete das hier 1,4 Punkte Vielfalt, nicht 15. |
+| **2. Die eigenen Bewertungen verengen zusätzlich** | **bestätigt, klein.** Mit seiner `geschmack.json` (59 gute, 14 schlechte Würfe, 60 verbannte Klänge): Vielfalt 39,2 → 38,6 %, „Zwillinge“ 23,5 → 26,5 %. Die Verengung kommt **nicht** von den Track-Bewertungen (Lead-Art, Liedform) – die sind in seiner Datei alle leer, `geschmack.track_gewicht` war also bisher wirkungslos –, sondern von der Gewichtung der Würfel-Arten (Dark Psy + Instrumente steht auf +5, also dem Höchstwert ×3) und von den Punkten je Klang. |
+| **3. Die Korridore aus der Mess-Arbeit vereinheitlichen** | **widerlegt.** `werkzeug/abgleich_ziele.py` wird vom Würfel überhaupt nicht gelesen (nur vom Messwerkzeug und vom Test). Und mit abgeschaltetem Feinschliff (`schliff.fertig`) haben **20 von 20** Würfen exakt dieselbe Besetzung, dieselbe Melodie, dieselbe Teil-Folge, dasselbe Tempo und dieselbe Kick: der Feinschliff stellt Pegel und Raum, er wählt nichts aus. |
+| **4. Zu wenige Liedformen, immer dieselbe Reihenfolge, immer dieselbe Stelle für den ersten Drop** | **bestätigt – und der größte Einzelgrund beim Aufbau.** Vier Formen je Stil, vier Reihenfolgen der Teile; die drei häufigsten deckten 82,5 %. Der erste Drop lag in Dark Psy nur auf Takt 24, 48, 56 oder 88 – nie sofort, nie nach vier Takten, nie erst am Schluss. |
+| **5. Der erreichbare Hook-Vorrat ist viel kleiner als 130 Motive** | **bestätigt.** Dark Psy griff auf **eine** Familie zu (20 Motive), und je Lead-Art blieben 3 bis 15 übrig: „Ruf“ und „Rolling-Arp“ hatten **drei** Motive zur Wahl, weil die dunkle Familie fast nur Stabs und Chromatik kannte und keinen einzigen singbaren Haken. |
+| **6. Immer dieselben Klangfamilien je Stil** | **bestätigt – und der größte Einzelgrund bei der Besetzung.** In 40 Dark-Psy-Würfen: **eine** Hat-Familie (40/40), **eine** Synth-Sorte für den Bass (40/40: „Bass Säge dunkel kernig“ – Welle fest, Filter immer „dunkel“, Resonanz fest „kernig“), zwei Snare-Familien, vier Kick-Familien. Dagegen 29 verschiedene Melodie-Klänge – vorn war es bunt, unten herum war es immer dasselbe. |
+
+Dazu kam ein Befund, der in keinem der sechs Verdächtigen stand und sich als der wichtigste für die **Melodie** erwies:
+
+- **In 38 von 40 Würfen begann die Melodie auf der Eins, in 33 von 40 auf dem Grundton.** Der Hook-*Rhythmus* dagegen war
+  beweglich (33 verschiedene in 40 Würfen, die drei häufigsten deckten nur 20 %). Zwei Würfe glichen einander also nicht, weil
+  derselbe Rhythmus gewürfelt wurde, sondern weil **jede** Melodie an derselben Stelle und auf demselben Ton anfing, im selben
+  Register lag und dieselbe Lead-Art hatte.
+- **Und:** In den Würfel-Arten mit Aufnahme (Instrumente, Orchester, Verträumt, Dunkel, Minimal, Wild – zusammen rund 84 % der
+  Würfe) blieben in Dark Psy nur **drei** Lead-Arten übrig, weil alle anderen als „nur für Synth“ galten.
+
+### Was gebaut wurde
+
+**1. Track-Charakter (`charakter.py`) – jeder Wurf bekommt eine Persönlichkeit.** Fünf Achsen, je −1 … +1: *sparsam ↔ dicht* ·
+*hypnotisch ↔ erzählend* · *dunkel ↔ schimmernd* · *ruhig ↔ wild* · *roh ↔ poliert*. Vierzehn benannte Charaktere – **Sog**
+(kreist um wenige Töne und zieht nach unten) · **Katakombe** (sparsam, finster, viel Platz) · **Maschinenraum** (dicht und
+hypnotisch) · **Gewitter** (dicht, dunkel, außer sich) · **Fieber** (schnell, hell, ohne Ruhe) · **Erzähler** · **Schimmer** ·
+**Weite** (wenige Töne, viel Raum) · **Karussell** · **Predigt** · **Werkbank** (roh zusammengeschraubt) · **Glut** ·
+**Flirren** · **Scherbe** (scharfkantig, löchrig). Jeder Stil kennt nur die, die zu ihm passen; keiner über 25 % Gewicht; nie
+derselbe wie in den letzten zwei Würfen.
+
+Der Charakter stellt: **Melodie-Dichte** (×0,6 … ×1,4 auf die erlaubten Töne je Platz) · **wie voll die ruhigen Teile sind**
+(Arrangeur) · **Tempo innerhalb der Spanne des Stils** (wild oben, ruhig unten) · **Liedform** (wild zieht an den drängenden,
+ruhig an den ruhigen, erzählend an denen mit vielen Teilen) · **Bogenlänge** (erzählend lieber 16 Takte, hypnotisch 8) ·
+**Fill-Häufigkeit** · **Filterlage aller tonalen Stimmen** (±0,055) · **Sättigung** · **Hall- und Echo-Anteil** · **wie sehr
+die Drums leben** · **wie oft der Haken nicht auf der Eins beginnt** · **Pausen als Gestaltmittel**. Er steht in der
+**Wurfkarte** unter „Charakter“, mit einem Satz dazu.
+
+Nebenwirkung mit Absicht: weil die Filterlage mitwandert, trägt ein Wurf auch eine andere **Synth-Sorte**. Zusammen mit dem
+Punkt 2 unten wurde aus **einer** Bass-Sorte in 40 Würfen **elf**.
+
+**2. Der rollende Psy-Bass darf seine Farbe wechseln.** Er bleibt, was er ist – kurz, trocken, tief, mit dem Kick-Pumpen –,
+aber Welle (meist Säge, manchmal Rechteck), Filter (0,24 … 0,42 statt 0,27 … 0,33) und Resonanz (fünf Stufen statt einer)
+werden gewürfelt. Dark Psy: 11 Sorten statt 1 · Psytrance 11 · Hi-Tech 10 · Psycore 6.
+
+**3. Mehr Material für die Melodie.**
+
+- **210 neue Haken, je Familie ein Dutzend wirklich verschiedene Rhythmus-Gestalten** (aus 130 Motiven wurden 340): Dreier-
+  Gruppen (3-3-2) · Auftakt · punktiert (lang–kurz) · nur Offbeat · Pochen auf einem Ton · Pendel aus zwei Tönen über acht
+  Takte · Lücke in der Mitte · Bindung über die Taktgrenze · wachsende Dichte · spiegelbildlicher Rhythmus · später Einsatz ·
+  zwei kurze und eine lange. Dazu acht neue **lange und singbare** Haken für Dark Psy – der Stil kannte bis 1.58 drei lange und
+  keinen einzigen singbaren, darum hatten „Ruf“ und „Rolling-Arp“ dort nur drei Motive zur Wahl (jetzt zwölf).
+- **Motiv-Verwandlungen als Bausteine der Phrasen**: **K** Krebs (der Takt rückwärts) · **L** ausgedünnt (nur die Viertel,
+  dafür länger) · **V** verziert (Nebennote vor dem gehaltenen Ton) · **R** nur der Rhythmus auf einem Ton · **D** Diminution
+  (zweimal halb so lang) · **G** Augmentation (doppelt so lang) · **W** um ein Achtel versetzt · **P** ein ganzer Takt Pause ·
+  **T** Sequenz abwärts – zusätzlich zu A, B, C, A', B', S (Sequenz aufwärts) und U (Umkehrung). Aus drei bis vier
+  Phrasen-Formen je Familie wurden neun bis zwölf.
+- **Lage und Einsatz des Hakens**: Er beginnt auf dem **Grundton (50 %), der Terz (30 %) oder der Quinte (20 %)** und setzt auf
+  der **Eins**, im **Auftakt** (zwei bis vier Sechzehntel davor), **nach der Eins** oder **synkopiert** ein – wie oft etwas
+  anderes als die Eins kommt, sagt der Charakter. Ergebnis: „beginnt auf dem Grundton“ ist aus der Liste der immer gleichen
+  Dinge verschwunden, „beginnt auf der Eins“ von 38 auf 31 von 40 gefallen.
+- **Mehr Lead-Arten je Stil, und flachere Gewichte.** Jeder Stil hat jetzt mindestens vier, die auch eine **Aufnahme** spielen
+  kann: „Kletterer“ und „Hypno“ zählen dazu (ein chromatisches Klettermotiv und eine Sequenz aus ein bis drei Tönen kann jedes
+  Instrument spielen); Dark Psy bekam „Oktav-Hook“ und „Tragend“ dazu, Psycore „Klage“ und „Oktav-Hook“, Hi-Tech „Lead-Hook“
+  und „Tragend“, Techno „Loop-Motiv“ und „Stab-Reibung“. Die drei häufigsten Lead-Arten decken in Dark Psy jetzt 60 statt
+  77,5 % (acht verschiedene in 40 Würfen statt sechs). Dazu: **dieselbe Lead-Art kommt nicht gleich wieder** (×0,12 direkt
+  danach, ×0,5 in den letzten drei Würfen).
+
+**4. Auswahl mit Abstand statt Maximum (`ohrwurm.waehlen`, `gedaechtnis.py`).** Die Engine würfelt **24** Hook-Kandidaten statt
+fünf. In die engere Wahl kommt, wer eine **Mindest-Güte** erreicht (0,78) und höchstens 0,045 unter dem besten liegt – und
+dessen Rhythmus wiederkehrt und dessen Kopf zurückkommt (die Wiedererkennung ist nicht verhandelbar). Aus dieser Wahl gewinnt
+der, der sich vom **Gedächtnis der letzten zwölf Würfe** dieses Stils am stärksten unterscheidet (Hook-Einsätze, Kontur, Motiv,
+Lead-Art, Lage, Einsatz). Gemessen über sechs Stile: mit zwölf Kandidaten und einem weichen Fenster lag die Eingängigkeit bei
+90,8 %, mit 24 Kandidaten und einem engen bei **93,0 %** – bei **gleicher** Vielfalt. Die Vielfalt kommt also nicht aus einer
+weichen Auswahl, sondern aus mehr Material; die Auswahl darf streng bleiben. Ein Wurf kostet weiterhin rund 90 ms.
+
+Das **Gedächtnis** liegt als `gedaechtnis.json` im Daten-Ordner (die letzten zwölf Würfe je Stil, winzig). Der Würfel **liest**
+es nur; geschrieben wird es allein dort, wo wirklich gewürfelt wird – in der Oberfläche, nachdem ein Wurf auf dem Tisch liegt.
+Dadurch gilt weiterhin: **gleiche Saat = gleicher Track**, und ein altes Projekt lädt unverändert. Zwei Würfel-Drücke
+hintereinander geben trotzdem verschiedene Tracks. MENU → „Vielfalt: Gedächtnis der letzten Würfe leeren“.
+
+**5. Mehr Liedformen, mehr Reihenfolgen, mehr Proportionen.** Aus vier Formen je Stil wurden **zehn bis sechzehn**. Neu in
+jedem Stil (mit dem Namen, den der Stil für seinen vollen Teil benutzt – „Drop“, „Höhepunkt“, „Refrain“, „Hook“):
+
+| Form | was man hört |
+|---|---|
+| **Sofort voll** | kein Intro, kein Aufbau – es geht sofort voll los, Luft kommt erst später |
+| **Falscher Drop** | der erste Drop bricht nach vier Takten ab – der echte kommt erst nach dem Breakdown |
+| **Später Drop** | zwei Drittel Groove, dann erst der Drop |
+| **Zwei Gipfel** | zwei Höhepunkte, dazwischen Luft zum Atmen |
+| **Treppe** | drei Drops, jeder größer als der davor |
+| **Mini-Drop** | ein sehr langer Aufbau, ein winziger Drop – und dann der große |
+| **Spiegel** | gleichmäßig gebaut: in der Mitte der Breakdown, außen die Drops |
+| **Tunnel** | ein langer Tunnel und ein einziger großer Drop, kein Breakdown |
+| **Dreisatz** | drei gleich lange Blöcke, jeder mit eigenem Drop |
+| **Flucht** | lauter kurze Teile, es bleibt nie lange stehen |
+| **Durchlauf** (nur die Ruhigen) | ein durchlaufendes Stück: kein Drop, kein Breakdown – es verändert sich nur langsam |
+| **Insel** (nur die Ruhigen, und Dub) | in der Mitte eine Ambient-Insel: alles tritt zurück |
+
+Der **erste Drop** liegt dadurch je Stil an mindestens sechs (meist zehn bis dreizehn) verschiedenen Stellen statt an vier. Die
+drei häufigsten Reihenfolgen der Teile decken in Dark Psy 42,5 statt 82,5 % – zwölf verschiedene in 40 Würfen statt vier. Dub
+bekommt eigene zusätzliche Folgen (seine Variationen sind Mischpult-Zustände, keine Liedteile).
+
+**6. Überraschungen (`ueberraschung.py`) – das „Lächeln“.** Etwa jeder sechste Wurf bekommt **ein** seltenes, gut gebautes
+Ereignis, und es steht mit Namen in der **Wurfkarte**:
+
+| Überraschung | was man hört |
+|---|---|
+| **Stille vor dem Drop** | ein Takt Stille, dann fällt der Drop hinein |
+| **Kick aus** | die Kick setzt zwei Takte aus, alles andere läuft weiter |
+| **Halbtempo** | die Trommeln spielen zwei Takte halb so schnell, die Melodie bleibt |
+| **Taktart** | vier Durchläufe in Dreivierteln, dann geht es wieder gerade weiter |
+| **Mediante** | ein überraschender Akkord-Wechsel im zweiten Drop (alles rückt um eine Terz) |
+| **Melodie allein** | die Melodie kommt einmal eine Oktave höher und ganz allein |
+| **Rückwärts** | zwei Takte laufen von hinten nach vorn |
+| **Stotter-Fill** | der Takt vor dem Drop stottert auf der Stelle (nie auf den Hats – Hat-Wirbel gehören dem Trap) |
+| **Nur Percussion** | zwei Takte nur Percussion, alles Tonale tritt weg |
+
+Regeln, an die sich jede hält: **taktgenau** auf einer Taktgrenze der Lied-Kette · **nie lauter als der Drop** (sie nimmt weg
+oder verschiebt, sie legt nie eine Spur dazu – `tests/liedteil_test.py` bleibt grün) · **sie sprengt den Stil nicht** (je
+Überraschung eine Liste der Stile; Dub bekommt keine, dort ist die Kette eine genaue Folge) · **eine je Wurf** · **regelbar**:
+MENU → „Überraschungen: aus · selten (etwa jeder sechste Wurf) · öfter (etwa jeder dritte)“, ab Werk „selten“. Technisch
+belegt sie den Variations-Platz **D2** und bekommt dort einen Namen („Stille“, „Halbtempo“, „Mediante“ …) – man kann sie also
+auch von Hand antippen. **D3 und D4 bleiben frei** für eigene Kopien.
+
+**7. Geschmack feiner.** „Gut“ hebt an, schließt aber nichts aus: dieselbe **Lead-Art** kommt nach einem Wurf nur noch ein
+Achtel so oft, dieselbe **Liedform** gar nicht in den nächsten drei Würfen (das gab es schon), derselbe **Charakter** nicht in
+den nächsten zwei, dieselbe **Art der zweiten Stimme** nur ein Fünftel so oft. Und wenn die gewürfelte Art der zweiten Stimme
+beim Hook nichts trägt, kam bis 1.58 immer die schwerste des Stils – in Dark Psy landete darum jeder zweite Wurf beim
+„Schatten“; jetzt würfelt die Maschine auch die Reihenfolge der Ausweichmöglichkeiten.
+
+### Gemessen: vorher → nachher
+
+`python3 werkzeug/vielfalt.py 40 --stile "Dark Psy"` bzw. `20` für die anderen. „vielfalt“ = mittlerer Abstand zweier zufälliger
+Würfe über fünf Dimensionen, „zwillinge“ = wie oft zwei Würfe näher als 0,35 beieinanderliegen, „eingängig“ = `ohrwurm`.
+
+| Stil | melodie | aufbau | besetzung | groove | klang | **vielfalt** | **zwillinge** | eingängig |
+|---|---|---|---|---|---|---|---|---|
+| Dark Psy (40) | 53 → **57** | 44 → **53** | 65 → **66** | 17 → 15 | 18 → 17 | 39 → **42** | 23 → **11** | 90 → **92** |
+| Psycore | 41 → **53** | 46 → **56** | 64 → **67** | 20 → 20 | 20 → 20 | 38 → **43** | 28 → **5** | 88 → **90** |
+| Psytrance | 54 → **56** | 42 → **54** | 64 → **70** | 15 → 13 | 22 → 22 | 39 → **43** | 28 → **3** | 92 → **94** |
+| Hi-Tech | 50 → **58** | 47 → **55** | 59 → **65** | 18 → 17 | 18 → 18 | 39 → **43** | 28 → **9** | 95 → 94 |
+| Tekk | 41 → **49** | 39 → **53** | 69 → **71** | 24 → 24 | 17 → 17 | 38 → **43** | 30 → **4** | 93 → 92 |
+| Ambient-Techno | 40 → **48** | 39 → **50** | 72 → **75** | 25 → 26 | 20 → **22** | 39 → **44** | 22 → **4** | 91 → 91 |
+| Downtempo | 39 → **47** | 39 → **50** | 73 → **74** | 35 → 34 | 19 → **21** | 41 → **45** | 12 → **2** | 93 → 91 |
+| Techno | 40 → **49** | 39 → **49** | 71 → **73** | 21 → 21 | 20 → 20 | 38 → **42** | 34 → **9** | 91 → **94** |
+| Acid | 37 → **45** | 43 → **57** | 64 → **68** | 17 → 18 | 20 → 20 | 36 → **41** | 41 → **12** | 95 → **96** |
+| Psy-Bounce | 48 → **52** | 39 → **51** | 70 → 69 | 17 → 17 | 19 → 19 | 39 → **42** | 24 → **8** | 94 → **95** |
+| Hardtekk | 44 → **48** | 44 → **51** | 71 → **73** | 17 → 18 | 19 → 19 | 39 → **42** | 23 → **7** | 92 → **94** |
+| Dub | 35 → **47** | 38 → **42** | 62 → 62 | 36 → 36 | 21 → **23** | 38 → **42** | 26 → **11** | 96 → 94 |
+| Dub-Techno | 39 → **50** | 37 → **51** | 68 → **69** | 24 → 23 | 14 → **17** | 36 → **42** | 41 → **9** | 90 → 90 |
+| Synthwave | 30 → **45** | 33 → **49** | 70 → 70 | 26 → 25 | 22 → 22 | 36 → **42** | 38 → **11** | 95 → 92 |
+| Darkwave | 38 → **48** | 29 → **50** | 69 → **72** | 24 → 23 | 18 → **19** | 35 → **42** | 44 → **9** | 93 → **94** |
+| Hip-Hop | 37 → **46** | 33 → **50** | 73 → **74** | 44 → 44 | 22 → 22 | 42 → **47** | 12 → **2** | 95 → 94 |
+| Dubstep | 40 → **47** | 41 → **50** | 64 → 64 | 34 → 34 | 18 → 18 | 39 → **43** | 23 → **7** | 94 → 94 |
+| Glitch-Hop | 37 → **46** | 41 → **51** | 71 → 71 | 35 → 35 | 21 → 21 | 41 → **45** | 18 → **2** | 92 → 92 |
+| **Mittel** | 40 → **49** | 39 → **51** | 68 → **69** | 25 → 25 | 19 → **20** | **38,5 → 43,3** | **28 → 7** | **92,7 → 92,9** |
+
+**Was in fast jedem Dark-Psy-Wurf gleich war (40 Würfe) – vorher 14 Dinge, nachher 9:**
+
+| vorher | nachher |
+|---|---|
+| 40/40 Mastering „Straff“ · 40/40 kein Charakter · 40/40 keine Überraschung | 40/40 Mastering „Straff“ (das gehört zum Stil) · 33/40 keine Überraschung (sechs verschiedene) |
+| **38/40 die Melodie beginnt auf der Eins** | **31/40** |
+| **33/40 die Melodie beginnt auf dem Grundton** | **aus der Liste verschwunden** |
+| 33/40 der Track fängt mit einem Intro an | 29/40 (drei verschiedene) |
+| 33/40 genau ein Breakdown | 22/40 (drei verschiedene) |
+| 32/40 dasselbe Kick-Muster | 32/40 (bleibt – die gerade Kick ist Pflicht des Stils) |
+| 28/40 dieselbe Bass-Figur | 26/40 (zwölf verschiedene) |
+| 24/40 dieselbe Phrasenlänge | 21/40 |
+| 21/40 Phrygisch | 21/40 (das gehört zum Stil) |
+| 20/40 acht Teile · 20/40 zwei Drops · 20/40 zweite Stimme „Schatten“ | **alle drei aus der Liste verschwunden** |
+
+**Und wie viel die drei häufigsten Werte je Merkmal abdecken:**
+
+| Merkmal | vorher | nachher |
+|---|---|---|
+| Liedform | 82,5 % (4 verschiedene) | **37,5 %** (13) |
+| Reihenfolge der Teile | 82,5 % (4) | **42,5 %** (12) |
+| Lead-Art | 77,5 % (6) | **60,0 %** (8) |
+| Motiv | 42,5 % (15) | **25,0 %** (22) |
+| Klang der Melodie | 22,5 % (29) | 27,5 % (28) |
+| Hook-Rhythmus | 20,0 % (33) | **17,5 %** (35) |
+| Tonhöhen-Kontur | 22,5 % (31) | **15,0 %** (37) |
+
+### Die Qualität hält
+
+- **Eingängigkeit** (`tests/ohrwurm_test.py`): im Mittel über alle Stile 92,7 → **92,9 %**; je Stil weiter ≥ 0,84 im Mittel und
+  ≥ 0,6 im schwächsten Wurf.
+- **Melodie-Engine** (`tests/melodie_test.py`): Akkordtöne auf den Vierteln, begründete Noten, Groove-Bezug, Motiv-Wiederholung,
+  Haupt-Motiv in den Variationen, Halbton gegen den Bass – alles grün. Zwei Dinge mussten dafür nachgezogen werden:
+  * **Reibung gegen den Bass** (Synthwave 2,3 %, Hip-Hop 1,6 %, Glitch-Hop 1,3 % statt höchstens 1 %): Seit der Haken nicht
+    mehr immer auf der Eins beginnt, klang ein Ton öfter über eine **Akkordgrenze** hinaus – und `an_akkorden_teilen` schlägt
+    ihn dort neu an, mitten in einem anderen Akkord. `melodie.richten` prüft jetzt auch diese Stelle. Dazu rechnet es mit
+    demselben Bass wie die Messung („der klingende Bass“ ist dort auch der zuletzt angeschlagene) und richtet nach dem
+    Kontur-Ausgleich noch einmal.
+  * **Psycore bleibt luftig**: Weil die Melodien mehr Pausen als Gestaltmittel nutzen, hätte der Bass in jeder Lücke geantwortet
+    (65 Antwort-Töne in 12 Würfen statt höchstens 48). Neue Grenze `generator.ANTWORT_HOECHSTENS` – in Psycore höchstens vier
+    Antwort-Töne im ganzen Wurf.
+- **Phrasen-Formen in den sparsamen Familien**: In `techno`, `ruhig` und `welle` hat jede Form die Gestalt **„A ? A ?“** –
+  Takt 1 und Takt 3 sind immer das Motiv. Ohne diese Regel verfehlten Downtempo, Dub-Techno und Synthwave die Pflicht „die
+  Melodie ist ein Motiv“ (`tests/genre_identitaet_test.py`).
+- **Genre-Identität**: Der Klassifikator erkennt 98,9 % der Würfe richtig; jede Pflicht gilt, kein Verbot wird gebrochen.
+- **Lautheit der Liedteile** (`tests/liedteil_test.py`): kein Teil vor dem ersten Drop lauter als der Drop (21 Würfe, 0 Ausreißer).
+- **Zielkorridore je Stil und Art** (`werkzeug/abgleich.py`): siehe „Was offen bleibt“ unten.
+- **Gleiche Saat = gleicher Track**, alte Projekte laden unverändert, Synth-Bann gilt am Endzustand, kein Gesang automatisch,
+  keine Melodien geschützter Songs. Rechenlast im Klang-Kern unverändert (die Vielfalt steckt im Würfel, nicht im Ton).
+
+### Neue und geänderte Dateien
+
+`charakter.py` (neu) · `gedaechtnis.py` (neu) · `ueberraschung.py` (neu) · `werkzeug/vielfalt.py` (aus 1.58) ·
+`generator.py` (Charakter, Liedformen, Psy-Bass, Antwort-Grenze) · `melodie.py` (Haken, Verwandlungen, Lage und Einsatz,
+Lead-Arten, Richten) · `ohrwurm.py` (Auswahl mit Abstand) · `bogen.py` (Bogenlänge nach Charakter) · `zweit.py` (Gedächtnis,
+gewürfelte Ausweich-Reihenfolge) · `tekk.py` (Wurfkarte, Einstellung, Gedächtnis beim Würfeln) · `modell.py` (die neuen Felder
+im Projekt).
+
+### Die Prüfsummen von „Kurz = 1.43“ sind neu geschrieben
+
+`tests/kurz_referenz.json` hält fest, dass die Spielmethode „Kurz“ Note für Note den Track von 1.43 gibt. Der Würfel hat sich in
+1.59 **mit Absicht** geändert – die Referenz ist mit `python3 tests/bogen_test.py --referenz` neu geschrieben. Ein Projekt, das
+mit einer älteren Fassung gewürfelt wurde, klingt unverändert: es bringt seine Muster mit.

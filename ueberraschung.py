@@ -20,7 +20,9 @@ import random
 
 MENGE = "selten"                         # Einstellung: "aus" · "selten" · "oefter"
 CHANCE = {"aus": 0.0, "selten": 0.16, "oefter": 0.38}     # „selten“ = etwa jeder sechste bis siebte Wurf
-PLAETZE = (13, 14, 15)                   # die freien Variations-Plätze
+# Nur der Variations-Platz 13 (Pad D2). D3 und D4 bleiben frei für eigene Kopien – eine Überraschung besetzt genau einen Platz,
+# und er bekommt einen Namen („Stille“, „Halbtempo“, „Mediante“ …), damit man sie am Gerät sieht und antippen kann.
+PLAETZE = (13,)
 
 PSY = ("Psytrance", "Dark Psy", "Psycore", "Hi-Tech", "Psy-Bounce")
 TREIBEND = PSY + ("Tekk", "Hardtekk", "Techno", "Acid", "Dubstep", "Glitch-Hop")
