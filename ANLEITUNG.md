@@ -593,3 +593,10 @@ Klang-Kern das Filter jeder Synth-Stimme über C6 wieder ein Stück: ganz oben k
   einen Verlust und drehte auf – behoben, die *Intro-Andeutung* des Hooks ist in der Psy-Familie wieder an),
   **eigene Mess-Korridore je Würfel-Art** (Instrumente, Orchester, Verträumt, Dunkel, Minimal, Wild klingen nach ihrer Art
   und werden nicht mehr an Synth-Klassisch gemessen) und **Dub-Techno mit mehr Präsenz** im gefilterten Akkord.
+
+## Neu in 1.64 (Kern der Tekk-Maschine 1.57)
+
+Nachtrag zu 1.63: **Dub-Techno** klingt oben offener. Die Sättigung des Dub-Akkords richtet sich jetzt nach dem gewürfelten
+Akkord selbst – ist er dunkel, bekommt er mehr Obertöne und ein etwas offeneres Filter; ein heller Akkord bleibt, wie er war.
+Dazu stehen die **Hats 0,8 dB weiter vorn**. Dunkel, tief und weit bleibt der Stil. (Gemessen am Zynthian: Würfe außerhalb der
+Zielkorridore 2 → 1 von 12.)
