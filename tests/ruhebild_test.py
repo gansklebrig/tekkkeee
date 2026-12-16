@@ -180,7 +180,10 @@ for W, H in ((800, 480), (1280, 720)):
     wackel = {d for d in rb.versatz}
     pruef(len(rb.versatz) == len(rb.stapel), f"{W}×{H}: die Stapel wackeln im Takt ({len(wackel)} verschiedene Versätze auf dem Schlag)")
     # Musik hört auf → die Szene beruhigt sich wieder, die Gans setzt sich
-    for i in range(40):
+    for i in range(10):                                     # kurze Lücke (Würfeln): die Party bleibt
+        rb.zeichnen(s, t + 0.1 + i * 0.1, zustand(False, 0.0))
+    pruef(rb.party_f > 0.6, f"{W}×{H}: 1 s ohne Takt (Würfeln) – die Party bleibt ({rb.party_f:.2f})")
+    for i in range(10, 70):
         rb.zeichnen(s, t + 0.1 + i * 0.1, zustand(False, 0.0))
     pruef(rb.party_f == 0.0, f"{W}×{H}: ohne Musik wird es wieder ruhig (Gans sitzt)")
     pygame.image.save(s, os.path.join(FOTOS, f"ruhebild-{W}x{H}-nach-der-party.png"))
@@ -188,6 +191,27 @@ for W, H in ((800, 480), (1280, 720)):
     for i in range(20):
         rb.zeichnen(s, t + 5 + i * 0.1, None)
     pruef(rb.party_f == 0.0, f"{W}×{H}: ohne Musik keine Party, auch wenn sie gewünscht ist")
+
+print("Sternschnuppen (ab 1.50)")
+for W, H in ((800, 480), (1280, 720)):
+    s = pygame.display.set_mode((W, H))
+    B.massstab(W, H)
+    rb = RB.Ruhebild(saat=7)
+    rb.t0 = 0.0
+    foto, tief = False, -999.0
+    for i in range(1200):                                   # 2 Minuten bei 10 Bildern/s, ohne Musik
+        rb.zeichnen(s, 0.1 * i, zustand(False, 0.0))
+        if rb.schnuppe is not None:
+            t0_, x_, y_, dx_, dy_, _ = rb.schnuppe
+            unter = [sy for sx, sy in rb.spitzen if min(x_, x_ + dx_) - 30 < sx < max(x_, x_ + dx_) + 30] or [99]
+            tief = max(tief, y_ + dy_ - min(unter))
+            if not foto and 0.1 * i - t0_ > 0.45:
+                pygame.image.save(s, os.path.join(FOTOS, f"ruhebild-{W}x{H}-sternschnuppe.png"))
+                foto = True
+                pruef(blau_anteil(s) < 0.0005, f"{W}×{H} Sternschnuppe: kein Blau im Bild")
+    pruef(4 <= rb.schnuppen <= 16, f"{W}×{H}: in 2 min ohne Musik {rb.schnuppen} Sternschnuppen (hin und wieder)")
+    pruef(foto, f"{W}×{H}: eine Sternschnuppe war zu sehen")
+    pruef(tief < 0, f"{W}×{H}: sie verglühen über den Boxen (Abstand zur Box darunter mindestens {-tief:.0f})")
 
 print("Ente ohne Sprünge (simulierte Uhr, verspätete Bilder von 0,3 / 2 / 6 s)")
 # Am Gerät (6.12.2026, Mischpult): nach einem 2-s-Hänger des X-Servers sprang die Ente zentimeterweit, weil ihre Lage
@@ -395,9 +419,8 @@ runde()
 pruef(app.spielt(), "… und auch nach dem Wecken")
 app.play(False)
 
-print("Party-Ruhebild in der App")
-pruef(app.e["party_ruhebild"] == 300 and app.e["gans_joint"] is True, "Standard: Party nach 5 min, Gans mit Joint")
-app.e["party_ruhebild"] = 120
+print("Party-Ruhebild in der App (ab 1.50: sobald Musik läuft)")
+pruef(app.e["party_musik"] is True and app.e["gans_joint"] is True, "Standard: Party bei Musik an, Gans mit Joint")
 
 
 def ruhe_runden(n, alter):
@@ -409,21 +432,25 @@ def ruhe_runden(n, alter):
 
 
 app.play(False)
-runde(5, 0.03)
+runde(60, 0.05)
 ruhe_runden(15, 200)
-pruef(app.ruhe_an and not app.ruhebild.party_soll and not app.ruhe_party_an(), "ohne Musik: nach 200 s ruhig, keine Party")
+pruef(app.ruhe_an and not app.ruhebild.party_soll and not app.ruhe_party_an(), "ohne Musik: ruhig, keine Party")
 app.play(True)
 runde(5, 0.03)
 app.taste("SEL", True)
 app.taste("SEL", False)
 runde(2)
-ruhe_runden(15, 100)
-pruef(app.ruhe_an and not app.ruhe_party_an(), "mit Musik nach 100 s (eingestellt 2 min): noch ruhig")
-ruhe_runden(75, 125)
-pruef(app.ruhe_party_an() and app.ruhebild.party_f > 0.9, f"mit Musik nach 2 min: Party ({app.ruhebild.party_f:.2f})")
+ruhe_runden(50, 46)
+pruef(app.ruhe_party_an() and app.ruhebild.party_f > 0.9, f"mit Musik: gleich nach dem Einschlafen Party ({app.ruhebild.party_f:.2f})")
 pygame.image.save(app.s, os.path.join(FOTOS, "ruhebild-in-der-app-party.png"))
 titel, k, _ = ST.karte(app)
 pruef(titel.startswith("Party-Ruhebild") and all(c[2] <= c[0] for _, c in k.values()), "Tastenlicht der Party kommt aus karte() (kein Blau)")
+tipp_ruhe("wuerfel")
+for _ in range(40):
+    runde(1, 0.05)
+    if not app.ruhe_party_an():
+        break
+pruef(app.ruhe_an and app.ruhe_party_an() and app.ruhebild.party_f > 0.6, f"Würfeln im Ruhebild: die Party bleibt ({app.ruhebild.party_f:.2f})")
 spielt, ansicht, muster_akt = app.spielt(), app.ansicht, app.projekt["akt"]
 app.taste("F1", True)
 runde()
@@ -431,13 +458,14 @@ app.taste("F1", False)
 runde()
 pruef(not app.ruhe_an and app.spielt() == spielt and app.ansicht == ansicht and app.projekt["akt"] == muster_akt and not app.f_haelt,
       "erste Taste in der Party weckt nur – löst nichts aus")
-ruhe_runden(75, 125)
+ruhe_runden(50, 46)
 pruef(app.ruhe_party_an(), "Party wieder da")
 app.play(False)
-ruhe_runden(75, 125)
+ruhe_runden(90, 46)
 pruef(app.ruhe_an and not app.ruhe_party_an(), "Musik aus → die Szene beruhigt sich, das Ruhebild bleibt")
 app.play(True)
-ruhe_runden(75, 125)
+ruhe_runden(50, 46)
+pruef(app.ruhe_party_an(), "Musik wieder an → gleich wieder Party (ohne Eingabe)")
 pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONDOWN, button=1, pos=(app.b // 2, app.h // 2)))
 pygame.event.post(pygame.event.Event(pygame.MOUSEBUTTONUP, button=1, pos=(app.b // 2, app.h // 2)))
 runde(2)
@@ -449,21 +477,21 @@ app.dreh(1, 3)
 runde()
 pruef(not app.ruhe_an and app.projekt["g"]["vol"] == vol, "Drehregler in der Party weckt nur")
 time.sleep(0.45)
-app.e["party_ruhebild"] = 0
+app.e["party_musik"] = False
 ruhe_runden(10, 5000)
-pruef(app.ruhe_an and not app.ruhe_party_an(), "„Party nie“: auch nach langer Zeit mit Musik ruhig")
+pruef(app.ruhe_an and not app.ruhe_party_an(), "„Party im Ruhebild: nie“: auch mit Musik ruhig")
 app.taste("SEL", True)
 app.taste("SEL", False)
 runde()
 
 print("Ruhebild jetzt zeigen (Menü und Hotkey)")
-app.e["party_ruhebild"] = 300
+app.e["party_musik"] = True
 app.menue()
 zeilen = app.liste.zeilen if app.liste is not None and hasattr(app.liste, "zeilen") else []
 zeig = [z_ for z_ in zeilen if z_.get("text", "").startswith("Ruhebild jetzt zeigen")]
 pruef(len(zeig) == 1 and not any("Party jetzt" in z_.get("text", "") for z_ in zeilen), "Menü: genau ein Eintrag „Ruhebild jetzt zeigen“")
-pruef(any(z_.get("text", "").startswith("Party-Ruhebild nach") for z_ in zeilen) and any(z_.get("text", "") == "Gans im Ruhebild" for z_ in zeilen),
-      "Menü: „Party-Ruhebild nach“ und „Gans im Ruhebild“")
+pruef(any(z_.get("text", "").startswith("Party im Ruhebild") for z_ in zeilen) and any(z_.get("text", "") == "Gans im Ruhebild" for z_ in zeilen),
+      "Menü: „Party im Ruhebild“ und „Gans im Ruhebild“")
 if zeig:
     zeig[0]["ok"]()
 runde(3, 0.02)
@@ -518,12 +546,12 @@ for _ in range(5):
     app.ruhe_dreh(1)
     werte.append(app.ruhe_text())
 pruef(werte == ["20 s", "45 s", "1½ min", "3 min", "nie"], "Ruhebild nach: nie · 20 s · 45 s · 1½ min · 3 min → " + " · ".join(werte))
-app.e["party_ruhebild"] = 0
+app.e["party_musik"] = True
 werte = []
-for _ in range(5):
+for _ in range(2):
     app.party_dreh(1)
     werte.append(app.party_text())
-pruef(werte == ["2 min", "5 min", "10 min", "20 min", "nie"], "Party-Ruhebild nach: nie · 2 min · 5 min · 10 min · 20 min → " + " · ".join(werte))
+pruef(werte == ["nie (nur ruhiges Bild)", "sobald Musik läuft"], "Party im Ruhebild: umschaltbar → " + " · ".join(werte))
 app.e["ruhebild"] = 20
 app.eingabe_zeit = time.monotonic() - 15
 runde()

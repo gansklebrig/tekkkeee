@@ -9,7 +9,8 @@ Kerze mit Falter und Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Ra
 
 Ohne Musik schläft das Soundsystem (nur die Bernstein-Lampe glimmt), alles andere lebt leise. Mit Musik richtet sich
 alles nach der echten Lautstärke aus dem Ton-Kern (Summen-Spitze z[13]/z[14]) und dem Takt (Schritt z[1], Tempo z[4]):
-die Membranen pumpen, das Wasser kräuselt sich, die Lichterkette pulsiert, die Kugel wirft Lichtpunkte.
+die Membranen pumpen, das Wasser kräuselt sich, die Lichterkette pulsiert, die Kugel wirft Lichtpunkte. Seit 1.50 wird es
+mit Musik gleich zur Party (party_soll setzt die App), ohne Musik bleibt es ruhig; hin und wieder fliegt eine Sternschnuppe.
 
 Sparsam: Himmel, Wand, Ufer und Bewuchs werden einmal vorgezeichnet (zwei Flächen); je Bild kommen nur die bewegten
 Kleinigkeiten dazu. Gezeichnet wird im Faden der Oberfläche mit etwa 10 Bildern je Sekunde – der Ton-Faden merkt nichts.
@@ -38,6 +39,7 @@ SCHRITT_MAX = 0.14
 NACHHOL = 1.5
 NACHHOL_MAX = 4.0
 NEU_ANSETZEN = 12.0       # so lange war das Ruhebild nicht zu sehen → einfach bei der echten Zeit weitermachen
+PARTY_LUECKE = 2.5        # so lange darf die Musik aussetzen (Würfeln, Variation laden), ohne dass die Party endet
 ENTE_TEMPO = 0.085        # Bogenmaß je Sekunde (früher 0,11): bei 10 Bildern/s höchstens ~2,6 px je Bild auf 1280×720
 
 # Entwurfs-Raum = die Skizze; auf 800×480 gestreckt (wie skizze.svg mit 100 % Breite)
@@ -219,8 +221,13 @@ class Ruhebild:
         self.rauch = []                        # Rauchkringel: [x, y, geboren, groesse, drift] in Bildpunkten
         self.rauch_naechst = 0.0
         self.ausgeatmet = -1
-        # Party: kommt, wenn lange nichts gedrückt wurde und Musik läuft (entscheidet die App: party_soll)
+        # Sternschnuppen (ab 1.50): hin und wieder zieht eine über den Himmel – in der Party etwas öfter
+        self.schnuppe = None                   # (beginn, x, y, dx, dy, dauer) in Skizzen-Maßen
+        self.schnuppe_naechst = 5.0 + r.uniform(0, 8)
+        self.schnuppen = 0                     # wie viele schon flogen (für Tests)
+        # Party (ab 1.50): sobald Musik läuft – ohne Musik das ruhige Bild (entscheidet die App: party_soll)
         self.party_soll = False
+        self.spielte = -99.0                   # wann zuletzt Musik lief (kurze Lücken, z. B. beim Würfeln, beenden die Party nicht)
         self.party_f = 0.0                     # 0 = ruhig … 1 = volle Party (weicher Übergang in beide Richtungen)
         self.party_richtung = 0
         self.viertel = 0.0                     # Stelle im Takt in Vierteln (fortlaufend)
@@ -565,7 +572,9 @@ class Ruhebild:
         t = jetzt - self.t0
         self.puls = puls
         musik = pegel > 0.03
-        self._party_schritt(dt, spielt)
+        if spielt:
+            self.spielte = jetzt
+        self._party_schritt(dt, spielt or jetzt - self.spielte < PARTY_LUECKE)
         pf = self.party_f
         self._vorrat(pf)
         s.blit(self.hinten, (0, 0))
@@ -576,6 +585,7 @@ class Ruhebild:
                     s.blit(self.leer, (x, y), pygame.Rect(x, y, bild_.get_width(), bild_.get_height()))
                     s.blit(bild_, (x + dx, y + dy))
         self._sterne(s, t)
+        self._schnuppe(s, t, pf)
         if musik:
             self._membranen(s, puls, pegel, pf)
             self._kugellicht(s, t, puls, pegel, pf)
@@ -829,6 +839,47 @@ class Ruhebild:
         for x, y, r, dauer, ph in self.sterne:
             h = 0.25 + 0.65 * (0.5 + 0.5 * math.sin(t * 2 * math.pi / dauer + ph))
             pygame.draw.circle(s, _mix(HIMMEL, MOND, h), self._ip(x, y), max(1, int(round(self.L(r)))))
+
+    def _schnuppe(self, s, t, pf=0.0):
+        """Hin und wieder eine Sternschnuppe: zieht schräg nach unten über den Himmel und verglüht, bevor sie die Boxen
+        erreicht. Nur ein paar Linien je Bild, solange sie fliegt – sonst kostet sie nichts."""
+        if self.schnuppe is None:
+            if t < self.schnuppe_naechst:
+                return
+            r = self.rnd
+            rechts = r.random() < 0.5
+            weit = r.uniform(80, 140)
+            x = r.uniform(10, 370 - weit) if rechts else r.uniform(10 + weit, 370)
+            xe = x + (weit if rechts else -weit)
+            unter = [sy for sx, sy in self.spitzen if min(x, xe) - 30 < sx < max(x, xe) + 30] or [60.0]
+            oben = min(unter) - 6                                   # verglüht, bevor sie eine Box erreicht
+            y = r.uniform(3, max(3.5, min(16.0, oben - 8)))
+            dy = max(1.0, min(weit * r.uniform(0.3, 0.5), oben - y))
+            self.schnuppe = (t, x, y, xe - x, dy, r.uniform(1.0, 1.5))
+            self.schnuppen += 1
+            self.schnuppe_naechst = t + (r.uniform(4, 11) if pf > 0.5 else r.uniform(9, 24))
+        t0, x, y, dx, dy, dauer = self.schnuppe
+        u = (t - t0) / dauer
+        if u >= 1.0 or u < 0:
+            self.schnuppe = None
+            return
+        hell = min(1.0, u * 6.0) * min(1.0, (1.0 - u) / 0.45)        # flammt auf, verglüht in der zweiten Hälfte
+        kopf = u ** 0.8                                             # schnell los, sanft verglühen
+        schweif = 0.38
+        teile = 8
+        dicke = max(1, int(round(self.L(1.5))))
+        for i in range(teile):
+            a = max(0.0, kopf - schweif * (i + 1) / teile)
+            b = max(0.0, kopf - schweif * i / teile)
+            if b <= a:
+                continue
+            h = hell * (1.0 - i / teile) ** 1.4
+            farbe = _mix(HIMMEL, (255, 236, 190), h)
+            pygame.draw.line(s, farbe, self._ip(x + dx * a, y + dy * a), self._ip(x + dx * b, y + dy * b), dicke if i < 3 else 1)
+        if hell > 0.15:
+            k_ = self.P(x + dx * kopf, y + dy * kopf)
+            _leuchten(s, (255, 220, 150), k_, self.L(5.0), 0.75 * hell)
+            pygame.draw.circle(s, _mix(HIMMEL, (255, 248, 225), hell), (int(k_[0]), int(k_[1])), max(1, int(round(self.L(1.2)))))
 
     def _membranen(self, s, puls, pegel, pf=0.0):
         if pf > 0:                                             # Party: die Membranen pumpen kräftig, der Riese schickt Druckringe

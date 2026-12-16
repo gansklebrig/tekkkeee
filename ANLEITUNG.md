@@ -1396,7 +1396,8 @@ ein paar Aufklebern. Vorn schwimmt die Ente aus dem Mischpult, am Rand sitzt ein
   hüpft im Takt. Alles im Takt der Maschine und nach der echten Lautstärke.
 - **Hört die Musik auf,** beruhigt sich die Szene in ein paar Sekunden: die Tiere gehen, die Gans setzt sich wieder hin
   (und raucht weiter). Startet die Musik wieder, geht die Party wieder los.
-- **Einstellen:** Menü → Anzeige → **„Party-Ruhebild nach“: nie · 2 min · 5 min · 10 min · 20 min** (Zeit ohne Eingabe,
+- *(Seit 1.50 kommt die Party sofort, sobald Musik läuft – siehe „Neu in Version 1.50“.)*
+- **Einstellen (bis 1.49):** Menü → Anzeige → **„Party-Ruhebild nach“: nie · 2 min · 5 min · 10 min · 20 min** (Zeit ohne Eingabe,
   zählt nur, wenn Musik läuft; Standard 5 min). „Ruhebild nach“ bleibt wie bisher.
 - **Ruhebild jetzt zeigen:** Menü → Anzeige → „Ruhebild jetzt zeigen“ zeigt es sofort. Läuft Musik, kommt gleich die
   Party, sonst das ruhige Bild (das danach wie gewohnt je nach Musik wechselt). Dasselbe gibt es als Hotkey: Menü →
@@ -2983,3 +2984,17 @@ der Begrenzer bleibt unter −1 dBTP (höchster Wert −1,27).
   Drop-Liedformen (Kurzzeit-Lautheit je Teil, wenige Saaten, gut eine Minute). Damit kann die Umgehung nicht wiederkommen.
 - **Neues Werkzeug `werkzeug/teil_lautheit.py`:** misst Intro, Aufbau, Drop, Breakdown, Groove und Outro einzeln – mit
   `--verlauf` auch den Verlauf von Lautheit, Begrenzer und Verstärkung über das Lied.
+
+## Neu in Version 1.50 – Ruhebild: ruhig = Stille, Party = Musik · Sternschnuppen
+
+- **Entweder – oder.** Das Ruhebild zeigt jetzt auf einen Blick, ob Musik läuft: **steht die Musik, kommt das ruhige Bild**
+  (die Gans sitzt am Teich, das Soundsystem schläft), **läuft Musik, kommt gleich die Party** (die Gans tanzt mit den
+  Waldtieren, die Boxen pumpen) – nicht mehr erst nach 5 Minuten. Startet oder stoppt die Musik, während das Ruhebild zu
+  sehen ist, wechselt die Szene weich hinüber (gut 2 s).
+- **Würfeln im Ruhebild** (oder eine Variation laden) beendet die Party nicht mehr: kurze Lücken bis 2,5 s ohne Takt werden
+  überbrückt, und ein Tipp auf Würfel, Play oder Stop zählt nicht als „Eingabe“. Nur **STOP** macht die Szene sofort ruhig.
+- **Sternschnuppen:** hin und wieder (etwa alle 10–25 s, in der Party öfter) zieht eine Sternschnuppe schräg über den Himmel
+  und verglüht, bevor sie die Boxen erreicht. Warm, kein Blau; sie kostet nur ein paar Linien, solange sie fliegt.
+- **Einstellen:** Menü → Anzeige → **„Party im Ruhebild“: sobald Musik läuft · nie (nur ruhiges Bild)** – Standard: sobald
+  Musik läuft. Die frühere Einstellung „Party-Ruhebild nach“ entfällt. „Ruhebild nach“ und „Gans im Ruhebild“ bleiben.
+- Die Handy-Fassung macht es genauso.
