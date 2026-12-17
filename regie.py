@@ -499,7 +499,7 @@ def teile(projekt):
             else:
                 d = tl[x] if isinstance(tl[x], dict) else {}
                 erg.append({"_i": x, "name": str(d.get("name", "Teil")), "rolle": d.get("rolle") if d.get("rolle") in ROLLEN else "groove",
-                            "energie": float(d.get("energie", 0.6)), "eintraege": [i]})
+                            "energie": float(d.get("energie", 0.6)), "ohne_melodie": bool(d.get("ohne_melodie")), "eintraege": [i]})
     else:
         for i, m in enumerate(kette):
             rolle = ROLLE_AUS_PLATZ.get(M.ROLLE.get(m, "haupt"), "groove")
@@ -543,6 +543,8 @@ def anzeige_text(l):
     t_, b, T = l["teil"], l["b"], l["T"]
     phrasen = max(1, (T + 3) // 4)
     text = f"{t_['name']} {min(phrasen, b // 4 + 1)}/{phrasen}"
+    if t_.get("ohne_melodie"):
+        text += " · ohne Melodie"
     rest = T - b
     nx = l.get("naechstes")
     if nx and nx is not t_:
@@ -919,6 +921,12 @@ class Regie:
                         w[(spur_, art_)] = min(v_, max(0.0, float(grenze[0 if art_ == "cut" else 1])))
                     except (TypeError, ValueError, IndexError):
                         pass
+        # Teil ohne Melodie (ab 1.66): stumm, nicht leise – Pegel und Dichte der Melodie-Spur auf 0. Steht ganz am Ende, damit
+        # weder Entwicklung noch Bogen noch „Tekk hört zu“ die Stille wieder aufreißen. Die zweite Stimme hängt im Kern an
+        # denselben Versätzen und schweigt mit (engine.c: tr = ti < NT ? ti : 5).
+        if l and (l.get("teil") or {}).get("ohne_melodie"):
+            w[(5, "vol")] = 0.0
+            w[(5, "dichte")] = 0.0
         senden = []
         for ziel in set(self.versatz_ist) | set(w):
             spur, art = ziel

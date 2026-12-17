@@ -65,7 +65,7 @@ def akkord_toene(sh, skala):
     """Tonklassen des Akkords auf dem Versatz sh (Dreiklang der Leiter auf dieser Stufe; liegt sh nicht in der Leiter: Moll/Dur)"""
     st = SKALEN.get(skala) or SKALEN["Moll"]
     shm = sh % 12
-    if shm in st and len(st) >= 7:
+    if shm in st and len(st) >= 6:                      # ab sechs Tönen der Dreiklang über Leiter-Stufen (Ganzton: der übermäßige)
         i = st.index(shm)
         return {st[i], st[(i + 2) % len(st)], st[(i + 4) % len(st)]}
     if shm in st:                                       # Pentatonik: Grundton, die nächsten beiden Stufen darüber sind Terz/Quinte-artig
@@ -320,7 +320,10 @@ def halbton(stufe, chrom, skala):
         return (stufe // len(st)) * 12 + st[stufe % len(st)]
     x = (stufe // 7) * 12 + MOLL[stufe % 7]
     kand = [o * 12 + s for o in range(-3, 5) for s in st]
-    return min(kand, key=lambda k: (abs(k - x), k > x))
+    # Bei Gleichstand nimmt die Pentatonik den tieferen Ton (so war es immer; dort kommt kein Gleichstand vor). Sechs-Ton-Leitern
+    # (Ganzton) nehmen den höheren: so wird aus Terz und Quinte 4 und 8 – der übermäßige Dreiklang, den auch akkord_toene liefert.
+    hoch = len(st) == 6
+    return min(kand, key=lambda k: (abs(k - x), (k < x) if hoch else (k > x)))
 
 
 AKKORD_STUFEN = (0, 2, 4)
@@ -2076,6 +2079,46 @@ def satz(p, stil, saat=None):
             p["melodie"]["punkte"] = round(float(ohrwurm.messen(p)["punkte"]), 2)
         except Exception:
             pass
+
+
+def raster_nachziehen(p):
+    """Nach dem Bass-Bogen (ab 1.71) die Melodie wieder aufs Raster des Basses ziehen.
+
+    `satz()` richtet die Melodie gegen die Bassfigur, die **zu dieser Zeit** im Muster steht (richten, Schritt 1: keine einzelne
+    Note auf einem ungeraden Sechzehntel, auf dem der Bass eine Nebennote spielt – sonst ein Zufallstreffer zwischen den
+    Bass-Tönen). Seit 1.67 schreibt der Bass-Bogen die Bassfigur danach noch einmal um; dadurch konnten einzelne Melodie-Noten
+    nachträglich auf einer Bass-Nebennote landen (gemessen mit melodie.messen „kollision“: einzelne Würfe bis 13 % der Noten).
+
+    Gerückt wird **nicht Note für Note, sondern Sechzehntel für Sechzehntel über den ganzen Wurf**: Stellt sich heraus, dass auf
+    dem n-ten Sechzehntel eines Takts einzelne Melodie-Noten auf einer Bass-Nebennote sitzen, rücken **alle** Noten auf diesem
+    Sechzehntel – in jedem Takt und in jeder Variation – gemeinsam aufs Achtel daneben. Nur so bleibt das Motiv erhalten: die
+    Genre-Pflicht „die Melodie ist ein Motiv – der Rhythmus kehrt wieder, die Variationen gehören dazu“ (genres.py) vergleicht
+    die Einsätze jeder Variation mit denen des vollen Teils; rückte man einzelne Noten, zerfiele diese Treue. Ist auch nur ein
+    Ziel belegt, bleibt alles, wie es ist. Töne, Längen, Anschlag und alles andere bleiben unberührt.
+    → wie viele Noten gerückt sind"""
+    muster = [mu for mu in (p.get("muster") or []) if int(mu.get("len") or 0) > 0]
+    if not muster:
+        return 0
+    treffer = set()
+    for mu in muster:
+        L, mel, bass = int(mu["len"]), mu["spuren"][5], mu["spuren"][4]
+        for k in range(1, L, 2):
+            if not mel[k] or not bass[k] or bass[k][0] >= 110:
+                continue
+            if (mel[k - 1] if k - 1 >= 0 else None) or (mel[k + 1] if k + 1 < L else None):
+                continue                                   # eine Kette von Noten ist kein Zufallstreffer
+            treffer.add(k % 16)
+    gerueckt = 0
+    for off in sorted(treffer):
+        stellen = [(mu, i) for mu in muster for i in range(off, int(mu["len"]), 16) if mu["spuren"][5][i]]
+        for d in (-1, 1):
+            if all(0 <= i + d < int(mu["len"]) and not mu["spuren"][5][i + d] for mu, i in stellen):
+                for mu, i in stellen:
+                    mel = mu["spuren"][5]
+                    mel[i + d], mel[i] = mel[i], None
+                    gerueckt += 1
+                break
+    return gerueckt
 
 
 def neu_wuerfeln(p, nr, saat):

@@ -3862,6 +3862,78 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.71 – mehr Tonleitern, und die Melodie darf auch mal ganz schweigen
+
+**Vier neue Leitern.** Der Würfel kannte Moll, Phrygisch, Dorisch, Harmonisch Moll, Dur, Pentatonik und Hijaz. Dazu kommen:
+
+* **Lokrisch** (0 1 3 5 6 8 10) – verminderte Quinte, kein tragender Grundton-Akkord: der Boden fehlt. Überall selten, nur in
+  den harten Stilen (Hardtekk, Dark Psy, Hi-Tech, Psycore, Dubstep) und nirgends über 12 % der Würfe.
+* **Doppelharmonisch** (0 1 4 5 7 8 11, byzantinisch) – **zwei** übermäßige Sekunden, das Finsterste, was noch singt.
+* **Ganzton** (0 2 4 6 8 10) – sechs Töne, kein Halbton, kein Zug zum Grundton: schwebend. Der Dreiklang darüber ist der
+  übermäßige (0 4 8).
+* **Mixolydisch** (0 2 4 5 7 9 10) – stand schon in zwei Stil-Listen, gab es aber gar nicht; es fiel still weg.
+
+**Phrygisch-Dominant** heißt im Bild jetzt so: die Leiter gab es schon als „Hijaz“ (derselbe Tonvorrat, derselbe
+gespeicherte Name), aber niemand erkannte sie unter diesem Namen. Ebenso heißt „Harmonisch“ im Bild „Harmonisch Moll“.
+
+**Die Tonart bleibt heilig.** Der **Grundton ändert sich nicht** – er kommt vom Wurf oder von der Handpan. Gewürfelt wird nur
+der Modus darüber. **Statusleiste und Wurfkarte nennen ihn mit:** „Fis Phrygisch-Dominant“ statt nur „Fis Moll“.
+
+**Welche Leiter ein Stil würfelt, steht jetzt als Gewichtstabelle im Repo** (`generator.LEITER_FAMILIE` je Stil-Familie,
+`LEITER_STIL` je Stil; die ganze Tabelle steht in GENRES.md). Dark Psy würfelt nur noch dunkle Leitern – Phrygisch 30 %,
+Phrygisch-Dominant 23 %, Harmonisch Moll 21 %, Doppelharmonisch 17 %, Lokrisch 9 %; Moll und Dorisch gibt es dort nicht mehr.
+Psycore und Hi-Tech ähnlich. Die ruhigen Stile, Synthwave und Dub bleiben bei Moll und Dorisch. Die Verbote und Pflichten der
+Genres gelten unverändert: Synthwave wird nie dunkel, Darkwave bleibt „Moll oder dunkler“, Dub braucht einen Moll-Dreiklang
+auf dem Grundton (der Skank *ist* einer).
+
+**Der Charakter zieht mit.** Wie „bogen_schief“ den Schnitt des Bogens zieht, zieht der neue Regler **„leiter_dunkel“** an der
+Leiter: „Katakombe“, „Gewitter“ und „Scherbe“ greifen eher zu Lokrisch und Doppelharmonisch, „Schimmer“ und „Weite“ bleiben
+bei Moll und Dorisch. Gemessen über 40 Saaten Dark Psy: Finsternis 0,68 (Katakombe) gegen 0,55 (Schimmer).
+
+**Die Melodie darf ganz aussetzen.** Bei Dark Psy läuft oft über 16 bis 32 Takte überhaupt keine Melodie – nur Bass, Drums und
+Atmosphäre, und genau das macht den Sog. Bisher spielte in jedem vollen Teil eine Melodie. Jetzt lässt ein ganzer Liedteil sie
+weg – **stumm**, nicht leise: Pegel *und* Dichte der Melodie-Spur gehen auf 0, die zweite Stimme schweigt mit.
+
+* nie im **Drop** und nie im **Aufbau** (dort ist die Melodie die Spannung), nie im Intro, nie im Outro
+* also im **Hauptteil** und im **Breakdown**, und dort lieber im zweiten Durchlauf als gleich beim ersten Mal
+* nie zwei Teile hintereinander, nie unter acht Takten, und **nie so, dass ein Wurf ganz ohne Melodie bliebe**
+* wie oft, sagen Stil und Charakter (Dark Psy 60 %, Psycore 55 %, Hi-Tech 40 %, Tekk 22 %, Synthwave 12 % je möglichem Teil,
+  mal dem Charakter-Regler „mel_pause“). Gemessen über 40 Saaten Dark Psy: „Katakombe“ 22 Würfe mit stummem Teil, „Fieber“ 4.
+
+Die **Wurfkarte** hat dafür die Zeile „Teile ohne Melodie“; in der Lied-Anzeige steht „· ohne Melodie“ hinter dem Teil.
+
+**Gemessen** (`werkzeug/vielfalt.py 48`, 18 Stile × 48 Würfe, vorher und nachher mit **demselben** Werkzeug – die Leiter ist
+dort schon seit 1.58 ein Merkmal):
+
+| | 1.69 | 1.70 |
+|---|---|---|
+| vielfalt (höher = verschiedener) | 44,83 % | **45,29 %** |
+| zwillinge (niedriger = besser) | 4,07 % | **3,40 %** |
+| melodie | 54,31 % | 54,29 % |
+| eingaengig (darf nicht fallen) | 92,91 % | 92,87 % |
+
+Die Vielfalt steigt in 17 von 18 Stilen (nur Acid gibt ein Zehntel ab), die „Zwillinge“ (Paare, die sich kaum unterscheiden)
+gehen von 4,1 % auf 3,4 % zurück – am stärksten dort, wo es am meisten wehtat: Dark Psy 4,1 → 2,0 %,
+Hi-Tech 4,7 → 3,7 %, Tekk 2,9 → 2,1 %. Die Eingängigkeit steht praktisch still: 92,91 → 92,88 %, also **vier Hundertstel
+Prozentpunkte** weniger – ein Fünfzigstel dessen, was ein einziger anderer Wurf ausmacht, und ein Hundertstel des Abstands
+zwischen dem eingängigsten und dem sperrigsten Stil (95,2 Acid … 89,7 Dub-Techno). Das Ziel war verschiedener, nicht
+beliebiger – und beliebiger ist es messbar nicht geworden. Die Kennzahl „melodie“ bewegt sich kaum, und das ist richtig so:
+sie misst Kontur, Intervalle und Rhythmus **in Stufen**, und die ändern sich nicht, wenn dieselbe Stufenfolge in einer anderen
+Leiter klingt. Was sich ändert, steht in „klang“ (dort zählt die Leiter) und in der Vielfalt.
+
+**Nebenbei behoben: die Melodie zieht nach dem Bass-Bogen wieder aufs Raster.** Seit 1.67 schreibt der Bass-Bogen die
+Bassfigur um – **nachdem** die Melodie schon gegen die alte Figur gerichtet war. Einzelne Melodie-Noten landeten dadurch auf
+einer Bass-Nebennote („Zufallstreffer zwischen den Bass-Tönen“, in einzelnen Würfen bis 13 % der Noten). Jetzt rücken diese
+Noten danach aufs Achtel daneben (`melodie.raster_nachziehen`) – und zwar nie einzeln, sondern immer ein ganzes Sechzehntel
+des Takts über alle Variationen zugleich, damit das Motiv seine Treue behält. Über die 108 Referenz-Würfe zusammen sind das
+100 Noten, im Mittel eine je Wurf. Gemessen sinken die Zufallstreffer: Downtempo 2,4 → 0,4 %, Techno 2,5 → 1,3 %,
+Hardtekk 2,1 → 0,7 %, Tekk 2,1 → 1,6 % (Grenze 2 %, `tests/melodie_test.py`).
+
+**Was sich sonst nicht geändert hat:** Schaltet man beides ab – die Leiter von 1.70 erzwungen und den Raster-Nachzug auf
+„tut nichts“ –, sind **216 von 216** Referenz-Würfen (`tests/kurz_referenz.json`) Wert für Wert die von 1.70. Es gibt also
+keine dritte Ursache. Dafür zieht der Würfel an der alten Stelle weiter genau so, wie er es bis 1.70 tat
+(`generator._leiter_alt_ziehen`) – das Ergebnis wird weggeworfen, die Leiter kommt aus einem eigenen Würfel.
+
 ## Neu in Version 1.70 – jede Kick hat einen Charakter
 
 Bei Tekk und Hardtekk **ist** die Kick das Genre, und bei Dark Psy entscheidet sie über den Sog. Bis 1.69 wurden je Wurf aber

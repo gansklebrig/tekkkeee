@@ -73,38 +73,38 @@ STILE = {
                            bass="tief", acid=0.3, stab=1.0, snare="rim", hat="off", hall=0.9, zerre=0.0),
     # Psytrance: hell und treibend (Moll, Dorisch, auch Phrygisch) – das Dunkle gehört dem Dark Psy
     "Psytrance": dict(bpm=(140, 146), bass_formen=("kbbb", "kbbb", "treiber", "phrase"), swing=0.0, kick=[], kickdrive=0.05, bass="roll", acid=0.8, stab=0.2, snare="back", hat="off",
-                      hall=0.6, zerre=0.08, psy=1, skalen=["Moll", "Moll", "Phrygisch", "Harmonisch", "Dorisch"]),
+                      hall=0.6, zerre=0.08, psy=1),
     "Dark Psy": dict(bpm=(150, 164), bass_formen=("kbbb", "kbbb", "treiber", "phrase"), swing=0.0, kick=[], kickdrive=0.1, bass="roll", acid=0.7, stab=0.2, snare="rim", hat="off",
-                     hall=0.75, zerre=0.14, psy=2, skalen=["Phrygisch", "Harmonisch", "Hijaz", "Phrygisch"]),
+                     hall=0.75, zerre=0.14, psy=2),
     # Hi-Tech: hell, zappelig, verspielt – Laser, Zwitschern, Stotter-Leads über kurzen, klickenden Kicks
     "Hi-Tech": dict(bpm=(178, 198), swing=0.0, kick=[], kickdrive=0.15, bass="roll", acid=1.0, stab=0.2, snare="off", hat="16",
-                    hall=0.45, zerre=0.2, psy=3, skalen=["Phrygisch", "Hijaz", "Harmonisch", "Phrygisch"]),
+                    hall=0.45, zerre=0.2, psy=3),
     # Psycore: finster und schnell, aber nicht überladen – unten rast der Beat, darüber trägt eine ruhige, weite Melodie.
     # Nur der Gipfel ist dicht (rasender Lauf); Becken und Effekte halten sich zurück
     "Psycore": dict(bpm=(200, 228), swing=0.0, bass_formen=("kbbb", "kbbb", "treiber", "phrase"), kick=[], kickdrive=0.22, bass="roll", acid=0.9, stab=0.2, snare="back", hat="off",
-                    hall=0.75, zerre=0.22, psy=4, skalen=["Harmonisch", "Phrygisch", "Moll", "Moll", "Hijaz"]),
+                    hall=0.75, zerre=0.22, psy=4),
 }
 # die ruhigen: echte Instrumente statt Acid-Linie, weiche Trommeln, viel Raum
 STILE.update({
     "Downtempo": dict(bpm=(84, 104), swing=0.14, kick=[], kickdrive=0.0, bass="dub", acid=0.6, stab=1.0, snare="weich", hat="locker",
-                      hall=0.55, zerre=0.0, ruhig=1, skalen=["Moll", "Dorisch", "Dorisch", "Dur", "Mixolydisch"]),
+                      hall=0.55, zerre=0.0, ruhig=1),
     "Dub": dict(bpm=(124, 150), swing=0.1, kick=[], kickdrive=0.0, bass="dub", acid=0.5, stab=1.0, snare="onedrop", hat="locker",
-                hall=0.85, zerre=0.0, ruhig=2, skalen=["Moll", "Moll", "Dorisch", "Phrygisch"]),
+                hall=0.85, zerre=0.0, ruhig=2),
     "Dub-Techno": dict(bpm=(114, 124), swing=0.06, kick=[], kickdrive=0.0, bass="tief", acid=0.4, stab=1.0, snare="rim", hat="off",
-                       hall=0.95, zerre=0.0, ruhig=3, skalen=["Moll", "Moll", "Dorisch"]),
+                       hall=0.95, zerre=0.0, ruhig=3),
 })
 # die Wellen: Achtziger-Trommeln mit Gate-Hall, Achtel-Bass, Arpeggio oder klagende Melodie, breite Flächen
 STILE.update({
     "Synthwave": dict(bpm=(86, 108), swing=0.0, kick=[], kickdrive=0.05, bass="welle", acid=0.8, stab=1.0, snare="gate", hat="acht",
-                      hall=0.8, zerre=0.03, welle=1, skalen=["Moll", "Moll", "Dorisch", "Dur", "Dur"]),
+                      hall=0.8, zerre=0.03, welle=1),
     "Darkwave": dict(bpm=(112, 132), swing=0.0, kick=[], kickdrive=0.08, bass="welle2", acid=0.5, stab=1.0, snare="gate", hat="acht",
-                     hall=0.9, zerre=0.1, welle=2, skalen=["Moll", "Moll", "Phrygisch", "Harmonisch"]),
+                     hall=0.9, zerre=0.1, welle=2),
 })
 # Hip-Hop: drei Spielarten, gewürfelt – Boom Bap (staubige Trommeln, Swing, gechoppte Akkorde), Lo-Fi (weich, langsam, Knistern,
 # E-Piano-Akkorde), Trap (halbes Tempo, 808-Bass, Hat-Wirbel, Glocken-Melodie)
 STILE.update({
     "Hip-Hop": dict(bpm=(84, 96), swing=0.16, kick=[], kickdrive=0.0, bass="hiphop", acid=0.5, stab=1.0, snare="back", hat="off",
-                    hall=0.45, zerre=0.05, hiphop=1, skalen=["Moll", "Moll", "Dorisch", "Phrygisch", "Harmonisch"]),
+                    hall=0.45, zerre=0.05, hiphop=1),
 })
 HIPHOP_ARTEN = [("Boom Bap", 45), ("Lo-Fi", 30), ("Trap", 25)]
 # Bassmusik – gebaut wie Hip-Hop (wenige, kräftige Spuren), aber mit eigenen Trommeln und dem Wobble-Bass:
@@ -112,13 +112,67 @@ HIPHOP_ARTEN = [("Boom Bap", 45), ("Lo-Fi", 30), ("Trap", 25)]
 #   Glitch-Hop  100–112, Hip-Hop-Groove mit Stotter-Wirbeln, Blips und einem sprechenden, hüpfenden Bass
 STILE.update({
     "Dubstep": dict(bpm=(138, 142), swing=0.0, kick=[], kickdrive=0.1, bass="hiphop", acid=0.5, stab=1.0, snare="back", hat="off",
-                    hall=0.55, zerre=0.12, hiphop=2, skalen=["Moll", "Phrygisch", "Harmonisch", "Moll", "Phrygisch"]),
+                    hall=0.55, zerre=0.12, hiphop=2),
     "Glitch-Hop": dict(bpm=(100, 112), swing=0.08, kick=[], kickdrive=0.05, bass="hiphop", acid=0.5, stab=1.0, snare="back", hat="off",
-                       hall=0.45, zerre=0.08, hiphop=3, skalen=["Moll", "Dorisch", "Moll", "Phrygisch", "Mixolydisch"]),
+                       hall=0.45, zerre=0.08, hiphop=3),
 })
 BASSMUSIK = {2: "Dubstep", 3: "Glitch-Hop"}
-for _s in STILE.values():
-    _s["skalen"] = [x for x in (_s.get("skalen") or []) if x in SKALEN] or _s.get("skalen")
+# ---------------------------------------------------------------------------------------------------------
+# Die Leitern je Stil (ab 1.66)
+# ---------------------------------------------------------------------------------------------------------
+# Bis 1.65 stand je Stil eine Liste mit doppelten Einträgen („Moll“, „Moll“, „Phrygisch“ …) – das war eine Gewichtung mit
+# versteckter Rechnung, und zwei dort genannte Leitern (Mixolydisch) gab es gar nicht, sie fielen still weg. Jetzt steht je
+# Stil-Familie eine Gewichtstabelle, und ein Stil weicht davon einzeln ab.
+#
+#   Dark Psy, Psycore und Hi-Tech leben von Phrygisch, Phrygisch-Dominant (Hijaz) und Harmonisch Moll: die übermäßige Sekunde
+#   darin ist der Klang des Genres. Doppelharmonisch hat gleich zwei davon – die finsterste Farbe, die noch singbar ist.
+#   Lokrisch (verminderte Quinte, kein tragender Grundton-Akkord) ist überall selten und gehört den härtesten Stilen.
+#   Ganzton schwebt ohne Grundton-Zug: ein Farbtupfer für Psy und die Flächen, nie die Hauptfarbe.
+#   Psytrance bleibt hell (GENRES.md: „das Dunkle gehört dem Dark Psy“), die ruhigen Stile und Synthwave bleiben bei Moll und
+#   Dorisch, Dub lebt von Moll und Dorisch.
+LEITER_FAMILIE = {
+    "tekk":   {"Moll": 32, "Phrygisch": 25, "Harmonisch": 14, "Dorisch": 14, "Hijaz": 10, "Doppelharmonisch": 5},
+    # Techno und Acid kennen kein Phrygisch-Dominant: die Handpan-Prüfung rechnet fest damit, dass Hijaz dort zu Phrygisch
+    # wird (tests/tonart_handpan_test.py) – hypnotisches Moll ist die Handschrift, nicht die übermäßige Sekunde.
+    "techno": {"Moll": 36, "Phrygisch": 24, "Dorisch": 21, "Harmonisch": 13, "Ganzton": 6},
+    "psy":    {"Phrygisch": 25, "Harmonisch": 19, "Hijaz": 18, "Moll": 15, "Doppelharmonisch": 10, "Dorisch": 7, "Ganzton": 3, "Lokrisch": 3},
+    # Psycore: die übermäßige Sekunde ist hier alles. Ganzton (kein Leitton, kein Zug) steht nicht drin – gemessen war es dort
+    # auch die am wenigsten eingängige Leiter (0,855 gegen 0,89 im Schnitt).
+    "core":   {"Phrygisch": 26, "Harmonisch": 23, "Hijaz": 19, "Moll": 13, "Doppelharmonisch": 13, "Lokrisch": 6},
+    "ruhig":  {"Moll": 35, "Dorisch": 30, "Dur": 12, "Mixolydisch": 7, "Phrygisch": 9, "Harmonisch": 5, "Ganzton": 2},
+    # Dub braucht einen Moll-Dreiklang auf dem Grundton: der Skank ist einer (dub.skank_ton). Dur und Mixolydisch gehören
+    # deshalb nicht hierher, ebenso wenig Phrygisch-Dominant (Hijaz) – über einem Dur-Grundton klingt kein Riddim.
+    "dub":    {"Moll": 36, "Dorisch": 30, "Phrygisch": 20, "Harmonisch": 14},
+    "welle":  {"Moll": 38, "Dorisch": 23, "Dur": 22, "Mixolydisch": 14, "Phrygisch": 3},
+    "hiphop": {"Moll": 34, "Dorisch": 21, "Phrygisch": 18, "Harmonisch": 16, "Mixolydisch": 11},
+}
+# Abweichungen einzelner Stile von ihrer Familie (ganze Tabelle, damit man sie auf einen Blick liest)
+LEITER_STIL = {
+    # hell und treibend – das Dunkle gehört dem Dark Psy (genres.py)
+    "Psytrance":   {"Moll": 29, "Dorisch": 20, "Phrygisch": 20, "Harmonisch": 14, "Hijaz": 9, "Ganzton": 5, "Doppelharmonisch": 3},
+    # die finsterste Handschrift: nur Leitern mit kleiner Sekunde oder übermäßiger Sekunde. Moll und Dorisch sind hier verboten
+    # (genres.py: „dunkle Tonleiter“ ist Pflicht), Dur erst recht.
+    "Dark Psy":    {"Phrygisch": 30, "Hijaz": 23, "Harmonisch": 21, "Doppelharmonisch": 17, "Lokrisch": 9},
+    # zappelig und hell, aber mit derselben Würze
+    "Hi-Tech":     {"Phrygisch": 26, "Hijaz": 21, "Harmonisch": 17, "Moll": 14, "Doppelharmonisch": 9, "Dorisch": 6, "Ganzton": 4, "Lokrisch": 3},
+    # hüpfend und freundlich – zwischen Tekk und Psy
+    "Psy-Bounce":  {"Moll": 30, "Phrygisch": 22, "Dorisch": 16, "Harmonisch": 14, "Hijaz": 11, "Doppelharmonisch": 4, "Ganzton": 3},
+    # die 303 braucht wenige Töne und viel Grundton
+    "Acid":        {"Moll": 38, "Phrygisch": 27, "Dorisch": 17, "Harmonisch": 13, "Ganzton": 5},
+    # hart und finster – hier darf auch Lokrisch stehen
+    "Hardtekk":    {"Moll": 30, "Phrygisch": 26, "Harmonisch": 16, "Hijaz": 11, "Dorisch": 9, "Doppelharmonisch": 5, "Lokrisch": 3},
+    # Achtziger-Pop-Moll, selten Dur – nichts Dunkles (genres.py: dunkle Leiter wäre Darkwave)
+    "Synthwave":   {"Moll": 42, "Dorisch": 23, "Dur": 23, "Mixolydisch": 12},
+    # die dunkle Schwester: klagend, mit Leitton – „Moll oder dunkler“ ist Pflicht
+    "Darkwave":    {"Moll": 32, "Harmonisch": 22, "Phrygisch": 22, "Hijaz": 14, "Doppelharmonisch": 10},
+    # viel Raum, wenig Spannung
+    "Ambient-Techno": {"Moll": 33, "Dorisch": 29, "Dur": 11, "Mixolydisch": 10, "Phrygisch": 8, "Ganzton": 4},
+    # tief und hypnotisch – kein Dur, der Stil kennt keine Auflösung
+    "Dub-Techno":  {"Moll": 37, "Dorisch": 31, "Phrygisch": 17, "Harmonisch": 10, "Ganzton": 5},
+    # Wobble und 808 mögen die harte Farbe
+    "Dubstep":     {"Moll": 30, "Phrygisch": 23, "Harmonisch": 17, "Dorisch": 13, "Hijaz": 8, "Doppelharmonisch": 6, "Lokrisch": 4},
+}
+
 STIL_NAMEN = list(STILE)
 MUSTER_TITEL = ["Intro", "Haupt", "Voll", "Break", "Haupt 2", "Haupt 3", "Voll 2", "Voll 3", "Gipfel", "Aufbau", "Nackt", "Outro", "Aufbau 2"]
 TAKT = 16
@@ -2079,13 +2133,14 @@ def _folge(r, skala):
     return f
 
 
-def skalen_fuer(stil, art):
-    """Welche Tonleitern Stil und Würfel-Art erlauben."""
-    eigen = [s for s in (STILE.get(stil, {}).get("skalen") or ["Moll", "Phrygisch", "Dorisch"]) if s in SKALEN and s != "Chromatisch"] or ["Moll"]
-    farbe = {"Dunkel": ["Phrygisch", "Harmonisch", "Hijaz"], "Verträumt": ["Dorisch", "Dur", "Moll", "Pentatonik"]}.get(art)
+def skalen_fuer(stil, art=None):
+    """Welche Tonleitern Stil und Würfel-Art erlauben (die Gewichte stehen in LEITER_FAMILIE / LEITER_STIL)."""
+    eigen = [s for s in leiter_gewichte(stil) if s != "Chromatisch"] or ["Moll"]
+    farbe = {"Dunkel": ("Phrygisch", "Harmonisch", "Hijaz", "Doppelharmonisch", "Lokrisch", "Ganzton"),
+             "Verträumt": ("Dorisch", "Dur", "Moll", "Pentatonik", "Mixolydisch")}.get(art)
     if farbe:
-        return [s for s in farbe if s in eigen] or eigen
-    return [s for s in (STILE.get(stil, {}).get("skalen") or ["Moll", "Phrygisch", "Dorisch"]) if s in SKALEN and s != "Chromatisch"] or ["Moll"]
+        return [s for s in eigen if s in farbe] or eigen
+    return eigen
 
 
 def naechste_tonart(grund, skala, erlaubt, r=random):
@@ -2261,6 +2316,55 @@ def bau_familie(stil):
     if d.get("psy"):
         return "psy"
     return "techno" if stil in ("Techno", "Acid") else "tekk"
+
+
+def leiter_gewichte(stil):
+    """Die Gewichtstabelle dieses Stils (eigene Abweichung, sonst die seiner Familie) → {Leiter: Gewicht}."""
+    g = LEITER_STIL.get(stil) or LEITER_FAMILIE.get(bau_familie(stil)) or LEITER_FAMILIE["tekk"]
+    return {k: float(v) for k, v in g.items() if k in SKALEN and v > 0}
+
+
+# Die Leiter-Listen von 1.65, Wort für Wort. Sie werden nicht mehr gewürfelt – aber der Würfel `r` des Wurfs zog bis 1.65 an
+# dieser Stelle ein- oder zweimal aus ihnen, und alles danach (Trommeln, Bass, Klänge, Liedform) hängt daran. Wird hier genauso
+# gezogen und weggeworfen, bleibt jeder Wurf Wert für Wert der von 1.65, sobald dieselbe Leiter herauskommt – so ließ sich beim
+# Umbau beweisen, dass sich nur die Tonleiter geändert hat (siehe tests/bogen_test.py, Docstring von summe()).
+_LEITER_ALT = {
+    "Psytrance": ["Moll", "Moll", "Phrygisch", "Harmonisch", "Dorisch"], "Dark Psy": ["Phrygisch", "Harmonisch", "Hijaz", "Phrygisch"],
+    "Hi-Tech": ["Phrygisch", "Hijaz", "Harmonisch", "Phrygisch"], "Psycore": ["Harmonisch", "Phrygisch", "Moll", "Moll", "Hijaz"],
+    "Downtempo": ["Moll", "Dorisch", "Dorisch", "Dur"], "Dub": ["Moll", "Moll", "Dorisch", "Phrygisch"],
+    "Dub-Techno": ["Moll", "Moll", "Dorisch"], "Synthwave": ["Moll", "Moll", "Dorisch", "Dur", "Dur"],
+    "Darkwave": ["Moll", "Moll", "Phrygisch", "Harmonisch"], "Hip-Hop": ["Moll", "Moll", "Dorisch", "Phrygisch", "Harmonisch"],
+    "Dubstep": ["Moll", "Phrygisch", "Harmonisch", "Moll", "Phrygisch"], "Glitch-Hop": ["Moll", "Dorisch", "Moll", "Phrygisch"],
+}
+_LEITER_ALT_FARBE = {"Dunkel": ["Phrygisch", "Harmonisch", "Hijaz"], "Verträumt": ["Dorisch", "Dur", "Moll", "Pentatonik"]}
+
+
+def _leiter_alt_ziehen(r, stil, art):
+    """Die Züge, die 1.65 an dieser Stelle aus `r` nahm – das Ergebnis wird weggeworfen."""
+    liste = _LEITER_ALT.get(stil) or ["Moll", "Moll", "Phrygisch", "Dorisch"]
+    r.choice(liste)
+    if art in _LEITER_ALT_FARBE:
+        eigen = [x for x in (_LEITER_ALT.get(stil) or ["Moll", "Phrygisch", "Dorisch"]) if x != "Chromatisch"] or ["Moll"]
+        r.choice([x for x in _LEITER_ALT_FARBE[art] if x in eigen] or eigen)
+
+
+def leiter_wuerfeln(r, stil, art=None, reg=None, nur=None):
+    """Die Tonleiter dieses Wurfs. Das Gewicht des Stils zieht der Track-Charakter zurecht: dunkle, wilde Charaktere greifen
+    eher zu Lokrisch und Doppelharmonisch, helle und ruhige bleiben bei Moll und Dorisch (charakter.regler „leiter_dunkel“,
+    modell.SKALEN_FINSTERNIS). Die Würfel-Art färbt wie bisher vor („Dunkel“, „Verträumt“). Der Grundton bleibt unberührt –
+    nur der Modus darüber wechselt."""
+    g = dict(leiter_gewichte(stil))
+    if nur:
+        eng = {k: v for k, v in g.items() if k in set(nur)}
+        g = eng or g
+    dunkel = float((reg or {}).get("leiter_dunkel", 0.0))
+    farbe = {"Dunkel": 0.55, "Verträumt": -0.5}.get(art, 0.0)
+    zug = max(-1.4, min(1.4, dunkel + farbe))
+    if abs(zug) > 0.01:
+        for k in list(g):
+            g[k] = max(0.05, g[k] * max(0.06, 1.0 + 2.8 * zug * (modell.finsternis(k) - 0.45)))
+    namen = sorted(g)                                  # feste Reihenfolge: gleiche Saat, gleiche Leiter
+    return r.choices(namen, [g[k] for k in namen])[0]
 
 
 # Bauarten, die einem Stil seine Handschrift nähmen (Halbzeit-Snare im Tekk, gebrochene Kick im Hardtekk …)
@@ -4436,11 +4540,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p = neues_projekt()
     p["stil"], p["saat"], p["art"] = stil, saat, art
     p["grundton"] = (alt["grundton"] if alt else r.choice([0, 2, 4, 5, 7, 9])) if grundton is None else grundton
-    p["skala"] = (alt["skala"] if (alt and not STILE[stil].get("skalen")) else r.choice(STILE[stil].get("skalen") or ["Moll", "Moll", "Phrygisch", "Dorisch"])) if skala is None else skala
-    d = STILE[stil]
-    if skala is None and art in ("Dunkel", "Verträumt"):     # (die Würfel-Art färbt – aber nur mit Tonleitern, die der Stil kennt)
-        p["skala"] = r.choice(skalen_fuer(stil, art))
-    # Track-Charakter (ab 1.59): die Persönlichkeit dieses Wurfs – eigener Würfel, nicht derselbe wie in den letzten Würfen
+    # Track-Charakter (ab 1.59): die Persönlichkeit dieses Wurfs – eigener Würfel, nicht derselbe wie in den letzten Würfen.
+    # Er steht seit 1.66 vor der Tonleiter, denn er zieht an ihrer Wahl (regler „leiter_dunkel“).
     ch_zuletzt = [c_ for c_ in ((alt.get("charaktere_zuletzt") or []) + [alt.get("charakter")] if alt else []) if isinstance(c_, str) and c_][-2:]
     if not ch_zuletzt and gedaechtnis is not None:           # kein Vorgänger-Projekt (Neustart, Handy): das Gedächtnis weiß es trotzdem
         try:
@@ -4451,6 +4552,15 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p["charakter"] = charakter if charakter in ch_mod.CHARAKTERE else ch_mod.waehlen(random.Random(f"{stil}/{saat}/charakter"), stil, ch_zuletzt)
     p["charaktere_zuletzt"] = ch_zuletzt
     reg = ch_mod.fuer(p)
+    # Der Grundton bleibt (Handpan!) – nur der Modus darüber wird gewürfelt, aus der Gewichtstabelle des Stils, gezogen vom
+    # Charakter. Eigener Würfel (wie Charakter, Liedform und Groove): alles andere am Wurf bleibt dadurch Wert für Wert, wie es
+    # in 1.65 war, solange dieselbe Leiter herauskommt.
+    if skala is None:
+        _leiter_alt_ziehen(r, stil, art)                     # (nur damit der Würfel r danach genauso weiterrollt wie bisher)
+        p["skala"] = leiter_wuerfeln(random.Random(f"{stil}/{saat}/leiter" + ("" if art == "Klassisch" else "/" + art)), stil, art, reg)
+    else:
+        p["skala"] = skala
+    d = STILE[stil]
     lo, hi = d["bpm"]
     spanne = {"Verträumt": (lo, lo + (hi - lo) // 3), "Wild": (hi - (hi - lo) // 3, hi)}.get(art, (lo, hi))
     if spanne == (lo, hi) and abs(reg["tempo"]) > 0.05:      # der Charakter wählt, wo in der Spanne des Stils (wild oben, ruhig unten)
@@ -4849,6 +4959,11 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
             bassbogen.setzen(p, stil, saat)
         except Exception:                          # ein Fehler im Bogen darf nie einen Wurf verhindern
             p.pop("bassbogen", None)
+        if melodie_engine is not None:             # (ab 1.71) die Melodie wieder aufs Raster des neuen Basses ziehen
+            try:
+                melodie_engine.raster_nachziehen(p)
+            except Exception:
+                pass
     folgend = [t_ for t_ in range(NT) if p["spuren"][t_]["p"].get("folgt") in (1, 3)]
     for mu in p["muster"]:
         an_akkorden_teilen(mu["spuren"], mu["len"], p.get("akkorde") or {}, folgend, mu.get("tlen"))
@@ -4867,6 +4982,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     _handschrift(p, stil, random.Random(f"{stil}/{saat}/handschrift"))
     _wobble(p, saat)
     _charakter_feinheiten(p, stil)                     # Track-Charakter: Filterlage, Sättigung, Effekt-Anteil (vor dem Synth-Geschmack)
+    melodie_aussetzer(p, stil, random.Random(f"{stil}/{saat}/mel-aussetzer"), reg)   # einzelne Teile laufen ganz ohne Melodie
     _ruf_setzen(p)
     p["akt"] = 1
     p["name"] = f"{stil} {saat}"
@@ -4890,6 +5006,82 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     synth_bann(p)                                      # (ab 1.46) der Bann gilt am Endzustand: nach Schliff, Bogen, zweiter Stimme, Filterfahrten
     groove_entzerren(p)                                # (ab 1.65) ganz zum Schluss: kein Schlag wandert auf einen anderen zu
     return p
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Teile ohne Melodie (ab 1.66)
+# ---------------------------------------------------------------------------------------------------------
+# Bei Dark Psy läuft oft über 16 bis 32 Takte überhaupt keine Melodie – nur Bass, Drums und Atmosphäre, und genau das macht
+# den Sog. Bis 1.65 spielte in jedem vollen Teil eine Melodie. Jetzt kann ein ganzer Liedteil sie weglassen – **stumm**, nicht
+# leise: die Regie legt in diesem Teil Pegel und Dichte der Melodie-Spur (und damit auch der zweiten Stimme, engine.c: sie hängt
+# an den Regie-Versätzen der Melodie) auf 0. Am Projekt ändert sich nichts, der Teil trägt nur die Marke „ohne_melodie“.
+# Wo das liegen darf:
+#   · nie im Drop und nie im Aufbau – dort ist die Melodie die Spannung, die der Drop einlöst
+#   · nie im Intro und nie im Outro – dort ist ohnehin kaum eine Melodie, es wäre nicht zu hören
+#   · also im Hauptteil (groove) und im Breakdown, und dort lieber im zweiten Durchlauf als gleich beim ersten Mal
+#   · nie zwei Teile hintereinander
+#   · nie mehr als die Hälfte der Teile, die überhaupt eine Melodie tragen – ein Wurf ganz ohne Melodie kommt nie vor
+MEL_AUSSETZER_STIL = {
+    "Dark Psy": 0.60, "Psycore": 0.55, "Hi-Tech": 0.40, "Psytrance": 0.32, "Psy-Bounce": 0.24,
+    "Techno": 0.38, "Acid": 0.32, "Tekk": 0.22, "Hardtekk": 0.18,
+    "Dub-Techno": 0.34, "Ambient-Techno": 0.26, "Dub": 0.26, "Downtempo": 0.20,
+    "Synthwave": 0.12, "Darkwave": 0.18, "Hip-Hop": 0.16, "Dubstep": 0.22, "Glitch-Hop": 0.18,
+}
+MEL_AUSSETZER_ROLLEN = ("groove", "breakdown")
+
+
+def teile_mit_melodie(p):
+    """Zu jedem Liedteil: klingt dort überhaupt eine Melodie? → {Teil-Index: True/False}"""
+    teile_ = p.get("teile") or []
+    kt = p.get("kette_teil") or []
+    kette = p.get("kette") or []
+    mit = {i: False for i in range(len(teile_))}
+    for i, m in enumerate(kette):
+        if i >= len(kt):
+            break
+        ti = kt[i]
+        if not isinstance(ti, int) or not 0 <= ti < len(teile_):
+            continue
+        try:
+            if any(p["muster"][m]["spuren"][5]):
+                mit[ti] = True
+        except (IndexError, KeyError, TypeError):
+            continue
+    return mit
+
+
+def melodie_aussetzer(p, stil, r, reg=None):
+    """Welche Liedteile ohne Melodie laufen (Marke „ohne_melodie“ im Teil) → Liste der Teil-Indizes."""
+    teile_ = p.get("teile") or []
+    for t_ in teile_:
+        t_.pop("ohne_melodie", None)
+    if len(teile_) < 3:
+        return []
+    mit = teile_mit_melodie(p)
+    traegt = [i for i, ja in mit.items() if ja]
+    hoechstens = len(traegt) // 2                        # mindestens die Hälfte behält ihre Melodie (bei einem einzigen: keiner geht)
+    if hoechstens < 1:
+        return []
+    grund = float(MEL_AUSSETZER_STIL.get(stil, 0.2))
+    zug = max(0.0, float((reg or {}).get("mel_pause", 1.0)))
+    gesehen, aus = {}, []
+    for i, t_ in enumerate(teile_):
+        rolle = str(t_.get("rolle") or "groove")
+        vorher = gesehen.get(rolle, 0)
+        gesehen[rolle] = vorher + 1
+        if rolle not in MEL_AUSSETZER_ROLLEN or not mit.get(i):
+            continue
+        if int(t_.get("takte") or 0) < 8:                # unter acht Takten ist es kein Sog, sondern ein Loch
+            continue
+        if aus and aus[-1] == i - 1:                     # nie zwei Teile hintereinander
+            continue
+        chance = min(0.85, grund * zug * (1.0 if vorher else 0.45) * (1.15 if rolle == "breakdown" else 1.0))
+        if r.random() < chance:
+            aus.append(i)
+    aus = aus[:hoechstens]
+    for i in aus:
+        teile_[i]["ohne_melodie"] = 1
+    return aus
 
 
 def spielweisen(p, stil=None, saat=None, bann=True):

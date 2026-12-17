@@ -31,11 +31,34 @@ ECHO_ARTEN = ["Digital", "Bandecho"]             # Bandecho (ab 1.35): Filter un
 FOLGE_SCHRITTE = [(8, "½ Takt"), (16, "1 Takt"), (32, "2 Takte"), (64, "4 Takte")]
 
 NOTEN = ["C", "Cis", "D", "Es", "E", "F", "Fis", "G", "As", "A", "B", "H"]
+# Die Tonleitern. Der Schlüssel ist der Name, der im Projekt gespeichert wird – er wird nie umbenannt (sonst laden alte
+# Projekte ihre Tonart nicht mehr). Wie er im Bild heißt, steht in SKALEN_TEXT.
+# Ab 1.66 dazu: Lokrisch (verminderte Quinte – die finsterste), Doppelharmonisch/byzantinisch (zwei übermäßige Sekunden),
+# Ganzton (hexatonisch, schwebend ohne Grundton-Zug) und Mixolydisch (stand schon in zwei Stil-Listen, fehlte hier).
+# „Hijaz“ ist die Phrygisch-Dominante (Freygish) und „Harmonisch“ das harmonische Moll – beide gab es schon unter diesen Namen.
 SKALEN = {
     "Moll": [0, 2, 3, 5, 7, 8, 10], "Phrygisch": [0, 1, 3, 5, 7, 8, 10], "Dorisch": [0, 2, 3, 5, 7, 9, 10],
-    "Harmonisch": [0, 2, 3, 5, 7, 8, 11], "Dur": [0, 2, 4, 5, 7, 9, 11], "Pentatonik": [0, 3, 5, 7, 10],
-    "Hijaz": [0, 1, 4, 5, 7, 8, 10], "Chromatisch": list(range(12)),
+    "Harmonisch": [0, 2, 3, 5, 7, 8, 11], "Dur": [0, 2, 4, 5, 7, 9, 11], "Mixolydisch": [0, 2, 4, 5, 7, 9, 10],
+    "Pentatonik": [0, 3, 5, 7, 10], "Hijaz": [0, 1, 4, 5, 7, 8, 10], "Lokrisch": [0, 1, 3, 5, 6, 8, 10],
+    "Doppelharmonisch": [0, 1, 4, 5, 7, 8, 11], "Ganzton": [0, 2, 4, 6, 8, 10], "Chromatisch": list(range(12)),
 }
+# Wie die Leiter im Bild heißt (Statusleiste, Wurfkarte, Tonart-Knopf) – der gespeicherte Name bleibt der von oben.
+SKALEN_TEXT = {"Harmonisch": "Harmonisch Moll", "Hijaz": "Phrygisch-Dominant", "Doppelharmonisch": "Doppelharmonisch",
+               "Ganzton": "Ganzton"}
+# Wie finster eine Leiter klingt (0 hell … 1 finster). Danach zieht der Track-Charakter die Wahl (charakter.regler
+# „leiter_dunkel“): dunkle, wilde Charaktere greifen eher nach unten in diese Liste, helle und ruhige eher nach oben.
+SKALEN_FINSTERNIS = {"Dur": 0.0, "Mixolydisch": 0.12, "Pentatonik": 0.2, "Dorisch": 0.26, "Moll": 0.38,
+                     "Harmonisch": 0.55, "Phrygisch": 0.62, "Hijaz": 0.7, "Ganzton": 0.78, "Doppelharmonisch": 0.88,
+                     "Lokrisch": 1.0, "Chromatisch": 0.8}
+
+
+def skala_text(name):
+    """Der Name der Leiter, wie er im Bild steht („Hijaz“ → „Phrygisch-Dominant“)."""
+    return SKALEN_TEXT.get(str(name), str(name))
+
+
+def finsternis(name):
+    return float(SKALEN_FINSTERNIS.get(str(name), 0.4))
 WELLEN = ["Säge", "Rechteck", "Sinus", "Dreieck"]        # (Dreieck ab 1.46: die weiche Welle für dunkle Leads)
 AKKORDE = ["Einzelton", "Moll", "Dur", "Moll 7", "Sus 4", "Quinte", "Oktave", "Moll 9"]
 DLY_ZEITEN = [(1, "1/16"), (1.5, "1/16."), (2, "1/8"), (3, "1/8."), (4, "1/4"), (6, "1/4."), (8, "1/2")]
@@ -342,7 +365,8 @@ def grundton_midi(projekt):
 
 
 def tonart_text(projekt):
-    return f"{NOTEN[int(projekt.get('grundton', 0)) % 12]} {projekt.get('skala', 'Moll')}"
+    """„Fis Phrygisch-Dominant“ – Grundton und Modus. Der Grundton bleibt, was er ist; nur der Modus darüber wechselt."""
+    return f"{NOTEN[int(projekt.get('grundton', 0)) % 12]} {skala_text(projekt.get('skala', 'Moll'))}"
 
 
 def in_skala(note, skala):

@@ -173,8 +173,8 @@ def merkmale(p):
         mel_synth=float(fam5 == "synth"),
         mel_res=float(sp[5]["p"].get("res", 0)) if fam5 == "synth" else 0.0,
         akk_synth=float(fam6 == "synth"),
-        moll=float(p.get("skala") in ("Moll", "Phrygisch", "Harmonisch", "Hijaz")),
-        dunkel=float(p.get("skala") in ("Phrygisch", "Harmonisch", "Hijaz")),
+        moll=float(p.get("skala") in _MOLLIG),
+        dunkel=float(p.get("skala") in _DUNKLE),
     )
     b = sp[4]["p"]
     f["bass_trocken"] = float(abs(float(b.get("pan", 0))) < 0.01 and float(b.get("dly", 0)) <= 0.0 and float(b.get("rev", 0)) <= 0.05)
@@ -289,7 +289,11 @@ _GERADE = ("Kick gerade auf jeder Viertel", lambda f: f["kick_vier"] >= 0.6)
 _KEIN_SWING = ("Swing", lambda f: f["swing"] > 0.01)
 _KEIN_PSY = ("Psy-Effekt (Phaser/Flanger auf der Linie)", lambda f: f["psy_effekt"] > 0)
 _KEIN_WOBBLE = ("Wobble-Bass", lambda f: f["wobble"] > 0)
-_DUNKLE = ("Phrygisch", "Harmonisch", "Hijaz")
+# Die „dunklen“ Leitern: kleine Sekunde oder übermäßige Sekunde über dem Grundton – das, was Dark Psy, Psycore und Hi-Tech
+# ihren Klang gibt. Ab 1.66 gehören Doppelharmonisch (zwei übermäßige Sekunden) und Lokrisch (verminderte Quinte) dazu.
+# Ganzton steht bewusst NICHT hier: es hat eine große Terz und klingt eher schwebend als finster.
+_DUNKLE = ("Phrygisch", "Harmonisch", "Hijaz", "Doppelharmonisch", "Lokrisch")
+_MOLLIG = ("Moll",) + _DUNKLE                 # „Moll oder dunkler“ (Darkwave)
 
 profil("Tekk", [("166–176 BPM", _bpm(164, 178)), _GERADE, ("die Kick hüpft (Vorschläge zwischen den Vierteln)", lambda f: f["kick_extra"] >= 0.4),
                 ("Off-Beat-Bass", lambda f: f["bass_off"] >= 0.4)],
@@ -312,7 +316,7 @@ profil("Psytrance", [("140–146 BPM", _bpm(138, 148)), _GERADE, ("rollender Bas
                      ("Psy-Effekt", lambda f: f["psy_effekt"] > 0)],
        [_KEIN_SWING, ("Halbtakt-Snare", lambda f: f["snare_3"] > 0.3)])
 profil("Dark Psy", [("150–164 BPM", _bpm(148, 166)), _GERADE, ("rollender Bass (KBBB)", lambda f: f["bass_roll"] >= 2.0),
-                    ("dunkle Tonleiter (Phrygisch, Harmonisch, Hijaz)", lambda f: f["_skala"] in _DUNKLE), ("Psy-Effekt", lambda f: f["psy_effekt"] > 0)],
+                    ("dunkle Tonleiter (Phrygisch, Harmonisch Moll, Phrygisch-Dominant, Doppelharmonisch, Lokrisch)", lambda f: f["_skala"] in _DUNKLE), ("Psy-Effekt", lambda f: f["psy_effekt"] > 0)],
        [_KEIN_SWING, ("Dur", lambda f: f["_skala"] in ("Dur", "Mixolydisch"))])
 profil("Hi-Tech", [("178–198 BPM", _bpm(176, 200)), _GERADE, ("Snare auf den Off-Beats", lambda f: f["snare_off"] >= 0.5),
                    ("der zwitschernde Synth-Lead", lambda f: f["mel_synth"] == 1), ("Psy-Effekt", lambda f: f["psy_effekt"] > 0)],

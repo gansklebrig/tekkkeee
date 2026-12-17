@@ -107,6 +107,26 @@ def summe(p):
         alle ihre Schläge (5 statt 2 bzw. 6 statt 3), und die Hats ändern in vier Würfen nur ihren **Versatz** – der
         Groove-Wächter (groove_entzerren) weicht dem neuen Nachbarn aus. Kette, Akkorde, Tonart, Längen und alle
         übrigen zwölf Muster sind Schritt für Schritt gleich.
+    Ab 1.71 neu gezogen. Zwei Dinge haben sich geändert, und **nur** diese zwei:
+      1. Die Tonleiter kommt aus einer Gewichtstabelle je Stil (generator.LEITER_FAMILIE / LEITER_STIL), und vier Leitern sind
+         dazugekommen (Lokrisch, Doppelharmonisch, Ganzton, Mixolydisch).
+      2. Nach dem Bass-Bogen zieht die Melodie wieder aufs Raster des Basses nach (melodie.raster_nachziehen): seit 1.67
+         schreibt der Bass-Bogen die Bassfigur um, **nachdem** die Melodie schon gegen die alte gerichtet war – einzelne
+         Melodie-Noten landeten dadurch auf einer Bass-Nebennote.
+    Beleg, über genau diese 216 Würfe gerechnet (18 Stile × 6 Saaten, frei und in D Moll):
+      · Schaltet man beides ab – die Leiter von 1.70 erzwungen (generator.leiter_wuerfeln vorübergehend ersetzt, damit der
+        Würfel genauso rollt wie im Betrieb) und melodie.raster_nachziehen auf „tut nichts“ –, dann sind **216 von 216 Würfen
+        Wert für Wert die von 1.70**. Es gibt also keine dritte Ursache.
+      · 108 der 216 Würfe sind auch ohne dieses Abschalten unverändert. Von den 108 Würfen mit freier Tonart unterscheiden sich
+        90, davon 83 mit einer anderen Leiter und 7 nur durch den Raster-Nachzug; von den 108 in D Moll unterscheiden sich 18,
+        alle nur durch den Raster-Nachzug (dort wird keine Leiter gewürfelt).
+      · Der Raster-Nachzug rückt über alle 108 freien Würfe zusammen **100 Noten** (im Mittel eine je Wurf) um ein Sechzehntel.
+        Gerückt wird dabei nie eine einzelne Note, sondern immer ein ganzes Sechzehntel des Takts über alle Variationen – sonst
+        zerfiele die Treue des Motivs (genres.py: „die Melodie ist ein Motiv“). Töne, Längen, Anschlag und alles andere bleiben
+        unberührt. Gemessen (melodie.messen „kollision“, 24 Saaten je Stil) sinken die Zufallstreffer zwischen den Bass-Tönen:
+        Downtempo 2,4 → 0,4 %, Techno 2,5 → 1,3 %, Hardtekk 2,1 → 0,7 %, Tekk 2,1 → 1,6 % – alle unter der Grenze von 2 %.
+    Möglich ist der erste Beleg, weil der Würfel `r` des Wurfs an der alten Stelle weiter genau so zieht wie bis 1.70 und das
+    Ergebnis wegwirft (generator._leiter_alt_ziehen); die Leiter selbst kommt aus einem eigenen Würfel (f"{stil}/{saat}/leiter").
     Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),

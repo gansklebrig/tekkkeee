@@ -178,6 +178,14 @@ def regler(w):
         "leben": round(max(0.4, 1.0 - 0.45 * po), 3),      # wie sehr die Drums „leben“ (roh = mehr Streuung)
         "start_frei": round(max(0.1, 0.5 + 0.35 * e + 0.2 * wi), 3),   # wie oft der Hook NICHT auf der Eins beginnt
         "pausen": round(max(0.3, 1.0 - 0.5 * d), 3),       # Pausen als Gestaltmittel
+        # ab 1.66: wie finster die Tonleiter sein darf (−1 hell … +1 finster). Wie „bogen_schief“ ist das ein Zug an der Wahl des
+        # Würfels, kein Befehl: der Stil bleibt der Stil (generator.leiter_wuerfeln, modell.SKALEN_FINSTERNIS).
+        # „Katakombe“, „Gewitter“ und „Scherbe“ greifen damit eher zu Lokrisch und Doppelharmonisch, „Schimmer“ und „Weite“
+        # bleiben bei Moll und Dorisch.
+        "leiter_dunkel": round(-0.55 * l + 0.25 * wi, 3),
+        # ab 1.66: wie gern ein ganzer Liedteil ohne Melodie läuft (nur Bass, Drums, Atmosphäre). Sparsame und hypnotische
+        # Charaktere lassen die Melodie eher aus, dichte und erzählende tragen sie durch (generator.melodie_aussetzer).
+        "mel_pause": round(max(0.0, 1.0 - 0.55 * d - 0.5 * e), 3),
     }
 
 

@@ -294,6 +294,83 @@ Grenze der Lied-Kette, ist **nie lauter als der Drop** (sie nimmt weg oder versc
 in den Stilen, zu denen sie passt (Dub bekommt keine – dort ist die Kette eine genaue Folge von Mischpult-Zuständen), und es
 gibt höchstens eine je Wurf. Sie belegt den Variations-Platz **D2** und bekommt dort einen Namen; D3 und D4 bleiben frei.
 
+## Für alle Stile: Tonleitern und Modi (ab 1.71)
+
+Der **Grundton bleibt heilig** – er kommt vom Wurf oder von der Handpan und ändert sich nie, wenn ein Modus gewürfelt wird.
+Gewürfelt wird nur das Tongeschlecht darüber. Statusleiste und Wurfkarte nennen beides („Fis Phrygisch-Dominant“).
+
+Die elf Leitern (die gespeicherten Namen; in Klammern, wie sie im Bild heißen):
+
+| Leiter | Stufen | Klang |
+|---|---|---|
+| Dur | 0 2 4 5 7 9 11 | hell, aufgelöst |
+| Mixolydisch | 0 2 4 5 7 9 10 | hell mit weicher Septime (ab 1.71; stand vorher in zwei Stil-Listen, gab es aber nicht) |
+| Pentatonik | 0 3 5 7 10 | fünf Töne, nichts reibt |
+| Dorisch | 0 2 3 5 7 9 10 | Moll mit heller Sexte |
+| Moll | 0 2 3 5 7 8 10 | die Grundfarbe |
+| Harmonisch (**Harmonisch Moll**) | 0 2 3 5 7 8 11 | Moll mit Leitton – **übermäßige Sekunde** zwischen 6 und 7 |
+| Phrygisch | 0 1 3 5 7 8 10 | kleine Sekunde über dem Grundton: der Sog nach unten |
+| Hijaz (**Phrygisch-Dominant**, Freygish) | 0 1 4 5 7 8 10 | kleine Sekunde *und* große Terz – **übermäßige Sekunde** zwischen 2 und 3 |
+| Ganzton | 0 2 4 6 8 10 | sechs Töne, kein Halbton, kein Grundton-Zug – schwebend (ab 1.71) |
+| Doppelharmonisch (byzantinisch) | 0 1 4 5 7 8 11 | **zwei** übermäßige Sekunden – das Finsterste, was noch singt (ab 1.71) |
+| Lokrisch | 0 1 3 5 6 8 10 | verminderte Quinte, kein tragender Grundton-Akkord – der Boden fehlt (ab 1.71) |
+
+Die übermäßige Sekunde in Harmonisch Moll, Phrygisch-Dominant und Doppelharmonisch **ist** der Klang von Dark Psy, Psycore und
+Hi-Tech; Phrygisch gibt den Sog nach unten. Lokrisch ist überall selten und gehört den härtesten Stilen – mehr als 12 % der
+Würfe eines Stils bekommt es nirgends.
+
+Dabei gelten die Regeln der Stile weiter: **Dark Psy würfelt ausschließlich dunkle Leitern** (Pflicht), Dark Psy, Hi-Tech und
+Psycore nie Dur oder Mixolydisch (Verbot), **Synthwave nie eine dunkle** (das wäre Darkwave), **Darkwave nur „Moll oder
+dunkler“**, und **Dub nur Leitern mit Moll-Dreiklang auf dem Grundton** – der Skank *ist* ein Moll-Dreiklang, über einem
+Dur-Grundton klingt kein Riddim.
+
+**Pentatonik** steht in keiner Tabelle: sie war auch bis 1.65 in keiner Stil-Liste, und gemessen ist sie die am wenigsten
+eingängige Leiter (0,90 gegen 0,93 im Schnitt – fünf Töne geben einem Haken zu wenig Kontur). Von Hand wählbar bleibt sie,
+und die Handpan-Erkennung kennt sie weiter.
+
+Wie oft ein Stil welche Leiter würfelt (`generator.LEITER_FAMILIE` je Familie, `generator.LEITER_STIL` je Stil):
+
+| Stil | Leitern |
+|---|---|
+| Tekk | Moll 32 % · Phrygisch 25 % · Dorisch 14 % · Harmonisch 14 % · Hijaz 10 % · Doppelharmonisch 5 % |
+| Hardtekk | Moll 30 % · Phrygisch 26 % · Harmonisch 16 % · Hijaz 11 % · Dorisch 9 % · Doppelharmonisch 5 % · Lokrisch 3 % |
+| Techno | Moll 34 % · Phrygisch 22 % · Dorisch 20 % · Harmonisch 13 % · Ganzton 6 % · Hijaz 5 % |
+| Acid | Moll 36 % · Phrygisch 25 % · Dorisch 16 % · Harmonisch 12 % · Hijaz 6 % · Ganzton 5 % |
+| Psy-Bounce | Moll 30 % · Phrygisch 22 % · Dorisch 16 % · Harmonisch 14 % · Hijaz 11 % · Doppelharmonisch 4 % · Ganzton 3 % |
+| Ambient-Techno | Moll 35 % · Dorisch 31 % · Dur 12 % · Mixolydisch 11 % · Phrygisch 8 % · Ganzton 4 % |
+| Psytrance | Moll 29 % · Dorisch 20 % · Phrygisch 20 % · Harmonisch 14 % · Hijaz 9 % · Ganzton 5 % · Doppelharmonisch 3 % |
+| Dark Psy | Phrygisch 30 % · Hijaz 23 % · Harmonisch 21 % · Doppelharmonisch 17 % · Lokrisch 9 % |
+| Hi-Tech | Phrygisch 26 % · Hijaz 21 % · Harmonisch 17 % · Moll 14 % · Doppelharmonisch 9 % · Dorisch 6 % · Ganzton 4 % · Lokrisch 3 % |
+| Psycore | Phrygisch 26 % · Harmonisch 23 % · Hijaz 19 % · Doppelharmonisch 13 % · Moll 13 % · Lokrisch 6 % |
+| Downtempo | Moll 35 % · Dorisch 30 % · Dur 12 % · Phrygisch 9 % · Mixolydisch 7 % · Harmonisch 5 % · Ganzton 2 % |
+| Dub | Moll 36 % · Dorisch 30 % · Phrygisch 20 % · Harmonisch 14 % |
+| Dub-Techno | Moll 37 % · Dorisch 31 % · Phrygisch 17 % · Harmonisch 10 % · Ganzton 5 % |
+| Synthwave | Moll 42 % · Dorisch 23 % · Dur 23 % · Mixolydisch 12 % |
+| Darkwave | Moll 32 % · Harmonisch 22 % · Phrygisch 22 % · Hijaz 14 % · Doppelharmonisch 10 % |
+| Hip-Hop | Moll 34 % · Dorisch 21 % · Phrygisch 18 % · Harmonisch 16 % · Mixolydisch 11 % |
+| Dubstep | Moll 30 % · Phrygisch 23 % · Harmonisch 17 % · Dorisch 13 % · Hijaz 8 % · Doppelharmonisch 6 % · Lokrisch 4 % |
+| Glitch-Hop | Moll 34 % · Dorisch 21 % · Phrygisch 18 % · Harmonisch 16 % · Mixolydisch 11 % |
+
+**Der Charakter zieht mit.** Wie `bogen_schief` den Schnitt des Bogens zieht, zieht `leiter_dunkel` (aus den Achsen *licht*
+und *wildheit*, `charakter.regler`) an der Leiter: „Katakombe“, „Gewitter“ und „Scherbe“ greifen eher zu Lokrisch und
+Doppelharmonisch, „Schimmer“ und „Weite“ bleiben bei Moll und Dorisch. Gemessen über 40 Saaten Dark Psy: Finsternis 0,68
+(Katakombe) gegen 0,55 (Schimmer) – derselbe Stil, andere Farbe. Die Würfel-Art färbt wie bisher mit („Dunkel“, „Verträumt“).
+
+## Für alle Stile: Teile ohne Melodie (ab 1.71)
+
+Bei Dark Psy läuft oft über 16 bis 32 Takte überhaupt keine Melodie – nur Bass, Drums und Atmosphäre, und genau das macht den
+Sog. Bis 1.65 spielte in jedem vollen Teil eine Melodie. Jetzt lässt ein ganzer Liedteil sie weg: **stumm**, nicht leise (die
+Regie legt Pegel *und* Dichte der Melodie-Spur auf 0; die zweite Stimme schweigt mit).
+
+- nie im **Drop** und nie im **Aufbau** – dort ist die Melodie die Spannung, die der Drop einlöst; nie im Intro, nie im Outro
+- also im **Hauptteil** und im **Breakdown**, und dort lieber im zweiten Durchlauf als gleich beim ersten Mal
+- nie zwei Teile hintereinander, nie unter acht Takten, und nie so viele, dass ein Wurf ganz ohne Melodie bliebe
+- wie oft, sagen Stil und Charakter: Dark Psy 60 %, Psycore 55 %, Hi-Tech 40 %, Techno 38 %, Tekk 22 %, Synthwave 12 % je
+  möglichem Teil – mal dem Regler `mel_pause` des Charakters (sparsam und hypnotisch = eher stumm, dicht und erzählend = trägt
+  die Melodie durch). Gemessen über 40 Saaten Dark Psy: „Katakombe“ 22 Würfe mit stummem Teil, „Fieber“ 4.
+
+Die Wurfkarte zeigt die Zeile „Teile ohne Melodie“, die Lied-Anzeige schreibt „· ohne Melodie“ hinter den Teil.
+
 ## Für alle Stile: Melodie und Bass
 
 - **Melodie = Motiv.** Ein kurzer Haken, der wiederkehrt (Frage und Antwort, Sequenz); auf den betonten Zählzeiten stehen
@@ -700,7 +777,7 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
 
 - **Tempo** 140–146 BPM · **Mastering** `Straff`
 - **Pflicht:** **rollender KBBB-Bass** (drei Bass-Sechzehntel nach jeder Kick) · Psy-Effekt · Effekt-Schläge im Takt ·
-  eher hell: Moll und Dorisch, auch Phrygisch
+  eher hell: Moll und Dorisch, auch Phrygisch – das Dunkle gehört dem Dark Psy
 - **Verbote:** Swing · Halbtakt-Snare
 - **Ketten:** Reise, Bogen, Langer Anlauf, Zwei Gipfel · **Übergänge:** Aufbau, Bass-Tausch, Vorbote
 - **Mischung · Raum · Breite · Timing (ab 1.39):** straffer Sub (Kick und rollender Bass trocken, mittig, zusammen höchstens zwei Drittel der Energie) und Präsenz für Lead und Hats. Der Raum liegt nur auf Lead, Fläche und Effekten – mit hohem Hochpass und starkem Ducking, damit zwischen Kick und Bass nichts mulmt. *Pegel gegen die Kick (dB):* Snare −7,7 · Hats −10,5 · Bass −2,4 · Melodie −4,8 · Akkorde/Fläche −7,5. *Raum:* Vorverzögerung 20 ms, Hochpass 320 Hz, Ducking 60 %, Dämpfung 30 %, Hats 5 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 60 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,0 ms später.
@@ -708,7 +785,8 @@ lange vor 1929 – keine Melodien geschützter Songs. Im Projekt steht unter `p[
 ## Dark Psy
 
 - **Tempo** 150–164 BPM · **Mastering** `Straff`
-- **Pflicht:** rollender KBBB-Bass · **dunkle Tonleiter** (Phrygisch, Harmonisch, Hijaz – auch „Verträumt“ bleibt darin) ·
+- **Pflicht:** rollender KBBB-Bass · **dunkle Tonleiter** (Phrygisch, Harmonisch Moll, Phrygisch-Dominant, Doppelharmonisch,
+  Lokrisch – auch „Verträumt“ bleibt darin; Moll und Dorisch gibt es hier ab 1.71 gar nicht mehr) ·
   Effekt-Schläge am Ende der Phrase, die Fläche reibt einen Halbton
 - **Verbote:** Swing · Dur
 - **Übergänge:** Bass-Tausch, Morphen, Wechselspiel
@@ -790,7 +868,8 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
 
 **So ist der neue Dub gebaut**
 
-- **Tempo** 124–150 BPM · **Mastering** `Dub` · Tonleitern Moll, Dorisch, Phrygisch
+- **Tempo** 124–150 BPM · **Mastering** `Dub` · Tonleitern Moll, Dorisch, Phrygisch, Harmonisch Moll (alle mit
+  Moll-Dreiklang auf dem Grundton – der Skank ist einer)
 - **Spielarten** (je Wurf eine):
   - **Roots** (124–140, viel Swing): One Drop oder Rockers, echter E-Bass mit zugedrehten Höhen oder der runde Dub-Bass,
     Klavier-Orgel-Skank, Orgel-Bubble oder Nyabinghi-Herzschlag, Melodica/Bläsersatz/Flöte, Federhall und Sirene.
@@ -863,7 +942,7 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
 
 - **Tempo** 86–108 BPM · **Mastering** `Welle`
 - **Pflicht:** Gate-Snare auf Zwei und Vier · **treibender Achtel-Bass, der in Oktaven springt** (Oktav-Hüpfer, Galopp, Lauf) ·
-  Arpeggio oder klagende Melodie, breite Fläche · Moll, Dorisch, auch Dur
+  Arpeggio oder klagende Melodie, breite Fläche · Moll, Dorisch, auch Dur und Mixolydisch
 - **Verbote:** Swing · Psy-Effekt · dunkle Tonleitern (die gehören dem Darkwave) · Bauart Halbzeit
 - **Ketten:** Strophe und Refrain, Brücke, Bogen · **Übergänge:** Vorbote, Staffel, Abbau
 - **Mischung · Raum · Breite · Timing (ab 1.39):** hell und breit, große Gate-Snare, der Lead singt vorn (3 dB mehr). Die Flächen sind schon breit – die Breite hält sich zurück. *Pegel gegen die Kick (dB):* Snare −6,0 · Hats −11,5 · Bass −2,5 · Melodie −6,0 · Akkorde/Fläche −9,5. *Raum:* Vorverzögerung 24 ms, Hochpass 200 Hz, Ducking 30 %, Dämpfung 40 %, Hats 8 % im Raum. *Breite:* Hats/Percussion 30 %, Fläche/Akkorde 30 %, Effekte 40 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* maschinell straff (nur der Anschlag lebt) – Snare, Hats, Percussion bis 0,5 ms später.

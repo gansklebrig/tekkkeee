@@ -2694,6 +2694,9 @@ class App:
              {"text": "Tempo · Tonart", "wert": lambda: f"{float(g['bpm']):.0f} BPM · {M.tonart_text(p)}"},
              {"text": "Art · Bauart", "wert": lambda: f"{p.get('art', '')} · {p.get('bau', '') or 'Grundform'}"},
              {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"},
+             # ab 1.66: Teile, in denen die Melodie ganz aussetzt (nur Bass, Drums und Atmosphäre)
+             {"text": "Teile ohne Melodie", "wert": lambda: ", ".join(str(t_.get("name", "Teil")) + f" ({int(t_.get('takte') or 0)} Takte)"
+                                                                      for t_ in (p.get("teile") or []) if t_.get("ohne_melodie")) or "–"},
              # ab 1.59: der Track-Charakter und die Überraschung – damit man weiß, was dieser Wurf anders macht
              {"text": "Charakter", "wert": lambda: (f"{p['charakter']} – {charakter.text(p['charakter'])}" if p.get("charakter") else "–")},
              {"text": "Groove", "wert": lambda: (charakter.groove_text(p["charakter"]) if p.get("charakter") in charakter.CHARAKTERE else "–")},
