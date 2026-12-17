@@ -52,6 +52,7 @@ import mikro  # noqa: E402
 import schnitt  # noqa: E402
 import pads  # noqa: E402
 import pack  # noqa: E402
+import radio  # noqa: E402
 import modell as M  # noqa: E402
 import netzwahl  # noqa: E402
 import bluetoothwahl  # noqa: E402
@@ -106,7 +107,10 @@ STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "mid
             "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "tonart_handpan": "aus", "tonart_laufend": False, "wuerfel_bewertungen": True, "ueberraschungen": "selten", "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_musik": True, "gans_joint": True,
             "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen",
             "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft",
-            "melodie_boegen": "bogen", "zweite_stimme": "drop"}        # (ab 1.44: Spielmethode der Melodie und zweite Stimme für neue Würfe)
+            "melodie_boegen": "bogen", "zweite_stimme": "drop",
+            # Radio (ab 1.66): Sender, Abstand, wann gewechselt wird, Tonart/Tempo halten, nur gut Bewertetes
+            "radio_sender": "alles", "radio_min": 5, "radio_wann": "teil", "radio_tonart": True,
+            "radio_tempo": "halten", "radio_nur_gut": False, "radio_eigene": []}        # (ab 1.44: Spielmethode der Melodie und zweite Stimme für neue Würfe)
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -687,7 +691,9 @@ class App:
         self.wurf = False                  # Echo-Wurf wird gehalten
         self.sprung = None                 # Springen wird gehalten: {"von": Muster, "scharf": …}
         self.bank = 0
-        self.mseite = 0                    # Spielen-Fenster: 0 Spielen · 1 Lied (Kette, Tonart) · 2 Mehr (Akkorde, Szenen, Schalter) · 3 Effekt-Pult
+        self.radio = None                  # Radio (ab 1.66): Zustand, wird beim ersten Zugriff angelegt (radio.zustand)
+        self.radio_wahl = None             # angekreuzte Stile für einen eigenen Sender
+        self.mseite = 0                    # Spielen-Fenster: 0 Spielen · 1 Lied (Kette, Tonart) · 2 Mehr (Akkorde, Szenen, Schalter) · 3 Effekt-Pult · 5 Radio
         self.filter_tipp = 0.0             # wann das Filter-Feld zuletzt angetippt wurde (Doppeltipp = zurück auf offen)
         self.akk_wahl = 0
         self.ket_wahl = 0
@@ -2223,7 +2229,9 @@ class App:
         json_speichern(EINST, self.e)
         self.melde("Tempo beim Würfeln: " + self.wurf_bpm_text(), 1.2)
 
-    def wuerfeln(self, stil=None):
+    def wuerfeln(self, stil=None, fertig=None):
+        """fertig: ein im Hintergrund schon fertig gerechneter Wurf (radio.py) – dann wird hier nicht mehr gewürfelt,
+        sondern nur noch hinübergeblendet. Alles andere bleibt genau gleich."""
         self.merken()
         self.var_start = self.kette_einschub = None            # neuer Track: eine vorher gewählte Variation zählt nicht mehr
         self.duenn = 0                                         # der neue Track kommt vollständig
@@ -2231,13 +2239,19 @@ class App:
         alt = self.projekt
         fest = [x for x in alt.get("fest", []) if 0 <= x < M.NT]
         # festgehaltene Spuren bleiben: hängt eine tonale dabei, bleibt auch die Tonleiter – sonst klänge sie schief
-        stil_ = stil or self.stil()
+        stil_ = (fertig or {}).get("stil") or stil or self.stil()
         self.ms.wurf(stil_)
-        art_ = self.art()
+        art_ = (fertig or {}).get("art") or self.art()
         if art_ == "Gemischt":
             art_ = generator.art_waehlen(stil=stil_)
-        vorgabe = None if any(x in (4, 5, 6) for x in fest) else self.handpan_vorgabe(stil_, art_)
-        if vorgabe:                                         # „Tonart folgt der Handpan: automatisch“ – Grundton und Leiter als Vorgabe an den Würfel
+        if fertig:                                          # schon im Hintergrund gerechnet: Tonart und Leiter stehen darin
+            vorgabe = fertig.get("vorgabe") if not any(x in (4, 5, 6) for x in fest) else None
+            grund_, skala_ = fertig.get("grundton"), fertig.get("skala")
+        else:
+            vorgabe = None if any(x in (4, 5, 6) for x in fest) else self.handpan_vorgabe(stil_, art_)
+        if fertig:
+            pass
+        elif vorgabe:                                       # „Tonart folgt der Handpan: automatisch“ – Grundton und Leiter als Vorgabe an den Würfel
             grund_, skala_ = vorgabe[0], vorgabe[1]
         elif any(x in (4, 5, 6) for x in fest) or not self.e.get("tonart_wandert", True):
             grund_, skala_ = alt["grundton"], (alt.get("skala") if any(x in (4, 5, 6) for x in fest) else None)
@@ -2247,7 +2261,10 @@ class App:
         kette_alt, pos_alt = list(alt.get("kette") or []), self.kette_pos
         m_jetzt = int(self.z[2]) % M.NPAT if (self.z and war) else alt.get("akt", 0)
         ziel_bpm = self.wurf_bpm_ziel(alt)                  # Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
-        self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_, bpm=ziel_bpm)
+        if fertig and fertig.get("projekt") is not None:
+            self.projekt = fertig["projekt"]                # der Wurf des Radios – vor Sekunden im Hintergrund fertig gerechnet
+        else:
+            self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_, bpm=ziel_bpm)
         self.spielweise_neu(self.projekt)
         gedaechtnis.merken(self.projekt)                    # (ab 1.59) jetzt liegt der Wurf auf dem Tisch: der nächste soll anders werden.
         # Nur hier – der Würfel selbst schreibt nie ins Gedächtnis, damit „gleiche Saat = gleicher Track“ gilt und alte
@@ -2957,6 +2974,92 @@ class App:
             self.melde(f"Aus der Set-Liste: {weg['name']}", 2)
         self.set_liste()
 
+    # ---- Radio (ab 1.66): Sender, Einstellungen, Ansicht ----
+    def radio_zeigen(self):
+        """Die Radio-Ansicht öffnen (Spielen-Fenster, Seite 5). ZS3 blättert Spielen → Lied → Radio."""
+        self.ansicht, self.mseite = "muster", 5
+        self.liste = None
+        self.dirty()
+
+    def radio_einst(self, key):
+        """Eine Radio-Einstellung weiterschalten (antippen im Bild, Regler im Menü) – sofort gespeichert."""
+        e = self.e
+        if key == "radio_min":
+            e["radio_min"] = radio.MINUTEN[(radio.MINUTEN.index(radio.minuten(e)) + 1) % len(radio.MINUTEN)]
+        elif key == "radio_wann":
+            e["radio_wann"] = radio.WANN[(radio.WANN.index(radio.wann(e)) + 1) % len(radio.WANN)]
+        elif key == "radio_tempo":
+            e["radio_tempo"] = radio.TEMPO[(radio.TEMPO.index(radio.tempo_art(e)) + 1) % len(radio.TEMPO)]
+        elif key in ("radio_tonart", "radio_nur_gut"):
+            e[key] = not e.get(key, radio.GRUND[key])
+        json_speichern(EINST, e)
+        if key in ("radio_min", "radio_wann") and radio.an(self):
+            radio.zustand(self)["faellig"] = time.monotonic() + radio.minuten(e) * 60.0
+            radio.zustand(self)["faellig_seit"] = None
+        self.dirty()
+
+    def radio_sender_weiter(self, d=1):
+        """Einen Sender weiter (Drehregler, Handy) – sofort gespeichert, der nächste Wurf kommt aus dem neuen Sender."""
+        radio.sender_weiter(self.e, d)
+        json_speichern(EINST, self.e)
+        if radio.an(self):
+            radio.vorbereiten(self, zwingen=True)
+        self.melde(f"Sender {radio.sender(self.e)[1]}", 1.5)
+
+    def radio_sender_waehlen(self, schluessel):
+        self.e["radio_sender"] = schluessel
+        json_speichern(EINST, self.e)
+        if radio.an(self):
+            radio.vorbereiten(self, zwingen=True)           # der nächste Wurf kommt aus dem neuen Sender
+        self.melde(f"Sender {radio.sender(self.e)[1]}", 2)
+        self.radio_sender_liste()
+
+    def radio_stil_kreuzen(self, stil):
+        """Stil für einen eigenen Sender an-/abkreuzen (steht nur in der Liste, bis er angelegt wird)."""
+        w = getattr(self, "radio_wahl", None)
+        if w is None:
+            w = self.radio_wahl = set(radio.sender(self.e)[2])
+        (w.discard if stil in w else w.add)(stil)
+        self.radio_sender_liste()
+
+    def radio_sender_anlegen(self):
+        w = sorted(getattr(self, "radio_wahl", None) or [], key=generator.STIL_NAMEN.index)
+        r = radio.sender_anlegen(self.e, w)
+        if not r:
+            return self.melde("Erst Stile ankreuzen, dann den Sender anlegen", 3)
+        json_speichern(EINST, self.e)
+        self.melde(f"Sender „{r[1]}“ angelegt – er steht jetzt oben in der Liste", 4)
+        if radio.an(self):
+            radio.vorbereiten(self, zwingen=True)
+        self.radio_sender_liste()
+
+    def radio_sender_weg(self, schluessel):
+        if radio.sender_loeschen(self.e, schluessel):
+            json_speichern(EINST, self.e)
+            self.melde("Sender entfernt", 2)
+        self.radio_sender_liste()
+
+    def radio_sender_liste(self):
+        """Sender wählen oder einen eigenen anlegen – ohne Tastatur: Stile ankreuzen, den Namen vergibt die App."""
+        e = self.e
+        jetzt = e.get("radio_sender", "alles")
+        if getattr(self, "radio_wahl", None) is None:
+            self.radio_wahl = set(radio.sender(e)[2])
+        z = [{"kopf": True, "text": "Sender · antippen = wählen"}]
+        for k, name, stile in radio.liste(e):
+            z.append({"text": ("● " if k == jetzt else "   ") + name, **({"farbe": B.GRUEN} if k == jetzt else {}),
+                      "wert": (lambda stile=stile: ", ".join(stile) if stile else "alle Stile"),
+                      "ok": (lambda k=k: self.radio_sender_waehlen(k)),
+                      **({"dreh": (lambda d, k=k: self.radio_sender_weg(k))} if k.startswith("eigen:") else {})})
+        z.append({"kopf": True, "text": "Eigener Sender · Stile ankreuzen, den Namen vergibt die App"})
+        for stil in generator.STIL_NAMEN:
+            z.append({"text": ("✓  " if stil in self.radio_wahl else "    ") + stil,
+                      **({"farbe": B.GOLD2} if stil in self.radio_wahl else {}),
+                      "ok": (lambda stil=stil: self.radio_stil_kreuzen(stil))})
+        z.append({"text": f"＋ Sender aus dieser Auswahl anlegen ({len(self.radio_wahl)} Stile)", "farbe": B.GRUEN,
+                  "ok": self.radio_sender_anlegen})
+        self.liste = B.Liste(self, "Radio · Sender", z, wahl=next((i for i, x in enumerate(z) if not x.get("kopf")), 0))
+
     def set_liste(self):
         s = self.set_lesen()
         z = [{"text": "Diesen Track merken", "farbe": B.GOLD2, "ok": lambda: (self.set_merken(), self.set_liste())},
@@ -3342,7 +3445,17 @@ class App:
         def glob_zeile(key):
             return {"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)}
         z += eingang.menue_zeilen(self, glob_zeile, self.pegel_malen)   # gut sichtbar weit oben (ab 1.37): an/aus, Lautstärke, Pegel
-        z += [{"kopf": True, "text": "Projekt"},
+        z += [{"kopf": True, "text": "Radio – würfelt von selbst weiter"},
+              {"text": "📻 Radio ▸", "farbe": B.GOLD2, "wert": lambda: ("läuft · " + radio.rest_text(self)) if radio.an(self) else "aus",
+               "ok": lambda: (self.radio_zeigen(), setattr(self, "liste", None))},
+              {"text": "Radio an / aus", "wert": lambda: "an" if radio.an(self) else "aus", "ok": lambda: radio.umschalten(self)},
+              {"text": "Sender …", "wert": lambda: radio.sender(e)[1], "ok": self.radio_sender_liste},
+              {"text": "Wechsel alle", "wert": lambda: f"{radio.minuten(e)} min", "dreh": lambda d: self.radio_einst("radio_min")},
+              {"text": "Gewechselt wird", "wert": lambda: radio.WANN_TEXT[radio.wann(e)], "dreh": lambda d: self.radio_einst("radio_wann")},
+              {"text": "Tonart halten (für die Handpan)", "wert": lambda: "an" if e.get("radio_tonart", True) else "aus", "dreh": lambda d: self.radio_einst("radio_tonart")},
+              {"text": "Tempo", "wert": lambda: radio.TEMPO_TEXT[radio.tempo_art(e)], "dreh": lambda d: self.radio_einst("radio_tempo")},
+              {"text": "Nur spielen, was gefällt", "wert": lambda: "an" if e.get("radio_nur_gut") else "aus", "dreh": lambda d: self.radio_einst("radio_nur_gut")},
+              {"kopf": True, "text": "Projekt"},
              {"text": "Speichern", "wert": lambda: self.projekt.get("datei", "noch ohne Namen"), "ok": self.speichern},
              {"text": "Als neues Projekt speichern", "ok": lambda: self.speichern(True)},
              {"text": "Laden … (eigene Projekte und Werk-Presets)", "ok": self.laden_liste},
@@ -4025,6 +4138,42 @@ class App:
         self.melde({"rein": "Thru: alle Kanäle", "raus": "Kanal raus: wie gekommen", "geraet": "Kanal: alle", "takt": "Takt: von außen"}[art], 1.5)
 
     def _seiten_regler(self):
+        if self.ansicht == "muster" and self.mseite == 5:
+            # Radio: Sender · Abstand · wann gewechselt wird · nur was gefällt. Drücken = Grundwert (wie überall).
+            e = self.e
+
+            def sender_dreh(d):
+                self.radio_sender_weiter(d or 1)
+
+            def min_dreh(d):
+                i = radio.MINUTEN.index(radio.minuten(e))
+                e["radio_min"] = radio.MINUTEN[max(0, min(len(radio.MINUTEN) - 1, i + (1 if d > 0 else -1)))]
+                json_speichern(EINST, e)
+                if radio.an(self):
+                    radio.zustand(self)["faellig"] = time.monotonic() + radio.minuten(e) * 60.0
+
+            def wann_dreh(d):
+                i = radio.WANN.index(radio.wann(e))
+                e["radio_wann"] = radio.WANN[(i + (1 if d > 0 else -1)) % len(radio.WANN)]
+                json_speichern(EINST, e)
+
+            def gut_dreh(d):
+                e["radio_nur_gut"] = d > 0
+                json_speichern(EINST, e)
+
+            def grund(key, wert):
+                def tun():
+                    e[key] = wert
+                    json_speichern(EINST, e)
+                    if key == "radio_sender" and radio.an(self):
+                        radio.vorbereiten(self, zwingen=True)
+                return tun
+            alle = radio.liste(e)
+            i_s = next((i for i, x in enumerate(alle) if x[0] == e.get("radio_sender", "alles")), 0)
+            return [("Sender", radio.sender(e)[1], (i_s + 1) / max(1, len(alle)), sender_dreh, grund("radio_sender", "alles")),
+                    ("Wechsel alle", f"{radio.minuten(e)} min", (radio.MINUTEN.index(radio.minuten(e)) + 1) / len(radio.MINUTEN), min_dreh, grund("radio_min", 5)),
+                    ("Gewechselt wird", radio.WANN_TEXT[radio.wann(e)], (radio.WANN.index(radio.wann(e)) + 1) / len(radio.WANN), wann_dreh, grund("radio_wann", "teil")),
+                    ("Nur was gefällt", "an" if e.get("radio_nur_gut") else "aus", 1.0 if e.get("radio_nur_gut") else 0.0, gut_dreh, grund("radio_nur_gut", False))]
         if self.seite_check():
             c = self.gm.check
             return [("Bühnen-Check · drücken = nochmal", "prüft …" if c and c.laeuft else "bereit", 1.0 if c and c.laeuft else 0.0,
@@ -5173,8 +5322,8 @@ class App:
 
     def navigieren(self, n):
         a = self.ansicht
-        if n == "zurueck" and a == "muster" and self.mseite == 4:
-            self.mseite = 0                                     # Bühne → Spielen
+        if n == "zurueck" and a == "muster" and self.mseite in (4, 5):
+            self.mseite = 0                                     # Bühne, Radio → Spielen
         elif n == "zurueck" and a == "muster" and self.mseite >= 2:
             self.mseite -= 1                                    # BACK = eine Ebene zurück: Effekt-Pult → Mehr → Lied
         elif n == "zurueck" and a == "raster" and self.kopie is not None:
@@ -5215,6 +5364,18 @@ class App:
                 self.akkord_dreh(1 if n == "hoch" else -1)
             elif n == "ok":
                 self.kette_dazu(self.projekt["akt"])
+        elif a == "muster" and self.mseite == 5:
+            # Radio: ← → Wurf festhalten / behalten · ↑ gut · ↓ raus · SEL = Radio an bzw. nächster Wurf
+            if n == "ok":
+                radio.weiter(self) if radio.an(self) else radio.starten(self)
+            elif n == "hoch":
+                radio.bewerten(self, True)
+            elif n == "runter":
+                radio.bewerten(self, False)
+            elif n == "links":
+                radio.festhalten(self)
+            elif n == "rechts":
+                radio.behalten(self)
         elif a == "muster" and self.mseite == 3 and n == "ok":
             self.glob_aendern("fx2_art", wert=(self.projekt["g"]["fx2_art"] + 1) % 3)
         elif a == "muster" and self.mseite == 0:
@@ -5613,6 +5774,11 @@ class App:
             self.fern_stand = fern.stand(self)
         if self.wue:
             wechsel.schritt(self)
+        if getattr(self, "radio", None) and self.radio.get("an"):   # Radio: Uhr prüfen, rechtzeitig vorbereiten, zur passenden Stelle wechseln
+            try:
+                radio.takt(self, jetzt, z)
+            except Exception as e_:                                 # nie die Oberfläche anhalten – die Musik läuft einfach weiter
+                print("Radio:", repr(e_), file=sys.stderr)
         if self.sprung and z and z[0] > 0.5:                   # Springen: kurz nach jeder Eins die nächste Variation vormerken
             s_ = int(z[1]) % 16
             if s_ >= 8:

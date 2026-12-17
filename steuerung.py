@@ -427,7 +427,8 @@ def _seiten_karte(app):
     if a == "mischer" and zg.da:
         k["MIXER"] = (("Mischer", "Bühnen-Check · MIXER: Mischer", "MIDI-Weg · MIXER: Mischer")[app.mixseite % 3], GOLD)
     if a == "muster":
-        k["ZS3"] = (("Spielen · nochmal: Lied", "Lied · nochmal: Spielen", "Mehr · nochmal: Lied", "Effekt-Pult · nochmal: Mehr", "Bühne · nochmal: Spielen")[app.mseite], GOLD)
+        k["ZS3"] = (("Spielen · nochmal: Lied", "Lied · nochmal: Radio", "Mehr · nochmal: Lied", "Effekt-Pult · nochmal: Mehr",
+                     "Bühne · nochmal: Spielen", "Radio · nochmal: Spielen")[app.mseite], GOLD)
         k["ALT"] = (("Effekt-Pult · halten: Schnellgriffe" if app.mseite == 0 else "Spielen · halten: Schnellgriffe"), VIOLETT if app.mseite == 3 else dunkler(VIOLETT, 0.25))
     k.update(MENU=("Menü", dunkler(GOLD, 0.3)), TEMPO=("Tempo tippen · halten: Szenen", GELB if schlag else MATT),
              PLAY=("Start/Stop", (0, 120 if schlag else 40, 20) if spielt else (0, 14, 4)), STOP=("Stop", dunkler(ROT, 0.2)),
@@ -472,13 +473,23 @@ def _seiten_karte(app):
         k.update(BACK=("zurück zum Lied", MATT))
     elif a == "muster" and app.mseite == 4:
         k.update(BACK=("zurück zum Spielen", MATT), REC=("Aufnahme · halten: Pads", WEISS if app.rec else GOLD))
+    elif a == "muster" and app.mseite == 5:
+        import radio as RA                                  # Radio: bewerten, weiterschalten, festhalten, behalten – alles auf Tasten
+        laeuft = RA.an(app)
+        fest_ = bool(RA.zustand(app).get("fest"))
+        k.update(UP=("Wurf gut", GRUEN if laeuft else dunkler(GRUEN, 0.3)),
+                 DOWN=("Wurf raus → nächster", ROT if laeuft else dunkler(ROT, 0.3)),
+                 LEFT=(("Wurf freigeben" if fest_ else "Wurf festhalten"), GELB if fest_ else dunkler(GELB, 0.35)),
+                 RIGHT=("Wurf behalten (Set-Liste)", GOLD),
+                 SEL=(("nächster Wurf" if laeuft else "Radio an"), ORANGE if laeuft else GRUEN),
+                 BACK=("zurück zum Spielen", MATT))
     elif a == "muster":
         k.update(LEFT=("Muster ←", pfeil), RIGHT=("Muster →", pfeil), UP=("Reihe ↑", pfeil), DOWN=("Reihe ↓", pfeil), SEL=("Track würfeln", ORANGE), BACK=("zum Raster", MATT))
     titel = dict((x[0], x[1]) for x in M.ANSICHTEN)[a]
     if a == "mischer" and zg.da and app.mixseite:
         titel = ("Mischer", "Bühnen-Check", "MIDI-Weg")[app.mixseite % 3]
     if a == "muster":
-        titel = ("Spielen", "Lied", "Mehr", "Effekt-Pult", "Bühne")[app.mseite]
+        titel = ("Spielen", "Lied", "Mehr", "Effekt-Pult", "Bühne", "Radio")[app.mseite]
     elif a == "raster":
         titel = "Raster · Regler: " + {"schritt": "Schritt", "spur": "Bauen", "fein": "Fein"}[app.rmodus]
     return titel, k, regler
@@ -611,7 +622,7 @@ def _antippen(app, name):
     elif app.ansicht == a == "klang":
         app.kseite = (app.kseite + 1) % len(app.klang_seiten())
     elif app.ansicht == a == "muster":
-        app.mseite = (1, 0, 1, 2, 0)[app.mseite]               # Spielen ⇄ Lied; aus „Mehr“ und dem Effekt-Pult eine Stufe zurück; Bühne → Spielen
+        app.mseite = (1, 5, 1, 2, 0, 0)[app.mseite]            # Spielen → Lied → Radio → Spielen; aus „Mehr“ und dem Effekt-Pult eine Stufe zurück; Bühne → Spielen
     elif app.ansicht == a == "mischer" and zg.da:              # MIDI-Weg und Bühnen-Check liegen seit 1.26 nur im Menü
         app.mixseite = 0                                       # (Abschnitt „Bühne“ ganz oben) – MIXER führt immer zum Mischer
     elif a == "mischer":

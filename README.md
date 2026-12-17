@@ -3,6 +3,7 @@
 Groovebox für den Zynthian V5: Schritt-Raster, eigene Klänge, ein Würfel für komplette tanzbare Tracks – läuft allein
 im Vollbild, ohne Rechner.
 
+- **Radio (ab 1.66):** die Maschine spielt und würfelt in groben Abständen von selbst den nächsten Track – hinüber geht es mit denselben Übergängen wie beim Würfeln von Hand. **Sender** als Stilauswahl mit Namen (fest: Alles · Dark Psy · Psycore · Tekk · Psy · Tekk · Ruhig · Beat; eigene durch Ankreuzen, den Namen vergibt die App – keine Tastatur). Wechsel nach Zeit (3–20 min), **am Ende des Liedteils** (Grundwert) oder nach jedem Ketten-Durchlauf. **Tonart halten** (ab Werk an – eine Stunde Handpan dazu), Tempo halten oder frei, „nur spielen, was gefällt“ nach den eigenen Bewertungen. Im Laufen: gut/raus bewerten (Klänge, Stil + Art, Liedform und Charakter lernen mit), nächster, festhalten, behalten (Set-Liste), Langspur-Mitschnitt. Der nächste Wurf wird rund eine Minute vorher im Hintergrund fertig gerechnet – der Ton reißt nie ab, und scheitert ein Wurf, läuft der laufende Track einfach weiter. Fenster *Spielen* → ZS3 → ZS3, Knopf „Radio ▸“ auf der Lied-Seite oder MENU → Radio
 - 8 Spuren (jede Sample oder Synth), 16 Muster mit bis zu 64 Schritten, eigene Länge je Spur
 - je Schritt: Ton, Anschlag/Akzent, Länge, Slide, Wirbel (Ratchet), Chance
 - 1086 Klänge ab Werk, alle gemeinfrei (CC0): echte Aufnahmen (Sonic Pi, Versilian VCSL, Meadowlark, VSCO 2 CE, Karoryfer, Virtuosity Drums) –

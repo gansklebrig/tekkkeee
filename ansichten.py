@@ -593,8 +593,79 @@ BILD_FARBE = {"fill": B.ORANGE, "build": B.GELB, "stutter": B.ROSA, "break": B.R
 
 
 def muster(app):
-    """Das Spielen-Fenster (früher „Muster“ und „Live“): 0 Spielen · 1 Lied · 2 Mehr · 3 Effekt-Pult · 4 Bühne"""
-    return (spielen, lied, mehr, effekt_pult, buehne)[max(0, min(4, app.mseite))](app)
+    """Das Spielen-Fenster (früher „Muster“ und „Live“): 0 Spielen · 1 Lied · 2 Mehr · 3 Effekt-Pult · 4 Bühne · 5 Radio"""
+    return (spielen, lied, mehr, effekt_pult, buehne, radio_seite)[max(0, min(5, app.mseite))](app)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Radio (ab 1.66): läuft, würfelt in groben Abständen den nächsten Wurf und blendet hinüber
+# ---------------------------------------------------------------------------------------------------------
+def radio_seite(app):
+    """Links der laufende Wurf, in der Mitte Uhr und was als Nächstes kommt, rechts der Sender.
+    Darunter die Knöpfe zum Bewerten, Weiterschalten, Festhalten und Behalten – alles auch auf Tasten (siehe karte())."""
+    import radio as RA
+    s = app.projekt
+    z = RA.zustand(app)
+    laeuft = RA.an(app)
+    B.text(app.s, "Radio", 11, (app.x0 + S(8), app.y0 + S(50)), B.TX2, "links")
+    # ---- an/aus ----
+    knopf(app, _r(app, 4, 60, 150, 44), "■ Radio aus" if laeuft else "▶ Radio an",
+          tipp=lambda q: RA.umschalten(app), aktiv=laeuft, farbe=B.GRUEN if laeuft else B.GOLD, groesse=16)
+    # ---- der laufende Wurf ----
+    r = _r(app, 4, 110, 330, 150)
+    B.kasten(app.s, B.KARTE2, r, 9)
+    B.kasten(app.s, B.GOLD if laeuft else B.LINIE, r, 9, 2 if laeuft else 1)
+    B.text(app.s, s.get("name", "Track"), 18, (r.x + S(10), r.y + S(16)), B.GOLD2, "links", fett=True, max_b=r.w - S(20))
+    zeilen = [("Stil", s.get("stil", "") + " · " + (s.get("art", "") or "")),
+              ("Charakter", s.get("charakter", "") or "–"),
+              ("Liedform", s.get("form", "") or "–"),
+              ("Tonart · Tempo", f"{M.tonart_text(s)} · {float(s['g']['bpm']):.0f} BPM")]
+    for i, (k_, v_) in enumerate(zeilen):
+        y = r.y + S(40 + i * 26)
+        B.text(app.s, k_, 12, (r.x + S(10), y), B.TX2, "links")
+        B.text(app.s, str(v_), 14, (r.right - S(10), y), B.CHAMP, "rechts", max_b=r.w - S(140))
+    app.zonen.neu(r, tipp=lambda q: app.wurfkarte())
+    # ---- Uhr und was als Nächstes kommt ----
+    r2 = _r(app, 342, 110, 344, 150)
+    B.kasten(app.s, B.KARTE2, r2, 9)
+    B.kasten(app.s, B.LINIE, r2, 9, 1)
+    B.text(app.s, "nächster Wurf in", 12, (r2.x + S(10), r2.y + S(16)), B.TX2, "links")
+    B.text(app.s, RA.rest_text(app), 30, (r2.right - S(10), r2.y + S(22)), B.GLUT if laeuft else B.TX2, "rechts", fett=True)
+    r_bal = pygame.Rect(r2.x + S(10), r2.y + S(52), r2.w - S(20), S(7))
+    B.kasten(app.s, B.KARTE, r_bal, 2)
+    rest_ = RA.rest(app)
+    if laeuft and rest_ is not None:
+        voll = max(1.0, RA.minuten(app.e) * 60.0)
+        B.kasten(app.s, B.GLUT, pygame.Rect(r_bal.x, r_bal.y, max(S(2), int(r_bal.w * max(0.0, min(1.0, 1.0 - rest_ / voll)))), r_bal.h), 2)
+    B.text(app.s, "danach", 12, (r2.x + S(10), r2.y + S(76)), B.TX2, "links")
+    B.text(app.s, RA.naechster_text(app), 13, (r2.x + S(10), r2.y + S(96)), B.CHAMP if z.get("naechster") else B.TX2, "links", max_b=r2.w - S(20))
+    B.text(app.s, f"Sender: {RA.sender(app.e)[1]}  ·  {RA.WANN_TEXT[RA.wann(app.e)]}", 12, (r2.x + S(10), r2.y + S(124)), B.GOLD2, "links", max_b=r2.w - S(20))
+    app.zonen.neu(r2, tipp=lambda q: app.radio_sender_liste())
+    # ---- bedienen ----
+    kn = [("+  gut", lambda q: RA.bewerten(app, True), B.GRUEN),
+          ("−  raus", lambda q: RA.bewerten(app, False), B.ROT),
+          ("▶▶ nächster", lambda q: RA.weiter(app), B.ORANGE),
+          ("‖ festhalten" if not z.get("fest") else "▶ freigeben", lambda q: RA.festhalten(app), B.GELB),
+          ("♥ behalten", lambda q: RA.behalten(app), B.GOLD)]
+    for i, (t_, f_, c_) in enumerate(kn):
+        knopf(app, _r(app, 4 + i * 137, 268, 133, 44), t_, tipp=f_, farbe=c_,
+              aktiv=(i == 3 and bool(z.get("fest"))), groesse=14)
+    # ---- Einstellungen auf einen Blick (antippen ändert) ----
+    e = app.e
+    ein = [(f"alle {RA.minuten(e)} min", lambda q: app.radio_einst("radio_min"), RA.wann(e) != "kette"),
+           (RA.WANN_TEXT[RA.wann(e)], lambda q: app.radio_einst("radio_wann"), True),
+           ("Tonart hält" if e.get("radio_tonart", True) else "Tonart wandert", lambda q: app.radio_einst("radio_tonart"), bool(e.get("radio_tonart", True))),
+           ("Tempo hält" if RA.tempo_art(e) == "halten" else "Tempo frei", lambda q: app.radio_einst("radio_tempo"), RA.tempo_art(e) == "halten"),
+           ("nur was gefällt" if e.get("radio_nur_gut") else "alles spielen", lambda q: app.radio_einst("radio_nur_gut"), bool(e.get("radio_nur_gut")))]
+    for i, (t_, f_, a_) in enumerate(ein):
+        knopf(app, _r(app, 4 + i * 137, 318, 133, 40), t_, tipp=f_, aktiv=a_, farbe=B.GOLD2, groesse=12)
+    halte_knopf(app, _r(app, 4, 364, 200, 42), "● Mitschnitt läuft" if app.mitschnitt else "● Langspur mitschneiden", "mitschnitt",
+                aktiv=bool(app.mitschnitt), groesse=13)
+    B.text(app.s, "ADMIN halten + diesen Knopf 5 s: die ganze Radio-Stunde landet in einer Datei", 11,
+           (app.x0 + S(212), app.y0 + S(378)), B.TX2, "links", max_b=S(470))
+    knopf(app, _r(app, 596, 42, 92, 22), "◂ Lied", tipp=lambda q: setattr(app, "mseite", 1), groesse=11)
+    knopf(app, _r(app, 160, 60, 174, 44), f"Sender: {RA.sender(app.e)[1]}", tipp=lambda q: app.radio_sender_liste(), groesse=13, farbe=B.GOLD2)
+    _seiten_punkte(app, 2, "Radio · ZS3 nochmal = Spielen")
 
 
 def buehne(app):
@@ -1100,12 +1171,12 @@ def _buehne_c(app):
     _halte_zeile(app, 4, 324, 684, 44)
     _wuerfel_zeile(app, 374, 44)
 
-def _seiten_punkte(app, seite, text):
-    """ganz unten: zwei kleine Striche (welche der beiden Seiten) und was ZS3 jetzt tut"""
+def _seiten_punkte(app, seite, text, von=3):
+    """ganz unten: kleine Striche (welche Seite des Spielen-Fensters) und was ZS3 jetzt tut"""
     s = app.s
-    for i in range(2):
-        pygame.draw.rect(s, B.GOLD if i == seite else B.LINIE, (app.x0 + S(236 + i * 24), app.y0 + S(424), S(18), S(4)), border_radius=2)
-    B.text(s, text, 9, (app.x0 + S(290), app.y0 + S(426)), B.TX2, "links")
+    for i in range(von):
+        pygame.draw.rect(s, B.GOLD if i == seite else B.LINIE, (app.x0 + S(224 + i * 24), app.y0 + S(424), S(18), S(4)), border_radius=2)
+    B.text(s, text, 9, (app.x0 + S(224 + von * 24 + 8), app.y0 + S(426)), B.TX2, "links")
 
 
 def _pfeile(app, x, y, breite, hoehe, label, minus, plus, groesse=16):
@@ -1399,7 +1470,10 @@ def lied(app):
     knopf(app, r, "", tipp=lambda q: setattr(app, "mseite", 2), farbe=B.GOLD, aktiv=True)
     B.text(s, "Mehr ▸", 17, (r.centerx, r.centery - S(8)), (255, 250, 240), fett=True)
     B.text(s, "Szenen · Schalter · Effekte", 9, (r.centerx, r.centery + S(14)), B.CHAMP, max_b=r.w - S(8))
-    _seiten_punkte(app, 1, "Lied · ZS3 nochmal = Spielen")
+    import radio as RA
+    knopf(app, _r(app, 596, 68, 92, 22), "Radio ▸" + (" ●" if RA.an(app) else ""),
+          tipp=lambda q: app.radio_zeigen(), groesse=11, text_farbe=B.GRUEN if RA.an(app) else B.GOLD2)
+    _seiten_punkte(app, 1, "Lied · ZS3 nochmal = Radio")
 
 
 def mehr(app):

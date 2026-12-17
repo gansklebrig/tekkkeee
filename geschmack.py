@@ -30,10 +30,11 @@ def laden(neu=False):
                       "arten": {str(k): float(v) for k, v in dict(d.get("arten", {})).items()},
                       "einst": {str(k): dict(v) for k, v in dict(d.get("einst", {})).items() if isinstance(v, dict)},
                       "wuerfe": {str(k): int(v) for k, v in dict(d.get("wuerfe", {"gut": 0, "schlecht": 0})).items()},
-                      "track": {t: {str(k): float(v) for k, v in dict(dict(d.get("track", {})).get(t, {})).items()} for t in ("melodie", "struktur", "klang")}}
+                      "track": {t: {str(k): float(v) for k, v in dict(dict(d.get("track", {})).get(t, {})).items()} for t in ("melodie", "struktur", "klang")},
+                      "charakter": {str(k): float(v) for k, v in dict(d.get("charakter", {})).items()}}
         except (OSError, ValueError, TypeError, AttributeError):
             _stand = {"gut": {}, "raus": [], "punkte": {}, "arten": {}, "einst": {}, "wuerfe": {"gut": 0, "schlecht": 0},
-                      "track": {"melodie": {}, "struktur": {}, "klang": {}}}
+                      "track": {"melodie": {}, "struktur": {}, "klang": {}}, "charakter": {}}
     return _stand
 
 
@@ -398,6 +399,50 @@ def track_gewicht(teil, stil, wert):
     if p <= -2.0:
         return max(0.15, 0.35 - 0.1 * (-p - 2.0))
     return min(1.5, 1.0 + 0.125 * p) if p > 0 else 1.0
+
+
+# ---- Track-Charakter (ab 1.66): im Radio bewertet – der Charakter des Wurfs kommt öfter oder seltener ----
+# Dieselbe Rechnung wie bei den Würfel-Arten, nur für die Persönlichkeit eines Wurfs (charakter.py). Der Würfel liest sie
+# in charakter.waehlen(): „gut“ gewichtet den Charakter hoch, „raus“ herunter – verboten wird nie etwas.
+def charakter_punkt(stil, name, d):
+    """Ein Punkt (+1 gut, −1 raus) auf den Charakter dieses Wurfs in diesem Stil."""
+    if not name:
+        return
+    s = laden()
+    ch = s.setdefault("charakter", {})
+    key = f"{stil}/{name}"
+    ch[key] = max(-5.0, min(5.0, float(ch.get(key, 0.0)) + d))
+    if abs(ch[key]) < 0.01:
+        del ch[key]
+    _sichern()
+
+
+def charakter_gewicht(stil, name):
+    """Faktor für die Auslosung des Charakters: ab zwei Minuspunkten deutlich seltener (×0,4 … ×0,2), Gutes bis ×1,6."""
+    if not EINFLUSS or not name:
+        return 1.0
+    p = float((laden().get("charakter") or {}).get(f"{stil}/{name}", 0.0))
+    if p <= -2.0:
+        return max(0.2, 0.4 - 0.1 * (-p - 2.0))
+    return min(1.6, 1.0 + 0.15 * p) if p > 0 else 1.0
+
+
+def kennung_fuer(spur):
+    """Kennung des Klangs einer Spur: Sample („frei/kick Dub 1“, „kick/Rund“) oder Synth-Sorte („synth/Acid Säge hell scharf“).
+    Dieselbe Rechnung wie in der App – auch das Radio braucht sie, ohne die Oberfläche zu fragen."""
+    try:
+        if spur["p"].get("typ", 0) >= 0.5:
+            return synth_kennung(spur)
+        eig = spur.get("eigen", "")
+        if eig.startswith("frei/"):
+            return eig
+        nr = int(spur["p"].get("sample", 0))
+        if eig:
+            return None
+        import klang
+        return klang.NAMEN[nr] if nr < len(klang.NAMEN) else None
+    except (KeyError, TypeError, ValueError, ImportError, IndexError):
+        return None
 
 
 # ---- Tagebuch der Bewertungen: was wurde wann wie bewertet – mit allem Drumherum (Stil, Art, Tempo, Tonart, Klänge) ----

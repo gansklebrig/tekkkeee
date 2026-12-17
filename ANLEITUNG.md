@@ -27,7 +27,7 @@ Regler wirken wie auf der zuletzt benutzten Seite (ab 1.20). (MENU → „Tasten
 
 | Antippen | |
 |---|---|
-| PAD · CTRL · MIXER · ZS3 | Raster · Klang · Mischer · Spielen. **Nochmal antippen = zweite Seite:** PAD Schritt → Bauen → Fein · CTRL nächste Regler-Seite · MIXER Bühnen-Check → MIDI-Weg · ZS3 Lied. **ALT** antippen = von überall zum Spielen, dort nochmal = Effekt-Pult |
+| PAD · CTRL · MIXER · ZS3 | Raster · Klang · Mischer · Spielen. **Nochmal antippen = zweite Seite:** PAD Schritt → Bauen → Fein · CTRL nächste Regler-Seite · MIXER Bühnen-Check → MIDI-Weg · ZS3 Lied → **Radio** (ab 1.66). **ALT** antippen = von überall zum Spielen, dort nochmal = Effekt-Pult |
 | PLAY · STOP · REC | Start/Stop · Stop · **REC 5 s halten** = Aufnahme an/aus (Noten und Regler-Bewegungen; antippen nimmt nie auf) |
 | F1 · F2 · F3 · F4 | Fill · Aufbau · Stotter · Break – solange gehalten |
 | TEMPO · MENU | Tempo tippen (halten: Szenen) · Menü |
@@ -549,8 +549,8 @@ der Zentrale aus gestartet wurde. Antippen oder BACK blendet es aus; das Update 
 
 ## Spielen: ein Fenster statt Muster und Live (ab 0.34)
 
-Es gibt nur noch vier Fenster: **Raster · Klang · Mischer · Spielen**. „Spielen“ (Taste ZS3) hat zwei Seiten;
-ZS3 nochmal antippen wechselt zwischen ihnen, unten zeigen zwei kleine Striche, wo man ist.
+Es gibt nur noch vier Fenster: **Raster · Klang · Mischer · Spielen**. „Spielen“ (Taste ZS3) hat drei Seiten
+(ab 1.66: Spielen → Lied → Radio); ZS3 nochmal antippen blättert weiter, unten zeigen kleine Striche, wo man ist.
 
 **Seite 1 – Spielen**
 - Links die 16 Variationen (antippen = wechselt im Takt, vorgemerkte blinkt).
@@ -3623,6 +3623,53 @@ erweiterten Werkzeug für **beide** Stände erhoben, sind also vergleichbar.
 Würfen Wert für Wert derselbe wie in 1.63; der Versatz selbst wandert im Mittel um 3,9 % und höchstens 15 % eines
 Sechzehntels. Anschläge, Töne, Längen, Chance, Wirbel und Bindung sind unverändert. Der Mess-Abgleich je Genre
 (`tests/abgleich_test.py`) bleibt grün – Lautheit, Spitze, Bänder und Korrelation ändern sich durch das Timing nicht.
+
+## Neu in Version 1.66 – das Radio
+
+Die Maschine spielt jetzt von allein weiter: **ein Wurf läuft, in groben Abständen würfelt sie den nächsten und blendet
+hinüber** – mit denselben Übergängen wie beim Würfeln von Hand (Vorbote, Morph, Tunnel, Kaskade, Puzzle …). Eine Stunde
+Musik, ohne eine Taste anzufassen – gedacht zum Dazuspielen auf der Handpan.
+
+**Wo es sitzt:** Fenster *Spielen* → ZS3 noch zweimal antippen (Spielen → Lied → **Radio**), oder auf der Lied-Seite der
+Knopf **„Radio ▸“**, oder MENU → Abschnitt *Radio*.
+
+**Sender** – eine Stilauswahl mit Namen. Fest dabei: *Alles*, **Dark Psy · Psycore · Tekk**, *Psy*, *Tekk*, *Ruhig*,
+*Beat*. Eigene legst du an, ohne etwas zu tippen: in der Senderliste die Stile ankreuzen und unten
+**„＋ Sender aus dieser Auswahl anlegen“** – den Namen vergibt die App (z. B. „Dark Psy · Psycore“). Drehen auf einem
+eigenen Sender entfernt ihn wieder.
+
+**Wann gewechselt wird** (MENU → Radio, oder Regler 3 auf der Radio-Seite):
+
+| Einstellung | Grundwert | Bedeutung |
+|---|---|---|
+| Wechsel alle | 5 min | 3 · 5 · 8 · 12 · 20 Minuten |
+| Gewechselt wird | am Ende des Liedteils | *am Ende des Liedteils* (die Zeit läuft ab, gewechselt wird erst, wenn der Teil zu Ende ist – so sitzt es musikalisch) · *genau nach der Zeit* · *nach jedem Ketten-Durchlauf* |
+| Tonart halten | an | Grundton und Leiter bleiben über alle Würfe gleich – dann kannst du eine Stunde Handpan dazu spielen. (Steht „Tonart folgt der Handpan: automatisch“, hört die Maschine weiter auf die Handpan.) |
+| Tempo | bleibt wie jetzt | oder *jeder Wurf bringt sein eigenes* – der Übergang zieht das Tempo dann sauber mit |
+| Nur spielen, was gefällt | aus | es werden nur Würfe gespielt, deren Klänge, Art, Liedform und Charakter du gut bewertet hast (verbannte Klänge kommen nie) |
+
+**Bedienen, während es läuft** (alles per Finger *und* per Taste):
+
+| Taste | Knopf | Was passiert |
+|---|---|---|
+| ↑ | **+ gut** | Dieser Wurf gefällt: seine Klänge, Stil + Würfel-Art, **Liedform** und **Charakter** kommen danach öfter |
+| ↓ | **− raus** | gefällt nicht: kommt seltener – und es wird sofort weitergeschaltet |
+| SEL | **▶▶ nächster** | sofort auf den nächsten Wurf (ist das Radio aus, schaltet SEL es an) |
+| ← | **‖ festhalten** | der laufende Wurf bleibt – das Radio schaltet nicht weiter, bis du ihn freigibst |
+| → | **♥ behalten** | der laufende Wurf geht in die **Set-Liste** und ist damit gesichert |
+| BACK | ◂ Lied | zurück zum Spielen – das Radio läuft weiter |
+
+Regler auf der Radio-Seite: **1 Sender · 2 Wechsel alle · 3 Gewechselt wird · 4 Nur was gefällt** (drücken = Grundwert).
+
+**Langspur mitschneiden:** auf der Radio-Seite der Knopf **„● Langspur mitschneiden“** – wie jede Aufnahme erst nach
+**ADMIN halten + 5 s** auf dem Knopf. Der Mitschnitt läuft über alle Würfe und Übergänge hinweg weiter; eine ganze
+Radio-Stunde landet in einer Datei.
+
+**Warum nichts stockt:** Ein Wurf zu rechnen dauert mehrere Sekunden – das darf man nie hören. Darum rechnet ein
+Hintergrund-Faden den **nächsten Wurf schon rund eine Minute vorher fertig**; beim Wechsel wird er nur noch
+hinübergeblendet (wenige Millisekunden). Geht beim Würfeln etwas schief, läuft der laufende Track einfach weiter und
+das Radio versucht es beim nächsten Mal erneut. Im Dauertest und im Auftritts-Modus ändert das Radio nichts an diesen
+Regeln: es schaltet weiter, sucht aber keine Updates und lädt nichts.
 
 ## Neu in Version 1.65 – der Groove weicht anderen Schlägen aus
 

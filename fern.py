@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import eingang
 import generator
 import mastering
+import radio
 import modell as M
 import netzwahl
 
@@ -34,6 +35,7 @@ def stand(app):
             "live": dict(app.live), "kette": app.e["lied"], "start": app.start_variation() if (not app.spielt() or app.wartet_auf_takt()) else -1,
             "wartet": app.wartet_auf_takt(), "ueb": bool(app.ueb), "rec": app.rec, "master": mastering.fern_stand(app),
             "haelt": bool(getattr(app, "kette_haelt", False)), "eingang": eingang.an(app),
+            "radio": radio.stand(app),                       # Radio (ab 1.66): an/aus, Sender, Restzeit, was als Nächstes kommt
             # Melodie: Spielmethode, zweite Stimme und ihr eigener Klang (am Handy ab 1.54)
             "melodie": {"methode": M.spielmethode(p), "methoden": [[k, M.SPIELMETHODE_TEXT[k]] for k in M.SPIELMETHODEN],
                         "bogen": (p.get("bogen") or {}).get("form", ""),
@@ -74,6 +76,16 @@ def ausfuehren(app, b):
         app.kette_schalten()
     elif c == "kette_haelt":                                # „Kette hält“ (ab 1.37, am Handy ab 1.40): die laufende Variation in Schleife
         app.kette_halten()
+    elif c == "radio":                                      # Radio an/aus (am Handy ab 1.66)
+        radio.umschalten(app)
+    elif c == "radio_weiter":
+        radio.weiter(app)
+    elif c == "radio_fest":
+        radio.festhalten(app)
+    elif c == "radio_gut":
+        radio.bewerten(app, bool(b.get("gut", True)))
+    elif c == "radio_sender":
+        app.radio_sender_weiter(1 if (b.get("d") or 1) > 0 else -1)
     elif c == "eingang":                                    # Eingang (Handpan) hörbar an/aus – dieselbe Einstellung wie am Gerät
         eingang.schalten(app, bool(b["an"]) if isinstance(b.get("an"), bool) else None)
     elif c == "methode" and v in M.SPIELMETHODEN:           # Melodie: Kurz ⇄ Bögen (am Handy ab 1.54)

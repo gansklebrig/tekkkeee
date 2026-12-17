@@ -128,6 +128,8 @@ jobs:
         run: python3 tests/eingang_test.py
       - name: Kette hält (ZS3 + PLAY – die Variation wiederholt sich, wählen bleibt dort, nochmal läuft die Kette von dort weiter)
         run: python3 tests/kette_haelt_test.py /tmp/tm-fotos
+      - name: Radio (Zeitgeber, Vorbereiten im Hintergrund, Tonart halten, Fehler beim Würfeln, Sender, Bewerten, keine Sackgasse)
+        run: python3 tests/radio_test.py
       - name: Synth-Klänge bewerten und ausblenden (Kennung, Würfel meidet/bevorzugt, Unterfamilien, ruhigere Psy-Effekte, Wurfkarte, wieder zulassen)
         run: python3 tests/synth_bewertung_test.py
       - name: Synth-Bann am Endzustand und wärmere Synths (verbannte Sorten in keiner Stimme – alle Stile, Kurz/Bögen, mit/ohne zweite Stimme; Richtungen; Aufnahme statt Synth; Resonanz-Deckel, Höhen-Abfall, Dreieck, Synth-Helligkeit)

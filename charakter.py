@@ -115,9 +115,19 @@ def vorrat(stil):
 
 
 def waehlen(r, stil, zuletzt=()):
-    """Den Charakter dieses Wurfs würfeln – nicht derselbe wie in den letzten Würfen dieses Stils."""
+    """Den Charakter dieses Wurfs würfeln – nicht derselbe wie in den letzten Würfen dieses Stils.
+    Bewertete Charaktere (Daumen im Radio) ziehen das Gewicht mit: Gutes kommt öfter, „raus“ seltener (geschmack.py)."""
     v = [(n, w) for n, w in vorrat(stil) if n not in set(zuletzt or ())] or vorrat(stil)
-    return r.choices([n for n, _ in v], [w for _, w in v])[0]
+    g = [max(0.01, w * _gewicht(stil, n)) for n, w in v]
+    return r.choices([n for n, _ in v], g)[0]
+
+
+def _gewicht(stil, name):
+    try:
+        import geschmack
+        return float(geschmack.charakter_gewicht(stil, name))
+    except Exception:
+        return 1.0
 
 
 def werte(name):

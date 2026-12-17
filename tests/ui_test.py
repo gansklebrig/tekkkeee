@@ -559,7 +559,9 @@ app.mseite = 2
 tt("BACK")
 pruef(app.ansicht == "muster" and app.mseite == 1, "BACK auf „Mehr“ = eine Stufe zurück zum Lied")
 tt("ZS3")
-pruef(app.mseite == 0, "ZS3 nochmal = wieder Spielen")
+pruef(app.mseite == 5, "ZS3 nochmal = Radio (ab 1.66 blättert ZS3 Spielen → Lied → Radio)")
+tt("ZS3")
+pruef(app.mseite == 0, "ZS3 noch einmal = wieder Spielen")
 # Effekt-Pult: Stärke von Echo- und Hall-Wurf direkt antippbar
 app.ansicht, app.mseite = "muster", 3
 runde(1)

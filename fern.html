@@ -31,6 +31,10 @@
 <h2>Stumm-Szenen</h2><div class="raster r4" id="szenen"></div>
 <div class="raster r2" style="margin-top:6px"><button id="laut">Alle laut</button><button id="kette">Kette</button></div>
 <div class="raster r2" style="margin-top:6px"><button id="haelt">Kette hält</button><button id="eingang">Eingang (Handpan)</button></div>
+<h2>Radio</h2>
+<div class="raster r2"><button id="radio">Radio an</button><button id="radio_sender">Sender</button></div>
+<div id="radio_info" class="klein" style="margin:4px 2px">aus</div>
+<div class="raster r4" style="margin-top:6px"><button id="radio_gut">+ gut</button><button id="radio_raus">− raus</button><button id="radio_weiter">▶▶ nächster</button><button id="radio_fest">‖ halten</button></div>
 <h2>Live (festhalten)</h2><div class="raster r3" id="live"></div>
 <div class="zeile"><span>Filter</span><input type="range" id="filter" min="0" max="1" step="0.01"></div>
 <div class="zeile"><span>Lautstärke</span><input type="range" id="vol" min="0" max="1.2" step="0.01"></div>
@@ -85,6 +89,11 @@ function zeigen(d) {
   d.spuren.forEach((s, i) => { const b = knopf($('spuren'), i, s.n, s.stumm ? 'rot' : '', j => tun('stumm', j)); b.style.boxShadow = 'inset 0 -' + Math.round(s.pegel * 6) + 'px 0 #e8b04a66'; });
   d.szenen.forEach((s, i) => knopf($('szenen'), i, 'Szene ' + (i + 1), s ? '' : 'matt', j => tun('szene', j)));
   $('kette').textContent = 'Kette: ' + (d.kette ? 'an' : 'aus'); $('kette').className = d.kette ? 'gruen' : '';
+  const ra = d.radio || {};
+  $('radio').textContent = ra.an ? 'Radio an ●' : 'Radio aus'; $('radio').className = ra.an ? 'an' : '';
+  $('radio_sender').textContent = 'Sender: ' + (ra.sender || '–');
+  $('radio_fest').className = ra.fest ? 'an' : '';
+  $('radio_info').textContent = ra.an ? ('nächster Wurf: ' + (ra.rest_text || '–') + ' · danach ' + (ra.naechster || '–')) : 'aus';
   $('haelt').textContent = d.haelt ? 'Kette hält ⟳' : 'Kette läuft'; $('haelt').className = d.haelt ? 'an' : (d.kette ? '' : 'matt');
   $('eingang').textContent = 'Eingang (Handpan): ' + (d.eingang ? 'an' : 'aus'); $('eingang').className = d.eingang ? 'gruen' : '';
   Object.keys(LIVE).forEach((k, i) => { const b = knopf($('live'), i, LIVE[k], d.live[k] ? 'an' : '', () => {});
@@ -112,6 +121,9 @@ async function holen() {
 }
 $('play').onclick = () => tun(st && st.spielt ? 'stop' : 'play');
 $('ueb').onclick = () => tun('ueb'); $('laut').onclick = () => tun('laut'); $('kette').onclick = () => tun('kette');
+$('radio').onclick = () => tun('radio'); $('radio_sender').onclick = () => tun('radio_sender', null, { d: 1 });
+$('radio_weiter').onclick = () => tun('radio_weiter'); $('radio_fest').onclick = () => tun('radio_fest');
+$('radio_gut').onclick = () => tun('radio_gut', null, { gut: true }); $('radio_raus').onclick = () => tun('radio_gut', null, { gut: false });
 $('haelt').onclick = () => tun('kette_haelt'); $('eingang').onclick = () => tun('eingang', null, { an: !(st && st.eingang) });
 $('wuerfeln').onclick = () => tun('wuerfeln'); $('stil').onchange = e => tun('stil', e.target.value);
 document.querySelectorAll('[data-bpm]').forEach(b => b.onclick = () => tun('bpm', +b.dataset.bpm));
