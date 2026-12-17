@@ -664,8 +664,10 @@ zum Beispiel *Bögen · Welle (16 Takte, 5+3+4+4: hinkender Vordersatz)*.
 „Fieber“ (ohne Ruhe) spielten gleich genau. Jetzt sitzt jede der 14 Persönlichkeiten hinter oder vor dem Schlag, lässt die
 Gegenschläge wippen und legt jeden Schlag ein wenig anders. In der Wurfkarte steht das als eigene Zeile **Groove** –
 *schleppend, wippend* für Glut, *weit vorn* für Fieber, *gerade* für Maschinenraum. Die **Kick bleibt immer genau**, ebenso
-Bass, Melodie und Stab; die Eins jedes Takts bleibt stehen; mehr als ±20 % eines Sechzehntels gibt es nie.
+Bass, Melodie und Stab; die Eins jedes Takts bleibt stehen; mehr als ±20 % eines Sechzehntels gibt es nie. Die Psy-Familie,
+Psycore und die Wellen (Synthwave, Darkwave) grooven gar nicht – sie sitzen mit Absicht auf dem Raster; dort bringt der
+Charakter seine Vielfalt über den Bogen-Schnitt, die Melodie und die Besetzung ein.
 
-Gemessen über 18 Stile x 16 Würfe: Vielfalt 42,8 → 44,9 %, Melodie 49,9 → 54,5 %, Groove 23,5 → 29,5 %, „Zwillinge“ (zwei
-fast gleiche Würfe) 7,6 → 3,4 % – die Eingängigkeit blieb unverändert bei 93,1 %. Die Bögen wurden verschiedener, nicht
+Gemessen über 18 Stile x 16 Würfe: Vielfalt 42,8 → 44,3 %, Melodie 49,9 → 54,5 %, Groove 23,5 → 26,7 %, „Zwillinge“ (zwei
+fast gleiche Würfe) 7,6 → 4,4 % – die Eingängigkeit blieb unverändert bei 93,1 %. Die Bögen wurden verschiedener, nicht
 beliebiger.
