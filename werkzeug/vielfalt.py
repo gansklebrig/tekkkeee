@@ -173,6 +173,14 @@ def merkmale(stil, saat, art=None, merken=True):
         "mel_toene": len(set(stufen)),
         "mel_register": (statistics.mean(stufen) if stufen else 0),
         "mel_phrase": int(bogen.get("takte") or 4),
+        "mel_schnitt": "+".join(str(t) for t in (bogen.get("schnitt") or [])) or "–",
+        # Ab 1.64 wird auch die **wirklich gespielte** Linie gemessen, nicht nur die kurze Phrase des Musters: im Betrieb steht
+        # die Spielmethode auf „Bögen“, gehört wird also der Bogen. Bis 1.63 sah die Messung davon nichts – zwei Würfe mit
+        # demselben Hook, aber verschieden geschnittenen Bögen galten als gleich.
+        "bog_onsets": _bogen_onsets(p),
+        "bog_kontur": _bogen_kontur(p),
+        "groove": str(p.get("groove_text") or "–"),
+        "groove_vers": _versatz_bild(p),
         "mel_motiv": mel.get("motiv") or "", "mel_lead": mel.get("art") or "", "mel_form": mel.get("form") or "",
         "mel_bogen": bogen.get("form") or "", "mel_zitat": mel.get("zitat") or "",
         "mel_punkte": float(mel.get("punkte") or 0.0),
@@ -204,6 +212,46 @@ def merkmale(stil, saat, art=None, merken=True):
         "skala": str(p.get("skala") or ""),
     }
     return m
+
+
+def _bogen_noten(p):
+    """Die Noten, die der volle Teil in der Spielmethode „Bögen“ wirklich spielt (leer, wenn es keinen Bogen gibt)."""
+    try:
+        import bogen as _b
+        noten, laenge = _b.noten_von(p, 2, "bogen")
+        return sorted(noten, key=lambda n: n["p"]), laenge
+    except Exception:
+        return [], 0
+
+
+def _bogen_onsets(p):
+    noten, laenge = _bogen_noten(p)
+    return frozenset(n["p"] for n in noten) if laenge else frozenset()
+
+
+def _bogen_kontur(p):
+    noten, _ = _bogen_noten(p)
+    st = [n["s"] for n in noten]
+    return tuple(("+" if b > a else "-" if b < a else "0") for a, b in zip(st, st[1:]))
+
+
+def _versatz_bild(p):
+    """Wie die Schläge im Takt liegen: je Spur (Snare, Hats) und Stelle im Schlag der mittlere Versatz in % eines
+    Sechzehntels, gerundet auf 2 % – das ist der Groove, den der Track-Charakter schreibt (generator._charakter_groove)."""
+    raus = []
+    try:
+        mu = p["muster"][2]
+        for t_ in (1, 2, 3):
+            je = {}
+            for i, s in enumerate(mu["spuren"][t_][:mu["len"]]):
+                if s:
+                    je.setdefault(i % 4, []).append((list(s) + [0] * 7)[6])
+            for i in range(4):
+                w = je.get(i) or [0]
+                raus.append(int(round(statistics.mean(w) / 2.0)))
+    except Exception:
+        return ()
+    return tuple(raus)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -250,6 +298,9 @@ def abstand(x, y):
         _zahl(x["mel_start"], y["mel_start"], 8),                     # Hook-Position
         _zahl(x["mel_register"], y["mel_register"], 10),              # Register
         0.0 if x["mel_phrase"] == y["mel_phrase"] else 1.0,           # Phrasenlänge
+        0.0 if x["mel_schnitt"] == y["mel_schnitt"] else 1.0,         # Schnitt des Bogens (ab 1.64)
+        _jac(x["bog_onsets"], y["bog_onsets"]),                       # Rhythmus der gespielten Linie (ab 1.64)
+        _folge(x["bog_kontur"], y["bog_kontur"]),                     # Kontur der gespielten Linie (ab 1.64)
         0.0 if x["mel_motiv"] == y["mel_motiv"] else 1.0,
         0.0 if x["mel_lead"] == y["mel_lead"] else 1.0,
         0.0 if x["mel_form"] == y["mel_form"] else 1.0,
@@ -282,6 +333,7 @@ def abstand(x, y):
         _jac(x["kick"], y["kick"]),
         _jac(x["hat"], y["hat"]),
         _jac(x["bassfig"], y["bassfig"]),
+        _folge(x["groove_vers"], y["groove_vers"]),                   # wie die Schläge im Takt liegen (ab 1.64)
     ])
     d["klang"] = statistics.mean([
         _zahl(x["spektrum"], y["spektrum"], 0.3),
@@ -309,6 +361,8 @@ GLEICH = [
     ("Motiv", lambda m: m["mel_motiv"]),
     ("Phrasen-Form der Melodie", lambda m: m["mel_form"]),
     ("Bogen-Form", lambda m: m["mel_bogen"]),
+    ("Bogen-Schnitt", lambda m: m["mel_schnitt"]),
+    ("Groove", lambda m: m["groove"]),
     ("Phrasenlänge (Takte)", lambda m: str(m["mel_phrase"])),
     ("Hook-Rhythmus", lambda m: ",".join(str(k) for k in sorted(m["mel_onsets"]))),
     ("Melodie beginnt auf Stufe", lambda m: str(m["mel_startstufe"])),

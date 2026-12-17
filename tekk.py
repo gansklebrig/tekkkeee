@@ -930,7 +930,11 @@ class App:
         if M.spielmethode(p) != "bogen":
             return M.SPIELMETHODE_TEXT["kurz"]
         b = p.get("bogen") or {}
-        return f"Bögen · {b.get('form', '')} ({b.get('takte', 8)} Takte)" if b.get("muster") else "Bögen"
+        if not b.get("muster"):
+            return "Bögen"
+        schnitt = "+".join(str(t) for t in (b.get("schnitt") or []))
+        wie = b.get("schnitt_text") or ""
+        return f"Bögen · {b.get('form', '')} ({b.get('takte', 8)} Takte" + (f", {schnitt}: {wie})" if schnitt and wie else ")")
 
     def zweitstimme_text(self):
         p = self.projekt
@@ -2673,6 +2677,7 @@ class App:
              {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"},
              # ab 1.59: der Track-Charakter und die Überraschung – damit man weiß, was dieser Wurf anders macht
              {"text": "Charakter", "wert": lambda: (f"{p['charakter']} – {charakter.text(p['charakter'])}" if p.get("charakter") else "–")},
+             {"text": "Groove", "wert": lambda: (charakter.groove_text(p["charakter"]) if p.get("charakter") in charakter.CHARAKTERE else "–")},
              dict({"text": "Überraschung", "wert": lambda: (p.get("ueberraschung_text") or p.get("ueberraschung") or "–")},
                   **({"farbe": B.GOLD} if p.get("ueberraschung") else {})),
              {"text": "Melodie", "wert": lambda: (lambda m_: f"{m_.get('art', '')} · {m_.get('motiv', '')}" + (f" ({m_.get('quelle')})" if m_.get("zitat") else "")

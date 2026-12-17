@@ -62,6 +62,12 @@ def summe(p):
     Psy-Familie neu gezogen: dort deutet das Intro den Hook wieder an (1.42/1.43 war das abgeschaltet, weil das Intro zu laut
     wurde – die Ursache lag im Mastering und ist behoben, siehe ANLEITUNG „Neu in Version 1.49“). Betroffen waren genau die
     56 Würfe der fünf Psy-Stile; alle anderen 160 blieben Wert für Wert gleich.
+    Ab 1.64 neu gezogen, weil der Track-Charakter jetzt auch den Groove trägt (generator._charakter_groove): Snare, Hats und
+    Percussion liegen je nach Charakter einen Hauch vor oder hinter dem Schlag. Das ändert am Track ausschließlich den
+    **Versatz** (Feld 7 der Schritte auf den Spuren 1 bis 3). Nachgeprüft über alle 18 Stile × 6 Saaten: mit auf null gesetztem
+    Versatz ist der Track in 108 von 108 Würfen Wert für Wert derselbe wie in 1.63; der Versatz selbst wandert im Mittel um
+    3,9 % und höchstens 15 % eines Sechzehntels (bei 170 BPM rund 3,5 bzw. 13 ms). Anschläge, Töne, Längen, Chance, Wirbel und
+    Bindung sind unverändert.
     Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),
@@ -193,10 +199,17 @@ for (stil, saat), p in alle.items():
         kurz.update({k + 32: v for k, v in list(kurz.items())})
     ruf = p["bogen"]["form"] in ("Ruf und Antwort", "Doppelruf", "Ruf und Echo") and d["n"] == 128
     soll = {k: v for k, v in kurz.items() if k < 32} if ruf else kurz
-    treffer = 0
-    for ph in range(d["n"] // 64):
-        lang = {int(k) - 64 * ph: s[1] for k, s in d["s"].items() if 64 * ph <= int(k) < 64 * (ph + 1)}
-        treffer = max(treffer, sum(1 for k, v in soll.items() if lang.get(k) == v) / max(1, len(soll)))
+    # Ab 1.64 sind die Phrasen nicht mehr alle vier Takte lang (bogen.SCHNITTE) – geprüft wird an den echten Phrasengrenzen.
+    # Gesucht ist die Phrase, in der der Hook steht; eine gekürzte Phrase kann ihn nur so weit zeigen, wie sie lang ist.
+    schnitt = [t for t in (p["bogen"].get("schnitt") or []) if t]
+    if sum(schnitt) * 16 != d["n"]:
+        schnitt = [4] * (d["n"] // 64)
+    treffer, ab = 0, 0
+    for t_ph in schnitt:
+        lang = {int(k) - ab: s[1] for k, s in d["s"].items() if ab <= int(k) < ab + 16 * t_ph}
+        im = {k: v for k, v in soll.items() if k < 16 * t_ph} or soll
+        treffer = max(treffer, sum(1 for k, v in im.items() if lang.get(k) == v) / max(1, len(im)))
+        ab += 16 * t_ph
     if ruf:
         ruf_n += 1
         ruf_ok += treffer >= 0.7

@@ -3551,3 +3551,71 @@ Dazu zwei Kleinigkeiten:
   Charaktere je Stil wächst.
 * `tests/kurz_referenz.json` (die Note-für-Note-Referenz von `bogen_test`) ist neu erzeugt, weil sich mit der Form auch die
   Melodien geändert haben.
+
+
+## Neu in Version 1.64 – ungerade Phrasen und ein Groove je Charakter
+
+Zwei Dinge, die auffielen, nachdem eine Weile Dark Psy gelaufen war: die Melodien ähnelten sich, und **jeder Aufbau klang
+gleich**. Gemessen stimmte das auch – und zwar aus zwei Gründen, die beide mit dem Raster zu tun hatten.
+
+**1. Der Bogen darf ungerade geteilt werden.** Bis 1.63 bestand jeder lange Bogen aus gleich langen Viertaktern: 8 Takte
+= 4 + 4, 16 Takte = 4 + 4 + 4 + 4. Die Frage lag damit in **jedem** Wurf auf Takt 4 und die Antwort auf Takt 8 – nach zwei
+Würfen weiß das Ohr, wann der Satz zu Ende ist. Jetzt würfelt die Maschine auch schiefe Schnitte:
+
+| Schnitt | wie es heißt | wie es klingt |
+|---|---|---|
+| 4+4 bzw. 4+4+4+4 | gerade | wie bisher |
+| 5+3 | hinkender Vordersatz | der erste Satz zieht sich, die Antwort kommt überraschend früh |
+| 3+5 | gedehnte Antwort | der Ruf ist kurz, die Antwort lässt auf sich warten |
+| 6+2 | später Schluss | langer Atem, dann ein knapper Schluss |
+| 2+6 | kurzer Ruf, lange Antwort | ein Zuruf, dann eine ganze Erzählung |
+| 5+3+5+3 | zweimal hinkend | der ganze Bogen humpelt – mit Absicht |
+
+Die **Gesamtlänge bleibt 8 bzw. 16 Takte**, der Bogen passt also weiter in jeden Liedteil und läuft nie gegen die Lied-Kette;
+nur die Stellen, an denen er atmet, wandern. Gekürzte Phrasen behalten ihren Schluss (er rückt einen Takt vor), gedehnte
+bekommen ein Echo des Hook-Kopfs, eine Oktave tiefer und leiser, und schließen erst danach. Welcher Schnitt fällt, bestimmen
+der Stil (Glitch-Hop und die Psy-Familie teilen am liebsten schief, Techno und Dub-Techno am seltensten) **und der Charakter**:
+„Sog“ und „Maschinenraum“ bleiben im Raster, „Karussell“, „Fieber“ und „Erzähler“ teilen schief. Der Schnitt steht in der
+Wurfkarte unter „Bögen“ – zum Beispiel *Bögen · Welle (16 Takte, 5+3+4+4: hinkender Vordersatz)*.
+
+**2. Jeder Charakter hat jetzt auch einen Groove.** Bis 1.63 lag das Timing allein an der Stil-Familie: zwei Dark-Psy-Würfe
+hatten dieselbe Kick, dieselbe Hat **und** dasselbe Timing, egal welchen Charakter sie trugen – „Glut“ (glimmt vor sich hin)
+und „Fieber“ (ohne Ruhe) spielten gleich genau. Jede der 14 Persönlichkeiten trägt nun eine eigene Handschrift: sie sitzt
+hinter oder vor dem Schlag, lässt die Gegenschläge wippen und legt jeden Schlag ein wenig anders. In der Wurfkarte steht sie
+als eigene Zeile „Groove“ – *schleppend, wippend* für Glut, *weit vorn* für Fieber, *gerade* für Maschinenraum.
+
+Dabei gilt:
+
+* Die **Kick bleibt immer genau** auf dem Raster, ebenso Bass, Melodie und Stab. Nur Snare, Hats und Percussion grooven – der
+  Puls des Stils darf nicht verschwimmen, und die Seitenkette der Mischung hängt an der Kick.
+* Die **Eins jedes Takts** bleibt stehen, Akzente rücken nur halb so weit.
+* Mehr als **±20 % eines Sechzehntels** gibt es nie (bei 170 BPM rund 18 ms) – es soll ein Gefühl sein, kein hörbarer Fehler.
+* Am **Swing des Stils** wird nicht gedreht: die Handschrift-Regeln der Genres („Swing“, „kein Swing“) bleiben unberührt.
+* Die Streuung liegt **fest je Saat und Schritt** – wie ein Schlagzeuger, der immer gleich spielt, nicht wie ein Zufall je
+  Durchlauf. Dieselbe Saat gibt denselben Track.
+
+**Was es gebracht hat.** Gemessen über 18 Stile x 16 Würfe (`werkzeug/vielfalt.py`, mit demselben erweiterten Werkzeug für
+beide Stände):
+
+| | 1.63 | 1.64 |
+|---|---|---|
+| Vielfalt insgesamt | 42,8 % | **44,9 %** |
+| davon Melodie | 49,9 % | **54,5 %** |
+| davon Groove | 23,5 % | **29,5 %** |
+| Zwillinge (zwei fast gleiche Würfe) | 7,6 % | **3,4 %** |
+| Eingängigkeit | 93,1 % | 93,1 % |
+
+Bei Dark Psy – dem Stil, der den Anstoß gab – fielen die Zwillinge von 10,8 auf 5,8 %, die Melodie-Vielfalt stieg von 56,7 auf
+62,3 %. Die Eingängigkeit blieb Wert für Wert gleich: die Bögen wurden verschiedener, nicht beliebiger.
+
+**Das Messwerkzeug sah bis jetzt die halbe Wahrheit.** `werkzeug/vielfalt.py` verglich die kurze Phrase des Musters – im
+Betrieb steht die Spielmethode aber auf „Bögen“, gehört wird also der **Bogen**. Zwei Würfe mit demselben Hook, aber
+verschieden geschnittenen Bögen galten darum als gleich, und vom Timing sah die Messung gar nichts. Beides misst sie jetzt
+(Rhythmus und Kontur der wirklich gespielten Linie, dazu das Versatz-Bild der Trommelspuren). Die Zahlen oben sind mit dem
+erweiterten Werkzeug für **beide** Stände erhoben, sind also vergleichbar.
+
+**Zur Note-für-Note-Referenz.** `tests/kurz_referenz.json` ist neu gezogen, weil der Groove des Charakters am Track den
+**Versatz** ändert. Nachgeprüft über alle 18 Stile x 6 Saaten: mit auf null gesetztem Versatz ist der Track in 108 von 108
+Würfen Wert für Wert derselbe wie in 1.63; der Versatz selbst wandert im Mittel um 3,9 % und höchstens 15 % eines
+Sechzehntels. Anschläge, Töne, Längen, Chance, Wirbel und Bindung sind unverändert. Der Mess-Abgleich je Genre
+(`tests/abgleich_test.py`) bleibt grün – Lautheit, Spitze, Bänder und Korrelation ändern sich durch das Timing nicht.

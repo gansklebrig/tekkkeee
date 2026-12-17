@@ -45,6 +45,48 @@ CHARAKTERE = {
 }
 NAMEN = list(CHARAKTERE)
 
+# Die Groove-Handschrift (ab 1.64). Sie steht hier ausdrücklich und wird nicht aus den fünf Achsen gerechnet: „hüpft“ ist
+# etwas anderes als „dicht und hell“, und ein roher Track muss nicht schleppen. Angewandt wird sie auf Snare, Hats und
+# Percussion (generator._charakter_groove) – die Kick und alle tonalen Stimmen bleiben genau auf dem Raster.
+#   zug    −1 schleppend (hinter dem Schlag) … +1 drängend (davor)
+#   wippe   0 gerade … 1 die Gegenschläge rücken nach hinten (Bounce, ohne am Swing des Stils zu drehen)
+#   streu   0 wie gestanzt … 1 jeder Schlag liegt ein wenig anders
+GROOVE = {
+    "Sog":           (-0.30, 0.10, 0.30),
+    "Katakombe":     (-0.50, 0.00, 0.25),
+    "Maschinenraum": ( 0.00, 0.00, 0.10),
+    "Gewitter":      ( 0.50, 0.15, 0.70),
+    "Fieber":        ( 0.70, 0.10, 0.40),
+    "Erzähler":      ( 0.00, 0.25, 0.20),
+    "Schimmer":      (-0.20, 0.30, 0.20),
+    "Weite":         (-0.50, 0.20, 0.20),
+    "Karussell":     ( 0.10, 0.80, 0.45),
+    "Predigt":       (-0.35, 0.15, 0.20),
+    "Werkbank":      (-0.15, 0.10, 0.90),
+    "Glut":          (-0.55, 0.35, 0.30),
+    "Flirren":       ( 0.45, 0.20, 0.50),
+    "Scherbe":       ( 0.20, 0.45, 0.85),
+}
+GROOVE_TEXT = (("schleppend", -0.35), ("hinter dem Schlag", -0.15), ("gerade", 0.15), ("drängend", 0.55), ("weit vorn", 9.0))
+
+
+def groove(name):
+    """Die Groove-Handschrift eines Charakters (unbekannter Name: gerade, wie bis 1.63)."""
+    z, wi_, st = GROOVE.get(name, (0.0, 0.0, 0.0))
+    return {"zug": float(z), "wippe": float(wi_), "streu": float(st)}
+
+
+def groove_text(name):
+    """Kurz gesagt, wie dieser Charakter liegt – für die Wurfkarte."""
+    g = groove(name)
+    wo = next(t for t, grenze in GROOVE_TEXT if g["zug"] <= grenze)
+    dazu = [wo]
+    if g["wippe"] >= 0.3:
+        dazu.append("wippend")
+    if g["streu"] >= 0.6:
+        dazu.append("ungleich")
+    return ", ".join(dazu)
+
 # Je Stil: welche Charaktere er kennt, mit Gewicht. Keiner über 25 % – sonst wäre der Charakter nur ein neuer Name für dasselbe.
 STIL = {
     "Tekk": [("Karussell", 20), ("Gewitter", 18), ("Werkbank", 16), ("Maschinenraum", 14), ("Fieber", 12), ("Erzähler", 10), ("Glut", 10)],
@@ -110,6 +152,8 @@ def regler(w):
         "cut": round(0.045 * l, 3),                        # Filterlage aller tonalen Stimmen
         "tempo": round(0.65 * wi, 3),                      # wo in der Tempo-Spanne des Stils (−1 unten … +1 oben)
         "bogen_lang": round(0.5 + 0.4 * e, 3),             # Chance auf den langen Bogen (16 statt 8 Takte)
+        "bogen_schief": round(max(0.0, 0.7 + 0.8 * e + 0.3 * wi - 0.2 * po), 3),      # wie gern der Bogen ungerade geteilt wird
+                                                           # (bogen.SCHNITTE: hypnotisch bleibt im Raster, erzählend teilt schief)
         "form_ruhig": round(max(0.25, 1.0 - 1.1 * wi + 0.25 * e), 3),
         "form_drang": round(max(0.25, 1.0 + 1.1 * wi - 0.2 * e), 3),
         "form_lang": round(max(0.3, 1.0 + 0.8 * e), 3),    # Formen mit vielen Teilen (erzählend) oder wenigen (hypnotisch)

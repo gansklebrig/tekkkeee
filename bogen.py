@@ -104,30 +104,59 @@ FORM_TEXT = {
     "Ruf und Antwort": "zwei Takte Ruf, zwei Takte Antwort in tiefer Lage",
     "Doppelruf": "Ruf, Ruf eine Sprosse höher, lange Antwort",
 }
+# Wie der Bogen in Phrasen geteilt wird (ab 1.64). Bis 1.63 war jede Phrase genau vier Takte lang: 8 Takte = 4+4,
+# 16 Takte = 4+4+4+4. Gemessen (werkzeug/vielfalt.py, 18 Stile × 40 Würfe) lag deshalb in jedem einzelnen Wurf die Frage auf
+# Takt 4 und die Antwort auf Takt 8 – nach zwei Würfen weiß das Ohr, wann der Satz zu Ende ist, und jeder Aufbau klingt gleich.
+# Hier darf der Bogen auch ungerade geteilt werden: der Vordersatz hinkt (5+3), die Antwort wird gedehnt (3+5), oder der Satz
+# bricht kurz ab (6+2). Die **Gesamtlänge bleibt 8 bzw. 16 Takte** – der Bogen passt damit weiter in jeden Liedteil und läuft
+# nie gegen das Raster der Lied-Kette; nur die Stellen, an denen er atmet, wandern.
+SCHNITTE = {
+    2: [((4, 4), 50, "gerade"), ((5, 3), 16, "hinkender Vordersatz"), ((3, 5), 14, "gedehnte Antwort"),
+        ((6, 2), 12, "später Schluss"), ((2, 6), 8, "kurzer Ruf, lange Antwort")],
+    4: [((4, 4, 4, 4), 44, "gerade"), ((5, 3, 4, 4), 12, "hinkender Vordersatz"), ((4, 4, 5, 3), 11, "hinkende Antwort"),
+        ((3, 5, 4, 4), 9, "früher Ruf, gedehnte Antwort"), ((5, 3, 5, 3), 8, "zweimal hinkend"),
+        ((6, 2, 4, 4), 6, "später Schluss"), ((4, 4, 6, 2), 6, "langer Atem, kurzer Schluss"),
+        ((5, 5, 3, 3), 4, "lang, lang, kurz, kurz")],
+}
+SCHNITT_TEXT = {t: x for werte in SCHNITTE.values() for t, _, x in werte}
+
+
+def _schnitt_waehlen(r, phrasen, schief):
+    """Den Schnitt dieses Bogens würfeln. „schief“ (0 … ~1,4) sagt, wie gern der Stil und der Charakter ungerade teilen;
+    bei 0 bleibt es beim geraden Schnitt. Ein Schnitt passt nur, wenn er so viele Stücke hat wie der Bogen Phrasen und
+    zusammen so viele Takte, wie der Bogen lang ist."""
+    v = [(t, g, x) for t, g, x in SCHNITTE.get(phrasen, []) if len(t) == phrasen and sum(t) == 4 * phrasen]
+    if not v or schief <= 0.0:
+        return (4,) * phrasen
+    gew = [(g * max(0.0, min(3.0, schief)) if t != (4,) * phrasen else g) for t, g, _ in v]
+    return r.choices([t for t, _, _ in v], gew)[0]
+
+
 _RUHIG = [("Welle", 28), ("Aufstieg", 18), ("Gipfel und Abstieg", 22), ("Antwort im Drop", 16), ("Atem", 16)]
 _ACHT = [("Frage und Antwort", 30), ("Steigerung", 30), ("Treppe", 25), ("Welle", 15)]
 _PSY = [("Schichtung", 30), ("Lead-Verlauf", 35), ("Sog", 20), ("Gipfel und Abstieg", 15)]
 _RUF = [("Ruf und Antwort", 45), ("Doppelruf", 25), ("Ruf und Echo", 30)]
-# je Stil: Bogenlänge in Takten (mehrere: gewürfelt), Atempause in Schritten, wie stark die Anschläge dem Bogen folgen, Formen
+# je Stil: Bogenlänge in Takten (mehrere: gewürfelt), Atempause in Schritten, wie stark die Anschläge dem Bogen folgen,
+# wie gern der Stil ungerade teilt (schief, 0 = nie – siehe SCHNITTE) und die Formen
 STIL = {
-    "Ambient-Techno": dict(takte=(16,), atem=10, dyn=1.0, formen=_RUHIG),
-    "Downtempo": dict(takte=(16,), atem=8, dyn=1.0, formen=_RUHIG),
-    "Dub": dict(takte=(16,), atem=12, dyn=0.8, formen=[("Ruf und Echo", 35), ("Atem", 30), ("Welle", 20), ("Antwort im Drop", 15)]),
-    "Dub-Techno": dict(takte=(16,), atem=10, dyn=0.8, formen=[("Atem", 30), ("Welle", 30), ("Gipfel und Abstieg", 20), ("Aufstieg", 20)]),
-    "Synthwave": dict(takte=(16,), atem=6, dyn=1.0, formen=_RUHIG),
-    "Darkwave": dict(takte=(16,), atem=6, dyn=1.0, formen=_RUHIG),
-    "Tekk": dict(takte=(8,), atem=4, dyn=0.8, formen=_ACHT),
-    "Hardtekk": dict(takte=(8,), atem=4, dyn=0.7, formen=_ACHT),
-    "Techno": dict(takte=(8,), atem=3, dyn=0.7, formen=[("Frage und Antwort", 35), ("Steigerung", 35), ("Treppe", 15), ("Welle", 15)]),
-    "Acid": dict(takte=(8,), atem=2, dyn=0.8, formen=_ACHT),
-    "Psy-Bounce": dict(takte=(8,), atem=3, dyn=0.8, formen=_PSY),
-    "Psytrance": dict(takte=(16, 8), atem=3, dyn=0.9, formen=_PSY),
-    "Dark Psy": dict(takte=(16, 8), atem=3, dyn=0.9, formen=_PSY),
-    "Psycore": dict(takte=(16, 8), atem=2, dyn=0.9, formen=[("Lead-Verlauf", 40), ("Gipfel und Abstieg", 25), ("Schichtung", 20), ("Sog", 15)]),
-    "Hi-Tech": dict(takte=(8, 16), atem=2, dyn=0.8, formen=_PSY),
-    "Hip-Hop": dict(takte=(8,), atem=6, dyn=0.9, formen=_RUF),
-    "Dubstep": dict(takte=(8,), atem=6, dyn=0.9, formen=_RUF),
-    "Glitch-Hop": dict(takte=(8,), atem=4, dyn=0.9, formen=_RUF),
+    "Ambient-Techno": dict(takte=(16,), atem=10, dyn=1.0, schief=0.5, formen=_RUHIG),
+    "Downtempo": dict(takte=(16,), atem=8, dyn=1.0, schief=0.8, formen=_RUHIG),
+    "Dub": dict(takte=(16,), atem=12, dyn=0.8, schief=0.7, formen=[("Ruf und Echo", 35), ("Atem", 30), ("Welle", 20), ("Antwort im Drop", 15)]),
+    "Dub-Techno": dict(takte=(16,), atem=10, dyn=0.8, schief=0.4, formen=[("Atem", 30), ("Welle", 30), ("Gipfel und Abstieg", 20), ("Aufstieg", 20)]),
+    "Synthwave": dict(takte=(16,), atem=6, dyn=1.0, schief=0.8, formen=_RUHIG),
+    "Darkwave": dict(takte=(16,), atem=6, dyn=1.0, schief=0.9, formen=_RUHIG),
+    "Tekk": dict(takte=(8,), atem=4, dyn=0.8, schief=0.9, formen=_ACHT),
+    "Hardtekk": dict(takte=(8,), atem=4, dyn=0.7, schief=0.8, formen=_ACHT),
+    "Techno": dict(takte=(8,), atem=3, dyn=0.7, schief=0.5, formen=[("Frage und Antwort", 35), ("Steigerung", 35), ("Treppe", 15), ("Welle", 15)]),
+    "Acid": dict(takte=(8,), atem=2, dyn=0.8, schief=0.7, formen=_ACHT),
+    "Psy-Bounce": dict(takte=(8,), atem=3, dyn=0.8, schief=1.1, formen=_PSY),
+    "Psytrance": dict(takte=(16, 8), atem=3, dyn=0.9, schief=0.8, formen=_PSY),
+    "Dark Psy": dict(takte=(16, 8), atem=3, dyn=0.9, schief=1.2, formen=_PSY),
+    "Psycore": dict(takte=(16, 8), atem=2, dyn=0.9, schief=1.2, formen=[("Lead-Verlauf", 40), ("Gipfel und Abstieg", 25), ("Schichtung", 20), ("Sog", 15)]),
+    "Hi-Tech": dict(takte=(8, 16), atem=2, dyn=0.8, schief=1.3, formen=_PSY),
+    "Hip-Hop": dict(takte=(8,), atem=6, dyn=0.9, schief=1.0, formen=_RUF),
+    "Dubstep": dict(takte=(8,), atem=6, dyn=0.9, schief=1.0, formen=_RUF),
+    "Glitch-Hop": dict(takte=(8,), atem=4, dyn=0.9, schief=1.4, formen=_RUF),
 }
 STIL_SONST = STIL["Tekk"]
 
@@ -376,20 +405,77 @@ def _gipfel(arc, takt, skala):
             vor["s"] = _mel.leiter_akkord(k - 2)
 
 
-def _atem(ph, atem):
+def _atem(ph, atem, laenge=64):
     """Luft am Ende der Phrase: in den letzten „atem“ Schritten setzt kein Ton mehr ein und keiner klingt hinein – außer dem
-    Schlusston der Phrase (er trägt Frage oder Antwort): der bleibt und wird nur gekürzt."""
+    Schlusston der Phrase (er trägt Frage oder Antwort): der bleibt und wird nur gekürzt. „laenge“ ist die Länge der Phrase in
+    Schritten (bei ungeradem Schnitt nicht immer 64)."""
     if atem <= 0 or not ph:
         return ph
-    grenze = 64 - atem
+    grenze = laenge - atem
     letzt = max(ph, key=lambda n: n["p"])
     drin = [n for n in ph if n["p"] < grenze or n is letzt]
     for n in drin:
         if n is letzt and n["p"] >= grenze:
-            n["d"] = max(1, min(n["d"], 62 - n["p"]))
+            n["d"] = max(1, min(n["d"], laenge - 2 - n["p"]))
         elif n["p"] + n["d"] > grenze:
             n["d"] = max(1, grenze - n["p"])
     return drin
+
+
+_SCHLUSS = ("schluss", "reibung")
+
+
+def _dehnen(ph, takte, skala):
+    """Eine Phrase (vier Takte, Positionen 0 … 63) auf „takte“ Takte bringen – kürzen (zwei oder drei) oder dehnen (fünf oder
+    sechs). Frage und Antwort bleiben dabei erhalten: der Ton, der den Satz schließt oder offen lässt, steht danach wieder am
+    Ende der Phrase.
+
+      kürzen   Was über das neue Ende hinausragt, fällt weg; der letzte verbliebene Ton übernimmt Stufe und Aufgabe des alten
+               Schlusstons – die Antwort kommt einen Takt früher, als das Ohr sie erwartet.
+      dehnen   An die vier Takte hängt sich ein Echo des Hook-Kopfs – ausgedünnt, leiser und eine Oktave tiefer; erst danach
+               schließt der Satz, die Antwort lässt auf sich warten. (Eine Oktave tiefer muss es sein: läge das Echo in derselben
+               Lage, stünde der höchste Ton der Phrase zweimal im Bogen – der Höhepunkt wäre keiner mehr.)"""
+    if takte == 4 or not ph:
+        return ph
+    L = 16 * takte
+    alt = max(ph, key=lambda n: n["p"])
+    s_, c_, grund_, d_, v_ = alt["s"], alt["c"], alt["grund"], alt["d"], alt["v"]
+    if takte < 4:
+        raus = [dict(n) for n in ph if n["p"] < L]
+        if not raus:                                       # eine Phrase, die erst spät einsetzt: ihr erster Ton rückt herein
+            raus = [dict(sorted(ph, key=lambda n: n["p"])[0], p=max(0, L - 4))]
+        for n in raus:                                     # kein Ton klingt über das neue Ende hinaus
+            n["d"] = max(1, min(n["d"], L - n["p"]))
+        if grund_ in _SCHLUSS:
+            z = max(raus, key=lambda n: n["p"])
+            z["s"], z["c"], z["z"], z["grund"] = s_, c_, bool(c_), grund_
+            z["d"] = max(z["d"], min(d_, L - z["p"]))
+        return sorted(raus, key=lambda n: n["p"])
+    dazu = takte - 4                                       # die zusätzlichen Takte: ein Echo des Kopfs
+    kopf = [n for n in ph if n["p"] < 16 * dazu]
+    echo = []
+    if kopf:
+        tief_ph, hoch_ph = min(n["s"] for n in ph), max(n["s"] for n in ph)
+        for n in _duenn(kopf, tuple(range(dazu)), 3 if dazu >= 2 else 2):
+            if n["p"] >= 16 * dazu:
+                continue
+            # Eine Oktave tiefer, solange das Echo damit nicht unter die Phrase rutscht – sonst bliebe der Bogen zwar gleich
+            # hoch, sein tiefster Ton läge aber eine Oktave tiefer, und der Höhepunkt (_gipfel) fände keinen Platz mehr über
+            # allem. Nur der höchste Ton der Phrase geht immer eine Oktave hinunter: er darf im Bogen nicht zweimal stehen.
+            s_n = n["s"] - 7 if (n["s"] - 7 >= tief_ph or n["s"] >= hoch_ph) else n["s"]
+            echo.append(dict(n, p=n["p"] + 64, s=s_n, v=max(42, int(n["v"] * 0.8)), grund="echo"))
+    raus = [dict(n) for n in ph] + echo
+    if not echo:                                           # nichts zum Echo da: der letzte Ton trägt die Dehnung
+        letzt = max(raus, key=lambda n: n["p"])
+        letzt["d"] = max(1, min(L - letzt["p"], letzt["d"] + 16 * dazu))
+        return sorted(raus, key=lambda n: n["p"])
+    if grund_ in _SCHLUSS:                                 # der Schluss wandert ans neue Ende, der alte wird ein Motivton
+        raus[ph.index(alt)]["grund"] = "motiv"
+        z = max(raus, key=lambda n: n["p"])
+        z["s"], z["c"], z["z"], z["grund"] = s_, c_, bool(c_), grund_
+        z["v"] = max(z["v"], v_ - 6)
+        z["d"] = max(z["d"], min(d_, L - z["p"]))
+    return sorted(raus, key=lambda n: n["p"])
 
 
 def _staerke(n, f, eins):
@@ -417,22 +503,28 @@ def tabelle_fuer(form, klasse, K):
     return f.get(K) or (FORMEN["Welle"] if K == 4 else FORMEN["Frage und Antwort"])[K]
 
 
-def bauen(P, form, klasse, K, w, skala, atem=4, dyn=1.0, richt=None):
+def bauen(P, form, klasse, K, w, skala, atem=4, dyn=1.0, richt=None, schnitt=None):
     """Aus der Phrase P (vier Takte) einen Bogen über K Phrasen → Noten (Positionen 0 … 64·K − 1).
-    richt(noten) → noten: die Regeln der Melodie-Engine (Akkordtöne auf den Schlägen, keine Reibung am Bass) für veränderte Phrasen."""
+    richt(noten) → noten: die Regeln der Melodie-Engine (Akkordtöne auf den Schlägen, keine Reibung am Bass) für veränderte Phrasen.
+    schnitt: wie viele Takte jede Phrase bekommt (zusammen 4·K) – ohne Angabe die geraden Viertakter wie bis 1.63."""
     tab = tabelle_fuer(form, klasse, K)
     dicht_ = sum(1 for n in P) / 4.0 > 8                 # Sechzehntel-Figuren (Rolling-Arp, Raser): kaum Atempause, keine Durchgänge
-    arc = []
+    sch = tuple(schnitt or ())
+    if len(sch) != len(tab["phrasen"]) or sum(sch) != 4 * K or any(t < 2 or t > 6 for t in sch):
+        sch = (4,) * len(tab["phrasen"])
+    arc, ab = [], 0
     for k, (schritte, f) in enumerate(tab["phrasen"]):
         ph = _phrase(P, schritte, dict(w, dicht=w.get("dicht", True) and not dicht_))
         if not _gleich(ph, P) and richt is not None:
             ph = richt(ph)
-        ph = _atem(ph, min(atem, 2) if dicht_ else atem)
+        ph = _dehnen(ph, sch[k], skala)
+        ph = _atem(ph, min(atem, 2) if dicht_ else atem, 16 * sch[k])
         f = 1.0 + (f - 0.97) * dyn                      # (um 0,97 herum: über den Bogen gemittelt bleibt die Melodie so laut wie „Kurz“)
         for n in ph:
             n["v"] = _staerke(n, f, True)
-            n["p"] += 64 * k
+            n["p"] += ab
         arc += ph
+        ab += 16 * sch[k]
     g = tab["gipfel"] + int(w.get("gipfel", 0))
     _gipfel(arc, max(0, min(4 * K - 1, g)), skala)
     return sorted(arc, key=lambda n: n["p"])
@@ -484,6 +576,17 @@ def setzen(p, stil=None, saat=None):
         except Exception:
             pass
     laengen = takte_je_muster(p, stil_takte)
+    # Der Schnitt des Bogens (ab 1.64): wie viele Takte jede Phrase bekommt. Der Stil sagt, wie gern er ungerade teilt,
+    # der Charakter zieht daran mit – „hypnotisch“ bleibt lieber im Raster, „erzählend“ und „wild“ teilen schiefer.
+    schief = float(d.get("schief", 0.0))
+    try:
+        import charakter as _ch
+        reg_ = _ch.fuer(p)
+        schief *= float(reg_.get("bogen_schief", 1.0))
+    except Exception:
+        pass
+    r_s = _random.Random(f"{stil}/{saat}/bogen/schnitt")
+    schnitte = {k_: _schnitt_waehlen(r_s, k_, schief) for k_ in (2, 4)}
     reibt = _mel._reibt_fuer(p)
     phrasen, richter = {}, {}
     for m in range(min(13, len(p["muster"]))):
@@ -511,7 +614,7 @@ def setzen(p, stil=None, saat=None):
     kand = []
     for k in range(KANDIDATEN if ohrwurm is not None else 1):
         w = _wuerfel(_random.Random(f"{stil}/{saat}/bogen/{k}"), k)
-        arc = bauen(phrasen[haupt], form, kl_h, K_h, w, skala, d["atem"], d["dyn"], richter[haupt])
+        arc = bauen(phrasen[haupt], form, kl_h, K_h, w, skala, d["atem"], d["dyn"], richter[haupt], schnitte.get(K_h))
         kand.append((w, arc))
     if len(kand) > 1:
         rr = _random.Random(f"{stil}/{saat}/bogen/wahl")
@@ -522,8 +625,10 @@ def setzen(p, stil=None, saat=None):
     for m, P in phrasen.items():
         K = laengen[m] // 4
         kl = KLASSE.get(m, "groove")
-        arc = kand[beste][1] if m == haupt else bauen(P, form, kl, K, w, skala, d["atem"], d["dyn"], richter[m])
+        arc = kand[beste][1] if m == haupt else bauen(P, form, kl, K, w, skala, d["atem"], d["dyn"], richter[m], schnitte.get(K))
         raus["muster"][str(m)] = {"n": 64 * K, "s": _schritte(arc, 64 * K, skala), "zu": M.melodie_pruefzahl(p["muster"][m])}
+    raus["schnitt"] = list(schnitte.get(K_h) or (4,) * K_h)
+    raus["schnitt_text"] = SCHNITT_TEXT.get(tuple(raus["schnitt"]), "")
     if ohrwurm is not None:
         try:
             bw = ohrwurm.bogen_werte(kand[beste][1], 64 * K_h, art, phrasen[haupt], kl_h)

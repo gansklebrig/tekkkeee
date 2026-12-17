@@ -470,8 +470,10 @@ def _entpacken(p):
 # Lange Bögen und zweite Stimme (ab 1.44)
 #   projekt["spielmethode"]  "kurz" (die Melodie des Musters, vier Takte – wie bis 1.43) · "bogen" (lange Linie über 8/16 Takte)
 #   projekt["zweitstimme"]   "aus" · "drop" (nur in den vollen Teilen) · "immer"
-#   projekt["bogen"]   {"form", "takte", "muster": {"2": {"n": 256, "s": {"0": [vel, note, länge, chance, wirbel, slide, versatz], …},
-#                       "zu": Prüfzahl}, …}} – je Variation die lange Linie; sie überlagert die Melodie-Spur, das Muster bleibt
+#   projekt["bogen"]   {"form", "takte", "schnitt", "schnitt_text", "muster": {"2": {"n": 256, "s": {"0": [vel, note, länge,
+#                       chance, wirbel, slide, versatz], …}, "zu": Prüfzahl}, …}} – je Variation die lange Linie; sie überlagert
+#                       die Melodie-Spur, das Muster bleibt. „schnitt“ (ab 1.64): wie viele Takte jede Phrase des Bogens bekommt
+#                       (zusammen immer die volle Länge – siehe bogen.SCHNITTE)
 #   projekt["zweit"]   {"art", "quelle", "gain", "pan", "okt", "cut", "hall", "echo", "frei", "welle",
 #                       "kurz": {"2": {"n", "s", "zu"}, …}, "bogen": {…}} – die Linie der zweiten Stimme je Spielmethode
 # Fehlen die Angaben (ältere Projekte), gilt „kurz“ und „aus“: es klingt, was immer klang. „zu“ ist die Prüfzahl der Melodie-Spur,
@@ -530,6 +532,10 @@ def _bogen_entpacken(basis):
     b = basis.get("bogen")
     if isinstance(b, dict):
         basis["bogen"] = {"form": str(b.get("form", ""))[:40], "takte": int(_zahl_oder(b.get("takte"), 8)), "muster": _linien_sauber(b.get("muster"))}
+        sch = [int(_zahl_oder(t, 4)) for t in (b.get("schnitt") or []) if 2 <= int(_zahl_oder(t, 0)) <= 6][:4]
+        if sch:                                                      # ab 1.64: wie viele Takte jede Phrase bekommt (bogen.SCHNITTE)
+            basis["bogen"]["schnitt"] = sch
+            basis["bogen"]["schnitt_text"] = str(b.get("schnitt_text", ""))[:40]
         if isinstance(b.get("punkte"), dict):
             basis["bogen"]["punkte"] = {str(k)[:20]: float(v) for k, v in b["punkte"].items() if _zahl_oder(v, None) is not None}
     else:

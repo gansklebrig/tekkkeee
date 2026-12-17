@@ -3340,6 +3340,53 @@ def _groove(p, stil, r):
     p["g"]["leben"] = round(max(0.15, min(1.0, LEBEN.get(fam, 0.5) * ch_mod.fuer(p)["leben"])), 3)
 
 
+# Welche Spuren die Groove-Handschrift des Charakters bekommen. Die Kick (0) und alles Tonale (4 … 6) bleiben genau auf dem
+# Raster: der Puls des Stils darf nicht verschwimmen, und die Seitenkette der Mischung hängt an der Kick.
+CH_GROOVE_SPUREN = (1, 2, 3)
+CH_GROOVE_MAX = 20                                   # mehr als ±20 % eines Sechzehntels gibt es nie (bei 170 BPM rund 18 ms)
+_GROOVE_EIGEN = ("hiphop", "dub", "ruhig", "tekk", "techno")   # Familien, die in _groove schon ein eigenes Timing bekommen
+
+
+def _charakter_groove(p, stil, r):
+    """Die Groove-Handschrift des Track-Charakters (ab 1.64) – oben auf den Groove des Stils (_groove, bei Dub dub.fertig).
+
+    Bis 1.63 lag der Groove allein an der Stil-Familie: zwei Dark-Psy-Würfe hatten dieselbe Kick, dieselbe Hat **und** dasselbe
+    Timing, egal welchen Charakter sie trugen – „Glut“ (glimmt vor sich hin) und „Fieber“ (ohne Ruhe) spielten gleich genau.
+    Hier zieht der Charakter daran: er sitzt hinter oder vor dem Schlag (zug), lässt die Gegenschläge wippen (wippe) und legt
+    jeden Schlag etwas anders (streu, fest je Saat und Schritt – wie ein Schlagzeuger, nicht wie ein Zufall je Durchlauf).
+
+    Geschrieben wird der Versatz je Schritt (Feld 7, % eines Sechzehntels; der Kern plant frühe Schläge vom Schritt davor aus
+    ein, engine.c). Am Swing des Stils wird nicht gedreht – die Handschrift-Regeln der Genres (genres.py: „Swing“, „kein
+    Swing“) bleiben damit unberührt. Die Eins jedes Takts bleibt stehen."""
+    gv = ch_mod.groove(str(p.get("charakter") or ""))
+    zug, wippe, streu = gv["zug"], gv["wippe"], gv["streu"]
+    if abs(zug) < 0.02 and wippe < 0.02 and streu < 0.02:
+        return
+    leer = bau_familie(stil) not in _GROOVE_EIGEN                  # Stile ohne eigenen Groove (Psy, Wellen): der Zug wirkt voll
+    staerke = r.uniform(0.8, 1.2)                                  # nicht jeder Wurf desselben Charakters liegt gleich weit
+    for mi, mu in enumerate(p["muster"][:13]):
+        for t_ in CH_GROOVE_SPUREN:
+            if p["spuren"][t_]["p"].get("typ", 0) >= 0.5:          # eine Synth-Stimme auf einer Trommelspur: unangetastet
+                continue
+            spur = mu["spuren"][t_]
+            for i, s_ in enumerate(spur[:mu["len"]]):
+                if not s_ or i % 16 == 0:                          # die Eins des Takts bleibt genau
+                    continue
+                s_ = spur[i] = (list(s_) + [0] * 7)[:7]
+                v = -9.0 * zug * (1.0 if leer else 0.7)
+                if i % 4 == 2:                                     # der Achtel-Gegenschlag wippt am weitesten
+                    v += 13.0 * wippe
+                elif i % 2 == 1:                                   # die Sechzehntel dazwischen halb so weit
+                    v += 6.5 * wippe
+                if streu:
+                    rr = random.Random(f"{p.get('saat', 0)}/ch-groove/{mi}/{t_}/{i}")
+                    v += (rr.random() * 2.0 - 1.0) * 6.0 * streu
+                if s_[0] >= 110:                                   # Akzente nur halb so weit – sie tragen den Takt
+                    v *= 0.5
+                s_[6] = int(round(max(-CH_GROOVE_MAX, min(CH_GROOVE_MAX, s_[6] + v * staerke))))
+    p["groove_text"] = ch_mod.groove_text(str(p.get("charakter") or ""))
+
+
 # Stimmen: wie oft ein Wurf einen Vocal-Chop als Melodie bekommt und wie oft vor dem Drop gerufen wird (je Familie)
 # Seit 0.88 aus: Samples und Rufe nur noch von Hand (Pads). Die Funktionen bleiben, falls es je wieder an soll.
 CHOP_CHANCE = {}
@@ -4477,6 +4524,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         dub.fertig(p, saat)
     else:
         _groove(p, stil, random.Random(f"{stil}/{saat}/groove"))
+    _charakter_groove(p, stil, random.Random(f"{stil}/{saat}/ch-groove"))   # oben auf den Groove des Stils: der Charakter
     _anschlag(p, stil, random.Random(f"{stil}/{saat}/anschlag"))
     _handschrift(p, stil, random.Random(f"{stil}/{saat}/handschrift"))
     _wobble(p, saat)

@@ -197,9 +197,37 @@ Jeder Wurf bekommt eine **Persönlichkeit** – einen Punkt in fünf Achsen (je 
 
 Je Stil gilt eine eigene Liste mit Gewichten (keiner über 25 %), und nie kommt derselbe wie in den letzten zwei Würfen. Der
 Charakter stellt: Melodie-Dichte · wie voll die ruhigen Teile sind · Tempo innerhalb der Spanne des Stils · die Gewichtung der
-Liedformen (ruhig ↔ drängend, wenige ↔ viele Teile) · Bogenlänge · Fill-Häufigkeit · Filterlage der tonalen Stimmen (±0,055,
-und damit auch die Synth-Sorte) · Sättigung · Hall- und Echo-Anteil · wie sehr die Drums leben · wie oft der Haken nicht auf
-der Eins beginnt · Pausen als Gestaltmittel.
+Liedformen (ruhig ↔ drängend, wenige ↔ viele Teile) · Bogenlänge · **wie gern der Bogen ungerade geteilt wird** (ab 1.64,
+siehe unten) · Fill-Häufigkeit · Filterlage der tonalen Stimmen (±0,055, und damit auch die Synth-Sorte) · Sättigung · Hall-
+und Echo-Anteil · wie sehr die Drums leben · wie oft der Haken nicht auf der Eins beginnt · Pausen als Gestaltmittel.
+
+### Groove je Charakter (ab 1.64, `charakter.GROOVE` → `generator._charakter_groove`)
+
+Neben den fünf Achsen trägt jeder Charakter eine **Handschrift im Timing** – sie steht ausdrücklich in der Tabelle und wird
+nicht aus den Achsen gerechnet („hüpft“ ist etwas anderes als „dicht und hell“, und ein roher Track muss nicht schleppen):
+
+| | von … bis | was es bewirkt |
+|---|---|---|
+| **zug** | −1 schleppend … +1 drängend | Snare, Hats und Percussion liegen hinter oder vor dem Schlag |
+| **wippe** | 0 gerade … 1 | die Gegenschläge rücken nach hinten – Bounce, ohne am Swing zu drehen |
+| **streu** | 0 wie gestanzt … 1 | jeder Schlag liegt ein wenig anders (fest je Saat und Schritt) |
+
+Geschrieben wird der **Versatz je Schritt** (Feld 7, % eines Sechzehntels; der Kern plant frühe Schläge vom Schritt davor aus
+ein). Dabei gilt ausnahmslos: die **Kick** bleibt genau auf dem Raster, ebenso Bass, Melodie und Stab; die **Eins jedes
+Takts** bleibt stehen; Akzente rücken nur halb so weit; und mehr als **±20 %** eines Sechzehntels gibt es nie. Am **Swing des
+Stils** wird nicht gedreht – die Handschrift-Regeln oben („Swing“, „kein Swing“) bleiben damit unberührt. Die Handschrift
+steht in der Wurfkarte in der Zeile „Groove“.
+
+### Ungerade Phrasen im Bogen (ab 1.64, `bogen.SCHNITTE`)
+
+Ein langer Bogen bestand bis 1.63 aus gleich langen Viertaktern (8 Takte = 4+4, 16 = 4+4+4+4) – die Frage lag darum in jedem
+Wurf auf Takt 4, die Antwort auf Takt 8. Jetzt darf er auch schief geteilt werden: **5+3** (hinkender Vordersatz), **3+5**
+(gedehnte Antwort), **6+2** (später Schluss), **2+6** (kurzer Ruf, lange Antwort), bei 16 Takten auch **5+3+4+4**,
+**4+4+5+3**, **3+5+4+4**, **5+3+5+3**, **6+2+4+4**, **4+4+6+2** und **5+5+3+3**. Die Gesamtlänge bleibt 8 bzw. 16 Takte: der
+Bogen passt weiter in jeden Liedteil und läuft nie gegen die Lied-Kette. Gekürzte Phrasen behalten ihren Schluss (er rückt
+einen Takt vor), gedehnte bekommen ein Echo des Hook-Kopfs eine Oktave tiefer und schließen erst danach. Wie gern ein Stil
+schief teilt, steht als `schief` in `bogen.STIL` (Glitch-Hop 1,4 · Hi-Tech 1,3 · Dark Psy und Psycore 1,2 · Techno und
+Dub-Techno 0,4–0,5); der Charakter zieht daran mit.
 
 ### Lage und Einsatz des Hakens
 
