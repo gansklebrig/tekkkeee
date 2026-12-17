@@ -76,11 +76,15 @@ def neu():
     return M.neues_projekt()
 
 
-def wuerfeln(alt, stil, art, bpm=0, methode=None, zweit=None):
+def wuerfeln(alt, stil, art, bpm=0, methode=None, zweit=None, grundton=None, skala=None):
     """Ein kompletter neuer Track. Festgehaltene Spuren bleiben; hängt eine tonale dabei, bleibt auch die Tonleiter.
-    methode/zweit (Kern ab 1.44): Spielmethode der Melodie (kurz · bogen) und zweite Stimme (aus · drop · immer) für diesen Track."""
+    methode/zweit (Kern ab 1.44): Spielmethode der Melodie (kurz · bogen) und zweite Stimme (aus · drop · immer) für diesen Track.
+    grundton/skala (ab 1.72): Tonart vorgeben – das Radio hält damit die Tonart über viele Würfe (für die Handpan)."""
     fest = [x for x in (alt or {}).get("fest", []) if 0 <= x < M.NT]
-    p = generator.erzeugen(stil, projekt=alt, art=art, skala=alt.get("skala") if (alt and any(x in (4, 5, 6) for x in fest)) else None,
+    tonal = bool(alt and any(x in (4, 5, 6) for x in fest))
+    p = generator.erzeugen(stil, projekt=alt, art=art,
+                            grundton=(int(grundton) % 12 if grundton is not None and not tonal else None),
+                            skala=(alt.get("skala") if tonal else (skala if skala in M.SKALEN else None)),
                             bpm=float(bpm) if bpm else None)
     if fest:
         generator.festhalten(p, alt, fest)
@@ -90,6 +94,55 @@ def wuerfeln(alt, stil, art, bpm=0, methode=None, zweit=None):
         p["spielmethode"] = methode if methode in M.SPIELMETHODEN else "bogen"
         p["zweitstimme"] = zweit if zweit in M.ZWEITSTIMME else "drop"
     return p
+
+
+def naechste_tonart(grund, skala, stil, art="Klassisch"):
+    """Beim Weiterwürfeln durch die Tonarten wandern – nur in Sprüngen, die zur laufenden passen (wie am Zynthian).
+    → [Grundton, Leiter]"""
+    try:
+        erlaubt = generator.skalen_fuer(stil, art if art and art != "Gemischt" else "Klassisch")
+    except Exception:
+        erlaubt = ["Moll"]
+    g, s_ = generator.naechste_tonart(int(grund) % 12, skala or "Moll", erlaubt)
+    return [g, s_]
+
+
+def radio_bewerten(p, gut):
+    """Daumen im Radio: Klänge und Stil + Art wie beim ganzen Wurf, dazu Liedform und Track-Charakter dieses Wurfs.
+    Hängt sich ins vorhandene Geschmackssystem – es gibt kein zweites."""
+    klaenge = [k for k in (spur_kennung(p, t) for t in range(M.NT)) if k]
+    stil = p.get("stil", "")
+    d = 1 if gut else -1
+    geschmack.wurf(klaenge, stil, p.get("art", "Klassisch"), bool(gut))
+    try:
+        geschmack.track("struktur", geschmack.track_merkmale(p), d, klaenge)
+    except Exception:
+        pass
+    try:                                           # (Kern ab 1.66) der Charakter des Wurfs lernt mit
+        geschmack.charakter_punkt(stil, p.get("charakter", ""), d)
+    except AttributeError:
+        pass
+    return {"text": (f"Gut – gemerkt: {stil} · {p.get('charakter', '')} · {p.get('form', '')} kommen öfter" if gut
+                     else "Raus – gemerkt. Nächster Wurf …"),
+            "geschmack": geschmack.laden(), "eintrag": _eintrag("wurf gut" if gut else "wurf schlecht", p)}
+
+
+def radio_punkte(p):
+    """Wie gut gefällt dieser Wurf nach allem, was bisher bewertet wurde? (Einstellung „nur was gefällt“)
+    −99 = ein verbannter Klang ist darin."""
+    s = geschmack.laden()
+    klaenge = [k for k in (spur_kennung(p, t) for t in range(M.NT)) if k]
+    if any(k in s.get("raus", []) for k in klaenge):
+        return -99.0
+    wert = sum(float(s.get("punkte", {}).get(k, 0.0)) for k in klaenge)
+    stil = p.get("stil", "")
+    wert += 2.0 * (geschmack.art_gewicht(stil, p.get("art", "")) - 1.0)
+    wert += 2.0 * (geschmack.track_gewicht("struktur", stil, p.get("form", "")) - 1.0)
+    try:
+        wert += 2.0 * (geschmack.charakter_gewicht(stil, p.get("charakter", "")) - 1.0)
+    except AttributeError:
+        pass
+    return wert
 
 
 def gedaechtnis_merken(p):

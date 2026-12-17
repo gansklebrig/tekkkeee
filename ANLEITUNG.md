@@ -671,3 +671,37 @@ Charakter seine Vielfalt über den Bogen-Schnitt, die Melodie und die Besetzung 
 Gemessen über 18 Stile x 16 Würfe: Vielfalt 42,8 → 44,3 %, Melodie 49,9 → 54,5 %, Groove 23,5 → 26,7 %, „Zwillinge“ (zwei
 fast gleiche Würfe) 7,6 → 4,4 % – die Eingängigkeit blieb unverändert bei 93,1 %. Die Bögen wurden verschiedener, nicht
 beliebiger.
+
+## Neu in Fassung 1.72 (Kern 1.66) – das Radio
+
+Die App spielt jetzt von allein weiter: **ein Wurf läuft, in groben Abständen würfelt sie den nächsten und blendet
+hinüber** – mit denselben Übergängen wie beim Würfeln von Hand. Eine Stunde Musik, ohne das Handy anzufassen; gedacht
+zum Dazuspielen auf der Handpan.
+
+**Wo es sitzt:** unten in der Leiste der neue Knopf **Radio**.
+
+**Sender** – eine Stilauswahl mit Namen. Fest dabei: *Alles*, **Dark Psy · Psycore · Tekk**, *Psy*, *Tekk*, *Ruhig*,
+*Beat*. Eigene legst du an, ohne zu tippen: oben rechts auf *Sender*, dann unten die Stile ankreuzen und
+**„＋ Sender aus dieser Auswahl anlegen“** – den Namen vergibt die App (z. B. „Dark Psy · Psycore“). Das ✕ neben einem
+eigenen Sender entfernt ihn wieder.
+
+**Einstellungen** (auf der Radio-Seite unter „Einstellungen“):
+
+| Einstellung | Grundwert | Bedeutung |
+|---|---|---|
+| Wechsel alle | 5 min | 3 · 5 · 8 · 12 · 20 Minuten |
+| Gewechselt wird | am Ende des Liedteils | *am Ende des Liedteils* (die Zeit läuft ab, gewechselt wird erst, wenn der Teil zu Ende ist) · *genau nach der Zeit* · *nach jedem Ketten-Durchlauf* |
+| Tonart hält | an | Grundton und Leiter bleiben über alle Würfe gleich – dann kannst du eine Stunde Handpan dazu spielen |
+| Tempo hält | an | oder jeder Wurf bringt sein eigenes |
+| nur was gefällt | aus | nur Würfe, deren Klänge, Art, Liedform und Charakter du gut bewertet hast |
+
+**Während es läuft:** **+ gut** (Klänge, Stil + Art, **Liedform** und **Charakter** kommen danach öfter) · **− raus**
+(kommt seltener – und es wird sofort weitergeschaltet) · **▶▶ nächster** · **‖ festhalten** (der laufende Wurf bleibt) ·
+**♥ behalten** (der Wurf wird als eigener Track gespeichert).
+
+**Warum der Ton nicht stockt:** Ein Wurf zu rechnen dauert mehrere Sekunden. Darum rechnet die App den **nächsten Wurf
+rund eine Minute vorher** fertig und legt ihn beiseite; beim Wechsel wird er nur noch hinübergeblendet. Der Klang-Kern
+rechnet ohnehin in einem eigenen Faden – er läuft weiter, auch während gewürfelt wird. Geht das Würfeln schief, spielt
+der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal erneut.
+
+Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.

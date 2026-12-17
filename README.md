@@ -46,6 +46,16 @@ Jeder Bau landet als Release mit der Datei **Tekk-Maschine.apk**. Die App aktual
 sucht von allein, lädt im WLAN vor, setzt abgebrochene Downloads und Installationen fort und räumt alte
 Installationsdateien weg (`Aktualisierer.java`). Obtainium geht ebenfalls. Gespeicherte Tracks bleiben erhalten.
 
+## Radio (ab 1.72)
+
+Die App würfelt in groben Abständen von selbst den nächsten Track und blendet hinüber (Leiste → **Radio**). Sender als
+Stilauswahl mit Namen (fest: Alles · Dark Psy · Psycore · Tekk · Psy · Tekk · Ruhig · Beat; eigene durch Ankreuzen, den
+Namen vergibt die App). Wechsel nach Zeit, am Ende des Liedteils (Grundwert) oder nach jedem Ketten-Durchlauf; Tonart und
+Tempo halten (für die Handpan), „nur was gefällt“ nach den eigenen Bewertungen. Im Laufen: gut/raus bewerten (Klänge,
+Stil + Art, Liedform und Charakter lernen mit), nächster, festhalten, behalten. Der nächste Wurf wird rund eine Minute
+vorher gerechnet – `web/radio.js`, Test `tests/radio_test.js`. Gleiche Funktion und gleiche Namen wie in der
+Zynthian-Fassung 1.66.
+
 ## Aufbau
 
 | Ordner | Inhalt |

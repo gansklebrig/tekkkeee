@@ -363,3 +363,9 @@ body.kernfehlt #wurf, body.kernfehlt .start-haupt, body.kernfehlt #rueck, body.k
 body.kernfehlt.wurf-wartet #wurf, body.kernfehlt.wurf-wartet .start-haupt { opacity: 1; animation: wurfblink 0.66s steps(2, jump-none) infinite; }
 #spiel.wartet { animation: wurfblink 0.5s steps(2, jump-none) infinite; }
 .startzeit { margin-top: 6px; font-size: 11.5px; color: var(--leise); line-height: 1.45; -webkit-user-select: text; user-select: text; }
+
+/* Radio (ab 1.72): laufender Wurf, Uhr, was als Nächstes kommt */
+.r-zeile { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; margin: 3px 0; }
+.r-zeile > span:last-child, .r-zeile > b { text-align: right; }
+.start-balken.r-balken { width: 100%; height: 10px; }
+#leiste button { font-size: 13px; }

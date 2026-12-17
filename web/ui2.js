@@ -390,6 +390,66 @@ function startTakt(z) {
   const st = startStand(), n = $("#start-naechst");
   if (n && st.naechst && n.dataset.v !== st.naechst) { n.dataset.v = st.naechst; n.textContent = "als Nächstes: " + st.naechst; }
 }
+/* ---------------------------------------------------------------- Radio (ab 1.72)
+   Dieselbe Funktion wie am Zynthian, nur mit dem Finger: oben der laufende Wurf, darunter die Uhr und was als Nächstes
+   kommt, dann die fünf Knöpfe zum Bedienen und die Einstellungen. */
+function radioHTML() {
+  const p = T.p, R = Radio, laeuft = R.an(), z = R.Z;
+  const r = R.rest(), voll = Math.max(1, R.minuten() * 60);
+  let h = `<div class="karte"><div class="reihe">
+    <button class="chip gross ${laeuft ? "gruen an" : ""}" style="flex:1" data-a="radio">${laeuft ? "■ Radio aus" : "▶ Radio an"}</button>
+    <button class="chip gross platz" data-a="radioSenderBlatt">Sender: ${esc(R.sender()[1])}</button></div></div>
+  <div class="karte" style="margin-top:8px"><b style="color:var(--gold2);font-size:19px">${esc(p.name || "Track")}</b>
+    <div class="r-zeile" style="margin-top:6px"><span class="leise">Stil</span><span>${esc(p.stil || "")} · ${esc(p.art || "")}</span></div>
+    <div class="r-zeile"><span class="leise">Charakter</span><span>${esc(p.charakter || "–")}</span></div>
+    <div class="r-zeile"><span class="leise">Liedform</span><span>${esc(p.form || "–")}</span></div>
+    <div class="r-zeile"><span class="leise">Tonart · Tempo</span><span>${esc(tonartText())} · ${Math.round(p.g.bpm)} BPM</span></div></div>
+  <div class="karte" style="margin-top:8px"><div class="r-zeile"><span class="leise">nächster Wurf in</span>
+      <b id="radio-rest" style="font-size:24px;color:${laeuft ? "var(--glut)" : "var(--leise)"}">${esc(R.restText())}</b></div>
+    <div class="start-balken r-balken" style="margin:6px 0"><i id="radio-balken" style="width:${laeuft && r != null ? (Math.max(0, Math.min(1, 1 - r / voll)) * 100).toFixed(1) : 0}%"></i></div>
+    <div class="leise">danach</div><div id="radio-naechst">${esc(R.naechsterText())}</div>
+    <div class="leise" style="margin-top:6px">${esc(Radio.WANN_TEXT[R.wann()])}</div></div>
+  <div class="reihe" style="margin-top:8px">
+    <button class="chip gruen platz" data-a="radioGut">+ gut</button>
+    <button class="chip rot platz" data-a="radioRaus">− raus</button>
+    <button class="chip platz" style="color:var(--orange)" data-a="radioWeiter">▶▶ nächster</button></div>
+  <div class="reihe" style="margin-top:6px">
+    <button class="chip platz${z.fest ? " an" : ""}" data-a="radioFest">${z.fest ? "▶ freigeben" : "‖ festhalten"}</button>
+    <button class="chip platz" data-a="radioBehalten">♥ behalten</button></div>`;
+  h += klapp("r:ein", "Einstellungen", () => `<div class="leise">Wechsel alle</div><div class="reihe">` +
+    Radio.MINUTEN.map((m) => `<button class="chip klein${R.minuten() === m ? " an" : ""}" data-a="radioMin" data-v="${m}">${m} min</button>`).join("") + `</div>
+    <div class="leise" style="margin-top:8px">Gewechselt wird</div><div class="reihe">` +
+    Radio.WANN.map((w) => `<button class="chip klein${R.wann() === w ? " an" : ""}" data-a="radioWann" data-v="${w}">${esc(Radio.WANN_TEXT[w])}</button>`).join("") + `</div>
+    <div class="reihe" style="margin-top:8px">
+      <button class="chip gruen${R.tonartHalten() ? " an" : ""}" data-a="radioTonart">${R.tonartHalten() ? "Tonart hält" : "Tonart wandert"}</button>
+      <button class="chip gruen${R.tempoArt() === "halten" ? " an" : ""}" data-a="radioTempo">${R.tempoArt() === "halten" ? "Tempo hält" : "Tempo frei"}</button>
+      <button class="chip gruen${R.nurGut() ? " an" : ""}" data-a="radioNurGut">${R.nurGut() ? "nur was gefällt" : "alles spielen"}</button></div>
+    <div class="leise" style="margin-top:6px">Tonart halten: Grundton und Leiter bleiben über alle Würfe gleich – dann kannst du eine Stunde Handpan dazu spielen.</div>`,
+    `${R.minuten()} min · ${Radio.WANN_TEXT[R.wann()]}`);
+  return `<div class="start-seite">${h}</div>`;
+}
+function radioTakt() {
+  const R = Radio, b = $("#radio-rest");
+  if (!b) return;
+  const t = R.restText();
+  if (b.textContent !== t) b.textContent = t;
+  const r = R.rest(), voll = Math.max(1, R.minuten() * 60), bal = $("#radio-balken");
+  if (bal) bal.style.width = (R.an() && r != null ? (Math.max(0, Math.min(1, 1 - r / voll)) * 100).toFixed(1) : 0) + "%";
+  const n = $("#radio-naechst"), nt = R.naechsterText();
+  if (n && n.textContent !== nt) n.textContent = nt;
+}
+window.radioNeu = function () { if (T.ansicht === "radio" && !T.blatt) zeichnen(); else if (T.blatt === "radioSender") blattNeu(); };
+function radioSenderBlatt() {
+  const R = Radio, jetzt = T.e.radio_sender || "alles";
+  T.radioWahl = T.radioWahl || new Set(R.sender()[2]);
+  let h = `<div class="blatt-kopf"><b>Radio · Sender</b><button data-a="blattZu">Fertig</button></div><div class="liste">` +
+    R.liste().map(([k, name, stile]) => `<div class="zeile2"><button data-a="radioSender" data-v="${esc(k)}" style="${k === jetzt ? "color:var(--gruen)" : ""}">${k === jetzt ? "● " : ""}${esc(name)}<span class="leise"> ${esc(stile.length ? stile.join(", ") : "alle Stile")}</span></button>` +
+      (k.startsWith("eigen:") ? `<button data-a="radioSenderWeg" data-v="${esc(k)}" aria-label="Sender entfernen">✕</button>` : "") + `</div>`).join("") + `</div>
+    <h3>Eigener Sender</h3><div class="leise">Stile ankreuzen – den Namen vergibt die App.</div><div class="reihe">` +
+    (T.info.stile || []).map((st) => `<button class="chip klein${T.radioWahl.has(st) ? " an" : ""}" data-a="radioStil" data-v="${esc(st)}">${esc(st)}</button>`).join("") + `</div>
+    <button class="gross" style="width:100%;margin-top:10px;color:var(--gruen)" data-a="radioSenderNeu">＋ Sender aus dieser Auswahl anlegen (${T.radioWahl.size} Stile)</button>`;
+  blatt(h, "radioSender");
+}
 function liveHTML() {
   /* Eine Seite zum Spielen: Muster wechseln, Filterfeld, Flächen und die vier Summen-Regler zugleich im Griff –
      ohne zu blättern. Darunter, zugeklappt, alles Seltenere von beiden früheren Seiten. */
@@ -829,7 +889,7 @@ function zeichnen() {
   T.seite = grenze(T.seite, 0, ((M().len - 1) / 16) | 0);
   T.cur = grenze(T.cur, 0, laenge() - 1);
   mitte.className = (a === "raster" || a === "mischer" ? "fest " : "") + (breit() ? "breit" : "schmal");
-  mitte.innerHTML = { start: startHTML, raster: rasterHTML, klang: klangHTML, mischer: mischerHTML, live: liveHTML }[a]();
+  mitte.innerHTML = { start: startHTML, raster: rasterHTML, klang: klangHTML, mischer: mischerHTML, live: liveHTML, radio: radioHTML }[a]();
   mitte.scrollTop = s;
   pegelRef = [];
   if (a === "raster") rasterBinden();
@@ -862,6 +922,10 @@ window.takt = function (z) {                       // rund 37-mal je Sekunde: nu
   else if (T.ansicht === "klang") spurenTakt(z);
   else if (T.ansicht === "live") { musterTakt(z); zeitleisteTakt(z); }
   else if (T.ansicht === "start") startTakt(z);
+  else if (T.ansicht === "radio") radioTakt(z);
+  if (window.Radio && Radio.Z.an) {                // Radio: Uhr prüfen, rechtzeitig vorbereiten, zur passenden Stelle wechseln
+    try { Radio.takt(z); } catch (e) { console.warn("Radio:", e); }
+  }
   g.spielt = T.spielt;
 };
 
@@ -1059,7 +1123,8 @@ let wurfLaeuft = false;
 function wurfBpm() { const v = T.e.wurf_bpm | 0; return v === -1 || (v >= 60 && v <= 280) ? v : 0; }
 function wurfBpmZiel(alt) { const v = wurfBpm(); return v === -1 ? (alt && alt.g ? +alt.g.bpm : null) : (v > 0 ? v : null); }
 function wurfBpmText() { const v = wurfBpm(); return v === 0 ? "frei (je nach Stil)" : v === -1 ? "bleibt wie jetzt" : v + " BPM"; }
-async function wuerfeln() {
+async function wuerfeln(fertig) {
+  /* fertig: ein vom Radio schon fertig gerechneter Wurf – dann wird hier nicht mehr gewürfelt, nur noch hinübergeblendet. */
   if (wurfLaeuft) return;
   wurfLaeuft = true;
   try {
@@ -1068,7 +1133,8 @@ async function wuerfeln() {
     T.ketteHaelt = false;                        // neuer Track: die Kette läuft wieder
     $("#wurf").classList.remove("dreht"); void $("#wurf").offsetWidth; $("#wurf").classList.add("dreht");
     const zielBpm = wurfBpmZiel(alt);                 // Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
-    T.p = py("wuerfeln", T.p, T.e.stil, T.e.art, zielBpm || 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop");
+    T.p = (fertig && fertig.projekt) ? fertig.projekt
+      : py("wuerfeln", T.p, T.e.stil, T.e.art, zielBpm || 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop");
     // (Kern ab 1.59) Jetzt liegt der Wurf auf dem Tisch: der nächste soll anders werden. Nur hier – der Würfel selbst schreibt
     // nie ins Gedächtnis, damit „gleiche Saat = gleicher Track“ gilt und alte Projekte unverändert laden.
     try { py("gedaechtnis_merken", T.p); } catch (e) { /* älterer Würfel: kein Gedächtnis */ }
@@ -1209,6 +1275,34 @@ const A = {
   },
   wurfBlatt, tempoBlatt, menue, bauenBlatt, schrittBlatt, blattZu,
   rueckgaengig() { if (zurueck()) { melde("Zurückgenommen", 1.5); blattNeu(); } else melde("Nichts zum Zurücknehmen", 1.5); },
+  // ---- Radio (ab 1.72) ----
+  radio() { Radio.umschalten(); geaendert(); },
+  radioWeiter() { Radio.weiter(); },
+  radioFest() { Radio.festhalten(); },
+  radioGut() { Radio.bewerten(true); },
+  radioRaus() { Radio.bewerten(false); },
+  radioBehalten() { A.speichernNeu(); },               // der laufende Wurf wird gesichert (wie „Als neues speichern“)
+  radioMin(el) { T.e.radio_min = +el.dataset.v | 0; geaendert(); if (Radio.an()) Radio.Z.faellig = Date.now() / 1000 + Radio.minuten() * 60; zeichnen(); },
+  radioWann(el) { T.e.radio_wann = el.dataset.v; geaendert(); if (Radio.an()) { Radio.Z.faellig = Date.now() / 1000 + Radio.minuten() * 60; Radio.Z.faelligSeit = null; } zeichnen(); },
+  radioTonart() { T.e.radio_tonart = !Radio.tonartHalten(); geaendert(); Radio.neuVorbereiten(); zeichnen(); },
+  radioTempo() { T.e.radio_tempo = Radio.tempoArt() === "halten" ? "frei" : "halten"; geaendert(); Radio.neuVorbereiten(); zeichnen(); },
+  radioNurGut() { T.e.radio_nur_gut = !Radio.nurGut(); geaendert(); Radio.neuVorbereiten(); zeichnen(); },
+  radioSenderBlatt() { T.radioWahl = null; radioSenderBlatt(); },
+  radioSender(el) { T.e.radio_sender = el.dataset.v; geaendert(); Radio.neuVorbereiten(); melde("Sender " + Radio.sender()[1], 2); T.radioWahl = null; radioSenderBlatt(); },
+  radioSenderWeg(el) { Radio.senderLoeschen(el.dataset.v); geaendert(); melde("Sender entfernt", 2); radioSenderBlatt(); },
+  radioStil(el) {
+    T.radioWahl = T.radioWahl || new Set(Radio.sender()[2]);
+    const st = el.dataset.v;
+    if (T.radioWahl.has(st)) T.radioWahl.delete(st); else T.radioWahl.add(st);
+    radioSenderBlatt();
+  },
+  radioSenderNeu() {
+    const r = Radio.senderAnlegen([...(T.radioWahl || [])].filter((s) => (T.info.stile || []).includes(s)));
+    if (!r) return melde("Erst Stile ankreuzen, dann den Sender anlegen", 3);
+    geaendert(); Radio.neuVorbereiten();
+    melde(`Sender „${r[1]}“ angelegt – er steht jetzt in der Liste`, 4);
+    radioSenderBlatt();
+  },
   stil(el) { T.e.stil = el.dataset.v; geaendert(); kopfZeichnen(); blattNeu(); },
   art(el) { T.e.art = el.dataset.v; geaendert(); kopfZeichnen(); blattNeu(); },
   imTakt() { T.e.im_takt = !T.e.im_takt; geaendert(); blattNeu(); },
