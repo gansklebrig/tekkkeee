@@ -90,7 +90,7 @@ async function pegel(p, ms) {
   pruefe(await p.evaluate("T.spielt"), "vor dem Würfel: Play startet die Musik nicht");
   pruefe(await pegel(p, 1500) > 0.01, "vor dem Würfel: es ist nichts zu hören");
   const vorher = await p.evaluate("JSON.stringify(T.p)");
-  for (const a of ["raster", "klang", "mischer", "live", "start"]) {
+  for (const a of ["raster", "klang", "mischer", "live", "radio", "start"]) {
     await p.click(`#leiste [data-v="${a}"]`);
     await warte(p, 60);
     pruefe(await p.evaluate("T.ansicht") === a && await p.locator("#mitte > *").count() > 0, `vor dem Würfel: Seite „${a}“ lässt sich nicht zeigen`);
