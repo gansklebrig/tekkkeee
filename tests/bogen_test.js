@@ -38,8 +38,14 @@ function pruefe(ok, text) { console.log((ok ? "  ✓ " : "  ✗ ") + text); if (
       "Knöpfe: Kurz (4 Takte) · Bögen und aus · im Drop · durchgehend");
     const hoehe = await p.evaluate((s) => Math.min(...[...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect().height)), '#blatt [data-a="spielweise"]');
     pruefe(hoehe >= 40, `groß genug für den Finger (${Math.round(hoehe)} px hoch)`);
-    pruefe(/Bögen · .+ \((8|16) Takte\)/.test(await p.textContent("#bogen-text")) && /im Drop · \S+/.test(await p.textContent("#zweit-text")),
+    /* ab Kern 1.64 steht der Schnitt dabei: „Bögen · Welle (16 Takte, 5+3+4+4: hinkender Vordersatz)“ – bei geradem Schnitt
+       ebenso, nur mit „gerade“. Ein Bogen ohne Schnitt-Angabe (ältere Projekte) zeigt weiter nur die Länge. */
+    pruefe(/Bögen · .+ \((8|16) Takte(, [2-6](\+[2-6])+: .+)?\)/.test(await p.textContent("#bogen-text")) && /im Drop · \S+/.test(await p.textContent("#zweit-text")),
       `darunter Form und Art: „${await p.textContent("#bogen-text")}“ · „${await p.textContent("#zweit-text")}“`);
+    pruefe(await T("!T.p.bogen.schnitt || (T.p.bogen.schnitt.reduce((a, b) => a + b, 0) === (T.p.bogen.takte || 8) && T.p.bogen.schnitt.every((t) => t >= 2 && t <= 6))"),
+      "der Schnitt ergibt zusammen die Bogenlänge, jede Phrase zwei bis sechs Takte");
+    pruefe(await T("!T.p.charakter || /Groove: \\S/.test(document.querySelector('#blatt').textContent)"),
+      "die Wurfkarte nennt die Groove-Handschrift des Charakters");
     await p.screenshot({ path: fotos + "/bogen-trackblatt.png" });
     await p.click(chip("methode", "kurz"));
     pruefe(await bis("T.p.spielmethode === 'kurz' && T.e.melodie_boegen === 'kurz' && /Kurz \\(4 Takte\\)/.test(document.querySelector('#bogen-text').textContent)"), "antippen: Kurz (4 Takte) – im Track und als Einstellung");

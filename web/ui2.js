@@ -254,7 +254,15 @@ function wuerfelEinfluss() { return T.e.wuerfel_bewertungen !== false; }
 const ZWEIT_NAMEN = { aus: "aus", drop: "im Drop", immer: "durchgehend" };
 function spielmethode() { return T.p && T.p.spielmethode === "bogen" ? "bogen" : "kurz"; }
 function zweitstimme() { return T.p && ZWEIT_NAMEN[T.p.zweitstimme] ? T.p.zweitstimme : "aus"; }
-function spielmethodeText() { const b = T.p.bogen; return spielmethode() === "bogen" ? "Bögen" + (b && b.form ? ` · ${b.form} (${b.takte || 8} Takte)` : "") : "Kurz (4 Takte)"; }
+function spielmethodeText() {
+  const b = T.p.bogen;
+  if (spielmethode() !== "bogen") return "Kurz (4 Takte)";
+  if (!b || !b.form) return "Bögen";
+  /* ab Kern 1.64: der Schnitt des Bogens – wie viele Takte jede Phrase bekommt (4+4 gerade, 5+3 hinkender Vordersatz …) */
+  const sch = (b.schnitt && b.schnitt.length) ? b.schnitt.join("+") : "";
+  const wie = b.schnitt_text || "";
+  return `Bögen · ${b.form} (${b.takte || 8} Takte${sch && wie ? `, ${sch}: ${wie}` : ""})`;
+}
 function zweitText() { const z = T.p.zweit; return ZWEIT_NAMEN[zweitstimme()] + (zweitstimme() !== "aus" && z && z.art ? " · " + z.art : ""); }
 /* Ihr eigener Klang (ab Tekk-Maschine 1.54): ein zweites Instrument aus dem Klangvorrat statt des geliehenen der Melodie */
 function zweitKlangText() {
@@ -297,6 +305,15 @@ const CHARAKTER_TEXT = {
   "Flirren": "hell, dicht und nervös",
   "Scherbe": "scharfkantig, löchrig, unberechenbar",
 };
+/* Die Groove-Handschrift je Charakter (ab Kern 1.64, charakter.GROOVE): wie dieser Wurf im Takt liegt. Auch hier steht der
+   Text noch einmal, damit die Wurfkarte ohne einen Ruf in den Würfel auskommt. */
+const GROOVE_TEXT = {
+  "Sog": "hinter dem Schlag", "Katakombe": "schleppend", "Maschinenraum": "gerade",
+  "Gewitter": "drängend, ungleich", "Fieber": "weit vorn", "Erzähler": "gerade",
+  "Schimmer": "hinter dem Schlag, wippend", "Weite": "schleppend", "Karussell": "gerade, wippend",
+  "Predigt": "schleppend", "Werkbank": "hinter dem Schlag, ungleich", "Glut": "schleppend, wippend",
+  "Flirren": "drängend", "Scherbe": "drängend, wippend, ungleich",
+};
 const UEBERRASCHUNG_NAMEN = { aus: "aus", selten: "selten", oefter: "öfter" };
 function ueberraschungen() { return UEBERRASCHUNG_NAMEN[T.e.ueberraschungen] ? T.e.ueberraschungen : "selten"; }
 function wurfkarte() {
@@ -309,7 +326,7 @@ function wurfkarte() {
     return `<button class="chip klein gruen${g.gut[k] ? " an" : ""}" data-a="daumen" data-v="1" data-t="${t}" aria-label="${esc(p.spuren[t].name)}: gut">gut</button><button class="chip klein rot" data-a="daumen" data-v="0" data-t="${t}" aria-label="${esc(p.spuren[t].name)}: raus">raus</button>`;
   };
   let h = `<div class="blatt-kopf"><b>${esc(p.name || "")}${p.hiphop_art ? " · " + esc(p.hiphop_art) : ""}</b><button data-a="blattZu">Fertig</button></div>
-    <div class="leise" style="line-height:1.6">${Math.round(p.g.bpm)} BPM · ${esc(tonartText())}<br>Art ${esc(p.art || "")} · Bauart ${esc(p.bau || "Grundform")} · Liedform ${esc(p.form || "–")}${p.melodie && p.melodie.art ? `<br>Hook: ${esc(p.melodie.art)} · „${esc(p.melodie.motiv || "")}“${p.melodie.punkte ? " · eingängig " + Math.round(100 * p.melodie.punkte) + " %" : ""}` : ""}${p.charakter ? `<br>Charakter: <b>${esc(p.charakter)}</b>${CHARAKTER_TEXT[p.charakter] ? " – " + esc(CHARAKTER_TEXT[p.charakter]) : ""}` : ""}</div>
+    <div class="leise" style="line-height:1.6">${Math.round(p.g.bpm)} BPM · ${esc(tonartText())}<br>Art ${esc(p.art || "")} · Bauart ${esc(p.bau || "Grundform")} · Liedform ${esc(p.form || "–")}${p.melodie && p.melodie.art ? `<br>Hook: ${esc(p.melodie.art)} · „${esc(p.melodie.motiv || "")}“${p.melodie.punkte ? " · eingängig " + Math.round(100 * p.melodie.punkte) + " %" : ""}` : ""}${p.charakter ? `<br>Charakter: <b>${esc(p.charakter)}</b>${CHARAKTER_TEXT[p.charakter] ? " – " + esc(CHARAKTER_TEXT[p.charakter]) : ""}${GROOVE_TEXT[p.charakter] ? `<br>Groove: ${esc(GROOVE_TEXT[p.charakter])}` : ""}` : ""}</div>
     ${p.ueberraschung ? `<div class="leise" style="line-height:1.5;color:#f2a33a">Überraschung: <b>${esc(p.ueberraschung)}</b>${p.ueberraschung_text ? " – " + esc(p.ueberraschung_text) : ""}</div>` : ""}
     ` + ((p.synth_hinweis || []).length ? `<div class="leise synth-hinweis" style="line-height:1.5;color:#f2a33a">${p.synth_hinweis.slice(0, 3).map(esc).join("<br>")}</div>` : "") + spielweiseHTML() + `
     <div class="karte-klaenge bewertbar">` + p.spuren.map((sp, t) => `<div${ausr.includes(sp.name) ? ' class="ausreisser"' : ""}><span>${ausr.includes(sp.name) ? "✦ " : ""}${esc(sp.name)}</span><b>${esc(kurz(sp))}</b><i>${daumen(t)}</i></div>`).join("") + `</div>
@@ -550,7 +567,7 @@ function menue() {
   // (Der Titel bleibt kurz: .klapp-kopf span steht auf flex:none – ein langer Titel macht das ganze Blatt breiter,
   //  und tests/bann_test.js prüft „das Blatt ragt nicht seitlich hinaus“.)
   h += klapp("menue:vielfalt", "Vielfalt und Überraschungen", () =>
-    `<div class="leise" style="line-height:1.5">Jeder Wurf bekommt einen <b>Charakter</b> (Sog, Katakombe, Maschinenraum, Gewitter, Fieber, Erzähler, Schimmer, Weite, Karussell, Predigt, Werkbank, Glut, Flirren, Scherbe) – er steuert Melodie-Dichte, Besetzung, Liedform, Tempo in der Spanne des Stils, Fills und Effekt-Anteil. Er steht in der Wurfkarte.</div>
+    `<div class="leise" style="line-height:1.5">Jeder Wurf bekommt einen <b>Charakter</b> (Sog, Katakombe, Maschinenraum, Gewitter, Fieber, Erzähler, Schimmer, Weite, Karussell, Predigt, Werkbank, Glut, Flirren, Scherbe) – er steuert Melodie-Dichte, Besetzung, Liedform, Tempo in der Spanne des Stils, Fills, Effekt-Anteil und (ab Kern 1.64) den <b>Groove</b>: Snare, Hats und Percussion liegen je nach Charakter hinter oder vor dem Schlag, die Gegenschläge dürfen wippen. Kick, Bass und Melodie bleiben genau. Beides steht in der Wurfkarte.</div>
     <div class="reihe" style="margin-top:8px"><span class="leise">Überraschungen:</span>` +
     [["aus", "aus"], ["selten", "selten"], ["oefter", "öfter"]].map(([v, n]) =>
       `<button class="chip klein${ueberraschungen() === v ? " an" : ""}" data-a="ueberraschungen" data-v="${v}">${n}</button>`).join("") + `</div>

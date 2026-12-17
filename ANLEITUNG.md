@@ -647,3 +647,25 @@ Blatt ragt nicht seitlich hinaus“. Sie heißt jetzt **„Vielfalt und Überras
    **vollständigen** Stand prüfen – er legt den Stand, den er vorher selbst geprüft hat, jetzt vor dem zweiten Start in den
    Speicher und schreibt in die Ausgabe, wenn die App beim Schließen noch etwas geändert hat. Dazu sagt die Wartefunktion bei
    einem Hänger, welches Feld nicht passte (Bau-Nummer, Stand-Nummer, Befehle), statt nur „Timeout“.
+
+## Neu in Fassung 1.70 (Kern 1.64) – ungerade Phrasen und ein Groove je Charakter
+
+Zwei Dinge, die nach einer längeren Hörprobe Dark Psy auffielen: die Melodien ähnelten sich, und fast jeder Aufbau klang
+gleich. Beides lag am Raster.
+
+**Der Bogen darf ungerade geteilt werden.** Bis Kern 1.63 bestand jeder lange Bogen aus gleich langen Viertaktern (8 Takte
+= 4+4, 16 Takte = 4+4+4+4) – die Frage lag damit in jedem Wurf auf Takt 4, die Antwort auf Takt 8. Jetzt kommen auch schiefe
+Schnitte: **5+3** (hinkender Vordersatz), **3+5** (gedehnte Antwort), **6+2** (später Schluss), **2+6** (kurzer Ruf, lange
+Antwort) und bei 16 Takten mehrere Mischungen davon. Die Gesamtlänge bleibt 8 bzw. 16 Takte – nur die Stellen, an denen der
+Satz atmet, wandern. Welcher Schnitt fällt, bestimmen der Stil und der Charakter; er steht in der Wurfkarte unter „Bögen“,
+zum Beispiel *Bögen · Welle (16 Takte, 5+3+4+4: hinkender Vordersatz)*.
+
+**Jeder Charakter hat jetzt auch einen Groove.** Bis Kern 1.63 lag das Timing allein am Stil: „Glut“ (glimmt vor sich hin) und
+„Fieber“ (ohne Ruhe) spielten gleich genau. Jetzt sitzt jede der 14 Persönlichkeiten hinter oder vor dem Schlag, lässt die
+Gegenschläge wippen und legt jeden Schlag ein wenig anders. In der Wurfkarte steht das als eigene Zeile **Groove** –
+*schleppend, wippend* für Glut, *weit vorn* für Fieber, *gerade* für Maschinenraum. Die **Kick bleibt immer genau**, ebenso
+Bass, Melodie und Stab; die Eins jedes Takts bleibt stehen; mehr als ±20 % eines Sechzehntels gibt es nie.
+
+Gemessen über 18 Stile x 16 Würfe: Vielfalt 42,8 → 44,9 %, Melodie 49,9 → 54,5 %, Groove 23,5 → 29,5 %, „Zwillinge“ (zwei
+fast gleiche Würfe) 7,6 → 3,4 % – die Eingängigkeit blieb unverändert bei 93,1 %. Die Bögen wurden verschiedener, nicht
+beliebiger.
