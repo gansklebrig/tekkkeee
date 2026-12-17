@@ -3343,7 +3343,7 @@ def _groove(p, stil, r):
 # Welche Spuren die Groove-Handschrift des Charakters bekommen. Die Kick (0) und alles Tonale (4 … 6) bleiben genau auf dem
 # Raster: der Puls des Stils darf nicht verschwimmen, und die Seitenkette der Mischung hängt an der Kick.
 CH_GROOVE_SPUREN = (1, 2, 3)
-CH_GROOVE_MAX = 20                                   # mehr als ±20 % eines Sechzehntels gibt es nie (bei 170 BPM rund 18 ms)
+CH_GROOVE_MAX = 16                                   # mehr als ±16 % eines Sechzehntels gibt es nie (bei 170 BPM rund 14 ms)
 # Nur diese Familien grooven überhaupt. Psy, Psycore und die Wellen sind mit Absicht Maschine – ihre Hats sitzen auf dem
 # Raster, da lebt nur die Anschlagstärke (siehe _groove und GENRES.md, „Handschrift“). Der Charakter darf daran nichts ändern:
 # ein Psytrance, dessen Hats wippen, ist kein Psytrance mehr. Dort bringt er seine Vielfalt über Bogen-Schnitt, Melodie,
@@ -3374,7 +3374,8 @@ def _charakter_groove(p, stil, r):
             if p["spuren"][t_]["p"].get("typ", 0) >= 0.5:          # eine Synth-Stimme auf einer Trommelspur: unangetastet
                 continue
             spur = mu["spuren"][t_]
-            for i, s_ in enumerate(spur[:mu["len"]]):
+            n_ = mu["len"]
+            for i, s_ in enumerate(spur[:n_]):
                 if not s_ or i % 16 == 0:                          # die Eins des Takts bleibt genau
                     continue
                 s_ = spur[i] = (list(s_) + [0] * 7)[:7]
@@ -3390,6 +3391,40 @@ def _charakter_groove(p, stil, r):
                     v *= 0.5
                 s_[6] = int(round(max(-CH_GROOVE_MAX, min(CH_GROOVE_MAX, s_[6] + v * staerke))))
     p["groove_text"] = ch_mod.groove_text(str(p.get("charakter") or ""))
+
+
+def groove_entzerren(p):
+    """Letzter Schritt vor dem Packen: kein Schlag wandert auf einen anderen zu.
+
+    Ein Hat, den der Charakter nach hinten schiebt, fällt sonst mit der Kick, der Snare oder einer Percussion des nächsten
+    Schritts zusammen; beide Wellen addieren sich zu einer Kante, die die Ton-Fehler-Suche zu Recht als möglichen Knacks
+    zählt (tests/ton_test.py, „Dub-Techno → Dub (kaskade)“: größter Sprung 0,91 statt 0,85 – während eines Übergangs laufen
+    zwei Tracks gleichzeitig, da trifft das besonders leicht zu). Musikalisch ist es ohnehin richtig: ein Groove lebt davon,
+    dass die Schläge auseinanderliegen, nicht davon, dass sie aufeinanderfallen.
+
+    Steht hier am Ende und nicht in _charakter_groove, weil Fills und Zusatzschläge erst danach in die Muster kommen – erst
+    jetzt steht fest, welcher Nachbarschritt wirklich belegt ist."""
+    for mu in p["muster"]:
+        n_ = int(mu.get("len") or 0)
+        if n_ <= 0:
+            continue
+        belegt = [tuple(o for o in (0, 1, 2, 3, 7) if mu["spuren"][o][j]) for j in range(n_)]
+        for t_ in CH_GROOVE_SPUREN:
+            spur = mu["spuren"][t_]
+            for i in range(n_):
+                s_ = spur[i]
+                if not s_:
+                    continue
+                v = (list(s_) + [0] * 7)[6]
+                if not v:
+                    continue
+                j = (i + (1 if v > 0 else -1)) % n_
+                if any(o != t_ for o in belegt[j]):
+                    grenze = int(CH_GROOVE_MAX * 0.4)
+                    neu_ = max(-grenze, min(grenze, int(v * 0.5)))
+                    if neu_ != v:
+                        s_ = spur[i] = (list(s_) + [0] * 7)[:7]
+                        s_[6] = neu_
 
 
 # Stimmen: wie oft ein Wurf einen Vocal-Chop als Melodie bekommt und wie oft vor dem Drop gerufen wird (je Familie)
@@ -4545,6 +4580,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         schliff.fertig(p, stil, saat)                  # Feinschliff: Kick-Maß, Pegel je Rolle, Platz im Spektrum, Raum (schliff.py)
     spielweisen(p, stil, saat, bann=False)
     synth_bann(p)                                      # (ab 1.46) der Bann gilt am Endzustand: nach Schliff, Bogen, zweiter Stimme, Filterfahrten
+    groove_entzerren(p)                                # (ab 1.65) ganz zum Schluss: kein Schlag wandert auf einen anderen zu
     return p
 
 

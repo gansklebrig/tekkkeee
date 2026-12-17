@@ -3589,7 +3589,7 @@ Dabei gilt:
 * Die **Kick bleibt immer genau** auf dem Raster, ebenso Bass, Melodie und Stab. Nur Snare, Hats und Percussion grooven – der
   Puls des Stils darf nicht verschwimmen, und die Seitenkette der Mischung hängt an der Kick.
 * Die **Eins jedes Takts** bleibt stehen, Akzente rücken nur halb so weit.
-* Mehr als **±20 % eines Sechzehntels** gibt es nie (bei 170 BPM rund 18 ms) – es soll ein Gefühl sein, kein hörbarer Fehler.
+* Mehr als **±16 % eines Sechzehntels** gibt es nie (bei 170 BPM rund 14 ms), und auf einen schon belegten Nachbarschritt zu nur ein Bruchteil davon – es soll ein Gefühl sein, kein hörbarer Fehler.
 * Am **Swing des Stils** wird nicht gedreht: die Handschrift-Regeln der Genres („Swing“, „kein Swing“) bleiben unberührt.
 * **Maschine bleibt Maschine.** Die Psy-Familie, Psycore und die Wellen (Synthwave, Darkwave) sitzen mit Absicht auf dem
   Raster – dort lebt nur die Anschlagstärke. Der Charakter rührt ihr Timing nicht an; ein Psytrance, dessen Hats wippen,
@@ -3623,3 +3623,24 @@ erweiterten Werkzeug für **beide** Stände erhoben, sind also vergleichbar.
 Würfen Wert für Wert derselbe wie in 1.63; der Versatz selbst wandert im Mittel um 3,9 % und höchstens 15 % eines
 Sechzehntels. Anschläge, Töne, Längen, Chance, Wirbel und Bindung sind unverändert. Der Mess-Abgleich je Genre
 (`tests/abgleich_test.py`) bleibt grün – Lautheit, Spitze, Bänder und Korrelation ändern sich durch das Timing nicht.
+
+## Neu in Version 1.65 – der Groove weicht anderen Schlägen aus
+
+Der CI-Lauf von 1.64 ist an der Ton-Fehler-Suche hängengeblieben, darum hat der Zynthian 1.64 nie bekommen (`stabil` blieb
+auf 1.63). Ein einziger Fall fiel durch: *Dub-Techno → Dub aus „Intro“ (kaskade)* – der größte Sprung zwischen zwei Abtastwerten
+stieg von 0,85 auf 0,91. Nachgestellt: es lag am Groove des Charakters. Während eines Übergangs laufen zwei Tracks
+gleichzeitig; ein Hat, den der Charakter nach hinten schiebt, fiel dort mit einem anderen Schlag zusammen, und beide Wellen
+addierten sich zu einer Kante, die die Fehlersuche zu Recht als möglichen Knacks zählt.
+
+Zwei Dinge dagegen, beide klein:
+
+* **Kein Schritt wandert mehr auf einen anderen Schlag zu.** Trägt der Nachbarschritt in der Richtung, in die ein Hat
+  rutschen soll, schon eine Kick, Snare, Hat oder Percussion, geht er nur halb so weit und höchstens 40 % des erlaubten
+  Wegs. Musikalisch ist das ohnehin richtig: ein Groove lebt davon, dass die Schläge auseinander liegen, nicht davon, dass
+  sie aufeinander fallen.
+* **Der größte Versatz ist von ±20 auf ±16 % eines Sechzehntels gesunken** (bei 170 BPM rund 14 ms). Gemessen wurde der
+  Versatz ohnehin nie weiter als ±15 % – die Handschrift bleibt also, wie sie war, es fehlt nur die Spitze, die niemand
+  gebraucht hat.
+
+Sonst ist alles wie in 1.64. Gemessen bleibt es dabei, nur minimal verschoben, weil die Schläge etwas weniger weit gehen.
+

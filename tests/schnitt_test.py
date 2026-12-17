@@ -113,6 +113,21 @@ for (stil, saat), p in alle.items():
 pruef(ok_kick, "die Kick liegt immer genau auf dem Raster")
 pruef(ok_grenze, f"kein Schlag liegt weiter als ±{generator.CH_GROOVE_MAX} % eines Sechzehntels daneben")
 
+# Kein Schritt wandert auf einen anderen Schlag zu (sonst addieren sich zwei Wellen zu einer Kante – siehe ANLEITUNG 1.65)
+ok_frei = True
+for (stil, saat), p in alle.items():
+    for mu in p["muster"][:13]:
+        n_ = mu["len"]
+        for t_ in (1, 2, 3):
+            for i, s in enumerate(mu["spuren"][t_][:n_]):
+                if not s:
+                    continue
+                v = (list(s) + [0] * 7)[6]
+                nachbar = any(mu["spuren"][o][(i + (1 if v > 0 else -1)) % n_] for o in (0, 1, 2, 3, 7) if o != t_)
+                if v and nachbar:
+                    ok_frei &= abs(v) <= generator.CH_GROOVE_MAX * 0.4 + 1
+pruef(ok_frei, f"auf einen schon belegten Nachbarschritt zu geht es höchstens {generator.CH_GROOVE_MAX * 0.4:.0f} %")
+
 # tonale Spuren unberührt
 ok_tonal = True
 for (stil, saat), p in alle.items():
