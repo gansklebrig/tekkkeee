@@ -3344,7 +3344,11 @@ def _groove(p, stil, r):
 # Raster: der Puls des Stils darf nicht verschwimmen, und die Seitenkette der Mischung hängt an der Kick.
 CH_GROOVE_SPUREN = (1, 2, 3)
 CH_GROOVE_MAX = 20                                   # mehr als ±20 % eines Sechzehntels gibt es nie (bei 170 BPM rund 18 ms)
-_GROOVE_EIGEN = ("hiphop", "dub", "ruhig", "tekk", "techno")   # Familien, die in _groove schon ein eigenes Timing bekommen
+# Nur diese Familien grooven überhaupt. Psy, Psycore und die Wellen sind mit Absicht Maschine – ihre Hats sitzen auf dem
+# Raster, da lebt nur die Anschlagstärke (siehe _groove und GENRES.md, „Handschrift“). Der Charakter darf daran nichts ändern:
+# ein Psytrance, dessen Hats wippen, ist kein Psytrance mehr. Dort bringt er seine Vielfalt über Bogen-Schnitt, Melodie,
+# Besetzung und Überraschungen ein. (tests/kern_test.py prüft das: „Groove: Psy bleibt auf dem Raster“.)
+_GROOVE_EIGEN = ("hiphop", "dub", "ruhig", "tekk", "techno")
 
 
 def _charakter_groove(p, stil, r):
@@ -3360,9 +3364,10 @@ def _charakter_groove(p, stil, r):
     Swing“) bleiben damit unberührt. Die Eins jedes Takts bleibt stehen."""
     gv = ch_mod.groove(str(p.get("charakter") or ""))
     zug, wippe, streu = gv["zug"], gv["wippe"], gv["streu"]
+    if bau_familie(stil) not in _GROOVE_EIGEN:                     # Maschine bleibt Maschine (siehe oben)
+        return
     if abs(zug) < 0.02 and wippe < 0.02 and streu < 0.02:
         return
-    leer = bau_familie(stil) not in _GROOVE_EIGEN                  # Stile ohne eigenen Groove (Psy, Wellen): der Zug wirkt voll
     staerke = r.uniform(0.8, 1.2)                                  # nicht jeder Wurf desselben Charakters liegt gleich weit
     for mi, mu in enumerate(p["muster"][:13]):
         for t_ in CH_GROOVE_SPUREN:
@@ -3373,7 +3378,7 @@ def _charakter_groove(p, stil, r):
                 if not s_ or i % 16 == 0:                          # die Eins des Takts bleibt genau
                     continue
                 s_ = spur[i] = (list(s_) + [0] * 7)[:7]
-                v = -9.0 * zug * (1.0 if leer else 0.7)
+                v = -9.0 * zug
                 if i % 4 == 2:                                     # der Achtel-Gegenschlag wippt am weitesten
                     v += 13.0 * wippe
                 elif i % 2 == 1:                                   # die Sechzehntel dazwischen halb so weit

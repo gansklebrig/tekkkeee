@@ -125,6 +125,19 @@ for (stil, saat), p in alle.items():
                     ok_tonal &= (list(s) + [0] * 7)[6] == 0
 pruef(ok_tonal, "Bass, Melodie und Stab bleiben genau (nur Snare, Hats und Percussion grooven)")
 
+# Maschine bleibt Maschine: die Psy-Familie, Psycore und die Wellen sitzen auf dem Raster – dort rührt der Charakter das
+# Timing nicht an (dasselbe prüft kern_test für Psytrance; hier über alle betroffenen Stile und acht Saaten).
+ok_maschine = True
+for (stil, saat), p in alle.items():
+    if generator.bau_familie(stil) in generator._GROOVE_EIGEN:
+        continue
+    for mu in p["muster"][:13]:
+        for t_ in (1, 2, 3):
+            for s in mu["spuren"][t_][:mu["len"]]:
+                if s:
+                    ok_maschine &= (list(s) + [0] * 7)[6] == 0
+pruef(ok_maschine, "Psy, Psycore und die Wellen bleiben auf dem Raster (nur die Anschlagstärke lebt)")
+
 
 def versatz_mittel(name, stil):
     w = []

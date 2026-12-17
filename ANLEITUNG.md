@@ -3591,6 +3591,10 @@ Dabei gilt:
 * Die **Eins jedes Takts** bleibt stehen, Akzente rücken nur halb so weit.
 * Mehr als **±20 % eines Sechzehntels** gibt es nie (bei 170 BPM rund 18 ms) – es soll ein Gefühl sein, kein hörbarer Fehler.
 * Am **Swing des Stils** wird nicht gedreht: die Handschrift-Regeln der Genres („Swing“, „kein Swing“) bleiben unberührt.
+* **Maschine bleibt Maschine.** Die Psy-Familie, Psycore und die Wellen (Synthwave, Darkwave) sitzen mit Absicht auf dem
+  Raster – dort lebt nur die Anschlagstärke. Der Charakter rührt ihr Timing nicht an; ein Psytrance, dessen Hats wippen,
+  wäre keins mehr. Seine Vielfalt bringt er dort über Bogen-Schnitt, Melodie, Besetzung und Überraschungen ein. Es
+  grooven Tekk, Hardtekk, Techno, Acid, die ruhigen Stile, Dub und die Hip-Hop-Familie.
 * Die Streuung liegt **fest je Saat und Schritt** – wie ein Schlagzeuger, der immer gleich spielt, nicht wie ein Zufall je
   Durchlauf. Dieselbe Saat gibt denselben Track.
 
@@ -3599,13 +3603,13 @@ beide Stände):
 
 | | 1.63 | 1.64 |
 |---|---|---|
-| Vielfalt insgesamt | 42,8 % | **44,9 %** |
+| Vielfalt insgesamt | 42,8 % | **44,3 %** |
 | davon Melodie | 49,9 % | **54,5 %** |
-| davon Groove | 23,5 % | **29,5 %** |
-| Zwillinge (zwei fast gleiche Würfe) | 7,6 % | **3,4 %** |
+| davon Groove | 23,5 % | **26,7 %** |
+| Zwillinge (zwei fast gleiche Würfe) | 7,6 % | **4,4 %** |
 | Eingängigkeit | 93,1 % | 93,1 % |
 
-Bei Dark Psy – dem Stil, der den Anstoß gab – fielen die Zwillinge von 10,8 auf 5,8 %, die Melodie-Vielfalt stieg von 56,7 auf
+Bei Dark Psy – dem Stil, der den Anstoß gab – fielen die Zwillinge von 10,8 auf 6,7 %, die Melodie-Vielfalt stieg von 56,7 auf
 62,3 %. Die Eingängigkeit blieb Wert für Wert gleich: die Bögen wurden verschiedener, nicht beliebiger.
 
 **Das Messwerkzeug sah bis jetzt die halbe Wahrheit.** `werkzeug/vielfalt.py` verglich die kurze Phrase des Musters – im

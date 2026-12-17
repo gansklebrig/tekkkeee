@@ -212,8 +212,10 @@ nicht aus den Achsen gerechnet („hüpft“ ist etwas anderes als „dicht und 
 | **wippe** | 0 gerade … 1 | die Gegenschläge rücken nach hinten – Bounce, ohne am Swing zu drehen |
 | **streu** | 0 wie gestanzt … 1 | jeder Schlag liegt ein wenig anders (fest je Saat und Schritt) |
 
-Geschrieben wird der **Versatz je Schritt** (Feld 7, % eines Sechzehntels; der Kern plant frühe Schläge vom Schritt davor aus
-ein). Dabei gilt ausnahmslos: die **Kick** bleibt genau auf dem Raster, ebenso Bass, Melodie und Stab; die **Eins jedes
+Es grooven nur die Familien, die auch in `_groove` ein eigenes Timing bekommen (tekk, techno, ruhig, dub, hiphop). **Psy,
+Psycore und die Wellen bleiben Maschine** – dort lebt nur die Anschlagstärke, und daran ändert der Charakter nichts
+(`tests/kern_test.py`: „Groove: Psy bleibt auf dem Raster“). Geschrieben wird der **Versatz je Schritt** (Feld 7, % eines
+Sechzehntels; der Kern plant frühe Schläge vom Schritt davor aus ein). Dabei gilt ausnahmslos: die **Kick** bleibt genau auf dem Raster, ebenso Bass, Melodie und Stab; die **Eins jedes
 Takts** bleibt stehen; Akzente rücken nur halb so weit; und mehr als **±20 %** eines Sechzehntels gibt es nie. Am **Swing des
 Stils** wird nicht gedreht – die Handschrift-Regeln oben („Swing“, „kein Swing“) bleiben damit unberührt. Die Handschrift
 steht in der Wurfkarte in der Zeile „Groove“.
