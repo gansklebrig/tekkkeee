@@ -95,17 +95,27 @@ const Radio = (() => {
 
   // ---------------------------------------------------------------- An, aus, festhalten
   function an() { return !!Z.an; }
+
+  /* Der Zeitgeber hängt am Bildtakt des Klang-Kerns (window.takt). Steht der Ton-Faden einmal still – die Seite lag im
+     Hintergrund, der Browser hat den AudioContext angehalten –, liefe die Uhr des Radios nicht weiter. Darum einmal je
+     Sekunde ein zweiter, sehr billiger Anstoß; er läuft nur, solange das Radio an ist. */
+  let uhr = null;
+  function uhrAn() { if (uhr == null) uhr = setInterval(() => { try { takt(T.z); } catch (e) { console.warn("Radio:", e); } }, 1000); }
+  function uhrAus() { if (uhr != null) { clearInterval(uhr); uhr = null; } }
+
   function starten(stumm) {
     Z.an = true; Z.fest = false; Z.faelligSeit = null; Z.ketteRunden = 0;
     Z.seit = Date.now() / 1000;
     Z.faellig = Z.seit + minuten() * 60;
     Z.kettePos = T.z ? (T.z[47] | 0) : -1;
     Z.letzterStil = (T.p && T.p.stil) || "";
+    uhrAn();
     vorbereiten();
     if (!stumm && window.melde) melde(`Radio an · Sender ${sender()[1]} · neuer Wurf ${WANN_TEXT[wann()]}` + (wann() !== "kette" ? ` (alle ${minuten()} min)` : ""), 4);
   }
   function aus(stumm) {
     Z.an = false; Z.naechster = null; Z.faelligSeit = null; Z.fest = false;
+    uhrAus();
     if (!stumm && window.melde) melde("Radio aus – der laufende Track bleibt", 2.5);
   }
   function umschalten() { if (an()) aus(); else starten(); if (window.radioNeu) radioNeu(); }

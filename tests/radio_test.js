@@ -16,6 +16,8 @@ require("fs").mkdirSync(fotos, { recursive: true });
 const fehler = [];
 let geprueft = 0;
 function pruefe(ok, text) { geprueft++; if (!ok) { fehler.push(text); console.log("  ✗ " + text); } else console.log("  ✓ " + text); }
+/* T(p, "ausdruck") wertet einen Ausdruck in der Seite aus. Vorsicht: Playwright RUFT eine als Zeichenkette
+   übergebene Pfeilfunktion nicht auf – alles, was etwas tun soll, geht als echte Funktion an p.evaluate. */
 const T = (p, a, arg) => p.evaluate(a, arg);
 const warte = (p, ms) => p.waitForTimeout(ms);
 async function tipp(p, sel) { await p.click(sel); await warte(p, 60); }
@@ -52,7 +54,7 @@ async function wartenAuf(p, ausdruck, ms) {
   await p.screenshot({ path: fotos + "/radio-aus.png" });
 
   console.log("2. Radio an – der nächste Wurf wird im Voraus gerechnet");
-  await T(p, "() => { T.e.radio_min = 3; T.e.radio_wann = 'zeit'; T.e.radio_tonart = true; T.e.radio_tempo = 'halten'; }");
+  await p.evaluate(() => { T.e.radio_min = 3; T.e.radio_wann = "zeit"; T.e.radio_tonart = true; T.e.radio_tempo = "halten"; });
   await tipp(p, '[data-a="radio"]');
   pruefe(await T(p, "Radio.an()"), "Radio ist an");
   pruefe(await T(p, "Radio.Z.faellig > Date.now() / 1000 + 170"), "der Wechsel steht in drei Minuten an");
@@ -62,7 +64,7 @@ async function wartenAuf(p, ausdruck, ms) {
 
   console.log("3. Der Wechsel kommt zur Zeit");
   const saat0 = await T(p, "T.p.saat");
-  await T(p, "() => { Radio.Z.faellig = Date.now() / 1000 - 1; }");       // die Uhr vorstellen statt drei Minuten zu warten
+  await p.evaluate(() => { Radio.Z.faellig = Date.now() / 1000 - 1; });   // die Uhr vorstellen statt drei Minuten zu warten
   pruefe(await wartenAuf(p, `T.p.saat !== ${saat0}`, 60000), "fällig: es wurde auf den vorbereiteten Wurf gewechselt");
   pruefe(await T(p, "Radio.Z.wuerfe >= 1 && Radio.Z.faellig > Date.now() / 1000 + 170"), "die Uhr läuft für den nächsten Wurf neu");
   pruefe(await wartenAuf(p, "Radio.Z.naechster != null", 180000), "der übernächste wird gleich wieder vorbereitet");
@@ -73,36 +75,40 @@ async function wartenAuf(p, ausdruck, ms) {
   for (let i = 0; i < 3; i++) {
     await wartenAuf(p, "Radio.Z.naechster != null", 180000);
     const s = await T(p, "T.p.saat");
-    await T(p, "() => { Radio.Z.faellig = Date.now() / 1000 - 1; }");
+    await p.evaluate(() => { Radio.Z.faellig = Date.now() / 1000 - 1; });
     await wartenAuf(p, `T.p.saat !== ${s}`, 60000);
     const t = await T(p, "[T.p.grundton, T.p.skala, Math.round(T.p.g.bpm)]");
     gleich = gleich && t[0] === ton0[0] && t[1] === ton0[1] && Math.abs(t[2] - ton0[2]) <= 1;
   }
   pruefe(gleich, "drei Würfe später immer noch dieselbe Tonart und dasselbe Tempo");
   let gewandert = false;
-  await T(p, "() => { T.e.radio_tonart = false; }");
+  await p.evaluate(() => { T.e.radio_tonart = false; });
   for (let i = 0; i < 5 && !gewandert; i++) {
-    await T(p, "() => Radio.neuVorbereiten()");
+    await p.evaluate(() => Radio.neuVorbereiten());
     await wartenAuf(p, "Radio.Z.naechster != null", 180000);
     gewandert = await T(p, "Radio.Z.naechster.grundton !== (T.p.grundton | 0) || Radio.Z.naechster.skala !== T.p.skala");
   }
   pruefe(gewandert, "ausgeschaltet wandert die Tonart wieder");
-  await T(p, "() => { T.e.radio_tonart = true; Radio.neuVorbereiten(); }");
+  await p.evaluate(() => { T.e.radio_tonart = true; Radio.neuVorbereiten(); });
 
   console.log("5. Ein Fehler beim Würfeln lässt die Musik weiterlaufen");
   await wartenAuf(p, "!Radio.Z.rechnet", 180000);
-  await T(p, `() => { window._py = window.py; window.py = (n, ...a) => { if (n === "wuerfeln") throw new Error("Würfel kaputt"); return window._py(n, ...a); }; Radio.Z.naechster = null; Radio.Z.fehler = 0; Radio.vorbereiten(); }`);
+  await p.evaluate(() => {
+    window._py = window.py;
+    window.py = (n, ...a) => { if (n === "wuerfeln") throw new Error("Würfel kaputt"); return window._py(n, ...a); };
+    Radio.Z.naechster = null; Radio.Z.fehler = 0; Radio.vorbereiten();
+  });
   await wartenAuf(p, "!Radio.Z.rechnet && Radio.Z.fehler >= 1", 60000);
   const name5 = await T(p, "T.p.name");
-  await T(p, "() => { Radio.Z.faellig = Date.now() / 1000 - 1; }");
-  await warte(p, 1500);
+  await p.evaluate(() => { Radio.Z.faellig = Date.now() / 1000 - 1; });
+  await warte(p, 2500);
   pruefe(await T(p, `T.p.name === ${JSON.stringify(name5)}`), "der laufende Track spielt einfach weiter");
   pruefe(await T(p, "Radio.an() && Radio.Z.fehler >= 1"), "das Radio bleibt an und merkt sich den Fehlschlag");
-  await T(p, "() => { window.py = window._py; Radio.Z.fehler = 0; Radio.Z.naechster = null; Radio.vorbereiten(); }");
+  await p.evaluate(() => { window.py = window._py; Radio.Z.fehler = 0; Radio.Z.naechster = null; Radio.vorbereiten(); });
   pruefe(await wartenAuf(p, "Radio.Z.naechster != null", 180000), "beim nächsten Mal klappt es wieder");
 
   console.log("6. Sender");
-  await T(p, "() => { Radio.aus(true); T.e.radio_eigene = []; T.e.radio_sender = 'alles'; }");
+  await p.evaluate(() => { Radio.aus(true); T.e.radio_eigene = []; T.e.radio_sender = "alles"; });
   pruefe(await T(p, "Radio.SENDER[1][0] === 'darkpsy' && Radio.SENDER[1][2].join() === 'Dark Psy,Psycore,Tekk'"),
     "Dark Psy · Psycore · Tekk ist ein eigener fester Sender");
   pruefe(await T(p, "Radio.SENDER.every(([k, n, st]) => st.every((s) => T.info.stile.includes(s)))"), "jeder feste Sender kennt nur Stile, die es gibt");
@@ -113,47 +119,48 @@ async function wartenAuf(p, ausdruck, ms) {
   await p.click('#blatt [data-a="radioStil"][data-v="Psycore"]'); await warte(p, 40);
   await tipp(p, '#blatt [data-a="radioSenderNeu"]');
   pruefe(await T(p, "Radio.eigene().length === 1 && !!Radio.sender()[1]"), "eigener Sender angelegt – den Namen vergibt die App");
-  pruefe(await T(p, "() => { const a = Radio.senderAnlegen(['Psycore', 'Dark Psy']); return Radio.eigene().length === 1; }"),
+  pruefe(await p.evaluate(() => { Radio.senderAnlegen(["Psycore", "Dark Psy"]); return Radio.eigene().length === 1; }),
     "dieselbe Auswahl noch einmal legt keinen zweiten an, sondern findet ihn wieder");
-  pruefe(await T(p, "() => Radio.senderAnlegen([]) === null"), "ohne angekreuzte Stile wird nichts angelegt");
-  pruefe(await T(p, "() => { const st = Radio.stileDesSenders(); return st.length === 2 && st.includes('Dark Psy') && st.includes('Psycore'); }"),
+  pruefe(await p.evaluate(() => Radio.senderAnlegen([]) === null), "ohne angekreuzte Stile wird nichts angelegt");
+  pruefe(await p.evaluate(() => { const st = Radio.stileDesSenders(); return st.length === 2 && st.includes("Dark Psy") && st.includes("Psycore"); }),
     "aus diesem Sender kommen nur seine Stile");
-  pruefe(await T(p, "() => { for (let i = 0; i < 30; i++) if (!['Dark Psy', 'Psycore'].includes(Radio.stilWaehlen())) return false; return true; }"),
+  pruefe(await p.evaluate(() => { for (let i = 0; i < 30; i++) if (!["Dark Psy", "Psycore"].includes(Radio.stilWaehlen())) return false; return true; }),
     "30 Würfe aus dem Sender bleiben in seinen Stilen");
   await p.click('#blatt [data-a="radioSenderWeg"]').catch(() => {}); await warte(p, 60);
   pruefe(await T(p, "Radio.eigene().length === 0 && T.e.radio_sender === 'alles'"), "eigener Sender wieder entfernt");
-  await T(p, "() => blattZu()");
+  await p.evaluate(() => blattZu());
+  await warte(p, 150);
 
   console.log("7. Bewerten hängt sich ins Geschmackssystem");
-  const vor = await T(p, "() => [T.p.stil, T.p.charakter || '', T.p.form || '', py('geschmack_stand')]");
+  const vor = await p.evaluate(() => [T.p.stil, T.p.charakter || "", T.p.form || "", py("geschmack_stand")]);
   await tipp(p, '[data-a="radioGut"]');
-  const nach = await T(p, "() => py('geschmack_stand')");
+  const nach = await p.evaluate(() => py("geschmack_stand"));
   pruefe(JSON.stringify(nach.arten) !== JSON.stringify(vor[3].arten), "„gut“: Stil + Würfel-Art sind gemerkt");
   pruefe(!vor[1] || (nach.charakter && nach.charakter[vor[0] + "/" + vor[1]] > 0), "… und der Track-Charakter dieses Wurfs");
   pruefe(!vor[2] || (nach.track && nach.track.struktur && nach.track.struktur[vor[0] + "/" + vor[2]] > 0), "… und seine Liedform");
-  pruefe(await T(p, "() => JSON.stringify(lager('tekk.geschmack', {})) === JSON.stringify(py('geschmack_stand'))"),
+  pruefe(await p.evaluate(() => JSON.stringify(lager("tekk.geschmack", {})) === JSON.stringify(py("geschmack_stand"))),
     "der Stand ist auch auf dem Gerät gesichert");
 
   console.log("8. Zufall auf der Radio-Seite");
-  await T(p, "() => { T.e.radio_min = 3; Radio.starten(true); }");
+  await p.evaluate(() => { T.e.radio_min = 3; Radio.starten(true); });
   let saat = 11;
   const zufall = () => { saat = (saat * 1103515245 + 12345) & 0x7fffffff; return saat / 0x7fffffff; };
   const knoepfe = ["radio", "radioWeiter", "radioFest", "radioGut", "radioMin", "radioWann", "radioTonart", "radioTempo", "radioNurGut", "radioSenderBlatt"];
   for (let i = 0; i < 90; i++) {
     const w = zufall();
-    if (w < 0.1) await T(p, "() => blattZu()");
+    if (w < 0.1) await p.evaluate(() => blattZu());
     else {
       const a = knoepfe[Math.floor(zufall() * knoepfe.length)];
       const k = p.locator(`[data-a="${a}"]`).first();
       if (await k.count()) await k.click({ timeout: 2000 }).catch(() => {});
     }
-    if (zufall() < 0.2) await T(p, "() => { Radio.Z.faellig = Date.now() / 1000 - 1; }");
+    if (zufall() < 0.2) await p.evaluate(() => { Radio.Z.faellig = Date.now() / 1000 - 1; });
     await warte(p, 30);
     if (!(await T(p, "!!(T.p && T.p.muster && T.p.muster.length === 16 && T.info)"))) { pruefe(false, "Zufall Schritt " + i + ": das Projekt ist kaputt"); break; }
   }
   pruefe(await T(p, "!!(T.p && T.p.name) && typeof Radio.restText() === 'string'"), "90 wahllose Eingaben auf der Radio-Seite – kein Absturz, keine Sackgasse");
-  pruefe(await T(p, "() => { const s = Radio.stand(); return typeof s.an === 'boolean' && typeof s.sender === 'string'; }"), "der Stand lässt sich jederzeit ablesen");
-  await T(p, "() => { Radio.aus(true); }");
+  pruefe(await p.evaluate(() => { const s = Radio.stand(); return typeof s.an === "boolean" && typeof s.sender === "string"; }), "der Stand lässt sich jederzeit ablesen");
+  await p.evaluate(() => { Radio.aus(true); });
   pruefe(await T(p, "!Radio.an() && !!T.p.name"), "Radio aus – der laufende Track bleibt");
   await p.screenshot({ path: fotos + "/radio-ende.png" });
 
