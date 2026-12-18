@@ -46,6 +46,13 @@ async function taste(p, nr, was) {
   if ((was || "beides") !== "hoch") await druecken(p, nr, true);
   if ((was || "beides") === "beides" || was === "hoch") await druecken(p, nr, false);
 }
+/* Menü öffnen und den Abschnitt „Gamepad“ sicher aufgeklappt haben (der Zustand wird gemerkt – nicht blind nochmal tippen) */
+async function padMenue(p) {
+  await tipp(p, '[data-a="menue"]');
+  if (await p.locator('[data-a="padBelegBlatt"]').count() === 0) await tipp(p, '[data-a="klapp"][data-v="menue:pad"]');
+  await p.waitForSelector('[data-a="padBelegBlatt"]', { timeout: 15000 });
+}
+
 async function achse(p, nr, wert, ms) {
   await p.evaluate(([n, v]) => { window.__pad.axes[n] = v; }, [nr, wert]);
   await warte(p, ms || 300);
@@ -67,8 +74,7 @@ async function achse(p, nr, wert, ms) {
 
   console.log("1. Erkannt und einstellbar");
   pruefe(await T(p, "PAD.da === true"), "das Pad ist angemeldet");
-  await tipp(p, '[data-a="menue"]');
-  await tipp(p, '[data-a="klapp"][data-v="menue:pad"]');
+  await padMenue(p);
   pruefe(await p.locator('[data-a="padBelegBlatt"]').count() === 34, "jede der 17 Tasten hat zwei Belegungen (antippen und mit Ebene)");
   pruefe(await p.locator('[data-a="padEin"]').count() === 1 && await p.locator('[data-a="padStandard"]').count() === 1,
     "Gamepad-Steuerung lässt sich abschalten und auf die Werkseinstellung zurücksetzen");
@@ -129,8 +135,7 @@ async function achse(p, nr, wert, ms) {
     "in Ruhe wandert kein Regler von allein (Totzone)");
 
   console.log("5. Umbelegen");
-  await tipp(p, '[data-a="menue"]');
-  await tipp(p, '[data-a="klapp"][data-v="menue:pad"]');
+  await padMenue(p);
   await tipp(p, '[data-a="padBelegBlatt"][data-v="1"]');       // Taste B
   pruefe(await p.locator('[data-a="padBelegen"]').count() > 10, "das Blatt zeigt, was die Taste tun kann");
   await tipp(p, '[data-a="padBelegen"][data-v="1:1:wuerfeln"]');
