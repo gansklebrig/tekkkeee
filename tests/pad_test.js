@@ -23,7 +23,7 @@ async function bereit(p) {
   await p.waitForFunction("window.tekkBereit || window.tekkFehler", null, { timeout: 180000 });
   const f = await p.evaluate("window.tekkFehler");
   if (f) throw new Error("Start: " + f);
-  await p.waitForFunction("window.py && T.info && window.PAD", null, { timeout: 180000 });
+  await p.waitForFunction("window.py && T.info && typeof PAD !== 'undefined'", null, { timeout: 180000 });
 }
 
 /* Ein erfundenes Pad in die Seite legen: 17 Tasten, 4 Achsen. Die Schleife von pad.js liest es wie ein echtes. */
@@ -38,18 +38,13 @@ async function padEinbauen(p) {
   await warte(p, 120);
 }
 /* Taste drücken und wieder loslassen (oder nur drücken / nur loslassen) */
-async function taste(p, nr, was) {
-  await p.evaluate(([n, w]) => {
-    const b = window.__pad.buttons[n];
-    if (w !== "hoch") { b.pressed = true; b.value = 1; }
-    if (w === "runter") return;
-    window.__padLos = () => { b.pressed = false; b.value = 0; };
-  }, [nr, was || "beides"]);
+async function druecken(p, nr, an) {
+  await p.evaluate(([n, a]) => { const b = window.__pad.buttons[n]; b.pressed = a; b.value = a ? 1 : 0; }, [nr, !!an]);
   await warte(p, 90);
-  if ((was || "beides") === "beides") {
-    await p.evaluate(() => window.__padLos && window.__padLos());
-    await warte(p, 90);
-  }
+}
+async function taste(p, nr, was) {
+  if ((was || "beides") !== "hoch") await druecken(p, nr, true);
+  if ((was || "beides") === "beides" || was === "hoch") await druecken(p, nr, false);
 }
 async function achse(p, nr, wert, ms) {
   await p.evaluate(([n, v]) => { window.__pad.axes[n] = v; }, [nr, wert]);
@@ -116,6 +111,9 @@ async function achse(p, nr, wert, ms) {
   let ids = await T(p, "padRegler()");
   if (!ids.length) { await tipp(p, '#leiste [data-v="klang"]'); ids = await T(p, "padRegler()"); }
   pruefe(Array.isArray(ids) && ids.length > 0 && ids[0], "die Ansicht liefert Regler für die Sticks");
+  // erst in die Mitte stellen, damit nach oben und nach unten beides möglich ist
+  await p.evaluate(() => { const r = reglerInfo(padRegler()[0]); r.setz(Math.round((r.min + r.max) / 2)); });
+  await warte(p, 120);
   const w0 = await T(p, "reglerInfo(padRegler()[0]).wert");
   await achse(p, 0, 1.0, 400);
   const w1 = await T(p, "reglerInfo(padRegler()[0]).wert");
