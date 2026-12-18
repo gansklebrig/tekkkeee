@@ -301,6 +301,12 @@ gibt höchstens eine je Wurf. Sie belegt den Variations-Platz **D2** und bekommt
 
 ## Für alle Stile: Der Bass-Bogen (ab 1.67)
 
+**Die Handschrift des Stils geht vor (ab 1.69).** Jede Familie hat Stufen, die sie nicht bekommt (`bassbogen.STUFEN_TABU`):
+Synthwave und Darkwave kein „rollend“, „treibend“, „Triolen“, „trocken“ oder „knapp“ – dort sitzt der Bass auf dem Raster und
+dazwischen liegt nichts; die ruhigen Stile kein „trocken“ und „knapp“ – dort soll er lang und warm klingen, und wo ein Ton
+schon vor dem Bogen stand, behält er mindestens seine alte Länge (nie aber so lang, dass er in die nächste tragende Kick
+klingt). Eine verbotene Stufe wird durch die nächstmildere ersetzt, nicht weggelassen.
+
 Bei Psy ist der **Bass die eigentliche Hauptstimme**, nicht die Melodie. Bis 1.65 hatte ein Wurf trotzdem nur eine
 Bassfigur: die Variationen bekamen kleine Abwandlungen (eine Wendung am Taktende, Oktavsprünge, im Intro jeder zweite Ton),
 aber welche Sechzehntel besetzt sind und wie lang die Töne klingen, war vom Intro bis zum Outro dasselbe.

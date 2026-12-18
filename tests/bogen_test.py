@@ -81,6 +81,12 @@ def summe(p):
         26 181 auf 27 399 (+4,7 %). Geändert haben sich Anschlag (5742 Schritte), neue Töne (2376), Länge (2254), Tonhöhe
         (1235), Töne weg (1158) und Versatz (414 – der Triolen-Bass bei Hi-Tech und Psycore). Chance, Wirbel und Bindung
         sind in keinem einzigen Schritt anders.
+    Ab 1.69 neu gezogen, weil der Bass-Bogen die Handschrift der ruhigen Stile und der Wellen nicht mehr überschreibt
+    (bassbogen.STUFEN_TABU und die Längen-Zusage für die ruhige Familie). Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die
+    Bass-Spur ist der Track in 54 von 54 Würfen Wert für Wert derselbe wie in 1.68; geändert hat sich die Bass-Spur in 15
+    Würfen, und zwar ausschließlich in Ambient-Techno, Downtempo, Dub-Techno, Synthwave und Darkwave – genau den Stilen, deren
+    Genre-Prüfungen (tests/melodie_test.py: „der Bass klingt länger und wärmer“, „groove ≥ 95 %“, „keine Zufallstreffer
+    zwischen den Bass-Tönen“) vorher fielen.
     Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),

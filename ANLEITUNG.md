@@ -3836,4 +3836,24 @@ neu" kann beides weiter benutzen, ohne ein Muster anzufassen.
 Gemessen über 18 Stile × 40 Würfe: rund 4 % der Würfe bekommen eine Halbzeit, rund 2 % ein Loch – selten genug, dass es
 überrascht.
 
+## Neu in Version 1.69 – der Bass-Bogen hält sich an die Handschrift der ruhigen Stile
+
+Der CI-Lauf von 1.67 war rot: vier Genre-Prüfungen fielen, alle am Bass, alle in den ruhigen Stilen und den Wellen.
+
+* *Downtempo: der Bass klingt länger und wärmer* – die Stufen „trocken" und „knapp" nahmen den Basstönen ihre Länge (gemessen
+  2,5 statt der verlangten 3,0 Schritte im Mittel).
+* *Synthwave: groove ≥ 95 %* und *keine Zufallstreffer zwischen den Bass-Tönen* (Synthwave und Darkwave) – die Stufen
+  „rollend", „treibend" und „Triolen" setzten Töne zwischen die Bass-Töne. Genau davon leben diese Stile nicht: dort sitzt der
+  Bass auf dem Raster, und dazwischen liegt nichts.
+
+Behoben an der Wurzel, nicht an der Prüfung: jede Stil-Familie hat jetzt Stufen, die sie **nicht** bekommt
+(`bassbogen.STUFEN_TABU`). Eine verbotene Stufe fällt nicht weg, sondern wird durch die nächstmildere ersetzt – der Bogen
+behält damit seine Gestalt, nur eben in der Sprache des Stils. Dazu gilt in der ruhigen Familie: wo ein Basston schon vor dem
+Bogen stand, behält er mindestens seine alte Länge – aber nie so lang, dass er in die nächste tragende Kick klingt. Diese
+Regel bleibt die härtere.
+
+Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track in 54 von 54 Würfen Wert für Wert derselbe wie in
+1.68. Die Bass-Spur selbst ändert sich in 15 Würfen – und zwar ausschließlich in Ambient-Techno, Downtempo, Dub-Techno,
+Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
+Bass-Bogen, wie er in 1.67 gebaut wurde.
 

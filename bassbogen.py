@@ -134,6 +134,15 @@ VORRAT = {
 # Wie stark der Bogen je Stil-Familie ausschlägt (0 = aus, 1 = voll). Bei Psy ist der Bass die Hauptstimme – dort ganz;
 # wo eine Aufnahme den Bass spielt (Dub, Hip-Hop) bleibt mehr von der gespielten Figur stehen.
 STAERKE = {"psy": 1.0, "core": 1.0, "tekk": 0.8, "techno": 0.75, "ruhig": 0.6, "dub": 0.5, "welle": 0.6, "hiphop": 0.5}
+# Welche Stufen eine Familie **nicht** bekommt (ab 1.68). Der Bogen darf die Handschrift eines Stils nicht überschreiben:
+#   welle  Synthwave und Darkwave leben davon, dass der Bass auf dem Raster sitzt und nichts dazwischen liegt. „roll“,
+#          „treiber“ und „triole“ setzen Töne zwischen die Bass-Töne, „kurz“ und „knapp“ nehmen ihnen die Länge – beides
+#          misst tests/melodie_test.py als Genre-Verstoß („groove ≥ 95 %“, „keine Zufallstreffer zwischen den Bass-Tönen“).
+#   ruhig  Dort soll der Bass lang und warm klingen; „kurz“ und „knapp“ machen ihn trocken (gemessen: Downtempo fiel von
+#          3,0 auf 2,5 Schritte mittlerer Länge).
+# Eine verbotene Stufe wird nicht weggelassen, sondern durch die nächstmildere ersetzt, damit der Bogen seine Gestalt behält.
+STUFEN_TABU = {"welle": {"roll": "voll", "treiber": "oktav", "triole": "voll", "kurz": "voll", "knapp": "atem"},
+               "ruhig": {"kurz": "lang", "knapp": "atem", "treiber": "oktav", "triole": "voll"}}
 # Wie stark die Filterfahrt des Basses je Stil-Familie ausschlägt. Dark Psy und Hi-Tech: ganz.
 FAHRT = {"psy": 1.0, "core": 1.0, "tekk": 0.65, "techno": 0.7, "ruhig": 0.45, "dub": 0.4, "welle": 0.45, "hiphop": 0.35}
 # Stile, bei denen der Bass auf der Kick sitzt (808, Dub-Riddim, Achtel-Bass): dort gilt „kick_frei“ nicht –
@@ -460,6 +469,9 @@ def setzen(p, stil=None, saat=None):
         if not b:
             continue                                  # wo der Würfel keinen Bass vorsieht (Aufbau), kommt auch keiner hin
         kette = tuple(ROLL_ERSATZ.get(stil, x) if x == "roll" else x for x in plan.get(PLAETZE.get(m, "haupt"), ("voll",)))
+        tabu = STUFEN_TABU.get(fam)                   # ab 1.68: die Handschrift der Familie geht vor (siehe STUFEN_TABU)
+        if tabu:
+            kette = tuple(dict.fromkeys(tabu.get(x, x) for x in kette)) or ("voll",)
         if st < 1.0 and schwung * st < 0.75 and kette[0] in ("weg", "knapp") and r.random() > 0.55 * st * schwung:
             kette = ("atem",) + kette[1:]             # schwacher Bogen: lieber atmen als wegnehmen
         kpos = _kicks(mu, L_)
@@ -467,6 +479,16 @@ def setzen(p, stil=None, saat=None):
         neu = _stufe(_random.Random(f"{stil}/{saat}/bassbogen/{m}"), b, L_, kpos, kette, frei)
         if not neu and not frei:
             neu = b                                   # ein Bass, der auf der Kick sitzt, verschwindet nicht ganz
+        if fam == "ruhig":
+            # In den ruhigen Stilen soll der Bass **lang und warm** klingen (tests/melodie_test.py misst die mittlere Länge).
+            # Der Bogen darf dort die Figur entwickeln, aber keinem Ton seine Länge nehmen: wo ein Ton schon vorher stand,
+            # behält er mindestens seine alte Länge.
+            alt_ = {k: v for k, v in b.items()}
+            for k, s_ in neu.items():
+                if k in alt_ and len(s_) > 2 and len(alt_[k]) > 2:
+                    # ... aber nie so lang, dass er in die nächste tragende Kick klingt – das bleibt die härtere Regel.
+                    bis = min(((kp - k) % L_) for kp in kpos) if kpos else L_
+                    s_[2] = max(int(s_[2]), min(int(alt_[k][2]), max(1, int(bis))))
         stufen[str(m)] = "+".join(STUFEN_TEXT.get(x, x) for x in kette)
         gesetzt.append((m, kette, neu, L_))
         for k in range(L_):
