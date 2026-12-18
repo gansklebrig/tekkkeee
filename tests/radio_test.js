@@ -138,7 +138,8 @@ async function wartenAuf(p, ausdruck, ms) {
     const ok = await p.evaluate(([n, args]) => {
       try { py(n, ...args.map((a) => (a === "@p" ? T.p : a))); return true; } catch (e) { return String(e); }
     }, [n, rufe[n]]);
-    pruefe(ok === true, `die Brücke kennt „${n}“ nicht (in api.py in _ERLAUBT eintragen): ${ok}`);
+    pruefe(ok === true, ok === true ? `die Brücke kennt „${n}“`
+      : `die Brücke kennt „${n}“ nicht – in api.py in _ERLAUBT eintragen (${ok})`);
   }
   const vor = await p.evaluate(() => [T.p.stil, T.p.charakter || "", T.p.form || "", py("geschmack_stand")]);
   await tipp(p, '[data-a="radioGut"]');
