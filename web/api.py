@@ -719,7 +719,9 @@ _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spielweise, kette_ansch
                                     spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, zweit_klang_bewerten, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss, klaenge_stimmen,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste,
-                                    gedaechtnis_merken, gedaechtnis_leeren, ueberraschungen)}
+                                    gedaechtnis_merken, gedaechtnis_leeren, ueberraschungen,
+                                    # Radio (ab 1.72): Tonart weiterwandern, bewerten, „nur was gefällt“
+                                    naechste_tonart, radio_bewerten, radio_punkte)}
 
 
 # ---- Speicherabbild (schneller Start ab 1.57): der Bau zieht ein Abbild des fertig gestarteten Würfels, die App lädt es ----
@@ -767,4 +769,5 @@ _ERLAUBT["abbild_probe"] = abbild_probe
 
 
 def ruf(name, argumente):
+    """Jede neue Funktion muss oben in _ERLAUBT stehen, sonst gibt es sie für die Oberfläche nicht."""
     return json.dumps(_ERLAUBT[name](*json.loads(argumente)), ensure_ascii=False, separators=(",", ":"))

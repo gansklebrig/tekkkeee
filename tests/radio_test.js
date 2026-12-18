@@ -66,7 +66,7 @@ async function wartenAuf(p, ausdruck, ms) {
   const saat0 = await T(p, "T.p.saat");
   await p.evaluate(() => { Radio.Z.faellig = Date.now() / 1000 - 1; });   // die Uhr vorstellen statt drei Minuten zu warten
   pruefe(await wartenAuf(p, `T.p.saat !== ${saat0}`, 60000), "fällig: es wurde auf den vorbereiteten Wurf gewechselt");
-  pruefe(await T(p, "Radio.Z.wuerfe >= 1 && Radio.Z.faellig > Date.now() / 1000 + 170"), "die Uhr läuft für den nächsten Wurf neu");
+  pruefe(await wartenAuf(p, "Radio.Z.wuerfe >= 1 && Radio.Z.faellig > Date.now() / 1000 + 170", 30000), "die Uhr läuft für den nächsten Wurf neu");
   pruefe(await wartenAuf(p, "Radio.Z.naechster != null", 180000), "der übernächste wird gleich wieder vorbereitet");
 
   console.log("4. Tonart und Tempo halten");
@@ -132,6 +132,14 @@ async function wartenAuf(p, ausdruck, ms) {
   await warte(p, 150);
 
   console.log("7. Bewerten hängt sich ins Geschmackssystem");
+  // Erst die Brücke selbst: eine neue Funktion in api.py wirkt nur, wenn sie auch in _ERLAUBT steht
+  const rufe = { naechste_tonart: [0, "Moll", "Tekk", "Klassisch"], radio_punkte: ["@p"], radio_bewerten: ["@p", true] };
+  for (const n of Object.keys(rufe)) {
+    const ok = await p.evaluate(([n, args]) => {
+      try { py(n, ...args.map((a) => (a === "@p" ? T.p : a))); return true; } catch (e) { return String(e); }
+    }, [n, rufe[n]]);
+    pruefe(ok === true, `die Brücke kennt „${n}“ nicht (in api.py in _ERLAUBT eintragen): ${ok}`);
+  }
   const vor = await p.evaluate(() => [T.p.stil, T.p.charakter || "", T.p.form || "", py("geschmack_stand")]);
   await tipp(p, '[data-a="radioGut"]');
   const nach = await p.evaluate(() => py("geschmack_stand"));
