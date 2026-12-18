@@ -43,6 +43,14 @@ try:
     import zweit
 except ImportError:                      # pragma: no cover (Handy-Fassung, solange die Dateien dort noch nicht in der Liste stehen)
     bogen = zweit = None
+try:
+    import bassbogen                     # der Bass-Bogen (ab 1.67): die Bassfigur entwickelt sich über die Teile des Lieds
+except ImportError:                      # pragma: no cover (ältere Handy-Fassung ohne die Datei)
+    bassbogen = None
+try:
+    import textur                        # die Textur-Schicht (ab 1.67): eine Schicht, die nie stehen bleibt
+except ImportError:                      # pragma: no cover
+    textur = None
 from modell import (NT, P_STANDARD, G_STANDARD, SKALEN, ROLLE, ketten_durchlaeufe, leeres_muster, muster_leer, neues_projekt, schritt)
 
 STILE = {
@@ -4551,6 +4559,15 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         _satt(p, stil, random.Random(f"{stil}/{saat}/satt"))
     if bpm:
         _tempo_anpassen(p, stil, natur, random.Random(f"{stil}/{saat}/tempo"))
+    # 1.67: der Bass-Bogen (bassbogen.py) – die Bassfigur entwickelt sich über die Teile des Lieds. Er steht hier, weil
+    # die Lied-Kette schon feststeht (er braucht sie, um die Handschrift des Stils nachzuprüfen) und weil danach noch an
+    # den Akkordgrenzen geteilt wird: so bekommen auch die neuen Töne ihren Akkord. Eigener Würfel – alle anderen Spuren
+    # bleiben Ton für Ton, wie sie waren.
+    if bassbogen is not None:
+        try:
+            bassbogen.setzen(p, stil, saat)
+        except Exception:                          # ein Fehler im Bogen darf nie einen Wurf verhindern
+            p.pop("bassbogen", None)
     folgend = [t_ for t_ in range(NT) if p["spuren"][t_]["p"].get("folgt") in (1, 3)]
     for mu in p["muster"]:
         an_akkorden_teilen(mu["spuren"], mu["len"], p.get("akkorde") or {}, folgend, mu.get("tlen"))
@@ -4576,6 +4593,11 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p.pop("_akkord", None)
     p.pop("_beginn", None)
     _synth_geschmack(p, stil)                          # ganz am Schluss: erst jetzt steht der Lead-Klang fest (melodie.klang_setzen)
+    if textur is not None:                             # die Textur-Schicht (ab 1.67): Stärke, Farbe und Bewegung je Stil, Saat und Charakter
+        try:
+            textur.setzen(p, stil, saat)
+        except Exception:                              # pragma: no cover – eine Schicht darf nie einen Wurf verhindern
+            p.pop("textur", None)
     if schliff is not None:
         schliff.fertig(p, stil, saat)                  # Feinschliff: Kick-Maß, Pegel je Rolle, Platz im Spektrum, Raum (schliff.py)
     spielweisen(p, stil, saat, bann=False)

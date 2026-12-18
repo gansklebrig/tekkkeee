@@ -24,6 +24,14 @@ try:
     import bogen as _bogen             # lange Bögen (ab 1.44): Filter, Pegel und Hall der Melodie folgen dem Bogen
 except ImportError:                    # pragma: no cover
     _bogen = None
+try:
+    import bassbogen as _bassbogen     # der Bass-Bogen (ab 1.67): der Bass bekommt je Teil seine eigene Filterfahrt
+except ImportError:                    # pragma: no cover
+    _bassbogen = None
+try:
+    import textur as _textur           # die Textur-Schicht (ab 1.67): die Schicht, die nie stehen bleibt
+except ImportError:                    # pragma: no cover
+    _textur = None
 
 FILLS = ("aus", "selten", "normal", "oft")
 FILL_GROESSE = ("klein", "gemischt", "groß")
@@ -645,6 +653,7 @@ class Regie:
     def zuruecksetzen(self, senden_aus=True):
         if senden_aus:
             self.senden(c="regie_aus")
+            self.senden(c="textur_aus")
         self.takt_key = None
         self.takt = 0                      # Takte seit dem Start (zählt jeden neuen Takt, den der Kern meldet)
         self.geplant_fuer = -1             # für welchen Takt schon geplant wurde
@@ -657,6 +666,8 @@ class Regie:
         self.text = ""
         self.lag = None
         self.versatz_zeit = 0.0
+        self.textur_zeit = -9.0            # die Textur-Schicht (ab 1.67): wann zuletzt etwas geschickt wurde
+        self.textur_ist = None
         self.aktiv = False
         self.versatz_dazu = {}             # Versätze von außen (siehe tick)
 
@@ -707,6 +718,10 @@ class Regie:
         if jetzt - self.versatz_zeit >= 0.2 or neu_takt:
             self.versatz_zeit = jetzt
             self._versatz(stil, l, e, schritt, projekt, float(z[51]) if len(z) > 51 else 0.0)
+        # ---- die Textur-Schicht (ab 1.67): viermal je Sekunde den nächsten Punkt ihrer Bewegung schicken ----
+        if jetzt - self.textur_zeit >= 0.25:
+            self.textur_zeit = jetzt
+            self._textur(projekt, l, jetzt)
 
     def _planen(self, projekt, stil, m, l, e):
         r = self.r
@@ -867,6 +882,13 @@ class Regie:
             if laenge_b >= 8:
                 for ziel, v in _bogen.verlauf(projekt, takt_b, laenge_b, (schritt % 16) / 16.0).items():
                     w[ziel] = round(w.get(ziel, RV_NEUTRAL[ziel[1]]) * v, 4) if ziel[1] == "vol" else round(w.get(ziel, 0.0) + v * (0.8 + 0.4 * stufe), 4)
+        # Der Bass-Bogen (ab 1.67): der Bass bekommt je Teil seine eigene Filterfahrt – im Intro schält er sich heraus,
+        # im Aufbau fährt das Filter auf, im Drop wandert es langsam (bei Dark Psy und Hi-Tech das halbe Genre), im
+        # Breakdown und im Outro zieht es zu. Genau wie der Bogen der Melodie: ein Versatz auf Spur 4, kein neuer Regler.
+        if _bassbogen is not None and projekt is not None and l and (stufe > 0 or e["uebergaenge"] != "aus"):
+            x_ = (l["b"] + (schritt % 16) / 16.0) / max(1.0, float(l["T"]))
+            for ziel, v in _bassbogen.verlauf(projekt, stil, l["teil"]["rolle"], x_, l["b"], l["T"]).items():
+                w[ziel] = round(w.get(ziel, 0.0) + v * (0.7 + 0.3 * stufe), 4)
         # Versätze von außen („Tekk hört zu“): Pegel und Dichte malgenommen, alles andere addiert – zuletzt, damit die
         # Entwicklung der Regie sie nicht überschreibt (siehe tick(versatz_dazu=…))
         for ziel, v in (self.versatz_dazu or {}).items():
@@ -907,6 +929,30 @@ class Regie:
                     self.versatz_ist.pop(ziel, None)
         if senden:
             self.senden(c="regie_versatz", w=senden)
+
+    def _textur(self, projekt, l, jetzt):
+        """Die Textur-Schicht (ab 1.67): sie wird nicht gespielt, sondern gefahren. textur.py rechnet, wo sie gerade steht
+        (eine Summe von Schwingungen mit krummen Dauern – sie kehrt nie wieder), die Regie schickt den Punkt an den Kern,
+        der Kern glättet ihn und macht daraus Klang. Im Break ist sie am deutlichsten, im Drop steht sie hinter der Musik."""
+        if _textur is None:
+            return
+        t = _textur.fuer(projekt or {})
+        if not t:
+            if self.textur_ist is not None:
+                self.textur_ist = None
+                self.senden(c="textur_aus")
+            return
+        rolle = l["teil"]["rolle"] if l else "groove"
+        x = (l["b"] / max(1.0, float(l["T"]))) if l else 0.0
+        b = _textur.befehl(t, jetzt, rolle, x)
+        if not b:
+            return
+        b["tief"] = float(t.get("tief", 220.0))
+        alt = self.textur_ist
+        if alt is None or any(abs(float(b[k]) - float(alt.get(k, -9))) >= (0.000004 if k == "vol" else 0.004)
+                              for k in ("vol", "farbe", "korn", "hall", "breite")):
+            self.textur_ist = b
+            self.senden(**b)
 
 
 def menue_text(einst, key):

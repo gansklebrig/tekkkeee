@@ -205,6 +205,113 @@ static int64_t naechster_takt(void) {
 static inline uint32_t rk_zufall(uint32_t *r) { *r ^= *r << 13; *r ^= *r >> 17; *r ^= *r << 5; return *r; }
 static inline float rk_rauschen(uint32_t *r) { return (rk_zufall(r) & 0xFFFFFF) / 8388608.0f - 1.0f; }
 
+/* ---- Die Textur-Schicht (ab 1.67) --------------------------------------------------------------------------------
+   Eine Schicht, die nie stehen bleibt: Rauschen durch drei langsam wandernde Resonanzen, dazu rückwärts gelesene Körner
+   aus der Mischung selbst. Sie ist leise, trägt nie den Takt und füllt den Raum zwischen den Stimmen.
+
+   WARUM HIER IM KERN UND NICHT ALS SPUR ODER ALS NEUNTE STIMME:
+   Die acht Spuren sind vergeben, und eine neunte Spur geht nicht (acht Nummern-Tasten, acht Bits je Stumm-Maske,
+   Projekt-Format). Die neunte, unsichtbare Stimme (E.t[ZW]) gehört seit 1.44 der zweiten Stimme. Vor allem aber:
+   Spuren und Stimmen spielen SCHRITTE aus einem Muster von höchstens vier Takten – sie wiederholen sich also
+   zwangsläufig. Gefordert ist das Gegenteil („über acht Minuten darf kein Abschnitt klingen wie ein früherer“), und
+   das ist mit einem Muster grundsätzlich nicht zu haben. Darum ein eigener Weg; er ist klein, läuft nur, wenn er
+   eingeschaltet ist (TX.an), und kostet im Leerlauf nichts.
+
+   WAS HIER NICHT ENTSCHIEDEN WIRD: wie sich die Schicht bewegt. Das rechnet textur.py und schickt es ein paar Mal je
+   Sekunde (tm_textur) – so gibt es für die Bewegung eine einzige Quelle, sie ist ohne Ton prüfbar, und dieselbe Saat
+   gibt dieselbe Schicht. Der Kern glättet die Werte nur und macht daraus Klang. */
+#define TX_SEK 3                                       /* so viele Sekunden Mischung stehen für die Körner bereit */
+static struct {
+    int an;
+    float vol, farbe, korn, hall, breite, tief;        /* Soll (von tm_textur) */
+    float v_s, f_s, k_s, b_s, t_s;                     /* Ist (geglättet – nichts springt) */
+    float lage[3];
+    Svf f[3]; float hp[2], lp[2];
+    uint32_t rnd;
+    float *ring; int rn, rw;                           /* Ring der Mischung (mono), für die rückwärts laufenden Reste */
+    int rp, rlen, rzu, rpause;                         /* Korn: Startpunkt, Länge, Rest, Pause bis zum nächsten */
+} TX;
+
+/* an: 0 = aus · vol: Pegel (linear, winzig) · farbe/korn/hall/breite: 0 … 1 · l0–l2: Lage der drei Resonanzen (0 … 1)
+   tief: Hochpass in Hz – unter dieser Frequenz gehört der Platz Kick und Bass (schliff.py setzt ihn je Stil) */
+void tm_textur(int an, float vol, float farbe, float korn, float hall, float breite, float l0, float l1, float l2, float tief) {
+    if (!(vol > -1.0f && vol < 1.0f)) return;
+    TX.an = an ? 1 : 0;
+    TX.vol = clampf(vol, 0.0f, 0.2f);
+    TX.farbe = clampf(farbe, 0.02f, 0.98f);
+    TX.korn = clampf(korn, 0.0f, 1.0f);
+    TX.hall = clampf(hall, 0.0f, 1.0f);
+    TX.breite = clampf(breite, 0.0f, 1.0f);
+    TX.lage[0] = clampf(l0, 0.02f, 0.98f); TX.lage[1] = clampf(l1, 0.02f, 0.98f); TX.lage[2] = clampf(l2, 0.02f, 0.98f);
+    TX.tief = clampf(tief, 40.0f, 600.0f);
+}
+void tm_textur_aus(void) { TX.an = 0; }
+
+static void textur_schicht(int n, float *oL, float *oR, float *srv) {
+    float sr = (float)E.sr;
+    int lief = (TX.v_s > 1e-7f);
+    if (!TX.an && !lief) {                                       /* aus und ausgeklungen: der Ring läuft trotzdem mit,
+                                                                    damit das erste Korn nach dem Einschalten Stoff hat */
+        if (TX.ring) for (int i = 0; i < n; i++) { TX.ring[TX.rw] = 0.5f * (oL[i] + oR[i]); if (++TX.rw >= TX.rn) TX.rw = 0; }
+        return;
+    }
+    float ziel_v = TX.an ? TX.vol : 0.0f;
+    float a = (float)n / (0.35f * sr); if (a > 1.0f) a = 1.0f;   /* alles gleitet in rund einer Drittelsekunde */
+    TX.v_s += (ziel_v - TX.v_s) * a;
+    TX.f_s += (TX.farbe - TX.f_s) * a;
+    TX.k_s += (TX.korn - TX.k_s) * a;
+    TX.b_s += (TX.breite - TX.b_s) * a;
+    if (TX.t_s <= 0.0f) TX.t_s = TX.tief > 0 ? TX.tief : 220.0f;
+    TX.t_s += (TX.tief - TX.t_s) * a;
+    float g[3], k[3];
+    for (int j = 0; j < 3; j++) {
+        float c = clampf(TX.lage[j] + (TX.f_s - 0.5f) * 0.55f, 0.06f, 0.95f);
+        svf_set(c, 0.86f, &g[j], &k[j]);                         /* schmal und klingend: die „wandernden Resonanzen“ */
+    }
+    float hpk = 1.0f - expf(-2.0f * PI * TX.t_s / sr);
+    float korn_g = TX.k_s * 0.75f, rausch_g = 1.0f - 0.35f * TX.k_s;
+    float breit = TX.b_s;
+    float hallz = TX.hall;
+    for (int i = 0; i < n; i++) {
+        float mix = 0.5f * (oL[i] + oR[i]);
+        /* --- Korn: ein Stück der Mischung von vor ein bis drei Sekunden, rückwärts gelesen und weich ein- und ausgeblendet --- */
+        float korn = 0;
+        if (TX.ring) {
+            if (TX.rzu > 0) {
+                int j = TX.rlen - TX.rzu;
+                int idx = TX.rp - j; while (idx < 0) idx += TX.rn;
+                float w = (float)j / (float)TX.rlen;
+                korn = TX.ring[idx] * (w * (1.0f - w) * 4.0f);   /* Fenster: leise anfangen, leise aufhören – kein Knacks */
+                TX.rzu--;
+            } else if (--TX.rpause <= 0) {
+                uint32_t z1 = rk_zufall(&TX.rnd), z2 = rk_zufall(&TX.rnd), z3 = rk_zufall(&TX.rnd);
+                TX.rlen = (int)(sr * (0.22f + 1.05f * ((z1 & 0xFFFF) / 65536.0f)));
+                int zurueck = (int)(sr * (0.9f + 1.6f * ((z2 & 0xFFFF) / 65536.0f)));
+                TX.rp = TX.rw - zurueck; while (TX.rp < 0) TX.rp += TX.rn;
+                TX.rzu = TX.rlen;
+                TX.rpause = (int)(sr * (0.15f + 1.4f * ((z3 & 0xFFFF) / 65536.0f)));
+            }
+            TX.ring[TX.rw] = mix;
+            if (++TX.rw >= TX.rn) TX.rw = 0;
+        }
+        float ein = frand() * 0.35f * rausch_g + korn * korn_g;
+        TX.hp[0] += (ein - TX.hp[0]) * hpk;                      /* Hochpass: unten gehört der Platz Kick und Bass */
+        float x = ein - TX.hp[0];
+        float r0 = svf_lp(&TX.f[0], x, g[0], k[0], 0);
+        float r1 = svf_lp(&TX.f[1], x, g[1], k[1], 0);
+        float r2 = svf_lp(&TX.f[2], x, g[2], k[2], 0);
+        float m = (r0 + r1) * 0.6f, se = r2 * breit * 0.6f;
+        float gv = TX.v_s;
+        float yl = (m + se) * gv, yr = (m - se) * gv;
+        if (!(yl > -4.0f && yl < 4.0f)) { yl = 0; memset(TX.f, 0, sizeof(TX.f)); }
+        if (!(yr > -4.0f && yr < 4.0f)) yr = 0;
+        oL[i] += yl; oR[i] += yr;
+        srv[i] += m * gv * hallz;
+    }
+}
+
+
+
 /* Zusatzmuster: maske = diese Spuren spielen statt ihres Musters die mitgeschickten Schritte (ein Schritt mit Kennung 4 lässt dort das
    Muster durch, einer ohne Kennung 1 schweigt), stumm = diese Spuren schweigen ganz.
    Beginnt am nächsten Taktanfang + ab Schritte, dauert len Schritte (höchstens 64). Ein neues ersetzt ein altes. */
@@ -238,7 +345,7 @@ void tm_regie_klang(int art, int ab, int dauer, float staerke) {
     v->rnd = 0x9E3779B9u ^ (uint32_t)(w * 7919 + art * 104729 + (uint32_t)E.frame);
 }
 void tm_regie_aus(void) {                                                 /* alles ausblenden, Versätze zurück auf neutral */
-    ZU.an = 0; zu_still = 0;
+    ZU.an = 0; zu_still = 0; TX.an = 0;
     for (int i = 0; i < NRK; i++) if (RK[i].an == 1) RK[i].an = 0; else if (RK[i].an == 2 && RK[i].n - RK[i].t > 0.02 * E.sr) RK[i].n = RK[i].t + 0.02 * E.sr;
     BAND.an = 0; regie_neutral();
 }
@@ -1720,6 +1827,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         }
     }
     regie_klaenge(n, oL + off, oR + off, sd, sr_);
+    textur_schicht(n, oL + off, oR + off, sr_);          /* die Textur-Schicht (ab 1.67): leise hinter allem */
     /* Eingang (Handpan, Mikrofon, anderes Instrument) */
     /* Mikro-Gain („in_vor“, −12 … +30 dB): gleich am Eingang, vor allem anderen (Autotune, Hall, Echo, Pegel „Eingang“).
        Für den Fall, dass vor dem Zynthian schon ein Regler sitzt und zu wenig ankommt. Die Spitze danach geht an die Anzeige
@@ -2045,6 +2153,14 @@ int tm_init(double sr) {
     if (!E.rvz || !E.rdf[0] || !E.rdf[1]) { free(E.rvz); free(E.rdf[0]); free(E.rdf[1]); E.rvz = 0; E.rdf[0] = E.rdf[1] = 0; }
     E.brn = (int)(sr * 0.016) + 4; E.brz = calloc(E.brn, sizeof(float)); E.brapn = (int)(163 * sr / 44100.0); E.brap = calloc(E.brapn, sizeof(float));
     if (!E.brz || !E.brap) { free(E.brz); free(E.brap); E.brz = 0; E.brap = 0; }
+    /* Textur-Schicht (ab 1.67): drei Sekunden Mischung für die rückwärts laufenden Reste. Reicht der Speicher nicht,
+       läuft die Schicht ohne Körner weiter (nur Rauschen durch die wandernden Resonanzen). */
+    free(TX.ring);
+    memset(&TX, 0, sizeof(TX));
+    TX.rn = (int)(sr * TX_SEK) + 4; TX.ring = calloc(TX.rn, sizeof(float));
+    if (!TX.ring) TX.rn = 0;
+    TX.rnd = 0x7F4A7C15u; TX.lage[0] = 0.3f; TX.lage[1] = 0.5f; TX.lage[2] = 0.7f; TX.tief = 220.0f; TX.t_s = 220.0f;
+    TX.farbe = 0.45f; TX.breite = 0.6f; TX.hall = 0.5f;
     if (!E.dl || !E.dr || !E.st[0] || !E.st[1]) return 0;
     for (int p = 0; p < NPAT; p++) E.plen[p] = 16;
     for (int i = 0; i <= NT; i++) {
@@ -2170,6 +2286,10 @@ static void heilen(void) {
         t->hf.ic1 = t->hf.ic2 = 0;
     }
     memset(&AT, 0, sizeof(AT));
+    /* Textur-Schicht: Filter und Körner zurück auf null, der Ring leer – die Zeiger und die Einstellungen bleiben */
+    if (TX.ring) memset(TX.ring, 0, TX.rn * sizeof(float));
+    memset(TX.f, 0, sizeof(TX.f)); TX.hp[0] = TX.hp[1] = TX.lp[0] = TX.lp[1] = 0;
+    TX.v_s = 0; TX.rw = 0; TX.rzu = 0; TX.rpause = 0; TX.an = 0;
     ms_leeren();
     regie_leeren();
     E.geheilt++;

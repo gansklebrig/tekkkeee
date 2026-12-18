@@ -3691,3 +3691,98 @@ Zwei Dinge dagegen, beide klein:
 
 Sonst ist alles wie in 1.64. Gemessen bleibt es dabei, nur minimal verschoben, weil die Schläge etwas weniger weit gehen.
 
+
+## Neu in Version 1.67 – der Bass-Bogen und die Textur-Schicht
+
+Zwei Dinge, die vor allem bei **Dark Psy, Psycore und Hi-Tech** den Unterschied machen – dort, wo der Bass die eigentliche
+Hauptstimme ist und die Tiefe aus einer Schicht kommt, die nie stehen bleibt.
+
+### Der Bass-Bogen: die Bassfigur entwickelt sich über das ganze Lied
+
+Bis 1.65 hatte ein Wurf **eine** Bassfigur. Die dreizehn Variationen bekamen davon nur kleine Abwandlungen – eine Wendung am
+Taktende, ein paar Oktavsprünge, im Intro jeder zweite Ton. *Welche* Sechzehntel besetzt sind, welche Stufen der Tonleiter
+der Bass greift und wie lang seine Töne sind, war vom Intro bis zum Outro dasselbe. Seit 1.44 hat die Melodie einen Bogen
+über das ganze Lied; der Bass hatte keinen.
+
+Jetzt hat er einen. Je Wurf wird eine **Bogen-Form** gewürfelt (sie steht in der Wurfkarte unter „Bass-Bogen“):
+
+| Form | was sie tut |
+|---|---|
+| **Sog von unten** | knapp im Intro, Stufe für Stufe dichter, im Drop die volle Rolle |
+| **Zwei Herzen** | der zweite Durchlauf hat eine andere Figur als der erste |
+| **Treppe** | jeder Teil eine Stufe dichter, das Outro fällt zurück |
+| **Pumpe** | voll und ausgedünnt im Wechsel – der Bass atmet mit dem Lied |
+| **Maschine** | durchgehend dicht – nur Intro, Break und Outro weichen ab |
+| **Welle** | schwillt an und ebbt wieder ab, zweimal über das Lied |
+| **Triolen-Sog** | der zweite Durchlauf kippt in Triolen (Hi-Tech, Psycore) |
+
+Die Form sagt je Stelle im Lied, welche **Stufe** der Figur dort spielt: *knapp · mit Lücke · atmend · voll · trocken ·
+gezogen · rollend · treibend · mit Oktaven · mit Wendung · Triolen · weg*. Das ist nicht dasselbe wie lauter und leiser –
+die Figur selbst ändert sich:
+
+* **mit Lücke** – in jeder zweiten Viertel fällt das mittlere Sechzehntel weg: aus „K–BBB“ wird „K–B B“. Es hüpft, statt zu
+  rollen.
+* **knapp** – bei einer rollenden Figur fällt jede zweite Viertel ganz weg (die Rolle bleibt eine Rolle, sie setzt nur
+  seltener an), sonst bleiben nur die tragenden Töne.
+* **rollend** – jedes freie Sechzehntel zwischen den Kicks bekommt einen Ton. Bei einem Off-Beat-Bass (Tekk, Techno) heißt
+  das etwas anderes: dort kommt nur in jeder zweiten Viertel ein Nachschlag dazu – ein Off-Beat-Bass bleibt ein
+  Off-Beat-Bass.
+* **treibend** – die Betonung wandert auf das letzte Sechzehntel der Viertel: es drängt in die nächste Kick.
+* **Triolen** – die Rollentöne stehen auf dem Triolen-Raster (Versatz ±33 % eines Sechzehntels). Das Raster der Maschine
+  bleibt unberührt; nur der Versatz des Schritts sagt, wann der Ton wirklich klingt. Das ist der „Triolen-Bass“ aus dem
+  Hi-Tech.
+* **trocken / gezogen** – die Länge der Töne: kurz abgeschnitten oder bis kurz vor die nächste Kick gezogen.
+
+**Die Kick behält ihren Platz.** Kein Basston sitzt auf einem tragenden Kick-Schlag, und keiner klingt noch, wenn die
+nächste Viertel-Kick kommt (in 1.65 kamen sich beide in acht von rund 6700 Tönen ins Gehege, jetzt in keinem). Seitenkette,
+Pegel und Filter des Basses rührt der Bogen nicht an – er schreibt nur Noten.
+
+**Eine eigene Filterfahrt je Teil.** Der Bass bekommt dieselbe Behandlung wie die Melodie seit 1.44, nur mit eigener Kurve:
+im **Intro** geht das Filter über den Teil auf (der Bass schält sich heraus), im **Aufbau** fährt es weiter auf und die
+Resonanz kommt dazu, im **Drop** wandert es in einer langsamen Welle (bei Dark Psy und Hi-Tech das halbe Genre), im
+**Breakdown** und im **Outro** zieht es zu. Je Stil verschieden stark (Psy ganz, die ruhigen Stile flach), der Charakter
+zieht mit, und es dreht den Bass nie ganz zu.
+
+**Die Handschrift des Stils geht vor.** Nach dem Bogen prüft der Würfel die Bass-Pflichten des Stils nach („rollender Bass
+(KBBB)“, „Off-Beat-Bass“, „treibender Achtel-Bass“); ist eine verletzt, werden die kühnsten Stellen der Reihe nach
+zurückgenommen, bis sie wieder stimmt. **Dub** bleibt außen vor: dort ist der Bass Ton für Ton ein Riddim aus der Sammlung.
+
+### Die Textur-Schicht: etwas, das nie stehen bleibt
+
+Was Dark Psy „tief“ macht, ist eine Schicht unter und zwischen den Stimmen: Rauschen, Granulares, Atmosphäre, rückwärts
+laufende Reste, langsam wandernde Resonanzen. Flächen und Effekte gab es schon – aber die spielen Muster und wiederholen
+sich alle zwei Takte.
+
+Die neue Schicht wiederholt sich nicht. Über acht Minuten gleicht kein Abschnitt einem früheren: ihre Bewegung ist eine
+Summe von Schwingungen, deren Dauern paarweise in keinem einfachen Verhältnis stehen (23 bis 307 Sekunden, je Wurf
+gewürfelt und noch einmal um einen krummen Faktor gedehnt). Sie ist **leise** (höchstens rund 30 dB unter der Summe),
+trägt nie den Takt, und unter 170–260 Hz gehört der Platz weiter Kick und Bass.
+
+* **Je Stil verschieden stark:** Dark Psy, Psycore und Hi-Tech viel · Psytrance und Dub-Techno mittel · Techno, Tekk und
+  Hardtekk wenig. Die ruhigen Stile bekommen eine andere Art: weich und langsam statt körnig und wandernd.
+* **Der Charakter zieht mit:** „Katakombe“ und „Sog“ (sparsam, finster) bekommen viel davon, „Maschinenraum“ und „Fieber“
+  (dicht, hell) fast nichts – aber nur zu vier Zehnteln, damit der Stil die Hauptsache bleibt.
+* **Im Break deutlicher als im Drop:** im Drop steht sie hinter der Musik, im Breakdown füllt sie den Raum.
+* In der Wurfkarte steht sie unter „Textur-Schicht“ (Art und Stärke).
+
+**Wo sie sitzt – und warum dort.** Nicht auf einer Spur: alle acht sind vergeben, und eine neunte geht nicht (acht
+Nummern-Tasten, acht Bits je Stumm-Maske, Projekt-Format). Auch nicht auf der neunten, unsichtbaren Stimme: die gehört
+seit 1.44 der zweiten Stimme – und sie ist eine Schritt-Stimme, die sich damit genauso wiederholen würde. Sie sitzt als
+**eigener Weg im Klang-Kern** (`engine.c`, `tm_textur`): Rauschen durch drei langsam wandernde Resonanzen, dazu rückwärts
+gelesene Körner aus der Mischung selbst. *Wie* sie sich bewegt, entscheidet der Kern nicht – das rechnet `textur.py` und
+schickt es viermal je Sekunde; so gibt es für die Bewegung eine einzige Quelle, sie ist ohne Ton prüfbar, und dieselbe Saat
+gibt dieselbe Schicht. Der Weg läuft nur, wenn er eingeschaltet ist, und kostet im Leerlauf nichts.
+
+### Gemessen
+
+`werkzeug/vielfalt.py 20` über 18 Stile, **vorher und nachher mit demselben Werkzeug** (es misst seit 1.67 auch die
+Bassfigur-Entwicklung und die Textur-Schicht):
+
+| | Vielfalt | Zwillinge | Eingängigkeit |
+|---|---|---|---|
+| **Dark Psy** | 41,2 % → **44,8 %** | 12,1 % → **6,3 %** | 91,5 % → 91,5 % |
+| **Psycore** | 42,1 % → **45,9 %** | 6,8 % → **1,6 %** | 89,5 % → 89,5 % |
+| **Hi-Tech** | 41,6 % → **45,2 %** | 8,9 % → **1,1 %** | 94,0 % → 94,0 % |
+| über alle 18 Stile | 42,0 % → **45,0 %** | 8,2 % → **3,8 %** | 93,0 % → 93,0 % |
+
+Die Eingängigkeit bleibt Wert für Wert gleich – an der Melodie ändert 1.67 nichts.

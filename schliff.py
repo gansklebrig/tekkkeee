@@ -291,6 +291,30 @@ def _unten_frei(p, stil, fam):
             q["tief"] = grenze
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Die Textur-Schicht (ab 1.67, textur.py): Lautheit und Platz im Spektrum
+# ---------------------------------------------------------------------------------------------------------
+# Unten (Kick, Bass) und in den Präsenzen (Melodie) darf die Schicht nichts wegnehmen. Sie bekommt darum einen Hochpass
+# wie Fläche und Effekte – nur höher, weil sie dauernd klingt und nicht nur auf Schlägen – und einen Pegel-Nachlass je
+# Stil-Familie: wo der Korridor oben eng ist (Dub-Techno, Downtempo: das Luft-Band lag schon ohne sie an der Kante),
+# bleibt weniger von ihr übrig. Angehoben wird sie nie – eine Hintergrund-Schicht wird nicht lauter gerechnet.
+TEXTUR_HOCH = {"psy": 240.0, "core": 260.0, "tekk": 220.0, "techno": 200.0, "ruhig": 170.0, "dub": 170.0,
+               "welle": 190.0, "hiphop": 200.0}
+TEXTUR_NACH = {"psy": 1.0, "core": 1.0, "tekk": 0.85, "techno": 0.8, "ruhig": 0.75, "dub": 0.6, "welle": 0.75, "hiphop": 0.7}
+
+
+def _textur(p, stil, fam):
+    t = p.get("textur") if isinstance(p.get("textur"), dict) else None
+    if not t:
+        return
+    t["tief"] = float(TEXTUR_HOCH.get(fam, 220.0))
+    t["vol"] = round(float(t.get("vol", 0.0)) * float(TEXTUR_NACH.get(fam, 0.8)), 6)
+    # Eine helle Melodie oder eine helle Fläche bekommt den Platz oben: dann wandert die Schicht eine Lage tiefer.
+    hell = max(float(p["spuren"][t_]["p"].get("cut", 0.5)) for t_ in (5, 6))
+    if hell >= 0.62:
+        t["lagen"] = [round(max(0.05, float(x) - 0.08), 3) for x in (t.get("lagen") or [0.3, 0.5, 0.7])]
+
+
 def _kick_mass(p, stil, fam):
     """Die Kick: nicht länger als ihr Platz im Takt, und nicht mehr Tiefbass-Energie, als die Mischung trägt."""
     sp = p["spuren"][0]
@@ -667,6 +691,7 @@ def fertig(p, stil, saat=None):
         _pegel(p, stil)
         _platz(p, stil, fam)
         _raum(p, stil, fam)
+        _textur(p, stil, fam)
         for t, (art, w) in eigen.items():
             q = p["spuren"][t]["p"]
             q["vol"] = round(max(0.0, min(1.5, float(q["vol"]) * w)), 3) if art == "faktor" else w

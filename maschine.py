@@ -151,6 +151,11 @@ class Kern:
         L.tm_regie_versatz.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_float]
         L.tm_regie_klang.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_float]
         L.tm_regie_aus.argtypes = []
+        try:
+            L.tm_textur.argtypes = [ctypes.c_int] + [ctypes.c_float] * 9      # die Textur-Schicht (ab 1.67, textur.py)
+            L.tm_textur_aus.argtypes = []
+        except AttributeError:                             # pragma: no cover (älterer Kern ohne die Schicht)
+            pass
         L.tm_set_lang.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_char_p]      # lange Bögen und zweite Stimme (ab 1.44)
         L.tm_zweit.argtypes = [ctypes.c_int, ctypes.c_int] + [ctypes.c_float] * 6 + [ctypes.c_int, ctypes.c_int]
         L.tm_zweit_klang.argtypes = ([ctypes.c_int] + [ctypes.c_float] * 5
@@ -1619,6 +1624,23 @@ class Maschine:
                      max(0.0, min(1.5, float(b.get("st", 1.0)))))
         elif c == "regie_aus":
             k.befehl(L.tm_regie_aus)
+        elif c == "textur":                                     # die Textur-Schicht (ab 1.67): siehe textur.befehl
+            if hasattr(L, "tm_textur"):
+                lg = list(b.get("lagen") or [0.3, 0.5, 0.7])[:3] + [0.5] * 3
+
+                def _z(x, lo, hi, std):
+                    try:
+                        x = float(x)
+                    except (TypeError, ValueError):
+                        return std
+                    return min(hi, max(lo, x)) if x == x else std
+                k.befehl(L.tm_textur, 1 if b.get("an") else 0, _z(b.get("vol"), 0.0, 0.2, 0.0), _z(b.get("farbe"), 0.02, 0.98, 0.45),
+                         _z(b.get("korn"), 0.0, 1.0, 0.3), _z(b.get("hall"), 0.0, 1.0, 0.5), _z(b.get("breite"), 0.0, 1.0, 0.6),
+                         _z(lg[0], 0.02, 0.98, 0.3), _z(lg[1], 0.02, 0.98, 0.5), _z(lg[2], 0.02, 0.98, 0.7),
+                         _z(b.get("tief"), 40.0, 600.0, 220.0))
+        elif c == "textur_aus":
+            if hasattr(L, "tm_textur_aus"):
+                k.befehl(L.tm_textur_aus)
         elif c == "sample":
             self.lade_q.put((b["slot"], b["pfad"], b.get("trig"), b.get("pad")))
         elif c == "lagen":

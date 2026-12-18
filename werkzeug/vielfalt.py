@@ -206,12 +206,47 @@ def merkmale(stil, saat, art=None, merken=True):
         "kick": frozenset(k for k, s in enumerate(p["muster"][2]["spuren"][0]) if s),
         "hat": frozenset(k for k, s in enumerate(p["muster"][2]["spuren"][2]) if s),
         "bassfig": frozenset(k for k, s in enumerate(p["muster"][2]["spuren"][4]) if s),
+        # Ab 1.67: nicht nur die eine Bassfigur des vollen Teils, sondern ihre **Entwicklung** über das Lied – welche
+        # Stufen der Bass-Bogen setzt und wie viele verschiedene Figuren dabei herauskommen. Bis 1.65 hatte ein Wurf
+        # eine Bassfigur, und „Bass-Figur“ war in der Liste „was ist in fast jedem Wurf gleich“ entsprechend starr.
+        "bass_bogen": str((p.get("bassbogen") or {}).get("form") or "–"),
+        "bass_stufen": _bass_stufen(p),
+        "bass_entw": _bass_entwicklung(p),
+        # … und die Textur-Schicht (ab 1.67): Art und Stärke
+        "textur": _textur_bild(p),
+        "textur_st": float((p.get("textur") or {}).get("staerke") or 0.0),
         # --- Klang ---
         "spektrum": _spektrum(p),
         "dynamik": (max((t.get("energie") or 0.0) for t in teile) - min((t.get("energie") or 0.0) for t in teile)) if teile else 0.0,
         "skala": str(p.get("skala") or ""),
     }
     return m
+
+
+def _bass_figur(mu):
+    """Die Bassfigur einer Variation: welche Sechzehntel besetzt sind, mit Ton, Länge und Versatz (ab 1.67)."""
+    L_ = int((list(mu.get("tlen") or []) + [0] * 8)[4] or mu.get("len") or 16)
+    return tuple((k, s[1], s[2], (list(s) + [0] * 7)[6]) for k, s in enumerate(mu["spuren"][4][:L_]) if s)
+
+
+def _bass_stufen(p):
+    """Die Stufen des Bass-Bogens in der Reihenfolge der Variationen (ab 1.67)."""
+    st = (p.get("bassbogen") or {}).get("stufen") or {}
+    return tuple(st.get(str(m), "–") for m in range(13))
+
+
+def _bass_entwicklung(p):
+    """Wie viele verschiedene Bassfiguren ein Wurf über die Variationen mit Bass hat (ab 1.67)."""
+    figuren = [_bass_figur(p["muster"][m]) for m in range(min(13, len(p["muster"])))]
+    mit = [f for f in figuren if f]
+    return (len(set(mit)) / float(len(mit))) if mit else 0.0
+
+
+def _textur_bild(p):
+    t = p.get("textur") if isinstance(p.get("textur"), dict) else None
+    if not t or float(t.get("vol", 0.0)) <= 0.0:
+        return "–"
+    return f"{t.get('art', '?')} {int(round(5 * float(t.get('staerke', 0.0))))}"
 
 
 def _bogen_noten(p):
@@ -334,12 +369,16 @@ def abstand(x, y):
         _jac(x["hat"], y["hat"]),
         _jac(x["bassfig"], y["bassfig"]),
         _folge(x["groove_vers"], y["groove_vers"]),                   # wie die Schläge im Takt liegen (ab 1.64)
+        0.0 if x["bass_bogen"] == y["bass_bogen"] else 1.0,           # Bass-Bogen: die Form (ab 1.67)
+        _folge(x["bass_stufen"], y["bass_stufen"]),                   # … und seine Stufen über die Teile
+        _zahl(x["bass_entw"], y["bass_entw"], 0.8),                   # wie stark sich die Figur über das Lied ändert
     ])
     d["klang"] = statistics.mean([
         _zahl(x["spektrum"], y["spektrum"], 0.3),
         _zahl(x["dynamik"], y["dynamik"], 0.5),
         0.0 if x["mastering"] == y["mastering"] else 1.0,
         0.0 if x["skala"] == y["skala"] else 1.0,
+        _zahl(x["textur_st"], y["textur_st"], 0.8),                   # die Textur-Schicht (ab 1.67)
     ])
     d["vielfalt"] = statistics.mean(d[k] for k in DIMENSIONEN)
     return d
@@ -371,6 +410,9 @@ GLEICH = [
     ("Zahl verschiedener Töne", lambda m: str(m["mel_toene"])),
     ("Kick-Muster", lambda m: ",".join(str(k) for k in sorted(m["kick"]))),
     ("Bass-Figur", lambda m: ",".join(str(k) for k in sorted(m["bassfig"]))),
+    ("Bass-Bogen", lambda m: m["bass_bogen"]),
+    ("Bass-Entwicklung (Fünftel)", lambda m: str(int(min(4, m["bass_entw"] * 5)))),
+    ("Textur-Schicht", lambda m: m["textur"]),
     ("Art der zweiten Stimme", lambda m: m["zweit_art"]),
     ("Klang der Melodie", lambda m: m["lead_klang"]),
     ("Leiter", lambda m: m["skala"]),

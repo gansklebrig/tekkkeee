@@ -281,6 +281,57 @@ gibt höchstens eine je Wurf. Sie belegt den Variations-Platz **D2** und bekommt
 - **Synth-Melodien und -Akkorde klingen breit** (Unisono/Verstimmung, „Fett“); Hall und Echo liegen auf Melodie, Akkorden
   und Effekten, nie auf Kick und Sub.
 
+## Für alle Stile: Der Bass-Bogen (ab 1.67)
+
+Bei Psy ist der **Bass die eigentliche Hauptstimme**, nicht die Melodie. Bis 1.65 hatte ein Wurf trotzdem nur eine
+Bassfigur: die Variationen bekamen kleine Abwandlungen (eine Wendung am Taktende, Oktavsprünge, im Intro jeder zweite Ton),
+aber welche Sechzehntel besetzt sind und wie lang die Töne klingen, war vom Intro bis zum Outro dasselbe.
+
+Seit 1.67 bekommt der Bass denselben Bogen über das ganze Lied, den die Melodie seit 1.44 hat (`bassbogen.py`):
+
+- **Eine Bogen-Form je Wurf**, gewürfelt aus dem Vorrat der Stil-Familie und in der Wurfkarte benannt: *Sog von unten ·
+  Zwei Herzen · Treppe · Pumpe · Maschine · Welle · Triolen-Sog*. Der Track-Charakter zieht mit (`bass_bogen`:
+  „Maschinenraum“ will eine Figur, die steht, „Erzähler“ und „Gewitter“ eine, die sich entwickelt).
+- **Je Stelle im Lied eine Stufe der Figur:** knapp · mit Lücke · atmend · voll · trocken · gezogen · rollend · treibend ·
+  mit Oktaven · mit Wendung · Triolen · weg. Die Stufen ändern die Figur selbst – welche Sechzehntel besetzt sind, welche
+  Stufen der Tonleiter, wie lang die Töne sind –, nicht nur die Lautstärke. „Mit Lücke“ macht aus „K–BBB“ ein „K–B B“;
+  „knapp“ lässt bei einer rollenden Figur jede zweite Viertel ganz weg (die Rolle bleibt eine Rolle); „Triolen“ schiebt die
+  Rollentöne auf das Triolen-Raster (Versatz ±33 % eines Sechzehntels) – der Triolen-Bass des Hi-Tech.
+- **Der zweite Durchlauf klingt anders als der erste:** Haupt 2/3 und Voll 2/3 bekommen ausdrücklich andere Stufen als
+  Haupt und Voll.
+- **Je Teil eine eigene Filterfahrt des Basses** (die Regie legt sie live auf Spur 4, wie den Verlauf der Melodie auf
+  Spur 5): Intro auf, Aufbau weiter auf mit Resonanz, Drop als langsame Welle, Breakdown und Outro zu. Bei Dark Psy und
+  Hi-Tech ganz, bei den ruhigen Stilen flach; sie dreht den Bass nie ganz zu.
+- **Die Kick behält ihren Platz:** kein Basston sitzt auf einem tragenden Kick-Schlag, und keiner klingt noch, wenn die
+  nächste Viertel-Kick kommt. Seitenkette, Pegel und Filter rührt der Bogen nicht an – er schreibt nur Noten.
+- **Die Handschrift des Stils geht vor:** verletzt der Bogen eine Bass-Pflicht oder ein Bass-Verbot (oben in diesem Dokument
+  und in `genres.py`), werden die kühnsten Stellen der Reihe nach zurückgenommen, bis sie wieder stimmt. Wo ein Stil die
+  Zahl der Rollentöne nach oben begrenzt (Psy-Bounce: K–B–B), wächst die Figur über Oktaven statt über mehr Töne.
+- **Dub bleibt außen vor:** dort ist der Bass Ton für Ton ein Riddim aus der Sammlung, und seine Entwicklung macht der
+  Dub-Mischer.
+
+## Für alle Stile: Die Textur-Schicht (ab 1.67)
+
+Was Dark Psy „tief“ macht, ist eine Schicht unter und zwischen den Stimmen, die **nie stehen bleibt**: Rauschen,
+Granulares, Atmosphäre, rückwärts laufende Reste, langsam wandernde Resonanzen. Flächen (Spur 7) und Effekte (Spur 8) gab
+es schon – aber die spielen Muster und wiederholen sich alle zwei Takte.
+
+- **Sie wiederholt sich nicht.** Über acht Minuten gleicht kein Abschnitt einem früheren: ihre Bewegung ist eine Summe von
+  Schwingungen, deren Dauern paarweise in keinem einfachen Verhältnis stehen (23 bis 307 Sekunden, je Wurf gewürfelt und
+  noch einmal um einen krummen Faktor gedehnt). Gerechnet wird sie in `textur.py`, viermal je Sekunde von der Regie
+  geschickt – gleiche Saat, gleiche Schicht.
+- **Sie ist leise und trägt nicht den Takt:** höchstens rund 30 dB unter der Summe, Hochpass bei 170–260 Hz je Stil-Familie
+  (unten gehört der Platz Kick und Bass). Lautheit und Platz im Spektrum kommen aus `schliff.py`; angehoben wird sie nie.
+- **Je Stil verschieden stark:** Dark Psy, Psycore und Hi-Tech viel · Psytrance, Dub-Techno und Downtempo mittel · Techno,
+  Tekk und Hardtekk wenig. Die ruhigen Stile bekommen eine andere Art – weich und langsam („weit“) statt körnig und
+  wandernd („fein“).
+- **Der Charakter zieht mit** (`textur`): „Katakombe“ und „Sog“ bekommen viel davon, „Maschinenraum“ und „Fieber“ fast
+  nichts – aber nur zu vier Zehnteln, damit der Stil die Hauptsache bleibt.
+- **Im Break deutlicher als im Drop.**
+- **Wo sie sitzt:** als eigener Weg im Klang-Kern (`engine.c`, `tm_textur`). Eine neunte Spur geht nicht (acht
+  Nummern-Tasten, acht Bits je Stumm-Maske, Projekt-Format), die neunte unsichtbare Stimme gehört der zweiten Stimme – und
+  beide wären Schritt-Stimmen, die sich alle paar Takte wiederholen. Genau das soll die Schicht nicht.
+
 ## Melodien (ab 1.29): die Melodie-Engine
 
 Vorher klangen die Leads – besonders über dem rollenden Psy-Bass – oft wahllos: jede fünfte Note hatte keinen Grund (kein Akkordton, kein

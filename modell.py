@@ -380,7 +380,11 @@ _FORM = {"name": str, "datei": str, "stil": str, "skala": str, "art": str, "bau"
          "melodie": {"art": (str, type(None)), "form": (str, type(None)), "motiv": (str, type(None)), "quelle": (str, type(None)),
                      "text": (str, type(None)), "zitat": (str, type(None)), "anfang": (str, type(None))},
          # ab 1.59: Track-Charakter und Überraschung (charakter.py, ueberraschung.py)
-         "charakter": str, "charaktere_zuletzt": [str], "ueberraschung": str, "ueberraschung_text": str}
+         "charakter": str, "charaktere_zuletzt": [str], "ueberraschung": str, "ueberraschung_text": str,
+         # ab 1.67: der Bass-Bogen (bassbogen.py) und die Textur-Schicht (textur.py)
+         "bassbogen": {"form": str, "text": str},
+         "textur": {"art": str, "staerke": _ZAHL, "vol": _ZAHL, "farbe": _ZAHL, "korn": _ZAHL, "hall": _ZAHL,
+                    "breite": _ZAHL, "tief": _ZAHL, "lagen": [_ZAHL], "dauern": [_ZAHL], "phasen": [_ZAHL], "text": str}}
 
 
 def _form_passt(v, form):

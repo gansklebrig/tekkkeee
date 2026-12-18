@@ -35,6 +35,8 @@ import zg  # noqa: E402
 import bericht  # noqa: E402
 import bild as B  # noqa: E402
 import charakter  # noqa: E402
+import bassbogen  # noqa: E402
+import textur  # noqa: E402
 import eingang  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
@@ -2700,6 +2702,9 @@ class App:
              {"text": "Melodie", "wert": lambda: (lambda m_: f"{m_.get('art', '')} · {m_.get('motiv', '')}" + (f" ({m_.get('quelle')})" if m_.get("zitat") else "")
                                                   + (f" · {round(100 * float(m_['punkte']))} %" if m_.get("punkte") else "")
                                                   if m_.get("art") else "–")(p.get("melodie") or {})},
+             # ab 1.67: der Bass-Bogen (wie sich die Bassfigur über das Lied entwickelt) und die Textur-Schicht
+             {"text": "Bass-Bogen", "wert": lambda: bassbogen.karten_text(p)},
+             {"text": "Textur-Schicht", "wert": lambda: textur.karten_text(p)},
              {"text": "Melodie-Bögen (antippen: Kurz ⇄ Bögen)", "wert": self.spielmethode_text, "ok": self.spielmethode_setzen,
               "dreh": lambda d=1: self.spielmethode_setzen("bogen" if d > 0 else "kurz"), "farbe": B.GOLD},
              {"text": "Zweite Stimme (antippen: aus → im Drop → durchgehend)", "wert": self.zweitstimme_text, "ok": self.zweitstimme_setzen,

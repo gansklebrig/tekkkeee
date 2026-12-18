@@ -164,6 +164,14 @@ def regler(w):
         "bogen_lang": round(0.5 + 0.4 * e, 3),             # Chance auf den langen Bogen (16 statt 8 Takte)
         "bogen_schief": round(max(0.0, 0.7 + 0.8 * e + 0.3 * wi - 0.2 * po), 3),      # wie gern der Bogen ungerade geteilt wird
                                                            # (bogen.SCHNITTE: hypnotisch bleibt im Raster, erzählend teilt schief)
+        # Der Bass-Bogen (ab 1.67): wie weit die Bassfigur über das Lied ausschlägt und wie weit ihr Filter wandert.
+        # „Maschinenraum“ und „Werkbank“ wollen eine Figur, die steht – „Erzähler“, „Gewitter“ und „Sog“ eine, die sich
+        # entwickelt. Die Spanne ist bewusst eng: der rollende Psy-Bass bleibt in jedem Charakter ein rollender Psy-Bass.
+        "bass_bogen": round(max(0.3, 1.0 + 0.5 * e + 0.2 * wi - 0.25 * d), 3),
+        "bass_fahrt": round(max(0.35, 1.0 + 0.35 * e + 0.3 * wi - 0.3 * po), 3),
+        # Die Textur-Schicht (ab 1.67): sie füllt den Raum zwischen den Stimmen – wer ohnehin dicht spielt, braucht sie
+        # kaum. „Katakombe“ und „Sog“ (sparsam, finster) bekommen viel davon, „Maschinenraum“ und „Fieber“ fast nichts.
+        "textur": round(max(0.12, min(1.6, 1.0 - 1.0 * d - 0.3 * l)), 3),
         "form_ruhig": round(max(0.25, 1.0 - 1.1 * wi + 0.25 * e), 3),
         "form_drang": round(max(0.25, 1.0 + 1.1 * wi - 0.2 * e), 3),
         "form_lang": round(max(0.3, 1.0 + 0.8 * e), 3),    # Formen mit vielen Teilen (erzählend) oder wenigen (hypnotisch)

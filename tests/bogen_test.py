@@ -68,6 +68,19 @@ def summe(p):
     Versatz ist der Track in 108 von 108 Würfen Wert für Wert derselbe wie in 1.63; der Versatz selbst wandert im Mittel um
     3,9 % und höchstens 15 % eines Sechzehntels (bei 170 BPM rund 3,5 bzw. 13 ms). Anschläge, Töne, Längen, Chance, Wirbel und
     Bindung sind unverändert.
+    Ab 1.67 neu gezogen, weil der Bass jetzt einen Bogen über das ganze Lied hat (bassbogen.py): die Bassfigur entwickelt
+    sich über die Teile, statt vom Intro bis zum Outro dieselbe zu bleiben. Beleg, dass sonst nichts anders ist – beide
+    Stände (1.65 und 1.67) wurden über dieselben 216 Würfe (18 Stile × 6 Saaten × frei/D Moll) Feld für Feld verglichen,
+    mit genau den Angaben, die in diese Prüfsumme eingehen:
+      * In **216 von 216** Würfen ist das einzige veränderte Feld `muster[*]["spuren"][4]` – die Bass-Spur. Kick, Snare,
+        Hat, Percussion, Melodie, Akkorde und Effekte sind Schritt für Schritt gleich, ebenso Längen, `tlen`, Lied-Kette,
+        Akkordfolge, Tonart, Tempo, Liedform, Bauart, Würfel-Art, Lead-Art, Motiv und die Besetzung der Spuren.
+      * 12 Würfe sind ganz unverändert: das sind die 12 Dub-Würfe – dort ist der Bass Ton für Ton ein Riddim aus der
+        Sammlung, und der Bogen lässt ihn in Ruhe (bassbogen.OHNE_BOGEN).
+      * Innerhalb der Bass-Spur: von 3456 Variationen bleiben 1888 (55 %) unverändert; die Zahl der Basstöne steigt von
+        26 181 auf 27 399 (+4,7 %). Geändert haben sich Anschlag (5742 Schritte), neue Töne (2376), Länge (2254), Tonhöhe
+        (1235), Töne weg (1158) und Versatz (414 – der Triolen-Bass bei Hi-Tech und Psycore). Chance, Wirbel und Bindung
+        sind in keinem einzigen Schritt anders.
     Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),
