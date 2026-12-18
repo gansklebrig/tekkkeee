@@ -63,7 +63,8 @@ async function ablauf(p, name) {
   await p.screenshot({ path: `${fotos}/${name}-01-raster.png` });
 
   // ---- aufgeräumt: im Normalfall ist nur das Nötige zu sehen, der Rest liegt in zugeklappten Bereichen ----
-  const grenzen = { start: 8, raster: hoch ? 23 : 21, klang: 22, mischer: 36, live: 39, radio: 10 };   // radio: an/aus, Sender, fünf Knöpfe, Einstellungen (zugeklappt)   // live: + Pad-Bank ◂ ▸, Bank-Name (öffnet das Bank-Menü) und der Stimm-Effekt-Knopf „FX“ (gewünscht: Bänke direkt an den Pads durchschalten) · raster: + „✎ Halten“ (gewünscht: gut sichtbar im Raster)
+  // (Reihenfolge zählt: die Runde endet auf „live“, denn die Prüfungen gleich darunter messen das Spielen-Fenster)
+  const grenzen = { start: 8, raster: hoch ? 23 : 21, klang: 22, mischer: 36, radio: 10, live: 39 };   // radio: an/aus, Sender, fünf Knöpfe, Einstellungen (zugeklappt) · live: + Pad-Bank ◂ ▸, Bank-Name (öffnet das Bank-Menü) und der Stimm-Effekt-Knopf „FX“ (gewünscht: Bänke direkt an den Pads durchschalten) · raster: + „✎ Halten“ (gewünscht: gut sichtbar im Raster)
   for (const a of Object.keys(grenzen)) {
     await ansicht(p, a);
     const n = await p.locator("#mitte [data-a]:visible, #mitte .rg:visible").count();
