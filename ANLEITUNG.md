@@ -3862,6 +3862,19 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.73 – kein Hänger beim Würfeln mehr
+
+Ein ernster Fehler aus 1.71: In den Leitern mit fünf, sechs oder zwölf Tönen (Pentatonik, **Ganzton**, Chromatisch) blieb die
+Umrechnung von Stufe zu Ton in der Tiefe stehen – ab einer bestimmten Lage kam immer derselbe Ton heraus. Die zweite Stimme
+sucht aber den Grundton **unter** der Melodie, indem sie Stufe für Stufe tiefer geht, bis sie unter ihr liegt. Blieb der Ton
+stehen, kam diese Suche nie ans Ende: **die Maschine blieb beim Würfeln stehen**, ohne Fehlermeldung, bis man sie neu startet.
+
+Getroffen hat es jeden Wurf in Ganzton mit tiefer Melodie – etwa jeden zwanzigsten in Techno, Hi-Tech und Acid.
+
+Jetzt sucht die Umrechnung ihre Kandidaten um die jeweilige Lage herum statt in einem festen Bereich; damit ist jede Stufe in
+jeder Lage eindeutig, und sieben Stufen sind überall genau eine Oktave. Zusätzlich hat die Suche in der zweiten Stimme ein
+Sicherheitsnetz bekommen: sie endet auf jeden Fall. Geprüft wird beides in `tests/modi_test.py`.
+
 ## Neu in Version 1.72 – der Aufbau bleibt unter dem Drop
 
 Im Aufbau fällt die Kick weg und oft auch der Bass – dafür läuft die Linie durch, meist in Sechzehnteln und eine Lage höher.

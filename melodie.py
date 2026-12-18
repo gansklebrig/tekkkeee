@@ -319,7 +319,12 @@ def halbton(stufe, chrom, skala):
     if len(st) == 7:
         return (stufe // len(st)) * 12 + st[stufe % len(st)]
     x = (stufe // 7) * 12 + MOLL[stufe % 7]
-    kand = [o * 12 + s for o in range(-3, 5) for s in st]
+    # Die Kandidaten liegen um die Oktave von x herum – nicht in einem festen Bereich. Mit einem festen Bereich blieb der
+    # gefundene Ton unter einer bestimmten Stufe stehen (bei „Ganzton“ ab Stufe −28 immer −36), und wer in einer Schleife
+    # immer tiefer sucht, kam nie ans Ende: zweit._bordun drehte sich dort fest und die Maschine blieb stehen. Jede Leiter
+    # spannt eine Oktave, also liegt der nächste Ton immer in der Oktave darunter, darin oder darüber.
+    okt = x // 12
+    kand = [o * 12 + t for o in range(okt - 1, okt + 2) for t in st]
     # Bei Gleichstand nimmt die Pentatonik den tieferen Ton (so war es immer; dort kommt kein Gleichstand vor). Sechs-Ton-Leitern
     # (Ganzton) nehmen den höheren: so wird aus Terz und Quinte 4 und 8 – der übermäßige Dreiklang, den auch akkord_toene liefert.
     hoch = len(st) == 6

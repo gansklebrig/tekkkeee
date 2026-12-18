@@ -418,7 +418,9 @@ def _bordun(L, N, skala, r, probe=False):
         return []
     tief = min(_bogen.ton(n, skala) for n in L)
     s0 = 7 * ((tief - ABSTAND) // 12)                    # der Grundton unter der Melodie
-    while _t(s0, skala) > tief - ABSTAND:
+    for _ in range(12):                                  # Sicherheitsnetz: die Suche endet immer (nichts darf hier stehen bleiben)
+        if _t(s0, skala) <= tief - ABSTAND:
+            break
         s0 -= 7
     raus = []
     for ab in range(0, N, 32):

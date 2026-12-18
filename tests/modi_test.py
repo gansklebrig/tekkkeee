@@ -15,6 +15,7 @@
 """
 import os
 import statistics
+import time
 import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -206,6 +207,33 @@ pruef(kaputt["skala"] == "Moll" and kaputt["grundton"] == 3, "ein unbekannter Mo
 gleich = all(generator.erzeugen(s_, saat=k)["grundton"] == generator.erzeugen(s_, saat=k, skala="Lokrisch")["grundton"]
              for s_ in generator.STIL_NAMEN for k in (1, 2, 3))
 pruef(gleich, "der Grundton bleibt derselbe, egal welcher Modus darüber steht")
+
+# ------------------------------------------------------------------------------------------------------
+print("7. Jede Leiter trägt in jeder Lage")
+
+# melodie.halbton muss für jede Stufe einen Ton liefern, auch weit unter und über dem Grundton. Blieb der Wert in der Tiefe
+# stehen (so war es bis 1.72 bei den Leitern mit fünf, sechs und zwölf Tönen), drehte sich zweit._bordun fest, das die
+# Grundton-Lage unter der Melodie sucht – die Maschine blieb beim Würfeln stehen. Das darf nie passieren.
+ok_steigt, ok_oktav = True, True
+for sk in M.SKALEN:
+    werte = [melodie.halbton(st, 0, sk) for st in range(-56, 57, 7)]
+    ok_steigt &= all(a < b for a, b in zip(werte, werte[1:]))
+    ok_oktav &= all(b - a == 12 for a, b in zip(werte, werte[1:]))
+pruef(ok_steigt, f"halbton steigt in allen {len(M.SKALEN)} Leitern von Stufe −56 bis +56 durchgehend an")
+pruef(ok_oktav, "sieben Stufen sind in jeder Leiter und jeder Lage genau eine Oktave")
+
+# und ein Wurf in jeder Leiter kommt zurück, statt sich festzudrehen
+t0 = time.time()
+for sk in M.SKALEN:
+    generator.erzeugen("Techno", saat=23, art="Orchester", skala=sk)
+pruef(time.time() - t0 < 120, f"ein Wurf in jeder Leiter kommt zurück ({len(M.SKALEN)} Würfe in {time.time() - t0:.1f} s)")
+
+wuerfe = [(st_, k_) for st_ in ("Techno", "Hi-Tech", "Acid") for k_ in range(1, 40)]
+t0, n_ganz = time.time(), 0
+for st_, k_ in wuerfe:
+    n_ganz += generator.erzeugen(st_, saat=k_, art="Orchester").get("skala") == "Ganzton"
+pruef(n_ganz > 0 and time.time() - t0 < 180,
+      f"auch frei gewürfelte Ganzton-Würfe laufen durch ({n_ganz} von {len(wuerfe)}, {time.time() - t0:.1f} s)")
 
 print(("Modi: alles in Ordnung" if not fehler else f"{len(fehler)} Fehler:\n  - " + "\n  - ".join(fehler)))
 sys.exit(1 if fehler else 0)
