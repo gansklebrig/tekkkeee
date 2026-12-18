@@ -634,6 +634,7 @@ function menue() {
     <div class="leise" style="margin-top:4px;line-height:1.5">„selten“ = etwa jeder sechste Wurf, „öfter“ = etwa jeder dritte. Ein Takt Loch vor dem Drop · Kick aus · Halbtempo · Taktart-Wechsel · Mediante · Melodie allein eine Oktave höher · Rückwärts-Teil · Stotter-Fill · nur Percussion. Immer taktgenau, nie lauter als der Drop, höchstens eine je Wurf – sie steht in der Wurfkarte und liegt auf der Variation D2.</div>
     <div class="liste" style="margin-top:8px"><button data-a="gedaechtnisLeeren" class="leise">Gedächtnis der letzten Würfe leeren (der Würfel meidet, was zuletzt kam)</button></div>`,
     UEBERRASCHUNG_NAMEN[ueberraschungen()]);
+  h += klapp("menue:pad", "Gamepad", padBlattHTML, PAD.an ? (PAD.da ? "erkannt" : "an") : "aus");
   h += klapp("menue:melodie", "Melodie: Bögen und zweite Stimme", () => spielweiseHTML() +
     `<div class="leise" style="margin-top:6px;line-height:1.5">Direktvergleich: am laufenden Track umschalten – derselbe Track, nur die Melodie ist anders gestaltet; gewechselt wird am Phrasenende. Gilt auch für neue Würfe. Dieselben Knöpfe stehen im Track-Blatt (auf den Namen oben tippen).</div>`,
     (spielmethode() === "bogen" ? "Bögen" : "Kurz") + " · 2. Stimme " + ZWEIT_NAMEN[zweitstimme()]);

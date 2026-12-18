@@ -1,5 +1,42 @@
 # Tekk-Maschine für Android – Anleitung
 
+## Gamepad und Handhelds (ab 1.73)
+
+Die Tekk-Maschine lässt sich jetzt ganz mit Tasten spielen – gedacht fürs **Anbernic RG353V** (Android 11, 3,5 Zoll),
+genauso aber mit jedem Pad an USB oder Bluetooth. Sobald ein Pad da ist, meldet sich die App kurz. Touch bleibt, wie es war.
+
+**Der Gedanke ist derselbe wie auf dem Zynthian: antippen = was draufsteht, halten = die Ebene dieser Taste.**
+
+Ab Werk:
+
+| Taste | antippen | mit gehaltenem L2 |
+|---|---|---|
+| A | Start / Stop | Radio an/aus |
+| B | zurück, Blatt schließen | – |
+| X | neu würfeln | Würfel-Blatt (Stil und Art) |
+| Y | rückgängig | Tempo-Blatt |
+| L1 / R1 | Variation zurück / vor | Tempo −1 / +1 |
+| L2 | **Ebene halten** | – |
+| R2 | Stotter, solange gedrückt | Stimm-Effekt an/aus |
+| Steuerkreuz ← → | Ansicht blättern | – |
+| Steuerkreuz ↑ ↓ | Spur wechseln | – |
+| Select | Wurfkarte | Metronom |
+| Start | Menü | – |
+| F | Tastenkarte zeigen, solange gedrückt | – |
+
+**Die beiden Sticks sind die vier Drehregler** der Ansicht, in der du gerade bist: links X/Y = Regler 1 und 2,
+rechts X/Y = Regler 3 und 4. Sie ändern den Wert, solange der Stick ausgelenkt ist – je weiter, desto schneller, also nichts
+springt. **Stick drücken = der Regler zurück auf seinen Grundwert.** In Ruhe wandert nichts von allein (Totzone).
+
+Solange L2 gehalten wird, steht die **Tastenkarte** im Bild und zeigt, was jede Taste gerade tut.
+
+**Alles umbelegbar: ☰ → Gamepad.** Dort steht jede Taste mit beiden Belegungen; antippen öffnet die Liste dessen, was sie
+tun kann. „Zurück auf die Werkseinstellung“ stellt die Tabelle oben wieder her. Die Sticks lassen sich getrennt abschalten,
+die ganze Gamepad-Steuerung auch.
+
+Auf kleinen Handheld-Bildschirmen (640×480) rücken Kopfzeile und Leiste enger zusammen, damit mehr von der Ansicht bleibt.
+
+
 ## FX nur solange gedrückt (ab 1.34)
 
 - Der Knopf **„FX“** über den Pads schaltet nicht mehr durch: **gedrückt halten = Stimm-Effekt an, loslassen = aus.**
