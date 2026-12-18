@@ -854,7 +854,9 @@ class Regie:
         elif art in ("fill_gross", "tom_build"):
             g_ = "mittel" if groesse == "klein" else "groß"     # (Fill-Größe „klein“: am Teil-Ende höchstens ein mittlerer)
             kand = [n for n, _ in profil(stil)["vorrat"][g_] if n != self.fill_zuletzt] or ["wirbel"]
-            name = art if (art == "tom_build" and groesse != "klein") else self.r.choice(kand)
+            # „tom_build“ am Teil-Ende: sonst zweimal hintereinander derselbe Fill, wenn zwei Teile nacheinander so enden
+            # (seit 1.68 fällt das auf, weil die Teil-Längen gewürfelt werden und darum öfter zwei gleiche Enden treffen).
+            name = art if (art == "tom_build" and groesse != "klein" and self.fill_zuletzt != "tom_build") else self.r.choice(kand)
             if ctx["leer"]:
                 name = "rueckwaerts_becken" if self.fill_zuletzt != "rueckwaerts_becken" else "rueckwaerts"
             f = fill_bauen(name, ctx, self.r)

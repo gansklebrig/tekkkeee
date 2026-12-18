@@ -16,7 +16,7 @@ Akkord-Dichte und -Lage, Hall und Echo, Mischpult-Bewegungen, Klang der Melodie 
 Lied-Kette, so oft gewichtet, wie sie gespielt werden. Messen ohne Test: `python3 werkzeug/genre_messen.py`, Bass-Fülle am
 echten Klang: `python3 werkzeug/genre_klang.py`.
 
-Seit 1.59 hat jeder Stil **zehn bis sechzehn Liedformen** statt vier. Zu seinen eigenen Formen kommen in jedem Stil (mit dem
+Seit 1.59 hat jeder Stil **zehn bis sechzehn Liedformen** statt vier; seit 1.68 kommen in den härteren Familien drei dazu (Einbruch, Das Loch, Schleppe), dort sind es siebzehn. Zu seinen eigenen Formen kommen in jedem Stil (mit dem
 Namen, den er für seinen vollen Teil benutzt – „Drop“, „Höhepunkt“, „Refrain“, „Hook“): **Sofort voll** (kein Intro, kein
 Aufbau) · **Falscher Drop** (der erste bricht nach der halben Zeit ab) · **Später Drop** (zwei Drittel Groove) · **Zwei Gipfel** ·
 **Treppe** (drei Drops, jeder größer) · **Mini-Drop** (sehr langer Aufbau, halber Drop, dann der doppelte) · **Spiegel** ·
@@ -219,6 +219,24 @@ Sechzehntels; der Kern plant frühe Schläge vom Schritt davor aus ein). Dabei g
 Takts** bleibt stehen; Akzente rücken nur halb so weit; und mehr als **±16 %** eines Sechzehntels gibt es nie, bei einem schon belegten Nachbarschritt nur ein Bruchteil davon. Am **Swing des
 Stils** wird nicht gedreht – die Handschrift-Regeln oben („Swing“, „kein Swing“) bleiben damit unberührt. Die Handschrift
 steht in der Wurfkarte in der Zeile „Groove“.
+
+### Gewürfelter Aufbau, Halbzeit und Loch (ab 1.68)
+
+Die **Länge jedes Liedteils** wird je Wurf gewürfelt (`generator.LAENGE_WUERFEL`), muss aber auf dem Raster der üblichen
+Teil-Längen landen (`generator.TEIL_LAENGEN` = 4/8/12/16/24/32/48 Takte) – sonst liefe sie quer zur Lied-Kette und zu den
+Bögen. Wie gern eine Rolle gedehnt wird, steht je Rolle in der Tabelle (ein Drop wird eher länger, ein Intro auch mal halb so
+lang); der Charakter zieht über `form_lang` mit, und ein Lied, das schon zu lang geworden ist, zieht sich von selbst wieder
+zusammen.
+
+Dazu zwei Bausteine in den Formen der härteren Familien:
+
+| Zeichen | Teil | was es ist |
+|---|---|---|
+| `T` | Halbzeit | Die Trommeln (Spuren 0 – 3) spielen halb so schnell, **das Tempo bleibt**. Jeder Trommelschlag rückt auf die doppelte Stelle, was darüber hinausragt, fällt weg; Bass, Melodie und Stab laufen in ihrem Raster weiter. Umgesetzt als **eigenes Muster** und ausdrücklich nicht über das Tempo: auf der Bühne kommt der Takt von der TR-8S, da lässt sich die Geschwindigkeit nicht für einen Teil halbieren. Der Platz kommt aus dem Haupt-Vorrat (1, 4 oder 5), damit D3 und D4 zum Kopieren frei bleiben und D2 der Überraschung gehört. |
+| `L` | Loch | Der Break (Platz 3) trägt ohnehin keine Kick; hier fallen zusätzlich Hats und Percussion weg. Übrig bleiben Fläche, Stab und FX. |
+
+Die Formen **Einbruch**, **Das Loch** und **Schleppe** nutzen sie. Die wirklich ruhigen Stile (Ambient-Techno, Downtempo, Dub,
+Dub-Techno) bekommen sie nicht; Synthwave und Darkwave schon – dort gehört beides zum Genre.
 
 ### Ungerade Phrasen im Bogen (ab 1.64, `bogen.SCHNITTE`)
 

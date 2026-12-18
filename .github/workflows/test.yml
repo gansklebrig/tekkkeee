@@ -66,6 +66,8 @@ jobs:
         run: python3 tests/bassbogen_test.py
       - name: Ungerade Phrasen und Groove je Charakter (Schnitt des Bogens, Versatz nur auf Snare/Hats/Percussion, Speichern und Laden)
         run: python3 tests/schnitt_test.py
+      - name: Aufbau (gewürfelte Teil-Längen, Halbzeit und Loch)
+        run: python3 tests/aufbau_test.py
       - name: Melodie-Bögen und zweite Stimme in der Oberfläche (Menü, Wurfkarte, ZS3 + Regler 3/4, Umschalten am laufenden Track am Phrasenende, Rückgängig, ältere Projekte)
         run: python3 tests/bogen_ui_test.py /tmp/tm-fotos
       - name: Lautheit der Liedteile (kein Teil vor dem ersten Drop ist lauter als der Drop)

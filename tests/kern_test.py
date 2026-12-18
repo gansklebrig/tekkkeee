@@ -193,8 +193,11 @@ for stil in generator.STIL_NAMEN:
             f_ = generator.erzeugen(stil, saat=9600 + saat, art=art_)["form"]
             _fart[(art_, "ruhig" if f_ in generator.FORM_RUHIG else "drang" if f_ in generator.FORM_DRANG else "")] += 1
 pruef(not _ffehl, f"jede Liedform in jedem Stil: 8–16 Abschnitte, nichts doppelt hintereinander, Aufbau einmal, endet im Outro, Muster unberührt {_ffehl[:2] if _ffehl else ''}")
-pruef(all(6 <= len(v) for v in _fges.values()) and all(10 <= len(v) <= 16 for v in generator.FORM_VORRAT.values()),
-      "je Stil zehn bis sechzehn eigene Liedformen, je Familie mindestens sechs gewürfelt (ab 1.59): " + ", ".join(f"{f_} {len(v)}" for f_, v in _fges.items()))
+# Obere Grenze ab 1.68 von sechzehn auf achtzehn: die härteren Familien haben drei Formen dazubekommen (Einbruch, Das Loch,
+# Schleppe – Halbzeit und Loch). Der Sinn dieser Prüfung ist die **untere** Grenze: dass kein Stil mit vier Formen dasteht und
+# jede Familie wirklich mehrere davon würfelt. Nach oben ist sie nur ein Riegel gegen eine unübersichtliche Liste.
+pruef(all(6 <= len(v) for v in _fges.values()) and all(10 <= len(v) <= 18 for v in generator.FORM_VORRAT.values()),
+      "je Stil zehn bis achtzehn eigene Liedformen, je Familie mindestens sechs gewürfelt (ab 1.59): " + ", ".join(f"{f_} {len(v)}" for f_, v in _fges.items()))
 pruef(_fart[("Minimal", "ruhig")] > 2 * _fart[("Minimal", "drang")] and _fart[("Wild", "drang")] > 2 * _fart[("Wild", "ruhig")],
       f"die Würfel-Art lenkt die Form: Minimal ruhig {_fart[('Minimal', 'ruhig')]} / drängend {_fart[('Minimal', 'drang')]}, Wild {_fart[('Wild', 'ruhig')]} / {_fart[('Wild', 'drang')]}")
 

@@ -3692,6 +3692,7 @@ Zwei Dinge dagegen, beide klein:
 Sonst ist alles wie in 1.64. Gemessen bleibt es dabei, nur minimal verschoben, weil die Schläge etwas weniger weit gehen.
 
 
+
 ## Neu in Version 1.67 – der Bass-Bogen und die Textur-Schicht
 
 Zwei Dinge, die vor allem bei **Dark Psy, Psycore und Hi-Tech** den Unterschied machen – dort, wo der Bass die eigentliche
@@ -3786,3 +3787,53 @@ Bassfigur-Entwicklung und die Textur-Schicht):
 | über alle 18 Stile | 42,0 % → **45,0 %** | 8,2 % → **3,8 %** | 93,0 % → 93,0 % |
 
 Die Eingängigkeit bleibt Wert für Wert gleich – an der Melodie ändert 1.67 nichts.
+
+## Neu in Version 1.68 – der Aufbau wird gewürfelt, nicht abgelesen
+
+Bis hierher war eine Liedform eine **Liste mit festen Längen**: „Drop:V16 V16" waren immer 32 Takte. Zwei Würfe derselben Form
+hatten darum Takt für Takt denselben Aufbau – derselbe Drop an derselben Stelle, gleich lang. Nur die Stimmung dehnte alles um
+einen festen Faktor. Drei Dinge ändern das.
+
+**1. Jeder Teil bekommt seine Länge gewürfelt.** Ein Intro kann halb so lang sein wie sonst oder doppelt, ein Drop sich
+ziehen, ein Breakdown kurz abreißen. Damit das nicht quer zur Lied-Kette und zu den Bögen läuft, muss das Ergebnis auf dem
+Raster der üblichen Teil-Längen landen – 4, 8, 12, 16, 24, 32 oder 48 Takte. Passt ein gewürfelter Faktor nicht aufs Raster,
+gilt er nicht und der nächste wird versucht. Aufbauten bleiben unangetastet, die sind immer genau ein Durchlauf. Damit ein
+Lied nicht aus dem Ruder läuft, zieht es sich von selbst zusammen, wenn es schon zu lang geworden ist. Der Charakter zieht mit:
+erzählende Charaktere bekommen längere Teile, knappe kürzere.
+
+Gemessen über 18 Stile: dieselbe Form wird jetzt im Mittel in **4,1 verschiedenen Längen** gebaut statt immer gleich; die
+Lieder liegen zwischen 66 und 204 Takten.
+
+**2. Halbzeit.** Mitten im Lauf fallen die **Trommeln auf halbe Zeit**, während das Tempo bleibt: die Kick steht nur noch auf
+jedem zweiten Viertel, Snare und Hats entsprechend – Bass, Melodie und alles Tonale laufen in ihrem Raster weiter. Das Stück
+sackt in sich zusammen, ohne langsamer zu werden, und reißt danach umso heftiger auf. Über das **Tempo** geht das ausdrücklich
+nicht: auf der Bühne kommt der Takt von der TR-8S, da lässt sich die Geschwindigkeit nicht für einen Teil halbieren. Deshalb
+ein eigenes Muster – es kommt aus dem Haupt-Vorrat (A2, B1 oder B2), damit die freien Plätze D3 und D4 zum Kopieren frei
+bleiben und D2 der Überraschung gehört.
+
+**3. Das Loch.** Der Breakdown trug nie eine Kick; hier fallen zusätzlich **Hats und Percussion** weg. Übrig bleiben Fläche,
+Stab und FX – das Loch, auf das ein Dark-Psy-Satz zuläuft, und aus dem der Gipfel kommt.
+
+Dazu drei neue Liedformen in den härteren Familien (die ruhigen Stile bekommen sie nicht – in einem Ambient-Techno-Stück
+hätte ein Einbruch auf halbe Zeit nichts, in das er einbrechen könnte; Synthwave und Darkwave zählen hier nicht als ruhig,
+dort gehört beides zum Genre):
+
+| Form | was passiert |
+|---|---|
+| **Einbruch** | Nach dem ersten Drop fallen die Trommeln auf halbe Zeit, dann Aufbau und doppelter Drop |
+| **Das Loch** | Nach dem Drop fällt alles weg – kein Kick, keine Hats, nur Fläche und FX – und dann der Gipfel |
+| **Schleppe** | Zweimal Halbzeit: der Track schleppt sich hin, bevor er wirklich losgeht |
+
+Beides steht in der Wurfkarte unter „Besonderes".
+
+**Wichtig dabei:** Ob ein Wurf eine Halbzeit und ein Loch hat, entscheidet der **Wurf**, nicht die Liedform – gewürfelt wird es,
+bevor die Form feststeht. Das muss so sein, weil in dieser Maschine die dreizehn Muster das Material sind und die Form sie nur
+anordnet: wechselst du die Form oder würfelst die Kette ab einer Stelle neu, dürfen sich deine Muster nicht unter der Hand
+verändern. Die Form wird danach so gewählt, dass sie zu dem passt, was dieser Wurf mitbringt – eine Form mit Halbzeit kommt
+nur, wenn es auch einen Halbzeit-Platz gibt, und dann bevorzugt, damit das Besondere nicht ungehört bleibt. „Kette ab hier
+neu" kann beides weiter benutzen, ohne ein Muster anzufassen.
+
+Gemessen über 18 Stile × 40 Würfe: rund 4 % der Würfe bekommen eine Halbzeit, rund 2 % ein Loch – selten genug, dass es
+überrascht.
+
+

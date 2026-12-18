@@ -2462,6 +2462,7 @@ def _kette(r, aufbau, sanft=False):
 # Schreibweise: „Teil:Bausteine | Teil:Bausteine …“; ein Baustein ist ein Zeichen und Takte:
 #   I Intro · H Hauptteil (wechselt durch Haupt, Haupt 2, Haupt 3) · V voller Teil (Voll, Voll 2, Voll 3) · B Break · N Nackt ·
 #   A/Z die beiden Aufbauten (immer ein Durchlauf) · G Gipfel · O Outro · #n/t = Variation n für t Takte (Dub: die Versionen)
+#   T Halbzeit (ab 1.68) · L Loch (ab 1.68) – siehe unten
 # Der Teil-Name bestimmt Rolle und Energie (TEIL_ART); eine Ziffer dahinter zählt nur (Drop 2).
 # ---------------------------------------------------------------------------------------------
 TEIL_ART = {"Intro": ("intro", 0.25), "Aufbau": ("aufbau", 0.55), "Schwebe": ("aufbau", 0.5), "Drop": ("drop", 1.0), "Höhepunkt": ("drop", 0.9),
@@ -2470,7 +2471,9 @@ TEIL_ART = {"Intro": ("intro", 0.25), "Aufbau": ("aufbau", 0.55), "Schwebe": ("a
             "Vokal": ("drop", 0.8), "Echo-Loch": ("breakdown", 0.25), "Version": ("groove", 0.55), "Hall-Fahne": ("aufbau", 0.4),
             "Filter-Fahrt": ("aufbau", 0.5), "Alle": ("drop", 0.9), "Drum & Bass": ("groove", 0.5), "Stopp": ("breakdown", 0.35), "Beat": ("groove", 0.6),
             # ab 1.59
-            "Gipfel": ("drop", 0.95), "Insel": ("breakdown", 0.22), "Stille": ("breakdown", 0.08), "Anlauf": ("aufbau", 0.5)}
+            "Gipfel": ("drop", 0.95), "Insel": ("breakdown", 0.22), "Stille": ("breakdown", 0.08), "Anlauf": ("aufbau", 0.5),
+            # ab 1.68
+            "Halbzeit": ("groove", 0.65), "Loch": ("breakdown", 0.12), "Schleppe": ("groove", 0.6)}
 # je Stil: (Name, Gewicht, Teile, was man hört). Ruhige und drängende Namen stehen in FORM_RUHIG / FORM_DRANG.
 # ---- Mehr Reihenfolgen und Proportionen (ab 1.59) ----
 # Gemessen (werkzeug/vielfalt.py, 40 Würfe Dark Psy auf Stand 1.57): vier Liedformen je Stil, vier Reihenfolgen der Teile, die
@@ -2506,6 +2509,17 @@ def _mehr(lang=True, drop="Drop", gipfel="Gipfel", groove="Groove", bridge="Brea
         ("Flucht", 10, f"{D}:V8 | {H}:H8 | {D} 2:V8 | {B}:B8 | Aufbau:N6 A | {D} 3:G8 V8 | {H} 2:H8 | {D} 4:V8 | Outro:O8",
          "lauter kurze Teile, es bleibt nie lange stehen"),
     ]
+    if not ruhig:
+        # Halbzeit und Loch (ab 1.68) – nur in den härteren Familien: bei Psycore, Hi-Tech und Tekk gehört beides zum Genre,
+        # in einem Ambient-Techno-Stück hätte ein Einbruch auf halbe Zeit nichts, in das er einbrechen könnte.
+        formen += [
+            ("Einbruch", 12, f"Intro:I{g} | {H}:H{h} | {D}:V{v} | Halbzeit:T{h} | Aufbau:N6 A | {D} 2:G{v} V{v} | Outro:O8",
+             "mitten im Lauf fallen die Trommeln auf halbe Zeit – das Stück sackt in sich zusammen und reißt danach umso heftiger auf"),
+            ("Das Loch", 12, f"Intro:I{g} | {H}:H{h} | Aufbau:N6 A | {D}:V{v} V{v} | Loch:L{g} L{g} | {H} 2:N{n} | {G}:G{v} | Outro:O8",
+             "nach dem Drop fällt alles weg – keine Kick, keine Hats, nur Fläche und FX – und dann der Gipfel"),
+            ("Schleppe", 10, f"{H}:H{h} | Halbzeit:T{h} | {H} 2:H{h} | Aufbau:N6 A | {D}:V{v} G{v} | Schleppe:T{n} | Outro:O8",
+             "zweimal fällt der Takt auf halbe Zeit – der Track schleppt sich hin, bevor er wirklich losgeht"),
+        ]
     if ruhig:
         formen += [
             # („Durchlauf“ muss volle Variationen enthalten: aus I, H, N und O allein kann in den ruhigen Stilen ein ganzes Lied
@@ -2721,11 +2735,80 @@ STIMMUNG_TAKTE = {"Verträumt": {"intro": 1.5, "breakdown": 1.5, "outro": 1.5, "
                   "Orchester": {"breakdown": 1.25}}
 
 
+# ---- Teil-Längen würfeln (ab 1.68) ----
+# Bis 1.65 stand die Länge jedes Liedteils in der Form: „Drop:V16 V16“ waren immer 32 Takte, und nur die Stimmung dehnte sie
+# je Rolle um einen festen Faktor (STIMMUNG_TAKTE). Zwei Würfe derselben Form hatten darum **Takt für Takt denselben Aufbau** –
+# derselbe Drop an derselben Stelle, gleich lang. Hier bekommt jeder Teil je Wurf einen eigenen Faktor. Das Ergebnis muss auf
+# dem Raster der üblichen Teil-Längen landen (4/8/12/16/24/32/48 Takte), sonst gilt der Faktor nicht: ein Teil von 6 oder 28
+# Takten läge quer zur Lied-Kette und zu den Bögen. Aufbauten bleiben unangetastet – die sind immer ein Durchlauf.
+TEIL_LAENGEN = (4, 8, 12, 16, 24, 32, 48)
+LAENGE_WUERFEL = {
+    "intro":     ((0.5, 2), (0.75, 2), (1.0, 5), (1.5, 3), (2.0, 2)),
+    "groove":    ((0.5, 1), (0.75, 2), (1.0, 4), (1.5, 3), (2.0, 2)),
+    "drop":      ((0.75, 2), (1.0, 5), (1.5, 3), (2.0, 1)),
+    # Ein Breakdown wird nur kürzer, nie länger gewürfelt: seit 1.15 gilt, dass er ein Liedteil von 4 bis 16 Takten ist –
+    # eine Atempause, kein Stillstand. Lang wird er nur dort, wo er es sein soll: in der Form „Das Loch“, die ihre Länge
+    # ausgeschrieben mitbringt.
+    "breakdown": ((0.5, 2), (0.75, 3), (1.0, 5)),
+    "outro":     ((0.5, 2), (0.75, 2), (1.0, 4), (1.5, 2)),
+    "aufbau":    ((1.0, 1),),
+}
+
+
+def _laenge_faktor(r, rolle, lang, zug):
+    """Der Längen-Faktor eines Teils, in der Reihenfolge, in der er versucht wird (der erste, der aufs Raster passt, gilt).
+
+    lang: `form_lang` des Charakters (erzählende Charaktere mögen lange Teile, knappe kurze).
+    zug:  wie weit das Lied bisher über oder unter seiner gedachten Länge liegt (< 1 zu kurz, > 1 zu lang). Damit zieht sich
+          ein Lied, das schon aus dem Ruder läuft, von selbst wieder zusammen – sonst käme irgendwann ein Zwölf-Minuten-Wurf."""
+    v = LAENGE_WUERFEL.get(rolle) or LAENGE_WUERFEL["groove"]
+    gew = []
+    for f, w in v:
+        w *= lang if f > 1.0 else (1.0 / lang if f < 1.0 else 1.0)
+        if zug > 1.12 and f > 1.0:                        # schon zu lang: lange Teile werden unwahrscheinlicher
+            w *= 0.25
+        elif zug < 0.88 and f < 1.0:
+            w *= 0.25
+        gew.append(max(0.01, w))
+    reihe = []
+    rest = [f for f, _ in v]
+    g = list(gew)
+    while rest:                                            # ohne Zurücklegen ziehen: die ganze Reihenfolge würfeln
+        i = r.choices(range(len(rest)), g)[0]
+        reihe.append(rest.pop(i))
+        g.pop(i)
+    return reihe
+
+
+# Welche Formen eine Halbzeit bzw. ein Loch brauchen (ab 1.68) und wie oft ein Wurf überhaupt eines davon bekommt.
+# Die Entscheidung fällt im Wurf, nicht in der Form – siehe liedform().
+FORM_BRAUCHT_HALBZEIT = ("Einbruch", "Schleppe")
+FORM_BRAUCHT_LOCH = ("Das Loch",)
+HALBZEIT_CHANCE = 0.3                                      # in den härteren Familien; die ruhigen bekommen keine
+LOCH_CHANCE = 0.25
+# Hip-Hop steht bewusst nicht dabei: Trap läuft ohnehin im halben Tempo, und Boom Bap bei 90 BPM noch einmal zu halbieren
+# wäre ein Trauermarsch.
+HALBZEIT_FAMILIEN = ("tekk", "techno", "psy", "core", "welle")
+# Die Halbzeit sitzt nie auf dem ersten Haupt-Platz (A2): der trägt die Handschrift des Stils – daran erkennt man ihn, und
+# darauf schauen die Stil-Prüfungen. Sie nimmt B1 oder B2.
+HALBZEIT_PLAETZE = (4, 5)
+
+
+def besonderes_waehlen(r, stil):
+    """Ob dieser Wurf eine Halbzeit (und auf welchem Platz) und ein Loch bekommt – gewürfelt aus der Saat, **bevor** die
+    Liedform feststeht. So hängen die dreizehn Muster nie an der Form: sie sind das Material, die Form ordnet es nur an.
+    → (Platz der Halbzeit oder None, Loch ja/nein)"""
+    if bau_familie(stil) not in HALBZEIT_FAMILIEN:
+        return None, False
+    hz = r.choice(list(HALBZEIT_PLAETZE)) if r.random() < HALBZEIT_CHANCE else None
+    return hz, r.random() < LOCH_CHANCE
+
+
 def formen_fuer(stil):
     return FORMEN.get(stil) or FORMEN["Tekk"]
 
 
-def form_waehlen(r, stil, art="Klassisch", vermeiden=(), reg=None):
+def form_waehlen(r, stil, art="Klassisch", vermeiden=(), reg=None, halbzeit=None, loch=False):
     """Die Liedform für diesen Wurf: aus den Formen des Stils, nach der Würfel-Art und dem Track-Charakter gewichtet – ohne die
     zuletzt gespielten. reg: die Regler des Charakters (charakter.regler) – wild zieht an den drängenden Formen, ruhig an den
     ruhigen, erzählend an denen mit vielen Teilen."""
@@ -2734,11 +2817,77 @@ def form_waehlen(r, stil, art="Klassisch", vermeiden=(), reg=None):
     mal = (mal[0] * reg.get("form_ruhig", 1.0), mal[1] * reg.get("form_drang", 1.0))
     lang = reg.get("form_lang", 1.0)
     v = [(n, w * (mal[0] if n in FORM_RUHIG else mal[1] if n in FORM_DRANG else 1.0)
-          * (lang if len(form_teile(stil, n)) >= 8 else (1.0 / lang if len(form_teile(stil, n)) <= 6 else 1.0)))
+          * (lang if len(form_teile(stil, n)) >= 8 else (1.0 / lang if len(form_teile(stil, n)) <= 6 else 1.0))
+          # hat dieser Wurf eine Halbzeit oder ein Loch, soll die Form sie auch benutzen – sonst bliebe das Besondere ungehört
+          * (3.0 if (halbzeit is not None and n in FORM_BRAUCHT_HALBZEIT) or (loch and n in FORM_BRAUCHT_LOCH) else 1.0))
          for n, w, _, _ in formen_fuer(stil)]
-    frei = [(n, w) for n, w in v if n not in set(vermeiden or ())] or v
+    aus = set(vermeiden or ())
+    if halbzeit is None:                                   # ohne Halbzeit-Platz keine Form, die eine braucht (ab 1.68)
+        aus |= set(FORM_BRAUCHT_HALBZEIT)
+    if not loch:
+        aus |= set(FORM_BRAUCHT_LOCH)
+    frei = [(n, w) for n, w in v if n not in aus] or [(n, w) for n, w in v if n not in set(vermeiden or ())] or v
     # Track-Bewertungen „Struktur/Aufbau“: mehrfach schlecht bewertete Formen dieses Stils seltener (ohne Bewertungen: Faktor 1)
     return r.choices([n for n, _ in frei], [w * geschmack.track_gewicht("struktur", stil, n) for n, w in frei])[0]
+
+
+# ---- Halbzeit und Loch (ab 1.68) ----
+# Zwei Teile, die der Würfel bis 1.65 nicht bauen konnte und die bei Psycore, Hi-Tech und Tekk zum Genre gehören:
+#
+#   Halbzeit („T“)  Die Trommeln spielen halb so schnell, das Tempo bleibt. Die Kick steht nur noch auf der Eins und der Drei,
+#                   die Snare auf der Drei, die Hats auf jedem zweiten ihrer alten Schläge – Bass, Melodie und alles Tonale
+#                   laufen weiter in ihrem Raster. Das Stück fällt dadurch in sich zusammen, ohne langsamer zu werden. Über
+#                   das **Tempo** geht das ausdrücklich nicht: auf der Bühne kommt der Takt von der TR-8S, da lässt sich die
+#                   Geschwindigkeit nicht für einen Teil halbieren. Deshalb ein eigenes Muster.
+#                   Der Platz dafür kommt aus dem Haupt-Vorrat (1/4/5), damit die freien Plätze D3 und D4 frei bleiben – die
+#                   gehören dem Nutzer zum Kopieren, und Platz D2 (13) der Überraschung.
+#   Loch („L“)      Der Break ohne alles: Platz 3 trägt ohnehin keine Kick, hier fallen zusätzlich die Hats weg. Übrig bleiben
+#                   Fläche, Stab und FX – das Loch, auf das ein Dark-Psy-Satz zuläuft.
+HALBZEIT_SPUREN = (0, 1, 2, 3)                         # Kick, Snare, Hats, Percussion – alles Tonale bleibt im Raster
+
+
+def _halbzeit(p, platz):
+    """Die Trommeln auf Platz „platz“ auf halbe Zeit bringen: jeder Trommelschlag rückt auf die doppelte Position, was danach
+    über das Muster hinausragt, fällt weg. Der erste Schlag jeder Spur bleibt, wo er ist."""
+    if platz is None or not (0 <= int(platz) < len(p.get("muster") or [])):
+        return
+    mu = p["muster"][int(platz)]
+    n_ = int(mu.get("len") or 0)
+    if n_ <= 0:
+        return
+    for t_ in HALBZEIT_SPUREN:
+        alt = list(mu["spuren"][t_][:n_])
+        neu = [None] * n_
+        for i, s_ in enumerate(alt):
+            if s_ and 2 * i < n_:
+                neu[2 * i] = s_
+        mu["spuren"][t_][:n_] = neu
+
+
+def _loch(p):
+    """Das Loch: aus dem Break (Platz 3) verschwinden auch die Hats und die Percussion. Die Kick trägt er ohnehin nie.
+
+    Bleibt danach nichts übrig, gibt es kein Loch: ein leeres Muster in der Lied-Kette wäre keine Spannung, sondern ein Loch
+    im Wortsinn – zwei Takte Stille mitten im Lied. Das kommt vor, wenn der Break dieses Wurfs nur aus Trommeln bestand."""
+    mu = (p.get("muster") or [None] * 4)[3]
+    if not mu:
+        p["loch"] = 0
+        return
+    n_ = int(mu.get("len") or 0)
+    if not any(any(mu["spuren"][t_][:n_]) for t_ in (4, 5, 6, 7)):
+        p["loch"] = 0
+        return
+    vorher = [list(mu["spuren"][t_][:n_]) for t_ in (1, 2, 3)]
+    for t_ in (1, 2, 3):
+        mu["spuren"][t_][:n_] = [None] * n_
+    # Bleibt dabei etwas übrig, das genauso klingt wie eine andere Variation (meist das Intro – auch das trägt keine Kick),
+    # ist es kein Loch mehr, sondern eine Wiederholung. Dann lieber kein Loch: der gewöhnliche Break ist besser als ein
+    # Breakdown, der klingt wie der Anfang.
+    _wie = json.dumps(mu["spuren"], default=str)
+    if any(json.dumps(p["muster"][m_]["spuren"], default=str) == _wie for m_ in range(len(p["muster"])) if m_ != 3):
+        for t_, alt_ in zip((1, 2, 3), vorher):
+            mu["spuren"][t_][:n_] = alt_
+        p["loch"] = 0
 
 
 def _teil_art(name):
@@ -2764,10 +2913,11 @@ def form_teile(stil, form):
     return erg
 
 
-_ERSATZ = {"N": "H", "H": "N", "B": "N", "G": "V", "V": "G", "O": "N", "I": "N", "A": "Z", "Z": "A"}
+_ERSATZ = {"N": "H", "H": "N", "B": "N", "G": "V", "V": "G", "O": "N", "I": "N", "A": "Z", "Z": "A", "T": "N", "L": "N"}
 
 
-def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None, form=None, r=None, vermeiden=(), anteil=None, reg=None):
+def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None, form=None, r=None, vermeiden=(), anteil=None, reg=None,
+             halbzeit=None, loch=False):
     """Eine Liedform ausschreiben → {"form", "teile", "kette", "kette_n", "kette_teil"}.
       teile       [{"name", "rolle", "energie", "takte"}] – die Teile mit Rolle und Energie (für Regie und Anzeige)
       kette_teil  zu jedem Ketten-Eintrag der Index seines Teils
@@ -2821,7 +2971,7 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
             gesamt = sum(n_ * tpp(m_) for m_, n_ in zip(alt_kette, alt_n[:len(alt_kette)])) or 1
             anteil = sum(n_ * tpp(m_) for m_, n_ in zip(vorher_k, vorher_n)) / float(gesamt)
     if form not in [n for n, _, _, _ in formen_fuer(stil)]:
-        form = form_waehlen(r, stil, stimmung, vermeiden, reg)
+        form = form_waehlen(r, stil, stimmung, vermeiden, reg, halbzeit, loch)
     plan = form_teile(stil, form)
     start = 0
     if ab > 0:                                             # an der Stelle weiter, die ähnlich weit hinten liegt (das Outro bleibt immer)
@@ -2838,9 +2988,31 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
     auf = [9, 12] if r.random() < 0.5 else [12, 9]
     dehn = STIMMUNG_TAKTE.get(stimmung, {})
     k, n, kt = list(vorher_k), list(vorher_n), list(vorher_t)
+    lang_ch = float((reg or ch_mod.NEUTRAL).get("form_lang", 1.0))
+    # Halbzeit und Loch (ab 1.68) kommen **von außen**: welcher Platz die Halbzeit trägt und ob der Break ein Loch ist,
+    # entscheidet der Wurf (erzeugen), nicht die Form. Sonst hinge aus, wie die Muster gebaut sind, an der Liedform – und
+    # genau das darf nicht sein: die dreizehn Muster sind das Material, die Form ordnet es nur an. Eine Form mit „T“ oder „L“
+    # wird darum erst gar nicht gewürfelt, wenn dieser Wurf keine Halbzeit und kein Loch hat.
+    nutzt_t = "T" in {z_ for _, _, _, st_ in plan[start:] for z_, _ in st_ if not isinstance(z_, int)}
+    if nutzt_t and halbzeit is not None and halbzeit in haupt and len(haupt) > 1:
+        haupt.remove(halbzeit)                             # spielt die Form eine Halbzeit, läuft ihr Platz nicht auch als Hauptteil mit
+    soll_bis, ist_ges = 0, 0                               # gedachte und wirkliche Takte der schon gebauten Teile
     for name, rolle, en, steine in plan[start:]:
         ti = len(teile_)
         takte_teil = 0
+        # Den Längen-Faktor dieses Teils würfeln: der erste, mit dem der Teil auf dem Raster der üblichen Längen landet, gilt.
+        # Ein Teil mit Aufbau-Baustein wird nicht gedehnt – ein Aufbau ist immer genau ein Durchlauf.
+        roh = sum(t for z_, t in steine if not isinstance(z_, int))
+        hat_aufbau = any(z_ in ("A", "Z") for z_, _ in steine if not isinstance(z_, int))
+        fak = 1.0
+        if roh and not hat_aufbau:
+            zug = (ist_ges / float(soll_bis)) if soll_bis > 0 else 1.0
+            for f in _laenge_faktor(r, rolle, lang_ch, zug):
+                summe = sum(max(2, 2 * int(round(t * f * dehn.get(rolle, 1.0) / 2.0))) for z_, t in steine if not isinstance(z_, int))
+                summe += sum(t for z_, t in steine if isinstance(z_, int))
+                if summe in TEIL_LAENGEN:
+                    fak = f
+                    break
         for zeichen, takte in steine:
             if isinstance(zeichen, int):
                 m = zeichen
@@ -2848,6 +3020,10 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
                 m, haupt = haupt[0], haupt[1:] + haupt[:1]
             elif zeichen == "V":
                 m, voll = voll[0], voll[1:] + voll[:1]
+            elif zeichen == "T":                           # Halbzeit (ab 1.68): der Platz, den dieser Wurf dafür trägt
+                m = halbzeit if halbzeit is not None else 10
+            elif zeichen == "L":                           # Loch (ab 1.68): der Break, aus dem auch die Hats verschwunden sind
+                m = 3
             else:
                 m = {"I": 0, "B": 3, "N": 10, "A": auf[0], "Z": auf[1], "G": 8, "O": 11}[zeichen]
             if k and k[-1] == m:                           # nie dieselbe Variation zweimal hintereinander
@@ -2863,13 +3039,15 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
                 m = m2 if m2 != k[-1] else (1 if k[-1] != 1 else 4)
             aufbau = m in (9, 12)
             if not aufbau and not isinstance(zeichen, int):
-                takte = max(2, 2 * int(round(takte * dehn.get(rolle, 1.0) / 2.0)))
+                takte = max(2, 2 * int(round(takte * fak * dehn.get(rolle, 1.0) / 2.0)))
             durch = 1 if aufbau else max(1, min(16, int(round(takte / float(tpp(m))))))
             k.append(m)
             n.append(durch)
             kt.append(ti)
             takte_teil += durch * tpp(m)
         teile_.append({"name": name, "rolle": rolle, "energie": en, "takte": takte_teil})
+        ist_ges += takte_teil
+        soll_bis += sum(t for _, t in steine)
     return {"form": form, "teile": teile_, "kette": k, "kette_n": n, "kette_teil": kt}
 
 
@@ -2900,8 +3078,11 @@ def kette_ab_hier(p, vorn, m, saat=0):
             tl0 = tl0[:max(kt0) + 1 if kt0 else 0] + [{"name": name, "rolle": rolle, "energie": _teil_art(name)[1]}]
             kt0 = kt0 + [len(tl0) - 1]
     vor_p = dict(p, kette=k0, kette_n=n0, kette_teil=kt0, teile=tl0, kette_teil_zu=list(k0))
+    # „Kette ab hier neu“ darf Halbzeit und Loch benutzen (ab 1.68), ohne ein Muster anzufassen: beide stehen schon im
+    # Projekt, der Umbau ist beim Würfeln passiert. Die Form wird nur so gewählt, dass sie zu dem passt, was da ist.
     lf = liedform(stil, p.get("art") or "Klassisch", ab_position=len(k0), projekt=vor_p, saat=saat, anteil=anteil, reg=ch_mod.fuer(p),
-                  vermeiden=[p.get("form")] if p.get("form") else ())
+                  vermeiden=[p.get("form")] if p.get("form") else (),
+                  halbzeit=p.get("halbzeit"), loch=bool(p.get("loch")))
     k, n, kt, tl = lf["kette"], lf["kette_n"], lf["kette_teil"], lf["teile"]
     neu = []
     for x, y, t_ in zip(k, n, kt):                      # (leere Variationen heraus, nichts doppelt hintereinander)
@@ -4541,7 +4722,13 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
             zuletzt = [f_ for f_ in gedaechtnis.formen(stil, 3) if f_]
         except Exception:
             zuletzt = []
-    lf = liedform(stil, art, r=rk, form=form if form in [n_ for n_, _ in FORM_VORRAT.get(stil, [])] else None, vermeiden=zuletzt, reg=reg)
+    # Halbzeit und Loch (ab 1.68) werden **vor** der Form gewürfelt: die dreizehn Muster dürfen nie davon abhängen, welche
+    # Liedform gefallen ist (tests/kern_test.py prüft genau das). Die Form wird danach so gewählt, dass sie zu dem passt, was
+    # dieser Wurf hat – eine Form mit Halbzeit kommt nur, wenn es auch einen Halbzeit-Platz gibt.
+    p["halbzeit"], _loch_ja = besonderes_waehlen(random.Random(f"{stil}/{saat}/besonderes"), stil)
+    p["loch"] = 1 if _loch_ja else 0
+    lf = liedform(stil, art, r=rk, form=form if form in [n_ for n_, _ in FORM_VORRAT.get(stil, [])] else None, vermeiden=zuletzt, reg=reg,
+                  halbzeit=p["halbzeit"], loch=bool(p["loch"]))
     p["form"], p["kette"], p["kette_n"], p["kette_teil"], p["teile"] = lf["form"], lf["kette"], lf["kette_n"], lf["kette_teil"], lf["teile"]
     p["kette_teil_zu"] = list(p["kette"])                # (die Teile gelten für genau diese Kette – wird sie von Hand umgebaut, zählen die Rollen)
     p["formen_zuletzt"] = zuletzt
@@ -4601,6 +4788,10 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if schliff is not None:
         schliff.fertig(p, stil, saat)                  # Feinschliff: Kick-Maß, Pegel je Rolle, Platz im Spektrum, Raum (schliff.py)
     spielweisen(p, stil, saat, bann=False)
+    if p.get("halbzeit") is not None:                  # (ab 1.68) erst ganz am Schluss: davor darf der Platz wie ein Hauptteil entstehen
+        _halbzeit(p, p["halbzeit"])
+    if p.get("loch"):
+        _loch(p)
     synth_bann(p)                                      # (ab 1.46) der Bann gilt am Endzustand: nach Schliff, Bogen, zweiter Stimme, Filterfahrten
     groove_entzerren(p)                                # (ab 1.65) ganz zum Schluss: kein Schlag wandert auf einen anderen zu
     return p

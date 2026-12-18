@@ -7,6 +7,7 @@ der Fill sitzt auf dem Schritt, die Stille vor dem Drop ist still, der Begrenzer
   python3 tests/lied_test.py [--kurz]"""
 import collections
 import os
+import re
 import statistics
 import sys
 import tempfile
@@ -216,7 +217,10 @@ pruef(l0 and l0["b"] == 0 and l0["T"] == p["teile"][0]["takte"] and regie.anzeig
       f"Anzeige: „{regie.anzeige_text(l0)}“")
 i_auf = next(i for i, x in enumerate(p["kette_teil"]) if p["teile"][x]["rolle"] == "aufbau")
 l1 = regie.lage(p, i_auf, p["kette_n"][i_auf], 0)
-pruef("Drop in" in regie.anzeige_text(l1), f"im Aufbau: „{regie.anzeige_text(l1)}“")
+# Im Aufbau sagt die Anzeige, was danach kommt und in wie vielen Takten. Welcher Teil das ist, hängt von der gewürfelten Form
+# ab (seit 1.68 gibt es mehr davon) – geprüft wird darum die Form der Anzeige, nicht ein bestimmter Teil-Name.
+_t1 = regie.anzeige_text(l1)
+pruef(re.match(r"^Aufbau.* – .+ in \d+ Takten$", _t1) is not None, f"im Aufbau: „{_t1}“")
 
 print("3. Übergänge zwischen den Teilen")
 arten = collections.Counter()
