@@ -3862,6 +3862,18 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.72 – der Aufbau bleibt unter dem Drop
+
+Im Aufbau fällt die Kick weg und oft auch der Bass – dafür läuft die Linie durch, meist in Sechzehnteln und eine Lage höher.
+Genau dort hört das Ohr am empfindlichsten hin, und so kam es vor, dass der **Aufbau der lauteste Augenblick des Liedes war** –
+lauter als der Drop, auf den er zuläuft. Der Drop fiel dann in ein Loch, statt einzuschlagen.
+
+Neu vergleicht die Maschine zum Schluss jedes Wurfs die Linie im Aufbau mit der in den vollen Variationen. Läuft sie dort
+deutlich dichter, spielt sie leiser (etwa ein Viertel zurück). Noten, Lagen und Zeiten bleiben dabei unberührt – nur die
+Anschlagstärke geht zurück. Die Linie bleibt hell und drängend, aber der Drop ist wieder der lauteste Augenblick.
+
+Gemessen am Beispiel Psytrance, Saat 21: der Aufbau lag kurzzeitig 1,5 dB **über** dem Drop, jetzt 0,7 dB darunter.
+
 ## Neu in Version 1.71 – mehr Tonleitern, und die Melodie darf auch mal ganz schweigen
 
 **Vier neue Leitern.** Der Würfel kannte Moll, Phrygisch, Dorisch, Harmonisch Moll, Dur, Pentatonik und Hijaz. Dazu kommen:

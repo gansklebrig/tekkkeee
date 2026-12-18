@@ -2516,6 +2516,47 @@ def _bauart(rb, bau, pl, sk, teile, bass_art="huepf", anders=None):
             sp[5] = nur(neu, 0, 16) if ende < 16 else (nur(neu, 0, L - 2) if n == "Aufbau 2" else neu)
 
 
+AUFBAU_PLAETZE = (9, 12)         # die beiden Aufbau-Variationen
+DROP_PLAETZE = (2, 6, 7, 8)      # die vollen Variationen, auf die ein Aufbau zuläuft
+AUFBAU_LINIE_LEISER = 0.74       # so viel leiser spielt eine Linie im Aufbau, die dichter läuft als die im Drop
+
+
+def aufbau_zaehmen(p):
+    """Der Aufbau darf nie lauter sein als der Drop, auf den er zuläuft (tests/liedteil_test.py prüft das).
+
+    Im Aufbau fällt die Kick weg und oft auch der Bass – dafür läuft die Linie durch, meist in Sechzehnteln und eine Lage
+    höher. Genau dort hört das Ohr am empfindlichsten hin: eine durchlaufende helle Linie ist lauter als ein Drop aus Kick,
+    Bass und ein paar Linientönen, obwohl im Drop viel mehr los ist. Läuft die Linie im Aufbau also deutlich dichter als die
+    im Drop, spielt sie leiser. Sie bleibt hell und drängend – der Drop bleibt der lauteste Augenblick.
+
+    Anschlagstärken, nichts sonst: Noten, Lagen und Zeiten bleiben, wie sie sind."""
+    mu = p.get("muster") or []
+
+    def dichte(nr, t_):
+        if not (0 <= nr < len(mu)):
+            return 0.0
+        m_ = mu[nr]
+        n_ = max(1, int(m_.get("len") or 0))
+        return sum(1 for s in m_["spuren"][t_][:n_] if s) / (n_ / 16.0)
+
+    for t_ in (5, 6):
+        werte = [dichte(nr, t_) for nr in DROP_PLAETZE]
+        d_drop = sum(werte) / len(werte) if werte else 0.0      # der Schnitt der vollen Variationen, nicht die dichteste
+        for nr in AUFBAU_PLAETZE:
+            if not (0 <= nr < len(mu)):
+                continue
+            d_auf = dichte(nr, t_)
+            if d_auf <= max(1.0, d_drop * 1.5):          # nicht dichter als im Drop: der Aufbau darf bleiben, wie er ist
+                continue
+            n_ = max(1, int(mu[nr].get("len") or 0))
+            for i in range(n_):
+                s_ = mu[nr]["spuren"][t_][i]
+                if s_:
+                    w = list(s_)
+                    w[0] = max(1, min(127, int(round(w[0] * AUFBAU_LINIE_LEISER))))
+                    mu[nr]["spuren"][t_][i] = w
+
+
 def _kette(r, aufbau, sanft=False):
     """Die Lied-Kette jedes Mal anders bauen – nach denselben Regeln: es fängt ruhig an, wird voller, atmet einmal durch,
     baut auf, erreicht den Gipfel und läuft aus. Kein Muster steht zweimal hintereinander, kein Aufbau wird wiederholt."""
@@ -5004,7 +5045,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if p.get("loch"):
         _loch(p)
     synth_bann(p)                                      # (ab 1.46) der Bann gilt am Endzustand: nach Schliff, Bogen, zweiter Stimme, Filterfahrten
-    groove_entzerren(p)                                # (ab 1.65) ganz zum Schluss: kein Schlag wandert auf einen anderen zu
+    groove_entzerren(p)
+    aufbau_zaehmen(p)                                # (ab 1.72) der Aufbau bleibt leiser als der Drop, auf den er zuläuft
     return p
 
 

@@ -242,7 +242,11 @@ Dazu zwei Bausteine in den Formen der härteren Familien:
 
 | Zeichen | Teil | was es ist |
 |---|---|---|
-| `T` | Halbzeit | Die Trommeln (Spuren 0 – 3) spielen halb so schnell, **das Tempo bleibt**. Jeder Trommelschlag rückt auf die doppelte Stelle, was darüber hinausragt, fällt weg; Bass, Melodie und Stab laufen in ihrem Raster weiter. In **Tekk und Psytrance** bleibt die **Snare** im Raster stehen (Verbot „Halbtakt-Snare“, `generator.HALBZEIT_SNARE_BLEIBT`); nur Kick, Hats und Percussion gehen dort auf halbe Zeit. Umgesetzt als **eigenes Muster** und ausdrücklich nicht über das Tempo: auf der Bühne kommt der Takt von der TR-8S, da lässt sich die Geschwindigkeit nicht für einen Teil halbieren. Der Platz kommt aus dem Haupt-Vorrat (1, 4 oder 5), damit D3 und D4 zum Kopieren frei bleiben und D2 der Überraschung gehört. |
+| `T` | Halbzeit | Die Trommeln (Spuren 0 – 3) spielen halb so schnell, **das Tempo bleibt**. Jeder Trommelschlag rückt auf die doppelte Stelle, was darüber hinausragt, fällt weg; **Der Aufbau bleibt unter dem Drop (ab 1.72).** Läuft die Linie in einer Aufbau-Variation deutlich dichter als im Schnitt
+der vollen Variationen, spielt sie leiser (`generator.aufbau_zaehmen`, Faktor `AUFBAU_LINIE_LEISER`). Eine durchlaufende helle
+Linie ist sonst lauter als ein Drop aus Kick, Bass und ein paar Linientönen – und der Drop soll der lauteste Augenblick sein.
+
+Bass, Melodie und Stab laufen in ihrem Raster weiter. In **Tekk und Psytrance** bleibt die **Snare** im Raster stehen (Verbot „Halbtakt-Snare“, `generator.HALBZEIT_SNARE_BLEIBT`); nur Kick, Hats und Percussion gehen dort auf halbe Zeit. Umgesetzt als **eigenes Muster** und ausdrücklich nicht über das Tempo: auf der Bühne kommt der Takt von der TR-8S, da lässt sich die Geschwindigkeit nicht für einen Teil halbieren. Der Platz kommt aus dem Haupt-Vorrat (1, 4 oder 5), damit D3 und D4 zum Kopieren frei bleiben und D2 der Überraschung gehört. |
 | `L` | Loch | Der Break (Platz 3) trägt ohnehin keine Kick; hier fallen zusätzlich Hats und Percussion weg. Übrig bleiben Fläche, Stab und FX. |
 
 Die Formen **Einbruch**, **Das Loch** und **Schleppe** nutzen sie. Die wirklich ruhigen Stile (Ambient-Techno, Downtempo, Dub,

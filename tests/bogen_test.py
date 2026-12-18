@@ -107,6 +107,15 @@ def summe(p):
         alle ihre Schläge (5 statt 2 bzw. 6 statt 3), und die Hats ändern in vier Würfen nur ihren **Versatz** – der
         Groove-Wächter (groove_entzerren) weicht dem neuen Nachbarn aus. Kette, Akkorde, Tonart, Längen und alle
         übrigen zwölf Muster sind Schritt für Schritt gleich.
+    Ab 1.72 noch einmal neu gezogen, weil eine dichte Linie im Aufbau jetzt leiser spielt (generator.aufbau_zaehmen – sonst war
+    der Aufbau der lauteste Augenblick des Liedes, lauter als der Drop; tests/liedteil_test.py). Beleg über genau diese 216 Würfe:
+      * Mit stillgelegter Regel (AUFBAU_LINIE_LEISER = 1.0) sind **216 von 216** Würfen Wert für Wert die von 1.71 – es gibt
+        keine zweite Ursache.
+      * 106 der 216 Würfe sind auch ohne das Stilllegen unverändert. In den 110 anderen ändert sich **ausschließlich die
+        Anschlagstärke** von 1459 Tönen, und zwar immer nach unten; Noten, Lagen und Zeiten bleiben, wie sie waren.
+      * Berührt sind nur die beiden Aufbau-Variationen (Platz 9 in 29, Platz 12 in 90 Würfen) und darin nur die Linie und die
+        Stabs (Spur 5 und 6). Kein Trommel-Schlag, keine Kette, keine Tonart.
+
     Ab 1.71 neu gezogen. Zwei Dinge haben sich geändert, und **nur** diese zwei:
       1. Die Tonleiter kommt aus einer Gewichtstabelle je Stil (generator.LEITER_FAMILIE / LEITER_STIL), und vier Leitern sind
          dazugekommen (Lokrisch, Doppelharmonisch, Ganzton, Mixolydisch).

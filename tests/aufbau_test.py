@@ -199,6 +199,52 @@ generator.kette_ab_hier(q, 3, 2, saat=4711)
 nachher = [[list(s) if s else None for s in sp] for sp in q["muster"][q["halbzeit"]]["spuren"]]
 pruef(vorher == nachher, "„Kette ab hier neu“ baut kein Muster um (der vordere Teil der Kette spielt es weiter)")
 
+# ------------------------------------------------------------------------------------------------------
+print("5. Der Aufbau bleibt unter dem Drop")
+
+# Läuft die Linie im Aufbau deutlich dichter als die in den vollen Variationen, spielt sie leiser (generator.aufbau_zaehmen).
+# Sonst ist der Aufbau der lauteste Augenblick des Liedes – lauter als der Drop, auf den er zuläuft. Hörbar geprüft wird das
+# in tests/liedteil_test.py; hier geht es um das Muster selbst.
+_leiser = generator.AUFBAU_LINIE_LEISER
+n_gezaehmt, ok_noten, ok_leiser, ok_sonst = 0, True, True, True
+try:
+    for stil in ("Psytrance", "Dark Psy", "Hi-Tech", "Psycore", "Tekk", "Hardtekk", "Techno", "Synthwave"):
+        for saat in (3, 21, 27):
+            generator.AUFBAU_LINIE_LEISER = 1.0                      # neutral: nichts wird leiser gemacht
+            roh = generator.erzeugen(stil, saat=saat)
+            generator.AUFBAU_LINIE_LEISER = _leiser
+            p_ = generator.erzeugen(stil, saat=saat)
+            for nr in generator.AUFBAU_PLAETZE:
+                for t_ in (5, 6):
+                    a = roh["muster"][nr]["spuren"][t_][:roh["muster"][nr]["len"]]
+                    b = p_["muster"][nr]["spuren"][t_][:p_["muster"][nr]["len"]]
+                    # Noten, Lagen und Zeiten bleiben gleich – nur die Anschlagstärke darf anders sein
+                    ok_noten &= [None if x is None else list(x)[1:] for x in a] == [None if x is None else list(x)[1:] for x in b]
+                    for x, y in zip(a, b):
+                        if x and y:
+                            ok_leiser &= list(y)[0] <= list(x)[0]
+                            if list(y)[0] < list(x)[0]:
+                                n_gezaehmt += 1
+            # außerhalb der Aufbau-Plätze rührt die Regel nichts an
+            for nr in range(13):
+                if nr in generator.AUFBAU_PLAETZE:
+                    continue
+                ok_sonst &= roh["muster"][nr]["spuren"] == p_["muster"][nr]["spuren"]
+finally:
+    generator.AUFBAU_LINIE_LEISER = _leiser
+pruef(n_gezaehmt > 0, f"dichte Linien im Aufbau spielen leiser ({n_gezaehmt} Töne in 24 Würfen)")
+pruef(ok_noten, "dabei bleiben Noten, Lagen und Zeiten unberührt – nur die Anschlagstärke geht zurück")
+pruef(ok_leiser, "kein Ton im Aufbau wird dadurch lauter")
+pruef(ok_sonst, "die übrigen elf Variationen bleiben Schritt für Schritt gleich")
+
+# und die Regel greift nur, wenn die Linie wirklich dichter läuft als im Drop
+p_ = generator.erzeugen("Psytrance", saat=21)
+def _dichte(pp, nr, t_):
+    n_ = max(1, int(pp["muster"][nr]["len"] or 0))
+    return sum(1 for x in pp["muster"][nr]["spuren"][t_][:n_] if x) / (n_ / 16.0)
+d_drop = sum(_dichte(p_, nr, 5) for nr in generator.DROP_PLAETZE) / len(generator.DROP_PLAETZE)
+pruef(_dichte(p_, 12, 5) > d_drop, "im geprüften Wurf läuft die Linie im zweiten Aufbau dichter als im Schnitt der vollen Variationen")
+
 print()
 if fehler:
     print(f"{len(fehler)} Fehler:")
