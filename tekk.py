@@ -3445,17 +3445,7 @@ class App:
         def glob_zeile(key):
             return {"text": M.GLOBAL_REGLER[key][0], "wert": lambda key=key: self.glob_text(key), "dreh": lambda d, key=key: self.glob_aendern(key, d * 2)}
         z += eingang.menue_zeilen(self, glob_zeile, self.pegel_malen)   # gut sichtbar weit oben (ab 1.37): an/aus, Lautstärke, Pegel
-        z += [{"kopf": True, "text": "Radio – würfelt von selbst weiter"},
-              {"text": "📻 Radio ▸", "farbe": B.GOLD2, "wert": lambda: ("läuft · " + radio.rest_text(self)) if radio.an(self) else "aus",
-               "ok": lambda: (self.radio_zeigen(), setattr(self, "liste", None))},
-              {"text": "Radio an / aus", "wert": lambda: "an" if radio.an(self) else "aus", "ok": lambda: radio.umschalten(self)},
-              {"text": "Sender …", "wert": lambda: radio.sender(e)[1], "ok": self.radio_sender_liste},
-              {"text": "Wechsel alle", "wert": lambda: f"{radio.minuten(e)} min", "dreh": lambda d: self.radio_einst("radio_min")},
-              {"text": "Gewechselt wird", "wert": lambda: radio.WANN_TEXT[radio.wann(e)], "dreh": lambda d: self.radio_einst("radio_wann")},
-              {"text": "Tonart halten (für die Handpan)", "wert": lambda: "an" if e.get("radio_tonart", True) else "aus", "dreh": lambda d: self.radio_einst("radio_tonart")},
-              {"text": "Tempo", "wert": lambda: radio.TEMPO_TEXT[radio.tempo_art(e)], "dreh": lambda d: self.radio_einst("radio_tempo")},
-              {"text": "Nur spielen, was gefällt", "wert": lambda: "an" if e.get("radio_nur_gut") else "aus", "dreh": lambda d: self.radio_einst("radio_nur_gut")},
-              {"kopf": True, "text": "Projekt"},
+        z += [{"kopf": True, "text": "Projekt"},
              {"text": "Speichern", "wert": lambda: self.projekt.get("datei", "noch ohne Namen"), "ok": self.speichern},
              {"text": "Als neues Projekt speichern", "ok": lambda: self.speichern(True)},
              {"text": "Laden … (eigene Projekte und Werk-Presets)", "ok": self.laden_liste},
@@ -3468,6 +3458,16 @@ class App:
         for name, cmd, datei in PROGRAMME:
             if datei is None or os.path.exists(datei) or not os.path.exists("/zynthian"):
                 z.append({"text": name, "farbe": B.GOLD2, "ok": lambda cmd=cmd, name=name: self.programm(cmd, name)})
+        z += [{"kopf": True, "text": "Radio – würfelt von selbst weiter"},
+              {"text": "📻 Radio ▸", "farbe": B.GOLD2, "wert": lambda: ("läuft · " + radio.rest_text(self)) if radio.an(self) else "aus",
+               "ok": lambda: (self.radio_zeigen(), setattr(self, "liste", None))},
+              {"text": "Radio an / aus", "wert": lambda: "an" if radio.an(self) else "aus", "ok": lambda: radio.umschalten(self)},
+              {"text": "Sender …", "wert": lambda: radio.sender(e)[1], "ok": self.radio_sender_liste},
+              {"text": "Wechsel alle", "wert": lambda: f"{radio.minuten(e)} min", "dreh": lambda d: self.radio_einst("radio_min")},
+              {"text": "Gewechselt wird", "wert": lambda: radio.WANN_TEXT[radio.wann(e)], "dreh": lambda d: self.radio_einst("radio_wann")},
+              {"text": "Tonart halten (für die Handpan)", "wert": lambda: "an" if e.get("radio_tonart", True) else "aus", "dreh": lambda d: self.radio_einst("radio_tonart")},
+              {"text": "Tempo", "wert": lambda: radio.TEMPO_TEXT[radio.tempo_art(e)], "dreh": lambda d: self.radio_einst("radio_tempo")},
+              {"text": "Nur spielen, was gefällt", "wert": lambda: "an" if e.get("radio_nur_gut") else "aus", "dreh": lambda d: self.radio_einst("radio_nur_gut")}]
         z += mastering.menue_zeilen(self)
         z += [{"kopf": True, "text": "Klingt wie ein fertiges Lied (gilt sofort)"}]
         for key_, werte_ in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG)):
