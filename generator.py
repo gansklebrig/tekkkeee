@@ -2755,13 +2755,23 @@ LAENGE_WUERFEL = {
 }
 
 
-def _laenge_faktor(r, rolle, lang, zug):
+# In den ruhigen Stilen, den Wellen und Dub wird ein voller Teil nie **länger** gewürfelt, nur kürzer. Gemessen
+# (tests/abgleich_test.py, Ambient-Techno Saat 27): ein Höhepunkt von 32 statt 16 Takten hebt die Präsenz im gemessenen
+# Ausschnitt um 1,3 dB und schiebt den Stil aus seinem Korridor. Diese Stile leben nicht davon, lange auf dem Gipfel zu
+# stehen – ein Ambient-Techno-Stück, das 24 oder 32 Takte am Stück voll dasteht, ist keins mehr. Die anderen Rollen werden
+# dort ganz normal gewürfelt, die Vielfalt im Aufbau bleibt also.
+DROP_NICHT_LAENGER = ("ruhig", "welle", "dub")
+
+
+def _laenge_faktor(r, rolle, lang, zug, fam=None):
     """Der Längen-Faktor eines Teils, in der Reihenfolge, in der er versucht wird (der erste, der aufs Raster passt, gilt).
 
     lang: `form_lang` des Charakters (erzählende Charaktere mögen lange Teile, knappe kurze).
     zug:  wie weit das Lied bisher über oder unter seiner gedachten Länge liegt (< 1 zu kurz, > 1 zu lang). Damit zieht sich
           ein Lied, das schon aus dem Ruder läuft, von selbst wieder zusammen – sonst käme irgendwann ein Zwölf-Minuten-Wurf."""
     v = LAENGE_WUERFEL.get(rolle) or LAENGE_WUERFEL["groove"]
+    if rolle == "drop" and fam in DROP_NICHT_LAENGER:
+        v = [(f, w) for f, w in v if f <= 1.0]
     gew = []
     for f, w in v:
         w *= lang if f > 1.0 else (1.0 / lang if f < 1.0 else 1.0)
@@ -2792,6 +2802,82 @@ HALBZEIT_FAMILIEN = ("tekk", "techno", "psy", "core", "welle")
 # Die Halbzeit sitzt nie auf dem ersten Haupt-Platz (A2): der trägt die Handschrift des Stils – daran erkennt man ihn, und
 # darauf schauen die Stil-Prüfungen. Sie nimmt B1 oder B2.
 HALBZEIT_PLAETZE = (4, 5)
+
+
+# ---- Der Kick-Charakter (ab 1.70) ----
+# Bei Tekk und Hardtekk ist die Kick das Genre, und bei Psy entscheidet sie über den Sog. Bis 1.69 wurden je Wurf nur das
+# Sample und die Stimmung gewürfelt – Ausklang, Zerre, Sub, Fett, Nachklang und Akzent standen je Stil **fest**. Zwei Würfe
+# desselben Stils hatten damit dieselbe Kick, nur mit einem anderen Sample darunter. Hier bekommt jeder Wurf einen benannten
+# Kick-Charakter, der an diesen Reglern dreht – als Faktor bzw. Zuschlag auf das, was der Stil vorgibt, nicht als fester Wert:
+# die Handschrift des Stils bleibt, sie bekommt nur eine Ausprägung.
+# Der Feinschliff (schliff._kick_mass) misst danach die Kick und zieht ihren Pegel zurecht – der Charakter hebt also nie die
+# Lautheit des Tracks, er ändert die Form des Schlags.
+# Der Ausklang wird nur **gekürzt**, nie verlängert: der Feinschliff setzt ihn so, dass die Kick nicht länger klingt als ihr
+# Platz im Takt (schliff._kick_mass), und diese Grenze ist hart. Das „lange“ Gefühl macht darum der Nachklang (rel), nicht der
+# Ausklang. (Die erste Fassung multiplizierte den Ausklang vor dem Feinschliff und hob ihn damit von 0,35 auf 0,82 – gemessen
+# fiel Dark Psy dadurch auf −29,1 dB Höhen, weil die Kick den ganzen Raum zudeckte.)
+KICK_ARTEN = {
+    "Brett":    dict(decay=1.00, drive=0.10, sub=0.30, fat=0.18, rel=1.8, accent=0.04, text="lang und breit, mit Sub darunter"),
+    "Nagel":    dict(decay=0.72, drive=0.14, sub=0.00, fat=0.00, rel=0.7, accent=0.10, text="kurz und hart, viel Klick"),
+    "Pumpe":    dict(decay=1.00, drive=0.00, sub=0.34, fat=0.10, rel=1.6, accent=0.00, text="weich und tief, sie pumpt mehr als sie schlägt"),
+    "Knüppel":  dict(decay=0.88, drive=0.18, sub=0.10, fat=0.22, rel=0.9, accent=0.08, text="verzerrt und fett, mitten ins Gesicht"),
+    "Trocken":  dict(decay=0.78, drive=0.04, sub=0.00, fat=0.00, rel=0.8, accent=0.02, text="trocken, ohne Nachklang"),
+    "Rund":     dict(decay=1.00, drive=0.02, sub=0.16, fat=0.08, rel=1.2, accent=0.00, text="rund und satt, nichts sticht heraus"),
+    "Spitz":    dict(decay=0.70, drive=0.08, sub=0.00, fat=0.00, rel=0.7, accent=0.12, text="spitz und schnell – macht Platz für den Bass"),
+    "Tief":     dict(decay=1.00, drive=0.00, sub=0.32, fat=0.06, rel=1.4, accent=0.00, text="tief und lang, sie trägt den Raum"),
+}
+KICK_VORRAT = {
+    "tekk":   [("Brett", 26), ("Knüppel", 24), ("Nagel", 20), ("Trocken", 14), ("Rund", 10), ("Pumpe", 6)],
+    "techno": [("Rund", 28), ("Trocken", 22), ("Brett", 18), ("Pumpe", 16), ("Nagel", 10), ("Knüppel", 6)],
+    "psy":    [("Spitz", 30), ("Trocken", 24), ("Nagel", 18), ("Tief", 14), ("Rund", 10), ("Brett", 4)],
+    "core":   [("Nagel", 28), ("Spitz", 24), ("Knüppel", 20), ("Trocken", 16), ("Brett", 8), ("Rund", 4)],
+    "ruhig":  [("Rund", 30), ("Tief", 26), ("Pumpe", 22), ("Trocken", 14), ("Brett", 8)],
+    "welle":  [("Rund", 28), ("Trocken", 24), ("Tief", 20), ("Pumpe", 16), ("Nagel", 12)],
+    "hiphop": [("Tief", 30), ("Rund", 24), ("Trocken", 20), ("Pumpe", 16), ("Brett", 10)],
+    "dub":    [("Tief", 34), ("Rund", 26), ("Pumpe", 24), ("Trocken", 16)],
+}
+
+
+# Wie weit der Charakter an der Kick drehen darf. Bei Psy und Psycore ist der Korridor des Genres eng und die Kick trägt dort
+# fast die ganze Tiefe: schon ein halber Schritt mehr Sub oder Zerre schiebt über den Begrenzer die oberen Bänder nach unten
+# (gemessen: Dark Psy Saat 21 fiel auf −29,2 dB Höhen, Psycore auf −26,3 dB Präsenz). Dort wirkt der Charakter darum nur halb
+# so weit – hörbar bleibt er trotzdem, weil Ausklang und Nachklang mitgehen.
+# Wie weit der Charakter an der Kick drehen darf. Bei Psy und Psycore trägt die Kick fast die ganze Tiefe des Tracks und der
+# Korridor des Genres ist eng – dort wirkt er etwas zurückhaltender.
+KICK_STAERKE = {"psy": 0.7, "core": 0.7, "tekk": 1.0, "techno": 0.9, "ruhig": 0.8, "welle": 0.8, "hiphop": 0.8, "dub": 0.7}
+
+
+def kick_charakter(p, stil, r):
+    """Dem Wurf einen benannten Kick-Charakter geben (dreht nur an Spur 0). → der Name (oder None)
+
+    Eine Kick, die der Nutzer **mit ihren Einstellungen** gut bewertet hat, bleibt unangetastet: „gut“ heißt in dieser Maschine,
+    dass genau diese Werte wiederkommen (geschmack.einstellung). Ein Charakter, der sie danach überschriebe, machte das
+    Versprechen kaputt (tests/kern_test.py: „gut mit Einstellungen“)."""
+    try:
+        k_ = geschmack.kennung_fuer(p["spuren"][0]) if hasattr(geschmack, "kennung_fuer") else (p["spuren"][0].get("eigen") or "")
+        if k_ and geschmack.einstellung(k_, 0):
+            p["kick_art"] = None
+            return None
+    except Exception:                                      # pragma: no cover
+        pass
+    fam = bau_familie(stil)
+    v = KICK_VORRAT.get(fam) or KICK_VORRAT["tekk"]
+    name = r.choices([n for n, _ in v], [w for _, w in v])[0]
+    a = KICK_ARTEN[name]
+    st = float(KICK_STAERKE.get(fam, 0.8))
+    q = p["spuren"][0]["p"]
+
+    def mal(wert, f):                                  # Faktor zur Stärke hin abschwächen (1,35 bei halber Stärke → 1,175)
+        return 1.0 + (f - 1.0) * st
+
+    q["decay"] = round(max(0.02, min(1.0, float(q.get("decay", 0.5)) * mal(0, a["decay"]))), 3)
+    q["drive"] = round(max(0.0, min(0.62, float(q.get("drive", 0.1)) + a["drive"] * st)), 3)
+    q["sub"] = round(max(0.0, min(0.5, float(q.get("sub", 0.0)) + a["sub"] * st)), 3)
+    q["fat"] = round(max(0.0, min(0.4, float(q.get("fat", 0.0)) + a["fat"] * st)), 3)
+    q["rel"] = round(max(0.0, min(1.0, float(q.get("rel", 0.1)) * mal(0, a["rel"]))), 3)
+    q["accent"] = round(max(0.0, min(1.0, float(q.get("accent", 0.6)) + a["accent"] * st)), 3)
+    p["kick_art"] = name
+    return name
 
 
 def besonderes_waehlen(r, stil):
@@ -2844,18 +2930,26 @@ def form_waehlen(r, stil, art="Klassisch", vermeiden=(), reg=None, halbzeit=None
 #   Loch („L“)      Der Break ohne alles: Platz 3 trägt ohnehin keine Kick, hier fallen zusätzlich die Hats weg. Übrig bleiben
 #                   Fläche, Stab und FX – das Loch, auf das ein Dark-Psy-Satz zuläuft.
 HALBZEIT_SPUREN = (0, 1, 2, 3)                         # Kick, Snare, Hats, Percussion – alles Tonale bleibt im Raster
+# Zwei Stile verbieten die Halbtakt-Snare ausdrücklich (genres.py: Tekk, Psytrance – dort gehört die Snare auf Zwei und Vier
+# bzw. auf die Off-Beats, und eine Snare auf der Drei klingt sofort nach einem anderen Genre). Dort bleibt die Snare im
+# Raster stehen, während Kick, Hats und Percussion auf halbe Zeit gehen: der Teppich wird weit, die Snare treibt weiter.
+# tests/genre_identitaet_test.py prüft, dass diese Liste zum Verbot in genres.py passt.
+HALBZEIT_SNARE_BLEIBT = ("Tekk", "Psytrance")
 
 
-def _halbzeit(p, platz):
+def _halbzeit(p, platz, stil=None):
     """Die Trommeln auf Platz „platz“ auf halbe Zeit bringen: jeder Trommelschlag rückt auf die doppelte Position, was danach
-    über das Muster hinausragt, fällt weg. Der erste Schlag jeder Spur bleibt, wo er ist."""
+    über das Muster hinausragt, fällt weg. Der erste Schlag jeder Spur bleibt, wo er ist.
+
+    In den Stilen aus HALBZEIT_SNARE_BLEIBT bleibt die Snare, wo sie ist – ihre Lage ist dort die Handschrift des Genres."""
     if platz is None or not (0 <= int(platz) < len(p.get("muster") or [])):
         return
     mu = p["muster"][int(platz)]
     n_ = int(mu.get("len") or 0)
     if n_ <= 0:
         return
-    for t_ in HALBZEIT_SPUREN:
+    spuren = tuple(t for t in HALBZEIT_SPUREN if not (t == 1 and (stil or p.get("stil")) in HALBZEIT_SNARE_BLEIBT))
+    for t_ in spuren:
         alt = list(mu["spuren"][t_][:n_])
         neu = [None] * n_
         for i, s_ in enumerate(alt):
@@ -3007,7 +3101,7 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
         fak = 1.0
         if roh and not hat_aufbau:
             zug = (ist_ges / float(soll_bis)) if soll_bis > 0 else 1.0
-            for f in _laenge_faktor(r, rolle, lang_ch, zug):
+            for f in _laenge_faktor(r, rolle, lang_ch, zug, bau_familie(stil)):
                 summe = sum(max(2, 2 * int(round(t * f * dehn.get(rolle, 1.0) / 2.0))) for z_, t in steine if not isinstance(z_, int))
                 summe += sum(t for z_, t in steine if isinstance(z_, int))
                 if summe in TEIL_LAENGEN:
@@ -4787,9 +4881,10 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
             p.pop("textur", None)
     if schliff is not None:
         schliff.fertig(p, stil, saat)                  # Feinschliff: Kick-Maß, Pegel je Rolle, Platz im Spektrum, Raum (schliff.py)
+    kick_charakter(p, stil, random.Random(f"{stil}/{saat}/kickart"))   # (ab 1.70) nach dem Feinschliff: dessen Ausklang-Grenze gilt
     spielweisen(p, stil, saat, bann=False)
     if p.get("halbzeit") is not None:                  # (ab 1.68) erst ganz am Schluss: davor darf der Platz wie ein Hauptteil entstehen
-        _halbzeit(p, p["halbzeit"])
+        _halbzeit(p, p["halbzeit"], stil)
     if p.get("loch"):
         _loch(p)
     synth_bann(p)                                      # (ab 1.46) der Bann gilt am Endzustand: nach Schliff, Bogen, zweiter Stimme, Filterfahrten

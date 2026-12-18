@@ -194,6 +194,13 @@ for stil_ in ("Tekk", "Psytrance", "Dark Psy"):
             lauter.append(i_["spuren"][5]["p"]["vol"] / max(0.01, i_["spuren"][0]["p"]["vol"]))
 pruef(lauter and sum(lauter) / len(lauter) >= 0.45, f"Instrumente: die Melodie-Aufnahme steht im Mittel bei {sum(lauter) / max(1, len(lauter)):.2f} des Kick-Pegels (vorher um 0,3)")
 
+# ------------------------------------------------------------------------------------------------------
+# Die Liste in generator.HALBZEIT_SNARE_BLEIBT muss zum Verbot in genres.py passen: wo die Halbtakt-Snare
+# verboten ist, darf die Halbzeit die Snare nicht mitnehmen (sonst steht sie genau auf der Drei).
+verbietet = {stil for stil, pr in genres.PROFILE.items() if any(t == "Halbtakt-Snare" for t, _ in pr.get("verbote", []))}
+pruef(verbietet and verbietet == set(generator.HALBZEIT_SNARE_BLEIBT),
+      f"die Halbzeit lässt die Snare genau dort stehen, wo das Genre die Halbtakt-Snare verbietet ({', '.join(sorted(verbietet))})")
+
 print(f"({time.time() - t0:.1f} s)")
 if fehler:
     print(f"Genre-Identität: {len(fehler)} Fehler")

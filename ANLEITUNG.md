@@ -3811,6 +3811,11 @@ nicht: auf der Bühne kommt der Takt von der TR-8S, da lässt sich die Geschwind
 ein eigenes Muster – es kommt aus dem Haupt-Vorrat (A2, B1 oder B2), damit die freien Plätze D3 und D4 zum Kopieren frei
 bleiben und D2 der Überraschung gehört.
 
+In **Tekk und Psytrance** bleibt dabei die **Snare stehen, wo sie war**: dort verbietet das Genre die Snare auf der Drei
+(in Tekk gehört der Clap auf Zwei und Vier, in Psytrance auf die Off-Beats), und eine Halbzeit mit halbierter Snare klingt
+auf der Stelle nach einem anderen Stil. Kick, Hats und Percussion gehen trotzdem auf halbe Zeit – der Teppich wird weit,
+die Snare treibt weiter. In allen anderen Stilen geht die ganze Trommelgruppe mit.
+
 **3. Das Loch.** Der Breakdown trug nie eine Kick; hier fallen zusätzlich **Hats und Percussion** weg. Übrig bleiben Fläche,
 Stab und FX – das Loch, auf das ein Dark-Psy-Satz zuläuft, und aus dem der Gipfel kommt.
 
@@ -3856,4 +3861,45 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 1.68. Die Bass-Spur selbst ändert sich in 15 Würfen – und zwar ausschließlich in Ambient-Techno, Downtempo, Dub-Techno,
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
+
+## Neu in Version 1.70 – jede Kick hat einen Charakter
+
+Bei Tekk und Hardtekk **ist** die Kick das Genre, und bei Dark Psy entscheidet sie über den Sog. Bis 1.69 wurden je Wurf aber
+nur das Sample und die Stimmung gewürfelt – Ausklang, Zerre, Sub, Fett, Nachklang und Akzent standen je Stil **fest**. Zwei
+Würfe desselben Stils hatten damit dieselbe Kick, nur mit einem anderen Sample darunter.
+
+Jetzt bekommt jeder Wurf einen benannten Kick-Charakter, der an genau diesen Reglern dreht:
+
+| | wie sie klingt |
+|---|---|
+| **Brett** | lang und breit, mit Sub darunter |
+| **Nagel** | kurz und hart, viel Klick |
+| **Pumpe** | weich und tief, sie pumpt mehr als sie schlägt |
+| **Knüppel** | verzerrt und fett, mitten ins Gesicht |
+| **Trocken** | trocken, ohne Nachklang |
+| **Rund** | rund und satt, nichts sticht heraus |
+| **Spitz** | spitz und schnell – macht Platz für den Bass |
+| **Tief** | tief und lang, sie trägt den Raum |
+
+Jede Stil-Familie greift zu ihren eigenen: Tekk zu Brett, Knüppel und Nagel, Psy zu Spitz und Trocken, die ruhigen Stile und
+Dub zu Tief, Rund und Pumpe. Der Charakter setzt dabei keine festen Werte, sondern dreht an dem, was der Stil vorgibt – die
+Handschrift bleibt, sie bekommt nur eine Ausprägung. Er steht in der Wurfkarte unter „Kick".
+
+Zwei Dinge daran, die so sein müssen:
+
+* Der Charakter läuft **nach dem Feinschliff**. Der setzt den Ausklang so, dass die Kick nicht länger klingt als ihr Platz im
+  Takt – diese Grenze ist hart und gilt weiter. Der Ausklang wird darum nur gekürzt, nie verlängert; das „lange" Gefühl macht
+  der Nachklang. (Die erste Fassung drehte vor dem Feinschliff und hob den Ausklang von 0,35 auf 0,82 – gemessen fiel Dark Psy
+  dadurch auf −29,1 dB Höhen, weil die Kick den ganzen Raum zudeckte.)
+* Bei Psy und Psycore wirkt er etwas zurückhaltender: dort trägt die Kick fast die ganze Tiefe, und der Korridor des Genres
+  ist eng.
+
+**Dazu eine Korrektur am gewürfelten Aufbau aus 1.68:** In den ruhigen Stilen, den Wellen und Dub wird ein voller Teil nie
+mehr **länger** gewürfelt, nur kürzer. Gemessen (Ambient-Techno Saat 27): ein Höhepunkt von 32 statt 16 Takten hebt die
+Präsenz um 1,3 dB und schiebt den Stil aus seinem Korridor – und ein Ambient-Techno-Stück, das 32 Takte am Stück voll
+dasteht, ist keins mehr. Alle anderen Teile werden dort weiter ganz normal gewürfelt.
+
+Nachgeprüft über alle 18 Stile × 3 Saaten: **kein einziges Muster und kein globaler Wert** ändert sich durch 1.70. Geändert
+haben sich nur die Regler der Kick-Spur und – in Ambient-Techno, Downtempo, Dub-Techno, Synthwave und Darkwave – der Aufbau.
+Der Mess-Abgleich je Genre ist über alle 18 Stile grün.
 

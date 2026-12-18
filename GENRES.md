@@ -220,19 +220,29 @@ Takts** bleibt stehen; Akzente rücken nur halb so weit; und mehr als **±16 %**
 Stils** wird nicht gedreht – die Handschrift-Regeln oben („Swing“, „kein Swing“) bleiben damit unberührt. Die Handschrift
 steht in der Wurfkarte in der Zeile „Groove“.
 
+### Der Kick-Charakter (ab 1.70, `generator.KICK_ARTEN`)
+
+Acht benannte Ausprägungen – Brett · Nagel · Pumpe · Knüppel · Trocken · Rund · Spitz · Tief – je Familie verschieden
+gewichtet (`KICK_VORRAT`). Sie drehen an Ausklang, Zerre, Sub, Fett, Nachklang und Akzent der Kick-Spur, als Faktor bzw.
+Zuschlag auf das, was der Stil vorgibt, nicht als fester Wert. Zwei Regeln: der Charakter läuft **nach** dem Feinschliff
+(dessen Ausklang-Grenze ist hart, der Ausklang wird darum nur gekürzt), und bei Psy und Psycore wirkt er zurückhaltender
+(`KICK_STAERKE`) – dort trägt die Kick fast die ganze Tiefe des Tracks.
+
 ### Gewürfelter Aufbau, Halbzeit und Loch (ab 1.68)
 
 Die **Länge jedes Liedteils** wird je Wurf gewürfelt (`generator.LAENGE_WUERFEL`), muss aber auf dem Raster der üblichen
 Teil-Längen landen (`generator.TEIL_LAENGEN` = 4/8/12/16/24/32/48 Takte) – sonst liefe sie quer zur Lied-Kette und zu den
 Bögen. Wie gern eine Rolle gedehnt wird, steht je Rolle in der Tabelle (ein Drop wird eher länger, ein Intro auch mal halb so
 lang); der Charakter zieht über `form_lang` mit, und ein Lied, das schon zu lang geworden ist, zieht sich von selbst wieder
-zusammen.
+zusammen. In den ruhigen Stilen, den Wellen und Dub wird ein **voller Teil nie länger** gewürfelt, nur kürzer
+(`DROP_NICHT_LAENGER`, ab 1.70) – dort hebt ein doppelt so langer Höhepunkt die Präsenz über den Korridor des Genres, und
+musikalisch ist er dort ohnehin falsch.
 
 Dazu zwei Bausteine in den Formen der härteren Familien:
 
 | Zeichen | Teil | was es ist |
 |---|---|---|
-| `T` | Halbzeit | Die Trommeln (Spuren 0 – 3) spielen halb so schnell, **das Tempo bleibt**. Jeder Trommelschlag rückt auf die doppelte Stelle, was darüber hinausragt, fällt weg; Bass, Melodie und Stab laufen in ihrem Raster weiter. Umgesetzt als **eigenes Muster** und ausdrücklich nicht über das Tempo: auf der Bühne kommt der Takt von der TR-8S, da lässt sich die Geschwindigkeit nicht für einen Teil halbieren. Der Platz kommt aus dem Haupt-Vorrat (1, 4 oder 5), damit D3 und D4 zum Kopieren frei bleiben und D2 der Überraschung gehört. |
+| `T` | Halbzeit | Die Trommeln (Spuren 0 – 3) spielen halb so schnell, **das Tempo bleibt**. Jeder Trommelschlag rückt auf die doppelte Stelle, was darüber hinausragt, fällt weg; Bass, Melodie und Stab laufen in ihrem Raster weiter. In **Tekk und Psytrance** bleibt die **Snare** im Raster stehen (Verbot „Halbtakt-Snare“, `generator.HALBZEIT_SNARE_BLEIBT`); nur Kick, Hats und Percussion gehen dort auf halbe Zeit. Umgesetzt als **eigenes Muster** und ausdrücklich nicht über das Tempo: auf der Bühne kommt der Takt von der TR-8S, da lässt sich die Geschwindigkeit nicht für einen Teil halbieren. Der Platz kommt aus dem Haupt-Vorrat (1, 4 oder 5), damit D3 und D4 zum Kopieren frei bleiben und D2 der Überraschung gehört. |
 | `L` | Loch | Der Break (Platz 3) trägt ohnehin keine Kick; hier fallen zusätzlich Hats und Percussion weg. Übrig bleiben Fläche, Stab und FX. |
 
 Die Formen **Einbruch**, **Das Loch** und **Schleppe** nutzen sie. Die wirklich ruhigen Stile (Ambient-Techno, Downtempo, Dub,

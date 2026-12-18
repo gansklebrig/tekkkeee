@@ -375,7 +375,7 @@ def _packen(projekt):
 # str/int/float = so ein Wert · [x] = Liste aus x · {…} = Verzeichnis mit diesen Schlüsseln · None erlaubt, wo es dabeisteht.
 _ZAHL = (int, float)
 _FORM = {"name": str, "datei": str, "stil": str, "skala": str, "art": str, "bau": str, "form": str, "spielart": str, "hiphop_art": str, "mastering": str,
-         "spielmethode": str, "zweitstimme": str, "saat": int, "grundton": int, "titel": [str], "formen_zuletzt": [str], "ausreisser": [str], "folge": [int], "kette_teil": [int], "halbzeit": (int, type(None)), "loch": int,
+         "spielmethode": str, "zweitstimme": str, "saat": int, "grundton": int, "titel": [str], "formen_zuletzt": [str], "ausreisser": [str], "folge": [int], "kette_teil": [int], "halbzeit": (int, type(None)), "loch": int, "kick_art": str,
          "kette_teil_zu": [int], "gehalten": [int], "teile": [{"name": str, "rolle": str, "energie": _ZAHL, "takte": int}],
          "melodie": {"art": (str, type(None)), "form": (str, type(None)), "motiv": (str, type(None)), "quelle": (str, type(None)),
                      "text": (str, type(None)), "zitat": (str, type(None)), "anfang": (str, type(None))},

@@ -129,16 +129,29 @@ for (stil, saat), p in alle.items():
 pruef(ok_frei, f"auf einen schon belegten Nachbarschritt zu geht es höchstens {generator.CH_GROOVE_MAX * 0.4:.0f} %")
 
 # tonale Spuren unberührt
-ok_tonal = True
-for (stil, saat), p in alle.items():
-    for t_ in (4, 5, 6):
-        if p["spuren"][t_]["p"].get("typ", 0) < 0.5:
-            continue
-        for mu in p["muster"][:13]:
-            for s in mu["spuren"][t_][:mu["len"]]:
-                if s:
-                    ok_tonal &= (list(s) + [0] * 7)[6] == 0
-pruef(ok_tonal, "Bass, Melodie und Stab bleiben genau (nur Snare, Hats und Percussion grooven)")
+# Nicht „Versatz gleich null“: der Bass-Bogen setzt in Hi-Tech mit Absicht ein Triolen-Raster (bassbogen.py, Stufe „triole“,
+# ±33 %), und das ist dort die Handschrift des Genres. Geprüft wird, was diese Datei zu prüfen hat: dass der Groove des
+# Charakters Bass, Melodie und Stab nicht anfasst. Dazu derselbe Wurf zweimal – einmal mit abgeschaltetem Charakter-Groove.
+_eigen = generator._GROOVE_EIGEN
+ok_tonal, n_tonal = True, 0
+try:
+    generator._GROOVE_EIGEN = ()                       # kein Stil bekommt den Charakter-Groove
+    for (stil, saat) in alle:
+        ohne = generator.erzeugen(stil, saat=saat)
+        mit = alle[(stil, saat)]
+        for t_ in (4, 5, 6):
+            if mit["spuren"][t_]["p"].get("typ", 0) < 0.5:
+                continue
+            for m1, m2 in zip(mit["muster"][:13], ohne["muster"][:13]):
+                a = [list(x) + [0] * 7 if x else None for x in m1["spuren"][t_][:m1["len"]]]
+                b = [list(x) + [0] * 7 if x else None for x in m2["spuren"][t_][:m2["len"]]]
+                n_tonal += sum(1 for x in a if x)
+                if a != b:
+                    ok_tonal = False
+finally:
+    generator._GROOVE_EIGEN = _eigen
+pruef(ok_tonal and n_tonal > 1000, f"Bass, Melodie und Stab bleiben genau, wie sie ohne den Charakter-Groove liegen "
+      f"({n_tonal} Töne geprüft – nur Snare, Hats und Percussion grooven)")
 
 # Maschine bleibt Maschine: die Psy-Familie, Psycore und die Wellen sitzen auf dem Raster – dort rührt der Charakter das
 # Timing nicht an (dasselbe prüft kern_test für Psytrance; hier über alle betroffenen Stile und acht Saaten).

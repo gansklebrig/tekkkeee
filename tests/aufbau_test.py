@@ -93,7 +93,11 @@ dichte = []
 for stil, saat, p in hz_wuerfe:
     mu = p["muster"][p["halbzeit"]]
     n_ = mu["len"]
-    for t_ in generator.HALBZEIT_SPUREN:                           # jeder Trommelschlag ist auf die doppelte Stelle gerückt
+    # Jeder Trommelschlag ist auf die doppelte Stelle gerückt – ausgenommen die Snare in den Stilen, die die Halbtakt-Snare
+    # verbieten (generator.HALBZEIT_SNARE_BLEIBT): dort bleibt sie mit Absicht in ihrem Raster.
+    for t_ in generator.HALBZEIT_SPUREN:
+        if t_ == 1 and stil in generator.HALBZEIT_SNARE_BLEIBT:
+            continue
         ok_kick &= all(i % 2 == 0 for i, s in enumerate(mu["spuren"][t_][:n_]) if s)
     ok_tonal &= any(any(mu["spuren"][t][:n_]) for t in (4, 5, 6))   # Bass, Melodie oder Stab laufen weiter
     andere = [m for m in (1, 4, 5) if m != p["halbzeit"]]
@@ -102,6 +106,28 @@ for stil, saat, p in hz_wuerfe:
             for m in andere) or 1
     dichte.append(a / float(b))
 pruef(ok_kick, f"in der Halbzeit liegt jeder Trommelschlag auf einer geraden Stelle ({len(hz_wuerfe)} Würfe)")
+
+# … und in Tekk und Psytrance behält die Snare ihre Schläge, statt halbiert zu werden (Genre-Verbot „Halbtakt-Snare“).
+# Belegt durch denselben Wurf mit abgeschalteter Ausnahme: dort hat die Snare weniger Schläge.
+_bleibt = generator.HALBZEIT_SNARE_BLEIBT
+ok_snare, n_snare = True, 0
+try:
+    generator.HALBZEIT_SNARE_BLEIBT = ()
+    for stil, saat, p in hz_wuerfe:
+        if stil not in _bleibt:
+            continue
+        n_snare += 1
+        mu = p["muster"][p["halbzeit"]]
+        oh = generator.erzeugen(stil, saat=saat)
+        if oh.get("halbzeit") != p["halbzeit"]:
+            continue
+        mh = oh["muster"][oh["halbzeit"]]
+        voll = sum(1 for s in mu["spuren"][1][:mu["len"]] if s)
+        halb = sum(1 for s in mh["spuren"][1][:mh["len"]] if s)
+        ok_snare &= voll > halb and all(i % 2 == 0 for i, s in enumerate(mh["spuren"][1][:mh["len"]]) if s)
+finally:
+    generator.HALBZEIT_SNARE_BLEIBT = _bleibt
+pruef(ok_snare and n_snare > 0, f"in {', '.join(_bleibt)} behält die Snare in der Halbzeit alle ihre Schläge ({n_snare} Würfe)")
 # Verglichen wird mit dem dichtesten der anderen Hauptteile. Einzelne Würfe kommen nah an 1 heran – dann war der andere
 # Hauptteil selbst schon dünn, nicht die Halbzeit zu dicht. Die harte Zusage ist die Prüfung darüber (jeder Schlag auf einer
 # geraden Stelle); hier zählt der Schnitt über alle Würfe.
@@ -116,13 +142,51 @@ for stil, saat, p in loch_wuerfe:
     ok_loch &= not any(any(mu["spuren"][t][:n_]) for t in (0, 1, 2, 3))
 pruef(ok_loch, f"im Loch schweigen Kick, Snare, Hats und Percussion ({len(loch_wuerfe)} Würfe)")
 
-print("3. Speichern, Laden und „Kette ab hier neu“")
+print("3. Der Kick-Charakter")
+import geschmack                                                       # noqa: E402
+
+geschmack.laden(True)                                                  # mit leerem Geschmack prüfen (sonst halten bewertete Kicks ihre Werte)
+arten, fest = {}, True
+for stil in generator.STIL_NAMEN:
+    namen = set()
+    for saat in range(1, 21):
+        p = generator.erzeugen(stil, saat=saat)
+        namen.add(p.get("kick_art"))
+        q = p["spuren"][0]["p"]
+        fest &= 0.02 <= float(q["decay"]) <= 1.0 and 0.0 <= float(q["drive"]) <= 0.62 and 0.0 <= float(q["sub"]) <= 0.5
+        fest &= 0.0 <= float(q["fat"]) <= 0.4 and 0.0 <= float(q["rel"]) <= 1.0 and 0.0 <= float(q["accent"]) <= 1.0
+    arten[stil] = namen
+pruef(all(x in generator.KICK_ARTEN for v in arten.values() for x in v), "jeder Wurf trägt einen benannten Kick-Charakter")
+pruef(all(len(v) >= 3 for v in arten.values()),
+      f"je Stil kommen mehrere vor (am wenigsten {min(len(v) for v in arten.values())} bei 20 Saaten)")
+pruef(fest, "alle Kick-Regler bleiben in ihren Grenzen")
+pruef(arten["Tekk"] != arten["Downtempo"] and "Spitz" not in arten.get("Dub", set()),
+      "die Familien greifen zu verschiedenen Kicks")
+_k1 = generator.erzeugen("Tekk", saat=7)["spuren"][0]["p"]
+_k2 = generator.erzeugen("Tekk", saat=7)["spuren"][0]["p"]
+pruef(_k1 == _k2, "gleiche Saat = gleiche Kick")
+
+# Eine Kick, die der Nutzer mit ihren Einstellungen gut bewertet hat, rührt der Charakter nicht an – „gut“ heißt, dass genau
+# diese Werte wiederkommen.
+_w0 = generator.erzeugen("Downtempo", saat=21)
+_kk = _w0["spuren"][0]["eigen"]
+_eing = dict(_w0["spuren"][0]["p"], decay=0.33, drive=0.4)
+geschmack.einstellung_merken(_kk, 0, _eing, tune_auto=_w0["spuren"][0]["p"]["tune"], vol_auto=_w0["spuren"][0]["p"]["vol"])
+geschmack.gut(_kk)
+_tr = [w["spuren"][0] for w in (generator.erzeugen("Downtempo", saat=s_) for s_ in range(1, 40)) if w["spuren"][0]["eigen"] == _kk]
+pruef(len(_tr) >= 3 and all(abs(float(q["p"]["decay"]) - 0.33) < 1e-6 and abs(float(q["p"]["drive"]) - 0.4) < 1e-6 for q in _tr),
+      f"eine mit Einstellungen gut bewertete Kick bleibt unangetastet ({len(_tr)} Würfe)")
+geschmack.neutral(_kk)
+geschmack.laden(True)
+
+print("4. Speichern, Laden und „Kette ab hier neu“")
 p = hz_wuerfe[0][2]
 with tempfile.TemporaryDirectory() as ordner:
     pfad = os.path.join(ordner, "probe.json")
     M.speichern(pfad, p)
     q = M.laden(pfad)
 pruef(q.get("halbzeit") == p["halbzeit"], "die Halbzeit übersteht Speichern und Laden")
+pruef(q.get("kick_art") == p.get("kick_art"), "der Kick-Charakter übersteht Speichern und Laden")
 p2 = loch_wuerfe[0][2]
 with tempfile.TemporaryDirectory() as ordner:
     pfad = os.path.join(ordner, "probe2.json")

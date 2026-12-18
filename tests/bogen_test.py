@@ -87,6 +87,26 @@ def summe(p):
     Würfen, und zwar ausschließlich in Ambient-Techno, Downtempo, Dub-Techno, Synthwave und Darkwave – genau den Stilen, deren
     Genre-Prüfungen (tests/melodie_test.py: „der Bass klingt länger und wärmer“, „groove ≥ 95 %“, „keine Zufallstreffer
     zwischen den Bass-Tönen“) vorher fielen.
+    Ab 1.70 neu gezogen, weil in den ruhigen Stilen, den Wellen und Dub ein voller Teil nicht mehr länger gewürfelt wird
+    (generator.DROP_NICHT_LAENGER – sonst deckte der doppelt so lange Höhepunkt den Raum zu, siehe ANLEITUNG „Neu in
+    Version 1.70“). Beleg über genau diese 216 Referenz-Würfe:
+      * Schaltet man **allein die Drop-Grenze** ab (DROP_NICHT_LAENGER = ()), sind **216 von 216** Würfen Wert für Wert die
+        von 1.69 – es gibt also keine zweite Ursache. Der neue Kick-Charakter (generator.KICK_ARTEN) ändert an den Noten
+        nichts: er stellt nur die Regler der Kick-Stimme, und die gehören wie alle Stimmen-Regler nicht zu dieser Prüfsumme.
+      * 162 der 216 Würfe bleiben auch so unverändert. Von den 54 anderen ändert sich **ausschließlich** `kette_n` (die
+        Längen der Lied-Teile); `muster`, `len`, `tlen`, `kette`, `akkorde`, `grundton` und `skala` sind in allen 216 Würfen
+        gleich, der Inhalt der Muster in keinem einzigen Wurf anders.
+      * Betroffen sind genau die fünf Stile mit der neuen Grenze: Ambient-Techno 8, Downtempo 12, Dub-Techno 12,
+        Synthwave 12, Darkwave 10 Würfe.
+    Dazu kommt in 1.70 die zweite Korrektur an der Halbzeit: in Tekk und Psytrance verbietet das Genre die Halbtakt-Snare
+    (genres.py), deshalb bleibt die Snare dort im Raster stehen, während Kick, Hats und Percussion auf halbe Zeit gehen
+    (generator.HALBZEIT_SNARE_BLEIBT). Beleg, wieder über genau diese 216 Würfe:
+      * **206 von 216** Würfen sind davon gar nicht berührt. Die 10 anderen sind genau die 10 Tekk- und Psytrance-Würfe,
+        die überhaupt eine Halbzeit bekommen (Tekk 4, Psytrance 6) – kein weiterer.
+      * Anders ist in ihnen **allein das Muster der Halbzeit** (Platz 4 oder 5, nie ein anderer): dort behält die Snare
+        alle ihre Schläge (5 statt 2 bzw. 6 statt 3), und die Hats ändern in vier Würfen nur ihren **Versatz** – der
+        Groove-Wächter (groove_entzerren) weicht dem neuen Nachbarn aus. Kette, Akkorde, Tonart, Längen und alle
+        übrigen zwölf Muster sind Schritt für Schritt gleich.
     Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),

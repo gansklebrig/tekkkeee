@@ -2697,6 +2697,8 @@ class App:
              # ab 1.59: der Track-Charakter und die Überraschung – damit man weiß, was dieser Wurf anders macht
              {"text": "Charakter", "wert": lambda: (f"{p['charakter']} – {charakter.text(p['charakter'])}" if p.get("charakter") else "–")},
              {"text": "Groove", "wert": lambda: (charakter.groove_text(p["charakter"]) if p.get("charakter") in charakter.CHARAKTERE else "–")},
+             {"text": "Kick", "wert": lambda: (f"{p['kick_art']} – {generator.KICK_ARTEN[p['kick_art']]['text']}"
+                                               if p.get("kick_art") in generator.KICK_ARTEN else "–")},
              {"text": "Besonderes", "wert": lambda: (", ".join(
                  ([f"Halbzeit auf {M.MUSTER_NAMEN[p['halbzeit']]}"] if p.get("halbzeit") is not None else [])
                  + (["Loch (Break ohne Kick und Hats)"] if p.get("loch") else [])) or "–")},
