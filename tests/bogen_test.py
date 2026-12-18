@@ -107,6 +107,11 @@ def summe(p):
         alle ihre Schläge (5 statt 2 bzw. 6 statt 3), und die Hats ändern in vier Würfen nur ihren **Versatz** – der
         Groove-Wächter (groove_entzerren) weicht dem neuen Nachbarn aus. Kette, Akkorde, Tonart, Längen und alle
         übrigen zwölf Muster sind Schritt für Schritt gleich.
+    Ab 1.73 noch einmal neu gezogen: das Leiserspielen geschieht jetzt **vor** den Spielweisen, damit die zweite Stimme der
+    endgültigen Linie folgt (sonst kam beim späteren „Spielweisen neu rechnen“ eine andere zweite Stimme heraus –
+    tests/synth_bann_test.py). Geändert hat sich dadurch nur, dass die zweite Stimme der leiseren Linie folgt; stellt man die
+    Regel still (AUFBAU_LINIE_LEISER = 1.0), tut sie nichts, und der Wurf ist Wert für Wert der von 1.71.
+
     Ab 1.72 noch einmal neu gezogen, weil eine dichte Linie im Aufbau jetzt leiser spielt (generator.aufbau_zaehmen – sonst war
     der Aufbau der lauteste Augenblick des Liedes, lauter als der Drop; tests/liedteil_test.py). Beleg über genau diese 216 Würfe:
       * Mit stillgelegter Regel (AUFBAU_LINIE_LEISER = 1.0) sind **216 von 216** Würfen Wert für Wert die von 1.71 – es gibt

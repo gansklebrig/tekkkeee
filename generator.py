@@ -5039,6 +5039,9 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if schliff is not None:
         schliff.fertig(p, stil, saat)                  # Feinschliff: Kick-Maß, Pegel je Rolle, Platz im Spektrum, Raum (schliff.py)
     kick_charakter(p, stil, random.Random(f"{stil}/{saat}/kickart"))   # (ab 1.70) nach dem Feinschliff: dessen Ausklang-Grenze gilt
+    # (ab 1.73) vor den Spielweisen: die zweite Stimme richtet sich nach der Linie, also muss die Linie vorher endgültig sein –
+    # sonst käme beim späteren „Spielweisen neu rechnen“ eine andere zweite Stimme heraus (tests/synth_bann_test.py)
+    aufbau_zaehmen(p)
     spielweisen(p, stil, saat, bann=False)
     if p.get("halbzeit") is not None:                  # (ab 1.68) erst ganz am Schluss: davor darf der Platz wie ein Hauptteil entstehen
         _halbzeit(p, p["halbzeit"], stil)
@@ -5046,7 +5049,6 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         _loch(p)
     synth_bann(p)                                      # (ab 1.46) der Bann gilt am Endzustand: nach Schliff, Bogen, zweiter Stimme, Filterfahrten
     groove_entzerren(p)
-    aufbau_zaehmen(p)                                # (ab 1.72) der Aufbau bleibt leiser als der Drop, auf den er zuläuft
     return p
 
 
