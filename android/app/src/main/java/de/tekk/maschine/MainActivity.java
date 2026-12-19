@@ -193,15 +193,6 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         Aktualisierer.sichtbar = true;
-        Intent frage = Aktualisierer.wartendeBestaetigung;
-        if (frage != null) {                          // die Installations-Frage kam, als die App im Hintergrund war
-            Aktualisierer.wartendeBestaetigung = null;
-            try {
-                startActivity(frage);
-            } catch (RuntimeException e) {
-                Log.w(TAG, "Installations-Frage: " + e);
-            }
-        }
         update.altesWegraeumen();
         update.suchen(true);                          // still, höchstens alle 6 Stunden; im WLAN wird schon vorgeladen
     }
@@ -262,16 +253,17 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void updateStarten() {
-            if (!update.darfInstallieren()) {         // Android fragt einmalig, ob die App Updates installieren darf
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        Aktualisierer.erlaubnisOeffnen(MainActivity.this);
-                    }
-                });
-                return;
-            }
-            update.aktualisieren();
+            update.aktualisieren();                   // lädt und legt die Fassung in „Downloads“ – installiert wird vom System
+        }
+
+        @JavascriptInterface
+        public void downloadsOeffnen() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Aktualisierer.downloadsOeffnen(MainActivity.this);
+                }
+            });
         }
 
         @JavascriptInterface

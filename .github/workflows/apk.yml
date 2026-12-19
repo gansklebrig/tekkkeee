@@ -81,6 +81,10 @@ jobs:
       - name: Code-Prüfung
         run: bash tests/statisch.sh
 
+      - name: Berechtigungen (keine Installations-Berechtigung, nichts installiert sich selbst)
+
+        run: python3 tests/erlaubnis_test.py
+
       - name: Kern-Vergleich (WebAssembly gegen den C-Kern des Zynthian)
         run: |
           python3 tests/kern_bezug.py zynthian /tmp/bezug "Tekk" 11 && node tests/kern_vergleich.js dist/www /tmp/bezug

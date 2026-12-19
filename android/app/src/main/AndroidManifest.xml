@@ -4,9 +4,12 @@
     <!-- Die Oberfläche lädt nichts aus dem Netz: alle Seiten kommen aus dem eigenen Paket (siehe MainActivity).
          Ins Internet geht nur die Update-Suche (GitHub-Releases). -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- nur für das Update aus der App: neue Version von GitHub laden (im WLAN schon vorab) und installieren -->
+    <!-- nur für die Update-Suche: neue Fassung von GitHub laden (im WLAN schon vorab) -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- KEIN REQUEST_INSTALL_PACKAGES (seit 1.74): eine seitlich installierte App, die andere Apps installieren darf, ist für
+         Google Play Protect das Merkmal einer nachladenden Schadsoftware – daher kam die Warnung „könnte schädlich sein“.
+         Die App legt die geladene Fassung nur noch in „Downloads“; installiert wird mit einem Tipp vom System selbst.
+         tests/erlaubnis_test.py wacht darüber, dass die Berechtigung nicht zurückkommt. -->
 
     <application
         android:allowBackup="true"
@@ -27,8 +30,5 @@
             </intent-filter>
         </activity>
 
-        <receiver
-            android:name=".InstallEmpfaenger"
-            android:exported="false" />
     </application>
 </manifest>

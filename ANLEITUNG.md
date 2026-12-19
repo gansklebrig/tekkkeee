@@ -1,5 +1,27 @@
 # Tekk-Maschine für Android – Anleitung
 
+## Keine Warnung mehr beim Installieren (ab 1.74)
+
+Beim Installieren hat Android bisher gewarnt, die App „könnte schädliche Software enthalten“ – in grellen Farben, mit
+Rückfrage. Der Grund war nicht die App selbst, sondern **eine einzige Berechtigung**: die Tekk-Maschine durfte Apps
+installieren, weil sie ihr Update selbst eingespielt hat. Genau das ist für Google Play Protect aber das Merkmal einer
+Schadsoftware, die weitere Apps nachlädt – und deshalb fiel die Bewertung so hart aus.
+
+**Seit 1.74 fasst die App keine Installation mehr an.** Das Update läuft so:
+
+1. Die App sucht wie gewohnt nach einer neuen Fassung und lädt sie im WLAN schon vorab (auch abgebrochene Downloads gehen
+   weiter, wo sie aufgehört haben).
+2. Statt selbst zu installieren, legt sie die Fassung als **Tekk-Maschine.apk in „Downloads“** und sagt es dir.
+3. Ein Tipp auf die Datei – Android installiert sie selbst. Ältere Installationsdateien räumt die App vorher weg.
+
+Damit bleibt beim Installieren nur noch der normale Hinweis „App aus unbekannter Quelle“ stehen, nicht mehr die Warnung
+vor Schadsoftware. **Ganz automatisch geht es weiterhin mit Obtainium**: das darf installieren, ist Google bekannt und
+holt sich neue Fassungen von allein.
+
+Die App verlangt jetzt nur noch zwei Berechtigungen: Internet und „ist ein Netz da“. `tests/erlaubnis_test.py` lässt den
+Bau fehlschlagen, falls je wieder eine heikle Berechtigung dazukommt.
+
+
 ## Gamepad und Handhelds (ab 1.73)
 
 Die Tekk-Maschine lässt sich jetzt ganz mit Tasten spielen – gedacht fürs **Anbernic RG353V** (Android 11, 3,5 Zoll),

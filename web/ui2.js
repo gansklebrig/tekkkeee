@@ -826,10 +826,15 @@ function updateHTML() {
     knopf = `<div class="balken"><i id="upd-balken" style="width:${p >= 0 ? p : 100}%"></i></div>`;
   } else if (u.neu) {
     text = `<b style="color:var(--gruen)">Version ${esc(u.neu)} ist da</b> · installiert ist ${esc(u.installiert)}`;
-    const was = u.bereit ? "Installation fortsetzen" : u.angefangen ? `Download fortsetzen (${u.groesse > 0 ? Math.round(u.angefangen / u.groesse * 100) + " %" : mb(u.angefangen)})` : "Jetzt aktualisieren" + (u.groesse > 0 ? ` (${mb(u.groesse)})` : "");
-    knopf = `<button class="gross" style="width:100%;border-color:var(--gruen);color:var(--gruen)" data-a="updateStarten">${was}</button>` +
-      (u.bereit ? `<div class="leise" style="margin-top:4px">Schon fertig geladen – es wird nichts mehr heruntergeladen.</div>` : "") +
-      (u.darf ? "" : `<div class="leise" style="margin-top:4px">Android fragt einmalig, ob die Tekk-Maschine Updates installieren darf: einschalten, zurückkehren, nochmal tippen.</div>`);
+    const was = u.liegt ? "Liegt in Downloads – dort antippen" : u.bereit ? "Bereitlegen" : u.angefangen
+      ? `Download fortsetzen (${u.groesse > 0 ? Math.round(u.angefangen / u.groesse * 100) + " %" : mb(u.angefangen)})`
+      : "Neue Fassung holen" + (u.groesse > 0 ? ` (${mb(u.groesse)})` : "");
+    knopf = u.liegt
+      ? `<button class="gross" style="width:100%;border-color:var(--gruen);color:var(--gruen)" data-a="downloadsOeffnen">Downloads öffnen</button>
+         <div class="leise" style="margin-top:4px">Die neue Fassung liegt als <b>Tekk-Maschine.apk</b> in „Downloads“. Einmal antippen, und Android installiert sie – die App selbst installiert nichts, damit keine Warnung kommt.</div>`
+      : `<button class="gross" style="width:100%;border-color:var(--gruen);color:var(--gruen)" data-a="updateStarten">${was}</button>` +
+        (u.bereit ? `<div class="leise" style="margin-top:4px">Schon fertig geladen – es wird nichts mehr heruntergeladen.</div>` : "") +
+        `<div class="leise" style="margin-top:4px">Die Fassung wird in „Downloads“ gelegt; installiert wird sie mit einem Tipp vom System. Ganz automatisch geht es mit Obtainium.</div>`;
   } else {
     text = `Version ${esc(u.installiert)} · ` + (u.gesucht ? "aktuell" : "noch nicht gesucht");
     knopf = `<button class="chip" data-a="updateSuchen">Nach Update suchen</button>`;
@@ -1542,6 +1547,7 @@ const A = {
   webNeu() { location.reload(); },
   updateSuchen() { Android.updateSuchen(); },
   updateStarten() { Android.updateStarten(); },
+  downloadsOeffnen() { if (Android.downloadsOeffnen) Android.downloadsOeffnen(); else melde("Bitte in „Downloads“ nachsehen", 3); },
   updateAufraeumen() { Android.updateAufraeumen(); melde("Alte Installationsdateien gelöscht", 2); },
   updateEin(el) { const u = T.upd || {}; Android.updateEinstellen(el.dataset.v, !u[el.dataset.v]); },
   exportieren() {

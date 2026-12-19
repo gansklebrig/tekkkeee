@@ -1,16 +1,18 @@
 package de.tekk.maschine;
 
 import android.app.Activity;
-import android.app.PendingIntent;
+import android.app.DownloadManager;
+import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
-import android.content.pm.PackageInstaller;
 import android.net.ConnectivityManager;
 import android.net.Uri;
 import android.os.Build;
-import android.provider.Settings;
+import android.provider.MediaStore;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -62,11 +64,11 @@ public final class Aktualisierer {
     private volatile String laeuft = "";
     private volatile float fortschritt = -1f;
     private volatile String fehler = "";
+    private volatile boolean liegtBereit;                        // die neue Fassung liegt in „Downloads“ und wartet auf einen Tipp
 
     /** Ist die App gerade sichtbar? Nur dann darf Androids Bestätigung direkt erscheinen. */
     static volatile boolean sichtbar;
     /** Bestätigung, die ankam, während die App im Hintergrund war – wird beim nächsten Öffnen gezeigt. */
-    static volatile Intent wartendeBestaetigung;
     static volatile Aktualisierer einziger;
 
     public Aktualisierer(Context c) {
@@ -234,6 +236,7 @@ public final class Aktualisierer {
             j.put("groesse", merker.getLong("neuGroesse", -1));
             boolean bereit = !beschaeftigt && bereit();
             j.put("bereit", bereit);
+            j.put("liegt", liegtBereit);                         // liegt schon in „Downloads“: nur noch antippen
             File halb = teil(neuLauf());
             j.put("angefangen", neuesDa() && !bereit && halb.isFile() ? halb.length() : 0);
             j.put("laeuft", laeuft);
@@ -399,18 +402,6 @@ public final class Aktualisierer {
 
     // ------------------------------------------------------------------ Laden und Installieren
 
-    public boolean darfInstallieren() {
-        return ctx.getPackageManager().canRequestPackageInstalls();
-    }
-
-    public static void erlaubnisOeffnen(Activity a) {
-        try {
-            a.startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + a.getPackageName())));
-        } catch (Exception ignoriert) {
-            // manche Geräte kennen die Seite nicht – dann fragt Androids Installer selbst
-        }
-    }
-
     /** Knopf „Jetzt aktualisieren“ / „Installation fortsetzen“. */
     public void aktualisieren() {
         starten(true);
@@ -428,10 +419,11 @@ public final class Aktualisierer {
                 try {
                     File datei = laden();
                     if (installieren) {
-                        laeuft = "Wird installiert …";
+                        laeuft = "Wird bereitgelegt …";
                         fortschritt = -1f;
                         melden();
-                        uebergeben(datei);
+                        bereitlegen(datei);
+                        liegtBereit = true;
                     }
                 } catch (Exception e) {
                     if (installieren) {
@@ -521,40 +513,80 @@ public final class Aktualisierer {
         return ziel;
     }
 
-    /** Übergibt die APK an Androids Installer; Android fragt dann „Aktualisieren?“. */
-    private void uebergeben(File datei) throws Exception {
-        PackageInstaller pi = ctx.getPackageManager().getPackageInstaller();
-        PackageInstaller.SessionParams sp = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        sp.setAppPackageName(ctx.getPackageName());
-        if (Build.VERSION.SDK_INT >= 31) {
-            sp.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+    /** Legt die geladene Fassung als Datei in „Downloads“ – antippen dort startet Androids eigenen Installer.
+     *
+     * Früher hat die App selbst installiert (PackageInstaller mit der Berechtigung REQUEST_INSTALL_PACKAGES). Genau das
+     * ist für Google Play Protect aber das Merkmal einer Schadsoftware, die nachlädt: eine seitlich installierte App, die
+     * andere Apps installieren kann. Darum kam bei jeder Installation die grelle Warnung „könnte schädlich sein“, und
+     * Freunde trauten sich nicht mehr. Seit 1.74 fasst die App keine Installation mehr an: sie sucht, lädt vor und legt
+     * die Datei hin – installiert wird vom System, mit einem Tipp in „Downloads“. Wer es ganz automatisch mag, nimmt
+     * Obtainium: das darf installieren und ist Google bekannt. */
+    private Uri bereitlegen(File datei) throws Exception {
+        if (Build.VERSION.SDK_INT < 29) {
+            throw new Exception("Bitte die neue Fassung über den Browser laden (Android 9 und älter)");
         }
-        int id = pi.createSession(sp);
-        try (PackageInstaller.Session s = pi.openSession(id)) {
-            try (OutputStream raus = s.openWrite(DATEI, 0, datei.length()); InputStream rein = new FileInputStream(datei)) {
-                byte[] p = new byte[65536];
-                int n;
-                while ((n = rein.read(p)) > 0) {
-                    raus.write(p, 0, n);
-                }
-                s.fsync(raus);
+        ContentResolver cr = ctx.getContentResolver();
+        altesAufraeumen(cr);                                     // alte Installationsdateien gehen weg, bevor eine neue kommt
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Downloads.DISPLAY_NAME, DATEI);
+        v.put(MediaStore.Downloads.MIME_TYPE, "application/vnd.android.package-archive");
+        v.put(MediaStore.Downloads.IS_PENDING, 1);
+        Uri ziel = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+        if (ziel == null) {
+            throw new Exception("In „Downloads“ ließ sich nichts anlegen");
+        }
+        try (OutputStream raus = cr.openOutputStream(ziel); InputStream rein = new FileInputStream(datei)) {
+            if (raus == null) {
+                throw new Exception("In „Downloads“ ließ sich nicht schreiben");
             }
-            int flaggen = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-            Intent rueck = new Intent(ctx, InstallEmpfaenger.class);
-            s.commit(PendingIntent.getBroadcast(ctx, id, rueck, flaggen).getIntentSender());
+            byte[] p = new byte[65536];
+            int n;
+            while ((n = rein.read(p)) > 0) {
+                raus.write(p, 0, n);
+            }
         } catch (Exception e) {
             try {
-                pi.abandonSession(id);
+                cr.delete(ziel, null, null);
             } catch (Exception ignoriert) {
-                // schon weg
+                // dann bleibt eine leere Datei liegen, die beim nächsten Mal aufgeräumt wird
             }
-            throw new Exception("Die Installation ließ sich nicht starten: " + e.getMessage());
+            throw e;
+        }
+        v.clear();
+        v.put(MediaStore.Downloads.IS_PENDING, 0);
+        cr.update(ziel, v, null, null);
+        return ziel;
+    }
+
+    /** Frühere Installationsdateien in „Downloads“ entfernen (es soll immer nur die neueste dort liegen). */
+    private void altesAufraeumen(ContentResolver cr) {
+        if (Build.VERSION.SDK_INT < 29) {
+            return;
+        }
+        try (android.database.Cursor c = cr.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                new String[]{MediaStore.Downloads._ID}, MediaStore.Downloads.DISPLAY_NAME + " LIKE ?",
+                new String[]{"Tekk-Maschine%.apk"}, null)) {
+            while (c != null && c.moveToNext()) {
+                Uri weg = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0));
+                try {
+                    cr.delete(weg, null, null);
+                } catch (Exception ignoriert) {
+                    // fremde Datei gleichen Namens: liegen lassen
+                }
+            }
+        } catch (Exception ignoriert) {
+            // kein Zugriff: dann bleibt es beim Namenszusatz (1), (2) …
         }
     }
 
-    /** Rückmeldung von Androids Installer (über {@link InstallEmpfaenger}). */
-    void installerMeldet(String text) {
-        fehler = text == null ? "" : text;
-        melden();
+    /** Öffnet die Liste „Downloads“, damit die bereitgelegte Datei nur noch angetippt werden muss. */
+    public static void downloadsOeffnen(Activity a) {
+        try {
+            Intent i = new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            a.startActivity(i);
+        } catch (Exception ignoriert) {
+            // manche Geräte haben keine Downloads-Ansicht – dann hilft die Dateien-App
+        }
     }
 }
