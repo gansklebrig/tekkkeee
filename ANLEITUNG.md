@@ -5,7 +5,7 @@
 - Start: im Mischpult (ZynSimple) über die Programme, oder per SSH `tekk-maschine start`.
   Beim allerersten Start werden einmalig Pakete geladen (Internet nötig), der Klang-Kern gebaut und die Klänge berechnet.
 - Zurück: **MENU** → „Mischpult (ZynSimple)“. Dort stehen auch DJ-Pult, Barden Beats und Bard Hero.
-- BACK 3 Sekunden halten öffnet das Menü ebenfalls.
+- BACK 3 Sekunden halten öffnet das Menü ebenfalls. Das Menü sind acht Kacheln (Projekt · Lied · Klang · Mitspielen · Takt & MIDI · Bühne · Programme · Gerät); eine Kachel öffnet ihre kurze Liste, BACK führt zurück, MENU auf der Kachelseite zeigt alles in einer Liste.
 - **Notausgang:** BACK 10 Sekunden am Stück halten bringt dich zurück ins Mischpult – auch wenn die Maschine hängt. Beim nächsten Einschalten startet dann das Mischpult (sonst startet der Zynthian immer im zuletzt offenen Programm).
 
 ## Das Bild
@@ -3861,6 +3861,36 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 1.68. Die Bass-Spur selbst ändert sich in 15 Würfen – und zwar ausschließlich in Ambient-Techno, Downtempo, Dub-Techno,
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
+
+## Neu in Version 1.74 – das Menü in acht Kacheln
+
+Das Menü war eine einzige Liste: sechzehn Überschriften, weit über hundert Zeilen, und zum Finden hieß es scrollen, scrollen,
+scrollen. Jetzt öffnet **MENU eine Seite mit acht Kacheln** – jede mit einem Symbol, ihrem Namen und der Zahl der
+Einstellungen, die darin stecken:
+
+| Kachel | Was drin liegt |
+|---|---|
+| **Projekt** | Speichern, Laden, Rückgängig, Set-Liste, Lieblinge |
+| **Lied** | Variationen, Melodie und Bögen, Radio, Mastering |
+| **Klang** | Feinschliff, Pads und Effekt-Würfe, Klang-Regal, Mikro auf die Pads |
+| **Mitspielen** | Handpan und Tastatur per MIDI, „Tekk hört zu“, Mikrofon am Eingang, USB-Mikro |
+| **Takt & MIDI** | Takt-Quelle, MIDI-Wege, Probe mitschreiben |
+| **Bühne** | Bühnen-Einstellungen, Bühnen-Check, Ruhebild, Anzeige |
+| **Programme** | Mischpult, DJ-Pult, Barden Beats, Bard Hero |
+| **Gerät** | Update, WLAN und Bluetooth, Protokoll, Neu starten, Ausschalten |
+
+**Genau eine Ebene tief.** Eine Kachel antippen (oder mit den Pfeilen hingehen und SEL) öffnet die kurze Liste dieser
+Kategorie – die längste hat ein Viertel dessen, was vorher in einer Liste stand. **BACK** führt zurück zu den Kacheln,
+**BACK noch einmal** schließt das Menü. Kommst du wieder, steht die zuletzt geöffnete Kachel schon vorn.
+
+**Der Eingang bleibt in Sichtweite.** Über den Kacheln und über jeder Kategorie steht ein schmaler Streifen: Eingang
+(Handpan) an oder aus, Lautstärke und der Pegel als Balken. Antippen schaltet den Eingang – dafür musst du nirgends hin.
+
+**Ein Punkt auf der Kachel** sagt, dass dort etwas wartet oder läuft: ein neues Update oder der Auftritts-Modus (Gerät),
+das Radio (Lied), ein offener Eingang oder „Tekk hört zu“ (Mitspielen).
+
+**Wer lieber blättert:** auf der Kachelseite noch einmal **MENU** zeigt weiterhin alles in einer einzigen Liste, genau wie
+bis 1.73 – mit allen Überschriften, in derselben Reihenfolge.
 
 ## Neu in Version 1.73 – kein Hänger beim Würfeln mehr
 

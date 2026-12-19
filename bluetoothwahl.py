@@ -238,7 +238,7 @@ def menue_zeile(app):
 def zum_menue(app):
     """BACK auf der Bluetooth-Seite: zurück ins Menü, auf die Bluetooth-Zeile."""
     app.liste = None
-    app.menue()
+    app.menue_kategorie("geraet")                               # (ab 1.74) zurück in die Kachel „Gerät“, nicht in die ganze Liste
     L = app.liste
     if L is not None:
         L.wahl = next((i for i, z in enumerate(L.zeilen) if z.get("kennung") == "bluetooth"), L.wahl)

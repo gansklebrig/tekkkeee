@@ -197,7 +197,7 @@ def licht(t):
     return ST.karte(app)[1][t]
 
 
-app.menue()
+app.menue_alles()
 i = next((i for i, z in enumerate(app.liste.zeilen) if z.get("kennung") == "wlan"), None)
 gk = next((j for j, z in enumerate(app.liste.zeilen) if z.get("kopf") and z.get("text") == "Gerät"), -1)
 pruef(i is not None and i == gk + 1, "Menü → Gerät: erste Zeile „WLAN und Netzwerk“")
@@ -403,7 +403,7 @@ def verbindet(a):
 
 for _ in range(120):
     uhr.versatz += 5.0
-    app.menue()
+    app.menue_alles()
     runde()
     app.liste = None
     runde()

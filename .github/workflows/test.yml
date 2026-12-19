@@ -102,6 +102,8 @@ jobs:
         run: python3 tests/variation_test.py /tmp/tm-fotos
       - name: ✎ Halten – Bearbeiten wie an einem Step-Sequencer (Variation wiederholt sich, Kette wartet und läuft danach weiter, Regie ruht, Zufall)
         run: python3 tests/bearbeiten_test.py /tmp/tm-fotos
+      - name: Menü in acht Kacheln (jede Überschrift hat ihre Kachel, eine Ebene tief, Eingangs-Streifen, Tastenkarte, alles in einer Liste)
+        run: python3 tests/menue_test.py
       - name: Tonart folgt der Handpan (Skalen erkennen, Hysterese, aus/vorschlagen/automatisch, Würfel-Vorgabe, Genre-Regeln)
         run: python3 tests/tonart_handpan_test.py /tmp/tm-fotos
       - name: Mitspielen – Tekk hört zu (spielt/Pause mit Hysterese, Platz machen stetig und messbar, Antwort auf der Taktgrenze und in der Leiter, Tempo-Vorschlag, Menü, Schnellgriff, am Klang-Kern)

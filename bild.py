@@ -121,6 +121,44 @@ def symbol(ziel, art, mitte, r, farbe):
         pygame.draw.arc(ziel, farbe, (x - r * 0.9, y - r, r * 1.8, r * 1.8), 0, 3.15, d)
         pygame.draw.rect(ziel, farbe, (x - r, y - r * 0.05, r * 0.5, r * 0.95), border_radius=max(1, int(r * 0.2)))
         pygame.draw.rect(ziel, farbe, (x + r * 0.5, y - r * 0.05, r * 0.5, r * 0.95), border_radius=max(1, int(r * 0.2)))
+    elif art == "ordner":                                       # Projekt
+        d = max(2, int(r * 0.18))
+        pygame.draw.rect(ziel, farbe, (x - r, y - r * 0.55, 2 * r, r * 1.5), d, border_radius=max(2, int(r * 0.22)))
+        pygame.draw.line(ziel, farbe, (x - r, y - r * 0.5), (x - r * 0.1, y - r * 0.5), d)
+        pygame.draw.line(ziel, farbe, (x - r * 0.1, y - r * 0.5), (x + r * 0.15, y - r * 0.9), d)
+    elif art == "note":                                         # Lied
+        d = max(2, int(r * 0.2))
+        pygame.draw.circle(ziel, farbe, (int(x - r * 0.35), int(y + r * 0.55)), max(2, int(r * 0.42)))
+        pygame.draw.line(ziel, farbe, (x + r * 0.05, y + r * 0.55), (x + r * 0.05, y - r * 0.85), d)
+        pygame.draw.line(ziel, farbe, (x + r * 0.05, y - r * 0.85), (x + r * 0.8, y - r * 0.55), d)
+    elif art == "regler":                                       # Klang (zwei Schieber)
+        d = max(2, int(r * 0.18))
+        for i, hoch in ((-1, 0.35), (1, -0.25)):
+            px = x + i * r * 0.5
+            pygame.draw.line(ziel, farbe, (px, y - r * 0.9), (px, y + r * 0.9), d)
+            pygame.draw.rect(ziel, farbe, (px - r * 0.34, y + hoch * r - r * 0.17, r * 0.68, r * 0.34),
+                             border_radius=max(1, int(r * 0.12)))
+    elif art == "hand":                                         # Mitspielen
+        d = max(2, int(r * 0.18))
+        pygame.draw.rect(ziel, farbe, (x - r * 0.75, y - r * 0.1, r * 1.5, r * 1.0), d, border_radius=max(2, int(r * 0.3)))
+        for i in (-1, 0, 1):
+            pygame.draw.line(ziel, farbe, (x + i * r * 0.45, y - r * 0.1), (x + i * r * 0.45, y - r * 0.95), d)
+    elif art == "metronom":                                     # Takt und MIDI
+        d = max(2, int(r * 0.18))
+        pygame.draw.polygon(ziel, farbe, [(x - r * 0.8, y + r * 0.9), (x + r * 0.8, y + r * 0.9),
+                                          (x + r * 0.32, y - r * 0.9), (x - r * 0.32, y - r * 0.9)], d)
+        pygame.draw.line(ziel, farbe, (x - r * 0.1, y + r * 0.75), (x + r * 0.55, y - r * 0.5), d)
+    elif art == "buehne":                                       # Bühne (Scheinwerfer-Kegel)
+        d = max(2, int(r * 0.18))
+        pygame.draw.polygon(ziel, farbe, [(x - r * 0.25, y - r * 0.9), (x + r * 0.25, y - r * 0.9),
+                                          (x + r * 0.95, y + r * 0.9), (x - r * 0.95, y + r * 0.9)], d)
+        pygame.draw.line(ziel, farbe, (x - r * 0.55, y + r * 0.2), (x + r * 0.55, y + r * 0.2), max(1, int(r * 0.12)))
+    elif art == "tausch":                                       # Andere Programme
+        d = max(2, int(r * 0.18))
+        pygame.draw.line(ziel, farbe, (x - r * 0.85, y - r * 0.4), (x + r * 0.6, y - r * 0.4), d)
+        pygame.draw.polygon(ziel, farbe, [(x + r * 0.35, y - r * 0.8), (x + r * 0.35, y), (x + r * 0.95, y - r * 0.4)])
+        pygame.draw.line(ziel, farbe, (x + r * 0.85, y + r * 0.45), (x - r * 0.6, y + r * 0.45), d)
+        pygame.draw.polygon(ziel, farbe, [(x - r * 0.35, y + r * 0.05), (x - r * 0.35, y + r * 0.85), (x - r * 0.95, y + r * 0.45)])
     elif art == "lupe":
         d = max(2, int(r * 0.22))
         pygame.draw.circle(ziel, farbe, (int(x - r * 0.2), int(y - r * 0.2)), int(r * 0.6), d)
@@ -373,14 +411,22 @@ class Liste:
         """Alles auf einer Seite: die Einträge laufen spaltenweise von oben nach unten (nichts blättert)."""
         app = self.app
         je = max(1, -(-len(self.zeilen) // self.spalten))
-        zh = min(S(self.H), (rahmen.h - S(58)) // je)
+        oben = rahmen.y + S(50)
+        if self.KOPF_H:                                          # eigener Kopfbereich über den Spalten (z. B. der Eingangs-Streifen im Menü)
+            self.kopf_malen(s, pygame.Rect(rahmen.x + S(10), oben, rahmen.w - S(20), S(self.KOPF_H - 6)))
+            oben += S(self.KOPF_H)
+        zh = min(S(self.H), (rahmen.bottom - S(8) - oben) // je)
         sb = (rahmen.w - S(20) - S(8) * (self.spalten - 1)) // self.spalten
         for i, z in enumerate(self.zeilen):
-            r = pygame.Rect(rahmen.x + S(10) + (i // je) * (sb + S(8)), rahmen.y + S(50) + (i % je) * zh, sb, zh - S(4))
+            r = pygame.Rect(rahmen.x + S(10) + (i // je) * (sb + S(8)), oben + (i % je) * zh, sb, zh - S(4))
             aktiv = i == self.wahl
             kasten(s, KARTE2 if not aktiv else misch(KARTE2, GOLD, 0.28), r, 7)
             if aktiv:
                 kasten(s, GOLD, r, 7, 2)
+            if z.get("malen"):                                           # Zeile malt sich selbst (z. B. die Menü-Kacheln)
+                z["malen"](s, r, aktiv)
+                self._spalten_zone(r, i, z)
+                continue
             w = z["wert"]() if z.get("wert") else ""
             gr = 16 if zh >= S(30) else (13 if zh >= S(22) else 11)      # viele Einträge: kleinere Schrift, damit nichts überlappt
             text(s, z["text"], gr, (r.x + S(12 if gr > 11 else 6), r.centery), z.get("farbe", CHAMP), "links", max_b=r.w * (0.6 if w else 0.92))
@@ -393,13 +439,17 @@ class Liste:
                                                  vorher_down=lambda p, i=i: setattr(self, "wahl", i)))
                 continue
 
-            def tipp(p, i=i, z=z):
-                self.wahl = i
-                if z.get("ok"):
-                    z["ok"]()
-                elif z.get("dreh"):
-                    z["dreh"](1)
-            app.zonen.neu(r, tipp=tipp)
+            self._spalten_zone(r, i, z)
+
+    def _spalten_zone(self, r, i, z):
+        """Antippen in einer Spalten-Liste: erst die Wahl setzen, dann tun, was die Zeile vorsieht."""
+        def tipp(p, i=i, z=z):
+            self.wahl = i
+            if z.get("ok"):
+                z["ok"]()
+            elif z.get("dreh"):
+                z["dreh"](1)
+        self.app.zonen.neu(r, tipp=tipp)
 
 
 class Regal:

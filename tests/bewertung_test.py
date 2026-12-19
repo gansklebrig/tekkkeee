@@ -145,7 +145,7 @@ neu = app.pad_belegung()
 pruef(app.liste is None and k2 in lieblinge.weg_menge(app.bew()) and neu[1]["kennung"] not in (None, k2), f"„{name2}“ fällt aus der Bank, „{neu[1]['name']}“ rückt nach")
 pruef(all(k2 != pd["kennung"] for b in pads.BANK_NAMEN[:6] for pd in pads.belegung(b, weg=lieblinge.weg_menge(app.bew()))), "… in keiner Bank mehr zu sehen")
 pruef(os.path.exists(tekk.klang.frei_pfad(k2[5:])), "gelöscht wird nichts – die Datei ist noch da")
-app.menue()
+app.menue_alles()
 mz = [z for z in app.liste.zeilen if "Ausgeblendete Pads wieder zeigen" in str(z.get("text", ""))]
 pruef(len(mz) == 1 and mz[0]["wert"]() == "1", "Menü: „Ausgeblendete Pads wieder zeigen“ zählt eins")
 mz[0]["ok"]()
@@ -323,7 +323,7 @@ g2 = geschmack.track_gewicht("melodie", "Psytrance", selten_lead)
 #  entscheidend ist der Faktor, der bei ×1,5 gedeckelt bleibt)
 pruef(1.0 < g2 <= 1.5 and leads2[selten_lead] >= leads0[selten_lead] and leads2[selten_lead] <= 3 * leads0[selten_lead] + 3,
       f"viermal gut: „{selten_lead}“ kommt leicht öfter ({leads0[selten_lead]} → {leads2[selten_lead]}, Faktor {g2:.2f}) – dezent")
-app.menue()
+app.menue_alles()
 schalter_zeile = [z for z in app.liste.zeilen if str(z.get("text", "")).startswith("Bewertungen beeinflussen den Würfel")]
 pruef(len(schalter_zeile) == 1 and schalter_zeile[0]["wert"]() == "an" and app.e["wuerfel_bewertungen"] is True, "Menü: „Bewertungen beeinflussen den Würfel“ – Standard an")
 schalter_zeile[0]["dreh"](1)

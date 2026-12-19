@@ -46,13 +46,13 @@ app = tekk.App()
 texte = lambda: [z.get("text", "") for z in app.liste.zeilen] if app.liste is not None else []      # noqa: E731
 
 # ---- ohne beides: alles wie immer
-app.menue()
+app.menue_alles()
 pruef(app.liste is not None and not any("Auftritts-Modus" in t for t in texte()), "ohne Auftritts-Modus: Menü ohne den Eintrag")
 app.liste = None
 
 # ---- Auftritts-Modus
 open(AUFTRITT, "w").close()
-app.menue()
+app.menue_alles()
 pruef(texte() and "Auftritts-Modus ist an" in texte()[0], "Auftritts-Modus: der Eintrag zum Ausschalten steht ganz oben im Menü")
 app.update_suchen()
 time.sleep(0.3)

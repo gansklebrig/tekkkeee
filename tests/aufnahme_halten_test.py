@@ -232,7 +232,7 @@ print("Menü")
 
 
 def menue_zeile():
-    app.menue()
+    app.menue_alles()
     for i, zz in enumerate(app.liste.zeilen):
         if isinstance(zz, dict) and zz.get("halten") == "mikro":
             app.liste.wahl = i

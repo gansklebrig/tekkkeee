@@ -1165,7 +1165,7 @@ pruef(app.projekt["grundton"] % 12 == 9 and app.projekt["skala"] == "Phrygisch",
 app.e["tonart_handpan"], app.e["tonart_laufend"] = "aus", False
 app.ohr = tekk.gehoer.Ohr()
 app.hp_laufend = app.hp_vorschlag = app.hp_abgelehnt = None
-app.menue()
+app.menue_kategorie("mitspielen")
 foto("30-menue-mitspielen")
 app.liste = None
 
@@ -1180,10 +1180,10 @@ def weg_warten(bed, zeit=4.0):
     return bed()
 
 
-app.menue()
+app.menue_alles()
 if tekk.zg.da:
     weg_warten(lambda: bool(app.gm.zeilen))
-    app.menue()
+    app.menue_alles()
 _z = {z_["text"]: z_ for z_ in app.liste.zeilen if not z_.get("kopf")}
 if tekk.zg.da:
     _rein = next((z_ for t_, z_ in _z.items() if t_.startswith("Thru Handpan: Kanal rein")), None)
@@ -1254,7 +1254,7 @@ elif _rein and _raus and _gesp:
 app.liste = None
 
 print("Mikro-Gain, Pegel, Autotune (1.08)")
-app.menue()
+app.menue_alles()
 _z = {z_["text"]: z_ for z_ in app.liste.zeilen if not z_.get("kopf")}
 _gain = next((z_ for t_, z_ in _z.items() if t_.startswith("Mikro-Gain")), None)
 _pegel = next((z_ for t_, z_ in _z.items() if t_.startswith("Pegel am Eingang")), None)
@@ -1362,7 +1362,7 @@ if isinstance(app.liste, tekk.schnitt.Schnitt):
         if app.e["pad_bank"] != _bank:
             break
     pruef(app.e["pad_bank"] != _bank and tekk.mikro.pads_der_bank(tekk.DATEN, app.e["pad_bank"]) == [None] * 8, f"neue leere Bank {app.e['pad_bank']}")
-    app.menue()
+    app.menue_alles()
     pruef(any(z_.get("text", "").startswith("Letzte Aufnahme schneiden") for z_ in app.liste.zeilen) and
           any(z_.get("text", "").startswith("Neue leere Bank") for z_ in app.liste.zeilen) and
           any(z_.get("text", "").endswith("umbenennen (neuer Würfel-Name)") for z_ in app.liste.zeilen), "alles im Menü auffindbar (Abschnitt Mikro auf die Pads)")
@@ -2153,7 +2153,7 @@ pruef(app.e["usb_aus"] == ["Microphone"] and any(b_.get("c") == "usbmikro" and b
       "USB-Mikro im Menü abschaltbar, die Ton-Maschine erfährt es")
 next(z_ for z_ in zeilen_usb if "Yeti" in z_.get("text", ""))["dreh"](1)
 app.liste = None
-app.menue()
+app.menue_alles()
 app.liste.wahl = next(i_ for i_, z_ in enumerate(app.liste.zeilen) if "Yeti" in z_.get("text", ""))
 foto("37-menue-usb")
 app.liste = None
@@ -2250,7 +2250,7 @@ if tekk.zg.da:
     zg_.auftritt.setzen(False, warten=True)           # (der Check schaltet am Ende den Auftritts-Modus ein)
     tt("MIXER")
     pruef(app.mixseite == 0, "MIXER im Bühnen-Check = zurück zum Mischer")
-    app.menue()
+    app.menue_alles()
     _z = next((z_ for z_ in app.liste.zeilen if isinstance(z_, dict) and z_.get("text", "").startswith("🔀 MIDI-Weg")), None)
     pruef(_z is not None and app.liste.zeilen.index(_z) < 6, "Menü: „🔀 MIDI-Weg ▸“ gut sichtbar ganz oben (Abschnitt Bühne)")
     _z["ok"]()
@@ -2310,7 +2310,7 @@ for a, _, _ in M.ANSICHTEN:                       # jede Fläche jeder Ansicht e
         runde()
 app.liste = None
 pruef(True, "alle Flächen aller Ansichten angetippt, kein Absturz")
-app.menue()
+app.menue_alles()
 for i, z in enumerate(app.liste.zeilen):
     if z.get("dreh"):
         z["dreh"](1)

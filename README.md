@@ -29,7 +29,7 @@ Per SSH auf dem Zynthian, mit Internet:
 curl -sL https://github.com/gansklebrig/tekkkeee/archive/refs/heads/main.tar.gz | tar xz -C /root && bash /root/tekkkeee-main/install.sh && tekk-maschine start
 ```
 
-Danach holt sie sich Updates selbst (Menü → Update). Verlinkt ist sie mit Mischpult, DJ-Pult, Barden Beats und Bard Hero.
+Danach holt sie sich Updates selbst (Menü → Gerät → Update). Das Menü sind acht Kacheln – Projekt, Lied, Klang, Mitspielen, Takt & MIDI, Bühne, Programme, Gerät –, jede mit ihrer kurzen Liste. Verlinkt ist sie mit Mischpult, DJ-Pult, Barden Beats und Bard Hero.
 
 ## Mehr lesen
 

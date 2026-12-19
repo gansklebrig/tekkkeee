@@ -437,6 +437,115 @@ def kanal_text(v, null):
     return null if not v else f"Kanal {v}"
 
 
+# ---- Das Menü in acht Kacheln (ab 1.74) -----------------------------------------------------------------------------
+# Vorher war das Menü eine einzige Liste mit sechzehn Überschriften und über hundert Zeilen – richtig zu finden war darin
+# nichts mehr. Jetzt öffnet MENU eine Seite mit acht Kacheln; eine Kachel zeigt die kurze Liste ihrer Kategorie, BACK führt
+# zurück zu den Kacheln, BACK noch einmal schließt. Genau eine Ebene tief, kein Menü-Labyrinth.
+#
+# (Schlüssel, Name auf der Kachel, Symbol aus bild.symbol)
+MENUE_KATEGORIEN = [
+    ("projekt", "Projekt", "ordner"),
+    ("lied", "Lied", "note"),
+    ("klang", "Klang", "regler"),
+    ("mitspielen", "Mitspielen", "hand"),
+    ("takt", "Takt & MIDI", "metronom"),
+    ("buehne", "Bühne", "buehne"),
+    ("programme", "Programme", "tausch"),
+    ("geraet", "Gerät", "zahnrad"),
+]
+
+# Welche Überschrift gehört in welche Kachel (Anfang der Überschrift genügt). Kommt eine neue Überschrift dazu, muss sie
+# hier eingetragen werden – tests/menue_test.py besteht darauf.
+MENUE_ZUORDNUNG = (
+    ("Projekt", "projekt"),
+    ("Radio", "lied"),
+    ("Mastering", "lied"),
+    ("Klingt wie ein fertiges Lied", "lied"),
+    ("Klang – der Feinschliff", "klang"),
+    ("USB-Mikro", "mitspielen"),
+    ("Wiedergabe", "lied"),
+    ("Melodie", "lied"),
+    ("Pads und Effekt", "klang"),
+    ("Mikro auf die Pads", "klang"),
+    ("Eingang (Handpan)", "mitspielen"),
+    ("Mikrofon am Eingang", "mitspielen"),
+    ("Mitspielen", "mitspielen"),
+    ("Takt und MIDI", "takt"),
+    ("Bühne", "buehne"),
+    ("Anzeige", "buehne"),
+    ("Andere Programme", "programme"),
+    ("Update", "geraet"),
+    ("Gerät", "geraet"),
+)
+
+
+def menue_kategorie_von(ueberschrift):
+    """→ Schlüssel der Kachel, in die eine Überschrift gehört (None, wenn sie noch niemandem zugeordnet ist)."""
+    for anfang, kat in MENUE_ZUORDNUNG:
+        if (ueberschrift or "").startswith(anfang):
+            return kat
+    return None
+
+
+def menue_nach_kategorie(zeilen):
+    """Die lange Menüliste auf die Kacheln verteilen: jede Zeile gehört zu der Überschrift über ihr.
+    → {Kachel: [Zeilen …]} – die Überschriften bleiben erhalten, damit die kurzen Listen ihre Gliederung behalten."""
+    nach, kat = {}, None
+    for z in zeilen:
+        if z.get("kopf"):
+            kat = menue_kategorie_von(z.get("text", "")) or "geraet"
+        if kat is None:
+            kat = "geraet"                                       # vor der ersten Überschrift steht nur „Auftritts-Modus ist an“
+        nach.setdefault(kat, []).append(z)
+    return nach
+
+
+class MenueListe(B.Liste):
+    """Eine Menü-Liste mit dem Eingangs-Streifen darüber: Was die Handpan am Eingang macht, steht in jeder Kategorie da.
+
+    Antippen des Streifens schaltet den Eingang an und aus – das ist live der am häufigsten gebrauchte Griff."""
+
+    KOPF_H = 46
+
+    def kopf_malen(self, s, rect):
+        app = self.app
+        B.kasten(s, B.KARTE2, rect, 7)
+        an = False
+        try:
+            an = bool(eingang.an(app))
+            txt = "Eingang (Handpan): " + eingang.text(app)
+        except Exception as fehler:                              # nie das Menü aufhalten
+            txt = f"Eingang: (nicht lesbar: {fehler!r})"
+        B.text(s, txt, 15, (rect.x + B.S(12), rect.centery), B.GOLD2 if an else B.TX2, "links", max_b=rect.w * 0.6)
+        try:
+            db = pegel_db(app.pegel_spitze)
+        except Exception:
+            db = -60.0
+        balken = pygame.Rect(rect.right - B.S(180), rect.centery - B.S(6), B.S(168), B.S(12))
+        B.kasten(s, B.BG, balken, 4)
+        anteil = (db + 60.0) / 60.0
+        if an and anteil > 0:
+            B.kasten(s, B.ROT if db > -3 else (B.GELB if db > -12 else B.GRUEN),
+                     pygame.Rect(balken.x, balken.y, int(balken.w * min(1.0, anteil)), balken.h), 4)
+        app.zonen.neu(rect, tipp=lambda p: eingang.schalten(app))
+
+
+class MenueKacheln(MenueListe):
+    """Die Kachelseite: acht Kategorien in zwei Reihen zu vier. Pfeile und Regler 1 wählen, SEL oder Antippen öffnet."""
+
+    H = 170
+    karten_art = "kacheln"
+
+    def __init__(self, app, titel, zeilen):
+        super().__init__(app, titel, zeilen, spalten=4)
+        zuletzt = getattr(app, "menue_zuletzt", None)            # dort weitermachen, wo man zuletzt war
+        if zuletzt:
+            for i, z in enumerate(zeilen):
+                if z.get("kat") == zuletzt:
+                    self.wahl = i
+                    break
+
+
 class Ton:
     """Verbindung zur Ton-Maschine (maschine.py, eigener Prozess).
 
@@ -3397,9 +3506,12 @@ class App:
         self.melde("Diese Spur ist jetzt ein " + ("Synth" if p["typ"] else "Sample"))
 
     # ------------------------------------------------------------------ Menü und Einstellungen
-    def menue(self):
-        if self.dauertest_sperrt("das Menü"):
-            return
+    def menue_zeilen(self):
+        """Alle Menüzeilen in einer Liste – mit Überschriften, wie sie seit jeher gebaut werden.
+
+        Welche Zeile in welche Kachel gehört, entscheidet die Überschrift darüber (MENUE_ZUORDNUNG); gezeigt wird immer
+        nur eine Kategorie (menue_kategorie). Gebaut wird hier alles auf einmal, damit die Zeilen und ihre Werte genau
+        dieselben bleiben wie vorher – nur verteilt auf acht kurze Listen statt einer langen."""
         e = self.e
 
         def schalter(key, senden=True):
@@ -3634,7 +3746,67 @@ class App:
               {"text": "Kurzanleitung", "ok": lambda: (setattr(self, "liste", None), setattr(self, "hilfe", True))},
               {"text": "Neu starten", "ok": lambda: self.programm([BEFEHL, "neustart"], "Neustart")},
               {"text": "Ausschalten", "farbe": B.ROT, "ok": lambda: self.programm([BEFEHL, "aus"], "Ausschalten")}]
-        self.liste = B.Liste(self, "Tekk-Maschine", z)
+        return z
+
+    # ---- Das Menü: acht Kacheln, eine Ebene tief (ab 1.74) -------------------------------------------------
+
+    def menue(self):
+        """MENU: die Kachelseite. Jede Kachel öffnet die kurze Liste ihrer Kategorie, BACK führt wieder hierher zurück."""
+        if self.dauertest_sperrt("das Menü"):
+            return
+        zahl = self.menue_zahlen()
+        kacheln = []
+        for kat, name, sym in MENUE_KATEGORIEN:
+            n_ = zahl.get(kat, 0)
+            kacheln.append({"text": name, "kat": kat, "zahl": n_,
+                            "malen": (lambda s_, r_, aktiv, kat=kat, name=name, sym=sym, n_=n_:
+                                      self._kachel_malen(s_, r_, aktiv, kat, name, sym, n_)),
+                            "ok": (lambda kat=kat: self.menue_kategorie(kat))})
+        self.liste = MenueKacheln(self, "Menü", kacheln)
+
+    def menue_alles(self):
+        """Alles in einer einzigen Liste – wie bis 1.73. Von der Kachelseite aus mit MENU, für alle, die lieber durchblättern."""
+        if self.dauertest_sperrt("das Menü"):
+            return
+        self.liste = MenueListe(self, "Menü · alles", self.menue_zeilen(), vorher=self.menue)
+
+    def menue_kategorie(self, kat):
+        """Eine Kachel ist angetippt: nur die Zeilen dieser Kategorie zeigen. BACK (und „Zurück“) führt zu den Kacheln."""
+        name = next((n for k, n, _s in MENUE_KATEGORIEN if k == kat), kat)
+        zeilen = menue_nach_kategorie(self.menue_zeilen()).get(kat, [])
+        if not zeilen:
+            zeilen = [{"text": "Hier ist gerade nichts einzustellen.", "farbe": B.TX2}]
+        self.liste = MenueListe(self, "Menü · " + name, zeilen, vorher=self.menue)
+        self.menue_zuletzt = kat
+
+    def menue_zahlen(self):
+        """Wie viele Einstellungen in jeder Kachel stecken (Überschriften zählen nicht mit)."""
+        nach = menue_nach_kategorie(self.menue_zeilen())
+        return {kat: sum(1 for z in zl if not z.get("kopf")) for kat, zl in nach.items()}
+
+    def menue_punkt(self, kat):
+        """Ein Punkt auf der Kachel: hier wartet etwas oder läuft gerade etwas."""
+        try:
+            if kat == "lied":
+                return bool(getattr(self, "radio", None) and self.radio.get("an"))
+            if kat == "mitspielen":
+                return bool(eingang.an(self)) or bool(self.e.get("hoert"))
+            if kat == "geraet":
+                if auftritt_an():                                # der Auftritts-Modus hält Updates und Hintergrund-Arbeit an
+                    return True
+                st = self.update["stand"]
+                return bool(st and not isinstance(st, str) and st.get("verfuegbar"))
+        except Exception:
+            return False
+        return False
+
+    def _kachel_malen(self, s, r, aktiv, kat, name, sym, zahl):
+        """Eine Kachel: Symbol, Name, wie viele Einstellungen drin sind – und ein Punkt, wenn dort etwas wartet."""
+        B.symbol(s, sym, (r.centerx, r.y + int(r.h * 0.34)), max(B.S(9), int(r.h * 0.17)), B.GOLD2 if aktiv else B.GLUT)
+        B.text(s, name, 16 if r.h >= B.S(90) else 14, (r.centerx, r.y + int(r.h * 0.66)), B.CHAMP, "mitte", max_b=r.w - B.S(8))
+        B.text(s, "1 Zeile" if zahl == 1 else f"{zahl} Zeilen", 12, (r.centerx, r.y + int(r.h * 0.84)), B.TX2)
+        if self.menue_punkt(kat):
+            pygame.draw.circle(s, B.GRUEN, (r.right - B.S(12), r.y + B.S(12)), B.S(5))
 
     def midiweg_menue(self):
         """Die Zeilen des gemeinsamen MIDI-Wegs (midiweg.zeilen) als Menüzeilen: drehen = ±1, antippen = weiter. Gespeichert

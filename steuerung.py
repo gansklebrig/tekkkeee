@@ -307,6 +307,10 @@ def _menue_tasten(app):
                  LEFT=("löschen", ORANGE if z.laenge else dunkler(ORANGE, 0.25)), RIGHT=("Verbinden", GRUEN if bereit else dunkler(GRUEN, 0.15)),
                  BACK=("zurück zur WLAN-Liste", ROT), MENU=("schließen", dunkler(GOLD, 0.4)))
         return k, "Passwort", ["Taste wählen · drücken: tippen", "Reihe · drücken: Auge", "", ""]
+    if art == "kacheln":                                        # die Kachelseite des Menüs (ab 1.74)
+        k = dict(UP=("Kachel hoch", GOLD), DOWN=("Kachel runter", GOLD), LEFT=("Kachel links", GOLD), RIGHT=("Kachel rechts", GOLD),
+                 SEL=("öffnen", GRUEN), BACK=("Menü schließen", ROT), MENU=("alles in einer Liste", GOLD))
+        return k, "Menü", ["Kachel wählen · drücken: öffnen", "", "", ""]
     regal = isinstance(z, B.Regal)
     zweisp = getattr(z, "spalten", 1) > 1
     k = dict(UP=("hoch", GOLD), DOWN=("runter", GOLD), LEFT=("links" if regal or zweisp else "Wert −", GOLD), RIGHT=("rechts" if regal or zweisp else "Wert +", GOLD),
@@ -818,7 +822,10 @@ def _menue_taste(app, name, an, jetzt):
         if name in ("UP", "DOWN") and app.liste is not None:   # gedrückt halten = immer schneller rollen (rollen_takt)
             app.rollen = {"taste": name, "seit": jetzt, "zeit": jetzt, "rest": 0.0, "liste": app.liste}
     elif name == "MENU":
-        app.liste = None
+        if getattr(app.liste, "karten_art", None) == "kacheln":   # Kachelseite: MENU zeigt alles in einer Liste (ab 1.74)
+            app.menue_alles()
+        else:
+            app.liste = None
     elif name.startswith("DREH"):
         druck = getattr(app.liste, "druck", None)              # eigene Belegung je Regler (z. B. Passwort-Tastatur)
         if druck and name[4:].isdigit():

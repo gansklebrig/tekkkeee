@@ -170,7 +170,7 @@ def oberflaeche():
             time.sleep(0.03)
 
     def zeile():
-        app.menue()
+        app.menue_alles()
         z = app.liste.zeilen if app.liste is not None else []
         i = next((i for i, x in enumerate(z) if str(x.get("text", "")).startswith("Probe mitschreiben")), -1)
         return z, i
@@ -305,7 +305,7 @@ def rueckfall(rolle):
     import tekk
     import zg
     app = tekk.App()
-    app.menue()
+    app.menue_alles()
     texte = [str(x.get("text", "")) for x in app.liste.zeilen]
     app.liste = None
     app.taste("PLAY", True)

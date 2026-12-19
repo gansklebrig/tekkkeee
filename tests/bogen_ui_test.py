@@ -100,7 +100,7 @@ pruef(any(b["st"] == 0 and b["n"] in (128, 256) for b in lang) and any(b["st"] =
       "… und der Kern bekommt Bögen und die zweite Stimme")
 
 print("2. Menü und Wurfkarte")
-app.menue()
+app.menue_alles()
 runden(0.1)
 texte = [str(z.get("text", "")) for z in app.liste.zeilen]
 pruef(any(t.startswith("Melodie: Bögen und zweite Stimme") for t in texte) and zeile("Melodie-Bögen") and zeile("Zweite Stimme"), "Menü: Abschnitt „Melodie: Bögen und zweite Stimme“ mit beiden Zeilen")

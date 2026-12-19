@@ -486,7 +486,7 @@ runde()
 
 print("Ruhebild jetzt zeigen (Menü und Hotkey)")
 app.e["party_musik"] = True
-app.menue()
+app.menue_alles()
 zeilen = app.liste.zeilen if app.liste is not None and hasattr(app.liste, "zeilen") else []
 zeig = [z_ for z_ in zeilen if z_.get("text", "").startswith("Ruhebild jetzt zeigen")]
 pruef(len(zeig) == 1 and not any("Party jetzt" in z_.get("text", "") for z_ in zeilen), "Menü: genau ein Eintrag „Ruhebild jetzt zeigen“")
@@ -561,7 +561,7 @@ runde()
 pruef(app.ruhe_an, "20 s: nach 21 s da")
 app.taste("UP", True)
 app.taste("UP", False)
-app.menue()
+app.menue_alles()
 texte = [z.get("text", "") for z in app.liste.zeilen] if hasattr(app.liste, "zeilen") else []
 pruef(not texte or any(t.startswith("Ruhebild nach") for t in texte), "Menü → Anzeige → „Ruhebild nach …“")
 app.liste = None

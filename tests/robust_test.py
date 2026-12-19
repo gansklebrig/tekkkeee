@@ -239,7 +239,7 @@ def durch(app):
             app.seite = s_
             runde(app)
     app.ansicht, app.mseite = "raster", 0
-    app.menue()
+    app.menue_alles()
     if app.liste is not None:
         for _ in range(len(app.liste.zeilen) + 2):
             app.taste("DOWN", True)
@@ -361,7 +361,7 @@ ergebnis = {}
 def ablauf():
     try:
         warten_bis(lambda: app.bilder > 10, 20)
-        app.menue()
+        app.menue_alles()
         app.halt = "ALT"
         b0 = app.bilder
         wurf["n"] = 1
@@ -409,7 +409,7 @@ with zipfile.ZipFile(ALT_ZIP, "w") as z_:                                       
     z_.writestr("tekkkeee-stabil/samples/gross.wav", os.urandom(3_000_000))
 app = tekk.App()
 runde(app, 3)
-app.menue()
+app.menue_alles()
 zeilen = app.liste.zeilen
 haupt, an, funde = threading.get_ident(), [False], collections.Counter()
 ERLAUBT = ("geraete.json", "/zustand", "/zg/", "/dev/shm/", "/sys/class/net", "/proc/", "/dev/null", "auftritt", "dauertest", "/run/", "midi-weg", "midiweg", "tasten-grund")

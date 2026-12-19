@@ -128,7 +128,7 @@ def kennungen():
     return [z.get("kennung") for z in app.liste.zeilen]
 
 
-app.menue()
+app.menue_alles()
 i = zeile("bluetooth")
 w = zeile("wlan")
 pruef(i is not None and w is not None and i == w + 1, "Menü → Gerät: „🎧 Bluetooth“ direkt unter dem WLAN")
@@ -280,7 +280,7 @@ pruef(app.liste is not None and app.liste.zeilen[app.liste.wahl].get("kennung") 
 alt_pfad = bluetoothwahl.PFAD
 bluetoothwahl.PFAD = TMP + "/gibtsnicht.py"
 app.liste = None
-app.menue()
+app.menue_alles()
 z = app.liste.zeilen[zeile("bluetooth")]
 pruef(z["text"] == "Bluetooth: braucht ZynSimple 10.0", f"ohne ZynSimple 10.0: „{z['text']}“")
 runde()

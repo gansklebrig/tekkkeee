@@ -284,7 +284,7 @@ pruef(app.mitspiel.ohr.gesehen == 0 and not app.hoert_text and app.handpan_leist
 pruef(app.hoert_takt_lauf(time.monotonic(), None) == {} and not befehle, "aus: kein einziger Befehl an den Kern")
 
 # Menü
-app.menue()
+app.menue_alles()
 zeilen = {str(z_.get("text", ""))[:30]: z_ for z_ in app.liste.zeilen}
 for text_ in ("Tekk hört zu – sie dünnt die Me", "Platz machen", "Antwort in seinen Pausen", "Pause ab (so lange ohne Ansch", "Dynamik folgen (dichtes, kräft"):
     pruef(any(k_.startswith(text_[:24]) for k_ in zeilen), f"Menüzeile „{text_[:24]}…“")

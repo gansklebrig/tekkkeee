@@ -166,7 +166,7 @@ app.wuerfeln("Techno")
 pruef(app.handpan_vorgabe("Techno", "Klassisch") is None and app.projekt["grundton"] % 12 == 9, "aus: keine Vorgabe an den Würfel, die Tonart bleibt A")
 app.e["tonart_wandert"] = True
 menue_text = None
-app.menue()
+app.menue_alles()
 for z_ in app.liste.zeilen:
     if str(z_.get("text", "")).startswith("Tonart folgt der Handpan"):
         menue_text = z_["wert"]()

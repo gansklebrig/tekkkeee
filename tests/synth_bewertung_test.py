@@ -261,7 +261,7 @@ pruef(callable(zs.get("ok")), "Wurfkarte: Sample-Zeilen sind dort ebenso bewertb
 app.liste = None
 # Menü: wieder zulassen
 geschmack.raus("frei/psy Alien 1")
-app.menue()
+app.menue_alles()
 m = next((z for z in app.liste.zeilen if z.get("text", "").startswith("Verbannte Klänge wieder zulassen")), None)
 pruef(m is not None and m["wert"]() == "3", f"Menü: „Verbannte Klänge wieder zulassen“ zeigt die Anzahl ({m and m['wert']()})")
 m["ok"]()

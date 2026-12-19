@@ -146,7 +146,7 @@ def einst_datei():
 
 runden(0.2)
 pruef(not eingang.an(app) and app.projekt["g"]["in_gain"] == 0, "ab Werk aus (kein Rauschen, keine Rückkopplung ungefragt)")
-app.menue()
+app.menue_alles()
 texte = [z.get("text", "") for z in app.liste.zeilen]
 i_ein = next((i for i, t in enumerate(texte) if t.startswith("Eingang (Handpan) hören")), -1)
 i_proj = texte.index("Projekt")
