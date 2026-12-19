@@ -596,21 +596,27 @@ async function ablauf(p, name) {
   pruefe(await T(p, "T.p.stil") === "Dub", "Eine kaputte Datei zerstört das Projekt");
   // ---- Update aus der App (die Android-Hülle ist hier nachgestellt) ----
   await p.evaluate(() => {
-    const st = { installiert: "1.2.7", neu: "", neuerungen: "", groesse: -1, bereit: false, angefangen: 0, laeuft: "", fortschritt: -1, fehler: "", reste: 0, resteBytes: 0, auto: true, vorladen: true, gesucht: 1, darf: true };
+    const st = { installiert: "1.2.7", neu: "", neuerungen: "", groesse: -1, bereit: false, angefangen: 0, laeuft: "", fortschritt: -1, fehler: "", reste: 0, resteBytes: 0, auto: true, vorladen: true, gesucht: 1, liegt: false };
     window.__upd = st; window.__rufe = [];
-    window.Android = { updateStand: () => JSON.stringify(st), updateSuchen: () => __rufe.push("suchen"), updateStarten: () => __rufe.push("starten"),
+    window.Android = { updateStand: () => JSON.stringify(st), updateSuchen: () => __rufe.push("suchen"), updateStarten: () => __rufe.push("starten"), downloadsOeffnen: () => __rufe.push("downloads"),
       updateAufraeumen: () => { __rufe.push("aufraeumen"); st.reste = 0; }, updateEinstellen: (w, an) => { st[w] = an; window.tekkUpdate(st); } };
   });
   await tipp(p, "#mehr");
   pruefe((await p.locator("#blatt").innerText()).includes("Version 1.2.7 · aktuell"), "Update: zeigt die installierte Version nicht");
   await tipp(p, '#blatt [data-a="updateSuchen"]');
   await p.evaluate(() => { Object.assign(__upd, { neu: "1.2.9", groesse: 26214400, reste: 2, resteBytes: 31457280 }); window.tekkUpdate(__upd); });
-  pruefe((await p.locator("#blatt").innerText()).includes("Version 1.2.9 ist da") && await p.locator('#blatt [data-a="updateStarten"]').innerText() === "Jetzt aktualisieren (25 MB)", "Update: neue Version wird nicht angeboten");
+  pruefe((await p.locator("#blatt").innerText()).includes("Version 1.2.9 ist da") && await p.locator('#blatt [data-a="updateStarten"]').innerText() === "Neue Fassung holen (25 MB)", "Update: neue Version wird nicht angeboten");
   pruefe(await p.locator("#mehr.neu").count() === 1, "Update: kein Punkt am Menü-Knopf");
   await p.evaluate(() => { Object.assign(__upd, { angefangen: 13107200 }); window.tekkUpdate(__upd); });
   pruefe(await p.locator('#blatt [data-a="updateStarten"]').innerText() === "Download fortsetzen (50 %)", "Update: abgebrochener Download wird nicht erkannt");
   await p.evaluate(() => { Object.assign(__upd, { angefangen: 0, bereit: true }); window.tekkUpdate(__upd); });
-  pruefe(await p.locator('#blatt [data-a="updateStarten"]').innerText() === "Installation fortsetzen", "Update: fertig geladene Version wird nicht zum Fortsetzen angeboten");
+  pruefe(await p.locator('#blatt [data-a="updateStarten"]').innerText() === "Bereitlegen", "Update: fertig geladene Version wird nicht zum Bereitlegen angeboten");
+  // ab 1.74: die App installiert nichts mehr selbst – sie legt die Fassung in „Downloads“, dort wird sie angetippt
+  await p.evaluate(() => { Object.assign(__upd, { liegt: true }); window.tekkUpdate(__upd); });
+  pruefe(await p.locator('#blatt [data-a="downloadsOeffnen"]').innerText() === "Downloads öffnen"
+    && (await p.locator("#blatt").innerText()).includes("in „Downloads“"), "Update: bereitgelegte Fassung wird nicht gezeigt");
+  pruefe(await p.locator('#blatt [data-a="updateStarten"]').count() === 0, "Update: es wird noch selbst installiert");
+  await p.evaluate(() => { Object.assign(__upd, { liegt: false, bereit: true }); window.tekkUpdate(__upd); });
   await tipp(p, '#blatt [data-a="updateStarten"]');
   await p.evaluate(() => { Object.assign(__upd, { laeuft: "Wird geladen …", fortschritt: 0.4 }); window.tekkUpdate(__upd); __upd.fortschritt = 0.6; window.tekkUpdate(__upd); });
   pruefe(await p.locator("#upd-balken").evaluate((el) => el.style.width) === "60%", "Update: der Fortschritt bewegt sich nicht");
