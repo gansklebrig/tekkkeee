@@ -93,6 +93,21 @@ pruef("ACTION_VIEW_DOWNLOADS" in code, "und „Downloads“ lässt sich aus der 
 pruef("altesAufraeumen" in code, "alte Installationsdateien werden vorher entfernt")
 pruef('"liegt"' in code, "die Oberfläche erfährt, dass die Fassung bereitliegt")
 
+# 6. Keine Reste der alten Selbst-Installation im Code
+#    (eine stehen gebliebene Zeile wie j.put("darf", darfInstallieren()) bricht erst im Bau auf GitHub – hier fällt sie sofort auf)
+print("6. Keine Reste der alten Selbst-Installation")
+reste = ("darfInstallieren", "erlaubnisOeffnen", "installerMeldet", "wartendeBestaetigung", "uebergeben(")
+gefunden = []
+for ordner, _unter, dateien in os.walk(QUELLEN):
+    for d in dateien:
+        if not d.endswith(".java"):
+            continue
+        t = ohne_kommentare(open(os.path.join(ordner, d), encoding="utf-8").read())
+        for r in reste:
+            if r in t:
+                gefunden.append(d + ": " + r)
+pruef(not gefunden, "kein Aufruf einer entfernten Methode mehr da" + (" (" + ", ".join(gefunden) + ")" if gefunden else ""))
+
 print()
 if fehler:
     print(f"{len(fehler)} Fehler:")

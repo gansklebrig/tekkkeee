@@ -252,7 +252,6 @@ public final class Aktualisierer {
             j.put("auto", merker.getBoolean("auto", true));
             j.put("vorladen", merker.getBoolean("vorladen", true));
             j.put("gesucht", merker.getLong("gesucht", 0));
-            j.put("darf", darfInstallieren());
             return j.toString();
         } catch (Exception e) {
             return "{}";
