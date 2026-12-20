@@ -130,7 +130,9 @@ for _ in range(12):                                     # (für die Klang-Prüfu
     if app.projekt["spuren"][5]["p"]["typ"] >= 0.5:
         break
     app.wuerfeln("Tekk")
-pruef(sum(1 for m in app.projekt["muster"] if not M.muster_leer(m)) == 13, "Würfel füllt dreizehn Muster (zwölf + zweiter Aufbau)")
+_n_muster = sum(1 for m in app.projekt["muster"] if not M.muster_leer(m))
+pruef(_n_muster == 13 or (_n_muster == 14 and app.projekt.get("ueberraschung")),       # (eine Überraschung legt manchmal Platz 14 dazu)
+      f"Würfel füllt dreizehn Muster (zwölf + zweiter Aufbau; mit Überraschung vierzehn) – {_n_muster}, {app.projekt.get('ueberraschung')!r}")
 tt("PLAY")
 runde(30, 0.03)
 for _ in range(100):                                   # auf langsamen Rechnern braucht der Würfelwurf (460 Befehle) etwas länger bis zur Ton-Maschine
@@ -272,8 +274,10 @@ t0 = time.time()
 while int(app.z[2]) != 2 and time.time() - t0 < 5:
     runde(1, 0.03)
 pruef(int(app.z[2]) == 2, "… und die Maschine wechselt im Takt")
+_frei = next(i for i in range(app.projekt["akt"] + 1, M.NPAT) if M.muster_leer(app.projekt["muster"][i]))
 app.muster_kopieren()
-pruef(app.projekt["akt"] == 13 and not M.muster_leer(app.projekt["muster"][13]), "Muster kopieren auf den nächsten freien Platz (Reihe D)")
+pruef(_frei >= 13 and app.projekt["akt"] == _frei and not M.muster_leer(app.projekt["muster"][_frei]),
+      f"Muster kopieren auf den nächsten freien Platz (Reihe D: {M.MUSTER_NAMEN[_frei]})")
 app.tonart(grundton=9, skala="Phrygisch")
 pruef(all(s is None or (s[1] % 12) in M.SKALEN["Phrygisch"] for s in app.projekt["muster"][2]["spuren"][5]), "Tonart-Wechsel zieht die Melodie mit")
 app.ansicht = "raster"
@@ -1613,7 +1617,8 @@ licht_m = {t_: v_[1] for t_, v_ in k_m.items()}
 pruef("Mischer" in titel_m and k_m["PAD"][0].startswith("halten:") and k_m["SEL"][1] == ST.GRUEN, f"Karte im Menü: Mischung aus Menü und letzter Seite ({titel_m})")
 pruef(licht_m["SEL"] == ST.GRUEN and licht_m["BACK"] == ST.ROT and licht_m["UP"] == ST.GOLD and licht_m["MIXER"] == ST.GOLD and licht_m["PLAY"] != (0, 0, 0)
       and licht_m["F1"] != (0, 0, 0), "LEDs im Menü: Pfeile/SEL/BACK fürs Menü, MIXER zeigt das letzte Fenster, PLAY und F1 wie auf der Seite")
-pruef(regler_m[0] == "Wert / blättern" and regler_m[2] == app.regler()[2][0], f"Regler-Beschriftung: 1 = Menü, 3 = Seite ({regler_m})")
+_r1 = "Kachel wählen · drücken: öffnen" if getattr(menue_, "karten_art", None) == "kacheln" else "Wert / blättern"   # (ab 1.74: Kachelseite)
+pruef(regler_m[0] == _r1 and regler_m[2] == app.regler()[2][0], f"Regler-Beschriftung: 1 = Menü, 3 = Seite ({regler_m})")
 halten("MIXER")
 _, k_h, _ = ST.karte(app)
 pruef(ST.karte_sichtbar(app) and k_h["BACK"][0].startswith(app.projekt["spuren"][0]["name"]), "MIXER halten im Menü: die Tastenkarte zeigt die Stumm-Ebene")

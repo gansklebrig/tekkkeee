@@ -6096,8 +6096,11 @@ class App:
             mastering.pruefen(self)                         # Stil gewechselt oder Last zu hoch: Mastering nachführen (nie blockierend)
             # volle Bildrate nur, wenn etwas passiert: es läuft Musik, jemand bedient, eine Meldung steht da
             jetzt = time.monotonic()
-            wach = self.spielt() or jetzt - self.eingabe_zeit < 3.0 or jetzt < self.toast[1] or self.werk[0] < 1.0 or self.zonen.aktiv is not None
-            self.uhr.tick((12 if self.ruhe_party_an() else 10) if self.ruhe_an else (30 if wach else 8))   # Ruhebild: sparsam, 10 (Party 12) Bilder je Sekunde
+            bedient = jetzt - self.eingabe_zeit < 3.0 or jetzt < self.toast[1] or self.werk[0] < 1.0 or self.zonen.aktiv is not None
+            # 30 Bilder/s, solange jemand bedient; läuft nur die Musik (niemand fasst etwas an), reichen 20 – der Ton hat
+            # Vorrang (die Wache maß 16 % eines Kerns allein fürs Zeichnen bei 30 Bildern/s, Dez. 2026). Ohne beides: 8.
+            fps = 30 if bedient else (20 if self.spielt() else 8)
+            self.uhr.tick((12 if self.ruhe_party_an() else 10) if self.ruhe_an else fps)   # Ruhebild: sparsam, 10 (Party 12) Bilder je Sekunde
         self.ende()
 
     def ende(self):

@@ -3862,6 +3862,14 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.75 – weniger Rechenlast fürs Bild, solange nur die Musik läuft
+
+- Spielt die Musik und niemand bedient, zeichnet die Oberfläche 20 statt 30 Bilder pro Sekunde. Sobald du eine Taste,
+  einen Regler oder das Bild berührst (und 3 s danach), sind es wieder 30. Ohne Musik und ohne Bedienung bleiben es 8.
+  Die Wache am Zynthian maß rund 16 % eines Kerns allein fürs Zeichnen – die Rechenzeit gehört jetzt eher dem Ton.
+- Die Tests passen wieder zum Kachel-Menü aus 1.74 und zur „Überraschung“, die manchmal eine vierzehnte Variation anlegt
+  (deshalb war 1.74 nicht auf „Stabil“ gekommen – mit 1.75 kommen beide Fassungen aufs Gerät).
+
 ## Neu in Version 1.74 – das Menü in acht Kacheln
 
 Das Menü war eine einzige Liste: sechzehn Überschriften, weit über hundert Zeilen, und zum Finden hieß es scrollen, scrollen,
