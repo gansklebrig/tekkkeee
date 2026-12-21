@@ -3862,6 +3862,23 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.88 – die Melodie atmet nicht mehr in jedem Wurf gleich
+
+Seit 1.46 spannt die Engine über jeden Wurf einen **Melodie-Bogen**: Die Linie entwickelt sich über mehrere Takte, statt eine
+Phrase nur zu wiederholen. Wie lang dieser Bogen ist, stand je Stil fest – ruhige Stile 16 Takte, Tekk, Techno, Acid, Hip-Hop,
+Dubstep, Glitch-Hop und Psy-Bounce 8. Nur die Psy-Familie und Hi-Tech kannten beide Längen, und genau dort ließ sich messen, was
+das ausmacht: Phrasenlängen-Vielfalt 53 % gegen **0 %** in den anderen vierzehn Stilen. Anders gesagt: In jedem Techno-Wurf
+atmete die Melodie auf demselben Raster.
+
+Jetzt kennt jeder Stil beide Längen, und welche ein Wurf nimmt, entscheidet sein Track-Charakter – „erzählend“ nimmt den langen
+Bogen, „hypnotisch“ den kurzen. Das ist dieselbe Mechanik, die seit 1.59 in der Psy-Familie läuft, nur jetzt überall. Beide
+Längen sind in all diesen Genres gewöhnlich: Techno und Tekk leben von Linien, die sich über 16 Takte entwickeln, und eine
+Ambient-Fläche darf auch ein kurzes Motiv tragen.
+
+Gemessen über zwölf Würfe je Stil: Melodie-Vielfalt **52 % → 58 %** (Hip-Hop 53 → 58, Dub 52 → 57, Tekk 54 → 59, Techno 51 → 57),
+Vielfalt insgesamt **49 % → 51 %**. Die Eingängigkeit bleibt Zahl für Zahl dieselbe – der Hook kehrt genauso oft wieder, er
+entwickelt sich nur über eine andere Spanne.
+
 ## Neu in Version 1.87 – kein Wurf klingt mehr wie der nächste
 
 Das zweite Ziel neben dem fertigen Song-Gefühl: **nicht eintönig werden.** Drei Dinge waren in *jedem* Wurf eines Stils

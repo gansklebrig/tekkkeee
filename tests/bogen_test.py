@@ -209,6 +209,10 @@ def summe(p):
     Synthwave (8) und Darkwave (12), also genau die Familie „welle“; mit `generator._GROOVE_STAERKE = {"welle": 0.0}` sind auch
     diese 20 Wert für Wert die von 1.85. Geändert ist in ihnen allein Feld 7 der Trommelspuren (der Versatz je Schritt in % eines
     Sechzehntels) – kein Ton, keine Länge, keine Kette.
+
+    Beleg 1.88 (zweite Phrasenlänge): Mit den alten Einträgen in `bogen.STIL` – also je Stil wieder nur eine Länge – sind alle
+    216 Würfe Wert für Wert die von 1.87. Geändert ist nur, welche der beiden Längen ein Wurf bekommt; die Längen selbst, die
+    Bogen-Formen und alles andere bleiben. Gemessen: Melodie-Vielfalt im Mittel 52 → 58 %, Eingängigkeit unverändert 93 %.
 """
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),
@@ -271,8 +275,15 @@ alle = {}
 for stil in generator.STIL_NAMEN:
     for saat in SAATEN:
         alle[(stil, saat)] = generator.erzeugen(stil, saat=saat, grundton=2)
-RUHIG16 = ("Ambient-Techno", "Downtempo", "Dub", "Dub-Techno", "Synthwave", "Darkwave")
-ACHT = ("Tekk", "Hardtekk", "Techno", "Acid", "Hip-Hop", "Dubstep", "Glitch-Hop", "Psy-Bounce")
+# Ab 1.88 kennt **jeder** Stil beide Phrasenlängen, 8 und 16 Takte; welche ein Wurf nimmt, entscheidet der Track-Charakter
+# (bogen.py: `bogen_lang` – „erzählend“ nimmt den langen Bogen, „hypnotisch“ den kurzen). Bis 1.87 hatte jeder Stil außer der
+# Psy-Familie genau eine Länge, und damit atmete die Melodie in **jedem** Wurf eines Stils auf demselben Raster
+# (werkzeug/vielfalt.py, Merkmal „Phrasenlänge“: 0 % Unterschied in 14 von 18 Stilen – nur Psytrance, Dark Psy, Psycore und
+# Hi-Tech kannten beide). Beide Längen sind in all diesen Genres gewöhnlich: Techno und Tekk leben von langen Linien, die sich
+# über 16 Takte entwickeln, und eine Ambient-Fläche darf auch ein kurzes Motiv tragen. Die erste Zahl bleibt die des Stils.
+# Was bleibt: Die Länge gehört zu ihrem Stil (`bogen.STIL[stil]["takte"]`), die Daten passen zu ihr, und für Aufbau und Outro
+# läuft nie ein Bogen.
+LANG_UND_KURZ = (8, 16)
 ok_form = ok_len = ok_platz = ok_fest = True
 formen_je_stil = {}
 gipfel_einmal = gipfel_n = 0
@@ -283,7 +294,7 @@ for (stil, saat), p in alle.items():
     b = p["bogen"]
     formen_je_stil.setdefault(stil, set()).add(b["form"])
     ok_form &= b["form"] in [f for f, _ in bogen.STIL[stil]["formen"]] and b["form"] in bogen.FORM_TEXT
-    ok_len &= b["takte"] in bogen.STIL[stil]["takte"] and (b["takte"] == 16 if stil in RUHIG16 else True) and (b["takte"] == 8 if stil in ACHT else True)
+    ok_len &= b["takte"] in bogen.STIL[stil]["takte"] and b["takte"] in LANG_UND_KURZ and set(bogen.STIL[stil]["takte"]) == set(LANG_UND_KURZ)
     platz = {}
     for m, n in zip(p["kette"], p["kette_n"]):
         platz[m] = min(platz.get(m, 99), n * 2)
@@ -317,7 +328,7 @@ for (stil, saat), p in alle.items():
     ok_fest &= json.dumps(p2["bogen"], sort_keys=True) == json.dumps(b, sort_keys=True) and json.dumps(p2["zweit"], sort_keys=True) == json.dumps(p["zweit"], sort_keys=True)
 pruef(ok_form, "jeder Wurf hat eine Bogen-Form seines Stils (benannt, mit Beschreibung)")
 pruef(all(len(v) >= 2 for v in formen_je_stil.values()) and len(set().union(*formen_je_stil.values())) >= 12, f"je Stil mehrere Formen über zehn Saaten (mindestens zwei, zusammen mindestens zwölf): {min(len(v) for v in formen_je_stil.values())}–{max(len(v) for v in formen_je_stil.values())}")
-pruef(ok_len, "Länge je Stil: ruhige Stile 16 Takte, Tekk/Techno/Acid/Hip-Hop/Dubstep/Glitch-Hop 8, Psy 8 oder 16 – nie für Aufbau und Outro")
+pruef(ok_len, "Länge je Stil: jeder Stil kennt 8 und 16 Takte, der Charakter wählt – nie ein Bogen für Aufbau und Outro")
 pruef(ok_platz, "kein Bogen ist länger als der kürzeste Liedteil, in dem seine Variation in der Kette steht")
 pruef(mit_bogen == len(alle), f"jeder Wurf hat Bögen ({mit_bogen} von {len(alle)})")
 pruef(ok_fest, "gleiche Saat = gleicher Bogen und gleiche zweite Stimme")
