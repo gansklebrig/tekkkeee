@@ -261,6 +261,24 @@ for stil in ("Techno", "Ambient-Techno", "Psytrance", "Dub", "Downtempo"):
                         glatt = False
             vorher = w
 pruef(glatt, "die Kurven wandern sanft (kein Sprung über 0,06 je Sechzehntel des Teils)")
+# 1.80: Der Aufbau kommt in zwei Stufen – hinter die eine Aufbau-Variation die andere, erst die dünnere, dann die dichtere.
+_zwei, _teile_n, _fehl = 0, 0, []
+for _st in g.STIL_NAMEN:
+    for _s in range(1, 13):
+        _p = g.erzeugen(_st, saat=_s)
+        _k, _kn = _p["kette"], (list(_p.get("kette_n") or []) + [1] * 64)
+        for _t in [t for t in regie.teile(_p) if t["rolle"] == "aufbau"]:
+            _auf = [i for i in _t["eintraege"] if _k[i] in (9, 12)]
+            _teile_n += 1
+            if len(_auf) >= 2:
+                _zwei += 1
+                if len({_k[i] for i in _auf}) != len(_auf) or any(_kn[i] != 1 for i in _auf):
+                    _fehl.append((_st, _s, [_k[i] for i in _auf]))
+# Dass der Teil dabei steigt, misst die Energiekurve oben Takt für Takt über alle 594 Formen – das ist der strengere und der
+# richtige Ort dafür: Welche Stufe am Ende dichter klingt, entscheidet sich erst, wenn Melodie und Bass-Bogen geschrieben sind;
+# die Kette steht vorher.
+pruef(_zwei >= 0.2 * _teile_n and not _fehl, f"zweistufiger Aufbau: {_zwei} von {_teile_n} Aufbau-Teilen, keine Variation doppelt {_fehl[:3]}")
+
 # 1.79: Wie weit die Regie je Teil ausschlägt, hängt am Track-Charakter. Vorher war die Dynamik in jedem Wurf dieselbe.
 import charakter as _chp                                       # noqa: E402
 _entw = {n: _chp.regler(_chp.werte(n))["entw"] for n in _chp.NAMEN}

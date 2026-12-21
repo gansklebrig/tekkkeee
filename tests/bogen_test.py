@@ -177,6 +177,21 @@ def summe(p):
       * Kette, Längen, Akkorde, Tonart, Tempo, Liedform, Bauart, Lead-Art, Motiv und die Besetzung der Spuren sind in allen
         216 Würfen unverändert (nur das Feld „muster“ ist anders).
 
+    Ab 1.80 neu gezogen, weil ein Aufbau jetzt **zweistufig** sein kann (generator.AUFBAU_ZWEI): Hinter die eine Aufbau-
+    Variation kommt die andere – erst die dünnere Stufe, dann die dichtere. Bis 1.79 standen alle 379 Aufbau-Bausteine aller
+    594 Liedformen auf **zwei Takten**, und gemessen waren Aufbau-Teile im Schnitt 8 bis 9 Takte lang, davon aber nur 1,9
+    Takte wirklich Aufbau – der Rest war eine nackte Variation davor. Jetzt sind es 2,55 Takte; 101 von 297 Aufbau-Teilen sind
+    zweistufig. Wiederholt wird dabei nichts: Die beiden Plätze tragen verschiedene Muster, und jeder läuft genau einen
+    Durchlauf (tests/kern_test.py: „kein Aufbau wird wiederholt“).
+    Beleg über genau diese 216 Würfe:
+      * Mit AUFBAU_ZWEI auf null sind **216 von 216** Würfen Wert für Wert die von 1.79 – es gibt keine zweite Ursache. Der
+        Entscheid zieht einen **eigenen** Würfel (f"{stil}/{saat}/aufbau-zwei"), damit der Würfel der Liedform genauso
+        weiterrollt wie bisher.
+      * 78 der 216 Würfe unterscheiden sich, und in **allen 78** sind ausschließlich `kette` und `kette_n` anders: kein
+        Muster, keine Melodie, kein Klang, keine Tonart, kein Tempo. Die Kette wächst im Mittel von 10,90 auf 11,31 Einträge.
+      * Zwei Bedingungen halten die Energiekurve gerade: Die zweite Stufe kommt nur, wenn der Aufbau der letzte Baustein
+        seines Teils ist, und nur, wenn sie mindestens so dicht ist wie das, was im selben Teil davor lief.
+
     Möglich ist der erste Beleg, weil der Würfel `r` des Wurfs an der alten Stelle weiter genau so zieht wie bis 1.70 und das
     Ergebnis wegwirft (generator._leiter_alt_ziehen); die Leiter selbst kommt aus einem eigenen Würfel (f"{stil}/{saat}/leiter").
     Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""

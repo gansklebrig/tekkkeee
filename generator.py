@@ -3152,11 +3152,15 @@ def form_teile(stil, form):
     return erg
 
 
+# Wie oft ein Aufbau zweistufig gebaut wird (ab 1.80) – je Stil-Familie. Techno und die Wellen bauen lange auf, Psy und Core
+# leben vom kurzen Zug, Dub baut praktisch nie auf.
+AUFBAU_ZWEI = {"techno": 0.7, "welle": 0.65, "ruhig": 0.6, "tekk": 0.5, "psy": 0.45, "core": 0.4, "hiphop": 0.45, "dub": 0.0}
+
 _ERSATZ = {"N": "H", "H": "N", "B": "N", "G": "V", "V": "G", "O": "N", "I": "N", "A": "Z", "Z": "A", "T": "N", "L": "N"}
 
 
 def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None, form=None, r=None, vermeiden=(), anteil=None, reg=None,
-             halbzeit=None, loch=False):
+             halbzeit=None, loch=False, dichte=None, r_zwei=None):
     """Eine Liedform ausschreiben → {"form", "teile", "kette", "kette_n", "kette_teil"}.
       teile       [{"name", "rolle", "energie", "takte"}] – die Teile mit Rolle und Energie (für Regie und Anzeige)
       kette_teil  zu jedem Ketten-Eintrag der Index seines Teils
@@ -3165,6 +3169,10 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
     bis zum Outro. So lässt sich „Kette ab hier neu würfeln“ bauen (kette_ab_hier). anteil: wie weit das Lied schon ist (0 … 1),
     wenn die Kette im Projekt nicht das ganze Lied ist. Ohne r würfelt saat (oder der Zufall)."""
     r = r or random.Random(saat if saat is not None else random.randrange(10 ** 9))
+    # Eigener Würfel für den zweistufigen Aufbau (ab 1.80): Er darf den Würfel der Form nicht weiterdrehen – sonst fiele in
+    # jeder Form eine andere Variation, und das wäre eine zweite, ungewollte Änderung (tests/lied_test.py misst die
+    # Energiekurve aller 594 Formen; tests/kurz_referenz.json hält den Wurf Note für Wert fest).
+    r_zwei = r_zwei or random.Random(f"{stil}/{stimmung}/{saat}/aufbau-zwei")
     if stil not in STILE:
         stil = "Tekk"
     muster = (projekt or {}).get("muster") or []
@@ -3227,6 +3235,7 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
     auf = [9, 12] if r.random() < 0.5 else [12, 9]
     dehn = STIMMUNG_TAKTE.get(stimmung, {})
     k, n, kt = list(vorher_k), list(vorher_n), list(vorher_t)
+    zwei_kand = []                                         # vorgemerkte zweistufige Aufbauten (ab 1.80)
     lang_ch = float((reg or ch_mod.NEUTRAL).get("form_lang", 1.0))
     # Halbzeit und Loch (ab 1.68) kommen **von außen**: welcher Platz die Halbzeit trägt und ob der Break ein Loch ist,
     # entscheidet der Wurf (erzeugen), nicht die Form. Sonst hinge aus, wie die Muster gebaut sind, an der Liedform – und
@@ -3253,6 +3262,7 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
                     fak = f
                     break
         for zeichen, takte in steine:
+            takte_roh = takte                              # (der Wert aus der Form – `takte` wird unten gedehnt)
             if isinstance(zeichen, int):
                 m = zeichen
             elif zeichen == "H":
@@ -3284,6 +3294,33 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
             n.append(durch)
             kt.append(ti)
             takte_teil += durch * tpp(m)
+            # Zweistufiger Aufbau (ab 1.80): Hinter den Aufbau kommt die **andere** Aufbau-Variation – erst die eine Stufe, dann
+            # die nächste. Gemessen waren Aufbau-Teile im Schnitt 8 bis 9 Takte lang, davon aber nur **2 Takte** wirklich Aufbau
+            # (alle 379 Aufbau-Bausteine aller Liedformen stehen auf zwei Takten); die übrigen sechs trug eine nackte Variation.
+            # Zwei Takte sind für das, was man vor einem Drop erwartet, zu kurz. Wiederholt wird dabei nichts: Platz 9 und 12
+            # tragen verschiedene Muster, die zweite Stufe steht höher und dichter (melodie._steigend / _steigend2), und jeder
+            # Platz läuft weiter genau einen Durchlauf (tests/kern_test.py: „kein Aufbau wird wiederholt“).
+            if aufbau and not isinstance(zeichen, int) and zeichen in ("A", "Z") and (zeichen, takte_roh) == steine[-1]:
+                # Zweistufiger Aufbau (ab 1.80): Hinter den Aufbau kommt die **andere** Aufbau-Variation – erst die dünnere
+                # Stufe, dann die dichtere. Gemessen waren Aufbau-Teile im Schnitt 8 bis 9 Takte lang, davon aber nur 1,9
+                # Takte wirklich Aufbau (alle 379 Aufbau-Bausteine aller Liedformen stehen auf zwei Takten); die übrigen trug
+                # eine nackte Variation davor. Zwei Takte sind für das, was man vor einem Drop erwartet, zu kurz.
+                # Hier wird nur **vorgemerkt**; eingefügt wird nach der ganzen Form, solange die Kette unter sechzehn
+                # Einträgen bleibt (tests/kern_test.py: „8–16 Abschnitte“).
+                # Zwei Bedingungen, beide aus der Energiekurve (tests/lied_test.py, Takt für Takt über alle 594 Formen): Der
+                # Aufbau muss der letzte Baustein seines Teils sein – sonst stünde die zweite Stufe mitten im Teil –, und sie
+                # muss mindestens so dicht sein wie das, was im selben Teil davor lief.
+                andere = 12 if m == 9 else 9
+                schon = any(z_ in ("A", "Z") for z_, _ in steine if z_ != zeichen and not isinstance(z_, int))
+                if not schon and andere != m and r_zwei.random() < AUFBAU_ZWEI.get(bau_familie(stil), 0.0):
+                    # Die dünnere Stufe steht vorn (gemessen an den Mustern, wie sie jetzt dastehen – Melodie und Bass-Bogen
+                    # kommen erst danach). Stünde die dichtere vorn, fiele der Aufbau in seiner Mitte ab.
+                    erst, dann = (m, andere)
+                    if dichte is not None and dichte(andere) < dichte(m) and (len(k) < 2 or k[-2] != andere):
+                        erst, dann = andere, m
+                    vorher_d = max([dichte(m_) for m_, t_i in zip(k[:-1], kt[:-1]) if t_i == ti] or [0.0]) if dichte else 0.0
+                    if dichte is None or dichte(dann) >= vorher_d:
+                        zwei_kand.append((len(k) - 1, erst, dann, ti))
         # ab 1.79: Der Track-Charakter spreizt oder staucht die Energie der Teile um ihre Mitte. Bis 1.78 hatte **jeder** Wurf
         # dieselbe Dynamik-Spanne (werkzeug/vielfalt.py, Merkmal „dynamik“: 0,80 in fast jedem Wurf), weil die Energien allein
         # aus der Liedform kamen. Ein erzählender Wurf atmet jetzt weiter als ein hypnotischer – dieselbe Zahl steuert, wie weit
@@ -3292,6 +3329,19 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
         teile_.append({"name": name, "rolle": rolle, "energie": en_, "takte": takte_teil})
         ist_ges += takte_teil
         soll_bis += sum(t for _, t in steine)
+    for i_, erst_, dann_, ti_ in reversed(zwei_kand):       # von hinten, damit die vorgemerkten Stellen gültig bleiben
+        if len(k) >= 16:
+            break
+        if k[i_] != erst_ and k[i_] != dann_:              # (die Stelle wurde durch die „nie zweimal dieselbe“-Regel ersetzt)
+            continue
+        if i_ + 1 < len(k) and k[i_ + 1] == dann_:
+            continue
+        k[i_] = erst_
+        k.insert(i_ + 1, dann_)
+        n.insert(i_ + 1, 1)
+        kt.insert(i_ + 1, ti_)
+        if 0 <= ti_ < len(teile_):
+            teile_[ti_]["takte"] = int(teile_[ti_].get("takte", 0)) + tpp(dann_)
     return {"form": form, "teile": teile_, "kette": k, "kette_n": n, "kette_teil": kt}
 
 
@@ -4988,8 +5038,16 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     # dieser Wurf hat – eine Form mit Halbzeit kommt nur, wenn es auch einen Halbzeit-Platz gibt.
     p["halbzeit"], _loch_ja = besonderes_waehlen(random.Random(f"{stil}/{saat}/besonderes"), stil)
     p["loch"] = 1 if _loch_ja else 0
+    def _dichte_platz(m_):                               # Anschläge je Takt einer Variation (für den zweistufigen Aufbau)
+        try:
+            mu_ = p["muster"][m_]
+            L_ = max(1, mu_["len"])
+            return sum(1 for t_ in range(NT) for s_ in mu_["spuren"][t_][:L_] if s_) / (L_ / 16.0)
+        except Exception:
+            return 0.0
     lf = liedform(stil, art, r=rk, form=form if form in [n_ for n_, _ in FORM_VORRAT.get(stil, [])] else None, vermeiden=zuletzt, reg=reg,
-                  halbzeit=p["halbzeit"], loch=bool(p["loch"]))
+                  halbzeit=p["halbzeit"], loch=bool(p["loch"]), dichte=_dichte_platz,
+                  r_zwei=random.Random(f"{stil}/{saat}/aufbau-zwei"))
     p["form"], p["kette"], p["kette_n"], p["kette_teil"], p["teile"] = lf["form"], lf["kette"], lf["kette_n"], lf["kette_teil"], lf["teile"]
     p["kette_teil_zu"] = list(p["kette"])                # (die Teile gelten für genau diese Kette – wird sie von Hand umgebaut, zählen die Rollen)
     p["formen_zuletzt"] = zuletzt

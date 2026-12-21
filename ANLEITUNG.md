@@ -3862,6 +3862,24 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.80 – der Aufbau kommt in zwei Stufen
+
+Bis 1.79 war **jeder** Aufbau genau zwei Takte lang: Alle 379 Aufbau-Bausteine aller 594 Liedformen standen auf zwei Takten.
+Gemessen waren Aufbau-Teile zwar 8 bis 9 Takte lang – aber nur 1,9 davon waren wirklich Aufbau, die übrigen sechs trug eine
+nackte Variation davor. Zwei Takte sind für das, was man vor einem Drop erwartet, zu kurz.
+
+Jetzt kann der Aufbau **zweistufig** sein: Hinter die eine Aufbau-Variation kommt die andere – erst die dünnere Stufe, dann die
+dichtere. Weil die beiden Plätze verschiedene Muster tragen (und die Melodie auf dem zweiten höher steht, siehe 1.76),
+wiederholt sich dabei nichts; jeder Platz läuft weiter genau einen Durchlauf.
+
+Wie oft, sagt die Stil-Familie: Techno 70 %, die Wellen 65 %, die ruhigen Stile 60 %, Tekk 50 %, Psy 45 %, Hip-Hop 45 %,
+Psycore 40 % – Dub nie (dort baut der Riddim nicht auf). Dazu zwei Bedingungen, damit die Kurve gerade bleibt: Die zweite Stufe
+kommt nur, wenn der Aufbau der letzte Baustein seines Teils ist (er führt dann unmittelbar in den Drop), und nur, wenn sie
+mindestens so dicht ist wie das, was im selben Teil davor lief.
+
+Gemessen über 12 Würfe je Stil: Aufbau-Takte je Aufbau-Teil 1,91 → **2,55**; 101 von 297 Aufbau-Teilen sind zweistufig. An den
+Mustern ändert sich dabei **nichts** – nur die Lied-Kette wird etwas länger (10,90 → 11,31 Einträge).
+
 ## Neu in Version 1.79 – jeder Wurf atmet anders
 
 Bis 1.78 hatte **jeder** Wurf dieselbe Dynamik: Die Energie der Liedteile kam allein aus der Liedform (Intro 0,25 · Groove 0,7 ·
