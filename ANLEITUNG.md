@@ -3862,6 +3862,23 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.89 – ein Techno-Wurf bleibt ein Techno-Wurf
+
+Das Werkzeug `werkzeug/genre_messen.py` prüft nicht nur, ob sich die Stile unterscheiden (98,8 % werden richtig erkannt), sondern
+auch, ob jeder Wurf die **Pflichten seines Genres** erfüllt. Dabei fielen vierzehn Würfe von 252 durch – und zwei davon waren
+echte Brüche:
+
+- **Techno** und **Acid** verlangen die durchlaufende Viertel-Kick (`kick_vier ≥ 0,6`). Die Bauart **„Bruch"** („in manchen
+  Teilen bricht die Kick aus dem Vierer aus") nahm aber gleich **drei** der dreizehn Variationen aus dem Vierer – „Haupt 2",
+  „Haupt 3" und „Voll 3". Gemessen fiel `kick_vier` damit auf 0,574, und der Wurf war kein Acid und kein Techno mehr.
+  In den zehn Stilen, deren Genre den geraden Vierer verlangt, bleibt „Haupt 3" jetzt gerade; der gebrochene Beat steht weiter
+  in „Haupt 2" und „Voll 3". Techno und Acid haben damit **null** Verstöße.
+
+Die übrigen zwölf Fälle sind Grenzgänger und bleiben, wie sie sind: Hi-Techs Snare sitzt in zwei Würfen zu 47 % statt 50 % auf
+den Off-Beats (die Schläge liegen richtig, nur ein Schluss-Wirbel verwässert die Quote), und in Synthwave bzw. Darkwave kommt
+der Achtel-Bass über alle Variationen gemittelt auf 3,9 bzw. 3,3 statt 4 Schläge je Takt, weil Intro und Break ihn mit Absicht
+ausdünnen. Dort an den Bassfiguren zu drehen, würde auf dünner Beweislage mehr kaputtmachen als heilen.
+
 ## Neu in Version 1.88 – die Melodie atmet nicht mehr in jedem Wurf gleich
 
 Seit 1.46 spannt die Engine über jeden Wurf einen **Melodie-Bogen**: Die Linie entwickelt sich über mehrere Takte, statt eine

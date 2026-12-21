@@ -213,6 +213,10 @@ def summe(p):
     Beleg 1.88 (zweite Phrasenlänge): Mit den alten Einträgen in `bogen.STIL` – also je Stil wieder nur eine Länge – sind alle
     216 Würfe Wert für Wert die von 1.87. Geändert ist nur, welche der beiden Längen ein Wurf bekommt; die Längen selbst, die
     Bogen-Formen und alles andere bleiben. Gemessen: Melodie-Vielfalt im Mittel 52 → 58 %, Eingängigkeit unverändert 93 %.
+
+    Beleg 1.89 (Bruch sparsamer): Mit `generator.BRUCH_SPARSAM = False` sind 212 der 216 Würfe Wert für Wert die von 1.88.
+    Anders sind nur Psy-Bounce/7 und Tekk/23 (je frei und in D Moll) – die beiden Referenz-Würfe mit der Bauart „Bruch“ in
+    einem Stil, dessen Genre die durchlaufende Viertel-Kick verlangt. Dort bleibt jetzt „Haupt 3“ gerade.
 """
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),

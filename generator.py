@@ -2382,7 +2382,15 @@ def bau_waehlen(r, stil):
     return r.choices([n for n, _ in v], [w for _, w in v])[0]
 
 
-def _bauart(rb, bau, pl, sk, teile, bass_art="huepf", anders=None):
+# Stile, deren Genre-Handschrift die durchlaufende Viertel-Kick **verlangt** (genres.py, `_GERADE`: kick_vier ≥ 0,6).
+# Dort darf die Bauart „Bruch“ nicht drei der dreizehn Variationen aus dem Vierer nehmen – gemessen fiel kick_vier damit auf
+# 0,574 (Acid) bzw. knapp darunter (Techno), und der Wurf war kein Acid und kein Techno mehr. Ab 1.89 bleibt dort „Haupt 3“
+# gerade; der gebrochene Beat steht weiter in „Haupt 2“ und „Voll 3“.
+GERADE_PFLICHT = ("Tekk", "Hardtekk", "Techno", "Acid", "Psy-Bounce", "Ambient-Techno", "Psytrance", "Dark Psy", "Hi-Tech", "Psycore")
+BRUCH_SPARSAM = True     # Schalter für den Beleg
+
+
+def _bauart(rb, bau, pl, sk, teile, bass_art="huepf", anders=None, stil=None):
     """Formt die fertigen Variationen (pl: Titel → {Spur: Schritte}) nach der Bauart um."""
     def nur(s, a, b):
         return {k: v for k, v in s.items() if a <= k < b}
@@ -2453,7 +2461,9 @@ def _bauart(rb, bau, pl, sk, teile, bass_art="huepf", anders=None):
         bruch = {i: schritt(vel=118 if i % 16 == 0 else 104) for i in form}
         bruch2 = dict(bruch)
         bruch2[30] = schritt(vel=98)
-        for n, ersatz in (("Haupt 2", bruch), ("Haupt 3", bruch), ("Voll 3", bruch2)):
+        wohin = (("Haupt 2", bruch), ("Voll 3", bruch2)) if (BRUCH_SPARSAM and stil in GERADE_PFLICHT) else (
+            ("Haupt 2", bruch), ("Haupt 3", bruch), ("Voll 3", bruch2))
+        for n, ersatz in wohin:
             if n in pl and pl[n].get(0):
                 pl[n][0] = ersatz
                 if not pl[n].get(1):                             # ein gebrochener Beat braucht seinen Gegenschlag
@@ -5087,10 +5097,10 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p["bau"] = teile_b[0]
     if p["bau"] != "Grundform":
         pl = {n_: dict(sp_) for n_, sp_ in pl.items()}
-        _bauart(rb, teile_b[0], pl, sk, teile, d["bass"], d.get("bass_anders"))
+        _bauart(rb, teile_b[0], pl, sk, teile, d["bass"], d.get("bass_anders"), stil)
         if len(teile_b) > 1:                              # die zweite nur, wenn danach noch alle dreizehn Muster verschieden und gefüllt sind
             pl2 = {n_: dict(sp_) for n_, sp_ in pl.items()}
-            _bauart(rb, teile_b[1], pl2, sk, teile, d["bass"], d.get("bass_anders"))
+            _bauart(rb, teile_b[1], pl2, sk, teile, d["bass"], d.get("bass_anders"), stil)
             bilder = [json.dumps(sorted((t_, sorted(s_.items())) for t_, s_ in pl2[n_].items() if s_)) for n_, _ in plan]
             if len(set(bilder)) == len(bilder) and all(b_ != "[]" for b_ in bilder):
                 pl, p["bau"] = pl2, " + ".join(teile_b)
