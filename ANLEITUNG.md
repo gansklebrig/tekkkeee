@@ -3862,6 +3862,31 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.92 – der Aufbau baut vom ersten Takt an auf
+
+Gemeldet: „Manchmal kommen zwei Aufbauten genau nacheinander, oder dieser Aufbautakt läuft zweimal … da soll dann entweder
+ein längerer oder ein kurzer passieren, aber zweimal nacheinander den gleichen Aufbaumoment, das klingt falsch." Aufgefallen
+in Tekk, Dark Psy und Psycore.
+
+Nachgemessen stimmt das genau: Ein Aufbau-Teil ist in diesen Stilen **acht Takte** lang, die Muster sind aber **zwei**. Der
+Snare-Wirbel setzte erst **zwei bis vier Takte** vor dem Drop ein. Die vier bis sechs Takte davor liefen damit als blanker
+Groove durch – also zwei- bis dreimal derselbe Takt, mit nichts als einer Filterfahrt darüber.
+
+Verlängern ließ sich der vorhandene Wirbel nicht: Die Zusatz-Schicht des Kerns fasst 64 Schritte, also genau vier Takte.
+Darum kommt jetzt ein **zweiter, früherer und leiserer Wirbel** davor (55 % der Lautstärke) – zusammen eine durchgehende
+Steigerung über den ganzen Aufbau, und jeder Block bleibt für sich unter der Grenze. Wo ein Bündel gar keinen Wirbel hat
+(„aufbau_techno", „aufbau_kurz", „aufbau_band", „aufbau_sanft"), reicht stattdessen der **Riser** über den ganzen Teil; der
+ist ein Klang und hat keine Längenbegrenzung.
+
+Ab wie vielen Takten vor dem Drop etwas anschwillt, bei acht Takten Aufbau:
+
+    vorher    Tekk 2–7 · Dark Psy 4–7 · Psycore 4–7 · Techno 2–7
+    nachher   alle harten Stile 7 von 7 Takten · die ruhigen 4–7 (dort soll es sanft bleiben)
+
+**Was damit nicht behoben ist:** Der Grund für die Wiederholung bleibt, dass die Aufbau-Muster zwei Takte lang sind. Jetzt
+hört man sie nicht mehr als Wiederholung, weil über ihnen durchgehend etwas steigt – aber die saubere Lösung wäre ein
+vier Takte langes Aufbau-Muster. Das steht als Nächstes an.
+
 ## Neu in Version 1.91 – in den Drop geht es nie ohne Steigerung
 
 Ein Aufbau muss aufbauen. Gemessen tat er das nicht immer: Zwei der Übergangs-Bündel tragen **nichts Anschwellendes** –

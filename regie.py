@@ -613,8 +613,14 @@ def fill_waehlen(stil, stufe, fills, groesse, zuletzt, r, rolle="groove", leer=F
 MENGE = {"dezent": (2, 0.6), "normal": (4, 0.85), "viel": (9, 1.0)}
 
 
+STEIGUNG_UEBER_AUFBAU = True     # ab 1.92: Wirbel und Riser laufen über den ganzen Aufbau-Teil (Schalter für den Beleg)
 DROP_BRAUCHT_STEIGUNG = True     # ab 1.91: In den Drop geht es nie ohne etwas, das anschwillt (Schalter für den Beleg)
 STEIGT = ("snare_build", "tom_build", "riser", "rauschen_hoch", "fill_gross")   # Bausteine, die über die Takte anschwellen
+# Über den ganzen Aufbau gezogen wird nur der **Wirbel** – er macht die Wiederholung unhörbar. Die Riser bleiben, wo
+# sie sind: Zieht man sie auch über den ganzen Teil, steigt die Energiekurve in ihrer zweiten Hälfte nicht mehr
+# (tests/lied_test.py, gemessen in Techno „DJ-Werkzeug“: erste Hälfte 134,0 gegen zweite 132,4).
+WIRBEL_MAX = 8                   # so weit zurück darf die Steigerung im Aufbau höchstens reichen (Takte)
+WIRBEL_FRUEH = 0.55              # so laut ist der frühe Wirbel im Verhältnis zum späten
 
 
 def uebergang_waehlen(stil, von, nach, menge, zuletzt, r, T_von=16):
@@ -646,6 +652,30 @@ def uebergang_waehlen(stil, von, nach, menge, zuletzt, r, T_von=16):
         teile_ = teile_[:hoechstens]
     if menge == "dezent":
         teile_ = [x for x in teile_ if x[0] != "einschlag"] or teile_[:1]
+    if STEIGUNG_UEBER_AUFBAU and von == "aufbau" and nach == "drop" and menge != "aus":
+        # Ab 1.92: Der Wirbel soll über den **ganzen** Aufbau laufen, nicht nur über seine letzten Takte. Ein Aufbau-Teil ist
+        # 6 bis 10 Takte lang (gemessen in Tekk, Dark Psy und Psycore: 8), der Wirbel reicht aber nur 2 bis 4 Takte zurück –
+        # die Takte davor liefen als blanker Groove durch, und weil die Muster zwei Takte lang sind, hörte man denselben Takt
+        # zweimal, mit nichts als einer Filterfahrt darüber. Genau das hat der Nutzer gemeldet.
+        # Verlängern lässt sich der vorhandene Wirbel nicht: Die Zusatz-Schicht des Kerns fasst 64 Schritte, also vier Takte
+        # (engine.c, ZU_N). Darum kommt ein **zweiter**, früherer und leiserer Wirbel davor – zusammen eine durchgehende
+        # Steigerung über den ganzen Teil, jeder Block für sich unter der Grenze.
+        # Bündel ohne Wirbel („aufbau_techno“, „aufbau_kurz“, „aufbau_band“, „aufbau_sanft“) tragen einen Riser. Der ist ein
+        # Klang, kein Zusatzmuster – seine Länge ist frei. Darum reicht er hier über den ganzen Aufbau, statt nach zwei oder
+        # vier Takten anzufangen. (Gemessen: „aufbau_kurz“ setzte zwei Takte vor dem Drop ein, bei acht Takten Aufbau.)
+        if not any(x[0] in ("snare_build", "tom_build") for x in teile_):
+            for x in teile_:
+                if x[0] in ("riser", "rauschen_hoch") and 1 <= x[1] < min(T_von - 1, WIRBEL_MAX):
+                    lang_ = min(T_von - 1, WIRBEL_MAX)
+                    x[3] = max(x[3], int(x[3] * lang_ / max(1, x[1])))
+                    x[1] = lang_
+        hat = [x for x in teile_ if x[0] in ("snare_build", "tom_build")]
+        reicht = max([x[1] for x in hat] or [0])
+        luecke = max(0, min(T_von - 1, WIRBEL_MAX) - reicht)
+        if hat and luecke >= 2:
+            art_ = hat[0][0]
+            luecke = min(luecke, ZU_N // 16)                    # ein Zusatzmuster fasst 64 Schritte = vier Takte
+            teile_.append([art_, reicht + luecke, 0, 16 * luecke, round(hat[0][4] * WIRBEL_FRUEH, 3)])
     if DROP_BRAUCHT_STEIGUNG and nach == "drop" and menge != "aus" and not any(x[0] in STEIGT for x in teile_):
         # Ein Aufbau muss **aufbauen** (ab 1.91). Zwei Bündel tragen nichts Steigendes – „aufbau_stopp“ (nur Stille und Becken)
         # und „weiter_rueck“ (nur ein Rückwärts-Becken). Beide sind als Wirkung richtig: Der Beat setzt vor dem Drop aus. Aber
