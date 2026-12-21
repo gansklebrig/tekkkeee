@@ -3862,6 +3862,13 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.86 – der Tasten-Helfer rechnet nur, wenn du bedienst
+
+- Tasten und Regler werden nur noch alle 4 ms abgefragt, solange du bedienst (und ½ s danach), sonst alle 10 ms. Vorher
+  immer 4 ms – das kostete ~4 % eines Kerns, auch wenn niemand etwas anfasste. Ein erster Tastendruck kommt höchstens
+  6 ms später an, Reglerschritte gehen nicht verloren, das Tastenlicht bleibt bei ~60 Bildern/s. (Am Zynthian kommt
+  der Helfer aus der gemeinsamen Bibliothek von ZynSimple, die das ab 11.80 genauso macht; diese Fassung ist der Rückfall.)
+
 ## Neu in Version 1.85 – der „Durchlauf“ füllt sich wirklich
 
 In den ruhigen Stilen (Ambient-Techno, Dub-Techno, Downtempo) gibt es die Liedform **„Durchlauf“**: kein Drop, kein

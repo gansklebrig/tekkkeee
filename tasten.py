@@ -137,7 +137,8 @@ def main():
     seit = {}
     lang_gemeldet = set()
     notaus = set()
-    n = 0
+    bedient = 0.0
+    led_t = 0.0
     while True:
         jetzt = time.monotonic()
         for idx in range(4, letzter + 1):
@@ -147,8 +148,10 @@ def main():
             d = lib.get_zynswitch(idx, 20 * 1000000)
             if d == 0 and idx not in seit:
                 seit[idx] = jetzt
+                bedient = jetzt
                 senden(f"T {name} 1 {jetzt:.6f}")
             elif d > 0:
+                bedient = jetzt
                 seit.pop(idx, None)
                 lang_gemeldet.discard(idx)
                 notaus.discard(idx)
@@ -163,11 +166,14 @@ def main():
         for i in range(npots):
             d = lib.get_value_zynpot(i)
             if d:
+                bedient = jetzt
                 senden(f"D {i} {int(d)}")
-        n += 1
-        if n % 4 == 0:
+        if jetzt - led_t >= 0.016:                       # Licht ≈ 60 × je Sekunde, unabhängig vom Abfragetakt
+            led_t = jetzt
             leds.zeigen()
-        time.sleep(0.004)
+        # alle 4 ms, solange bedient wird (gehaltene Taste, ½ s nach der letzten Eingabe), sonst alle 10 ms – wie
+        # zyngemeinsam.tasten ab 2.15 (vorher immer 4 ms: ~4 % eines Kerns, auch wenn niemand etwas anfasst)
+        time.sleep(0.004 if seit or jetzt - bedient < 0.5 else 0.010)
 
 
 if __name__ == "__main__":
