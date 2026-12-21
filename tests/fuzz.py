@@ -186,6 +186,10 @@ def sackgasse_pruefen():
     assert app.liste is None and not app.hilfe, f"Sackgasse: nach zwölfmal BACK ist noch offen: {type(app.liste).__name__}{' + Hilfe' if app.hilfe else ''}"
     assert not app.halt, f"Ebene {app.halt} hängt, obwohl keine Taste gehalten wird"
     if not tekk.dauertest_laeuft():
+        if app.ruhe_an:                                 # Ruhebild (z. B. F-Taste „Ruhebild zeigen“): die erste Taste weckt nur
+            app.taste("BACK", True)
+            app.taste("BACK", False)
+            runde()
         app.taste("MENU", True)
         app.taste("MENU", False)
         runde()

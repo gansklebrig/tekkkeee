@@ -4603,6 +4603,12 @@ class App:
         self.liste, self.hilfe = None, False
         self.ruhe_wunsch = time.monotonic()
 
+    def ruhe_wunsch_verwerfen(self):
+        """Eine neue Eingabe nach „Ruhebild jetzt zeigen“ heißt: doch nicht. Sonst kam das Ruhebild bis zu 6 s später trotzdem
+        und schloss dabei das eben mit MENU geöffnete Menü wieder (Zufallstest, 1.74). Gerufen vor der Tastenlogik – die
+        Taste, die den Wunsch auslöst (Menüzeile per SEL, F-Taste beim Loslassen), setzt ihn erst danach."""
+        self.ruhe_wunsch = 0.0
+
     def ruhe_party(self, jetzt):
         """Soll das Ruhebild gerade Party machen? Ab 1.50 einfach: sobald Musik läuft (ohne Musik das ruhige Bild).
         Kurze Lücken – Würfeln, eine Variation laden, Play wartet auf den Takt – beenden die Party nicht (PARTY_LUECKE)."""
@@ -4695,6 +4701,8 @@ class App:
                 self.ruhe_schluck.add(name)
             return
         self.eingabe_zeit = time.monotonic()
+        if an:
+            self.ruhe_wunsch_verwerfen()
         if an and self.e.get("druck_echo", True):              # kurz und leise zeigen, was diese Taste hier gerade tut
             try:
                 if name.startswith("DREH"):
@@ -5627,6 +5635,7 @@ class App:
             self.ruhe_wecken()
             return
         self.eingabe_zeit = time.monotonic()
+        self.ruhe_wunsch_verwerfen()
         if 0 <= nr < 4:
             self.regler_puls[nr] = time.monotonic()            # sein Feld rechts leuchtet kurz auf
         if self.ms.an():

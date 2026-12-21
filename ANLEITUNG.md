@@ -3862,6 +3862,12 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.77 – „Ruhebild zeigen“ schließt kein frisch geöffnetes Menü mehr
+
+- „Ruhebild jetzt zeigen“ (Menüzeile oder F-Taste) merkte sich den Wunsch bis zu 6 s. Hast du in der Zeit schon wieder
+  etwas gedrückt (z. B. MENU), kam das Ruhebild trotzdem noch und schloss das eben geöffnete Menü. Jetzt heißt jede neue
+  Taste oder Reglerdrehung: doch nicht – das Ruhebild bleibt weg. (Gefunden vom Zufallstest.)
+
 ## Neu in Version 1.76 – der Aufbau teast den Hook
 
 Vorher lief im Aufbau etwas, das sonst nirgends im Lied vorkam: eine halbe Zelle des Motivs, viermal versetzt – oder, auf dem
@@ -3903,6 +3909,7 @@ Aufbau-Plätze anders. In den übrigen 21 wirkt die neue Linie auf die Stimmen, 
 ganzes Sechzehntel aller Variationen aufs Bass-Raster, wenn die neue Linie auf eine Bass-Nebennote fällt, und Hats und
 Percussion weichen dem neuen Nachbarn aus. Kette, Längen, Akkorde, Tonart, Tempo, Liedform, Lead-Art und Motiv sind in allen
 216 Würfen unverändert.
+
 ## Neu in Version 1.75 – weniger Rechenlast fürs Bild, solange nur die Musik läuft
 
 - Spielt die Musik und niemand bedient, zeichnet die Oberfläche 20 statt 30 Bilder pro Sekunde. Sobald du eine Taste,
