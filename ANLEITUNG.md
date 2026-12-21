@@ -764,3 +764,35 @@ rechnet ohnehin in einem eigenen Faden – er läuft weiter, auch während gewü
 der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal erneut.
 
 Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.
+
+## Neu in Fassung 1.75 (Kern 1.89) – fertig produziert, und kein Wurf wie der nächste
+
+Diese Fassung bringt nur eines, dafür vierzehn Kern-Versionen davon: denselben Würfel wie der Zynthian. Am Handy ändert sich
+nichts an der Bedienung – es klingt anders.
+
+**Was jetzt nach einem gebauten Stück klingt**
+
+- Der **Aufbau teast den Hook**: Dort lief vorher Material, das sonst nirgends im Lied vorkommt (erkennbar in 14 % der
+  Aufbauten, jetzt in 59 %). Jetzt steht ein ganzer Takt des Hooks drin, der zweite eine Akkord-Sprosse höher.
+- Das **Thema trägt durch das ganze Lied**: Die beiden Haupt-Groove-Stellen standen in jedem Wurf leer; jetzt tragen sie den
+  Keim des Hooks, dünn und etwas leiser.
+- Der **Aufbau kommt in zwei Stufen** statt immer in zwei Takten.
+- Die **durchlaufende Form** in den ruhigen Stilen füllt sich jetzt wirklich, statt zwischen dünn und voll zu sägen.
+- Die **Melodie steht nicht mehr im Mulm** (200–400 Hz), und eine Aufnahme als Melodie steht nicht mehr über dem, was ihr
+  Genre verträgt.
+- **Dub** hat vier neue Liedformen (Showcase, Steppers, Dub-Out, Rewind).
+
+**Was dafür sorgt, dass zwei Würfe nicht gleich klingen**
+
+- Der **Swing** war in jedem Wurf eines Stils derselbe Wert – er streut jetzt, soweit das Genre es erlaubt.
+- In **Synthwave und Darkwave** lag das Timing in jedem Wurf auf demselben Sechzehntel; jetzt sitzt der Track-Charakter leicht
+  hinter oder vor dem Schlag.
+- Das **Mastering** hat je Wurf eine eigene Handschrift (Tiefe, Luft, Kleber, Sättigung, Breite) – im Klang-Korridor des Genres.
+- Die **Melodie atmet** über 8 **oder** 16 Takte, je nach Charakter. Vorher stand die Länge je Stil fest.
+- Jeder Wurf **atmet unterschiedlich weit**: Wie stark die Energie zwischen den Teilen schwankt, hängt jetzt am Charakter.
+
+Gemessen über zwölf Würfe je Stil: Vielfalt 45 → 51 %, Klang-Vielfalt 21 → 37 %, und zwei Würfe, die einander zu ähnlich sind,
+gibt es in 13 von 18 Stilen gar nicht mehr. Die Eingängigkeit bleibt bei 93 % – der Hook kehrt genauso oft wieder.
+
+Dazu bleibt ein Techno-Wurf ein Techno-Wurf: Die Bauart „Bruch“ nahm bisher drei der dreizehn Variationen aus der
+durchlaufenden Viertel-Kick – in Techno und Acid war das ein Genre-Bruch. Jetzt bricht sie nur noch zwei.
