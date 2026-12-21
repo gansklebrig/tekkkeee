@@ -2793,10 +2793,10 @@ FORMEN = {
         # Vier weitere ab 1.82: Dub hatte als einziger Stil nur elf Liedformen (die anderen 16 bis 17), und gemessen waren von
         # 24 Würfen nur neun Formen verschieden – zusammen mit 14 % Zwillingen der schlechteste Wert aller Stile
         # (werkzeug/vielfalt.py). Die vier sind in der Sprache des Genres gebaut, nicht aus der EDM-Schublade.
-        ("Showcase", 16, "Intro:I4 | Vokal:#2/14 #7/2 | Version:#5/14 #4/2 | Vokal 2:#6/14 #7/2 | Echo-Loch:B4 | Hall-Fahne:#9/2 | Alle:#8/16 | "
-         "Version 2:#10/8 #5/6 #4/2 | Outro:O8",
+        ("Showcase", 16, "Intro:I4 | Vokal:#2/14 #7/2 | Riddim:#1/14 #4/2 | Vokal 2:#6/14 #7/2 | Echo-Loch:B4 | Hall-Fahne:#9/2 | Alle:#8/16 | "
+         "Version:#10/8 #5/6 #4/2 | Outro:O8",
          "wie die Showcase-Platte: erst der Gesangs-Schnitt, dann seine Version – zweimal im Wechsel"),
-        ("Steppers", 14, "Riddim:#1/16 | Alle:#8/8 #2/6 #7/2 | Version:#5/16 | Echo-Loch:B8 | Drum & Bass:#10/8 #12/2 | Alle 2:#8/16 | "
+        ("Steppers", 14, "Riddim:#1/14 #4/2 | Alle:#8/8 #2/6 #7/2 | Version:#5/16 | Echo-Loch:B8 | Drum & Bass:#10/8 #12/2 | Alle 2:#8/16 | "
          "Vokal:#2/14 #7/2 | Outro:O8",
          "durchlaufender Steppers-Riddim, ein langes Echo-Loch in der Mitte"),
         ("Dub-Out", 12, "Intro:I4 | Riddim:#1/14 #4/2 | Vokal:#2/14 #7/2 | Dub-Out:#10/16 #12/2 | Echo-Loch:B8 | Hall-Fahne:#9/2 | Alle:#8/16 | "

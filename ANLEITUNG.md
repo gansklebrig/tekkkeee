@@ -3862,6 +3862,24 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.83 – eine Aufnahme steht vorn, aber nicht über dem Genre
+
+Seit 1.41 bekommen Aufnahmen als Melodie einen festen Zuschlag je Stil (in Ambient-Techno 11 dB) – damals stand die Melodie
+gemessen oft zu leise, und seit 1.55 wird sie zusätzlich auf das Ziel des Stils **gehoben**, wenn der gemessene Klang sagt, dass
+sie darunter liegt. Nur nach unten gab es nie eine Grenze. Aufnahmen streuen aber stark: Trägt ein Klang mehr Energie als der
+Durchschnitt, landet die Melodie weit über dem Ziel.
+
+Gemessen an Ambient-Techno Saat 27: Dort stand ein Vibraphon am Ende **6,6 dB über dem Ziel** des Stils (−14,7 statt −21,3 dB
+gegen die Kick) und trug allein 9,5 dB des Präsenzbands (2–5 kHz). Der ganze Wurf lag mit praesenz −15,0 dB außerhalb seines
+Korridors (−27,75 … −16,25) – und weil der Mess-Abgleich damit rot war, kam seit 1.74 **nichts mehr auf „Stabil“ und also
+nichts mehr aufs Gerät**.
+
+Jetzt gibt es einen Deckel: Eine Aufnahme darf höchstens **drei dB über dem Ziel ihres Stils** liegen. Gehoben wird weiter so
+weit wie nötig – der Deckel wirkt nur nach oben. Derselbe Wurf liegt danach bei praesenz −17,1 dB und in allen Korridoren
+seines Genres, die Melodie bei −14,0 dB gegen die Kick (erlaubt bis −21,0).
+
+Der Mess-Abgleich über alle 18 Stile ist damit zum ersten Mal seit 1.73 wieder vollständig grün.
+
 ## Neu in Version 1.82 – vier neue Liedformen für Dub
 
 Dub war der einzige Stil mit nur **elf** Liedformen – alle anderen haben 16 oder 17. Gemessen kamen von 24 Würfen nur neun

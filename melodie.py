@@ -1859,10 +1859,10 @@ def _lage_deckeln(p):
     Psytrance, Saat 24). Einzelne Spitzentöne dürfen bleiben (es zählt, wo 95 % der Töne liegen); was sehr weit gespannt ist,
     bleibt oben – dort nimmt der Kern die Höhe zurück (Pegel über die Lage). Die Noten selbst ändern sich nicht."""
     q = p["spuren"][5]["p"]
-    if float(q.get("typ", 0)) < 0.5:
-        return
     toene = sorted(int(s[1]) for mu in p["muster"][:13] for s in mu["spuren"][5][:mu["len"]] if s)
     if len(toene) < 2:
+        return
+    if float(q.get("typ", 0)) < 0.5:
         return
     gt = int(p.get("grundton", 0)) % 12
     hoch, mitte, tief = toene[int(0.95 * (len(toene) - 1))], toene[len(toene) // 2], toene[int(0.1 * (len(toene) - 1))]

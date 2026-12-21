@@ -389,6 +389,10 @@ def _spur_pegel(p, t):
     return None if pg is None else pg + _db(float(sp["p"].get("vol", 0.8))) + 40.0 * math.log10(NENN_VEL / 127.0)
 
 
+# Wie weit eine Aufnahme über dem Ziel ihres Stils stehen darf, bevor sie zurücktritt (ab 1.82).
+LEAD_UEBER_ZIEL = 3.0
+
+
 def _pegel(p, stil):
     """Jede Spur auf ihren Platz gegen die Kick: ein fester Ausgleich je Stil und Rolle (TRIMM für Synths, TRIMM_S für Samples) auf den
     Pegel, den der Würfel nach dem Gehör gesetzt hat. Danach alle gemeinsam so, dass kein Pegel über VMAX liegt – es zählen nur die
@@ -428,6 +432,14 @@ def _pegel(p, stil):
                     soll = max(soll, kick_p + MELODIE_BODEN)
                 d = max(d, min(12.0, soll - ist))
                 oben = 12.0
+                # … und ab 1.82 ein **Deckel**: Der feste Ausgleich je Stil (TRIMM_S) rechnet mit einer durchschnittlichen
+                # Aufnahme und hebt in Ambient-Techno um 11 dB. Trägt der Klang mehr als der Durchschnitt, landet die Melodie
+                # damit weit über dem Ziel des Stils. Gemessen an Ambient-Techno Saat 27: Das Vibraphon stand am Ende 6,6 dB
+                # über dem Ziel (−14,7 statt −21,3 dB) und trug allein 9,5 dB des Präsenzbands; der Wurf lag mit praesenz
+                # −15,0 dB außerhalb seines Korridors (−27,75 … −16,25) – der Mess-Abgleich war deswegen rot, und nichts kam
+                # mehr auf „stabil“. Drei dB Spielraum bleiben: Eine Melodie darf vorn stehen, sie soll nur nicht über dem
+                # Genre liegen. Gehoben wird weiter so weit wie nötig – der Deckel wirkt nur nach oben.
+                d = min(d, soll - ist + LEAD_UEBER_ZIEL)
         if rolle == "fx" and sp.get("name") != "Schicht":
             d = min(d, 0.0)                             # Effekte werden nie hochgezogen (Rauschen bleibt Hintergrund) – nur die zweite Flächen-Schicht
         if sp.get("name") in (p.get("ausreisser") or ()):
