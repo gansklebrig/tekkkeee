@@ -3862,6 +3862,23 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.82 – vier neue Liedformen für Dub
+
+Dub war der einzige Stil mit nur **elf** Liedformen – alle anderen haben 16 oder 17. Gemessen kamen von 24 Würfen nur neun
+verschiedene Formen heraus, und mit 14,5 % Zwillingen (fast gleiche Würfe) stand Dub von allen Stilen am schlechtesten da.
+
+Vier neue, in der Sprache des Genres gebaut – nicht aus der EDM-Schublade:
+
+| Form | was sie macht |
+|---|---|
+| **Showcase** | wie die Showcase-Platte: erst der Gesangs-Schnitt, dann seine Version – zweimal im Wechsel |
+| **Steppers** | durchlaufender Steppers-Riddim, ein langes Echo-Loch in der Mitte |
+| **Dub-Out** | mittendrin fällt alles weg: sechzehn Takte nur Trommeln, Bass und Echo |
+| **Rewind** | einmal kurz voll, Hall-Fahne, und zurück auf Anfang – der Rewind |
+
+Gemessen über 24 Würfe: verschiedene Formen 9 → 14, Vielfalt im Aufbau 42,7 → 45,5 %, Vielfalt insgesamt 40,7 → 42,7 %,
+Zwillinge 14,5 → 11,2 %.
+
 ## Neu in Version 1.81 – die Melodie steht nicht mehr im Mulm
 
 Zwei Korrekturen am Platz der Melodie im Spektrum – beide aus dem Mess-Abgleich, der seit 1.74 rot war und damit nichts mehr
