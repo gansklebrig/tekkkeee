@@ -3862,6 +3862,33 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.81 – die Melodie steht nicht mehr im Mulm
+
+Zwei Korrekturen am Platz der Melodie im Spektrum – beide aus dem Mess-Abgleich, der seit 1.74 rot war und damit nichts mehr
+auf „Stabil“ (und also aufs Gerät) gelassen hat.
+
+**1. Keine Melodie liegt tief, wenn oben Platz ist.** Die Maschine rückt eine Synth-Melodie seit 1.46 herunter, wenn sie zu
+hoch liegt – aber nie herauf, wenn sie zu tief liegt. Gemessen lagen 7 von 132 Würfen mit ihrer Mitte unter Gis4, obwohl noch
+eine ganze Oktave Luft nach oben war. Dort steht der Grundton der Linie im **Mulm-Band** (200–400 Hz), genau dort, wo Kick und
+Bass ihre Obertöne haben. Jetzt gilt dieselbe Grenze in beide Richtungen. Schrilller wird dadurch nichts: Die Zahl der Würfe,
+deren oberste Töne über C6 liegen, bleibt unverändert bei 17 – gehoben wird nur, wo oben wirklich Platz ist.
+
+**2. Wer unten bleiben muss, tritt zurück.** Bleibt für die Oktave kein Platz, kann die Linie trotzdem im Mulm-Band stehen.
+Gemessen an Psy-Bounce Saat 27: Dort trug die Melodie **allein 9,2 dB** dieses Bandes, und der ganze Wurf lag mit mulm −4,4 dB
+außerhalb seines Korridors (erlaubt bis −5,5). Solche Melodien spielen jetzt drei dB leiser.
+
+Die Regel greift eng – gemessen in 12 von 216 Würfen. Denn nicht jede tiefe Melodie mulmt:
+
+| Wurf | Klang | mulm |
+|---|---|---|
+| Psy-Bounce 27 | Pulswelle, verstimmt, wenig Resonanz | −4,4 dB → fällt durch |
+| Acid 21 | Säge mit viel Resonanz, Filter weit unten | −12,0 dB → völlig sauber |
+
+Der Unterschied ist die Resonanz: Sie hebt den Filterpunkt heraus, und der liegt über dem Grundton. Eine verstimmte Pulswelle
+trägt ihre Energie dagegen im Grundton – also genau im Band. Nur dort greift die Regel. Psy-Bounce Saat 27 liegt danach bei
+mulm −5,8 dB und ist in **allen** Korridoren seines Genres; der Abstand der Melodie zur Kick (−6,1 dB) bleibt weit über der
+Grenze des Stils (−12,5 dB).
+
 ## Neu in Version 1.80 – der Aufbau kommt in zwei Stufen
 
 Bis 1.79 war **jeder** Aufbau genau zwei Takte lang: Alle 379 Aufbau-Bausteine aller 594 Liedformen standen auf zwei Takten.

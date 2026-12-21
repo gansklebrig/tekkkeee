@@ -866,6 +866,9 @@ LEADARTEN = {
 
 LEAD_HOCH = 84                                         # C6: höher sollen 95 % der Töne einer Synth-Melodie nicht liegen (ab 1.46, mit zwei Halbtönen Luft)
 LEAD_MITTE_TIEF = 68                                   # Gis4: tiefer soll die Mitte einer Synth-Melodie nach dem Herunterrücken nicht liegen
+# Dieselbe Grenze auch nach oben (ab 1.81): Auf False gestellt, liegt die Melodie wieder genau wie bis 1.80 – damit lässt sich
+# belegen, dass sonst nichts anders ist.
+MITTE_HEBEN = True
 
 # Lead-Arten je Stil (Gewichte)
 # Ab 1.59 hat jeder Stil mindestens vier Lead-Arten, die auch eine Aufnahme spielen kann, und die Gewichte sind flacher –
@@ -1868,6 +1871,12 @@ def _lage_deckeln(p):
     while (okt > 1 and 36 + gt + 12 * okt + hoch > LEAD_HOCH + 2 and 36 + gt + 12 * (okt - 1) + tief >= bass_hoch + 5
            and 36 + gt + 12 * (okt - 1) + mitte >= LEAD_MITTE_TIEF):
         okt -= 1
+    # … und ab 1.81 dieselbe Grenze nach oben: Liegt die Mitte der **geschriebenen** Linie unter Gis4, obwohl oben noch eine
+    # Oktave Luft ist, steht ihr Grundton im Mulm-Band (200–400 Hz) – dort deckt sie Bass und Kick zu. Die Lage wird hier
+    # entschieden, nicht in _okt_und_lage: Dort stehen erst die Gerüsttöne, hier die fertige Figur mit allen Sprüngen.
+    while (MITTE_HEBEN and okt < 3 and 36 + gt + 12 * okt + mitte < LEAD_MITTE_TIEF
+           and 36 + gt + 12 * (okt + 1) + hoch <= LEAD_HOCH + 2):
+        okt += 1
     q["okt"] = okt
 
 

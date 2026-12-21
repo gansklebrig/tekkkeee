@@ -507,6 +507,35 @@ def _platz(p, stil, fam):
             _mal(sp6["p"], "vol", -2.0)
 
 
+# Das Mulm-Band (200–400 Hz) ist eng: Dort stehen die Obertöne von Kick und Bass. Eine Synth-Melodie, deren Grundton **in**
+# diesem Band liegt (Mitte unter Gis4), trägt dort so viel Energie, dass der ganze Wurf mulmt – gemessen an Psy-Bounce Saat 27
+# trug die Lead-Spur allein 9,2 dB des Bandes, und der Mess-Abgleich war rot (mulm −4,4 dB, erlaubt bis −5,5). Eine Oktave höher
+# wäre der sauberste Weg, aber dort ist nicht immer Platz (melodie._lage_deckeln hebt nur, solange die Linie oben Luft hat).
+# Bleibt sie unten, tritt sie drei dB zurück: Gemessen bringt das denselben Wurf auf mulm −5,8 dB, und ihr Abstand zur Kick
+# (a_lead −6,1 dB) bleibt weit über der Grenze des Stils (−12,5).
+LEAD_MULM_DB = -3.0
+
+
+def _lead_im_mulm(p, stil):
+    sp5 = p["spuren"][5]
+    q5 = sp5["p"]
+    if float(q5.get("typ", 0)) < 0.5 or _gemerkt(sp5, 5) is not None:
+        return                                          # (nur Synth-Leads; einen gemerkten Klang des Nutzers nie nachpegeln)
+    toene = sorted(int(s[1]) for mu in p["muster"][:13] for s in mu["spuren"][5][:mu["len"]] if s)
+    if len(toene) < 3:
+        return
+    mitte = toene[len(toene) // 2] + 36 + int(p.get("grundton", 0)) % 12 + 12 * int(float(q5.get("okt", 1))) + float(q5.get("tune", 0))
+    if not (55 <= mitte < 68):                          # Grundton außerhalb des Mulm-Bands (etwa 200 … 400 Hz)
+        return
+    # Nicht jede tief liegende Melodie mulmt. Gemessen an zwei Würfen mit fast derselben Lage:
+    #   Psy-Bounce 27 – Pulswelle, verstimmt (wave 1, fat 0,5), wenig Resonanz (0,28) → mulm −4,4 dB, der Wurf fällt durch
+    #   Acid 21       – Säge mit viel Resonanz (0,72), Filter weit unten (cut 0,33)   → mulm −12,0 dB, völlig sauber
+    # Der Unterschied ist die Resonanz: Sie hebt den Filterpunkt heraus, und der liegt über dem Grundton. Eine verstimmte
+    # Pulswelle dagegen trägt ihre Energie im Grundton – also genau im Band. Darum greift die Regel nur dort.
+    if int(float(q5.get("wave", 0))) >= 1 and float(q5.get("fat", 0)) > 0.0 and float(q5.get("res", 0)) < 0.45:
+        _mal(q5, "vol", LEAD_MULM_DB)
+
+
 def _raum(p, stil, fam):
     """Alle im selben Raum: die Hats bekommen ihren kleinen Anteil (sie standen ganz trocken daneben), der Hall die Farbe des Stils;
     Snare und Melodie stehen mittig (die Breite kommt von Hats, Flächen, Effekten und dem Raum)."""
@@ -690,6 +719,7 @@ def fertig(p, stil, saat=None):
         _bass_unten(p, stil, fam)
         _pegel(p, stil)
         _platz(p, stil, fam)
+        _lead_im_mulm(p, stil)                          # (eigener Schritt: _platz steigt bei Synth-Flächen früh aus)
         _raum(p, stil, fam)
         _textur(p, stil, fam)
         for t, (art, w) in eigen.items():

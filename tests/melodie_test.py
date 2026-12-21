@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(HIER))
 os.environ.setdefault("TM_DATEN", tempfile.mkdtemp(prefix="tekk-melodie-"))
 
 import generator as g  # noqa: E402
+import melodie  # noqa: E402
 from modell import SKALEN  # noqa: E402
 
 fehler = []
@@ -119,6 +120,28 @@ for stil in ("Downtempo", "Synthwave", "Tekk", "Hip-Hop", "Dub", "Psycore"):
         pruef(geist >= 2 * N, f"{stil}: leise Ghost-Notes zwischen den Hi-Hats (im Mittel {geist / N:.1f} je Wurf)")
     if stil == "Psycore":
         pruef(geist == 0 and dazu <= 4 * N, f"Psycore: bleibt luftig – keine Ghost-Hats, kaum Antworten ({dazu} in {N} Würfen)")
+
+# 1.81: Die Mitte einer Synth-Melodie liegt nicht unter Gis4, solange die Linie oben Luft hat – sonst steht ihr Grundton im
+# Mulm-Band (200–400 Hz). Gemessen an Psy-Bounce Saat 27: Dort trug die Lead-Spur allein 9,2 dB dieses Bandes, und der
+# Mess-Abgleich war rot (mulm −4,4 dB, erlaubt bis −5,5).
+_tief, _hoch_fehl = 0, []
+for _st in g.STIL_NAMEN:
+    for _s in range(1, 13):
+        _p = g.erzeugen(_st, saat=_s)
+        _q = _p["spuren"][5]["p"]
+        if float(_q.get("typ", 0)) < 0.5:
+            continue
+        # klingende Tonhöhe: Lage der Stimme + Grundton der Tonart + Notenwert (so rechnet auch melodie._lage_deckeln)
+        _lage = melodie._okt_lage(_p["spuren"][5]) + int(_p.get("grundton", 0)) % 12
+        _t = sorted(_lage + x[1] for _mu in _p["muster"][:13] for x in _mu["spuren"][5][:_mu["len"]] if x)
+        if len(_t) < 3:
+            continue
+        _mitte, _p95 = statistics.median(_t), _t[int(0.95 * (len(_t) - 1))]
+        if _mitte < melodie.LEAD_MITTE_TIEF and _p95 + 12 <= melodie.LEAD_HOCH + 2:
+            _hoch_fehl.append((_st, _s, _mitte, _p95))     # hätte noch Luft nach oben, liegt aber tief
+        _tief += 1 if _mitte < melodie.LEAD_MITTE_TIEF else 0
+pruef(not _hoch_fehl, f"Synth-Melodien: keine liegt tief, obwohl oben noch eine Oktave Luft ist ({_hoch_fehl[:2]}; "
+      f"{_tief} liegen tief, weil oben kein Platz ist – die treten dafür im Mulm-Band drei dB zurück, schliff._lead_im_mulm)")
 
 schicht, flaeche_lang, bass_l = 0, [], ([], [])
 for s in range(1, N + 1):
