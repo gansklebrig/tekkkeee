@@ -3862,6 +3862,33 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.87 – kein Wurf klingt mehr wie der nächste
+
+Das zweite Ziel neben dem fertigen Song-Gefühl: **nicht eintönig werden.** Drei Dinge waren in *jedem* Wurf eines Stils
+buchstäblich derselbe Wert – gemessen null Prozent Unterschied:
+
+- **Der Swing.** Techno immer 0,04, Acid immer 0,06, Ambient-Techno immer 0,08. Nur Dub streute schon (0,04 … 0,14), weil sein
+  Mischpult ihn selbst würfelt – und das ist hörbar: Zwei Dub-Würfe haben ein eigenes Zeitgefühl, zwei Techno-Würfe lagen auf
+  dem Sechzehntel exakt gleich. Jetzt streut er ±35 %, begrenzt durch das, was das Genre verlangt. „Kein Swing“ bleibt kein
+  Swing: Tekk, Psy, die Wellen und Dubstep rühren wir nicht an, und wer ohnehin fast gerade spielt (Trap), wird nur gerader.
+- **Das Timing in Synthwave und Darkwave.** Seit 1.64 schreibt der Track-Charakter eine Groove-Handschrift – er sitzt hinter
+  oder vor dem Schlag, lässt die Gegenschläge wippen, legt jeden Schlag etwas anders. Die Wellen waren davon ausgenommen
+  („Maschine bleibt Maschine“), und so lagen alle ihre Würfe auf demselben Sechzehntel: Timing-Vielfalt 0 % gegen 40–59 % in
+  allen anderen zugelassenen Familien, und mit 21 % die schlechteste Groove-Vielfalt aller 18 Stile. Eine LinnDrum hat aber
+  einen Shuffle-Regler. Sie bekommen jetzt die **halbe** Handschrift – 8 von 10 Würfen haben ein eigenes Zeitgefühl, und eng
+  bleibt es trotzdem. Die Psy-Familie und der Core bleiben außen vor: Der rollende Sechzehntel-Bass muss aufs Raster.
+- **Das Mastering.** Jeder Stil hat genau ein Profil, und damit bekam jeder Wurf desselben Stils exakt dieselben neun Werte.
+  Ein Mastering-Ingenieur wechselt zwar nicht je Stück die Philosophie, aber seine Einstellungen sind nie zweimal dieselben.
+  Jeder Wurf dreht jetzt fest nach seiner Saat an Tiefe, Luft, Kleber, Sättigung und Breite – in Grenzen, die das Profil nicht
+  verlassen. Der Mess-Abgleich bestätigt es: Alle 18 Stile bleiben in ihren Klang-Korridoren.
+
+Gemessen über zwölf Würfe je Stil: Klang-Vielfalt **26 % → 37 %**, Vielfalt insgesamt **47 % → 49 %**, und **Zwillinge** (zwei
+Würfe, die einander zu ähnlich sind) in 13 von 18 Stilen auf **null**, nirgends über 1,5 % – vorher bis 4,5 %. Die
+Eingängigkeit bleibt unverändert bei 93 %.
+
+Was sich hier **nicht** heben lässt und auch nicht soll: In der Psy-Familie sind Kick und Bassfigur von Wurf zu Wurf fast
+gleich (0–11 %) – die durchlaufende Vierteln-Kick und der rollende Sechzehntel-Bass *sind* das Genre. Daran zu drehen hieße,
+Psytrance zu etwas anderem zu machen.
 ## Neu in Version 1.86 – der Tasten-Helfer rechnet nur, wenn du bedienst
 
 - Tasten und Regler werden nur noch alle 4 ms abgefragt, solange du bedienst (und ½ s danach), sonst alle 10 ms. Vorher

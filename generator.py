@@ -3694,6 +3694,41 @@ def _legato(t, L_, bis=4):
     return t
 
 
+SWING_STREU = 0.35       # ab 1.86: Spielraum des Swings je Wurf, als Anteil des Stil-Werts (Schalter: 0.0 = wie bis 1.85)
+# Untergrenzen aus genres.py, damit die Handschrift des Genres erhalten bleibt: Downtempo verlangt Swing ≥ 0,08, Hip-Hop im
+# Boom Bap ≥ 0,12. Alle anderen swingenden Stile dürfen bis 0,02 herunter.
+# (Hip-Hop 0,14, nicht 0,12: tests/kern_test.py prüft für Boom Bap und Lo-Fi strenger als genres.py, nämlich Swing ≥ 0,13.)
+SWING_MINDEST = {"Downtempo": 0.08, "Hip-Hop": 0.14}
+SWING_HOECHST = 0.22     # Grenze des Kerns
+SWING_KLEIN = 0.04       # darunter wird nur nach unten gestreut (sonst reißt eine Genre-Grenze wie Trap: Swing ≤ 0,03)
+
+
+def _swing_streuen(p, stil, r):
+    """Nicht jeder Wurf desselben Stils swingt gleich weit (ab 1.86).
+
+    Gemessen war der Swing in **jedem** Wurf eines Stils derselbe Wert – Techno immer 0,04, Acid immer 0,06, Ambient-Techno
+    immer 0,08 (werkzeug/vielfalt.py, Merkmal „swing“: 0 % Unterschied in 17 von 18 Stilen). Nur Dub streute schon, weil sein
+    Mischpult den Swing selbst würfelt (0,041 … 0,139), und das ist hörbar: Zwei Dub-Würfe haben ein eigenes Zeitgefühl, zwei
+    Techno-Würfe liegen auf dem Sechzehntel exakt gleich.
+
+    „Kein Swing“ bleibt kein Swing: Stile mit 0,0 werden nicht angefasst, sonst fiele die Handschrift-Prüfung des Genres
+    (genres.py, `_KEIN_SWING`). Wer swingt, bekommt ±35 %, nach unten begrenzt durch das, was sein Genre verlangt."""
+    g = p["g"]
+    s0 = float(g.get("swing") or 0.0)
+    if s0 <= 0.01 or SWING_STREU <= 0.0:
+        return
+    f = r.uniform(1.0 - SWING_STREU, 1.0 + SWING_STREU)
+    if s0 < SWING_KLEIN:
+        f = min(f, 1.0)        # wer ohnehin fast gerade spielt, wird nur gerader – sonst reißt es eine Genre-Grenze
+                               # (Trap im Hip-Hop: tests/kern_test.py verlangt Swing ≤ 0,03, und 0,025 · 1,35 wären 0,034)
+    elif s0 * f > SWING_HOECHST:
+        f = 2.0 - f            # dicht an der Grenze des Kerns nach unten spiegeln, statt sich dort zu stapeln
+    # Die Untergrenze darf den Swing nie **heben**: Trap läuft im Hip-Hop mit fast null, und der Stil-Mindestwert gilt dem
+    # Boom Bap. Darum min(s0, …) – gedeckelt wird nur, wie weit es nach unten geht.
+    unten = min(s0, SWING_MINDEST.get(stil, 0.02))
+    g["swing"] = round(max(unten, min(SWING_HOECHST, s0 * f)), 3)
+
+
 def _tempo_anpassen(p, stil, natur, r):
     st = tempo_stufe(p["g"]["bpm"], natur)
     p["tempo_stufe"] = st
@@ -3888,7 +3923,13 @@ CH_GROOVE_MAX = 16                                   # mehr als ±16 % eines Sec
 # Raster, da lebt nur die Anschlagstärke (siehe _groove und GENRES.md, „Handschrift“). Der Charakter darf daran nichts ändern:
 # ein Psytrance, dessen Hats wippen, ist kein Psytrance mehr. Dort bringt er seine Vielfalt über Bogen-Schnitt, Melodie,
 # Besetzung und Überraschungen ein. (tests/kern_test.py prüft das: „Groove: Psy bleibt auf dem Raster“.)
-_GROOVE_EIGEN = ("hiphop", "dub", "ruhig", "tekk", "techno")
+_GROOVE_EIGEN = ("hiphop", "dub", "ruhig", "tekk", "techno", "welle")
+# Wie weit die Handschrift je Familie trägt (ab 1.86). Die Wellen sind Drum-Machine-Musik und sollen eng bleiben – aber eine
+# LinnDrum hat einen Shuffle-Regler, und gemessen lagen **alle** Synthwave- und Darkwave-Würfe auf demselben Sechzehntel
+# (werkzeug/vielfalt.py, Merkmal „groove_vers“: 0 % gegen 40–59 % in allen anderen zugelassenen Familien, und Groove-Vielfalt
+# 21,3 % – der schlechteste Wert aller 18 Stile). Sie bekommen darum die halbe Handschrift. Die Psy-Familie und der Core
+# bleiben außen vor: Der rollende Sechzehntel-Bass muss auf dem Raster sitzen.
+_GROOVE_STAERKE = {"welle": 0.5}
 
 
 def _charakter_groove(p, stil, r):
@@ -3908,7 +3949,7 @@ def _charakter_groove(p, stil, r):
         return
     if abs(zug) < 0.02 and wippe < 0.02 and streu < 0.02:
         return
-    staerke = r.uniform(0.8, 1.2)                                  # nicht jeder Wurf desselben Charakters liegt gleich weit
+    staerke = r.uniform(0.8, 1.2) * _GROOVE_STAERKE.get(bau_familie(stil), 1.0)   # nicht jeder Wurf desselben Charakters liegt gleich weit
     for mi, mu in enumerate(p["muster"][:13]):
         for t_ in CH_GROOVE_SPUREN:
             if p["spuren"][t_]["p"].get("typ", 0) >= 0.5:          # eine Synth-Stimme auf einer Trommelspur: unangetastet
@@ -5122,6 +5163,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         _satt(p, stil, random.Random(f"{stil}/{saat}/satt"))
     if bpm:
         _tempo_anpassen(p, stil, natur, random.Random(f"{stil}/{saat}/tempo"))
+    _swing_streuen(p, stil, random.Random(f"{stil}/{saat}/swing"))     # ab 1.86: eigener Würfel, danach – sonst verschöbe er die Tempo-Stufe
     # 1.67: der Bass-Bogen (bassbogen.py) – die Bassfigur entwickelt sich über die Teile des Lieds. Er steht hier, weil
     # die Lied-Kette schon feststeht (er braucht sie, um die Handschrift des Stils nachzuprüfen) und weil danach noch an
     # den Akkordgrenzen geteilt wird: so bekommen auch die neuen Töne ihren Akkord. Eigener Würfel – alle anderen Spuren

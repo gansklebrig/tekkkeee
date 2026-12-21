@@ -97,6 +97,20 @@ def _spektrum(p):
     return s / w if w else 0.5
 
 
+def _master_fein(p):
+    """Die Mastering-Handschrift dieses Wurfs als Bild (ab 1.86): die fünf Abweichungen auf dem Profil des Stils, gerundet.
+
+    Bis 1.85 stand hier nur der Name des Profils – und den hat jeder Wurf eines Stils gemeinsam, also waren zwei Würfe im
+    Mastering gemessen **immer** gleich (0 % in allen 18 Stilen). Seit 1.86 dreht jeder Wurf fest nach seiner Saat an Tiefe,
+    Luft, Kleber, Sättigung und Breite (mastering.fein_fuer)."""
+    try:
+        import mastering as _ms
+        f = _ms.fein_fuer(p)
+        return tuple(int(round(f.get(k, 0.0) / (_ms.FEIN_WEITE[k] / 4.0))) for k in _ms.FEIN)
+    except Exception:
+        return ()
+
+
 def _hook(p):
     """Der Hook, so wie er im vollen Teil steht → Noten mit Stufen (ohrwurm.aus_muster) und seine Länge."""
     for nr in (2, 6, 7, 8):
@@ -199,6 +213,7 @@ def merkmale(stil, saat, art=None, merken=True):
         "lead_klang": _unterfamilie(klaenge[5]) if len(klaenge) > 5 else "",
         "zweit_art": zweit.get("art") or "", "zweit_klang": _unterfamilie(zweit.get("klang") or ""),
         "mastering": str(p.get("mastering") or ""),
+        "master_fein": _master_fein(p),                               # die Mastering-Handschrift des Wurfs (ab 1.86)
         "ausreisser": tuple(sorted(p.get("ausreisser") or [])),
         "effekte": round(float(sp5.get("rev", 0)) + float(sp5.get("dly", 0)), 2),
         # --- Groove ---
@@ -377,6 +392,7 @@ def abstand(x, y):
         _zahl(x["spektrum"], y["spektrum"], 0.3),
         _zahl(x["dynamik"], y["dynamik"], 0.5),
         0.0 if x["mastering"] == y["mastering"] else 1.0,
+        _folge(x.get("master_fein") or (), y.get("master_fein") or ()),   # … und seine Handschrift im Mastering (ab 1.86)
         0.0 if x["skala"] == y["skala"] else 1.0,
         _zahl(x["textur_st"], y["textur_st"], 0.8),                   # die Textur-Schicht (ab 1.67)
     ])

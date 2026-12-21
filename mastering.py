@@ -12,6 +12,7 @@ Einstellungen, damit er auch in der Handy-Fassung unverändert läuft):
   • Menüzeilen, Anzeige, Fernbedienung, automatische einfache Stufe bei hoher Last
 Die Werte gehen als {"c": "master", "w": [[nummer, wert], …]} an die Ton-Maschine; der Kern lässt sie weich gleiten.
 """
+import random
 import json
 import sys
 import time
@@ -122,11 +123,41 @@ def aktuelles_profil(app):
     return profil_fuer(app.projekt.get("stil")) if wahl == "auto" else wahl
 
 
+FEIN = ("tief", "luft", "kleber", "saett", "breite")      # woran die Handschrift je Wurf dreht (ab 1.86)
+FEIN_WEITE = {"tief": 0.45, "luft": 0.5, "kleber": 0.12, "saett": 0.08, "breite": 0.06}
+FEIN_GRENZE = {"tief": (0.4, 3.0), "luft": (0.3, 3.4), "kleber": (0.2, 0.9), "saett": (0.25, 0.75), "breite": (1.0, 1.35)}
+
+
+def fein_fuer(projekt):
+    """Die Mastering-Handschrift **dieses Wurfs** – kleine Abweichungen auf dem Profil des Stils (ab 1.86).
+
+    Jeder Stil hat genau ein Mastering-Profil, und bis 1.85 bekam jeder Wurf desselben Stils damit exakt dieselben neun Werte
+    (werkzeug/vielfalt.py: Merkmal „mastering“ 0 % Unterschied in allen 18 Stilen, Spektrum nur 9–17 %). Ein Mastering-Ingenieur
+    wechselt zwar nicht je Stück die Philosophie, aber seine Einstellungen sind nie zweimal dieselben. Darum dreht jeder Wurf
+    fest nach seiner Saat an fünf Werten – Tiefe, Luft, Kleber, Sättigung, Breite –, jeweils in Grenzen, die das Profil des
+    Stils nicht verlassen. Das Profil (und sein Name) bleibt, der Klang bekommt eine eigene Handschrift."""
+    try:
+        saat = int((projekt or {}).get("saat") or 0)
+        stil_ = str((projekt or {}).get("stil") or "")
+    except (TypeError, ValueError, AttributeError):
+        return {}
+    if not saat and not stil_:
+        return {}
+    r = random.Random(f"{stil_}/{saat}/mastering-fein")
+    return {k: r.uniform(-1.0, 1.0) * FEIN_WEITE[k] for k in FEIN}
+
+
 def werte(e, stil, stufe=1, projekt=None):
     """alle Werte für den Kern → [[nummer, wert], …]. projekt: für die Saat (fester Zufall im „Leben in den Drums“) und
     den Raum des Tracks (Dub: die Spielart)."""
     an, laut, waerme, breite, wahl = einstellung(e)
     p = PROFILE[profil_fuer(stil) if wahl == "auto" else wahl]
+    fein = fein_fuer(projekt) if wahl == "auto" else {}
+    if fein:
+        p = dict(p)
+        for k, d in fein.items():
+            lo, hi = FEIN_GRENZE[k]
+            p[k] = round(max(lo, min(hi, float(p[k]) + d)), 3)
     w = [[ZIEL, LAUT_WERT[laut]], [WAERME, waerme], [BREITE, breite], [TIEF, p["tief"]], [MITTE, p["mitte"]], [LUFT, p["luft"]],
          [KLEBER, p["kleber"]], [MEHRBAND, p["mehrband"]], [SAETT, p["saett"]], [OBERTON, p["oberton"]], [DUCK, p["duck"]],
          [MONO, 1.0], [PBREITE, p["breite"]], [STUFE, stufe]]

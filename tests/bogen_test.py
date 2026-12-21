@@ -203,6 +203,12 @@ def summe(p):
     tests/genre_identitaet_test.py zu Recht verlangt, dass in jedem Dub-Wurf auf den Riddim die Version mit dem Echo-Wurf
     folgt. Die Formen sind dadurch 14 statt 16 bzw. 13 statt 14 Einträge lang, und über die Länge wählen diese beiden Saaten
     eine andere Form.
+
+    Beleg 1.86 (Swing und Wellen-Handschrift): Der gestreute Swing ändert **keinen einzigen** der 216 Würfe – er ist ein
+    Spielwert des Kerns, keine Note. Die halbe Groove-Handschrift für die Wellen ändert 20 Würfe, und zwar ausschließlich
+    Synthwave (8) und Darkwave (12), also genau die Familie „welle“; mit `generator._GROOVE_STAERKE = {"welle": 0.0}` sind auch
+    diese 20 Wert für Wert die von 1.85. Geändert ist in ihnen allein Feld 7 der Trommelspuren (der Versatz je Schritt in % eines
+    Sechzehntels) – kein Ton, keine Länge, keine Kette.
 """
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),
