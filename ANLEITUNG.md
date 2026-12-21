@@ -3862,6 +3862,23 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.90 – eine Sicherung gegen schiefe Maßstäbe
+
+Kein Klang, sondern ein neuer Test: `tests/liedgefuehl_test.py`. Er misst das Lied-Gefühl über 252 Würfe und prüft dreierlei –
+**keine Liedform** fällt bei einem Maß unter 60 %, **kein Stil** unter 80 %, und die drei Bauformen, an denen die Maße in 1.84
+und 1.85 gescheitert sind, werden ausdrücklich einzeln nachgerechnet (Formen, die sofort voll anfangen · Formen mit einem
+einzigen langen Drop · Formen ganz ohne Drop).
+
+Der Grund steht in 1.84: Fünf der sechs Maße hatten gemessen, was die Formel hergab, und jedes bestrafte dabei eine Bauform,
+die völlig in Ordnung ist. Zwei Wellen Arbeit liefen deshalb in die falsche Richtung, während der eine echte Fehler daneben
+unsichtbar blieb. Damit das nicht wieder passiert, klingelt es jetzt automatisch: Fällt **eine** Liedform bei **einem** Maß
+systematisch durch, stimmt entweder die Form nicht – oder das Maß.
+
+Gegengeprobe: Mit dem Maßstab von 1.83 schlägt der Test bei 18 Form-Maß-Paaren und 47 Stil-Maß-Paaren an, darunter genau die
+Fälle, die damals von Hand gefunden werden mussten („Sofort voll“ beim Kontrast 40 %, beim Rahmen 56 %, der Kontrast in allen
+18 Stilen zwischen 47 und 61 %). Mit dem heutigen Maßstab ist er grün, und er läuft in 40 Sekunden – er steht darum ab sofort
+in der CI.
+
 ## Neu in Version 1.89 – ein Techno-Wurf bleibt ein Techno-Wurf
 
 Das Werkzeug `werkzeug/genre_messen.py` prüft nicht nur, ob sich die Stile unterscheiden (98,8 % werden richtig erkannt), sondern
