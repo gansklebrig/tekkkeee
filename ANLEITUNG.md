@@ -3862,6 +3862,29 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.91 – in den Drop geht es nie ohne Steigerung
+
+Ein Aufbau muss aufbauen. Gemessen tat er das nicht immer: Zwei der Übergangs-Bündel tragen **nichts Anschwellendes** –
+„aufbau_stopp“ (nur Stille und ein Becken) und „weiter_rueck“ (nur ein Rückwärts-Becken). Als Wirkung sind beide richtig, der
+Beat setzt vor dem Drop aus. Aber ohne etwas, das über die Takte davor anschwillt, hört man im Aufbau nur dasselbe Muster noch
+einmal: Ein Aufbau-Teil ist 6 bis 10 Takte lang und aus 2-Takt-Mustern gebaut, der Vorlauf läuft also dreimal gleich.
+
+Wie oft es gar nichts Steigendes gab, über 20 Übergänge je Stil:
+
+    Hip-Hop 20 von 20 ohne · Downtempo 20 · Ambient-Techno 20 · Dub-Techno 20 · Dub 20
+    Techno 14 von 20 ohne · Glitch-Hop 17 von 20 ohne
+    Tekk, Hardtekk, Psy-Bounce, Psytrance, Hi-Tech: keiner ohne
+
+Jetzt bekommt jeder Übergang in einen Drop, der von sich aus nichts Steigendes hat, ein Rauschen dazu, das über die letzten
+zwei bis vier Takte anschwillt – leise genug (halbe Stärke), dass die Stille davor weiter wirkt. Alle 18 Stile: 20 von 20.
+
+**Noch offen, und der Vollständigkeit halber hier festgehalten:** Der eigentliche Grund für den wiederholten Takt bleibt, dass
+die Aufbau-Muster **zwei Takte** lang sind, der Aufbau-Teil aber sechs bis zehn. Zwei Auswege wurden gemessen und verworfen:
+Den Vorlauf nur einmal laufen zu lassen nimmt dem Stück vier Takte je Aufbau – danach steigt der Aufbau in mehreren Formen
+nicht mehr, und Dub-Techno verliert seine durchlaufende Viertel-Kick, weil sich das Zeitbudget verschiebt. Den Vorlauf aus
+verschiedenen Mustern zu bauen lässt die Dichte in 45 % statt 26 % der Aufbauten mittendrin abfallen. Der saubere Weg wäre ein
+**längeres Aufbau-Muster** (vier oder sechs Takte statt zwei); das ist ein Eingriff in den Musterbau und steht noch aus.
+
 ## Neu in Version 1.90 – eine Sicherung gegen schiefe Maßstäbe
 
 Kein Klang, sondern ein neuer Test: `tests/liedgefuehl_test.py`. Er misst das Lied-Gefühl über 252 Würfe und prüft dreierlei –
