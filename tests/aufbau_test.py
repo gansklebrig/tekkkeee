@@ -246,6 +246,26 @@ d_drop = sum(_dichte(p_, nr, 5) for nr in generator.DROP_PLAETZE) / len(generato
 pruef(_dichte(p_, 12, 5) > d_drop, "im geprüften Wurf läuft die Linie im zweiten Aufbau dichter als im Schnitt der vollen Variationen")
 
 print()
+print("6. Das Aufbau-Muster ist vier Takte lang (ab 1.93)")
+# Vier Takte, damit das Muster in einem Aufbau-Teil nicht mehrmals hintereinander durchläuft – genau das war die Meldung
+# („zweimal nacheinander den gleichen Aufbaumoment"). Ausgenommen sind die Stile in modell.AUFBAU_VIER_AUS: Dubsteps Aufbau
+# ist fast leer, vier Takte davon verschieben die Klangbalance über den Genre-Korridor (tests/abgleich_test.py).
+import modell as _M                                        # noqa: E402
+
+for _stil in generator.STIL_NAMEN:
+    _p = generator.erzeugen(_stil, saat=27)
+    _soll = 32 if _stil in _M.AUFBAU_VIER_AUS else 64
+    _ist = [int(_p["muster"][_n]["len"]) for _n in generator.AUFBAU_PLAETZE]
+    pruef(all(x == _soll for x in _ist), f"{_stil}: Aufbau-Muster {_ist} Schritte (soll {_soll})")
+    if _soll == 64:
+        # Die Melodie trägt über alle vier Takte, nicht nur über die ersten zwei: Sonst stünde die zweite Hälfte leer da.
+        _mel = [_n for _n in generator.AUFBAU_PLAETZE
+                if any(_p["muster"][_n]["spuren"][5][_i] for _i in range(32, 64))
+                or not any(_p["muster"][_n]["spuren"][5][_i] for _i in range(32))]
+        pruef(len(_mel) == len(generator.AUFBAU_PLAETZE),
+              f"{_stil}: in der zweiten Hälfte des Aufbaus steht Melodie (Plätze ohne: "
+              f"{[n for n in generator.AUFBAU_PLAETZE if n not in _mel]})")
+
 if fehler:
     print(f"{len(fehler)} Fehler:")
     for f in fehler:

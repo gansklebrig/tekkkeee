@@ -217,6 +217,38 @@ def summe(p):
     Beleg 1.89 (Bruch sparsamer): Mit `generator.BRUCH_SPARSAM = False` sind 212 der 216 Würfe Wert für Wert die von 1.88.
     Anders sind nur Psy-Bounce/7 und Tekk/23 (je frei und in D Moll) – die beiden Referenz-Würfe mit der Bauart „Bruch“ in
     einem Stil, dessen Genre die durchlaufende Viertel-Kick verlangt. Dort bleibt jetzt „Haupt 3“ gerade.
+
+    Ab 1.93 neu gezogen, weil das **Aufbau-Muster vier Takte lang** ist. Bis 1.92 war es zwei Takte lang, ein Aufbau-Teil aber
+    sechs bis zehn Takte – das Muster lief darum zwei- bis fünfmal hintereinander durch. Genau das hat der Nutzer gemeldet:
+    „zweimal nacheinander den gleichen Aufbaumoment, das klingt falsch“. Jetzt trägt der Aufbau vier Takte: Der Wirbel steigt
+    über die ganze Länge, die Melodie steigt über vier Takte durch (melodie._vier_takte), Hats, Linie und Fläche tragen das
+    Bett zweimal, die Filterfahrt läuft über alle vier Takte, und der Baustein direkt davor läuft nur noch einen Durchlauf –
+    oder entfällt, wenn er dichter wäre als der Aufbau. Zwei Behelfe aus der Zeit des kurzen Aufbaus sind damit aus: der
+    zweistufige Aufbau (1.80) und die zwei Wirbel-Blöcke der Regie (1.92).
+    Beleg über genau diese 216 Würfe:
+      * Mit `TM_AUFBAU_VIER=0` – dem gemeinsamen Schalter von `generator.AUFBAU_VIER_KETTE`, `melodie.AUFBAU_VIER` und
+        `regie.WIRBEL_ZWEI_BLOECKE` – sind **204 von 216** Würfen Wert für Wert die von 1.92. Die Formeln für `wirbel` und
+        `wirbel2`, die Zähmung der Trommeln und die beiden Melodie-Regeln stehen dafür in beiden Fassungen im Quelltext.
+      * Dubstep bleibt bei zwei Takten (`modell.AUFBAU_VIER_AUS`): Dort ist der Aufbau fast leer – zwei Snare-Schläge, ein
+        paar Hi-Hats, kein Bass, keine Kick. Vier Takte davon heben den **Anteil** des Präsenz-Bands an der Gesamtenergie um
+        gut ein dB (werkzeug/abgleich.py misst Anteile, nicht Pegel – darum hilft kein Leisermachen), und Dubsteps Korridor
+        ist eng: höchstens −14,75 dB. Über sechs Saaten gemessen lag der Stil mit vier Takten durchweg 1 bis 1,5 dB darüber
+        (Saat 27: −13,6 statt −15,9). Gemeldet hatte der Nutzer den doppelten Aufbaumoment für Tekk, Dark Psy und Psycore.
+      * Die anderen 12 sind **alle** Darkwave und kommen nicht vom Aufbau, sondern von einer Genre-Pflicht: Darkwave teilte
+        sich die Bogen-Formen mit Synthwave, für das der Oktav-Sprung im Bass die Handschrift ist – und die Familie „welle“
+        setzte „treiber“ ohnehin auf „oktav“ um (bassbogen.STUFEN_TABU). Damit hüpfte Darkwaves Bass in Oktaven, was sein
+        Genre gerade ausschließt (genres.py: „Oktav-Hüpfer im Bass – das ist Synthwave“). Aufgefallen ist das erst jetzt: Weil
+        der Vorlauf vor dem Aufbau kürzer ist, wiegen die vollen Teile im Wurf etwas schwerer, und zwei von 40 Würfen
+        rutschten über die Grenze von 15 %. Jetzt ersetzt `bassbogen.OKTAV_ERSATZ` die Stufe für Darkwave durch „wende“, und
+        `bass_anders=("tief",)` hält auch die Bauart „Anderer Bass“ in Darkwaves Handschrift.
+      * Gemessen über alle 422 Aufbau-Teile der 301 Liedformen: Vorher war der Teil in **408** von 422 Fällen länger als das
+        Muster – am häufigsten 8 Takte (153) oder 10 Takte (189) bei zwei Takten Muster, also vier- bis fünfmal derselbe
+        Aufbaumoment. Jetzt sind **325** der 422 Teile genau vier Takte lang: ein einziger Durchlauf, keine Wiederholung.
+        Länger sind nur noch 83, und das mit Absicht: 8 (17), 12 (34), 16 (18), 32 (12) und 48 Takte (2) – die langen
+        Steigerungen von Formen wie „Treppe“ und „Mauer“, über die die Regie ihre Riser und Filterfahrten zieht
+        (regie.STEIGUNG_UEBER_AUFBAU). Mehr als vier Takte kann ein Muster nicht tragen: `modell.NSTEP` ist 64 Schritte.
+      * Die Energiekurve steigt in jedem Aufbau-Teil durch (tests/lied_test.py), und kein Aufbau ist lauter als sein Drop
+        (tests/liedteil_test.py) – dafür sorgt die Rampe über das Muster (generator.AUFBAU_RAMPE, 0,72 → 1,15).
 """
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),

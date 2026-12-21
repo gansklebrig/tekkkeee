@@ -3862,6 +3862,41 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.93 – der Aufbau ist vier Takte lang
+
+Dieselbe Meldung wie in 1.92, nur an der Wurzel gepackt: „zweimal nacheinander den gleichen Aufbaumoment, das klingt falsch."
+1.92 hat dafür gesorgt, dass der Wirbel vom ersten Takt an läuft. Geblieben war die eigentliche Ursache – das Aufbau-Muster
+selbst war **zwei Takte** lang, ein Aufbau-Teil aber sechs bis zehn. Also lief dasselbe Muster vier- bis fünfmal durch.
+
+Jetzt trägt der Aufbau **vier Takte**:
+
+- Der Snare-Wirbel steigt über alle vier Takte durch – vom halben Raster auf jeden Schritt, der Anschlag von 46 auf 122, die
+  Ratschen zum Schluss.
+- Die Melodie steigt über vier Takte: Takt 1 die Figur, Takt 2 eine Sprosse höher, Takt 3 und 4 zwei darüber und dichter.
+  Von allen Rollen war der Aufbau die einzige, deren Melodie nur zwei Takte lang war; Hook, Gipfel und die gehaltenen Rollen
+  laufen längst über vier.
+- Hi-Hats, Linie und Fläche tragen ihr Bett zweimal, die Filterfahrt läuft über die ganze Länge.
+- Der Baustein direkt vor dem Aufbau läuft nur noch **einen** Durchlauf – und entfällt ganz, wenn er dichter wäre als der
+  Aufbau selbst. So steigt der ganze Teil durch, statt in der Mitte abzufallen.
+- Über das Muster liegt eine Rampe (0,72 → 1,15): Die erste Hälfte tritt zurück, die zweite drängt. Ohne sie wäre der Aufbau
+  im Schnitt lauter gewesen als der Drop, auf den er zuläuft.
+- Zwei Behelfe von früher sind damit aus: der zweistufige Aufbau (1.80) und die zwei Wirbel-Blöcke (1.92). Beide waren nur
+  dazu da, den kurzen Aufbau zu strecken; an ihrer Naht brach die Energie ein.
+
+Nachgemessen über alle 422 Aufbau-Teile der 301 Liedformen: Vorher war der Teil in **408** Fällen länger als das Muster –
+meist acht oder zehn Takte bei zwei Takten Muster. Jetzt sind **325** der 422 Teile genau vier Takte lang, also ein einziger
+Durchlauf. Länger sind nur noch 83, und das mit Absicht: die langen Steigerungen von Formen wie „Treppe" und „Mauer", über
+die die Regie ihre Riser und Filterfahrten zieht. Mehr als vier Takte kann ein Muster nicht tragen – das ist die Grenze des
+Datenmodells.
+
+Eine Ausnahme: **Dubstep** bleibt bei zwei Takten. Dort ist der Aufbau von Haus aus fast leer – zwei Snare-Schläge, ein paar
+Hi-Hats, kein Bass, keine Kick. Vier Takte davon verschieben die Klangbalance des ganzen Tracks hörbar in die Höhen, und
+Dubsteps Korridor ist der engste von allen. Gemeldet hattest du den doppelten Aufbaumoment ohnehin für Tekk, Dark Psy und
+Psycore – dort gilt der lange Aufbau.
+
+Nebenbei aufgefallen und mitgenommen: Darkwaves Bass hüpfte in Oktaven. Das ist Synthwaves Handschrift, nicht Darkwaves – die
+beiden teilten sich die Bass-Bogen-Formen. Darkwave bleibt jetzt tief und lang, wie es sein Genre verlangt.
+
 ## Neu in Version 1.92 – der Aufbau baut vom ersten Takt an auf
 
 Gemeldet: „Manchmal kommen zwei Aufbauten genau nacheinander, oder dieser Aufbautakt läuft zweimal … da soll dann entweder

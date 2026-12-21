@@ -839,3 +839,10 @@ def befehle(projekt):
         yield from befehle_spur(projekt, t)
     for m in range(NPAT):
         yield from befehle_muster(projekt, m)
+
+# Stile, die beim zwei Takte langen Aufbau bleiben (ab 1.93). In Dubstep ist der Aufbau fast leer – zwei Snare-Schläge, ein
+# paar Hi-Hats, kein Bass, keine Kick. Vier Takte davon heben den **Anteil** des Präsenz-Bands an der Gesamtenergie um gut ein
+# dB (werkzeug/abgleich.py misst Anteile, nicht Pegel – darum hilft kein Leisermachen), und Dubsteps Korridor ist eng:
+# höchstens −14,75 dB. Über sechs Saaten gemessen lag der Stil mit vier Takten durchweg 1 bis 1,5 dB darüber.
+# Gemeldet hatte der Nutzer den doppelten Aufbaumoment für Tekk, Dark Psy und Psycore – dort gilt der vier Takte lange Aufbau.
+AUFBAU_VIER_AUS = ("Dubstep",)

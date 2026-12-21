@@ -619,6 +619,12 @@ STEIGT = ("snare_build", "tom_build", "riser", "rauschen_hoch", "fill_gross")   
 # Über den ganzen Aufbau gezogen wird nur der **Wirbel** – er macht die Wiederholung unhörbar. Die Riser bleiben, wo
 # sie sind: Zieht man sie auch über den ganzen Teil, steigt die Energiekurve in ihrer zweiten Hälfte nicht mehr
 # (tests/lied_test.py, gemessen in Techno „DJ-Werkzeug“: erste Hälfte 134,0 gegen zweite 132,4).
+import os as _os
+# Ab 1.93 aus: Das Aufbau-Muster bringt seinen eigenen steigenden Wirbel über vier Takte mit. Die zwei Wirbel-Blöcke
+# waren der Behelf für den zwei Takte kurzen Aufbau – an ihrer Naht brach die Energie ein (Tekk „Mini-Drop“: 62,7 → 42,2).
+# Hängt am selben Schalter wie das vier Takte lange Muster (TM_AUFBAU_VIER=0 bringt auch den Behelf zurück), damit sich
+# der ganze Schritt in einem Zug abschalten und so der Beleg führen lässt.
+WIRBEL_ZWEI_BLOECKE = _os.environ.get("TM_AUFBAU_VIER", "1") == "0"
 WIRBEL_MAX = 8                   # so weit zurück darf die Steigerung im Aufbau höchstens reichen (Takte)
 WIRBEL_FRUEH = 0.55              # so laut ist der frühe Wirbel im Verhältnis zum späten
 
@@ -672,7 +678,11 @@ def uebergang_waehlen(stil, von, nach, menge, zuletzt, r, T_von=16):
         hat = [x for x in teile_ if x[0] in ("snare_build", "tom_build")]
         reicht = max([x[1] for x in hat] or [0])
         luecke = max(0, min(T_von - 1, WIRBEL_MAX) - reicht)
-        if hat and luecke >= 2:
+        # Ab 1.93 nicht mehr nötig und darum aus: Das Aufbau-Muster ist selbst vier Takte lang und bringt seinen eigenen,
+        # über die ganze Länge steigenden Wirbel mit (generator.wirbel). Ein zweiter Block davor setzt an seiner Naht wieder
+        # bei null an – gemessen in Tekk „Mini-Drop“ ein Einbruch mitten im Aufbau: 62,7 → 42,2. Der gestreckte **Riser**
+        # oben bleibt; der ist ein Klang und läuft durch.
+        if WIRBEL_ZWEI_BLOECKE and hat and luecke >= 2:
             art_ = hat[0][0]
             luecke = min(luecke, ZU_N // 16)                    # ein Zusatzmuster fasst 64 Schritte = vier Takte
             teile_.append([art_, reicht + luecke, 0, 16 * luecke, round(hat[0][4] * WIRBEL_FRUEH, 3)])

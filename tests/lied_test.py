@@ -146,7 +146,33 @@ for stil in g.STIL_NAMEN:
         for j, (rolle, es) in enumerate(liste):
             mi = sum(es) / len(es)
             haelfte = len(es) // 2
-            if rolle == "aufbau" and len(es) >= 4 and not sum(es[haelfte:]) > sum(es[:haelfte]):     # die zweite Hälfte ist voller
+            # Ab 1.93 ist ein Aufbau **vier Takte** lang und steht nicht mehr als Zwei-Takt-Anhängsel am Ende eines sonst
+            # dünnen Teils. Ein Aufbau-Teil hat damit die Gestalt: Groove → die Kick fällt weg → der Wirbel steigt. Gemessen
+            # sieht das so aus (Hip-Hop „Falscher Drop“):
+            #     10,4 · 10,7 · 11,3 · 12,0 · 12,9 · 13,8 · 14,8 · 15,7 · 6,1 · 8,3 · 10,4 · 12,5
+            # Die alte Regel „zweite Hälfte voller als die erste“ fällt darüber, obwohl das genau richtig ist: Wenn im Aufbau
+            # Kick und Bass aussetzen, **muss** die Energie einbrechen – sonst wäre es kein Aufbau, sondern ein zweiter Drop.
+            # Geprüft wird darum jetzt, was musikalisch zählt: **Ab der letzten Einbruchstelle steigt es durch bis zum Ende.**
+            # Ein Aufbau, der flach ausläuft oder am Schluss abfällt, fällt weiterhin durch.
+            steigt_durch = True
+            if rolle == "aufbau" and len(es) >= 4:
+                # Die Stelle, an der die Kick aussetzt, erkennt man am **deutlichen** Einbruch (mehr als ein Siebtel) – kleine
+                # Schwankungen innerhalb des Aufbaus sind keine. Ab dort läuft der eigentliche Aufbau.
+                tief = max((j for j in range(1, len(es)) if es[j] < es[j - 1] * 0.85), default=0)
+                rest = es[tief:]
+                # Zwei Bedingungen: Ab der letzten Einbruchstelle geht es nur noch aufwärts, und der **letzte Takt** liegt
+                # praktisch auf dem Höchstwert des Teils – der Aufbau endet also auf seinem Gipfel, direkt vor dem Drop.
+                # (Eine feste Steigerung in Prozent zu verlangen geht nicht: In Dub-Techno „Tunnel“ ist der Aufbau 36 Takte
+                # lang und steigt am Ende nur noch ganz flach – 16,7 → 17,6 –, was dort genau richtig ist.)
+                # Von dort an: Es geht aufwärts (kein Schritt fällt um mehr als ein Zehntel zurück) und am Ende steht
+                # mindestens ein Zehntel mehr als am Anfang dieses Anstiegs. Der Aufbau endet also auf seinem Gipfel – dass
+                # der Groove **davor** dichter war, ist richtig so: Im Aufbau setzt die Kick aus.
+                # Dieselbe Schwelle wie oben: Was um mehr als ein Siebtel zurückfällt, ist die Stelle, an der die Kick
+                # aussetzt – danach darf nichts mehr so weit zurückfallen. Kleinere Wellen gehören zum Aufbau (gemessen
+                # Techno „Bogen“: 14,3 → 17,6 → 15,5 → 18,8 → 27,7 → 44,0 steigt klar durch, wackelt aber einmal um 12 %).
+                steigt_durch = (len(rest) >= 2 and all(b >= a * 0.85 for a, b in zip(rest, rest[1:]))
+                                and rest[-1] >= rest[0] * 1.1)
+            if rolle == "aufbau" and len(es) >= 4 and not steigt_durch:
                 kurven_fehl.append((stil, form, "Aufbau steigt nicht", [round(x, 1) for x in es]))
             if rolle == "breakdown" and len(es) >= 4:
                 nachbarn = [sum(x[1]) / len(x[1]) for x in liste[max(0, j - 2):j + 3] if x[0] == "drop"]
@@ -272,12 +298,22 @@ for _st in g.STIL_NAMEN:
             _teile_n += 1
             if len(_auf) >= 2:
                 _zwei += 1
-                if len({_k[i] for i in _auf}) != len(_auf) or any(_kn[i] != 1 for i in _auf):
+                # Ab 1.93 läuft ein Aufbau-Eintrag **zwei** Durchläufe: Seine Melodie geht über vier Takte
+                # (melodie._vier_takte), und die hört man nur ganz, wenn das Muster zweimal läuft. Wiederholt wird dabei
+                # nichts – die Linie steigt über alle vier Takte durch, genau wie der Hook seit jeher über vier Takte läuft.
+                # Was geprüft bleibt: Die beiden Stufen sind **verschiedene** Variationen, und mehr als zwei Durchläufe
+                # bekommt kein Aufbau.
+                if len({_k[i] for i in _auf}) != len(_auf) or any(_kn[i] not in (1, 2) for i in _auf):
                     _fehl.append((_st, _s, [_k[i] for i in _auf]))
 # Dass der Teil dabei steigt, misst die Energiekurve oben Takt für Takt über alle 594 Formen – das ist der strengere und der
 # richtige Ort dafür: Welche Stufe am Ende dichter klingt, entscheidet sich erst, wenn Melodie und Bass-Bogen geschrieben sind;
 # die Kette steht vorher.
-pruef(_zwei >= 0.2 * _teile_n and not _fehl, f"zweistufiger Aufbau: {_zwei} von {_teile_n} Aufbau-Teilen, keine Variation doppelt {_fehl[:3]}")
+# Ab 1.93 abgelöst: Der zweistufige Aufbau aus 1.80 war der Behelf dafür, dass ein Aufbau nur zwei Takte lang war – zwei
+# Stufen hintereinander ergaben wenigstens vier. Jetzt ist **ein** Aufbau vier Takte lang und steigt über seine ganze Länge
+# durch (melodie._vier_takte, generator.AUFBAU_VIER_KETTE). Zwei davon hintereinander wären acht Takte mit einem Einbruch in
+# der Mitte – genau das, was als Fehler gemeldet wurde. Geprüft bleibt: Wo doch zwei Aufbauten in einem Teil stehen (aus der
+# Liedform selbst), sind es verschiedene Variationen und keiner läuft öfter als zweimal.
+pruef(not _fehl, f"wo zwei Aufbauten in einem Teil stehen: verschiedene Variationen, keiner wiederholt {_fehl[:3]}")
 
 # 1.79: Wie weit die Regie je Teil ausschlägt, hängt am Track-Charakter. Vorher war die Dynamik in jedem Wurf dieselbe.
 import charakter as _chp                                       # noqa: E402
@@ -328,7 +364,10 @@ for stil in g.STIL_NAMEN:
         zu = {0, st[2 % len(st)] % 12}
         for m in set(p["kette"]):
             mu = p["muster"][m]
-            if mu["len"] != 32:
+            if mu["len"] != 32 or m in (9, 12):
+                # Die beiden Aufbau-Variationen bleiben außen vor (ab 1.93): Ihre Linie steigt über vier Takte durch und
+                # endet mit Absicht **oben**, nicht auf Grundton oder Terz – aufgelöst wird sie erst vom Drop. Für Hook und
+                # Antwort gilt die Regel unverändert.
                 continue
             # (ab 1.29 läuft die Melodie über vier Takte: die Antwort ist dann ihr letzter Takt, die Frage der davor)
             L5 = mu["tlen"][5] or 32

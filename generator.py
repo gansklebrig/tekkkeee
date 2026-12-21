@@ -11,6 +11,7 @@ Gleiche Saat = gleicher Track. Jede Spur lässt sich einzeln neu würfeln (spur_
 """
 import collections
 import math
+import os
 import random
 
 import charakter as ch_mod
@@ -97,8 +98,11 @@ STILE.update({
 STILE.update({
     "Synthwave": dict(bpm=(86, 108), swing=0.0, kick=[], kickdrive=0.05, bass="welle", acid=0.8, stab=1.0, snare="gate", hat="acht",
                       hall=0.8, zerre=0.03, welle=1),
-    "Darkwave": dict(bpm=(112, 132), swing=0.0, kick=[], kickdrive=0.08, bass="welle2", acid=0.5, stab=1.0, snare="gate", hat="acht",
-                     hall=0.9, zerre=0.1, welle=2),
+    # bass_anders=("tief",): Ohne diese Angabe nimmt die Bauart „Anderer Bass“ aus dem Rückfall (roll/off/huepf) – und „huepf“
+    # wie „off“ würfeln ihrerseits die Form „oktav“. Damit sprang der Bass in Oktaven, und genau das verbietet das Genre
+    # (genres.py: „Oktav-Hüpfer im Bass – das ist Synthwave“). „tief“ dagegen passt zu Darkwave: tief und lang statt Hüpfer.
+    "Darkwave": dict(bpm=(112, 132), swing=0.0, kick=[], kickdrive=0.08, bass="welle2", bass_anders=("tief",), acid=0.5, stab=1.0,
+                     snare="gate", hat="acht", hall=0.9, zerre=0.1, welle=2),
 })
 # Hip-Hop: drei Spielarten, gewürfelt – Boom Bap (staubige Trommeln, Swing, gechoppte Akkorde), Lo-Fi (weich, langsam, Knistern,
 # E-Piano-Akkorde), Trap (halbes Tempo, 808-Bass, Hat-Wirbel, Glocken-Melodie)
@@ -2531,6 +2535,73 @@ DROP_PLAETZE = (2, 6, 7, 8)      # die vollen Variationen, auf die ein Aufbau zu
 AUFBAU_LINIE_LEISER = 0.74       # so viel leiser spielt eine Linie im Aufbau, die dichter läuft als die im Drop
 
 
+AUFBAU_RAMPE = (0.72, 1.15)      # ab 1.93: Anschlag über das vier Takte lange Aufbau-Muster, von … bis
+
+
+def aufbau_rampe(p):
+    """Ein vier Takte langer Aufbau wird über seine Länge lauter (ab 1.93).
+
+    Bis 1.92 war der Aufbau zwei Takte lang und stand am Ende eines Teils, dem sechs Takte dünner Vorlauf vorausgingen. Jetzt
+    trägt er vier Takte und damit den größten Teil des Abschnitts – ohne Rampe wäre der Teil im Schnitt lauter als der Drop,
+    auf den er zuläuft (tests/liedteil_test.py). Die Rampe tut beides auf einmal: Die erste Hälfte tritt zurück und übernimmt
+    die Rolle des früheren Vorlaufs, und der Teil steigt über seine ganze Länge statt in seiner Mitte abzufallen.
+
+    Nur Anschlagstärken – Noten, Lagen und Zeiten bleiben, wie sie sind."""
+    mu = p.get("muster") or []
+    a, b = AUFBAU_RAMPE
+    for nr in AUFBAU_PLAETZE:
+        if not (0 <= nr < len(mu)) or int(mu[nr].get("len") or 0) <= 32:
+            continue
+        n_ = int(mu[nr]["len"])
+        for t_ in range(NT):
+            spur = mu[nr]["spuren"][t_]
+            for i in range(n_):
+                s_ = spur[i]
+                if not s_:
+                    continue
+                w = list(s_)
+                w[0] = max(1, min(127, int(round(w[0] * (a + (b - a) * i / float(n_ - 1))))))
+                spur[i] = w
+        # Die Hi-Hats dünnen in der ersten Hälfte aus. Im Aufbau fällt die Kick weg; ohne tiefes Fundament trägt alles, was
+        # übrig bleibt, das Präsenz-Band (2–5 kHz) allein – und über vier Takte doppelt so lang wie früher über zwei. Gemessen
+        # lag Dubstep damit über dem Korridor seines Genres (tests/abgleich_test.py, Saat 27: −13,4 dB statt höchstens
+        # −14,75). Dünn anfangen und sich füllen ist ohnehin das, was ein Aufbau tun soll. Die Eins und die Mitte jedes Takts
+        # bleiben stehen, damit der Puls nicht verloren geht: erster Takt nur Achtel, zweiter Takt halb besetzt, dann voll.
+        # Steht hier und nicht beim Bauen der Muster, weil jeder Stil
+        # seine Aufbauten anders zusammensetzt – so gilt die Regel für alle.
+        # Nur ein Einschlag auf der Eins: `an_akkorden_teilen` teilt lange Töne an der Akkordgrenze – in einem vier Takte
+        # langen Muster liegt die mitten drin, und aus dem einen Einschlag der Effekt-Spur wurden zwei (tests/kern_test.py).
+        gefunden = False
+        for i in range(n_):
+            if mu[nr]["spuren"][7][i]:
+                if gefunden:
+                    mu[nr]["spuren"][7][i] = None
+                gefunden = True
+        # Die Melodie darf auch hier nicht dichter laufen, als die Energie des Platzes erlaubt. Der Arrangeur prüft das
+        # (_arrangieren, „Dichte je Energie“), aber die Melodie-Engine schreibt danach neu – und über vier Takte verdichtet
+        # sie den Aufbau (melodie._vier_takte). Darum hier noch einmal, nur für die Aufbau-Plätze.
+        try:
+            arr_ = ARR[bau_familie(p.get("stil") or "Tekk")]
+            e_ = ENERGIE.get(nr, 2) - 1
+            t5_ = {i: mu[nr]["spuren"][5][i] for i in range(n_) if mu[nr]["spuren"][5][i]}
+            if _je_takt(t5_, n_) > arr_["lead"][e_]:
+                bleibt = ausduennen(t5_, arr_["lead"][e_], n_)
+                for i in range(n_):
+                    mu[nr]["spuren"][5][i] = bleibt.get(i)
+        except Exception:                                  # (eine Dichte-Grenze darf nie einen Wurf verhindern)
+            pass
+        hats = [i for i in range(n_) if mu[nr]["spuren"][2][i]]
+        if len(hats) >= 8:
+            viertel = max(1, n_ // 4)
+            for i in hats:
+                if i % 16 in (0, 8):                       # die Eins und die Mitte jedes Takts halten den Puls
+                    continue
+                if i < viertel and i % 8:                  # erster Takt: nur noch die Achtel
+                    mu[nr]["spuren"][2][i] = None
+                elif viertel <= i < 2 * viertel and (i // 2) % 2:   # zweiter Takt: jeder zweite Schlag
+                    mu[nr]["spuren"][2][i] = None
+
+
 def aufbau_zaehmen(p):
     """Der Aufbau darf nie lauter sein als der Drop, auf den er zuläuft (tests/liedteil_test.py prüft das).
 
@@ -2549,7 +2620,10 @@ def aufbau_zaehmen(p):
         n_ = max(1, int(m_.get("len") or 0))
         return sum(1 for s in m_["spuren"][t_][:n_] if s) / (n_ / 16.0)
 
-    for t_ in (5, 6):
+    # ab 1.93 auch die Trommeln: Der Aufbau ist jetzt vier Takte lang, sein Wirbel trägt darum doppelt so viele Schläge wie
+    # früher – gemessen lag der Teil damit über dem Drop (tests/liedteil_test.py: Tekk Saat 21 +0,72 LU). Dieselbe Regel wie
+    # für die Linie: Wer dichter läuft als der Drop, spielt leiser.
+    for t_ in ((1, 2, 5, 6) if AUFBAU_VIER_KETTE else (5, 6)):      # (ohne den vier Takte langen Aufbau wie 1.92: nur die Linie)
         werte = [dichte(nr, t_) for nr in DROP_PLAETZE]
         d_drop = sum(werte) / len(werte) if werte else 0.0      # der Schnitt der vollen Variationen, nicht die dichteste
         for nr in AUFBAU_PLAETZE:
@@ -3187,6 +3261,17 @@ def form_teile(stil, form):
 
 # Wie oft ein Aufbau zweistufig gebaut wird (ab 1.80) – je Stil-Familie. Techno und die Wellen bauen lange auf, Psy und Core
 # leben vom kurzen Zug, Dub baut praktisch nie auf.
+VORLAUF_KURZ = os.environ.get("TM_VORLAUF_KURZ", "1") != "0"   # ab 1.93: der Baustein vor dem Aufbau läuft einen Durchlauf
+VORLAUF_WEG = os.environ.get("TM_VORLAUF_WEG", "1") != "0"   # ab 1.93: ein Vorlauf, der dichter ist als der Aufbau, entfällt ganz
+AUFBAU_VIER_KETTE = os.environ.get("TM_AUFBAU_VIER", "1") != "0"
+
+
+def vier_takte(stil):
+    """Trägt dieser Stil den vier Takte langen Aufbau? (ab 1.93 – `modell.AUFBAU_VIER_AUS` nennt die Ausnahmen)"""
+    return AUFBAU_VIER_KETTE and stil not in modell.AUFBAU_VIER_AUS   # ab 1.93: Das Aufbau-Muster ist vier Takte lang
+# (Schalter für den Beleg: Mit TM_AUFBAU_VIER=0 – zusammen mit demselben Schalter in melodie.py – würfelt das Programm
+#  wieder wie 1.92. So lässt sich zeigen, dass die 216 Würfe der Noten-Referenz Wert für Wert dieselben sind.)
+LA = 64                    # vier Takte – so lang ist ein Aufbau-Muster (das Datenmodell lässt höchstens das zu)
 AUFBAU_ZWEI = {"techno": 0.7, "welle": 0.65, "ruhig": 0.6, "tekk": 0.5, "psy": 0.45, "core": 0.4, "hiphop": 0.45, "dub": 0.0}
 
 _ERSATZ = {"N": "H", "H": "N", "B": "N", "G": "V", "V": "G", "O": "N", "I": "N", "A": "Z", "Z": "A", "T": "N", "L": "N"}
@@ -3294,7 +3379,28 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
                 if summe in TEIL_LAENGEN:
                     fak = f
                     break
-        for zeichen, takte in steine:
+        # ab 1.93: Der Aufbau trägt eine Melodie über vier Takte (melodie._vier_takte) und läuft darum zwei Durchläufe statt
+        # einem. Damit der Teil nicht länger wird, bekommt sein Vorlauf die zwei Takte weniger, die der Aufbau mehr bekommt.
+        # Der Vorlauf läuft **einen** Durchlauf: Steigt er erst selbst und fängt der Aufbau danach wieder dünn an, sägt die
+        # Energiekurve in der Mitte des Teils (gemessen Hip-Hop „Zwei Gipfel“: 10,4 → 13,6 → 5,8 → 12,5). Mit kurzem Vorlauf
+        # steigt der ganze Teil durch. Die Takte, die der Vorlauf verliert, hat der Aufbau selbst dazubekommen.
+        # Gekürzt wird nur der Baustein **direkt vor** dem Aufbau: In „N6 A“ ist das der ganze Vorlauf, in „N8 H8 Z“ aber nur
+        # das H – das N davor gehört zum Teil und trägt seine acht Takte weiter. Alles zu kürzen nähme einer Form wie
+        # „Falscher Drop“ zwölf Takte und damit ihre Gestalt.
+        vorlauf_kurz = {}
+        vorlauf_gespart = 0                                # wie viele Takte der kurze Vorlauf in diesem Teil abgibt
+        if vier_takte(stil) and VORLAUF_KURZ:
+            for i_s, (z_, _) in enumerate(steine):
+                if not isinstance(z_, int) and z_ in ("A", "Z") and i_s > 0:
+                    z_vor = steine[i_s - 1][0]
+                    # „N“ (die nackte Variation) wird nie gekürzt: Sie ist kein Groove, der vor dem Aufbau noch steigt,
+                    # sondern der Atemzug davor – die Stelle, an der wenig los ist. Gemessen an Dubstep Saat 27: Gekürzt
+                    # schrumpfte sie von 18 auf 4 von 88 Takten, und im fertigen Ton stieg das Präsenz-Band über den
+                    # Korridor seines Genres (tests/abgleich_test.py). Nach Dichte lässt sich das nicht entscheiden – in
+                    # Dubstep ist der Aufbau selbst fast leer, die nackte Variation also „dichter“.
+                    if (isinstance(z_vor, int) or z_vor not in ("A", "Z", "N", "I", "O", "B", "L")):
+                        vorlauf_kurz[i_s - 1] = auf[0] if z_ == "A" else auf[1]
+        for i_stein, (zeichen, takte) in enumerate(steine):
             takte_roh = takte                              # (der Wert aus der Form – `takte` wird unten gedehnt)
             if isinstance(zeichen, int):
                 m = zeichen
@@ -3322,6 +3428,19 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
             aufbau = m in (9, 12)
             if not aufbau and not isinstance(zeichen, int):
                 takte = max(2, 2 * int(round(takte * fak * dehn.get(rolle, 1.0) / 2.0)))
+                if i_stein in vorlauf_kurz:
+                    vorlauf_gespart += max(0, takte - tpp(m))
+                    takte = tpp(m)                         # ein Durchlauf – siehe vorlauf_kurz oben
+                    # … und ganz weg, wenn er dichter wäre als der Aufbau selbst: Dann fiele der Teil in seiner Mitte ab,
+                    # statt zu steigen (gemessen in Glitch-Hop „Einbruch“: 14,2 → 17,4 → 7,9 → 14,3). Ein Aufbau, vor dem
+                    # ein vollerer Groove steht, braucht diesen Groove nicht – er gehört in den Teil davor.
+                    # … aber nie so weit, dass die Kette unter acht Abschnitte fällt (tests/kern_test.py verlangt 8 bis 16;
+                    # kurze Formen wie Hardtekks „Dauerfeuer“ haben keinen Baustein übrig). Dann bleibt der Vorlauf stehen
+                    # und läuft eben einen Durchlauf.
+                    if (VORLAUF_WEG and dichte is not None and dichte(m) > dichte(vorlauf_kurz[i_stein])
+                            and len(k) + sum(1 for j in range(i_stein + 1, len(steine))) > 8):
+                        vorlauf_gespart += tpp(m)          # auch der eine Durchlauf, der jetzt ganz entfällt
+                        continue
             durch = 1 if aufbau else max(1, min(16, int(round(takte / float(tpp(m))))))
             k.append(m)
             n.append(durch)
@@ -3345,7 +3464,12 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
                 # muss mindestens so dicht sein wie das, was im selben Teil davor lief.
                 andere = 12 if m == 9 else 9
                 schon = any(z_ in ("A", "Z") for z_, _ in steine if z_ != zeichen and not isinstance(z_, int))
-                if not schon and andere != m and r_zwei.random() < AUFBAU_ZWEI.get(bau_familie(stil), 0.0):
+                # Ab 1.93 hinfällig: Der zweistufige Aufbau aus 1.80 war der Behelf dafür, dass ein Aufbau nur zwei Takte
+                # lang war. Jetzt ist er vier Takte lang und steigt über seine ganze Länge durch. Zwei davon hintereinander
+                # ergäben acht Takte mit einem Einbruch in der Mitte – gemessen in Ambient-Techno „Falscher Drop“:
+                # 6,2 → 7,8 → 20,4 → 23,8 → 11,9 → 13,7 → 15,3 → 16,7. Genau das, was der Nutzer gemeldet hat.
+                if (not vier_takte(stil) and not schon and andere != m
+                        and r_zwei.random() < AUFBAU_ZWEI.get(bau_familie(stil), 0.0)):
                     # Die dünnere Stufe steht vorn (gemessen an den Mustern, wie sie jetzt dastehen – Melodie und Bass-Bogen
                     # kommen erst danach). Stünde die dichtere vorn, fiele der Aufbau in seiner Mitte ab.
                     erst, dann = (m, andere)
@@ -3360,7 +3484,11 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
         # die Regie im Betrieb ausschlägt (charakter „entw“, regie._versatz).
         en_ = round(max(0.05, min(1.0, 0.6 + (en - 0.6) * float((reg or ch_mod.NEUTRAL).get("entw", 1.0)))), 3)
         teile_.append({"name": name, "rolle": rolle, "energie": en_, "takte": takte_teil})
-        ist_ges += takte_teil
+        # Die Takte, die der kurze Vorlauf abgibt, zählen hier **mit**: Sonst läge der Teil hinter seinem Soll, und die
+        # Nachführung (`zug`) dehnte die folgenden Teile, um es aufzuholen – gemessen wanderte die Zeit damit vom nackten
+        # Vorlauf in den Gipfel (Dubstep Saat 27: Gipfel 8 → 12 Durchläufe), und im fertigen Ton stieg das Präsenz-Band über
+        # den Korridor des Genres (tests/abgleich_test.py). Gemeint war: Der Teil wird kürzer, nicht ein anderer länger.
+        ist_ges += takte_teil + vorlauf_gespart
         soll_bis += sum(t for _, t in steine)
     for i_, erst_, dann_, ti_ in reversed(zwei_kand):       # von hinten, damit die vorgemerkten Stellen gültig bleiben
         if len(k) >= 16:
@@ -4968,8 +5096,59 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         rc = random.Random(f"{stil}/{saat}/chop")
         teile[5], acid_b, acid_c = vocal_chop(rc, sk), vocal_chop(rc, sk), vocal_chop(rc, sk)
     halb = {k: v for k, v in teile[1].items() if k % 8 == 4}
-    wirbel = {i: schritt(vel=58 + i * 2, ratch=2 if i >= 28 else 1) for i in range(L) if i >= 24 or (i >= 16 and i % 2 == 0) or i % 4 == 0}
-    wirbel2 = {i: schritt(vel=min(124, 66 + i * 2), ratch=1 if i < 16 else (2 if i < 26 else 3)) for i in range(L - 2) if i >= 8 or i % 2 == 0}
+    # ab 1.93: Der Aufbau ist vier Takte lang (LA). Die Wirbel wachsen über die ganze Länge – Anschlag steigt, die Dichte geht
+    # von jedem vierten über jeden zweiten auf jeden Schritt, die Ratschen kommen zum Schluss. Mit TM_AUFBAU_VIER=0
+    # steht darunter der Wortlaut von 1.92, Wert für Wert – so lässt sich der Beleg führen.
+    _la = LA if vier_takte(stil) else L
+    # Über vier Takte kämen mit dem alten Raster doppelt so viele Schläge zusammen wie über zwei – gemessen lag der Aufbau
+    # dann über dem Drop (tests/liedteil_test.py: Tekk Saat 21 +0,72 LU). Darum fängt der Wirbel eine Stufe dünner und leiser
+    # an: erstes Viertel jeder achte Schritt, dann jeder vierte, dann jeder zweite, zuletzt jeder.
+    # Der Wirbel liegt von Anfang an auf jedem zweiten Schritt und geht in der zweiten Hälfte auf jeden – gesteigert wird
+    # über den **Anschlag** (46 → 122) und die Ratschen am Schluss, nicht über die Dichte. Grund: Ein Aufbau, der mit zwei
+    # Schlägen im Takt anfängt, ist dünner als der Groove davor, und dann fällt der Teil in seiner Mitte ab, statt zu steigen
+    # (tests/lied_test.py, Glitch-Hop „Einbruch“: 14,2 → 17,4 → 7,9 → 14,3). Dichte trägt die Kurve, Anschlag die Spannung.
+    if vier_takte(stil):
+        # Dichte wie in 1.92, nur über vier Takte gezogen: erst jeder vierte Schritt, ab der Hälfte jeder zweite, im letzten
+        # Viertel jeder. So trägt der Wirbel je Takt etwa so viele Schläge wie früher (rund zehn) – mit „jeder zweite von
+        # Anfang an“ waren es fast fünfzig im Muster, und im fertigen Ton lag das Präsenz-Band über dem Korridor des Genres
+        # (tests/abgleich_test.py, Dubstep Saat 27: −13,4 dB statt höchstens −14,75). Gesteigert wird über Anschlag und
+        # Ratschen, nicht über eine Dichte, die den Drop überholt.
+        wirbel = {i: schritt(vel=int(46 + 76 * i / float(_la - 1)), ratch=2 if i >= _la - 4 else 1)
+                  for i in range(_la) if i >= _la * 3 // 4 or (i >= _la // 2 and i % 2 == 0) or i % 4 == 0}
+        wirbel2 = {i: schritt(vel=min(124, int(66 + 58 * i / float(_la - 1))),
+                              ratch=1 if i < _la // 2 else (2 if i < _la * 13 // 16 else 3))
+                   for i in range(_la - 2) if i >= _la // 4 or i % 2 == 0}
+    else:                                              # genau die zwei Takte von 1.92 – Wert für Wert (für den Beleg)
+        wirbel = {i: schritt(vel=58 + i * 2, ratch=2 if i >= 28 else 1) for i in range(L) if i >= 24 or (i >= 16 and i % 2 == 0) or i % 4 == 0}
+        wirbel2 = {i: schritt(vel=min(124, 66 + i * 2), ratch=1 if i < 16 else (2 if i < 26 else 3)) for i in range(L - 2) if i >= 8 or i % 2 == 0}
+
+    def _lang(d, bis=None):
+        """Ein Zwei-Takt-Bett auf vier Takte bringen: dieselben Schläge noch einmal (ab 1.93)."""
+        if not vier_takte(stil):
+            return d
+        raus = dict(d)
+        for k, v in d.items():
+            if k < L and (bis is None or k + L < bis):
+                raus[k + L] = v
+        return raus
+
+    def _lang_duenn(d, bis=None):
+        """Wie `_lang`, aber die ersten zwei Takte nur halb besetzt: Der Aufbau fängt dünn an und füllt sich (ab 1.93).
+
+        Gemessen an den Hi-Hats: Über vier volle Takte trägt der Aufbau doppelt so viel Präsenz wie früher über zwei, und im
+        fertigen Ton lag das Präsenz-Band dann über dem Korridor des Genres (tests/abgleich_test.py, Dubstep Saat 27:
+        −13,4 dB statt höchstens −14,75). Halb besetzt im ersten Teil klingt zudem richtiger: ein Aufbau dünnt aus und
+        verdichtet sich, er läuft nicht von Anfang an voll."""
+        voll = _lang(d, bis)
+        if not vier_takte(stil):
+            return voll
+        ks = sorted(voll)
+        # Erste Hälfte: jeder zweite Schlag weg. Zweite Hälfte: jeder vierte. Im Aufbau fällt die Kick weg, und ohne tiefes
+        # Fundament trägt alles, was übrig bleibt, das Präsenz-Band allein – über vier Takte doppelt so lang wie früher über
+        # zwei (tests/abgleich_test.py, Dubstep Saat 27). Die Eins und die Mitte jedes Takts bleiben immer stehen.
+        weg = {k for i, k in enumerate(ks)
+               if k % 16 not in (0, 8) and ((k < L and i % 2 == 1) or (k >= L and i % 4 == 3))}
+        return {k: v for k, v in voll.items() if k not in weg}
     gipfel_kick = dict(teile[0])
     gipfel_kick.update({L - 3: schritt(vel=92), L - 1: schritt(vel=104)})
     hoch = {k: v[:1] + [v[1] + 12] + v[2:] for k, v in acid_c.items()} if not (ruhig or instr5 or welle or hh) else acid_c
@@ -4990,13 +5169,15 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         ("Voll 2", {0: teile[0], 1: teile[1], 2: hat_b, 3: teile[3], 4: bass_v2, 5: acid_b, 6: stab_a, 7: teile[7]}),
         ("Voll 3", {0: kick_b, 1: snare_b, 2: teile[2], 3: offen_b, 4: bass_b, 5: acid_c, 6: stab_b, 7: teile[7]}),
         ("Gipfel", {0: gipfel_kick, 1: teile[1], 2: hat_b, 3: offen_b, 4: bass_g, 5: hoch, 6: stab_b, 7: {0: schritt(vel=110), 16: schritt(vel=90)}}),
-        ("Aufbau", {1: wirbel, 2: teile[2], 5: acid_b, 6: teile[6], 7: {0: schritt(vel=90)}}),
+        ("Aufbau", {1: wirbel, 2: _lang_duenn(teile[2]), 5: _lang(acid_b), 6: _lang(teile[6]), 7: {0: schritt(vel=90)}}),
         ("Nackt", {0: kick2, 2: teile[2], 4: teile[4]}),
         ("Outro", {0: kick2, 2: teile[2], 3: teile[3], 6: stab_l}),
         # zweiter Aufbau (auf D1): setzt den ersten fort statt ihn zu wiederholen – Wirbel durchgehend und immer dichter,
         # Hats in Sechzehnteln, die Linie eine Lage höher, und ganz am Ende ein Atemzug Stille vor dem Einschlag
-        ("Aufbau 2", {1: wirbel2, 2: {k: v for k, v in hat_b.items() if k < L - 2}, 3: {k: v for k, v in offen_b.items() if k >= 16 and k < L - 2},
-                      5: {k: v for k, v in hoch.items() if k < L - 2}, 6: stab_b if not d.get("ruhig") else teile[6], 7: {0: schritt(vel=100)}}),
+        ("Aufbau 2", {1: wirbel2, 2: {k: v for k, v in _lang_duenn(hat_b, _la - 2).items() if k < _la - 2},
+                      3: {k: v for k, v in _lang(offen_b, _la - 2).items() if k >= 16 and k < _la - 2},
+                      5: {k: v for k, v in _lang(hoch, _la - 2).items() if k < _la - 2},
+                      6: _lang(stab_b if not d.get("ruhig") else teile[6]), 7: {0: schritt(vel=100)}}),
     ]
     # ---- Dramaturgie je Stil-Familie: dieselben dreizehn Plätze, aber jede Familie nutzt sie auf ihre Art ----
     pl = dict(plan)
@@ -5107,7 +5288,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     plan = [(umbenannt.get(n_, n_), pl[n_]) for n_, _ in plan]
     p["titel"] = [t for t, _ in plan]
     for nr, (_, spuren) in enumerate(plan):
-        m = leeres_muster(L)
+        m = leeres_muster(LA if (vier_takte(stil) and nr in AUFBAU_PLAETZE) else L)
         for t, schritte in spuren.items():
             for pos, s in schritte.items():
                 m["spuren"][t][pos] = list(s)
@@ -5123,8 +5304,10 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     p["muster"][0]["auto"] = {"g:filter": {str(i): round(0.22 + 0.28 * i / (L - 1), 3) for i in range(L)}}
     # die beiden Aufbauten ziehen den Filter nacheinander hoch: der erste bis zur Hälfte, der zweite von dort bis oben
     if not hh:
-        p["muster"][9]["auto"] = {"g:filter": {str(i): round(0.5 + 0.16 * (i / (L - 1)) ** 2, 3) for i in range(L)}}
-        p["muster"][12]["auto"] = {"g:filter": {str(i): round(0.66 + 0.2 * (i / (L - 1)) ** 1.5, 3) for i in range(L)}}
+        _lf = p["muster"][9]["len"]
+        p["muster"][9]["auto"] = {"g:filter": {str(i): round(0.5 + 0.16 * (i / (_lf - 1)) ** 2, 3) for i in range(_lf)}}
+        _lf2 = p["muster"][12]["len"]
+        p["muster"][12]["auto"] = {"g:filter": {str(i): round(0.66 + 0.2 * (i / (_lf2 - 1)) ** 1.5, 3) for i in range(_lf2)}}
     cut0 = p["spuren"][5]["p"]["cut"]
     if p["spuren"][5]["p"]["typ"] >= 0.5:              # nur die Synth-Linie bekommt die Filterfahrt
         p["muster"][7]["auto"] = {"p:5:cut": {str(i): round(cut0 + 0.15 * i / (L - 1), 3) for i in range(L)}}    # (bis 1.45: +0,25 – das fuhr „dunkel“ bis „hell“)
@@ -5224,6 +5407,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     kick_charakter(p, stil, random.Random(f"{stil}/{saat}/kickart"))   # (ab 1.70) nach dem Feinschliff: dessen Ausklang-Grenze gilt
     # (ab 1.73) vor den Spielweisen: die zweite Stimme richtet sich nach der Linie, also muss die Linie vorher endgültig sein –
     # sonst käme beim späteren „Spielweisen neu rechnen“ eine andere zweite Stimme heraus (tests/synth_bann_test.py)
+    aufbau_rampe(p)
     aufbau_zaehmen(p)
     spielweisen(p, stil, saat, bann=False)
     if p.get("halbzeit") is not None:                  # (ab 1.68) erst ganz am Schluss: davor darf der Platz wie ein Hauptteil entstehen

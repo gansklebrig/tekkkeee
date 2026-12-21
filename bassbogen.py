@@ -157,6 +157,12 @@ OHNE_BOGEN = ("Dub",)
 # Wo der Stil die Zahl der Rollentöne nach OBEN begrenzt, darf „dichter“ nicht heißen „mehr Töne“: Psy-Bounce lebt vom
 # K–B–B (genres.py: bass_roll höchstens 2,3) – ein voller Roll wäre Psytrance. Dort wächst die Figur über Oktaven.
 ROLL_ERSATZ = {"Psy-Bounce": "oktav"}
+# Umgekehrt: Stile, deren Genre den Oktav-Hüpfer im Bass gerade ausschließt (genres.py, Darkwave: „Oktav-Hüpfer im Bass –
+# das ist Synthwave“). Sie teilen sich die Bogen-Formen mit Synthwave, für das der Oktav-Sprung die Handschrift ist; darum
+# wird die Stufe hier durch eine ersetzt, die dieselbe Aufgabe erfüllt (Abwechslung im zweiten Durchgang), ohne zu springen.
+# (Aufgefallen in 1.93: Seit die Aufbau-Muster vier Takte lang sind, verschieben sich die Gewichte im Wurf gerade so weit,
+# dass Darkwave über die Grenze von 15 % Oktav-Schritten rutschte.)
+OKTAV_ERSATZ = {"Darkwave": "wende"}
 
 
 def familie(stil):
@@ -468,10 +474,15 @@ def setzen(p, stil=None, saat=None):
         b = _fig(mu["spuren"][4], L_)
         if not b:
             continue                                  # wo der Würfel keinen Bass vorsieht (Aufbau), kommt auch keiner hin
-        kette = tuple(ROLL_ERSATZ.get(stil, x) if x == "roll" else x for x in plan.get(PLAETZE.get(m, "haupt"), ("voll",)))
+        kette = tuple(ROLL_ERSATZ.get(stil, x) if x == "roll" else (OKTAV_ERSATZ.get(stil, x) if x == "oktav" else x)
+                      for x in plan.get(PLAETZE.get(m, "haupt"), ("voll",)))
         tabu = STUFEN_TABU.get(fam)                   # ab 1.68: die Handschrift der Familie geht vor (siehe STUFEN_TABU)
         if tabu:
             kette = tuple(dict.fromkeys(tabu.get(x, x) for x in kette)) or ("voll",)
+        # Danach noch einmal: Die Familie „welle“ ersetzt „treiber“ durch „oktav“ – das ist Synthwaves Handschrift, und so
+        # käme die Stufe bei Darkwave durch die Hintertür wieder herein, obwohl sie oben schon ersetzt wurde.
+        if stil in OKTAV_ERSATZ:
+            kette = tuple(dict.fromkeys(OKTAV_ERSATZ[stil] if x == "oktav" else x for x in kette)) or ("voll",)
         if st < 1.0 and schwung * st < 0.75 and kette[0] in ("weg", "knapp") and r.random() > 0.55 * st * schwung:
             kette = ("atem",) + kette[1:]             # schwacher Bogen: lieber atmen als wegnehmen
         kpos = _kicks(mu, L_)

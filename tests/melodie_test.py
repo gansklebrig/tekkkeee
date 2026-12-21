@@ -91,26 +91,59 @@ for stil in g.STIL_NAMEN:
 _echt = (g._antwort, g._satt, g._anschlag)
 
 
-def ohne(stil, saat):
-    g._antwort = g._satt = g._anschlag = lambda *a: None
+# Gemessen wird **in dem Augenblick, in dem der jeweilige Schritt gelaufen ist** – nicht am fertigen Wurf. Das ging gut,
+# solange keine spätere Stufe die Bass- und Arpeggio-Spur anfasst. Inzwischen tun das mehrere; vor allem teilt
+# `an_akkorden_teilen` lange Töne an den Akkordgrenzen und setzt dort einen neuen Ton. Weil diese Stufen das Muster lesen,
+# schreiben sie in „mit“ zwangsläufig etwas anderes als in „ohne“ – der Vergleich schriebe das den Antworten zu.
+# Seit die Aufbau-Muster vier Takte lang sind (1.93) fiel das auf: Die Fläche, von _satt verlängert, läuft über die
+# Akkordgrenze bei Schritt 32 und wird dort geteilt – genau dort, wo die zweite Hälfte der Melodie beginnt. Das ist richtig
+# so (die Fläche muss den Akkord mitnehmen) und keine Antwort.
+# Darum zwei Haltepunkte: nach _satt (Bass, Melodie, Fläche) und nach _anschlag (Hi-Hats, die Ghost-Notes).
+SPUREN_HIER = (2, 4, 5, 6)                               # Hi-Hats (Ghost-Notes), Bass, Melodie, Arpeggio/Fläche
+
+
+def _schnapp(p):
+    """Die vier Spuren, um die es hier geht, so wie sie gerade stehen"""
+    return [{"len": mu["len"], "spuren": {t: list(mu["spuren"][t][:mu["len"]]) for t in SPUREN_HIER}}
+            for mu in p["muster"][:13]]
+
+
+def wurf(stil, saat, mit):
+    """Ein Wurf mit (mit=True) oder ohne die drei Schritte, festgehalten an beiden Haltepunkten"""
+    halt = {}
+    def nach_satt(p, stil_, r):
+        if mit:
+            _echt[1](p, stil_, r)
+        halt["satt"] = _schnapp(p)
+    def nach_anschlag(p, stil_, r):
+        if mit:
+            _echt[2](p, stil_, r)
+        halt["anschlag"] = _schnapp(p)
+        # Dub läuft ohne _antwort und ohne _satt (dort ist der Riddim ausgeschrieben) – dann gibt es keinen ersten Haltepunkt.
+        halt.setdefault("satt", halt["anschlag"])
+    if not mit:
+        g._antwort = lambda *a: None
+    g._satt, g._anschlag = nach_satt, nach_anschlag
     try:
-        return g.erzeugen(stil, saat=saat)
+        g.erzeugen(stil, saat=saat)
     finally:
         g._antwort, g._satt, g._anschlag = _echt
+    return halt
 
 
 for stil in ("Downtempo", "Synthwave", "Tekk", "Hip-Hop", "Dub", "Psycore"):
     dazu, auf_mel, luecken_mit, geist, still_mehr = 0, 0, 0, 0, 0
     for s in range(1, N + 1):
-        a, b = ohne(stil, s * 101), g.erzeugen(stil, saat=s * 101)
+        a, b = wurf(stil, s * 101, False), wurf(stil, s * 101, True)
         for nr in range(13):
-            ma, mb = a["muster"][nr], b["muster"][nr]
+            ma, mb = a["satt"][nr], b["satt"][nr]
+            ha, hb = a["anschlag"][nr], b["anschlag"][nr]
             for t_ in (4, 6):
                 for k in range(mb["len"]):
                     if mb["spuren"][t_][k] and not ma["spuren"][t_][k]:
                         dazu += 1
                         auf_mel += bool(mb["spuren"][5][k])
-            geist += sum(1 for k in range(mb["len"]) if mb["spuren"][2][k] and not ma["spuren"][2][k] and mb["spuren"][2][k][0] < 50)
+            geist += sum(1 for k in range(hb["len"]) if hb["spuren"][2][k] and not ha["spuren"][2][k] and hb["spuren"][2][k][0] < 50)
             still_mehr += sum(1 for k in range(mb["len"]) if mb["spuren"][5][k]) - sum(1 for k in range(ma["len"]) if ma["spuren"][5][k])
     pruef(auf_mel == 0, f"{stil}: Antworten fallen nie auf einen Melodie-Anschlag ({dazu} Antwort-Töne)")
     pruef(still_mehr == 0, f"{stil}: die Melodie selbst bleibt unverändert")
@@ -143,12 +176,30 @@ for _st in g.STIL_NAMEN:
 pruef(not _hoch_fehl, f"Synth-Melodien: keine liegt tief, obwohl oben noch eine Oktave Luft ist ({_hoch_fehl[:2]}; "
       f"{_tief} liegen tief, weil oben kein Platz ist – die treten dafür im Mulm-Band drei dB zurück, schliff._lead_im_mulm)")
 
+def ohne_voll(stil, saat):
+    """Ganzer Wurf ohne die drei Schritte (für die Mischpult-Werte und die Tonlängen – hier zählt der fertige Stand)"""
+    g._antwort = g._satt = g._anschlag = lambda *a: None
+    try:
+        return g.erzeugen(stil, saat=saat)
+    finally:
+        g._antwort, g._satt, g._anschlag = _echt
+
+
 schicht, flaeche_lang, bass_l = 0, [], ([], [])
 for s in range(1, N + 1):
-    a, b = ohne("Downtempo", s * 101), g.erzeugen("Downtempo", saat=s * 101)
+    a, b = ohne_voll("Downtempo", s * 101), g.erzeugen("Downtempo", saat=s * 101)
     schicht += b["spuren"][7]["name"] == "Schicht" and b["spuren"][7]["p"]["pan"] * b["spuren"][6]["p"]["pan"] < -0.1
-    for x, i in ((a, 0), (b, 1)):
-        bass_l[i].extend(st[2] for mu in x["muster"][:13] for st in mu["spuren"][4][:mu["len"]] if st)
+    # Verglichen wird **Ton für Ton derselbe Ton**: Wo in beiden Würfen an derselben Stelle ein Bass-Ton steht, muss er mit
+    # der Schicht länger klingen. Vorher wurden einfach alle Töne beider Würfe gemittelt – da mischen sich Töne hinein, die
+    # es nur auf einer Seite gibt (Antworten, verschobene Durchgänge), und seit die Aufbau-Muster vier Takte lang sind (1.93)
+    # wiegen diese Muster doppelt. Der Satz hier heißt „derselbe Bass klingt länger“, und genau das wird jetzt gemessen.
+    for nr in range(13):
+        ma, mb = a["muster"][nr], b["muster"][nr]
+        for k in range(min(ma["len"], mb["len"])):
+            x_, y_ = ma["spuren"][4][k], mb["spuren"][4][k]
+            if x_ and y_:
+                bass_l[0].append(x_[2])
+                bass_l[1].append(y_[2])
 pruef(schicht == N, f"Downtempo: zweite Flächen-Schicht auf der anderen Seite ({schicht} von {N})")
 pruef(statistics.mean(bass_l[1]) >= statistics.mean(bass_l[0]) + 0.5,
       f"Downtempo: der Bass klingt länger und wärmer (im Mittel {statistics.mean(bass_l[0]):.1f} → {statistics.mean(bass_l[1]):.1f} Schritte)")

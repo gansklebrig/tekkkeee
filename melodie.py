@@ -6,7 +6,7 @@ Messen: wie eine Melodie zu Bass, Akkord und Groove steht (ohne Ton, aus den Mus
 """
 import collections
 
-from modell import SKALEN
+from modell import SKALEN, AUFBAU_VIER_AUS
 
 # ---------------------------------------------------------------------------------------------------------
 # Wie der Klang-Kern Töne verschiebt (engine.c: folge_ton) – in Python nachgebaut, damit Würfel und Messung dasselbe hören
@@ -1475,6 +1475,41 @@ def _sprossen_hoch(stufe, chrom, mal=1):
                                                             # steigt durch den Akkord, da hat eine Sexte nichts verloren.
 
 
+import os as _os
+AUFBAU_VIER = _os.environ.get("TM_AUFBAU_VIER", "1") != "0"   # ab 1.93: Der Aufbau läuft über vier Takte statt zwei
+
+
+def _vier(stil=None):
+    """Trägt dieser Stil den vier Takte langen Aufbau? (die Ausnahmen stehen in `modell.AUFBAU_VIER_AUS`)"""
+    return AUFBAU_VIER and (stil is None or stil not in AUFBAU_VIER_AUS)
+
+
+def _nur_zwei(noten):
+    """Für die Stile ohne den langen Aufbau: nur die ersten zwei Takte – genau die Töne, die `_vier_takte` schon hatte."""
+    return [n for n in noten if n["p"] < 32]
+# (Schalter für den Beleg, siehe generator.AUFBAU_VIER_KETTE: TM_AUFBAU_VIER=0 würfelt wieder wie 1.92.)
+
+
+def _vier_takte(raus, dicht):
+    """Aus zwei Takten Aufbau vier machen (ab 1.93): dieselbe Gestalt noch einmal, zwei Akkord-Sprossen höher und dichter.
+
+    Warum: Von allen Rollen war der Aufbau die **einzige**, deren Melodie nur zwei Takte lang ist – Hook, Hook-Variante,
+    Gipfel und die gehaltenen Rollen laufen längst über 64 Schritte, also vier Takte über zwei Durchläufe des Musters. Ein
+    Aufbau-Teil ist aber sechs bis zehn Takte lang. Die Folge war der Fehler, den der Nutzer gemeldet hat: „dieser Aufbautakt
+    läuft zweimal“. Jetzt steigt die Linie über vier Takte durch – Takt 1 der Hook, Takt 2 eine Sprosse höher, Takt 3 und 4
+    zwei Sprossen darüber und dichter. Die letzten beiden Schritte bleiben frei; dort sitzt der Einschlag."""
+    if not raus:
+        return raus
+    zweite = []
+    for n in raus:
+        q = n["p"] + 32
+        if q >= 62:
+            continue
+        zweite.append(dict(n, p=q, d=max(1, min(n["d"], 62 - q)), s=_sprossen_hoch(n["s"], n["c"], 2), grund="aufbau"))
+    zweite = [x for x in _verdichten(zweite) if x["p"] < 62] if not dicht else zweite
+    return raus + zweite
+
+
 def _steigend(noten, r, dicht=False):
     """Aufbau: **erst der Hook selbst, dann steigt er** (ab 1.76).
 
@@ -1504,7 +1539,7 @@ def _steigend(noten, r, dicht=False):
                                  c=n["c"], grund="motiv" if not hoch else "aufbau"))
             if dicht:
                 raus = [x for x in _verdichten(raus) if x["p"] < 30]
-            return raus
+            return _vier_takte(raus, dicht) if AUFBAU_VIER else raus
     if len(zelle) < 2:                                     # (ein Hook, der erst im zweiten Takt anfängt: wie bisher die ersten Töne)
         zelle = [n for n in noten if n["p"] < 8] or sorted(noten, key=lambda n: n["p"])[:2]
     p0 = min(n["p"] for n in zelle)
@@ -1520,7 +1555,7 @@ def _steigend(noten, r, dicht=False):
                 raus.append(dict(n, p=p, d=1 if dicht else min(n["d"], 2),
                                  s=_sprossen_hoch(n["s"], n["c"], hoch) if hoch else n["s"], c=n["c"],
                                  grund="aufbau" if c else "motiv"))
-        return raus
+        return _vier_takte(raus, dicht) if AUFBAU_VIER else raus
     raus = []
     for c, hoch in enumerate((0, 1)):                      # Takt 1: der Hook, Takt 2: derselbe Takt eine Akkord-Sprosse höher
         for n in zelle:
@@ -1533,7 +1568,7 @@ def _steigend(noten, r, dicht=False):
                              c=n["c"], grund="motiv" if not hoch else "aufbau"))
     if dicht:
         raus = [n for n in _verdichten(raus) if n["p"] < 30]
-    return raus
+    return _vier_takte(raus, dicht) if AUFBAU_VIER else raus
 
 
 def _atmen(noten, laenge, ab=26):
@@ -1619,12 +1654,15 @@ def rolle_noten(rolle, ger, ger2, r, fig, stil, oktavantwort=False):
         # ab 1.76: der Aufbau behält die **Figur des Leads** (Oktav-Hook bleibt ein Oktav-Hook, Acid bleibt Acid). Vorher wurde
         # hier auf „motiv“ gestellt – dann spielte der Aufbau zwar die Töne des Hooks, aber in einer anderen Gestalt, und
         # gemessen war das Thema nicht wiederzuerkennen. Die Figuren, die ganze vier Takte brauchen, bleiben ausgenommen.
-        return _steigend(ger, r), 32, (fig if fig not in ("echo", "rueck", "akkord_arp") else "motiv") if AUFBAU_ZITAT else (
+        return (_steigend(ger, r) if _vier(stil) else _nur_zwei(_steigend(ger, r))), (64 if _vier(stil) else 32), (fig if fig not in ("echo", "rueck", "akkord_arp") else "motiv") if AUFBAU_ZITAT else (
             fig if fig in ("arp16", "raser", "gatepad") else "motiv")
     if rolle == "steigend2":
         if fig in ("tragend", "singend", "ruf", "glocke"):
-            return _steigend(ger, r, dicht=True), 32, fig if AUFBAU_ZITAT else "motiv"
-        return _steigend2(ger, roll and stil != "Psycore"), 32, (fig if fig not in ("echo", "rueck", "akkord_arp") else "motiv") if AUFBAU_ZITAT else "motiv"
+            return (_steigend(ger, r, dicht=True) if _vier(stil) else _nur_zwei(_steigend(ger, r, dicht=True))), \
+            (64 if _vier(stil) else 32), fig if AUFBAU_ZITAT else "motiv"
+        return (_vier_takte(_steigend2(ger, roll and stil != "Psycore"), True) if _vier(stil)
+                else _nur_zwei(_steigend2(ger, roll and stil != "Psycore"))), \
+            (64 if _vier(stil) else 32), (fig if fig not in ("echo", "rueck", "akkord_arp") else "motiv") if AUFBAU_ZITAT else "motiv"
     if rolle == "anfang":
         if stil in ("Synthwave", "Darkwave"):             # (die Wellen beginnen mit dem ganzen Arpeggio bzw. der ganzen Linie über der Fläche)
             return _kopie(ger), 64, fig
@@ -2129,7 +2167,7 @@ def satz(p, stil, saat=None):
     synth = float(sp5["p"].get("typ", 0)) >= 0.5
     plaetze = {}
     for nr, mu in enumerate(p["muster"][:13]):
-        if mu["len"] != 32:
+        if mu["len"] != 32 and not (AUFBAU_VIER and mu["len"] == 64):   # ab 1.93: die Aufbau-Muster sind vier Takte lang (64 Schritte)
             continue
         ks = [k for k in range(mu["len"]) if mu["spuren"][5][k]]
         if ks:
@@ -2225,7 +2263,9 @@ def satz(p, stil, saat=None):
             noten = _dreier(noten, roll)                   # (die Dreierfigur ist selbst die Figur – aus den Tönen des Gerüsts)
         else:                                              # (eigener, immer gleicher Würfel: die Figur fällt in jeder Variation gleich)
             noten = FIGUREN[f_](noten, _random.Random(kand["saat_figur"]), laenge, art_r)
-        if laenge == 64 and f_ not in ("arp16", "raser", "gatepad", "akkord_arp") and not roll and rolle != "gehalten":
+        _atem_aus = ("gehalten", "steigend", "steigend2") if AUFBAU_VIER else ("gehalten",)
+        if (laenge == 64 and f_ not in ("arp16", "raser", "gatepad", "akkord_arp") and not roll
+                and rolle not in _atem_aus):                  # ab 1.93: ein Aufbau atmet nicht, er läuft durch
             noten = _atmen(noten, laenge)
         bass = mu["spuren"][4]
         neben = {k for k in range(mu["len"]) if bass[k] and bass[k][0] < 110}        # Bass-Nebennoten: dort sitzt keine einzelne Note

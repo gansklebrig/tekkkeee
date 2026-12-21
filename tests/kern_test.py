@@ -215,9 +215,12 @@ for stil in generator.STIL_NAMEN:
           and all(not modell.muster_leer(p["muster"][m_]) for m_ in p["kette"]), f"Kette: {len(p['kette'])} Abschnitte, nichts doppelt hintereinander, endet im Outro")
     kn_ = list(zip(p["kette"], p["kette_n"]))
     # ab 1.59: „Spiegel“, „Durchlauf“ und „Insel“ kommen mit Absicht ohne Aufbau aus (Drop ohne Aufbau, durchlaufendes Stück)
-    pruef(all(n_ == 1 for m_, n_ in kn_ if m_ in (9, 12))
+    # Ab 1.93 darf ein Aufbau zwei Durchläufe haben: Seine Melodie geht über vier Takte (melodie._vier_takte) und ist nur
+    # ganz zu hören, wenn das zwei Takte lange Muster zweimal läuft – wiederholt wird dabei nichts, die Linie steigt durch.
+    # Genau so läuft der Hook seit jeher über vier Takte. Mehr als zwei Durchläufe bekommt kein Aufbau.
+    pruef(all(n_ in (1, 2) for m_, n_ in kn_ if m_ in (9, 12))
           and (any(m_ in (9, 12) for m_, _ in kn_) or p.get("form") in generator.FORM_OHNE_AUFBAU) and len(p["kette"]) == len(p["kette_n"])
-          and p["muster"][9]["spuren"] != p["muster"][12]["spuren"], f"Kette: kein Aufbau wird wiederholt ({[m_ for m_, _ in kn_ if m_ in (9, 12)]}), die zwei Aufbauten sind verschieden")
+          and p["muster"][9]["spuren"] != p["muster"][12]["spuren"], f"Kette: kein Aufbau wird wiederholt ({[(m_, n_) for m_, n_ in kn_ if m_ in (9, 12)]}), die zwei Aufbauten sind verschieden")
     pruef(all(sp["p"]["typ"] or int(sp["p"]["sample"]) in VORRAT or not VORRAT for sp in p["spuren"]), "alle Sample-Plätze sind belegt")
     m = neue_maschine()
     for b in modell.befehle(p):
