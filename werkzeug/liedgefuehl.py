@@ -13,7 +13,7 @@ Sechs Maße, jedes 0 … 1:
   bogen       Der Spannungsverlauf steigt zu einem Drop und hat danach ein Tal und einen zweiten Gipfel. Gerechnet über die
               Energie je Ketten-Eintrag (regie.energie mit der Dichte des Musters): Anstieg in einen Drop, Tiefe des tiefsten
               Tals danach, Höhe des letzten Gipfels. Fängt ein Stück mit Absicht sofort voll an, zählt der Anstieg in den
-              **zweiten** Drop (ab 1.84, siehe `_bogen`).
+              **zweiten** Drop; hat es nur **einen** Drop, entfällt das Tal, statt eine Null zu geben (ab 1.84, siehe `_bogen`).
   kontrast    Ob man jede Teil-Grenze **hört** – und zwar so, wie die Stelle es verlangt (ab 1.84). Gemessen wird je Grenze
               gegen das, was eine Produktion dort tut: **in den Drop** soll es deutlich hochgehen, **aus dem Drop in den
               Breakdown** deutlich herunter, **in einen Aufbau** gerade *nicht* springen – ein Aufbau fängt dort an, wo der
@@ -23,8 +23,10 @@ Sechs Maße, jedes 0 … 1:
               Teilen kann ein Mittelwert die Spanne gar nicht erreichen, und die Zahl bestrafte genau die weichen Übergänge,
               die ein Aufbau braucht. Gemessen lagen 95 % aller Grenzen längst über einem Siebtel der Spanne.
   gipfel      Der lauteste Augenblick ist ein **Drop** (und nicht der Aufbau, nicht das Intro) und liegt in der zweiten Hälfte.
+              Fängt das Stück mit Absicht voll an, zählt statt der Lage, dass der letzte Drop den ersten erreicht (ab 1.84).
   rahmen      Das Stück fängt dünner an, als es aufhört zu steigen, und es endet dünner als sein Gipfel – Intro und Outro
-              tragen also wirklich Anfang und Ende und sind nicht nur zwei weitere Groove-Takte.
+              tragen also wirklich Anfang und Ende und sind nicht nur zwei weitere Groove-Takte. Fängt es mit Absicht voll an,
+              zählt nur das Ende (ab 1.84).
   thema       Über wie viel der gespielten Zeit das Thema zu hören ist (die Variationen, in denen der Hook, seine Ausdünnung
               oder – ab 1.84 – seine Verdichtung bzw. Versetzung erkennbar ist, gewichtet nach ihren Takten). Dass auch
               Verdichtung und Versetzung zählen, ist keine Lockerung, sondern eine Berichtigung: Es sind die beiden
@@ -139,34 +141,60 @@ def verlauf(p, stil):
     return raus
 
 
-def _bogen(v):
-    """Anstieg zu einem Drop · Tal danach · zweiter Gipfel – jeweils 0 … 1, als Mittel.
+def _drop_bereiche(rollen):
+    """Die Drops als Abschnitte: aufeinanderfolgende Drop-Einträge der Kette sind **ein** Drop, kein zweiter."""
+    raus = []
+    for i, r in enumerate(rollen):
+        if r != "drop":
+            continue
+        if raus and raus[-1][-1] == i - 1:
+            raus[-1].append(i)
+        else:
+            raus.append([i])
+    return raus
 
-    Ab 1.84 wird der Anstieg bei einem Stück, das **sofort voll anfängt**, nicht mehr vorne gemessen. Sechs Liedformen tun das
-    mit Absicht – „Sofort voll“, „Kaltstart“, „Flucht“, „Dauerfeuer“, „Tür ins Haus“, „Sturm“ –, und das sind 37 von 216 Würfen.
-    Bei ihnen stand hier bis 1.83 zwangsläufig eine Null, denn vor dem ersten Drop liegt nichts, aus dem er steigen könnte; die
-    Zahl bestrafte also die Form, nicht den Wurf. Jetzt zählt bei ihnen der Anstieg aus dem Tal **nach** dem ersten Drop in den
-    nächsten hinein – genau das, was diese Formen aufbauen."""
+
+def _bogen(v):
+    """Anstieg in einen Drop · Tal zwischen zwei Drops · Höhe des letzten Drops – als Mittel der Teile, die es gibt.
+
+    Zwei Berichtigungen in 1.84, beide gegen Formen gerichtet, die vorher für ihre Bauart bestraft wurden:
+
+    · **Sofort voll.** Sechs Liedformen fangen mit Absicht voll an („Sofort voll“, „Kaltstart“, „Flucht“, „Dauerfeuer“,
+      „Tür ins Haus“, „Sturm“ – 37 von 216 Würfen). Vor ihrem ersten Drop liegt nichts, aus dem er steigen könnte, also stand
+      hier zwangsläufig eine Null. Jetzt zählt der Anstieg aus dem Tal **nach** diesem Drop in den nächsten. Dabei sind
+      aufeinanderfolgende Drop-Einträge **ein** Drop: Sonst wird der zweite Eintrag desselben Drops als „nächster Drop“
+      genommen, und die Null bleibt (gemessen bei „Tür ins Haus“ in Psycore, dreimal).
+    · **Ein Drop.** Formen wie „Tunnel“, „Später Drop“, „Schleppe“ oder „Nebelbank“ haben einen einzigen langen Drop am Ende.
+      Ein Tal *zwischen* zwei Drops gibt es dort nicht – gemessen 0,02 bis 0,12 und damit ein Drittel der Note verschenkt,
+      obwohl der lange Anlauf auf einen großen Drop eine ganz gewöhnliche Bauform ist. Jetzt zählt das Tal nur mit, wenn es
+      zwei Drops gibt; sonst entscheiden Anstieg und Höhe des Drops allein (Gipfel und Rahmen messen den Rest ohnehin)."""
     if len(v) < 3:
         return 0.0
     e = [x[1] for x in v]
     rollen = [x[2] for x in v]
     spanne = (max(e) - min(e)) or 1e-6
-    drops = [i for i, r in enumerate(rollen) if r == "drop"]
-    if not drops:
+    ber = _drop_bereiche(rollen)
+    if not ber:
         return 0.0
-    d0 = drops[0]
-    if d0 == 0 and len(drops) > 1:
-        d1 = drops[1]
-        anstieg = (e[d1] - min(e[1:d1 + 1] or [e[d1]])) / spanne
+    erst, letzt = ber[0], ber[-1]
+    anstieg = None
+    if erst[0] > 0:                                   # vor dem ersten Drop liegt etwas: von dort steigt er
+        ziel, beginn = erst, 0
+    elif len(ber) > 1:                                # fängt voll an: dann zählt der Anstieg in den **nächsten** Drop
+        ziel, beginn = ber[1], erst[-1] + 1
     else:
-        anstieg = (e[d0] - min(e[:d0 + 1])) / spanne if d0 else 0.0
-    tal = 0.0
-    if len(drops) > 1:
-        zwischen = e[drops[0]:drops[-1] + 1]
+        ziel = beginn = None
+    if ziel is not None:
+        hoch = max(e[i] for i in ziel)
+        tief = min(e[beginn:ziel[0] + 1] or [hoch])
+        anstieg = (hoch - tief) / spanne
+    tal = None
+    if len(ber) > 1:
+        zwischen = e[erst[0]:letzt[-1] + 1]
         tal = (max(zwischen) - min(zwischen)) / spanne
-    letzter = (e[drops[-1]] - min(e)) / spanne
-    return max(0.0, min(1.0, (anstieg + tal + letzter) / 3.0))
+    letzter = (max(e[i] for i in letzt) - min(e)) / spanne
+    teile = [x for x in (anstieg, tal, letzter) if x is not None]
+    return max(0.0, min(1.0, statistics.mean(teile))) if teile else 0.0
 
 
 HOERBAR = 1.0 / 7.0          # So viel der Spanne muss sich ändern, damit man eine Teil-Grenze überhaupt hört.
@@ -217,26 +245,49 @@ def _kontrast(v):
     return max(0.0, min(1.0, statistics.mean(noten)))
 
 
+def _voller_anfang(v):
+    """Fängt das Stück mit Absicht voll an? (Der erste Ketten-Eintrag ist schon ein Drop.)"""
+    return bool(v) and v[0][2] == "drop"
+
+
 def _gipfel(v):
-    """Der lauteste Augenblick ist ein Drop und liegt hinten."""
+    """Der lauteste Augenblick ist ein Drop – und liegt hinten, sofern das Stück nicht mit Absicht voll anfängt.
+
+    Ab 1.84 entfällt die Lage bei den Formen, die sofort voll anfangen; dort zählt stattdessen, dass der **letzte** Drop den
+    ersten mindestens erreicht, das Stück also nicht ausläuft. Vorher bekamen „Sofort voll“ und „Dauerfeuer“ für ihre Bauart
+    0,60 statt 1,00, obwohl ihr lautester Augenblick sehr wohl ein Drop ist."""
     if not v:
         return 0.0
     e = [x[1] for x in v]
     i = max(range(len(v)), key=lambda k: e[k])
+    ist_drop = 0.6 if v[i][2] == "drop" else 0.0
+    if _voller_anfang(v):
+        ber = _drop_bereiche([x[2] for x in v])
+        if len(ber) > 1:
+            erst = max(e[k] for k in ber[0])
+            letzt = max(e[k] for k in ber[-1])
+            return ist_drop + 0.4 * max(0.0, min(1.0, letzt / (erst or 1e-6)))
+        return ist_drop + 0.4
     takte = [x[0] for x in v]
     ges = sum(takte) or 1
     vorn = sum(takte[:i]) / float(ges)
-    return (0.6 if v[i][2] == "drop" else 0.0) + 0.4 * max(0.0, min(1.0, vorn / 0.6))
+    return ist_drop + 0.4 * max(0.0, min(1.0, vorn / 0.6))
 
 
 def _rahmen(v):
-    """Intro dünner als der erste Gipfel, Outro dünner als der Gipfel."""
+    """Intro dünner als der Gipfel, Outro dünner als der Gipfel.
+
+    Ab 1.84 zählt bei den Formen, die mit Absicht voll anfangen, nur das **Ende**: Ein Intro haben sie nicht, und ihnen dafür
+    die halbe Note zu streichen, misst die Form und nicht den Wurf (gemessen bei „Sofort voll“ und „Dauerfeuer“ je 0,50,
+    obwohl das Outro dort sauber ausdünnt – 1,4 gegen 29,9)."""
     if len(v) < 3:
         return 0.0
     e = [x[1] for x in v]
     spanne = (max(e) - min(e)) or 1e-6
-    anfang = (max(e) - e[0]) / spanne
     ende = (max(e) - e[-1]) / spanne
+    if _voller_anfang(v):
+        return max(0.0, min(1.0, ende))
+    anfang = (max(e) - e[0]) / spanne
     return max(0.0, min(1.0, (anfang + ende) / 2.0))
 
 

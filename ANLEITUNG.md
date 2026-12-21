@@ -3887,9 +3887,20 @@ eines fertig produzierten Stücks hat. Drei seiner Zahlen haben gemessen, was di
   „Dauerfeuer“, „Tür ins Haus“, „Sturm“), zusammen 37 von 216 Würfen. Bei ihnen zählt jetzt der Anstieg aus dem Tal nach dem
   ersten Drop in den nächsten.
 
-Das Lied-Gefühl steht damit bei 92,8 % statt 81,8 % – nicht, weil die Musik besser geworden wäre, sondern weil vorher Falsches
-gemessen wurde. Wichtiger ist, was jetzt sichtbar wird: Das schwächste Maß ist der **Bogen** (83 %), und zwar in Acid (71 %),
-Psycore (74 %), Techno (75 %) und Dub-Techno (76 %) – dort, wo kein Kaltstart die Zahl drückt. Daran geht die Arbeit weiter.
+- **Gipfel und Rahmen** haben dieselben Formen zweimal bestraft: „Sofort voll“ bekam für seinen lautesten Augenblick 0,60 statt
+  1,00, weil der nicht hinten liegt, und für den fehlenden Anlauf nur die halbe Rahmen-Note – obwohl der lauteste Augenblick
+  sehr wohl ein Drop ist und das Outro sauber ausdünnt (1,4 gegen 29,9). Bei diesen Formen zählt jetzt statt der Lage, dass der
+  **letzte** Drop den ersten erreicht, und statt des Anlaufs nur das Ende.
+- Beim **Bogen** kam noch ein zweiter Fehler dazu: Formen mit einem einzigen langen Drop am Ende („Tunnel“, „Später Drop“,
+  „Schleppe“, „Nebelbank“) wurden für ein fehlendes Tal *zwischen zwei Drops* bestraft – ein Drittel der Note für eine ganz
+  gewöhnliche Bauform. Das Tal zählt jetzt nur, wenn es zwei Drops gibt. Und aufeinanderfolgende Drop-Einträge sind **ein**
+  Drop: sonst wird der zweite Eintrag desselben Drops als „nächster Drop“ genommen und die Null bleibt stehen.
+
+Das Lied-Gefühl steht damit bei 95,8 % statt 81,8 % – nicht, weil die Musik besser geworden wäre, sondern weil vorher Falsches
+gemessen wurde. Wichtiger ist, was jetzt sichtbar wird: Die Würfe sind dramaturgisch in Ordnung, und es bleiben drei klar
+benannte Stellen – **Dub-Techno** (88,5 %, das einzige Genre unter 92: Bogen 81 %, Kontrast 81 %, Gipfel 86 %), die Form
+**„Tür ins Haus“ in Psycore**, deren letzter Drop ein Viertel schwächer ist als ihr erster, und die **Präsenz in Dub** (43 %),
+wo das Thema auf einer anderen Spur läuft als dort, wo gemessen wird. Daran geht die Arbeit weiter.
 
 ## Neu in Version 1.83 – eine Aufnahme steht vorn, aber nicht über dem Genre
 
