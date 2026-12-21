@@ -10,17 +10,27 @@ also genau aus dem, was der Kern später spielt.
 
 Sechs Maße, jedes 0 … 1:
 
-  bogen       Der Spannungsverlauf steigt zum ersten Drop und hat danach ein Tal und einen zweiten Gipfel. Gerechnet über die
-              Energie je Ketten-Eintrag (regie.energie mit der Dichte des Musters): Anstieg bis zum ersten Drop, Tiefe des
-              tiefsten Tals danach, Höhe des letzten Gipfels.
-  kontrast    Wie deutlich sich die Teile unterscheiden: der mittlere Sprung der Energie an den Teil-Grenzen, bezogen auf die
-              Spanne des ganzen Stücks. Ein Stück ohne Kontrast ist eine Schleife; eines mit Sprüngen überall ist Stückwerk –
-              darum zählt der Mittelwert, nicht das Maximum.
+  bogen       Der Spannungsverlauf steigt zu einem Drop und hat danach ein Tal und einen zweiten Gipfel. Gerechnet über die
+              Energie je Ketten-Eintrag (regie.energie mit der Dichte des Musters): Anstieg in einen Drop, Tiefe des tiefsten
+              Tals danach, Höhe des letzten Gipfels. Fängt ein Stück mit Absicht sofort voll an, zählt der Anstieg in den
+              **zweiten** Drop (ab 1.84, siehe `_bogen`).
+  kontrast    Ob man jede Teil-Grenze **hört** – und zwar so, wie die Stelle es verlangt (ab 1.84). Gemessen wird je Grenze
+              gegen das, was eine Produktion dort tut: **in den Drop** soll es deutlich hochgehen, **aus dem Drop in den
+              Breakdown** deutlich herunter, **in einen Aufbau** gerade *nicht* springen – ein Aufbau fängt dort an, wo der
+              Breakdown aufgehört hat, und muss dafür **innerhalb** seines Teils steigen. An allen anderen Grenzen genügt eine
+              hörbare Änderung (ein Siebtel der Spanne des Stücks). Jede Grenze gibt 0 … 1, gezählt wird das Mittel.
+              Bis 1.83 stand hier der mittlere Sprung geteilt durch die größte Spanne. Das war falsch gerechnet: Bei sieben
+              Teilen kann ein Mittelwert die Spanne gar nicht erreichen, und die Zahl bestrafte genau die weichen Übergänge,
+              die ein Aufbau braucht. Gemessen lagen 95 % aller Grenzen längst über einem Siebtel der Spanne.
   gipfel      Der lauteste Augenblick ist ein **Drop** (und nicht der Aufbau, nicht das Intro) und liegt in der zweiten Hälfte.
   rahmen      Das Stück fängt dünner an, als es aufhört zu steigen, und es endet dünner als sein Gipfel – Intro und Outro
               tragen also wirklich Anfang und Ende und sind nicht nur zwei weitere Groove-Takte.
-  thema       Über wie viel der gespielten Zeit das Thema zu hören ist (die Variationen, in denen der Hook oder seine
-              Ausdünnung erkennbar ist, gewichtet nach ihren Takten).
+  thema       Über wie viel der gespielten Zeit das Thema zu hören ist (die Variationen, in denen der Hook, seine Ausdünnung
+              oder – ab 1.84 – seine Verdichtung bzw. Versetzung erkennbar ist, gewichtet nach ihren Takten). Dass auch
+              Verdichtung und Versetzung zählen, ist keine Lockerung, sondern eine Berichtigung: Es sind die beiden
+              klassischen Arten, ein Thema zu variieren, und beide fielen vorher durch (siehe `_thema_getragen`).
+  praesenz    Über wie viel der gespielten Zeit überhaupt eine Melodie läuft. Eine niedrige Zahl ist nicht ohne Weiteres ein
+              Fehler – die „nackte“ Stelle und das Outro sollen still sein –, aber sie zeigt, wie melodisch ein Stil angelegt ist.
   handwerk    Übergänge und Fills: an wie vielen Teil-Grenzen die Regie einen Übergang setzt, und ob nie zweimal derselbe
               hintereinander kommt.
 
@@ -66,6 +76,43 @@ def _thema_da(mel, ref):
     return treffer / float(len(mel)) >= 0.6
 
 
+def _nach_schlag(mel):
+    """Die Töne auf Schläge (Viertel) zusammenfassen → {Schlag: {Tonklasse, …}}."""
+    raus = {}
+    for i, s in mel.items():
+        raus.setdefault(i // 4, set()).add(s[1] % 12)
+    return raus
+
+
+def _thema_getragen(mel, ref):
+    """Trägt diese Variation das Thema – gemessen an den **Schlägen des Themas**, und unabhängig davon, in welche Lage es
+    versetzt ist? (ab 1.84)
+
+    Gefragt wird nicht mehr „wie viel von dem, was hier läuft, ist Thema“ (so misst `_thema_da`), sondern umgekehrt: **wie viel
+    vom Thema höre ich wieder.** Das ist der Unterschied, auf den es ankommt, denn die beiden klassischen Arten, ein Thema zu
+    variieren, fielen vorher beide durch:
+
+      · **Verdichten.** Der Gipfel spielt die Linie in Sechzehnteln aus (`_f_raser`: die Eins jedes Schlags trägt den Ton der
+        Linie, die drei danach umspielen ihn). Von 60 Tönen sitzen dann nur 15 auf Einsätzen des Hooks – nach Tönen gerechnet
+        14 von 60, also 23 %, und damit „fremd“, obwohl man die Linie deutlich heraushört.
+      · **Versetzen.** Liegt der Hook tief, hebt die Gipfel-Rolle ihn um eine **Quinte** (`melodie.rolle_noten`, Rolle
+        „gipfel“). Nach Tonklassen gerechnet stimmt danach kein einziger Ton mehr – gemessen 0 %, gehört dasselbe Thema.
+
+    Darum: je Schlag, auf dem das Thema etwas spielt, zählt, ob hier eine seiner Tonklassen erklingt; und geprüft werden alle
+    zwölf Versetzungen, genommen die beste. Ab 60 % der Schläge gilt das Thema als getragen."""
+    if len(mel) < 3 or not ref:
+        return False
+    tref = _nach_schlag(ref)
+    hier = _nach_schlag(mel)
+    if not tref:
+        return False
+    best = 0.0
+    for v in range(12):
+        treffer = sum(1 for b, pc in tref.items() if hier.get(b, set()) & {(x + v) % 12 for x in pc})
+        best = max(best, treffer / float(len(tref)))
+    return best >= 0.6
+
+
 def verlauf(p, stil):
     """Die Energie je Ketten-Eintrag → [(Takte, Energie, Rolle, Variation)] – so, wie die Regie sie im Betrieb rechnet."""
     kette = list(p.get("kette") or [])
@@ -93,7 +140,13 @@ def verlauf(p, stil):
 
 
 def _bogen(v):
-    """Anstieg zum ersten Drop · Tal danach · zweiter Gipfel – jeweils 0 … 1, als Mittel."""
+    """Anstieg zu einem Drop · Tal danach · zweiter Gipfel – jeweils 0 … 1, als Mittel.
+
+    Ab 1.84 wird der Anstieg bei einem Stück, das **sofort voll anfängt**, nicht mehr vorne gemessen. Sechs Liedformen tun das
+    mit Absicht – „Sofort voll“, „Kaltstart“, „Flucht“, „Dauerfeuer“, „Tür ins Haus“, „Sturm“ –, und das sind 37 von 216 Würfen.
+    Bei ihnen stand hier bis 1.83 zwangsläufig eine Null, denn vor dem ersten Drop liegt nichts, aus dem er steigen könnte; die
+    Zahl bestrafte also die Form, nicht den Wurf. Jetzt zählt bei ihnen der Anstieg aus dem Tal **nach** dem ersten Drop in den
+    nächsten hinein – genau das, was diese Formen aufbauen."""
     if len(v) < 3:
         return 0.0
     e = [x[1] for x in v]
@@ -103,7 +156,11 @@ def _bogen(v):
     if not drops:
         return 0.0
     d0 = drops[0]
-    anstieg = (e[d0] - min(e[:d0 + 1])) / spanne if d0 else 0.0
+    if d0 == 0 and len(drops) > 1:
+        d1 = drops[1]
+        anstieg = (e[d1] - min(e[1:d1 + 1] or [e[d1]])) / spanne
+    else:
+        anstieg = (e[d0] - min(e[:d0 + 1])) / spanne if d0 else 0.0
     tal = 0.0
     if len(drops) > 1:
         zwischen = e[drops[0]:drops[-1] + 1]
@@ -112,17 +169,52 @@ def _bogen(v):
     return max(0.0, min(1.0, (anstieg + tal + letzter) / 3.0))
 
 
+HOERBAR = 1.0 / 7.0          # So viel der Spanne muss sich ändern, damit man eine Teil-Grenze überhaupt hört.
+
+
+def _teil_stufen(v):
+    """Die Teile als [(Rolle, Energie am Anfang, Energie am Ende, Mittel)] – aufeinanderfolgende Einträge gleicher Rolle."""
+    raus = []
+    for takte, en, rolle, _ in v:
+        if raus and raus[-1][0] == rolle:
+            raus[-1][1].append(en)
+        else:
+            raus.append([rolle, [en]])
+    return [(r, e[0], e[-1], statistics.mean(e)) for r, e in raus]
+
+
 def _kontrast(v):
-    """Mittlerer Energie-Sprung an den Teil-Grenzen, bezogen auf die Spanne des Stücks."""
+    """Hört man jede Teil-Grenze – und zwar so, wie die Stelle es verlangt? (ab 1.84)
+
+    Je Grenze wird gegen die Absicht gemessen, nicht gegen die größte Spanne des Stücks:
+      · in den Drop        → deutlich hoch (ein Drittel der Spanne ist voll)
+      · Drop → Breakdown   → deutlich herunter (ebenso)
+      · in einen Aufbau    → gerade **kein** Sprung; dafür muss der Aufbau in sich steigen
+      · sonst              → eine hörbare Änderung genügt (ein Siebtel der Spanne)
+    """
     if len(v) < 3:
         return 0.0
-    e = [x[1] for x in v]
-    rollen = [x[2] for x in v]
-    spanne = (max(e) - min(e)) or 1e-6
-    spruenge = [abs(e[i] - e[i - 1]) for i in range(1, len(v)) if rollen[i] != rollen[i - 1]]
-    if not spruenge:
+    st = _teil_stufen(v)
+    if len(st) < 2:
         return 0.0
-    return max(0.0, min(1.0, statistics.mean(spruenge) / spanne))
+    alle = [x[1] for x in v]
+    spanne = (max(alle) - min(alle)) or 1e-6
+    noten = []
+    for i in range(1, len(st)):
+        vor, jetzt = st[i - 1], st[i]
+        sprung = (jetzt[1] - vor[2]) / spanne                     # vom Ende des vorigen Teils zum Anfang dieses Teils
+        if jetzt[0] == "drop":
+            noten.append(max(0.0, min(1.0, sprung / 0.34)))
+        elif jetzt[0] == "breakdown" and vor[0] == "drop":
+            noten.append(max(0.0, min(1.0, -sprung / 0.34)))
+        elif jetzt[0] == "aufbau":
+            # Nicht springen (ein Siebtel Spielraum nach oben) – und in sich steigen (ein Fünftel der Spanne ist voll).
+            ruhig = max(0.0, min(1.0, 1.0 - max(0.0, sprung - HOERBAR) / 0.34))
+            steigt = max(0.0, min(1.0, (jetzt[2] - jetzt[1]) / (0.2 * spanne)))
+            noten.append(0.4 * ruhig + 0.6 * steigt)
+        else:
+            noten.append(max(0.0, min(1.0, abs(sprung) / HOERBAR)))
+    return max(0.0, min(1.0, statistics.mean(noten)))
 
 
 def _gipfel(v):
@@ -149,20 +241,29 @@ def _rahmen(v):
 
 
 def _thema(p, v):
-    """Anteil der gespielten Takte, in denen das Thema zu hören ist."""
+    """Zwei Zahlen (ab 1.84): **thema** = von den Takten, in denen überhaupt eine Melodie läuft, wie viele tragen das Thema;
+    **praesenz** = wie viel der gespielten Zeit überhaupt eine Melodie trägt.
+
+    Bis 1.83 war es eine Zahl: Anteil der gespielten Takte mit Thema. Darin steckte die Stille – und die ist größtenteils
+    **gewollt**: Die mit Abstand häufigste stumme Variation ist Nummer 10, die „nackte“ Stelle, in der ein Stück bewusst auf
+    Beat und Bass zurückgeht (44–112 Takte je Stil), dazu das Outro. Beides als fehlendes Thema zu zählen, misst die Produktion
+    falsch. Getrennt zeigt sich, woran wirklich zu arbeiten ist: läuft eine **fremde** Melodie (Zusammenhalt), oder ist der
+    Wurf an Stellen still, an denen etwas klingen sollte (Präsenz)?"""
     m2 = p["muster"][2]
     L5 = (m2.get("tlen") or [0] * 8)[5] or m2["len"]
     ref = {i: s for i, s in enumerate(m2["spuren"][5][:L5]) if s}
     if not ref:
-        return 0.0
-    da = {}
+        return 0.0, 0.0
+    da, klingt = {}, {}
     for m in range(min(13, len(p["muster"]))):
         mu = p["muster"][m]
         L_ = (mu.get("tlen") or [0] * 8)[5] or mu["len"]
         mel = {i: s for i, s in enumerate(mu["spuren"][5][:L_]) if s}
-        da[m] = bool(mel) and (melodie._hook_da(mel, ref) or _thema_da(mel, ref))
+        klingt[m] = bool(mel)
+        da[m] = bool(mel) and (melodie._hook_da(mel, ref) or _thema_da(mel, ref) or _thema_getragen(mel, ref))
     ges = sum(t for t, _, _, _ in v) or 1
-    return sum(t for t, _, _, m in v if da.get(m)) / float(ges)
+    mit = sum(t for t, _, _, m in v if klingt.get(m)) or 1
+    return sum(t for t, _, _, m in v if da.get(m)) / float(mit), mit / float(ges)
 
 
 def _handwerk(p, stil, saat):
@@ -189,16 +290,18 @@ def messen(stil, saat, art=None):
         art = random.Random(f"art/{stil}/{saat}").choices([a for a, _ in g.ART_GEWICHT], [w for _, w in g.ART_GEWICHT])[0]
     p = g.erzeugen(stil, saat=saat, art=art)
     v = verlauf(p, stil)
+    thema, praesenz = _thema(p, v)
     w = {"bogen": _bogen(v), "kontrast": _kontrast(v), "gipfel": _gipfel(v), "rahmen": _rahmen(v),
-         "thema": _thema(p, v), "handwerk": _handwerk(p, stil, saat)}
-    w["lied"] = statistics.mean(w.values())
+         "thema": thema, "praesenz": praesenz, "handwerk": _handwerk(p, stil, saat)}
+    # „praesenz“ zählt bewusst **nicht** mit: Stille an der nackten Stelle und im Outro ist gewollt, kein Mangel.
+    w["lied"] = statistics.mean([w[k] for k in ("bogen", "kontrast", "gipfel", "rahmen", "thema", "handwerk")])
     w["takte"] = sum(t for t, _, _, _ in v)
     w["teile"] = len(regie.teile(p))
     w["form"] = str(p.get("form") or "")
     return w
 
 
-MASSE = ("bogen", "kontrast", "gipfel", "rahmen", "thema", "handwerk")
+MASSE = ("bogen", "kontrast", "gipfel", "rahmen", "thema", "praesenz", "handwerk")
 
 
 def stil_messen(stil, wuerfe):

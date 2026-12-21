@@ -3862,6 +3862,35 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.84 – die Messlatte war schief
+
+Keine Änderung am Klang, sondern am **Maßstab**. Seit 1.76 misst `werkzeug/liedgefuehl.py`, wie weit ein Wurf die Dramaturgie
+eines fertig produzierten Stücks hat. Drei seiner Zahlen haben gemessen, was die Formel hergab, und nicht, was man hört:
+
+- **Kontrast** stand bei 55 % und war das schwächste Maß. Gerechnet wurde der *mittlere* Energie-Sprung an den Teil-Grenzen
+  geteilt durch die *größte* Spanne des Stücks. Bei sieben Teilen kann ein Mittelwert die Spanne gar nicht erreichen – die Zahl
+  konnte nie gut werden. Schlimmer: Sie bestrafte genau die weichen Übergänge, die eine Produktion braucht. Ein Aufbau soll dort
+  anfangen, wo der Breakdown aufgehört hat; gemessen war das ein „unhörbarer“ Teilwechsel. Jetzt wird je Grenze gegen die
+  Absicht gemessen: in den Drop deutlich hoch, aus dem Drop in den Breakdown deutlich herunter, in einen Aufbau gerade **nicht**
+  springen (dafür in sich steigen), sonst eine hörbare Änderung. Ergebnis: 95 %. Gemessen lagen 95 % aller Teil-Grenzen schon
+  vorher über einem Siebtel der Spanne – der Kontrast war nie das Problem.
+- **Thema** stand bei 69 % und zählte zwei Dinge zusammen, die nichts miteinander zu tun haben: fremde Melodien und **Stille**.
+  Die mit Abstand häufigste stumme Stelle ist aber die „nackte“ Variation, in der ein Stück bewusst auf Beat und Bass
+  zurückgeht, dazu das Outro – 44 bis 112 Takte je Stil, und beides gewollt. Außerdem fielen die beiden klassischen Arten
+  durch, ein Thema zu variieren: **verdichten** (der Gipfel spielt die Linie in Sechzehnteln aus – von 60 Tönen sitzen dann nur
+  15 auf Einsätzen des Hooks) und **versetzen** (liegt der Hook tief, hebt die Gipfel-Rolle ihn um eine Quinte – danach stimmt
+  keine einzige Tonklasse mehr, gehört ist es dasselbe Thema). Jetzt wird gefragt, wie viel **vom Thema** man wiederhört, auf
+  seinen Schlägen und in jeder Lage – und getrennt davon, wie viel der Zeit überhaupt eine Melodie trägt (neues Maß
+  „Präsenz“). Ergebnis: Zusammenhalt 94 %, Präsenz 75 %.
+- **Bogen** gab jedem Stück, das mit Absicht sofort voll anfängt, eine Null für den Anstieg – vor dem ersten Drop liegt ja
+  nichts, aus dem er steigen könnte. Sechs Liedformen sind genau so gebaut („Sofort voll“, „Kaltstart“, „Flucht“,
+  „Dauerfeuer“, „Tür ins Haus“, „Sturm“), zusammen 37 von 216 Würfen. Bei ihnen zählt jetzt der Anstieg aus dem Tal nach dem
+  ersten Drop in den nächsten.
+
+Das Lied-Gefühl steht damit bei 92,8 % statt 81,8 % – nicht, weil die Musik besser geworden wäre, sondern weil vorher Falsches
+gemessen wurde. Wichtiger ist, was jetzt sichtbar wird: Das schwächste Maß ist der **Bogen** (83 %), und zwar in Acid (71 %),
+Psycore (74 %), Techno (75 %) und Dub-Techno (76 %) – dort, wo kein Kaltstart die Zahl drückt. Daran geht die Arbeit weiter.
+
 ## Neu in Version 1.83 – eine Aufnahme steht vorn, aber nicht über dem Genre
 
 Seit 1.41 bekommen Aufnahmen als Melodie einen festen Zuschlag je Stil (in Ambient-Techno 11 dB) – damals stand die Melodie
