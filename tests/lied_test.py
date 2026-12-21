@@ -261,6 +261,29 @@ for stil in ("Techno", "Ambient-Techno", "Psytrance", "Dub", "Downtempo"):
                         glatt = False
             vorher = w
 pruef(glatt, "die Kurven wandern sanft (kein Sprung über 0,06 je Sechzehntel des Teils)")
+# 1.79: Wie weit die Regie je Teil ausschlägt, hängt am Track-Charakter. Vorher war die Dynamik in jedem Wurf dieselbe.
+import charakter as _chp                                       # noqa: E402
+_entw = {n: _chp.regler(_chp.werte(n))["entw"] for n in _chp.NAMEN}
+pruef(max(_entw.values()) >= 1.25 and min(_entw.values()) <= 0.75,
+      f"der Charakter legt fest, wie weit die Regie ausschlägt ({min(_entw.values()):.2f} … {max(_entw.values()):.2f})")
+_spannen = []
+for _st in ("Dark Psy", "Tekk", "Techno"):
+    for _s in range(1, 13):
+        _p = g.erzeugen(_st, saat=_s)
+        _te = [float(t.get("energie") or 0) for t in (_p.get("teile") or [])]
+        if len(_te) >= 2:
+            _spannen.append(round(max(_te) - min(_te), 2))
+pruef(len(set(_spannen)) >= 5, f"die Dynamik-Spanne der Würfe ist nicht mehr immer dieselbe ({len(set(_spannen))} verschiedene in {len(_spannen)} Würfen)")
+_ab = 0
+for _ro in regie.ROLLEN:
+    for _x in (0.2, 0.5, 0.9):
+        _sanft, _stark = regie.entwicklung("Tekk", _ro, _x, 0.5), regie.entwicklung("Tekk", _ro, _x, 1.0)
+        for _k in set(_sanft) | set(_stark):
+            _n = regie.RV_NEUTRAL[_k[1]]
+            if abs(_sanft.get(_k, _n) - _n) > abs(_stark.get(_k, _n) - _n) + 1e-9:
+                _ab += 1
+pruef(_ab == 0, f"„sanft“ schlägt in keiner Rolle weiter aus als „stark“ ({_ab} Ausreißer)")
+
 w0, w1 = regie.entwicklung("Tekk", "intro", 0.0, 1.0), regie.entwicklung("Tekk", "intro", 1.0, 1.0)
 pruef(w0[(2, "dichte")] < w1[(2, "dichte")] and w0[(regie.SUMME, "cut")] < w1[(regie.SUMME, "cut")], "Intro: die Becken kommen nach und nach, der Filter geht auf")
 wa, we = regie.entwicklung("Tekk", "aufbau", 0.0, 0.5), regie.entwicklung("Tekk", "aufbau", 1.0, 0.5)

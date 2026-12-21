@@ -3862,6 +3862,36 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.79 – jeder Wurf atmet anders
+
+Bis 1.78 hatte **jeder** Wurf dieselbe Dynamik: Die Energie der Liedteile kam allein aus der Liedform (Intro 0,25 · Groove 0,7 ·
+Drop 1,0 · Breakdown 0,3), und wie weit die Regie je Teil ausschlug – Filterfahrten, Dichte der Becken, Raum – hing allein am
+Stil. Gemessen lag die Dynamik-Spanne in fast jedem Wurf bei genau 0,80 (`werkzeug/vielfalt.py`, Merkmal „dynamik“). Zwei Würfe
+desselben Stils unterschieden sich in Melodie, Aufbau und Besetzung – aber nie darin, **wie** sie atmen.
+
+Jetzt entscheidet der Track-Charakter mit (neuer Regler `entw`, 0,55 … 1,45):
+
+| Charakter | wie er atmet |
+|---|---|
+| Erzähler (1,32), Weite (1,17), Gewitter (1,10) | weite Fahrten: das Intro schält sich heraus, der Aufbau zieht das Filter weit auf, der Break fällt tief |
+| Katakombe (0,86), Werkbank (0,75), Maschinenraum (0,67) | flach und hypnotisch: der Groove steht, die Teile unterscheiden sich eher im Material als in der Lautstärke |
+
+Dieselbe Zahl wirkt an zwei Stellen: Sie spreizt die Energie der Liedteile um ihre Mitte (Wurfkarte und Lied-Anzeige zeigen das)
+und sie skaliert im Betrieb die Regie (`regie._versatz`). Die Einstellung „Entwicklung: aus · sanft · stark“ bleibt die
+Obergrenze – gedeckelt, damit „sanft“ nie weiter ausschlägt als „stark“.
+
+Gemessen über 24 Würfe je Stil (`werkzeug/vielfalt.py`):
+
+| | 1.78 | 1.79 |
+|---|---|---|
+| Vielfalt im **Klang** (Spektrum und Dynamik) | 20,9 % | **27,1 %** |
+| Vielfalt insgesamt | 45,4 % | 46,7 % |
+| Zwillinge (fast gleiche Würfe) | 3,0 % | **2,1 %** |
+| Eingängigkeit | 93,1 % | 93,1 % |
+
+Am deutlichsten bei Dub (Zwillinge 14 → 9 %) und Acid (7 → 5 %). Melodie, Aufbau, Besetzung und Groove bleiben Wert für Wert,
+wie sie waren – hier wurde nichts umgewürfelt, nur die Dramaturgie je Wurf verschieden tief gelegt.
+
 ## Neu in Version 1.78 – das Thema trägt durch das ganze Lied
 
 Ein fertig produziertes Stück bringt sein Thema immer wieder – man erkennt es im Groove wieder, hört es im Aufbau kommen und

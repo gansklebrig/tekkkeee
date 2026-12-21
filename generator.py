@@ -3284,7 +3284,12 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
             n.append(durch)
             kt.append(ti)
             takte_teil += durch * tpp(m)
-        teile_.append({"name": name, "rolle": rolle, "energie": en, "takte": takte_teil})
+        # ab 1.79: Der Track-Charakter spreizt oder staucht die Energie der Teile um ihre Mitte. Bis 1.78 hatte **jeder** Wurf
+        # dieselbe Dynamik-Spanne (werkzeug/vielfalt.py, Merkmal „dynamik“: 0,80 in fast jedem Wurf), weil die Energien allein
+        # aus der Liedform kamen. Ein erzählender Wurf atmet jetzt weiter als ein hypnotischer – dieselbe Zahl steuert, wie weit
+        # die Regie im Betrieb ausschlägt (charakter „entw“, regie._versatz).
+        en_ = round(max(0.05, min(1.0, 0.6 + (en - 0.6) * float((reg or ch_mod.NEUTRAL).get("entw", 1.0)))), 3)
+        teile_.append({"name": name, "rolle": rolle, "energie": en_, "takte": takte_teil})
         ist_ges += takte_teil
         soll_bis += sum(t for _, t in steine)
     return {"form": form, "teile": teile_, "kette": k, "kette_n": n, "kette_teil": kt}

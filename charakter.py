@@ -186,6 +186,11 @@ def regler(w):
         # ab 1.66: wie gern ein ganzer Liedteil ohne Melodie läuft (nur Bass, Drums, Atmosphäre). Sparsame und hypnotische
         # Charaktere lassen die Melodie eher aus, dichte und erzählende tragen sie durch (generator.melodie_aussetzer).
         "mel_pause": round(max(0.0, 1.0 - 0.55 * d - 0.5 * e), 3),
+        # ab 1.79: wie weit die Regie je Liedteil ausschlägt – Filterfahrten, Dichte der Becken, Raum (regie.entwicklung).
+        # Gemessen war die Dynamik bis 1.78 in **jedem** Wurf dieselbe (werkzeug/vielfalt.py, Merkmal „dynamik“: 0,80 in 11 von
+        # 12 Würfen je Stil), weil die Tiefe der Entwicklung allein am Stil hing. Ein erzählender Charakter atmet jetzt weit,
+        # ein hypnotischer bleibt flach – genau das ist der Unterschied zwischen „Erzähler“ und „Maschinenraum“.
+        "entw": round(max(0.55, min(1.45, 1.0 + 0.4 * e + 0.15 * wi - 0.1 * d)), 3),
     }
 
 

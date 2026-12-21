@@ -20,6 +20,11 @@ import math
 import random
 
 import modell as M
+
+try:
+    import charakter as _ch             # Track-Charakter (ab 1.59): wie weit die Regie je Teil ausschlägt (ab 1.79)
+except Exception:                       # pragma: no cover – ohne das Modul arbeitet die Regie wie bis 1.78
+    _ch = None
 try:
     import bogen as _bogen             # lange Bögen (ab 1.44): Filter, Pegel und Hall der Melodie folgen dem Bogen
 except ImportError:                    # pragma: no cover
@@ -873,6 +878,11 @@ class Regie:
     def _versatz(self, stil, l, e, schritt, projekt=None, bogen_stelle=0.0):
         w = {}
         stufe = {"aus": 0.0, "sanft": 0.5, "stark": 1.0}.get(e["entwicklung"], 0.5)
+        if stufe > 0 and _ch is not None and projekt is not None:
+            # Der Track-Charakter entscheidet mit, wie weit die Regie ausschlägt: „Erzähler“ atmet weit, „Maschinenraum“
+            # bleibt flach. Die Einstellung des Nutzers bleibt die Obergrenze – gedeckelt auf 1,0, damit „sanft“ nie lauter
+            # wirkt als „stark“.
+            stufe = min(1.0, stufe * float(_ch.fuer(projekt).get("entw", 1.0)))
         if l and (stufe > 0 or e["uebergaenge"] != "aus"):
             x = (l["b"] + (schritt % 16) / 16.0) / max(1.0, float(l["T"]))
             w = entwicklung(stil, l["teil"]["rolle"], x, stufe, l["T"], l["b"], uebergaenge=e["uebergaenge"] != "aus")

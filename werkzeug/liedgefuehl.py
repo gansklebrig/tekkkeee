@@ -71,6 +71,11 @@ def verlauf(p, stil):
     kette = list(p.get("kette") or [])
     kn = (list(p.get("kette_n") or []) + [1] * len(kette))[:len(kette)]
     teile = regie.teile(p)
+    try:                                 # ab 1.79: Wie weit die Regie je Teil ausschlägt, hängt am Track-Charakter
+        import charakter as _ch
+        entw = float(_ch.fuer(p).get("entw", 1.0))
+    except Exception:
+        entw = 1.0
     zu_teil = {}
     for ti, t in enumerate(teile):
         for i in t["eintraege"]:
@@ -82,7 +87,7 @@ def verlauf(p, stil):
         # Wo im Teil steht dieser Eintrag (0 … 1)? Davon hängt die Regie ab (Filter öffnet über den Aufbau …)
         eintraege = t.get("eintraege") or [i]
         x = (eintraege.index(i) + 0.5) / float(len(eintraege)) if i in eintraege else 0.5
-        e = regie.energie(stil, t["rolle"], x, 1.0, True, regie.muster_dichte(p, m))
+        e = regie.energie(stil, t["rolle"], x, min(1.0, entw), True, regie.muster_dichte(p, m))
         raus.append((takte, e * float(t.get("energie", 0.6)), t["rolle"], m))
     return raus
 
