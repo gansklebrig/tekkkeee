@@ -156,6 +156,27 @@ def summe(p):
       * Gezählt über alle 216 Würfe: die Aufbau-Linien tragen 4156 → 4284 Töne (+3 %). Kette, Längen, Akkorde, Tonart, Tempo,
         Liedform, Bauart, Lead-Art, Motiv und die Besetzung der Spuren sind in **allen** 216 Würfen unverändert.
 
+    Ab 1.78 neu gezogen, weil die beiden **Haupt-Groove-Plätze jetzt den Keim des Hooks tragen** (melodie.GROOVE_KEIM) und
+    weil in den ruhigen Stilen der Bass nur noch in den vollen Teilen antwortet (generator.RUHIG_BASS_NUR_VOLL). Bis 1.77
+    standen die Plätze 1 und 4 in fast jedem Wurf ganz ohne Melodie da (gemessen 12 von 12 Würfen in Dark Psy, Techno, Dub und
+    Darkwave): In diese Liste kamen nur Plätze, in denen schon Noten lagen – die Engine schrieb dort also nie etwas hin,
+    obwohl ihre eigene Rollen-Tabelle „keim“ und „keim2“ vorsieht. Über ein ganzes Lied lief das Thema dadurch nur über 57 %
+    der gespielten Takte (werkzeug/liedgefuehl.py, Maß „thema“); jetzt sind es 69 %.
+    Beleg über genau diese 216 Würfe:
+      * Mit beiden Schaltern aus (melodie.GROOVE_KEIM = False, generator.RUHIG_BASS_NUR_VOLL = False) sind **216 von 216**
+        Würfen Wert für Wert die von 1.77 – es gibt keine dritte Ursache.
+      * Die Melodie-Töne auf den Plätzen 1 und 4 steigen über alle 216 Würfe von 862 auf 3598. Der Keim bleibt dünn: höchstens
+        vier Anschläge je Takt (melodie.KEIM_DICHTE), in den ruhigen Stilen zwei, und er spielt 15 % leiser als eine volle
+        Melodie – sonst war der Teil vor dem Drop zu laut (tests/liedteil_test.py: Downtempo Saat 21) und die untere Mitte zu
+        voll (tests/abgleich_test.py).
+      * 182 der 216 Würfe unterscheiden sich. Nur in 12 davon sind **allein** die Plätze 1 und 4 anders: Eine Melodie, wo
+        vorher keine war, verschiebt die Würfelketten der Schritte, die danach über die Noten laufen (Antwort, Anschlag,
+        Groove, Handschrift) – darum liegen in vielen Würfen auch Hats und Percussion anders. Die Muster bleiben dabei gültige
+        Muster desselben Stils: alle Genre-Prüfungen, der Mess-Abgleich und die Vielfalt sind unverändert (werkzeug/vielfalt.py:
+        45,4 % vorher wie nachher, Zwillinge 3,0 %).
+      * Kette, Längen, Akkorde, Tonart, Tempo, Liedform, Bauart, Lead-Art, Motiv und die Besetzung der Spuren sind in allen
+        216 Würfen unverändert (nur das Feld „muster“ ist anders).
+
     Möglich ist der erste Beleg, weil der Würfel `r` des Wurfs an der alten Stelle weiter genau so zieht wie bis 1.70 und das
     Ergebnis wegwirft (generator._leiter_alt_ziehen); die Leiter selbst kommt aus einem eigenen Würfel (f"{stil}/{saat}/leiter").
     Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""

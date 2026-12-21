@@ -150,6 +150,31 @@ for stil in ("Dark Psy", "Psycore", "Hi-Tech", "Tekk", "Techno", "Synthwave", "H
             auf_da += 1 if melodie._hook_da(mel, hook2) else 0
 pruef(auf_n and auf_da >= 0.4 * auf_n, f"der Aufbau teast den Hook ({auf_da} von {auf_n} Aufbau-Variationen, Grenze 40 %)")
 
+# 1.78: Die Haupt-Groove-Plätze tragen den Keim des Hooks. Bis 1.77 standen sie fast immer ganz leer (gemessen 12 von 12
+# Würfen in Dark Psy, Techno, Dub und Darkwave), und das Thema lief nur über 57 % der gespielten Takte.
+keim_da, keim_n, keim_dicht = 0, 0, []
+for stil in ("Dark Psy", "Techno", "Tekk", "Synthwave", "Hip-Hop", "Downtempo"):
+    for k in range(1, N + 1):
+        pr = g.erzeugen(stil, saat=5000 + k)
+        m2 = pr["muster"][2]
+        hook2 = {i: x for i, x in enumerate(m2["spuren"][5][:(m2.get("tlen") or [0] * 8)[5] or m2["len"]]) if x}
+        for platz in (1, 4):
+            mu = pr["muster"][platz]
+            mel = {i: x for i, x in enumerate(mu["spuren"][5][:(mu.get("tlen") or [0] * 8)[5] or mu["len"]]) if x}
+            keim_n += 1
+            if len(mel) >= 2 and hook2:
+                keim_da += 1
+                keim_dicht.append(len(mel) / max(1.0, ((mu.get("tlen") or [0] * 8)[5] or mu["len"]) / 16.0))
+voll_dicht = []
+for stil in ("Dark Psy", "Techno", "Tekk", "Synthwave", "Hip-Hop", "Downtempo"):
+    for k in range(1, N + 1):
+        mu = g.erzeugen(stil, saat=5000 + k)["muster"][2]
+        L_ = (mu.get("tlen") or [0] * 8)[5] or mu["len"]
+        voll_dicht.append(sum(1 for x in mu["spuren"][5][:L_] if x) / max(1.0, L_ / 16.0))
+pruef(keim_n and keim_da >= 0.75 * keim_n, f"die Haupt-Groove-Plätze tragen eine Melodie ({keim_da} von {keim_n})")
+pruef(keim_dicht and sum(keim_dicht) / len(keim_dicht) < sum(voll_dicht) / len(voll_dicht),
+      f"… und bleiben dünner als der volle Teil ({sum(keim_dicht) / len(keim_dicht):.1f} gegen {sum(voll_dicht) / len(voll_dicht):.1f} Anschläge je Takt)")
+
 d = g.erzeugen("Dub", saat=5)
 pruef(not any(d["muster"][0]["spuren"][5]) or (d["muster"][0].get("tlen") or [0] * 8)[5] != 64 or max(i for i, x in enumerate(d["muster"][0]["spuren"][5]) if x) >= 16,
       "Dub: das Intro gehört dem Riddim (keine Andeutung)")

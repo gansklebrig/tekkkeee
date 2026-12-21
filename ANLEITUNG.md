@@ -3862,6 +3862,51 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.78 – das Thema trägt durch das ganze Lied
+
+Ein fertig produziertes Stück bringt sein Thema immer wieder – man erkennt es im Groove wieder, hört es im Aufbau kommen und
+im Break nachklingen. Gemessen lief das Thema bis 1.77 nur über **57 %** der gespielten Takte; jetzt sind es **69 %**
+(`werkzeug/liedgefuehl.py`, Maß „thema“).
+
+Der Grund war eine alte Verkettung: Die Melodie-Engine bespielte nur Variationen, in denen vorher schon Noten lagen. Für die
+beiden **Haupt-Groove-Plätze** (1 und 4) hatte der Würfel aber meist keine gelegt – gemessen standen sie in 12 von 12 Würfen
+bei Dark Psy, Techno, Dub und Darkwave ganz leer, obwohl die Rollen-Tabelle der Engine für sie ausdrücklich „Keim“ vorsieht.
+Über weite Strecken lief also Bass und Schlagzeug, und das Thema kam nur in Drop, Gipfel und Aufbau vor.
+
+Jetzt tragen diese Plätze den **Keim des Hooks**: Takt 1 und 3 des Themas, also die Hälfte – deutlich unter dem Drop. Wie dicht
+er sein darf, hängt von der Stil-Familie ab:
+
+| Familie | Anschläge je Takt |
+|---|---|
+| ruhige Stile (Ambient-Techno, Downtempo, Dub-Techno) | 2 – dort trägt die Fläche |
+| Hip-Hop, Dubstep, Glitch-Hop | 6 – ihre Hooks sind kurz, ein kürzerer Keim gehört nicht mehr zum Motiv; dort bleibt außerdem die **erste Strophe** ganz frei (sie gehört der Stimme), nur die zweite trägt den Keim |
+| alle anderen | 4 |
+
+Dazu spielt der Keim 15 % leiser als eine volle Melodie: In einer Strophe sitzt der Lead hinten. **Dub bleibt außen vor** –
+dort ist der Riddim Ton für Ton aus der Sammlung, und daran rührt niemand.
+
+Eine Folge davon musste nachgezogen werden: In den **ruhigen Stilen antwortet der Bass jetzt nur noch in den vollen Teilen**.
+Sonst hätte er in jeder Melodie-Pause der neuen Keime einen kurzen Durchgang gespielt – und Downtempo lebt davon, dass der Bass
+lang und warm steht (gemessen: der Bass klang dadurch 3,30 statt 3,26 Schritte lang; die Prüfung verlangt einen halben Schritt
+Abstand zum Stand ohne Sättigung). Das Arpeggio darf dort weiter antworten.
+
+Was dabei **nicht** passiert ist: ganze Liedteile ohne Melodie gibt es weiter (GENRES.md „Teile ohne Melodie“) – das ist der
+Sog von Dark Psy, und er bleibt. Hier ging es um die Muster, nicht um die Regie.
+
+Gemessen über 12 Würfe je Stil, Anteil der gespielten Takte mit hörbarem Thema:
+
+| | 1.77 | 1.78 |
+|---|---|---|
+| Techno | 55 % | 77 % |
+| Downtempo | 63 % | 79 % |
+| Dark Psy | 47 % | 62 % |
+| Psycore | 48 % | 58 % |
+| Synthwave | 43 % | 60 % |
+| Hip-Hop | 69 % | 79 % |
+| Dub (unberührt) | 38 % | 38 % |
+
+Die Vielfalt bleibt, wo sie war (`werkzeug/vielfalt.py`: 45,4 %, Zwillinge 3,0 % – Wert für Wert wie vorher), und der
+Mess-Abgleich je Genre ist unverändert.
 ## Neu in Version 1.77 – „Ruhebild zeigen“ schließt kein frisch geöffnetes Menü mehr
 
 - „Ruhebild jetzt zeigen“ (Menüzeile oder F-Taste) merkte sich den Wunsch bis zu 6 s. Hast du in der Zeit schon wieder

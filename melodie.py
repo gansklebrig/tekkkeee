@@ -1417,6 +1417,24 @@ def _gehalten(noten, r=None, laenge=64):
 # belegen, dass der neue Stand am übrigen Track nichts ändert (tests/bogen_test.py, Beleg zur Referenz).
 AUFBAU_ZITAT = True
 
+# Der Keim des Hooks auf den Haupt-Groove-Plätzen (ab 1.78). Auf False gestellt, bleiben die Plätze 1 und 4 leer wie bis 1.77 –
+# damit lässt sich belegen, dass der Rest des Tracks davon unberührt ist. Dub bleibt außen vor: dort ist der Riddim Ton für Ton
+# aus der Sammlung, und der Arrangeur lässt ihn ganz in Ruhe (generator.erzeugen).
+GROOVE_KEIM = True
+GROOVE_KEIM_OHNE = ("Dub",)
+# Welche Plätze den Keim bekommen. In der Hip-Hop-Familie **nicht die erste Strophe**: Dort lässt die Maschine mit Absicht
+# Platz für die Stimme (tests/kern_test.py: „Strophe ohne Melodie“) – ein Rap-Vers gehört dem Text, nicht dem Lead. Die zweite
+# Strophe trägt den Keim trotzdem.
+GROOVE_KEIM_PLAETZE = {"Hip-Hop": (4,), "Dubstep": (4,), "Glitch-Hop": (4,)}
+GROOVE_KEIM_PLAETZE_STD = (1, 4)
+# Wie dicht der Keim höchstens sein darf – Anschläge je Takt, je Stil-Familie. Vier ist der Regelfall: So bleibt der Hauptteil
+# deutlich unter dem Drop. Die ruhigen Stile bekommen nur einen Hauch (dort trägt die Fläche, und ein Teil vor dem Drop wurde
+# sonst zu laut – tests/liedteil_test.py). Die Hip-Hop-Familie behält ihre eigene Grenze aus dem Arrangeur (sechs): Ihre Hooks
+# sind kurz, und ein auf vier gekürzter Keim hatte mit dem Hook zu wenige gemeinsame Einsätze – das Genre verlangt aber, dass
+# die Variationen zum Motiv gehören (tests/genre_identitaet_test.py, „die Melodie ist ein Motiv“).
+KEIM_DICHTE = {"ruhig": 2, "hiphop": 6, "dub": 2}
+KEIM_DICHTE_STD = 4
+
 
 def _steigend_1_74(noten, r, dicht=False):
     """Der Aufbau bis 1.74: der Anfang des Motivs viermal, jedes Mal eine Stufe höher und dichter."""
@@ -2109,6 +2127,19 @@ def satz(p, stil, saat=None):
             plaetze[nr] = all(k < 16 for k in ks) and len(ks) >= 1
     if not plaetze:
         return
+    # ab 1.78: Die beiden Haupt-Groove-Plätze bekommen den **Keim** des Hooks, auch wenn der Würfel dort keine Melodie gelegt
+    # hat. Bis 1.74 standen die Plätze 1 und 4 in fast jedem Wurf ganz leer (gemessen 12 von 12 Würfen in Dark Psy, Techno,
+    # Dub, Darkwave) – und weil nur Plätze mit schon vorhandenen Noten in diese Liste kamen, schrieb die Engine dort nie etwas
+    # hin, obwohl ihre eigene Rollen-Tabelle für sie „keim“ und „keim2“ vorsieht. Über ein ganzes Lied lief das Thema dadurch
+    # nur über gut die Hälfte der Zeit (werkzeug/liedgefuehl.py, Maß „thema“). Der Keim ist Takt 1 und 3 des Hooks, also die
+    # Hälfte – der Abstand zum Drop bleibt. Ganze Teile ohne Melodie macht weiter die Regie (GENRES.md „Teile ohne Melodie“),
+    # das ist eine andere Sache: dort schweigt die Spur im Betrieb, hier geht es um die Muster.
+    keim_neu = set()
+    if GROOVE_KEIM and stil not in GROOVE_KEIM_OHNE:
+        for nr in GROOVE_KEIM_PLAETZE.get(stil, GROOVE_KEIM_PLAETZE_STD):
+            if nr not in plaetze and nr < len(p["muster"]) and p["muster"][nr]["len"] == 32:
+                plaetze[nr] = False
+                keim_neu.add(nr)
     # Klang, Oktavlage und Akkordplan hängen nur an Stil und Saat (eigener Würfel) – eine Bauart ändert, was gespielt wird, nicht womit
     rk = _random.Random(f"{stil}/{saat}/melodie-klang")
     art_klang = _lead_waehlen(dict(p, bau=""), stil, rk, synth)
@@ -2154,6 +2185,17 @@ def satz(p, stil, saat=None):
         grenze_ = {nr: lead_[_g.ENERGIE.get(nr, 2) - 1] for nr in range(13)}
     except Exception:
         grenze_ = {}
+    for nr in keim_neu:
+        # Der Keim bleibt dünn: höchstens KEIM_DICHTE Anschläge je Takt, auch wo der Stil mehr erlaubt (bei Psy lässt der
+        # Arrangeur auf dieser Energie-Stufe bis zu 16 zu). Sonst stünde im Hauptteil so viel wie im Drop – gemessen wurde der
+        # Teil vor dem Drop zu laut (tests/liedteil_test.py) und die untere Mitte zu voll (tests/abgleich_test.py, „mulm“).
+        try:
+            import generator as _g2
+            fam_ = _g2.bau_familie(stil)
+        except Exception:
+            fam_ = ""
+        hoechst = KEIM_DICHTE.get(fam_, KEIM_DICHTE_STD)
+        grenze_[nr] = min(int(grenze_.get(nr, hoechst)), hoechst)
     for nr, nur_t1 in plaetze.items():
         mu = p["muster"][nr]
         rolle = ROLLEN.get(nr, "hook")
@@ -2183,6 +2225,10 @@ def satz(p, stil, saat=None):
             noten = richten(_duennen(noten, grenze_[nr]), skala, neben, _bass_toene(bass, mu["len"]), _reibt_fuer(p), akk_st)
         staerke = {"anfang": 0.82, "ausklang": 0.85, "keim": 0.92, "keim2": 0.92, "keim3": 0.9, "gehalten": 0.88, "steigend": 0.9,
                    "steigend2": 0.95, "gipfel": 1.05}.get(rolle, 1.0)
+        if nr in keim_neu:
+            staerke *= 0.85                                # ein neu bespielter Haupt-Groove-Platz tritt zurück: in der Strophe
+                                                            # sitzt der Lead hinten, sonst ist der Teil vor dem Drop zu laut
+                                                            # (tests/liedteil_test.py: Downtempo Saat 21, +0,65 LU)
         schreiben(mu, noten, laenge, skala, staerke, lage)
     _lage_deckeln(p)                                       # (vor der Andeutung: über die Oktavlage entscheidet die Melodie selbst,
     _andeuten(p, stil, ger, kand, art_r, skala, lage, min(4, grenze_.get(0, 4)))   # nicht der leise Hinweis im Intro)

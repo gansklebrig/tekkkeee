@@ -4091,6 +4091,11 @@ def _in_lage(n, mitte):
 ANTWORT_HOECHSTENS = {"Psycore": 4}                              # so viele Antworten höchstens im ganzen Wurf (None = ohne Grenze)
 
 
+# In den ruhigen Stilen antwortet der Bass nur in den vollen Teilen (ab 1.78). Auf False gestellt, antwortet er wieder überall
+# wie bis 1.77 – damit lässt sich belegen, was sich geändert hat.
+RUHIG_BASS_NUR_VOLL = True
+
+
 def _antwort(p, stil, r):
     """Frage und Antwort: wo die Melodie Luft holt (mindestens ein Viertel Pause), antwortet eine zweite Stimme mit einer kurzen
     Figur aus den letzten Melodietönen – das Arpeggio/der Stab (Spur 6), wenn er in dieser Variation kurze Töne spielt, sonst
@@ -4144,6 +4149,12 @@ def _antwort(p, stil, r):
                     gesamt[0] += gesetzt                     # (die Grenze zählt Töne, nicht Antworten)
                 continue
             if not bass:
+                continue
+            # Ab 1.78: In den ruhigen Stilen antwortet der Bass nur in den vollen Teilen. Seit die Haupt-Groove-Plätze den
+            # Keim des Hooks tragen (melodie.GROOVE_KEIM), gäbe es sonst auch in den leisen Teilen in jeder Melodie-Pause
+            # einen kurzen Bass-Durchgang – und genau davon lebt Downtempo nicht: dort soll der Bass lang und warm stehen
+            # (tests/melodie_test.py „der Bass klingt länger und wärmer“). Das Arpeggio darf dort weiter antworten.
+            if RUHIG_BASS_NUR_VOLL and fam == "ruhig" and ENERGIE.get(nr, 2) <= 2:
                 continue
             klingt = [False] * L_                                # wo der Bass schon klingt, bleibt er, wie er ist
             for k, s_ in bass:
