@@ -3862,6 +3862,32 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.85 – der „Durchlauf“ füllt sich wirklich
+
+In den ruhigen Stilen (Ambient-Techno, Dub-Techno, Downtempo) gibt es die Liedform **„Durchlauf“**: kein Drop, kein
+Breakdown – ein Stück, das sich nur langsam füllt und wieder leer läuft. So war sie gedacht; so klang sie nicht. Gemessen sägte
+die Energie, statt zu steigen:
+
+    vorher    Intro 1,5 → 7,7 → 8,7 → 3,7 → 10,5 → 5,5 → 9,6 → Outro 1,2      (sechs Sprünge ohne Richtung)
+    nachher   Intro 1,4 → 3,6 → 7,0 → 7,6 → 7,7 → 10,0 → 8,6 → Outro 1,2      (ein Bogen)
+
+Grund: Die Form war aus Bausteinen in fester Reihenfolge gebaut (Groove, Groove · nackt, voll · Groove, voll), und welche
+Variation hinter „Groove“ oder „voll“ steckt, würfelt jeder Wurf anders aus. Weil die **nackte** Variation mitten im Stück
+stand, fiel es in seiner Mitte in sich zusammen. Die Buchstaben umzustellen half nur in der Hälfte der Fälle, denn nicht jede
+Groove-Variation ist dünner als jede volle. Jetzt wird mit der **wirklichen Dichte** sortiert (Anschläge je Takt über alle
+Spuren): Intro und Outro bleiben, wo sie sind, die Mitte steigt bis zum dichtesten Augenblick und nimmt danach wieder ab.
+
+Dub hat eine eigene Form desselben Namens, die aus Mischpult-Zuständen baut – Riddim, Version, Vokal, Drum & Bass, Riddim,
+Vokal. Dort **ist** die Reihenfolge die Aussage, und sie bleibt unangetastet.
+
+Dazu drei weitere Berichtigungen am Maßstab aus 1.84, alle vom selben Schlag: Eine Form ohne Drop wurde am „Anstieg in den
+Drop“ gemessen (zwangsläufig null) und daran, ob „der lauteste Augenblick ein Drop ist“ (unmöglich) – sie wird jetzt an ihrem
+eigenen Bogen gemessen. Und der Pegel eines Teils wird nach **Takten gewogen**: Am Ende eines Höhepunkts steht oft ein
+einrundiger Atemzug, in dem nur die Melodie stehen bleibt (gemessen Energie 4 nach 128 Takten bei 28). Nahm man den als Pegel
+des Teils, war der Sprung in den Breakdown rechnerisch winzig, obwohl man ihn deutlich hört.
+
+Dub-Techno war damit das schwächste Genre (88,5 %) und steht jetzt bei 93,0 %; im Mittel 96,1 %.
+
 ## Neu in Version 1.84 – die Messlatte war schief
 
 Keine Änderung am Klang, sondern am **Maßstab**. Seit 1.76 misst `werkzeug/liedgefuehl.py`, wie weit ein Wurf die Dramaturgie

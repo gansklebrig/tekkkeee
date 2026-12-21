@@ -2625,6 +2625,9 @@ TEIL_ART = {"Intro": ("intro", 0.25), "Aufbau": ("aufbau", 0.55), "Schwebe": ("a
 # drei häufigsten deckten 82,5 % – und der erste Drop lag nur je auf Takt 24, 48, 56 oder 88. Deshalb gibt es jetzt je Stil
 # zehn bis vierzehn Formen, und vor allem verschiedene **Stellen** für den ersten Drop: sofort, nach vier Takten, in der Mitte,
 # erst im letzten Drittel – oder gar nicht. Die Spannungskurve wird für jede neue Form Takt für Takt geprüft (tests/lied_test.py).
+
+DURCHLAUF_BOGEN = True      # ab 1.85: Im „Durchlauf“ stehen die Variationen nach Dichte (Schalter für den Beleg)
+
 def _mehr(lang=True, drop="Drop", gipfel="Gipfel", groove="Groove", bridge="Breakdown", ruhig=False):
     """Die zusätzlichen Formen einer Stil-Familie. lang: Intro, Breakdown und „nackt“ 16 Takte (Psy, die Ruhigen) oder 8 (Tekk,
     Techno, Beat-Familie). drop/gipfel/groove/bridge: wie die Teile in diesem Stil heißen („Drop“, „Höhepunkt“, „Refrain“ …).
@@ -2670,7 +2673,12 @@ def _mehr(lang=True, drop="Drop", gipfel="Gipfel", groove="Groove", bridge="Brea
             # („Durchlauf“ muss volle Variationen enthalten: aus I, H, N und O allein kann in den ruhigen Stilen ein ganzes Lied
             #  ohne eine einzige Melodie entstehen – dort tragen nur die vollen Teile eine. Die Teil-Namen bleiben ruhig, es
             #  gibt also weiter keinen Drop; das Stück füllt sich nur, ohne je aufzureißen.)
-            ("Durchlauf", 16, f"Intro:I{g} | {H}:H{h} H{h} | {H} 2:N{n} V{v} | {H} 3:H{h} V{v} | Outro:O{g}",
+            #  Ab 1.85 stehen die Variationen **nach Dichte**: dünn · Groove · Groove · voll · voll · Groove. Vorher war die
+            #  Reihenfolge H H | N V | H V, und weil die nackte Variation (N) mitten im Stück steht, sägte die Energie statt zu
+            #  steigen – gemessen in Ambient-Techno 7,7 → 8,7 → 3,7 → 10,5 → 5,5 → 9,6. Ein Stück, das sich „nur langsam füllt
+            #  und wieder leer läuft“, braucht genau einen Bogen, nicht sechs Sprünge.
+            ("Durchlauf", 16, (f"Intro:I{g} | {H}:N{n} H{h} | {H} 2:H{h} V{v} | {H} 3:V{v} H{h} | Outro:O{g}" if DURCHLAUF_BOGEN
+                               else f"Intro:I{g} | {H}:H{h} H{h} | {H} 2:N{n} V{v} | {H} 3:H{h} V{v} | Outro:O{g}"),
              "ein durchlaufendes Stück: kein Drop, kein Breakdown – es füllt sich nur langsam und läuft wieder leer"),
             ("Insel", 14, f"Intro:I{g} | {H}:H{h} | {G}:V{v} | Insel:B{g} B{g} | {H} 2:N{n} | {G} 2:G{v} | Outro:O{g}",
              "in der Mitte eine Ambient-Insel: alles tritt zurück, nur Fläche und zweite Stimme bleiben"),
@@ -3357,7 +3365,41 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
         kt.insert(i_ + 1, ti_)
         if 0 <= ti_ < len(teile_):
             teile_[ti_]["takte"] = int(teile_[ti_].get("takte", 0)) + tpp(dann_)
+    if DURCHLAUF_BOGEN and form in FORM_BOGEN and stil in FORM_BOGEN_STILE and dichte is not None:
+        k, n, kt = _bogen_sortieren(k, n, kt, teile_, dichte)
     return {"form": form, "teile": teile_, "kette": k, "kette_n": n, "kette_teil": kt}
+
+
+FORM_BOGEN = ("Durchlauf",)      # Formen ohne Drop: ihre Mitte gehört nach Dichte sortiert (ab 1.85)
+# Nur die ruhigen Stile, denn nur dort stammt „Durchlauf“ aus _mehr(ruhig=True) und meint einen einzigen Bogen. Dub hat eine
+# eigene Form desselben Namens, und die baut aus Mischpult-Zuständen: Riddim → Version → Vokal → Drum & Bass → Riddim → Vokal.
+# Deren Reihenfolge **ist** die Aussage – nach Dichte sortiert wäre sie zerstört (gemessen: zwei der 216 Referenz-Würfe).
+FORM_BOGEN_STILE = ("Ambient-Techno", "Dub-Techno", "Downtempo")
+
+
+def _bogen_sortieren(k, n, kt, teile_, dichte):
+    """Die Mitte einer Form **ohne Drop** nach Dichte in einen einzigen Bogen bringen: dünn → voll → wieder dünner.
+
+    In den ruhigen Stilen gibt es die Form „Durchlauf“, die mit Absicht keinen Drop und keinen Breakdown hat – sie soll sich
+    „nur langsam füllen und wieder leer laufen“. Gebaut war sie aber aus Bausteinen in fester Reihenfolge, und welche Variation
+    hinter H, N oder V steckt, würfelt jeder Wurf anders aus. Gemessen sägte die Energie darum, statt zu steigen (Ambient-Techno
+    Saat 7: 1,5 → 7,7 → 8,7 → **3,7** → 10,5 → **5,5** → 9,6 → 1,2 – sechs Sprünge ohne Richtung). Die Buchstaben allein in eine
+    andere Reihenfolge zu setzen half nur in der Hälfte der Fälle, weil nicht jede H-Variation dünner ist als jede V-Variation.
+
+    Darum wird hier mit der wirklichen Dichte sortiert (Anschläge je Takt, über alle Spuren): Intro und Outro bleiben, wo sie
+    sind; die Einträge dazwischen steigen bis zum dichtesten und nehmen danach wieder ab. Die Teil-Zuordnung wandert mit, damit
+    die Regie weiter weiß, welcher Eintrag zu welchem Teil gehört."""
+    innen = [i for i, t_i in enumerate(kt)
+             if 0 <= t_i < len(teile_) and str(teile_[t_i].get("rolle")) not in ("intro", "outro")]
+    if len(innen) < 4 or innen != list(range(innen[0], innen[-1] + 1)):
+        return k, n, kt
+    stuecke = sorted(((dichte(k[i]), k[i], n[i], kt[i]) for i in innen), key=lambda x: x[0])
+    # Der dichteste Augenblick liegt hinten, aber nicht ganz am Schluss: aufsteigend, dann die letzten Einträge absteigend.
+    ab = max(1, len(stuecke) // 3)
+    geordnet = stuecke[:len(stuecke) - ab] + list(reversed(stuecke[len(stuecke) - ab:]))
+    for platz, (_, m_, n_, t_) in zip(innen, geordnet):
+        k[platz], n[platz], kt[platz] = m_, n_, t_
+    return k, n, kt
 
 
 def kette_ab_hier(p, vorn, m, saat=0):

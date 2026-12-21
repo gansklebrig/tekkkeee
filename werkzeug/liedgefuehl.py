@@ -175,7 +175,13 @@ def _bogen(v):
     spanne = (max(e) - min(e)) or 1e-6
     ber = _drop_bereiche(rollen)
     if not ber:
-        return 0.0
+        # Eine Form **ohne Drop** (in den ruhigen Stilen „Durchlauf“: kein Drop, kein Breakdown, das Stück füllt sich nur und
+        # läuft wieder leer). Sie an einem Anstieg „in den Drop“ zu messen, gäbe zwangsläufig eine Null. Gemessen wird darum,
+        # was ihre eigene Bauform verspricht: ein einziger Bogen – Anstieg bis zum dichtesten Augenblick, und danach Abebben.
+        i = max(range(len(e)), key=lambda k_: e[k_])
+        hoch = (e[i] - min(e[:i + 1])) / spanne if i else 0.0
+        runter = (e[i] - min(e[i:])) / spanne if i < len(e) - 1 else 0.0
+        return max(0.0, min(1.0, (hoch + runter) / 2.0))
     erst, letzt = ber[0], ber[-1]
     anstieg = None
     if erst[0] > 0:                                   # vor dem ersten Drop liegt etwas: von dort steigt er
@@ -201,14 +207,24 @@ HOERBAR = 1.0 / 7.0          # So viel der Spanne muss sich ändern, damit man e
 
 
 def _teil_stufen(v):
-    """Die Teile als [(Rolle, Energie am Anfang, Energie am Ende, Mittel)] – aufeinanderfolgende Einträge gleicher Rolle."""
+    """Die Teile als [(Rolle, Energie am Anfang, Energie am Ende, Pegel)] – aufeinanderfolgende Einträge gleicher Rolle.
+
+    Der **Pegel** ist nach Takten gewogen, nicht der Mittelwert der Einträge: Am Ende eines Höhepunkts steht oft ein
+    einrundiger Atemzug (eine Variation, die nur die Melodie trägt – gemessen Energie 4 nach 128 Takten bei 28). Nähme man den
+    letzten Eintrag oder das ungewogene Mittel als Pegel des Teils, wäre der Sprung in den Breakdown danach rechnerisch
+    winzig, obwohl man ihn deutlich hört. Dass der Teil so *aufhört*, bleibt als eigener Wert daneben stehen."""
     raus = []
     for takte, en, rolle, _ in v:
         if raus and raus[-1][0] == rolle:
-            raus[-1][1].append(en)
+            raus[-1][1].append((max(1, takte), en))
         else:
-            raus.append([rolle, [en]])
-    return [(r, e[0], e[-1], statistics.mean(e)) for r, e in raus]
+            raus.append([rolle, [(max(1, takte), en)]])
+    stufen = []
+    for r, paare in raus:
+        takte_ges = sum(t for t, _ in paare) or 1
+        pegel = sum(t * e for t, e in paare) / float(takte_ges)
+        stufen.append((r, paare[0][1], paare[-1][1], pegel))
+    return stufen
 
 
 def _kontrast(v):
@@ -230,7 +246,9 @@ def _kontrast(v):
     noten = []
     for i in range(1, len(st)):
         vor, jetzt = st[i - 1], st[i]
-        sprung = (jetzt[1] - vor[2]) / spanne                     # vom Ende des vorigen Teils zum Anfang dieses Teils
+        # Vom **Pegel** des vorigen Teils (nach Takten gewogen) auf den Anfang dieses Teils – nicht vom letzten Eintrag, der
+        # oft nur ein einrundiger Atemzug ist (siehe `_teil_stufen`).
+        sprung = (jetzt[1] - vor[3]) / spanne
         if jetzt[0] == "drop":
             noten.append(max(0.0, min(1.0, sprung / 0.34)))
         elif jetzt[0] == "breakdown" and vor[0] == "drop":
@@ -260,6 +278,11 @@ def _gipfel(v):
         return 0.0
     e = [x[1] for x in v]
     i = max(range(len(v)), key=lambda k: e[k])
+    if not _drop_bereiche([x[2] for x in v]):
+        # Eine Form ohne Drop kann die Bedingung „der lauteste Augenblick ist ein Drop“ gar nicht erfüllen (siehe `_bogen`).
+        # Gemessen wird dann nur, ob ihr dichtester Augenblick hinten liegt.
+        takte_ = [x[0] for x in v]
+        return max(0.0, min(1.0, (sum(takte_[:i]) / float(sum(takte_) or 1)) / 0.6))
     ist_drop = 0.6 if v[i][2] == "drop" else 0.0
     if _voller_anfang(v):
         ber = _drop_bereiche([x[2] for x in v])

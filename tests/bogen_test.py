@@ -194,7 +194,16 @@ def summe(p):
 
     Möglich ist der erste Beleg, weil der Würfel `r` des Wurfs an der alten Stelle weiter genau so zieht wie bis 1.70 und das
     Ergebnis wegwirft (generator._leiter_alt_ziehen); die Leiter selbst kommt aus einem eigenen Würfel (f"{stil}/{saat}/leiter").
-    Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""
+    Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen).
+    Beleg 1.85 (Durchlauf): Mit `generator.DURCHLAUF_BOGEN = False` sind 214 der 216 Würfe Wert für Wert die von 1.84. Anders
+    sind nur Ambient-Techno/7 (frei und in D Moll) – der einzige Wurf der Referenz mit der Liedform „Durchlauf“ in einem der
+    drei ruhigen Stile. Dub hat eine eigene Form desselben Namens und ist ausgenommen (`generator.FORM_BOGEN_STILE`).
+    Die vier Dub-Würfe, die sich gegenüber der Referenz von 1.80 geändert hatten (Dub/3 und Dub/11, je frei und in D Moll),
+    stammen aus 1.82: Dort bekamen die Formen „Showcase“ und „Steppers“ den Riddim mit Wurf (`#1/14 #4/2`), weil
+    tests/genre_identitaet_test.py zu Recht verlangt, dass in jedem Dub-Wurf auf den Riddim die Version mit dem Echo-Wurf
+    folgt. Die Formen sind dadurch 14 statt 16 bzw. 13 statt 14 Einträge lang, und über die Länge wählen diese beiden Saaten
+    eine andere Form.
+"""
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),
              "bpm": p["g"].get("bpm"), "form": p.get("form"), "bau": p.get("bau"), "art": p.get("art"),
