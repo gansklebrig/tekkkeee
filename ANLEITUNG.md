@@ -3862,6 +3862,47 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.76 – der Aufbau teast den Hook
+
+Vorher lief im Aufbau etwas, das sonst nirgends im Lied vorkam: eine halbe Zelle des Motivs, viermal versetzt – oder, auf dem
+zweiten Aufbau-Platz, eine reine Tonleiter-Treppe. Gemessen war das Thema in **14 %** der Aufbau-Variationen wiederzuerkennen,
+im Drop dagegen in **91 %**. Genau daran merkt man, ob ein Stück fertig produziert ist: Ein Aufbau, der das Thema andeutet,
+macht Lust auf den Drop; ein Aufbau mit fremdem Material ist nur Lärm, der lauter wird.
+
+Jetzt steht im Aufbau
+
+* im **ersten Takt ein ganzer Takt des Hooks unverändert** – gleiche Einsätze, gleiche Tonschritte, und vor allem an
+  derselben Stelle im Takt (ein Auftakt bleibt ein Auftakt),
+* im **zweiten Takt derselbe Takt eine Akkord-Sprosse höher** und dichter – er steigt also durch den Akkord, statt diatonisch
+  zu rutschen (aus einer Quinte wurde so früher eine Septime),
+* auf dem zweiten Aufbau-Platz: erst der Hook-Takt, dann die steigende Treppe zum Drop – damit bleiben die beiden Aufbauten
+  hörbar verschieden, gehören aber beide zum selben Stück.
+
+Der Aufbau behält dabei die **Figur des Leads**: ein Oktav-Hook bleibt ein Oktav-Hook, Acid bleibt Acid. Vorher wurde er dort
+auf „Motiv“ gestellt – er spielte dann zwar die Töne des Hooks, aber in einer anderen Gestalt, und wiederzuerkennen war das
+nicht. Die letzten zwei Schritte bleiben frei; dort sitzt der Einschlag.
+
+Gemessen (12 Stile × 10 Würfe, Hook-Erkennung wie in `melodie._hook_da`):
+
+| Variation | 1.75 | 1.76 |
+|---|---|---|
+| Drop | 91 % | 91 % |
+| Gipfel | 80 % | 80 % |
+| Hauptteil | 66 % | 66 % |
+| **Aufbau** | **14 %** | **59 %** |
+| Breakdown | 23 % | 23 % |
+
+Am Breakdown wurde nichts geändert: Die strenge Hook-Messung kommt dort nicht über 23 %, weil eine Ausdünnung zwangsläufig
+andere Tonschritte hat. Misst man, was der Breakdown wirklich tut – spielt er die Töne des Hooks an den Stellen des Hooks? –,
+sind es **75 %**. Der Breakdown trägt das Thema also längst; eine „Verbesserung“ hätte nur die Dichte erhöht und damit den
+Abstand zum Drop verkleinert.
+
+**Was sich sonst nicht geändert hat:** Stellt man das Zitat still (`melodie.AUFBAU_ZITAT = False`), sind **216 von 216**
+Referenz-Würfen Wert für Wert die von 1.75 (die Noten sind dort dieselben wie in 1.74) – es gibt keine zweite Ursache. In 195 der 216 Würfe sind allein die beiden
+Aufbau-Plätze anders. In den übrigen 21 wirkt die neue Linie auf die Stimmen, die sie lesen: Der Raster-Nachzug zieht ein
+ganzes Sechzehntel aller Variationen aufs Bass-Raster, wenn die neue Linie auf eine Bass-Nebennote fällt, und Hats und
+Percussion weichen dem neuen Nachbarn aus. Kette, Längen, Akkorde, Tonart, Tempo, Liedform, Lead-Art und Motiv sind in allen
+216 Würfen unverändert.
 ## Neu in Version 1.75 – weniger Rechenlast fürs Bild, solange nur die Musik läuft
 
 - Spielt die Musik und niemand bedient, zeichnet die Oberfläche 20 statt 30 Bilder pro Sekunde. Sobald du eine Taste,

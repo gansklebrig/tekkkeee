@@ -139,6 +139,23 @@ def summe(p):
         zerfiele die Treue des Motivs (genres.py: „die Melodie ist ein Motiv“). Töne, Längen, Anschlag und alles andere bleiben
         unberührt. Gemessen (melodie.messen „kollision“, 24 Saaten je Stil) sinken die Zufallstreffer zwischen den Bass-Tönen:
         Downtempo 2,4 → 0,4 %, Techno 2,5 → 1,3 %, Hardtekk 2,1 → 0,7 %, Tekk 2,1 → 1,6 % – alle unter der Grenze von 2 %.
+    Ab 1.76 neu gezogen, weil der **Aufbau jetzt den Hook zitiert** (melodie._steigend, melodie._steigend2): im ersten Takt
+    steht ein Takt des Hooks unverändert, im zweiten steigt er durch den Akkord. Bis 1.74 lief im Aufbau eine halbe Motiv-Zelle
+    viermal versetzt bzw. eine reine Tonleiter-Treppe – gemessen war das Thema dort in 14 % der Aufbau-Variationen zu erkennen,
+    im Drop in 91 %; im Aufbau lief also etwas, das sonst nirgends im Lied vorkommt. Jetzt sind es 61 %.
+    Beleg über genau diese 216 Würfe (18 Stile × 6 Saaten, frei und in D Moll):
+      * Stellt man das Zitat still (melodie.AUFBAU_ZITAT = False, dann baut der Aufbau wieder genau wie 1.74), sind
+        **216 von 216** Würfen Wert für Wert die von 1.74 (und damit von 1.75: dort wurde nur die Bildrate geändert) – es gibt
+        keine zweite Ursache.
+      * In **195 von 216** Würfen sind **allein die beiden Aufbau-Plätze** anders (Platz 9 in 176, Platz 12 in 204 Würfen).
+      * In den übrigen 21 Würfen wirkt die neue Linie auf die Stimmen, die sie lesen: Platz 11 in 13 Würfen, die Plätze 3, 6, 7
+        und 8 in je 4, Platz 2 in 2 (beides derselbe Psytrance-Wurf, Saat 2, frei und in D Moll). Zwei Wege führen dahin, beide
+        gewollt: melodie.raster_nachziehen zieht ein ganzes Sechzehntel **aller** Variationen aufs Raster des Basses, wenn die
+        neue Aufbau-Linie dort auf eine Bass-Nebennote fällt (nie eine einzelne Note – sonst zerfiele die Treue des Motivs),
+        und der Groove-Wächter lässt Hats und Percussion dem neuen Nachbarn ausweichen.
+      * Gezählt über alle 216 Würfe: die Aufbau-Linien tragen 4156 → 4284 Töne (+3 %). Kette, Längen, Akkorde, Tonart, Tempo,
+        Liedform, Bauart, Lead-Art, Motiv und die Besetzung der Spuren sind in **allen** 216 Würfen unverändert.
+
     Möglich ist der erste Beleg, weil der Würfel `r` des Wurfs an der alten Stelle weiter genau so zieht wie bis 1.70 und das
     Ergebnis wegwirft (generator._leiter_alt_ziehen); die Leiter selbst kommt aus einem eigenen Würfel (f"{stil}/{saat}/leiter").
     Unabhängig von der Python-Fassung: keine gerundeten Kommazahlen-Summen (melodie.punkte bleibt draußen)."""

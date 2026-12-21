@@ -1413,8 +1413,13 @@ def _gehalten(noten, r=None, laenge=64):
     return _zu(raus) if raus and not raus[-1]["z"] else raus
 
 
-def _steigend(noten, r, dicht=False):
-    """Aufbau: der Anfang des Motivs viermal, jedes Mal eine Akkord-Sprosse höher und dichter – die letzten zwei Schritte bleiben frei"""
+# Der Aufbau zitiert den Hook (ab 1.76). Auf False gestellt, baut der Aufbau wieder genau wie bis 1.74 – damit lässt sich
+# belegen, dass der neue Stand am übrigen Track nichts ändert (tests/bogen_test.py, Beleg zur Referenz).
+AUFBAU_ZITAT = True
+
+
+def _steigend_1_74(noten, r, dicht=False):
+    """Der Aufbau bis 1.74: der Anfang des Motivs viermal, jedes Mal eine Stufe höher und dichter."""
     zelle = [n for n in noten if n["p"] < 8] or sorted(noten, key=lambda n: n["p"])[:2]
     p0 = min(n["p"] for n in zelle)
     raus = []
@@ -1424,6 +1429,89 @@ def _steigend(noten, r, dicht=False):
             if p >= 30 or (c < 2 and not dicht and p % 4):
                 continue
             raus.append(dict(n, p=p, d=1 if dicht else min(n["d"], 2), s=n["s"] + hoch, c=0 if not n["z"] else n["c"], grund="aufbau"))
+    return raus
+
+
+def _steigend2_1_74(noten, roll):
+    """Der zweite Aufbau bis 1.74: eine reine Treppe aus der Akkord-Leiter, ohne Bezug zum Thema."""
+    k0 = sprosse(naechster_akkordton(min(noten, key=lambda n: n["p"])["s"])) if noten else 0
+    raus = []
+    for i in range(0, 30, 1 if roll else 2):
+        k = k0 + i // 8 + [0, 1, 0, 2][(i if roll else i // 2) % 4]
+        raus.append(_n(i, 1, leiter_akkord(k), a=i % 4 == 0, grund="aufbau"))
+    return raus
+
+
+def _sprossen_hoch(stufe, chrom, mal=1):
+    """Eine Stufe um `mal` Akkord-Sprossen heben – ein Akkordton bleibt dabei ein Akkordton (Grundton → Terz → Quinte → Oktave).
+
+    Bis 1.74 hob der Aufbau die Töne um **diatonische** Stufen (+2, +4, +7). Dabei wird aus der Quinte die Septime: gemessen
+    sank der Anteil begründeter Töne. Über die Akkord-Leiter zu gehen ist auch musikalisch das, was ein Aufbau tut – er steigt
+    durch den Akkord."""
+    if chrom:
+        return stufe + 2 * mal                              # (chromatische Durchgänge bleiben Durchgänge)
+    return leiter_akkord(sprosse(stufe) + mal)              # Töne ohne Akkordbezug landen dabei **auf** der Leiter: ein Aufbau
+                                                            # steigt durch den Akkord, da hat eine Sexte nichts verloren.
+
+
+def _steigend(noten, r, dicht=False):
+    """Aufbau: **erst der Hook selbst, dann steigt er** (ab 1.76).
+
+    Vorher nahm der Aufbau nur die ersten acht Schritte des Motivs und schob sie viermal eine Sprosse höher. Gemessen war das
+    Thema darin fast nie wiederzuerkennen (9 % der Aufbau-Variationen, gegen 93 % im Drop): Eine halbe Takt-Zelle, viermal
+    versetzt, ist kein Zitat mehr. Ein fertig produzierter Track macht es umgekehrt – im Aufbau hört man das Thema kommen,
+    darum wartet man auf den Drop. Jetzt steht im ersten Takt **ein ganzer Takt des Hooks unverändert** (gleiche Einsätze,
+    gleiche Tonschritte), im zweiten derselbe Takt zwei Sprossen höher und dichter. Die letzten zwei Schritte bleiben frei –
+    dort sitzt der Einschlag."""
+    if not AUFBAU_ZITAT:
+        return _steigend_1_74(noten, r, dicht)
+    zelle = [n for n in sorted(noten, key=lambda n: n["p"]) if n["p"] < 16]
+    if len(zelle) < 3:
+        # Ein dünner Hook (Ruf, Oktav-Hook, tragende Linie) hat im ersten Takt nur zwei Töne – daraus wird kein hörbares Zitat.
+        # Dann trägt der Aufbau **zwei Takte des Hooks**: der erste unverändert, im zweiten steigen seine Töne (ab 1.76).
+        zwei = [n for n in sorted(noten, key=lambda n: n["p"]) if n["p"] < 32]
+        if len(zwei) >= 3:
+            # **Nicht** auf den ersten Ton schieben: wo der Hook im Takt steht (Auftakt, Off-Beat), gehört zu ihm.
+            p0 = 16 * (min(n["p"] for n in zwei) // 16)
+            raus = []
+            for n in zwei:
+                q = n["p"] - p0
+                if q >= 30:
+                    continue
+                hoch = 1 if q >= 16 else 0
+                raus.append(dict(n, p=q, d=max(1, min(n["d"], 30 - q)), s=_sprossen_hoch(n["s"], n["c"], hoch) if hoch else n["s"],
+                                 c=n["c"], grund="motiv" if not hoch else "aufbau"))
+            if dicht:
+                raus = [x for x in _verdichten(raus) if x["p"] < 30]
+            return raus
+    if len(zelle) < 2:                                     # (ein Hook, der erst im zweiten Takt anfängt: wie bisher die ersten Töne)
+        zelle = [n for n in noten if n["p"] < 8] or sorted(noten, key=lambda n: n["p"])[:2]
+    p0 = min(n["p"] for n in zelle)
+    breit = max(n["p"] for n in zelle) - p0 + 1
+    takt0 = 16 * (min(n["p"] for n in zelle) // 16)         # der Takt, in dem die Zelle steht (ihre Lage im Takt bleibt erhalten)
+    if breit <= 8:                                         # eine halbe Zelle: viermal, wie bisher – sonst stünde der halbe Takt leer
+        raus = []
+        for c, hoch in enumerate((0, 0, 1, 2)):            # (die ersten beiden Male unverändert: das Thema darf ankommen)
+            for n in zelle:
+                p = 8 * c + n["p"] - p0
+                if p >= 30 or (c < 1 and not dicht and p % 4):
+                    continue
+                raus.append(dict(n, p=p, d=1 if dicht else min(n["d"], 2),
+                                 s=_sprossen_hoch(n["s"], n["c"], hoch) if hoch else n["s"], c=n["c"],
+                                 grund="aufbau" if c else "motiv"))
+        return raus
+    raus = []
+    for c, hoch in enumerate((0, 1)):                      # Takt 1: der Hook, Takt 2: derselbe Takt eine Akkord-Sprosse höher
+        for n in zelle:
+            p = 16 * c + n["p"] - takt0
+            if p >= 30:
+                continue
+            d = min(n["d"], 30 - p)
+            raus.append(dict(n, p=p, d=max(1, d if not (dicht and c) else min(d, 2)),
+                             s=_sprossen_hoch(n["s"], n["c"], hoch) if hoch else n["s"],
+                             c=n["c"], grund="motiv" if not hoch else "aufbau"))
+    if dicht:
+        raus = [n for n in _verdichten(raus) if n["p"] < 30]
     return raus
 
 
@@ -1442,10 +1530,30 @@ def _atmen(noten, laenge, ab=26):
 
 
 def _steigend2(noten, roll):
+    """Der zweite Aufbau (Platz 12): **ein Takt Hook, dann die Leiter hinauf** (ab 1.76).
+
+    Bis 1.74 war das hier eine reine Tonleiter-Treppe ohne jeden Bezug zum Thema – im Aufbau lief also etwas, das im Rest des
+    Liedes nicht vorkommt. Jetzt steht im ersten Takt der Hook (unverändert, damit man ihn hört), im zweiten die steigende
+    Treppe zum Drop. So unterscheidet sich dieser Aufbau weiter hörbar von Platz 9 (dort steigt der Hook selbst), bleibt aber
+    Teil desselben Stücks."""
+    if not AUFBAU_ZITAT:
+        return _steigend2_1_74(noten, roll)
+    zelle = [n for n in sorted(noten, key=lambda n: n["p"]) if n["p"] < 16]
+    if len(zelle) < 3:                                     # dünner Hook: zwei Takte zitieren, danach erst die Treppe (ab 1.76)
+        zelle = [n for n in sorted(noten, key=lambda n: n["p"]) if n["p"] < 32][:6]
     k0 = sprosse(naechster_akkordton(min(noten, key=lambda n: n["p"])["s"])) if noten else 0
     raus = []
-    for i in range(0, 30, 1 if roll else 2):
-        k = k0 + i // 8 + [0, 1, 0, 2][(i if roll else i // 2) % 4]
+    if len(zelle) >= 2:
+        p0 = 16 * (min(n["p"] for n in zelle) // 16)        # (auf den Takt, nicht auf den ersten Ton: der Auftakt gehört zum Hook)
+        for n in zelle:
+            p = n["p"] - p0
+            raus.append(dict(n, p=p, d=max(1, min(n["d"], 32 - p)), grund="motiv"))
+        k0 = sprosse(naechster_akkordton(max(zelle, key=lambda n: n["p"])["s"]))
+        ab = 16 if max(n["p"] for n in zelle) < 16 else 24      # (zwei zitierte Takte: nur das letzte halbe Takt steigt)
+    else:
+        ab = 0
+    for i in range(ab, 30, 1 if roll else 2):
+        k = k0 + (i - ab) // 8 + [0, 1, 0, 2][((i - ab) if roll else (i - ab) // 2) % 4]
         raus.append(_n(i, 1, leiter_akkord(k), a=i % 4 == 0, grund="aufbau"))
     return raus
 
@@ -1487,11 +1595,15 @@ def rolle_noten(rolle, ger, ger2, r, fig, stil, oktavantwort=False):
     if rolle == "gehalten":
         return _gehalten(ger, r), 64, "tragend"
     if rolle == "steigend":
-        return _steigend(ger, r), 32, fig if fig in ("arp16", "raser", "gatepad") else "motiv"
+        # ab 1.76: der Aufbau behält die **Figur des Leads** (Oktav-Hook bleibt ein Oktav-Hook, Acid bleibt Acid). Vorher wurde
+        # hier auf „motiv“ gestellt – dann spielte der Aufbau zwar die Töne des Hooks, aber in einer anderen Gestalt, und
+        # gemessen war das Thema nicht wiederzuerkennen. Die Figuren, die ganze vier Takte brauchen, bleiben ausgenommen.
+        return _steigend(ger, r), 32, (fig if fig not in ("echo", "rueck", "akkord_arp") else "motiv") if AUFBAU_ZITAT else (
+            fig if fig in ("arp16", "raser", "gatepad") else "motiv")
     if rolle == "steigend2":
         if fig in ("tragend", "singend", "ruf", "glocke"):
-            return _steigend(ger, r, dicht=True), 32, "motiv"
-        return _steigend2(ger, roll and stil != "Psycore"), 32, "motiv"
+            return _steigend(ger, r, dicht=True), 32, fig if AUFBAU_ZITAT else "motiv"
+        return _steigend2(ger, roll and stil != "Psycore"), 32, (fig if fig not in ("echo", "rueck", "akkord_arp") else "motiv") if AUFBAU_ZITAT else "motiv"
     if rolle == "anfang":
         if stil in ("Synthwave", "Darkwave"):             # (die Wellen beginnen mit dem ganzen Arpeggio bzw. der ganzen Linie über der Fläche)
             return _kopie(ger), 64, fig
