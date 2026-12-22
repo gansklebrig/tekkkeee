@@ -163,6 +163,23 @@ n_k = sum(1 for p_ in p_k if any(t_.get("ohne_melodie") for t_ in p_["teile"]))
 n_f = sum(1 for p_ in p_f if any(t_.get("ohne_melodie") for t_ in p_["teile"]))
 pruef(n_k > n_f, f"der Charakter entscheidet mit: „Katakombe“ {n_k}/40, „Fieber“ {n_f}/40")
 pruef(all(int(t_.get("takte") or 0) >= 8 for p_ in p_k for t_ in p_["teile"] if t_.get("ohne_melodie")), "ein stummer Teil ist mindestens acht Takte lang")
+
+print("Stil-Namen auflösen (ab 1.97)")
+# Bis 1.96 nahm `erzeugen` für jeden unbekannten Namen still „Tekk". Die Hörproben-Werkzeuge schreiben ihre Dateinamen klein
+# und mit Bindestrich und gaben genau diese Namen wieder herein – damit kamen für „dark-psy" und „psycore" in Wahrheit drei
+# Tekk-Würfe heraus. Still falsch ist schlimmer als laut kaputt.
+for _roh, _soll in (("tekk", "Tekk"), ("dark-psy", "Dark Psy"), ("psycore", "Psycore"), ("ambient_techno", "Ambient-Techno"),
+                    ("HI-TECH", "Hi-Tech"), ("dub techno", "Dub-Techno"), ("Dub", "Dub"), ("quatsch", None), ("", None)):
+    pruef(generator.stil_finden(_roh) == _soll, f"„{_roh}“ → {generator.stil_finden(_roh)!r} (soll {_soll!r})")
+pruef(all(generator.stil_finden(s_) == s_ for s_ in generator.STIL_NAMEN), "jeder richtige Stil-Name bleibt, wie er ist")
+for _roh, _soll in (("Moll", "Moll"), ("moll", "Moll"), ("HARMONISCH", "Harmonisch"), ("quatsch", None)):
+    pruef(generator.leiter_finden(_roh) == _soll, f"Leiter „{_roh}“ → {generator.leiter_finden(_roh)!r} (soll {_soll!r})")
+# Eine Leiter, die es nicht gibt, warf bis 1.96 mitten im Wurf einen KeyError – jetzt würfelt der Wurf seine eigene.
+pruef(generator.erzeugen("Tekk", saat=5, skala="quatsch")["skala"] in generator.SKALEN, "eine unbekannte Leiter stürzt nicht ab")
+pruef(generator.erzeugen("Tekk", saat=5, skala="moll")["skala"] == "Moll", "„moll“ ist Moll")
+_pw = generator.erzeugen("dark-psy", saat=5)
+pruef(_pw["stil"] == "Dark Psy" and _pw["g"]["bpm"] == generator.erzeugen("Dark Psy", saat=5)["g"]["bpm"],
+      f"ein Wurf mit „dark-psy“ ist ein Dark-Psy-Wurf (Stil {_pw['stil']!r})")
 # gleiche Saat = gleicher Wurf
 pruef([t_.get("ohne_melodie") for t_ in generator.erzeugen("Dark Psy", saat=3)["teile"]]
       == [t_.get("ohne_melodie") for t_ in generator.erzeugen("Dark Psy", saat=3)["teile"]], "gleiche Saat = dieselben stummen Teile")

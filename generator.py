@@ -4988,9 +4988,40 @@ def _gehalten_binden(p, stil):
             sp[k][5] = 1
 
 
+def stil_finden(name):
+    """Einen Stil-Namen auflösen, auch in der Schreibweise der Werkzeuge („dark-psy", „ambient_techno", „HI-TECH"). → Name oder None.
+
+    Grund (ab 1.97): `erzeugen` nahm bis dahin für jeden unbekannten Namen still „Tekk". Die Hörproben-Werkzeuge schreiben
+    ihre Dateinamen klein und mit Bindestrich und gaben genau diese Namen wieder herein – damit kamen für „dark-psy" und
+    „psycore" in Wahrheit drei Tekk-Würfe heraus, ohne dass es irgendwo aufgefallen wäre. Still falsch ist schlimmer als laut
+    kaputt: Jetzt findet die Auflösung diese Schreibweisen, und wer wirklich Unsinn hineingibt, bekommt None."""
+    if name in STILE:
+        return name
+    def _flach(x):
+        x = str(x).strip().lower().replace("-", " ").replace("_", " ")
+        for a, b in (("ä", "ae"), ("ö", "oe"), ("ü", "ue"), ("ß", "ss")):
+            x = x.replace(a, b)
+        return " ".join(x.split())
+    ziel = _flach(name)
+    for s_ in STILE:
+        if _flach(s_) == ziel:
+            return s_
+    return None
+
+
+def leiter_finden(name):
+    """Einen Leiter-Namen auflösen, auch klein geschrieben („moll", „HARMONISCH"). → Name oder None. (ab 1.97, wie `stil_finden`)"""
+    if name in SKALEN:
+        return name
+    ziel = " ".join(str(name).strip().lower().replace("-", " ").replace("_", " ").split())
+    for s_ in SKALEN:
+        if " ".join(str(s_).strip().lower().replace("-", " ").replace("_", " ").split()) == ziel:
+            return s_
+    return None
+
+
 def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None, bpm=None, charakter=None):
-    if stil not in STILE:
-        stil = "Tekk"
+    stil = stil_finden(stil) or "Tekk"
     if stil == "Dub" and dub is None:
         stil = "Dub-Techno"
     if art not in ARTEN or art == "Gemischt":
@@ -5020,7 +5051,11 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         _leiter_alt_ziehen(r, stil, art)                     # (nur damit der Würfel r danach genauso weiterrollt wie bisher)
         p["skala"] = leiter_wuerfeln(random.Random(f"{stil}/{saat}/leiter" + ("" if art == "Klassisch" else "/" + art)), stil, art, reg)
     else:
-        p["skala"] = skala
+        # Eine Leiter, die es nicht gibt, hat bis 1.96 mitten im Wurf einen KeyError geworfen (`SKALEN[skala]`) – und damit
+        # den ganzen Wurf. Jetzt wird sie wie der Stil aufgelöst (auch „harmonisch", „DORISCH"), und bleibt sie unbekannt,
+        # würfelt der Wurf seine Leiter selbst, statt abzustürzen.
+        p["skala"] = leiter_finden(skala) or leiter_wuerfeln(
+            random.Random(f"{stil}/{saat}/leiter" + ("" if art == "Klassisch" else "/" + art)), stil, art, reg)
     d = STILE[stil]
     lo, hi = d["bpm"]
     spanne = {"Verträumt": (lo, lo + (hi - lo) // 3), "Wild": (hi - (hi - lo) // 3, hi)}.get(art, (lo, hi))

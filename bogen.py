@@ -610,6 +610,12 @@ def setzen(p, stil=None, saat=None):
     haupt = 2 if 2 in phrasen else max(phrasen, key=lambda m: len(phrasen[m]))
     art = (p.get("melodie") or {}).get("art")
     K_h = laengen[haupt] // 4
+    # Ab 1.97 steht in „takte“ die Länge, die der Bogen **wirklich** bekommen hat, nicht die, die der Stil sich gewünscht hat.
+    # `takte_je_muster` kürzt den Bogen auf den kürzesten Liedteil, in dem die Variation steht – wünscht ein Stil sich sechzehn
+    # Takte und ist der volle Teil nur acht lang, wurden acht gebaut, aber sechzehn angezeigt. Auf der Wurfkarte stand dann
+    # „Steigerung (16 Takte, 4+4: gerade)“: Länge und Schnitt widersprachen sich, und der Schnitt war der richtige von beiden.
+    raus["takte_stil"] = stil_takte
+    raus["takte"] = 4 * K_h
     kl_h = KLASSE.get(haupt, "groove")
     kand = []
     for k in range(KANDIDATEN if ohrwurm is not None else 1):

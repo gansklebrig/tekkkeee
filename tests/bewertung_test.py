@@ -245,10 +245,18 @@ pruef(letzte["was"] == "track melodie schlecht" and letzte["stil"] == "Psytrance
       and letzte["form"] == form and letzte["mastering"] == profil and letzte["saat"] == 4 and "zitat" in letzte,
       f"Tagebuch: Stil, Lead-Art ({lead}), Motiv ({letzte.get('motiv')}), Zitat, Liedform ({form}), Mastering-Profil ({profil}), Saat")
 pruef({t["was"] for t in tage} >= {"track melodie gut", "track melodie schlecht", "track melodie offen", "track struktur gut", "track klang gut"}, "jede Änderung steht im Tagebuch")
-warten(lambda: os.path.exists(os.path.join(TMP, "geschmack.json")) and "track" in open(os.path.join(TMP, "geschmack.json"), encoding="utf-8").read())
-time.sleep(0.3)
-gelesen = geschmack.laden(neu=True)
-pruef(gelesen["track"]["melodie"].get(f"Psytrance/{lead}") == -1.0 and gelesen["track"]["struktur"].get(f"Psytrance/{form}") == 1.0, "geschmack.json im Daten-Ordner: nach dem Neulesen ist alles da")
+# Gewartet wird auf **das, was geprüft wird** – nicht auf „die Datei enthält das Wort track“ und danach 0,3 s. Das Speichern
+# läuft gebündelt im Hintergrund: Auf einem ausgelasteten Bau-Rechner stand beim Lesen erst die halbe Datei da, und die Prüfung
+# fiel, obwohl nichts kaputt war (Lauf 50971968307).
+def _gelesen_da():
+    global gelesen
+    gelesen = geschmack.laden(neu=True)
+    return (gelesen.get("track", {}).get("melodie", {}).get(f"Psytrance/{lead}") == -1.0
+            and gelesen.get("track", {}).get("struktur", {}).get(f"Psytrance/{form}") == 1.0)
+
+
+gelesen = {}
+pruef(warten(_gelesen_da, 20.0), "geschmack.json im Daten-Ordner: nach dem Neulesen ist alles da")
 angelegt = []
 _anlegen = bericht.anlegen
 bericht.anlegen = lambda daten, art, text, *a, **k: angelegt.append((art, text)) or True

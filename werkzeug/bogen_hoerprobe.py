@@ -82,6 +82,12 @@ def main():
     ordner = a[0] if a and not a[0].startswith("--") else "bogen-hoerproben"
     os.makedirs(ordner, exist_ok=True)
     stile = opt("--stile").split(",") if opt("--stile") else generator.STIL_NAMEN
+    # Stile auch klein und mit Bindestrich erlauben, aber nie still etwas anderes nehmen (siehe generator.stil_finden).
+    for _i, _s in enumerate(stile):
+        _t = generator.stil_finden(_s)
+        if _t is None:
+            sys.exit(f"Unbekannter Stil: „{_s}“ – bekannt sind: " + ", ".join(generator.STIL_NAMEN))
+        stile[_i] = _t
     saat, sek, grundton = int(opt("--saat", 7)), float(opt("--sek", 84)), int(opt("--grundton", 2))
     pfad = os.path.join(ordner, "messwerte.json")
     alle = {}

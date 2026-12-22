@@ -285,6 +285,10 @@ def summe(p):
         spielt, steht lauter – gemessen lagen die Anteile der Arten 14 dB auseinander) und Glitch-Hops Lead-Ziel, das 2 dB
         nach vorn gerückt ist (sein Bass steht so weit vorn wie die Kick).
     1.96 ändert an der Referenz **nichts**: Der Ausgleich je Schwingungsform (`schliff.WELLE_NACH`) wirkt nur auf die Pegel im
+
+    1.97 ändert an der Referenz **nichts**: `generator.stil_finden` und `generator.leiter_finden` liefern für jeden
+    gültigen Namen genau den Stil bzw. die Leiter von vorher – aufgelöst wird nur, was bis 1.96 still zu „Tekk“ wurde
+    bzw. mitten im Wurf einen KeyError warf. `bogen["takte"]` ist eine Angabe für die Wurfkarte und geht in keinen Ton ein.
     Mischpult, nicht auf eine einzige Note. Alle 216 Würfe bleiben Wert für Wert die von 1.95 – nachgemessen mit und ohne
     `TM_WELLE_AUSGLEICH`.
 

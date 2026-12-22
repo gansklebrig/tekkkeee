@@ -182,6 +182,12 @@ def main():
     ordner = a[0] if a and not a[0].startswith("--") else "hoert-zu-hoerproben"
     os.makedirs(ordner, exist_ok=True)
     stile = (opt("--stile") or "Ambient-Techno,Downtempo").split(",")
+    # Stile auch klein und mit Bindestrich erlauben, aber nie still etwas anderes nehmen (siehe generator.stil_finden).
+    for _i, _s in enumerate(stile):
+        _t = generator.stil_finden(_s)
+        if _t is None:
+            sys.exit(f"Unbekannter Stil: „{_s}“ – bekannt sind: " + ", ".join(generator.STIL_NAMEN))
+        stile[_i] = _t
     saat, sek = int(opt("--saat", 7)), float(opt("--sek", 90))
     alle, m_kern = {}, None
     for stil in stile:

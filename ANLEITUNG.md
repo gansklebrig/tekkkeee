@@ -3862,6 +3862,28 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.97 – ein Stil-Name, der nicht stimmt, fällt jetzt auf
+
+Ein Fehler, der nur beim Messen auffiel, aber dort viel Schaden anrichtete: Wer dem Würfel einen Stil-Namen gab, den er nicht
+kannte, bekam still einen **Tekk**-Wurf. Die Hörproben-Werkzeuge schreiben ihre Dateien klein und mit Bindestrich
+(„dark-psy.mp3") – gibt man genau diese Namen wieder herein, kamen drei Dateien mit drei Namen, aber demselben Tekk-Wurf
+heraus. Gemerkt habe ich es erst, als bei einem Stapel Hörproben alle sechs Stile dieselbe Liedform zeigten, Dub inklusive,
+das diese Form gar nicht kennt.
+
+- `generator.stil_finden` löst jetzt „dark-psy", „ambient_techno", „HI-TECH" und „dub techno" richtig auf.
+- Die drei Hörproben-Werkzeuge brechen bei einem wirklich unbekannten Namen mit Fehlermeldung ab, statt leise etwas anderes
+  zu würfeln.
+
+Am Gerät ändert sich nichts – dort kommen die Namen aus der eigenen Liste.
+
+Dazu zwei kleinere Berichtigungen:
+
+- **Die Wurfkarte nennt die richtige Bogenlänge.** Stand dort „Bögen · Steigerung (16 Takte, 4+4: gerade)“, widersprachen sich
+  Länge und Schnitt: Gebaut waren acht Takte, angezeigt sechzehn. Der Bogen wird nämlich auf den kürzesten Liedteil gekürzt, in
+  dem die Variation vorkommt – angezeigt wurde aber, was der Stil sich gewünscht hatte. Betraf 23 von 216 Würfen.
+- **Eine Tonleiter, die es nicht gibt, bricht keinen Wurf mehr ab.** Vorher gab es mitten im Würfeln einen Fehler; jetzt würfelt
+  das Stück seine Leiter selbst, und „moll“ findet auch „Moll“.
+
 ## Neu in Version 1.96 – alle Schwingungsformen gleich laut
 
 Eine Messung, die lange offen war: Wie laut ist eigentlich jede der 36 Synth-Sorten (Welle × Klangfarbe × Biss)? Nachgemessen

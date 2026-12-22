@@ -165,6 +165,17 @@ def main():
     ordner = args[0] if args else "/home/claude/lied-hoerproben"
     sek = float(args[1]) if len(args) > 1 else 90.0
     stile = args[2].split(",") if len(args) > 2 else ["Dub", "Psytrance", "Ambient-Techno", "Downtempo", "Techno", "Synthwave", "Dubstep", "Psycore"]
+    # Die Dateinamen schreibt dieses Werkzeug klein und mit Bindestrich („dark-psy.mp3"). Genau so gibt man die Stile auch
+    # wieder herein – also müssen diese Schreibweisen hier aufgelöst werden. Bis 1.96 nahm `generator.erzeugen` für jeden
+    # unbekannten Namen still „Tekk": Aus „tekk,dark-psy,psycore" wurden drei Tekk-Würfe mit demselben Wurf, und man hörte es
+    # erst, wenn man genau hinsah. Ein unbekannter Name bricht jetzt ab.
+    aufgeloest = []
+    for s_ in stile:
+        t_ = generator.stil_finden(s_)
+        if t_ is None:
+            sys.exit(f"Unbekannter Stil: „{s_}“ – bekannt sind: " + ", ".join(generator.STIL_NAMEN))
+        aufgeloest.append(t_)
+    stile = aufgeloest
     saat = int(sys.argv[sys.argv.index("--saat") + 1]) if "--saat" in sys.argv else 21
     os.makedirs(ordner, exist_ok=True)
     m = maschine_neu()                                     # eine Maschine für alle (jede neue lädt alle Klänge noch einmal)
