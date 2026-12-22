@@ -1110,7 +1110,7 @@ def _was_kommt(app):
         return ""
     kpos, krest = app.kette_anzeige()
     if not (z and z[0] > 0.5) or kpos < 0:
-        return "Kette steht bereit: " + (str((p.get("titel") or [""] * 16)[kette[0]] or M.MUSTER_NAMEN[kette[0]]))
+        return "Kette steht bereit: " + str(((p.get("titel") or []) + [""] * 16)[kette[0]] or M.MUSTER_NAMEN[kette[0]])
     m = kette[kpos % len(kette)]
     nxt = kette[(kpos + 1) % len(kette)]
     ln = max(16, int(p["muster"][m]["len"]))

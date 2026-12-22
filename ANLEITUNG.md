@@ -3893,6 +3893,8 @@ Dazu zwei kleinere Berichtigungen:
   „App Füh…“). Der Radio-Knopf auf der Lied-Seite liegt nicht mehr über D3 und D4.
 - **Dubstep: nie zwei Aufbauten hintereinander.** 11 von 60 Würfen hatten das noch, weil Dubstep als einziger Stil den alten
   zweistufigen Aufbau behalten hatte. Alle anderen Stile würfeln Note für Note wie in 1.98.
+- **Bühnen-Seite:** Sie fiel aus, wenn die Lied-Kette mit einer selbst angelegten Variation ohne Namen begann. Auch das Bewerten
+  einer solchen Variation geht jetzt.
 
 ## Neu in Version 1.98 – drei Angaben, die nicht stimmten
 

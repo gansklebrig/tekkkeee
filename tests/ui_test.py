@@ -984,6 +984,26 @@ foto("26b-meldung-lang")
 _zl = _B.umbrechen(app.toast[0], 13, _B.S(236), 4)
 pruef(" ".join(_zl) == app.toast[0] and all(_B.schrift(13).size(z_)[0] <= _B.S(240) for z_ in _zl), f"lange Meldung steht ganz da ({len(_zl)} Zeilen)")
 pruef(_B.umbrechen("ein", 13, 100) == ["ein"] and _B.umbrechen("", 13, 100) == [] and len(_B.umbrechen("wort " * 90, 13, _B.S(236), 4)) == 4, "Umbruch: kurz, leer, viel zu lang")
+# Variation ohne Namen (ab 1.99): Die Namensliste ist nur so lang wie der Wurf Variationen hat. Beginnt die Kette dahinter,
+# fiel die Bühnen-Seite aus (Zufallstest, Saat 7), ebenso das Bewerten einer solchen Variation.
+import geschmack as _GS  # noqa: E402
+_alt = {k_: app.projekt.get(k_) for k_ in ("titel", "kette", "akt")}
+_lied_alt = app.e["lied"]
+app.projekt.update(titel=["Intro"], kette=[15, 0], akt=15)
+app.e["lied"] = True
+try:
+    _GS.eintrag("probe", app.projekt)
+    _bl, _ms, _an = app.e.get("buehne_layout"), app.mseite, app.ansicht
+    app.ansicht, app.mseite = "muster", 4
+    for _lay in ("pads", "regal", "lied", "klassisch"):
+        app.e["buehne_layout"] = _lay
+        _AN.zeichnen(app)
+    app.ansicht, app.mseite, app.e["buehne_layout"] = _an, _ms, _bl or "klassisch"
+    pruef(True, "Kette beginnt mit einer Variation ohne Namen: alle vier Bühnen-Layouts zeichnen")
+except IndexError as _e:
+    pruef(False, f"Kette beginnt mit einer Variation ohne Namen: {_e!r}")
+app.projekt.update(_alt)
+app.e["lied"] = _lied_alt
 app.toast = ("", 0.0)
 app.mseite = 2
 foto("27-mehr")
