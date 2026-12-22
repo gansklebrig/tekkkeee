@@ -3862,6 +3862,45 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.94 – das Thema trägt durch das ganze Lied
+
+Drei kleine Sachen, die zusammen dafür sorgen, dass ein Wurf mehr nach **einem Stück** klingt und weniger nach mehreren
+Ideen hintereinander:
+
+- **Die dritte Haupt-Variation trägt wieder das Thema.** Sie soll dünner spielen als die Hook – bis jetzt blieb dafür nur die
+  erste Hälfte jedes Takts stehen, und in der zweiten war das Thema weg. Jetzt bleibt je Schlag der erste Ton: ebenso dünn,
+  aber über den ganzen Takt. Gemessen trug dieser Platz das Thema in Synthwave vorher in 8 von 12 Würfen nicht mehr, jetzt
+  nur noch in einem.
+- **Die zweite Hälfte des Aufbaus springt eine Oktave hoch** statt zwei Akkord-Sprossen. Vorher wurde aus dem Grundton die
+  Quinte, und man hörte das Thema im Aufbau nicht mehr. Eine Oktave ist dieselbe Note, nur höher – und genau die Geste, die
+  ein Aufbau ohnehin macht.
+- **Vor dem Aufbau bleibt der Atemzug.** Die nackte Variation davor läuft jetzt zwei Durchläufe statt einen und fällt nie
+  ganz weg. Mit nur einem fehlte dem Track die Stelle, an der wenig los ist – in Dubstep rutschte dadurch sogar die
+  Klangbalance aus dem Korridor des Genres.
+
+- **Jeder Stil würfelt mehr Lead-Arten.** Die Lead-Art – ob die Melodie als Rolling-Arp, als Hupe, als Glockenspiel oder als
+  Ruf gespielt wird – prägt den Klang eines Tracks mehr als alles andere. Bisher deckten in zwölf von achtzehn Stilen drei
+  Arten über 80 % der Würfe ab: Acid kannte überhaupt nur drei, Glitch-Hop deckte 94 %, Tekk 86 %. Jetzt hat jeder Stil
+  sechs oder sieben, und die Gewichte sind flacher. Dazugekommen ist nur, was zum Genre gehört – Acid bekommt den
+  Rolling-Arp und die Echo-Antwort (beides gehört zur 303), Tekk und Hardtekk den Ruf, Synthwave den Oktav-Hook.
+- **Hi-Techs Melodien liegen wieder richtig.** Durch den langen Aufbau aus 1.93 rutschten sie über die Lage, die der Stil
+  verträgt. Jetzt hebt ein Aufbau seine zweite Hälfte nur, wenn die Linie nicht ohnehin schon oben liegt.
+- **Kein Intro dauert länger als 24 Sekunden.** Die Länge stand in Takten (4 bis 32), und je nach Tempo wurden daraus bis zu
+  **61 Sekunden**, bevor der Track überhaupt anfing. Jetzt zählt die Zeit, nicht die Takte.
+- **Der erste volle Teil kommt in den ersten 45 % des Stücks.** Einzelne Würfe warteten bis über die Hälfte – Downtempo
+  brachte ihn einmal erst nach 205 von 289 Sekunden. Ein Stück, dessen Hauptteil im letzten Drittel anfängt, wirkt wie zwei
+  Stücke hintereinander.
+- **Die Melodie steht richtig im Mix, egal welche Lead-Art gewürfelt wird.** Eine Echo-Antwort spielt kurz und lässt dann
+  Raum – gemessen trug sie 14 dB weniger zur Mischung bei als eine Hupe. Wer seltener spielt, steht jetzt lauter. In
+  Downtempo und Glitch-Hop, deren Genres eine deutlich hörbare Melodie verlangen, kommt die Echo-Antwort gar nicht vor.
+- **Zitate bleiben auch mit Glocken erkennbar.** Glocken lassen dicht beieinander liegende Töne weg – bei „Für Elise" fiel
+  damit fast die Hälfte der Einsätze weg. Die Töne eines Zitats bleiben jetzt stehen.
+
+Außerdem misst das Werkzeug, das die „Lied-Qualität" prüft, den Energieverlauf jetzt **Takt für Takt** statt je Abschnitt.
+Vorher bekam ein Abschnitt aus einem einzigen Eintrag nur einen Messpunkt in der Mitte – ein Aufbau, der über vier Takte in
+sich steigt (seit 1.93 der Normalfall), sah damit aus, als stiege er gar nicht. Gemessen steigt die „Lied-Qualität" dadurch
+von 95,4 auf 96,1 % – nicht weil die Musik anders wäre, sondern weil die Messung jetzt stimmt.
+
 ## Neu in Version 1.93 – der Aufbau ist vier Takte lang
 
 Dieselbe Meldung wie in 1.92, nur an der Wurzel gepackt: „zweimal nacheinander den gleichen Aufbaumoment, das klingt falsch."

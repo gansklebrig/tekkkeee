@@ -152,7 +152,11 @@ _Z = {
     "Darkwave":       (-6.2, -12.5, -9.5, -2.6, -5.5, -10.5, -14.0),
     "Hip-Hop":        (-3.5, -14.0, -16.0, -2.7, -8.0, -11.5, -19.0),
     "Dubstep":        (-5.5, -15.0, -18.0, -4.0, -10.0, -13.0, -21.0),
-    "Glitch-Hop":     (-5.5, -14.5, -15.5, -3.4, -8.5, -11.0, -19.0),
+    # (ab 1.94: die Melodie 2 dB vor. Glitch-Hops Bass steht sehr weit vorn – gemessen liegt sein Anteil an der Mischung bei
+    #  −3,4 dB, so laut wie die Kick –, und darunter rutschte die Melodie in einzelnen Würfen unter den Korridor des Genres
+    #  (werkzeug/abgleich.py, Saat 21: a_lead −22,3 bei −18,0 gefordert; Saat 33 lag schon vorher bei −18,1). Mit zwei dB mehr
+    #  bleibt sie über dem Bass hörbar, ohne ihn zu verdrängen.)
+    "Glitch-Hop":     (-5.5, -14.5, -15.5, -3.4, -6.5, -11.0, -19.0),
 }
 ZIEL = {stil: dict(zip(ROLLEN[1:], w)) for stil, w in _Z.items()}
 # Synth-Spuren: wo sie vor dem Feinschliff im Mittel lagen (Bass, Melodie, Akkorde – gemessen, 12 Saaten je Stil) – der Ausgleich
@@ -405,6 +409,13 @@ def _pegel(p, stil):
         q = sp["p"]
         synth = q.get("typ", 0) >= 0.5
         d = (TRIMM if synth else TRIMM_S).get(stil, {}).get(rolle)
+        if rolle == "lead":
+            # Nach der Spielweise der Lead-Art: Wer seltener spielt, steht lauter (siehe LEAD_KLASSE_NACH). Das gilt auch in
+            # den Stilen ohne gemessenen Ausgleich für die Melodie (Downtempo, Dub, Dub-Techno): Dort ist der Nachtrag dann
+            # die einzige Korrektur – ein Ruf mit Echo braucht sie dort genauso.
+            nach_kl = lead_klasse_nach(p)
+            if nach_kl:
+                d = (0.0 if d is None else d) + nach_kl
         if d is None:
             continue
         oben = 8.0
@@ -640,6 +651,25 @@ def _lead_klang_pegel(p, stil):
     return ziel - _db(vol) - 40.0 * math.log10(max(40.0, _spur_spiel(p, 5)[0]) / 127.0)
 
 
+# Wie viel dB eine Lead-Art auf das Ziel des Stils bekommt – nach ihrer Spielweise (ohrwurm.KLASSE). Gemessen über 36 Würfe
+# aus sechs Stilen lag der Anteil der Melodie an der Mischung je nach Art 14 dB auseinander: „luft" (Echo-Antwort: kurzer Ruf,
+# dann Raum fürs Echo) bei −23,6 dB, „lang" (Tragend, Singend, Glocken) zwischen −20,5 und −15,6, „hook" (Hupe, Lead-Hook,
+# Oktav-Hook) bei −9,6 bis −16,4. Das ist richtig gespielt, aber falsch gemischt: Wer seltener spielt, muss lauter stehen,
+# sonst verschwindet die Melodie – mehrere Stile fielen damit unter den Korridor ihres Genres (werkzeug/abgleich.py, a_lead).
+# Seit 1.94 würfelt jeder Stil mehr Lead-Arten, darum fällt das überhaupt auf.
+LEAD_KLASSE_NACH = {"luft": 4.0, "lang": 2.0, "hook": 0.0, "dicht": -1.0}
+
+
+def lead_klasse_nach(p):
+    """Nachtrag auf das Lead-Ziel nach der Spielweise der Lead-Art (ab 1.94)."""
+    try:
+        import ohrwurm
+        art = ((p.get("melodie") or {}).get("art")) or ""
+        return LEAD_KLASSE_NACH.get(ohrwurm.KLASSE.get(art, "hook"), 0.0)
+    except Exception:
+        return 0.0
+
+
 def lead_pegel(p, stil, wie_zweit=False):
     """Wo die Melodie nach dem Feinschliff liegt (dBFS, wie p_lead gemessen): aus der Kick und dem Ziel des Stils – so gilt
     dieselbe Rechnung für einen Synth-Lead wie für eine Aufnahme. Ohne Ziel: aus dem Klang selbst. None, wenn beides fehlt.
@@ -657,6 +687,8 @@ def lead_pegel(p, stil, wie_zweit=False):
             if pg is not None:
                 return pg + _db(float(sp5["p"].get("vol", 0.8))) + 40.0 * math.log10(max(40.0, vel) / 127.0)
     z = (ZIEL.get(stil) or {}).get("lead")
+    if z is not None:
+        z += lead_klasse_nach(p)
     kick = pegel_vorhersage(p, 0)
     nach = LEAD_SYNTH_NACH if (wie_zweit and float(p["spuren"][5]["p"].get("typ", 0)) >= 0.5) else 0.0
     if z is not None and kick is not None:

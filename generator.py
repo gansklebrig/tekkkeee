@@ -2602,6 +2602,94 @@ def aufbau_rampe(p):
                     mu[nr]["spuren"][2][i] = None
 
 
+def _teile_takte_neu(p):
+    """Die Takte je Teil aus der Kette neu rechnen – nötig, sobald Durchläufe gekürzt wurden (ab 1.94).
+
+    `p["teile"]` entsteht zusammen mit der Kette; wer danach an `kette_n` dreht, muss die Teil-Längen mitziehen, sonst zeigt
+    die Oberfläche eine falsche Länge an und die Regie rechnet mit der falschen Lage (tests/lied_test.py: „Anzeige“)."""
+    teile, kette, kn = p.get("teile") or [], p.get("kette") or [], p.get("kette_n") or []
+    if not teile or not kette:
+        return
+    zu_teil = list(p.get("kette_teil") or [])
+    for ti, t in enumerate(teile):
+        eintraege = [i for i, x in enumerate(zu_teil) if x == ti] if zu_teil else list(t.get("eintraege") or [])
+        if not eintraege:
+            continue
+        t["takte"] = sum(max(1, int(kn[i])) * max(1, int(p["muster"][kette[i]]["len"]) // 16)
+                         for i in eintraege if 0 <= i < len(kette))
+
+
+INTRO_SEK = float(os.environ.get("TM_INTRO_SEK", "24"))   # ab 1.94: so lange darf ein Intro höchstens dauern (0 = aus)
+
+
+def intro_kuerzen(p):
+    """Ein Intro dauert höchstens `INTRO_SEK` Sekunden (ab 1.94).
+
+    Die Länge stand bisher in **Takten** (4 bis 32), und ein Takt dauert je nach Tempo zwischen 1,4 und 2,3 Sekunden. Gemessen
+    über alle Stile liefen die längsten Intros darum bis zu **61 Sekunden**, bevor der Track überhaupt anfing (Downtempo
+    Saat 5 und Synthwave Saat 8: 24 Takte; Psytrance Saat 12: 32 Takte). Das ist bei einem Stück von drei, vier Minuten ein
+    Viertel der Spielzeit – und bei Glitch-Hop Saat 21 lagen in der ersten Minute ganze sechs Melodie-Töne, weshalb der
+    Melodie-Anteil unter den Korridor des Genres rutschte (werkzeug/abgleich.py: a_lead −22,3 bei −18,0 gefordert).
+
+    Gekürzt werden nur **Durchläufe** des Intro-Musters, nie das Muster selbst: Die Kette bleibt, nur ihr erster Eintrag läuft
+    seltener. Mindestens ein Durchlauf bleibt immer stehen."""
+    if INTRO_SEK <= 0:
+        return
+    kette, kn = p.get("kette") or [], p.get("kette_n") or []
+    if not kette or kette[0] != 0 or not kn:
+        return
+    bpm = float((p.get("g") or {}).get("bpm") or 140.0)
+    takt_sek = 4.0 * 60.0 / max(60.0, bpm)
+    takte_je = max(1, int(p["muster"][0]["len"]) // 16)
+    hoechstens = max(1, int(INTRO_SEK / (takt_sek * takte_je)))
+    if kn[0] > hoechstens:
+        kn[0] = hoechstens
+        _teile_takte_neu(p)
+
+
+ERSTER_VOLL = float(os.environ.get("TM_ERSTER_VOLL", "0.45"))   # ab 1.94: bis hierher ist der erste volle Teil da (0 = aus)
+
+
+def voll_nicht_zu_spaet(p):
+    """Der erste volle Teil kommt in den ersten 45 % des Stücks (ab 1.94).
+
+    Gemessen über 216 Würfe lag er im Mittel bei 26 % – gut. Einzelne Würfe aber warteten bis weit über die Hälfte: Downtempo
+    Saat 4 brachte den ersten vollen Teil nach 205 von 289 Sekunden (71 %), Dark Psy Saat 11 nach 141 von 203 (70 %). Ein
+    Stück, dessen Hauptteil erst im letzten Drittel anfängt, wirkt wie zwei Stücke hintereinander – davor passiert nichts, was
+    man wiedererkennen könnte.
+
+    Gekürzt werden nur **Durchläufe** der Einträge davor, von hinten nach vorn und nie unter einen Durchlauf. Die Kette selbst
+    bleibt, wie die Liedform sie gebaut hat."""
+    if ERSTER_VOLL <= 0:
+        return
+    kette, kn = p.get("kette") or [], p.get("kette_n") or []
+    if not kette or not kn:
+        return
+    voll = next((i for i, m in enumerate(kette) if m in DROP_PLAETZE), None)
+    if voll in (None, 0):
+        return
+    takte = [max(1, int(kn[i])) * max(1, int(p["muster"][m]["len"]) // 16) for i, m in enumerate(kette)]
+    ges = float(sum(takte)) or 1.0
+    # Von hinten nach vorn Durchläufe wegnehmen, bis der erste volle Teil früh genug steht. Jede Runde nimmt einem Eintrag
+    # einen Durchlauf – so bleibt die Reihenfolge erhalten und kein Eintrag verschwindet ganz.
+    for _ in range(64):
+        vor = sum(takte[:voll])
+        if vor / ges <= ERSTER_VOLL:
+            _teile_takte_neu(p)
+            return
+        gekuerzt = False
+        for i in range(voll - 1, -1, -1):
+            if kn[i] > 1:
+                kn[i] -= 1
+                takte[i] = kn[i] * max(1, int(p["muster"][kette[i]]["len"]) // 16)
+                ges = float(sum(takte)) or 1.0
+                gekuerzt = True
+                break
+        if not gekuerzt:
+            _teile_takte_neu(p)
+            return
+
+
 def aufbau_zaehmen(p):
     """Der Aufbau darf nie lauter sein als der Drop, auf den er zuläuft (tests/liedteil_test.py prüft das).
 
@@ -3261,6 +3349,7 @@ def form_teile(stil, form):
 
 # Wie oft ein Aufbau zweistufig gebaut wird (ab 1.80) – je Stil-Familie. Techno und die Wellen bauen lange auf, Psy und Core
 # leben vom kurzen Zug, Dub baut praktisch nie auf.
+VORLAUF_NACKT = os.environ.get("TM_VORLAUF_NACKT", "1") != "0"
 VORLAUF_KURZ = os.environ.get("TM_VORLAUF_KURZ", "1") != "0"   # ab 1.93: der Baustein vor dem Aufbau läuft einen Durchlauf
 VORLAUF_WEG = os.environ.get("TM_VORLAUF_WEG", "1") != "0"   # ab 1.93: ein Vorlauf, der dichter ist als der Aufbau, entfällt ganz
 AUFBAU_VIER_KETTE = os.environ.get("TM_AUFBAU_VIER", "1") != "0"
@@ -3398,8 +3487,9 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
                     # schrumpfte sie von 18 auf 4 von 88 Takten, und im fertigen Ton stieg das Präsenz-Band über den
                     # Korridor seines Genres (tests/abgleich_test.py). Nach Dichte lässt sich das nicht entscheiden – in
                     # Dubstep ist der Aufbau selbst fast leer, die nackte Variation also „dichter“.
-                    if (isinstance(z_vor, int) or z_vor not in ("A", "Z", "N", "I", "O", "B", "L")):
-                        vorlauf_kurz[i_s - 1] = auf[0] if z_ == "A" else auf[1]
+                    _aus = ("A", "Z", "I", "O", "B", "L") if VORLAUF_NACKT else ("A", "Z", "N", "I", "O", "B", "L")
+                    if isinstance(z_vor, int) or z_vor not in _aus:
+                        vorlauf_kurz[i_s - 1] = (auf[0] if z_ == "A" else auf[1], VORLAUF_NACKT and z_vor == "N")
         for i_stein, (zeichen, takte) in enumerate(steine):
             takte_roh = takte                              # (der Wert aus der Form – `takte` wird unten gedehnt)
             if isinstance(zeichen, int):
@@ -3429,15 +3519,21 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
             if not aufbau and not isinstance(zeichen, int):
                 takte = max(2, 2 * int(round(takte * fak * dehn.get(rolle, 1.0) / 2.0)))
                 if i_stein in vorlauf_kurz:
-                    vorlauf_gespart += max(0, takte - tpp(m))
-                    takte = tpp(m)                         # ein Durchlauf – siehe vorlauf_kurz oben
+                    # Die nackte Variation („N") behält zwei Durchläufe und entfällt nie: Sie ist der Atemzug vor dem
+                    # Aufbau. Gemessen an Dubstep Saat 27: Auf einen Durchlauf gekürzt schrumpfte sie von 18 auf 4 von 88
+                    # Takten, dem Track fehlte die Stelle, an der wenig los ist, und der Anteil des Präsenz-Bands stieg
+                    # über den Korridor des Genres (tests/abgleich_test.py). Alles andere läuft einen Durchlauf.
+                    _platz, _nackt = vorlauf_kurz[i_stein]
+                    _durch = 2 if _nackt else 1
+                    vorlauf_gespart += max(0, takte - _durch * tpp(m))
+                    takte = min(takte, _durch * tpp(m))
                     # … und ganz weg, wenn er dichter wäre als der Aufbau selbst: Dann fiele der Teil in seiner Mitte ab,
                     # statt zu steigen (gemessen in Glitch-Hop „Einbruch“: 14,2 → 17,4 → 7,9 → 14,3). Ein Aufbau, vor dem
                     # ein vollerer Groove steht, braucht diesen Groove nicht – er gehört in den Teil davor.
                     # … aber nie so weit, dass die Kette unter acht Abschnitte fällt (tests/kern_test.py verlangt 8 bis 16;
                     # kurze Formen wie Hardtekks „Dauerfeuer“ haben keinen Baustein übrig). Dann bleibt der Vorlauf stehen
                     # und läuft eben einen Durchlauf.
-                    if (VORLAUF_WEG and dichte is not None and dichte(m) > dichte(vorlauf_kurz[i_stein])
+                    if (VORLAUF_WEG and not _nackt and dichte is not None and dichte(m) > dichte(_platz)
                             and len(k) + sum(1 for j in range(i_stein + 1, len(steine))) > 8):
                         vorlauf_gespart += tpp(m)          # auch der eine Durchlauf, der jetzt ganz entfällt
                         continue
@@ -5408,6 +5504,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     # (ab 1.73) vor den Spielweisen: die zweite Stimme richtet sich nach der Linie, also muss die Linie vorher endgültig sein –
     # sonst käme beim späteren „Spielweisen neu rechnen“ eine andere zweite Stimme heraus (tests/synth_bann_test.py)
     aufbau_rampe(p)
+    intro_kuerzen(p)
+    voll_nicht_zu_spaet(p)
     aufbau_zaehmen(p)
     spielweisen(p, stil, saat, bann=False)
     if p.get("halbzeit") is not None:                  # (ab 1.68) erst ganz am Schluss: davor darf der Platz wie ein Hauptteil entstehen

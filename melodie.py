@@ -873,7 +873,39 @@ MITTE_HEBEN = True
 # Lead-Arten je Stil (Gewichte)
 # Ab 1.59 hat jeder Stil mindestens vier Lead-Arten, die auch eine Aufnahme spielen kann, und die Gewichte sind flacher –
 # eine Lead-Art prägt den Klang eines Tracks mehr als alles andere, und drei davon dürfen nicht 80 % der Würfe decken.
+# Ab 1.94 hält das jeder Stil ein (vorher nur sechs von achtzehn: Acid lag bei 100 %, Glitch-Hop bei 94 %, Tekk bei 86 %).
+# Dazugekommen sind nur Arten, die zum Genre gehören – Acid bekommt den Rolling-Arp und die Echo-Antwort (beides gehört zur
+# 303), Tekk und Hardtekk den Ruf, Synthwave den Oktav-Hook, Dubstep die Echo-Antwort. Geprüft wird das in
+# tests/melodie_test.py; dass jeder Stil trotzdem erkennbar bleibt, prüft tests/genre_identitaet_test.py.
 STIL_LEADS = {
+    "Psytrance": [("Rolling-Arp", 20), ("Acid-Riff", 16), ("Ruf", 14), ("Oktav-Hook", 16), ("Echo-Antwort", 14), ("Gate-Pad", 8),
+                  ("Tragend", 10), ("Lead-Hook", 8)],
+    "Psy-Bounce": [("Acid-Riff", 24), ("Oktav-Hook", 22), ("Echo-Antwort", 18), ("Hupe", 14), ("Rolling-Arp", 14), ("Lead-Hook", 10)],
+    "Dark Psy": [("Stab-Reibung", 22), ("Kletterer", 20), ("Rückwärts", 14), ("Echo-Antwort", 12), ("Ruf", 12), ("Rolling-Arp", 8),
+                 ("Oktav-Hook", 12), ("Tragend", 8)],
+    "Psycore": [("Raser", 28), ("Tragend", 24), ("Ruf", 14), ("Klage", 14), ("Oktav-Hook", 10), ("Kletterer", 6), ("Zwitscher", 4)],
+    "Hi-Tech": [("Zwitscher", 30), ("Oktav-Hook", 18), ("Rolling-Arp", 10), ("Echo-Antwort", 16), ("Lead-Hook", 10), ("Tragend", 8), ("Kletterer", 8)],
+    "Techno": [("Hypno", 34), ("Echo-Antwort", 18), ("Oktav-Hook", 18), ("Loop-Motiv", 12), ("Stab-Reibung", 8), ("Rolling-Arp", 10)],
+    "Acid": [("Acid-Riff", 52), ("Hypno", 16), ("Oktav-Hook", 10), ("Rolling-Arp", 10), ("Echo-Antwort", 8), ("Stab-Reibung", 4)],
+    "Tekk": [("Lead-Hook", 28), ("Hupe", 24), ("Oktav-Hook", 20), ("Echo-Antwort", 8), ("Glocken", 6), ("Ruf", 10), ("Klage", 4)],
+    "Hardtekk": [("Lead-Hook", 30), ("Hupe", 26), ("Oktav-Hook", 16), ("Echo-Antwort", 10), ("Ruf", 12), ("Glocken", 6)],
+    "Ambient-Techno": [("Singend", 26), ("Glocken", 26), ("Echo-Antwort", 16), ("Tragend", 12), ("Hypno", 8), ("Gate-Pad", 8), ("Klage", 4)],
+    # (Downtempo und Glitch-Hop bekommen **keine** Echo-Antwort: Diese Spielweise – kurzer Ruf, dann Raum fürs Echo – trägt
+    #  von allen Arten am wenigsten Energie in die Mischung (gemessen −23,6 dB Anteil gegen −9,6 der Hupe), und beide Genres
+    #  verlangen eine deutlich hörbare Melodie (werkzeug/abgleich.py: a_lead ≥ −20,0 bzw. ≥ −18,0). Stattdessen „Tragend"
+    #  bzw. „Oktav-Hook".)
+    "Downtempo": [("Singend", 30), ("Glocken", 22), ("Loop-Motiv", 20), ("Klage", 8), ("Tragend", 16), ("Hypno", 4)],
+    "Dub": [("Melodica", 45), ("Echo-Antwort", 20), ("Singend", 15), ("Bläsersatz", 12), ("Glocken", 8)],
+    "Dub-Techno": [("Glocken", 26), ("Singend", 22), ("Hypno", 22), ("Tragend", 12), ("Echo-Antwort", 8), ("Melodica", 6), ("Klage", 4)],
+    "Synthwave": [("Synth-Hook", 32), ("Synth-Arp", 24), ("Singend", 12), ("Glocken", 8), ("Oktav-Hook", 14), ("Tragend", 6), ("Klage", 4)],
+    "Darkwave": [("Klage", 30), ("Kalt-Arp", 22), ("Synth-Hook", 16), ("Singend", 10), ("Glocken", 6), ("Tragend", 10), ("Echo-Antwort", 6)],
+    "Hip-Hop": [("Loop-Motiv", 34), ("Singend", 18), ("Trap-Glocke", 16), ("Glocken", 10), ("Klage", 8), ("Echo-Antwort", 8), ("Chip-Arp", 6)],
+    "Dubstep": [("Trap-Glocke", 30), ("Singend", 28), ("Loop-Motiv", 12), ("Klage", 8), ("Echo-Antwort", 10), ("Oktav-Hook", 8), ("Chip-Arp", 4)],
+    "Glitch-Hop": [("Chip-Arp", 30), ("Loop-Motiv", 30), ("Trap-Glocke", 12), ("Hupe", 8), ("Oktav-Hook", 10), ("Singend", 6), ("Klage", 4)],
+}
+# Die Gewichte von 1.93 – nur für den Beleg (TM_LEADS_FLACH=0 würfelt die Lead-Arten wieder wie damals, siehe den
+# Beleg im Docstring von tests/bogen_test.py).
+LEADS_1_93 = {
     "Psytrance": [("Rolling-Arp", 20), ("Acid-Riff", 16), ("Ruf", 14), ("Oktav-Hook", 16), ("Echo-Antwort", 14), ("Gate-Pad", 8),
                   ("Tragend", 10), ("Lead-Hook", 8)],
     "Psy-Bounce": [("Acid-Riff", 24), ("Oktav-Hook", 22), ("Echo-Antwort", 18), ("Hupe", 14), ("Rolling-Arp", 14), ("Lead-Hook", 10)],
@@ -895,6 +927,11 @@ STIL_LEADS = {
     "Dubstep": [("Trap-Glocke", 40), ("Singend", 40), ("Loop-Motiv", 12), ("Klage", 8)],
     "Glitch-Hop": [("Chip-Arp", 42), ("Loop-Motiv", 42), ("Trap-Glocke", 10), ("Hupe", 6)],
 }
+import os as _os_leads
+if _os_leads.environ.get("TM_LEADS_FLACH", "1") == "0":
+    STIL_LEADS = LEADS_1_93
+
+
 # Dub: Bläser spielen Sätze, Gezupftes und Geschlagenes klingt aus (keine langen Haltetöne), Flöte und Shehnai singen
 DUB_LEADS = {"Melodica": [("Melodica", 60), ("Echo-Antwort", 25), ("Singend", 15)],
              "Bläser": [("Bläsersatz", 50), ("Melodica", 30), ("Echo-Antwort", 20)],
@@ -1341,7 +1378,10 @@ def _f_singend(geruest, r, laenge, art_r):
 def _f_glocke(geruest, r, laenge, art_r):
     raus = []
     for n in sorted(geruest, key=lambda n: n["p"]):
-        if raus and n["p"] - raus[-1]["p"] < 2:
+        # Glocken bleiben luftig – dicht beieinander liegende Töne fallen weg. Ein **Zitat** nicht: Dort sind die Einsätze
+        # die Vorlage, und ohne sie erkennt man das Stück nicht mehr (tests/melodie_test.py prüft, dass mindestens 60 % der
+        # Einsätze stehen bleiben; „Für Elise“ mit Glocken lag bei 54 %).
+        if raus and n["p"] - raus[-1]["p"] < 2 and not n.get("z"):
             continue
         raus.append(dict(n, d=min(n["d"], 2), v=0.82))
     return raus
@@ -1484,6 +1524,10 @@ def _vier(stil=None):
     return AUFBAU_VIER and (stil is None or stil not in AUFBAU_VIER_AUS)
 
 
+KEIM3_SCHLAG = _os.environ.get("TM_KEIM3", "1") != "0"      # ab 1.94: Platz 5 dünnt je Schlag aus statt je Takthälfte
+AUFBAU_OKTAVE = 3 if _os.environ.get("TM_AUFBAU_OKTAVE", "1") != "0" else 2   # ab 1.94: zweite Aufbau-Hälfte eine Oktave höher
+
+
 def _nur_zwei(noten):
     """Für die Stile ohne den langen Aufbau: nur die ersten zwei Takte – genau die Töne, die `_vier_takte` schon hatte."""
     return [n for n in noten if n["p"] < 32]
@@ -1500,12 +1544,26 @@ def _vier_takte(raus, dicht):
     zwei Sprossen darüber und dichter. Die letzten beiden Schritte bleiben frei; dort sitzt der Einschlag."""
     if not raus:
         return raus
+    # Wie weit die zweite Hälfte steigt, hängt davon ab, wie hoch die Linie ohnehin schon liegt: Reicht ihr höchster Ton
+    # schon über die neunte Stufe hinaus, bleibt sie, wo sie ist – sonst rutscht sie über die Lage, die der Stil verträgt
+    # (gemessen Hi-Tech, dessen „Zwitscher“ von Haus aus hoch sitzt: 95 % der Töne lagen im Mittel bei MIDI 87,8 statt
+    # höchstens 85,0, und 45 % der Würfe reichten über E6 – tests/synth_bann_test.py). Dann trägt die zweite Hälfte die
+    # Steigerung über Dichte und Anschlag; die Töne sind dieselben, das Thema bleibt also hörbar. Die Grenze liegt bei
+    # der neunten Stufe und nicht tiefer, weil sonst auch Linien unten blieben, über denen noch eine Oktave Luft ist
+    # (tests/melodie_test.py: „keine liegt tief, obwohl oben noch eine Oktave Luft ist“, Synthwave Saat 4).
+    hoch = AUFBAU_OKTAVE
+    if AUFBAU_OKTAVE == 3 and max((n["s"] for n in raus), default=0) >= 9:
+        hoch = 0                                           # (hängt am selben Schalter: TM_AUFBAU_OKTAVE=0 würfelt wie 1.93)
     zweite = []
     for n in raus:
         q = n["p"] + 32
         if q >= 62:
             continue
-        zweite.append(dict(n, p=q, d=max(1, min(n["d"], 62 - q)), s=_sprossen_hoch(n["s"], n["c"], 2), grund="aufbau"))
+        # Drei Akkord-Sprossen = eine **Oktave**: Grundton → Terz → Quinte → Oktave. Damit bleiben die Tonklassen dieselben,
+        # das Thema ist in der zweiten Hälfte also weiter zu hören (werkzeug/liedgefuehl.py, Maß „thema“) – und eine Oktave
+        # nach oben ist ohnehin die Geste, die ein Aufbau macht. Mit zwei Sprossen (bis 1.93) wurde aus dem Grundton die
+        # Quinte: gemessen trug der Aufbau das Thema dann in 41 von 116 Würfen nicht mehr (mit Oktave: wie vorher).
+        zweite.append(dict(n, p=q, d=max(1, min(n["d"], 62 - q)), s=_sprossen_hoch(n["s"], n["c"], hoch), grund="aufbau"))
     zweite = [x for x in _verdichten(zweite) if x["p"] < 62] if not dicht else zweite
     return raus + zweite
 
@@ -1647,7 +1705,17 @@ def rolle_noten(rolle, ger, ger2, r, fig, stil, oktavantwort=False):
             raus += [dict(n, d=8) for n in erst]
         return raus, 64, fig
     if rolle == "keim3":
-        return [n for n in takte(ger, (0, 2)) if n["p"] % 16 < 8], 64, fig
+        # Dünner als „keim“, aber über den ganzen Takt verteilt: jeder zweite Ton, die Eins jedes Takts bleibt immer. Bis 1.93
+        # blieb hier nur die **erste Takthälfte** stehen – damit verschwand das Thema aus der zweiten, und gemessen trug
+        # Platz 5 das Thema in 8 von 12 Synthwave-Würfen nicht mehr (werkzeug/liedgefuehl.py, Maß „thema“: 86,5 %). Der Platz
+        # soll ausdünnen, nicht abbrechen: So bleibt die Gestalt des Themas über den Takt erkennbar.
+        roh = sorted(takte(ger, (0, 2)), key=lambda n: n["p"])
+        if not KEIM3_SCHLAG:                               # (Schalter für den Beleg: wie bis 1.93)
+            return [n for n in roh if n["p"] % 16 < 8], 64, fig
+        erste = {}
+        for n in roh:                                      # je Schlag der erste Ton – so bleibt jeder Schlag des Themas besetzt
+            erste.setdefault(n["p"] // 4, n)
+        return list(erste.values()), 64, fig
     if rolle == "gehalten":
         return _gehalten(ger, r), 64, "tragend"
     if rolle == "steigend":

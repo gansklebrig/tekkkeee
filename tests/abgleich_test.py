@@ -33,7 +33,14 @@ def pruefe(ok, text):
 
 def main():
     saaten = [int(x) for x in sys.argv[1].split(",")] if len(sys.argv) > 1 else [21, 27]
-    sek = float(sys.argv[2]) if len(sys.argv) > 2 else 72.0
+    # 120 s statt 72 (ab 1.94): Bei 72 Sekunden deckte das Fenster je nach Tempo und Liedform nur die ersten 30 bis 50 Takte
+    # ab – und damit oft Intro plus einen einzigen Teil. Die Bänder und die Anteile der Spuren messen Verhältnisse, und die
+    # kippen, sobald ein anderer Teil ins Fenster rutscht: Ein nackter Teil aus Kick und Bass hebt den Mulm-Anteil, ein Aufbau
+    # ohne Kick den Präsenz-Anteil, ein Teil ohne Melodie senkt a_lead. Gemessen fielen dadurch Würfe durch den Korridor,
+    # deren Mischung in Ordnung war (Ambient-Techno Saat 21: mulm −4,5 bei −5,5, weil 16 der 34 Takte im Fenster nur Kick und
+    # Bass trugen). Mit 120 Sekunden liegen in jedem Stil Intro, Aufbau und der erste volle Teil im Fenster – gemessen wird
+    # also die Mischung des Stücks und nicht der Zuschnitt seiner Form.
+    sek = float(sys.argv[2]) if len(sys.argv) > 2 else 120.0
     SR = A.RATE
 
     print("Das Mess-Werkzeug an bekannten Signalen")

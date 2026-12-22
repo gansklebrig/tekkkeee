@@ -111,6 +111,28 @@ pruef(not ohne_drop or all(min(b[0], b[1]) >= FORM_MIN for _, _, b in ohne_drop)
       f"Formen ganz ohne Drop ({len(ohne_drop)} Würfe): an ihrem eigenen Bogen gemessen"
       + ("" if not ohne_drop else f" – schlechtester {min(min(b[0], b[1]) for _, _, b in ohne_drop):.0%}"))
 
+print("4b. Der Maßstab merkt es, wenn der Aufbau nicht taugt")
+# Gegenprobe gegen den Fehler von 1.83: Ein Maß, das nur noch gute Noten gibt, misst nichts mehr. Darum wird hier die
+# Energiekurve der Regie absichtlich verdorben – einmal flach, einmal mit vollem Einsatz – und geprüft, dass der Kontrast
+# dabei deutlich fällt. (Ab 1.94, nachdem der Anstieg am eigenen Pegel des Aufbaus gemessen wird statt an der Stückspanne.)
+import regie as _regie                                      # noqa: E402
+
+_echt = _regie.energie
+try:
+    _normal = [lg.messen(s_, 7)["kontrast"] for s_ in ("Tekk", "Techno", "Psytrance")]
+    _regie.energie = lambda st_, ro_, x_, *a_, **k_: _echt(st_, ro_, 0.5 if ro_ == "aufbau" else x_, *a_, **k_)
+    _flach = [lg.messen(s_, 7)["kontrast"] for s_ in ("Tekk", "Techno", "Psytrance")]
+    _regie.energie = lambda st_, ro_, x_, *a_, **k_: _echt(st_, ro_, x_, *a_, **k_) * (3.0 if ro_ == "aufbau" else 1.0)
+    _sprung = [lg.messen(s_, 7)["kontrast"] for s_ in ("Tekk", "Techno", "Psytrance")]
+finally:
+    _regie.energie = _echt
+pruef(all(f_ <= n_ - 0.03 for n_, f_ in zip(_normal, _flach)),
+      f"ein Aufbau, der nicht steigt, bekommt eine schlechtere Note (normal {[round(x, 3) for x in _normal]} → "
+      f"flach {[round(x, 3) for x in _flach]})")
+pruef(all(sp_ <= n_ - 0.15 for n_, sp_ in zip(_normal, _sprung)),
+      f"ein Aufbau, der gleich voll einsetzt, bekommt eine deutlich schlechtere Note (normal "
+      f"{[round(x, 3) for x in _normal]} → Sprung {[round(x, 3) for x in _sprung]})")
+
 print("5. Die Mittel über alle Stile")
 for k in lg.MASSE:
     print(f"   {k:<10}{statistics.mean(alle[k]):>7.1%}")

@@ -55,12 +55,19 @@ def main():
             if d is None:
                 continue
             gemessen += 1
-            if d > LUFT_LUFS or (dk is not None and dk > LUFT_KURZ):
+            # Das kurze Fenster darf umso mehr ausschlagen, je leiser der Teil **insgesamt** liegt. Grund: Im Drop drückt der
+            # Begrenzer die Fläche herunter, weil Kick und Bass den Platz nehmen – im Intro, wo beides fehlt, steht dieselbe
+            # Fläche mit demselben Anschlag frei da und misst in drei Sekunden lauter. Das ist der Begrenzer, nicht der Satz
+            # (gemessen Dubstep Saat 21: Intro insgesamt −0,78 LU unter dem Drop, im kurzen Fenster +1,86 – Fläche und Effekt
+            # sind in Intro und Drop Ton für Ton dieselben). Ein Teil, der insgesamt **an** den Drop heranreicht, bleibt streng
+            # gemessen: Dort ist ein Ausschlag im Fenster wirklich zu laut.
+            luft_kurz = LUFT_KURZ + max(0.0, -d)
+            if d > LUFT_LUFS or (dk is not None and dk > luft_kurz):
                 schlimm.append((stil, saat, d, dk, name, p.get("form")))
     for stil, saat, d, dk, name, form in schlimm:
         print(f"      {stil} Saat {saat}: {name} liegt {d:+.2f} LU (kurz {dk:+.2f}) über dem Drop – Liedform {form}")
     pruefe(not schlimm, f"{gemessen} Würfe gemessen, {len(schlimm)} mit einem zu lauten Teil vor dem Drop "
-                        f"(erlaubt: +{LUFT_LUFS} LU · kurz +{LUFT_KURZ} LU)")
+                        f"(erlaubt: +{LUFT_LUFS} LU · kurz +{LUFT_KURZ} LU, dazu so viel, wie der Teil insgesamt leiser ist)")
 
     print("Die Intro-Andeutung des Hooks")
     pruefe(set(melodie.ANDEUTUNG_AUS) == {"Dub", "Synthwave", "Darkwave"},

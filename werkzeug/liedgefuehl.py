@@ -129,15 +129,24 @@ def verlauf(p, stil):
     for ti, t in enumerate(teile):
         for i in t["eintraege"]:
             zu_teil[i] = ti
+    # Takte je Eintrag und je Teil – gebraucht, um die Lage im Teil in **Takten** zu rechnen und nicht in Einträgen.
+    tak = [max(1, int(kn[i])) * regie.takte_je_durchlauf(p, m) for i, m in enumerate(kette)]
     raus = []
     for i, m in enumerate(kette):
         t = teile[zu_teil.get(i, 0)] if teile else {"rolle": "groove", "energie": 0.6}
-        takte = max(1, int(kn[i])) * regie.takte_je_durchlauf(p, m)
-        # Wo im Teil steht dieser Eintrag (0 … 1)? Davon hängt die Regie ab (Filter öffnet über den Aufbau …)
+        takte = tak[i]
         eintraege = t.get("eintraege") or [i]
-        x = (eintraege.index(i) + 0.5) / float(len(eintraege)) if i in eintraege else 0.5
-        e = regie.energie(stil, t["rolle"], x, min(1.0, entw), True, regie.muster_dichte(p, m))
-        raus.append((takte, e * float(t.get("energie", 0.6)), t["rolle"], m))
+        # Wo im Teil steht dieser Eintrag? Davon hängt die Regie ab (der Filter öffnet über den Aufbau …). Gerechnet wird in
+        # **Takten**, nicht in Einträgen, und ein langer Eintrag wird in Takt-Schritte zerlegt. Sonst bekäme ein Teil aus
+        # einem einzigen Eintrag nur einen Messpunkt in der Mitte – und ein Aufbau, der über vier Takte in sich steigt
+        # (ab 1.93 der Normalfall), sähe aus, als stiege er gar nicht. Takt für Takt gemessen steigt er (tests/lied_test.py).
+        vor_takte = sum(tak[j] for j in eintraege if j < i) if i in eintraege else 0.0
+        ges_takte = float(sum(tak[j] for j in eintraege)) or 1.0
+        stuecke = max(1, min(int(takte), 8))               # höchstens acht Messpunkte je Eintrag – mehr braucht die Kurve nicht
+        for st_ in range(stuecke):
+            x = (vor_takte + (st_ + 0.5) * takte / stuecke) / ges_takte
+            e = regie.energie(stil, t["rolle"], min(1.0, max(0.0, x)), min(1.0, entw), True, regie.muster_dichte(p, m))
+            raus.append((takte / float(stuecke), e * float(t.get("energie", 0.6)), t["rolle"], m))
     return raus
 
 
@@ -223,7 +232,7 @@ def _teil_stufen(v):
     for r, paare in raus:
         takte_ges = sum(t for t, _ in paare) or 1
         pegel = sum(t * e for t, e in paare) / float(takte_ges)
-        stufen.append((r, paare[0][1], paare[-1][1], pegel))
+        stufen.append((r, paare[0][1], paare[-1][1], pegel, [e for _, e in paare]))
     return stufen
 
 
@@ -255,8 +264,24 @@ def _kontrast(v):
             noten.append(max(0.0, min(1.0, -sprung / 0.34)))
         elif jetzt[0] == "aufbau":
             # Nicht springen (ein Siebtel Spielraum nach oben) – und in sich steigen (ein Fünftel der Spanne ist voll).
-            ruhig = max(0.0, min(1.0, 1.0 - max(0.0, sprung - HOERBAR) / 0.34))
-            steigt = max(0.0, min(1.0, (jetzt[2] - jetzt[1]) / (0.2 * spanne)))
+            # Nicht springen – außer aus dem Breakdown heraus: Dort sind die Trommeln weg, und dass sie zum Aufbau hin
+            # wiederkommen, ist genau richtig. Gemeint war der Fall „voller Groove → Aufbau“: Dort nähme ein Sprung dem Drop
+            # seine Wirkung, auf den der Aufbau zuläuft.
+            ruhig = 1.0 if vor[0] == "breakdown" else max(0.0, min(1.0, 1.0 - max(0.0, sprung - HOERBAR) / 0.34))
+            # Gestiegen wird **ab der Stelle, an der die Kick aussetzt**, nicht vom ersten Messpunkt des Teils. Zu einem
+            # Aufbau-Teil gehört oft ein Vorlauf, der noch Kick und Bass trägt (gemessen Glitch-Hop: die nackte Variation
+            # hat Dichte 11,0, das Aufbau-Muster 4,5). Dass die Energie dort erst einbricht, ist genau richtig – das ist
+            # der Augenblick, in dem die Trommeln verschwinden. Steigen muss, was danach kommt. Dieselbe Schwelle wie in
+            # tests/lied_test.py: Was um mehr als ein Siebtel zurückfällt, ist dieser Einbruch.
+            folge = jetzt[4] if len(jetzt) > 4 else [jetzt[1], jetzt[2]]
+            tief = max((j for j in range(1, len(folge)) if folge[j] < folge[j - 1] * 0.85), default=0)
+            rest = folge[tief:]
+            # Gemessen wird am **eigenen Pegel** des Aufbaus, nicht an der Spanne des ganzen Stücks: Im Aufbau fehlen Kick
+            # und Bass, der Teil liegt also tief. Ein Fünftel der Stückspanne könnte er gar nicht in sich zurücklegen (das
+            # wäre schon fast der Sprung in den Drop), und so bekam fast jeder Aufbau eine schlechte Note, obwohl er hörbar
+            # steigt (gemessen Glitch-Hop: 2,6 → 4,45, also +71 % – aber nur 6 % der Stückspanne). Wer sich über seinen
+            # Verlauf um die Hälfte steigert, hat voll gesteigert; der Rest zählt anteilig.
+            steigt = max(0.0, min(1.0, (rest[-1] / max(rest[0], 1e-6) - 1.0) / 0.5)) if len(rest) >= 2 else 0.0
             noten.append(0.4 * ruhig + 0.6 * steigt)
         else:
             noten.append(max(0.0, min(1.0, abs(sprung) / HOERBAR)))

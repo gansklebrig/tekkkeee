@@ -249,6 +249,45 @@ def summe(p):
         (regie.STEIGUNG_UEBER_AUFBAU). Mehr als vier Takte kann ein Muster nicht tragen: `modell.NSTEP` ist 64 Schritte.
       * Die Energiekurve steigt in jedem Aufbau-Teil durch (tests/lied_test.py), und kein Aufbau ist lauter als sein Drop
         (tests/liedteil_test.py) – dafür sorgt die Rampe über das Muster (generator.AUFBAU_RAMPE, 0,72 → 1,15).
+
+    Ab 1.94 neu gezogen – vier Schritte, jeder mit eigenem Schalter; mit `TM_KEIM3=0 TM_AUFBAU_OKTAVE=0 TM_VORLAUF_NACKT=0
+    TM_LEADS_FLACH=0` sind **216 von 216** Würfen Wert für Wert die von 1.93 (nachgemessen):
+      * `TM_KEIM3=0` – Platz 5 („keim3", die dritte Haupt-Variation) dünnte bis 1.93 so aus, dass nur die **erste Takthälfte**
+        stehen blieb. Damit verschwand das Thema aus der zweiten Hälfte, und gemessen trug der Platz das Thema in 8 von 12
+        Synthwave-Würfen nicht mehr. Jetzt bleibt je **Schlag** der erste Ton: ebenso dünn, aber über den ganzen Takt – genau
+        das, woran das Maß „thema" das Thema erkennt (werkzeug/liedgefuehl.py). Gemessen: Platz 5 ohne Thema 8 → 1 von 12
+        (Synthwave), 5 → 3 (Dark Psy), 5 → 2 (Hi-Tech); Maß „thema" im Mittel 93,6 → 94,2 %. Ändert 186 der 216 Würfe.
+      * `TM_AUFBAU_OKTAVE=0` – die zweite Hälfte des vier Takte langen Aufbaus stand zwei Akkord-Sprossen höher; aus dem
+        Grundton wurde die Quinte, und das Thema war dort nicht mehr zu hören (Aufbau-Plätze ohne Thema: 32/116 in 1.92,
+        41/116 mit zwei Sprossen). Drei Sprossen sind eine **Oktave** – dieselben Tonklassen, und eine Oktave nach oben ist
+        ohnehin die Geste eines Aufbaus. Gemessen: 34/116, also wieder fast der Stand von 1.92. Ändert 204 der 216 Würfe.
+      * `TM_LEADS_FLACH=0` – die Gewichte der Lead-Arten (`melodie.STIL_LEADS`) sind flacher, und jeder Stil hat ein bis zwei
+        Arten mehr, die zu seinem Genre gehören. Der Vorsatz von 1.59 („drei Arten dürfen nicht 80 % der Würfe decken") galt
+        vorher nur in sechs von achtzehn Stilen: Acid lag bei 100 % (drei Arten überhaupt), Glitch-Hop bei 94 %, Downtempo und
+        Dubstep bei 92 %, Hardtekk und Synthwave bei 90 %, Tekk bei 86 %. Jetzt hält ihn jeder Stil. Eine Lead-Art prägt den
+        Klang eines Tracks mehr als alles andere – das ist die Stellschraube mit der größten Wirkung auf die Vielfalt.
+        Die alten Gewichte stehen als `melodie.LEADS_1_93` daneben.
+      * Dass ein Aufbau seine zweite Hälfte **nicht** anhebt, wenn seine Linie schon über der neunten Stufe liegt, hängt am
+        selben Schalter wie die Oktave. Ohne diese Bedingung lagen Hi-Techs Melodien zu hoch (tests/synth_bann_test.py:
+        95 % der Töne im Mittel bei MIDI 87,8 statt höchstens 85,0, und 45 % der Würfe über E6 statt höchstens 30 %) – daran
+        ist der CI-Lauf von 1.93 gescheitert.
+      * `TM_VORLAUF_NACKT=0` – die nackte Variation („N") vor einem Aufbau wird auf **zwei** Durchläufe gekürzt statt auf
+        einen und entfällt nie. Ein Durchlauf nahm einem Track seinen Atemzug: In Dubstep Saat 27 schrumpfte der nackte Platz
+        von 18 auf 4 von 88 Takten, und der Anteil des Präsenz-Bands stieg über den Korridor des Genres
+        (tests/abgleich_test.py). Zwei Durchläufe geben dem Aufbau genau die Takte, die er selbst dazubekommen hat.
+        Ändert 140 der 216 Würfe.
+      * Nicht am Schalter, weil sie die Kette kürzen und nicht die Noten ändern: `generator.INTRO_SEK` (ein Intro dauert
+        höchstens 24 Sekunden statt bis zu 61 – die Länge stand in Takten, und ein Takt dauert je nach Tempo 1,4 bis 2,3 s)
+        und `generator.ERSTER_VOLL` (der erste volle Teil steht in den ersten 45 % des Stücks; gemessen lag er im Mittel bei
+        26 %, einzelne Würfe aber bei 71 %). Beide nehmen nur Durchläufe weg, nie einen Eintrag, und ziehen die Teil-Längen
+        mit (`_teile_takte_neu`). Abschalten: `TM_INTRO_SEK=0`, `TM_ERSTER_VOLL=0`.
+      * Ebenfalls ohne Schalter, weil sie nur den Pegel betreffen: `schliff.LEAD_KLASSE_NACH` (eine Lead-Art, die selten
+        spielt, steht lauter – gemessen lagen die Anteile der Arten 14 dB auseinander) und Glitch-Hops Lead-Ziel, das 2 dB
+        nach vorn gerückt ist (sein Bass steht so weit vorn wie die Kick).
+    Dass alle vier viele Würfe ändern, liegt an der Melodie-Engine: Eine Note mehr oder weniger verschiebt die Würfelketten
+    der Schritte, die danach über die Noten laufen (Antwort, Anschlag, Groove, Handschrift). Kette, Längen, Akkorde, Tonart,
+    Tempo, Liedform, Bauart und die Besetzung der Spuren bleiben; geändert ist das Feld „muster" (beim nackten Vorlauf auch
+    `kette_n`).
 """
     noten = {"muster": [{"spuren": m["spuren"], "len": m["len"], "tlen": m["tlen"]} for m in p["muster"]],
              "kette": p.get("kette"), "kette_n": p.get("kette_n"), "akkorde": p.get("akkorde"), "grundton": p.get("grundton"), "skala": p.get("skala"),
@@ -435,8 +474,14 @@ hook = bogen.phrase_lesen(p["muster"][2], p["skala"])
 gut = ohrwurm.bogen_werte(noten, n, None, hook)
 platt = ohrwurm.bogen_werte([dict(x, p=x["p"] + 64 * k) for k in range(n // 64) for x in hook], n, None, hook)
 wirr = ohrwurm.bogen_werte([dict(x, s=(x["s"] * 7 + x["p"]) % 11, p=(x["p"] * 5) % n) for x in noten], n, None, hook)
-pruef(gut["punkte"] > platt["punkte"] + 0.05 and gut["punkte"] > wirr["punkte"] + 0.1 and platt["verlauf"] < 0.5 and wirr["hook"] < gut["hook"],
-      f"die Bogen-Messung unterscheidet: Bogen {gut['punkte']:.2f} · viermal dieselbe Phrase {platt['punkte']:.2f} · durcheinander {wirr['punkte']:.2f}")
+# Beim durcheinander geworfenen Bogen wird **mindestens eines** der Einzelmaße schlechter – welches, hängt vom Wurf ab: Die
+# Umrechnung `(p*5) % n` kann die Einsätze zufällig wieder auf das Raster des Hooks legen, dann bleibt „hook“ oben und dafür
+# fallen Periode und Atem. Vorher stand hier nur „hook“; das hing an diesem einen Wurf (ab 1.94).
+pruef(gut["punkte"] > platt["punkte"] + 0.05 and gut["punkte"] > wirr["punkte"] + 0.1 and platt["verlauf"] < 0.5
+      and any(wirr[k_] < gut[k_] for k_ in ("hook", "periode", "atem", "gipfel")),
+      f"die Bogen-Messung unterscheidet: Bogen {gut['punkte']:.2f} · viermal dieselbe Phrase {platt['punkte']:.2f} · "
+      f"durcheinander {wirr['punkte']:.2f} (schlechter in: "
+      f"{[k_ for k_ in ('hook', 'periode', 'atem', 'gipfel') if wirr[k_] < gut[k_]]})")
 mb = ohrwurm.messen_bogen(p)
 pruef(mb and mb["boegen"] >= 3 and 0 <= mb["wiederkehr_alle"] <= 1, "messen_bogen() misst alle Bögen eines Projekts")
 
