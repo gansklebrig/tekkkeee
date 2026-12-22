@@ -261,7 +261,7 @@ function spielmethodeText() {
   /* ab Kern 1.64: der Schnitt des Bogens – wie viele Takte jede Phrase bekommt (4+4 gerade, 5+3 hinkender Vordersatz …) */
   const sch = (b.schnitt && b.schnitt.length) ? b.schnitt.join("+") : "";
   const wie = b.schnitt_text || "";
-  return `Bögen · ${b.form} (${b.takte || 8} Takte${sch && wie ? `, ${sch}: ${wie}` : ""})`;
+  return `Bögen · ${b.form} (${b.takte_haupt || b.takte || 8} Takte${sch && wie ? `, ${sch}: ${wie}` : ""})`;
 }
 function zweitText() { const z = T.p.zweit; return ZWEIT_NAMEN[zweitstimme()] + (zweitstimme() !== "aus" && z && z.art ? " · " + z.art : ""); }
 /* Ihr eigener Klang (ab Tekk-Maschine 1.54): ein zweites Instrument aus dem Klangvorrat statt des geliehenen der Melodie */
