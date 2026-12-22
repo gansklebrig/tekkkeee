@@ -498,7 +498,7 @@ def _entpacken(p):
 # Lange Bögen und zweite Stimme (ab 1.44)
 #   projekt["spielmethode"]  "kurz" (die Melodie des Musters, vier Takte – wie bis 1.43) · "bogen" (lange Linie über 8/16 Takte)
 #   projekt["zweitstimme"]   "aus" · "drop" (nur in den vollen Teilen) · "immer"
-#   projekt["bogen"]   {"form", "takte", "schnitt", "schnitt_text", "muster": {"2": {"n": 256, "s": {"0": [vel, note, länge,
+#   projekt["bogen"]   {"form", "takte" (Wunsch des Stils), "takte_haupt" (wirklich gebaut), "schnitt", "schnitt_text", "muster": {"2": {"n": 256, "s": {"0": [vel, note, länge,
 #                       chance, wirbel, slide, versatz], …}, "zu": Prüfzahl}, …}} – je Variation die lange Linie; sie überlagert
 #                       die Melodie-Spur, das Muster bleibt. „schnitt“ (ab 1.64): wie viele Takte jede Phrase des Bogens bekommt
 #                       (zusammen immer die volle Länge – siehe bogen.SCHNITTE)
@@ -560,6 +560,8 @@ def _bogen_entpacken(basis):
     b = basis.get("bogen")
     if isinstance(b, dict):
         basis["bogen"] = {"form": str(b.get("form", ""))[:40], "takte": int(_zahl_oder(b.get("takte"), 8)), "muster": _linien_sauber(b.get("muster"))}
+        if _zahl_oder(b.get("takte_haupt"), None) is not None:   # ab 1.97: die wirklich gebaute Länge des Hauptbogens
+            basis["bogen"]["takte_haupt"] = int(b["takte_haupt"])
         sch = [int(_zahl_oder(t, 4)) for t in (b.get("schnitt") or []) if 2 <= int(_zahl_oder(t, 0)) <= 6][:4]
         if sch:                                                      # ab 1.64: wie viele Takte jede Phrase bekommt (bogen.SCHNITTE)
             basis["bogen"]["schnitt"] = sch

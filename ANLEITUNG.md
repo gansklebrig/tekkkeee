@@ -3878,11 +3878,23 @@ Am Gerät ändert sich nichts – dort kommen die Namen aus der eigenen Liste.
 
 Dazu zwei kleinere Berichtigungen:
 
-- **Die Wurfkarte nennt die richtige Bogenlänge.** Stand dort „Bögen · Steigerung (16 Takte, 4+4: gerade)“, widersprachen sich
-  Länge und Schnitt: Gebaut waren acht Takte, angezeigt sechzehn. Der Bogen wird nämlich auf den kürzesten Liedteil gekürzt, in
-  dem die Variation vorkommt – angezeigt wurde aber, was der Stil sich gewünscht hatte. Betraf 23 von 216 Würfen.
 - **Eine Tonleiter, die es nicht gibt, bricht keinen Wurf mehr ab.** Vorher gab es mitten im Würfeln einen Fehler; jetzt würfelt
   das Stück seine Leiter selbst, und „moll“ findet auch „Moll“.
+
+## Neu in Version 1.98 – drei Angaben, die nicht stimmten
+
+Nichts davon ändert einen Ton. Es sind drei Stellen, an denen die App etwas anderes anzeigte, als sie gebaut hatte:
+
+- **Die Bogenlänge auf der Wurfkarte.** Stand dort „Bögen · Steigerung (16 Takte, 4+4: gerade)“, widersprachen sich Länge und
+  Schnitt: Gebaut waren acht Takte, angezeigt sechzehn. Der Bogen wird nämlich auf den kürzesten Liedteil gekürzt, in dem die
+  Variation vorkommt – angezeigt wurde aber, was der Stil sich gewünscht hatte. Betraf 23 von 216 Würfen. Jetzt steht die
+  gebaute Länge daneben (im Projekt „takte_haupt“), der Wunsch des Stils bleibt als Obergrenze erhalten.
+- **Zwei Teile mit demselben Namen.** In den Liedformen stehen Platzhalter für die Namen des Stils. Nennt ein Stil Drop und
+  Gipfel gleich – Ambient-Techno sagt zu beiden „Höhepunkt“ –, standen zwei Teile gleich in der Liste (10 von 216 Würfen).
+  Jetzt bekommt der zweite eine Nummer, wie bei „Schwebe 2“.
+- **Die Takte je Teil.** Gekürzt wird an mehreren Stellen (kurzer Vorlauf, Intro, „erster voller Teil nicht zu spät“). Wo das
+  Mitziehen fehlte, zeigte die Teil-Liste eine andere Länge als die Kette wirklich spielt (36 von 216 Würfen, meist zwei
+  Takte) – und die Regie rechnete mit der falschen Lage. Die Längen kommen jetzt am Ende aus der fertigen Kette.
 
 ## Neu in Version 1.96 – alle Schwingungsformen gleich laut
 

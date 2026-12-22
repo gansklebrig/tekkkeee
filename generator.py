@@ -2639,6 +2639,8 @@ def _teile_takte_neu(p):
                          for i in eintraege if 0 <= i < len(kette))
 
 
+TEILE_TAKTE_NEU = os.environ.get("TM_TEILE_TAKTE", "1") != "0"   # ab 1.97 (Schalter für den Beleg)
+
 INTRO_SEK = float(os.environ.get("TM_INTRO_SEK", "24"))   # ab 1.94: so lange darf ein Intro höchstens dauern (0 = aus)
 
 
@@ -3601,6 +3603,15 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
         # aus der Liedform kamen. Ein erzählender Wurf atmet jetzt weiter als ein hypnotischer – dieselbe Zahl steuert, wie weit
         # die Regie im Betrieb ausschlägt (charakter „entw“, regie._versatz).
         en_ = round(max(0.05, min(1.0, 0.6 + (en - 0.6) * float((reg or ch_mod.NEUTRAL).get("entw", 1.0)))), 3)
+        # Ab 1.97: Heißt ein Teil schon so, bekommt er eine Nummer. In den Formen stehen Platzhalter für die Namen des Stils
+        # („{D}“ = Drop, „{G}“ = Gipfel). Nennt ein Stil beide gleich – Ambient-Techno sagt zu beiden „Höhepunkt“ –, standen
+        # zwei Teile mit demselben Namen in der Liste (10 von 216 Würfen). Die Form nummeriert nur, was sie selbst doppelt
+        # schreibt („Schwebe 2“), vom Namen des Stils weiß sie nichts.
+        if any(t_["name"] == name for t_ in teile_):
+            n_ = 2
+            while any(t_["name"] == f"{name} {n_}" for t_ in teile_):
+                n_ += 1
+            name = f"{name} {n_}"
         teile_.append({"name": name, "rolle": rolle, "energie": en_, "takte": takte_teil})
         # Die Takte, die der kurze Vorlauf abgibt, zählen hier **mit**: Sonst läge der Teil hinter seinem Soll, und die
         # Nachführung (`zug`) dehnte die folgenden Teile, um es aufzuholen – gemessen wanderte die Zeit damit vom nackten
@@ -5571,6 +5582,13 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
         _loch(p)
     synth_bann(p)                                      # (ab 1.46) der Bann gilt am Endzustand: nach Schliff, Bogen, zweiter Stimme, Filterfahrten
     groove_entzerren(p)
+    # Ab 1.97 ganz am Schluss: Die Takte je Teil kommen aus der fertigen Kette. Gekürzt wird an mehreren Stellen (kurzer
+    # Vorlauf, Intro, „erster voller Teil nicht zu spät“, Halbzeit, Loch); wer dabei an `kette_n` dreht, musste die Teil-Längen
+    # bisher selbst mitziehen, und wo das fehlte, stand in der Liste eine andere Länge als in der Kette (36 von 216 Würfen,
+    # meist 2 Takte). Die Regie rechnet mit diesen Längen, die Oberfläche zeigt sie an – also werden sie einmal am Ende aus
+    # dem gerechnet, was wirklich in der Kette steht.
+    if TEILE_TAKTE_NEU:
+        _teile_takte_neu(p)
     return p
 
 

@@ -1051,7 +1051,7 @@ class App:
             return "Bögen"
         schnitt = "+".join(str(t) for t in (b.get("schnitt") or []))
         wie = b.get("schnitt_text") or ""
-        return f"Bögen · {b.get('form', '')} ({b.get('takte', 8)} Takte" + (f", {schnitt}: {wie})" if schnitt and wie else ")")
+        return f"Bögen · {b.get('form', '')} ({b.get('takte_haupt') or b.get('takte', 8)} Takte" + (f", {schnitt}: {wie})" if schnitt and wie else ")")
 
     def zweitstimme_text(self):
         p = self.projekt
