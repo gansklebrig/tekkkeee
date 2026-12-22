@@ -765,6 +765,26 @@ der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal e
 
 Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.
 
+## Neu in Fassung 1.76 (Kern 1.96) – der Aufbau ist vier Takte lang
+
+Wieder nur eines, dafür sieben Kern-Versionen: derselbe Würfel wie der Zynthian. An der Bedienung ändert sich nichts.
+
+**Was anders klingt**
+
+- **Der Aufbau wiederholt sich nicht mehr.** Sein Muster war zwei Takte lang, ein Aufbau-Teil aber sechs bis zehn – also lief
+  derselbe Aufbaumoment vier- bis fünfmal hintereinander. Jetzt trägt der Aufbau vier Takte: Der Wirbel steigt über die ganze
+  Länge durch, die Melodie steigt mit, und der Baustein davor läuft nur noch einen Durchlauf. Gemessen über alle 422
+  Aufbau-Teile: vorher war der Teil in 408 Fällen länger als sein Muster, jetzt sind 325 von 422 genau vier Takte lang.
+- **Das Thema trägt weiter durch.** Die dritte Haupt-Variation verlor es in der zweiten Takthälfte (in Synthwave in 8 von 12
+  Würfen), und im Aufbau ging es durch die Versetzung verloren. Beides behoben.
+- **Jeder Stil würfelt mehr Lead-Arten.** Acid kannte überhaupt nur drei, Glitch-Hop deckte mit dreien 94 % der Würfe ab.
+  Jetzt hat jeder Stil sechs oder sieben – und die Lead-Art prägt den Klang eines Tracks mehr als alles andere.
+- **Die Melodie sitzt im Mix**, egal welche Lead-Art kommt: Gemessen lagen die Arten 14 dB auseinander. Dazu gleicht die App
+  jetzt auch die Schwingungsformen aus (ein Säge-Lead war 2 dB leiser als ein Rechteck-Lead).
+- **Kein Intro über 24 Sekunden** mehr (vorher bis zu 61), und der erste volle Teil kommt in den ersten 45 % des Stücks.
+- **Neu: „Schluss höher"** – in seltenen Würfen steht der letzte Drop einen Ganzton höher, der Bass bleibt liegen.
+- **Die Textur-Schicht wechselt die Farbe:** Jeder vierte Wurf nimmt die Nachbar-Art, bei gleicher Lautstärke.
+
 ## Neu in Fassung 1.75 (Kern 1.89) – fertig produziert, und kein Wurf wie der nächste
 
 Diese Fassung bringt nur eines, dafür vierzehn Kern-Versionen davon: denselben Würfel wie der Zynthian. Am Handy ändert sich
