@@ -3862,6 +3862,22 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.95 – eine Steigerung zum Schluss
+
+- **Neue Überraschung „Schluss höher".** Der letzte Drop steht einen Ganzton oder eine kleine Terz höher als der Rest –
+  die Geste, mit der viele Stücke ihr Ende herausheben. Bass, Melodie und Akkorde rücken mit, die Trommeln bleiben, wo sie
+  sind. Wie alle Überraschungen kommt sie selten (gemessen in 5 von 216 Würfen) und steht mit Namen auf dem Track-Blatt.
+- **Die Textur-Schicht wechselt die Farbe.** Bisher hatte jeder Stil genau eine Art („karg", „weit", „fein") – in Tekk war
+  sie in 16 von 20 Würfen dieselbe. Jetzt nimmt etwa jeder vierte Wurf die Nachbar-Art. Wie **viel** Textur ein Stil hat,
+  bleibt unverändert: Die geborgte Art ändert die Farbe, nicht die Lautstärke.
+- **„Melodie allein" nimmt dem Drop nicht mehr den Pegel.** Der eine Takt, in dem die Melodie eine Oktave höher und ganz
+  allein steht, gehört jetzt zum Teil danach und spielt etwas leiser. Vorher zog er die Lautheit des Drops herunter, in den
+  er eingefügt war – in einem Downtempo-Wurf lag die Strophe dadurch über ihrem Refrain.
+- **Behoben:** Die Kürzer aus 1.94 (Intro-Länge, erster voller Teil) konnten einen Teil ohne Melodie unter acht Takte
+  drücken. Ein stummer Teil braucht Länge, sonst wirkt er wie ein Aussetzer statt wie Absicht.
+- **Behoben:** „Nur Percussion" konnte einen **leeren** Takt in die Kette legen – nämlich dann, wenn die Vorlage weder
+  Trommeln noch Percussion trug. Jetzt kommt kein leerer Takt mehr in die Kette, und zwar bei keiner Überraschung.
+
 ## Neu in Version 1.94 – das Thema trägt durch das ganze Lied
 
 Drei kleine Sachen, die zusammen dafür sorgen, dass ein Wurf mehr nach **einem Stück** klingt und weniger nach mehreren

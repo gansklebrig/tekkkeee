@@ -16,6 +16,7 @@ Regeln, an die sich jede Überraschung hält:
 Technisch benutzt sie die drei freien Variations-Plätze 13, 14 und 15 (der Arrangeur schreibt 0 … 12). Sie werden mit einem
 Namen versehen, damit man sie am Gerät sieht und von Hand antippen kann."""
 import copy
+import os as _os
 import random
 
 MENGE = "selten"                         # Einstellung: "aus" · "selten" · "oefter"
@@ -65,17 +66,25 @@ def _stelle(p, rolle, welcher=0, vor=False):
     return max(0, i) if not vor else max(0, i)
 
 
-def _einfuegen(p, pos, m, n=1):
+def _einfuegen(p, pos, m, n=1, teil_nach=False):
     """Variation m an Stelle pos der Kette einfügen (n Durchläufe) – der Liedteil davor wird um ihre Takte länger.
-    Nie zweimal dieselbe Variation hintereinander. → True, wenn es geklappt hat."""
+    Nie zweimal dieselbe Variation hintereinander. → True, wenn es geklappt hat.
+
+    teil_nach=True (ab 1.95): Der Takt gehört zum Liedteil **danach**, nicht zu dem davor. Gebraucht für Gesten, die den Pegel
+    ihres Teils spürbar senken (ein Takt ganz ohne Trommeln): Im Teil davor – etwa dem ersten Drop – fiele der Teil damit
+    unter den Groove, der ihm vorausgeht (tests/liedteil_test.py)."""
     k, kn, kt = list(p.get("kette") or []), list(p.get("kette_n") or []), list(p.get("kette_teil") or [])
     # Die Lied-Kette hat je Form acht bis sechzehn Abschnitte – eine Überraschung darf sie nicht länger machen
     # (tests/kern_test.py prüft das für jede Form und jeden Stil).
     if not k or len(k) >= 16 or not (0 <= pos <= len(k)):
         return False
+    # Nie ein leeres Muster in die Kette: Eine Überraschung, die alles wegnimmt, wäre ein Loch und kein Einfall
+    # (tests/kern_test.py: „kein Muster der Kette ist leer"). Ab 1.95 zentral hier, damit es für jede Überraschung gilt.
+    if 0 <= m < len(p.get("muster") or []) and not any(any(sp) for sp in p["muster"][m]["spuren"]):
+        return False
     if (pos > 0 and k[pos - 1] == m) or (pos < len(k) and k[pos] == m):
         return False
-    ti = kt[max(0, pos - 1)] if kt else 0
+    ti = (kt[pos] if (teil_nach and pos < len(kt)) else kt[max(0, pos - 1)]) if kt else 0
     k.insert(pos, m)
     kn.insert(pos, max(1, int(n)))
     kt.insert(pos, ti)
@@ -108,6 +117,15 @@ def _titel(p, nr, name):
         t.append("")
     t[nr] = name
     p["titel"] = t
+
+
+def _leeres_wie(q):
+    """Ein leeres Muster in der Form von q – um einen belegten Platz wieder freizugeben (ab 1.95)."""
+    leer = copy.deepcopy(q)
+    for t in range(len(leer["spuren"])):
+        leer["spuren"][t] = [None] * len(leer["spuren"][t])
+    leer["auto"] = {}
+    return leer
 
 
 def _leeren(q, spuren):
@@ -246,6 +264,47 @@ def _mediante(p, stil, r):
     return "ein überraschender Akkord-Wechsel im zweiten Drop"
 
 
+def _schlussdrop_hoeher(p, stil, r):
+    """Der letzte Drop steht eine Stufe höher – die klassische Schluss-Steigerung (ab 1.95).
+
+    Bis 1.94 konnte ein Wurf nur innerhalb eines Drops überraschen („Mediante": zwei Takte). Was fehlte, war die Geste zum
+    Schluss hin: Im letzten Drop einen Ganzton oder eine kleine Terz höher zu gehen, hebt das Ende hörbar heraus, ohne dass
+    eine Spur dazukommt. Versetzt werden Bass, Melodie und Akkorde (Spuren 4, 5, 6) – Kick, Snare und Hats bleiben, wo sie
+    sind, sonst klänge die Trommel verstimmt.
+
+    Ersetzt wird genau **ein** Ketten-Eintrag (der letzte Drop), nichts wird eingefügt: Die Kette bleibt so lang, wie die
+    Liedform sie gebaut hat, und davor steht weiter der Drop in der alten Tonart – so hört man den Schritt."""
+    frei = _frei(p)
+    if not frei:
+        return None
+    roll = _rollen(p)
+    pos = max((i for i, r_ in enumerate(roll) if r_ == "drop"), default=None)
+    if pos is None:
+        return None
+    k = list(p.get("kette") or [])
+    if not k or pos >= len(k):
+        return None
+    von = k[pos]
+    if von in PLAETZE:
+        return None
+    nr = frei[0]
+    if (pos > 0 and k[pos - 1] == nr) or (pos + 1 < len(k) and k[pos + 1] == nr):
+        return None
+    if pos == 0 or k[pos - 1] == von:                       # davor muss der Drop in der alten Tonart stehen, sonst hört man nichts
+        if pos == 0:
+            return None
+    q = _kopie(p, von, nr)
+    d = r.choice([2, 2, 3])                                 # Ganzton häufiger als die kleine Terz
+    # Nur Melodie und Akkorde rücken mit, der **Bass bleibt** auf seinem Grundton: In den treibenden Stilen steht er dort,
+    # und das Genre verlangt es (tests/kern_test.py: „Bass steht auf dem Grundton"). Unter einer höher gerückten Melodie
+    # wirkt der liegende Bass wie ein Orgelpunkt – die Steigerung hört man, das Fundament bleibt.
+    _transponieren(q, (5, 6), d)
+    _titel(p, nr, "Schluss höher")
+    k[pos] = nr
+    p["kette"] = k
+    return "der letzte Drop steht einen Ganzton höher" if d == 2 else "der letzte Drop steht eine kleine Terz höher"
+
+
 def _melodie_allein(p, stil, r):
     """Die Melodie kommt einmal eine Oktave höher und ganz allein."""
     frei = _frei(p)
@@ -256,12 +315,28 @@ def _melodie_allein(p, stil, r):
     von = next((k[i] for i in range(pos, len(k)) if k[i] not in PLAETZE and any(p["muster"][k[i]]["spuren"][5])), None)
     if von is None:
         return None
+    # Nur in einen Drop, der lang genug ist: Der eine Takt ganz ohne Trommeln zieht die Lautheit des Teils herunter, und in
+    # einem kurzen Drop fällt der Teil damit unter den Groove davor (gemessen Downtempo Saat 21: der Refrain von −12,1 auf
+    # −13,5 LUFS, die Strophe davor lag bei −12,1 – tests/liedteil_test.py). Ab sechs Durchläufen ist der Takt ein Moment im
+    # Teil und nicht sein Pegel.
+    # Eingefügt wird **hinter** dem ersten Drop, nicht mitten hinein: Der eine Takt ganz ohne Trommeln zieht sonst die
+    # Lautheit dieses Teils herunter, und der Teil fällt unter den Groove davor (gemessen Downtempo Saat 21: der Refrain von
+    # −12,1 auf −13,5 LUFS, die Strophe davor lag bei −12,1 – tests/liedteil_test.py). Hinter dem Drop ist es der Augenblick
+    # danach – dieselbe Geste, nur an der Stelle, an der sie keinem Teil den Pegel nimmt.
+    roll = _rollen(p)
+    ende = pos
+    while ende + 1 < len(k) and ende + 1 < len(roll) and roll[ende + 1] == "drop":
+        ende += 1
     nr = frei[0]
     q = _kopie(p, von, nr)
     _leeren(q, (0, 1, 2, 3, 4, 6, 7))
     _transponieren(q, (5,), 12)
+    # Eine Oktave höher und ganz allein ist sehr present: ohne Kick und Bass daneben trägt die Linie den ganzen Pegel. Darum
+    # spielt sie etwas zurückhaltender – gemessen lag ein Downtempo-Wurf damit 1,3 LU über dem Drop, auf den der Teil zuläuft
+    # (tests/liedteil_test.py, Saat 21). Leiser gespielt bleibt die Geste erhalten, der Drop bleibt der lauteste Augenblick.
+    _leiser(q, (5,), 0.82)
     _titel(p, nr, "allein")
-    if not _einfuegen(p, pos + 1, nr, 1):
+    if not _einfuegen(p, ende + 1, nr, 1, teil_nach=True):
         return None
     return "die Melodie kommt einmal eine Oktave höher und ganz allein"
 
@@ -335,6 +410,11 @@ def _nur_percussion(p, stil, r):
     nr = frei[0]
     q = _kopie(p, von, nr)
     _leeren(q, (4, 5, 6, 7))
+    # Bleibt danach gar nichts stehen, ist es kein Percussion-Takt, sondern ein Loch: Trägt die Vorlage weder Trommeln noch
+    # Percussion, gibt es diese Überraschung hier nicht (tests/kern_test.py verlangt, dass kein Muster der Kette leer ist).
+    if not any(any(sp) for sp in q["spuren"]):
+        p["muster"][nr] = _leeres_wie(q)
+        return None
     _titel(p, nr, "nur Perc")
     if not _einfuegen(p, pos + 1, nr, 1):
         return None
@@ -352,7 +432,10 @@ KATALOG = [
     ("Rückwärts", "zwei Takte laufen rückwärts", ALLE, 10, _rueckwaerts),
     ("Stotter-Fill", "der Takt vor dem Drop stottert auf der Stelle", TREIBEND + ("Hip-Hop", "Glitch-Hop"), 10, _stotter),
     ("Nur Percussion", "zwei Takte nur Percussion", ALLE, 10, _nur_percussion),
+    ("Schluss höher", "der letzte Drop steht eine Stufe höher", ALLE, 12, _schlussdrop_hoeher),   # ab 1.95 (TM_SCHLUSS_HOEHER=0 lässt sie weg)
 ]
+if _os.environ.get("TM_SCHLUSS_HOEHER", "1") == "0":        # (Schalter für den Beleg: würfelt wieder wie 1.94)
+    KATALOG = [x for x in KATALOG if x[0] != "Schluss höher"]
 NAMEN = [n for n, _, _, _, _ in KATALOG]
 TEXTE = {n: t for n, t, _, _, _ in KATALOG}
 

@@ -2602,6 +2602,26 @@ def aufbau_rampe(p):
                     mu[nr]["spuren"][2][i] = None
 
 
+def _stumm_zu_kurz(p, i, kn, weniger=1):
+    """Würde dieser Eintrag mit einem Durchlauf weniger seinen **stummen** Teil unter acht Takte drücken? (ab 1.95)
+
+    Ein Teil ohne Melodie braucht Länge, sonst wirkt er wie ein Aussetzer statt wie Absicht (tests/modi_test.py: „ein stummer
+    Teil ist mindestens acht Takte lang“). Die Kürzer von 1.94 (Intro-Länge, erster voller Teil) wussten davon nichts."""
+    teile, kette = p.get("teile") or [], p.get("kette") or []
+    zu = list(p.get("kette_teil") or [])
+    if not teile or not zu or not (0 <= i < len(zu)):
+        return False
+    ti = zu[i]
+    if not (0 <= ti < len(teile)) or not teile[ti].get("ohne_melodie"):
+        return False
+    tak = 0
+    for j, m in enumerate(kette):
+        if j < len(zu) and zu[j] == ti:
+            n_ = max(1, int(kn[j]) - (weniger if j == i else 0))
+            tak += n_ * max(1, int(p["muster"][m]["len"]) // 16)
+    return tak < 8
+
+
 def _teile_takte_neu(p):
     """Die Takte je Teil aus der Kette neu rechnen – nötig, sobald Durchläufe gekürzt wurden (ab 1.94).
 
@@ -2643,6 +2663,8 @@ def intro_kuerzen(p):
     takte_je = max(1, int(p["muster"][0]["len"]) // 16)
     hoechstens = max(1, int(INTRO_SEK / (takt_sek * takte_je)))
     if kn[0] > hoechstens:
+        if _stumm_zu_kurz(p, 0, kn, weniger=kn[0] - hoechstens):
+            return                                         # (ein stummer Teil bleibt lang genug – siehe _stumm_zu_kurz)
         kn[0] = hoechstens
         _teile_takte_neu(p)
 
@@ -2679,7 +2701,7 @@ def voll_nicht_zu_spaet(p):
             return
         gekuerzt = False
         for i in range(voll - 1, -1, -1):
-            if kn[i] > 1:
+            if kn[i] > 1 and not _stumm_zu_kurz(p, i, kn):
                 kn[i] -= 1
                 takte[i] = kn[i] * max(1, int(p["muster"][kette[i]]["len"]) // 16)
                 ges = float(sum(takte)) or 1.0

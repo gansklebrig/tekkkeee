@@ -284,6 +284,29 @@ def summe(p):
       * Ebenfalls ohne Schalter, weil sie nur den Pegel betreffen: `schliff.LEAD_KLASSE_NACH` (eine Lead-Art, die selten
         spielt, steht lauter – gemessen lagen die Anteile der Arten 14 dB auseinander) und Glitch-Hops Lead-Ziel, das 2 dB
         nach vorn gerückt ist (sein Bass steht so weit vorn wie die Kick).
+    Ab 1.95 neu gezogen, und diesmal eng begrenzt – mit `TM_SCHLUSS_HOEHER=0 TM_TEXTUR_ANDERS=0` sind **200 von 216** Würfen
+    Wert für Wert die von 1.94:
+      * `TM_SCHLUSS_HOEHER=0` – die neue Überraschung „Schluss höher" (der letzte Drop einen Ganzton oder eine kleine Terz
+        höher) fällt weg. Sie ersetzt genau **einen** Ketten-Eintrag und fügt nichts ein; die Kette bleibt so lang, wie die
+        Liedform sie gebaut hat. Gemessen kommt sie in 5 von 216 Würfen vor – wie die anderen Überraschungen also selten.
+      * `TM_TEXTUR_ANDERS=0` – die Textur-Schicht nimmt wieder immer die Art ihres Stils. Mit dem Schalter an wechselt etwa
+        jeder vierte Wurf auf die Nachbar-Art (`textur.ART_NACHBAR`): „karg" wird „weit", „weit" wird „fein" oder „karg".
+        Der **Pegel** bleibt dabei der des Stils (`min(GRENZE[art], GRENZE[Stil-Art])`) – die geborgte Art ändert die Farbe,
+        nicht die Lautstärke. Ohne diese Grenze lag ein Downtempo-Wurf 1,3 LU über dem Drop (tests/liedteil_test.py).
+        Gemessen in Tekk: vorher 16 von 20 Würfen „karg 1", jetzt 9.
+      * Die übrigen **16** Würfe kommen von zwei Nacharbeiten an alten Überraschungen. Zehn davon (Acid 2, Dark Psy 2,
+        Dub-Techno 2, Dubstep 2, Psytrance 2) hatten ein **leeres** Muster in der Kette: „Nur Percussion" nimmt alles Tonale
+        weg, und wo die Vorlage weder Trommeln noch Percussion trug, blieb gar nichts übrig. `_einfuegen` lässt jetzt kein
+        leeres Muster mehr in die Kette (zentral, also für jede Überraschung), und `_nur_percussion` gibt den Platz wieder
+        frei. Ein Loch in der Kette wäre kein Einfall gewesen – tests/kern_test.py verlangt das auch so.
+      * Die anderen sechs (Dub-Techno 4, Glitch-Hop 2) kommen von der Nacharbeit an „Melodie allein": Der eine Takt
+        ganz ohne Trommeln gehört jetzt zum Liedteil **danach** (`_einfuegen(teil_nach=True)`) und spielt 18 % leiser. Im
+        Teil davor zog er dessen Lautheit herunter – gemessen fiel der erste Refrain eines Downtempo-Wurfs dadurch von −12,1
+        auf −13,5 LUFS und lag damit unter der Strophe davor (tests/liedteil_test.py). Es sind genau die sechs Würfe, die
+        diese Überraschung ziehen.
+      * Dazu, ohne Einfluss auf die Noten: Die Kürzer von 1.94 lassen einen **stummen** Teil nie unter acht Takte fallen
+        (`_stumm_zu_kurz`). Daran war der CI-Lauf von 1.94 gescheitert (tests/modi_test.py).
+
     Dass alle vier viele Würfe ändern, liegt an der Melodie-Engine: Eine Note mehr oder weniger verschiebt die Würfelketten
     der Schritte, die danach über die Noten laufen (Antwort, Anschlag, Groove, Handschrift). Kette, Längen, Akkorde, Tonart,
     Tempo, Liedform, Bauart und die Besetzung der Spuren bleiben; geändert ist das Feld „muster" (beim nackten Vorlauf auch

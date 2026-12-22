@@ -32,6 +32,7 @@ kommt aus schliff.py (Platz im Spektrum und Lautheit je Stil); die Obergrenzen j
 werden im Test nachgeprüft, damit die gemessenen Korridore je Genre (werkzeug/abgleich.py) heil bleiben.
 """
 import math
+import os as _os
 import random as _random
 
 try:
@@ -70,6 +71,10 @@ STIL_SONST = dict(staerke=0.3, art="karg", farbe=0.45, tempo=0.9, korn=0.3, hall
 # hebt die Schicht das Luft-Band (10–20 kHz) um mehr als 1 dB an, und genau dort liegen mehrere Stile schon dicht an der
 # Kante ihres Korridors (siehe schliff.py, Kommentar zu Dub-Techno). Darum bleibt sie weit darunter.
 GRENZE = {"fein": 0.030, "weit": 0.024, "karg": 0.016}
+# Nachbar-Arten (ab 1.95): Von welcher Art eine Schicht abweichen darf, ohne dass der Stil fremd klingt. „fein" (körnig und
+# wandernd) und „karg" (ein dunkler Hauch) sind die beiden Enden, „weit" (weich und langsam) liegt dazwischen.
+ART_NACHBAR = {"fein": ["weit"], "weit": ["fein", "karg"], "karg": ["weit"]}
+ART_ANDERS = float(_os.environ.get("TM_TEXTUR_ANDERS", "0.25"))   # so oft nimmt ein Wurf die Nachbar-Art (0 = wie bis 1.94)
 # Wie die Rolle des Teils die Schicht skaliert: im Break darf sie vorkommen, im Drop steht sie hinter der Musik.
 ROLLE_ST = {"intro": 1.15, "aufbau": 0.9, "drop": 0.7, "breakdown": 1.35, "groove": 0.95, "outro": 1.2}
 # Dauern der Schwingungen in Sekunden – paarweise ohne einfaches Verhältnis (Primzahlen, danach noch gedehnt).
@@ -103,12 +108,23 @@ def setzen(p, stil=None, saat=None):
     # Je Schwingung eine Dauer aus dem Vorrat, noch einmal um einen krummen Faktor gedehnt: so trifft keine zwei Würfe
     # dieselbe Wiederkehr, und innerhalb eines Wurfs liegen die Dauern in keinem einfachen Verhältnis.
     dauern = [round(t * r.uniform(0.82, 1.23) / max(0.3, float(d["tempo"])), 3) for t in r.sample(PERIODEN, 6)]
+    # Ab 1.95: In etwa jedem vierten Wurf nimmt die Schicht die **Nachbar-Art** – „karg" wird „weit", „weit" wird „fein" und
+    # umgekehrt. Gemessen war die Art bis dahin je Stil fest (Tekk: 16 von 20 Würfen „karg 1"), und die Textur ist eine der
+    # Stellschrauben, an denen man den Klang eines Wurfs am ehesten wiedererkennt. Die Stärke tritt dabei etwas zurück, damit
+    # die Handschrift des Stils gewahrt bleibt: Der Stil sagt, wie viel Textur – die Art sagt nur, von welcher Farbe.
+    art = d["art"]
+    if ART_NACHBAR and r.random() < ART_ANDERS:
+        art = r.choice(ART_NACHBAR.get(art) or [art])
+        staerke = round(staerke * 0.85, 3)
     p["textur"] = {
-        "art": d["art"],
+        "art": art,
         "staerke": round(staerke, 3),
         # Der Pegel bleibt IMMER unter der Grenze der Art (GRENZE): der stärkste Charakter im stärksten Stil trifft sie
         # genau, alles andere liegt darunter. schliff.py zieht ihn danach noch auf den Platz im Spektrum.
-        "vol": round(GRENZE[d["art"]] * min(1.0, staerke / 1.3), 6),
+        # Der Pegel bleibt der des **Stils**, auch wenn die Art eine andere ist: „fein" darf lauter stehen als „karg", und
+        # eine geborgte Art soll die Farbe ändern, nicht die Lautstärke. Ohne diese Grenze lag ein Downtempo-Wurf mit
+        # geborgtem „weit" um 1,3 LU über dem Drop, auf den er zuläuft (tests/liedteil_test.py, Saat 21).
+        "vol": round(min(GRENZE[art], GRENZE[d["art"]]) * min(1.0, staerke / 1.3), 6),
         "farbe": round(float(d["farbe"]), 3),
         "lagen": lagen,
         "korn": round(max(0.0, min(1.0, float(d["korn"]) * (0.7 + 0.5 * zug))), 3),
@@ -116,7 +132,7 @@ def setzen(p, stil=None, saat=None):
         "breite": round(r.uniform(0.45, 0.9), 3),
         "dauern": dauern,
         "phasen": [round(r.random(), 4) for _ in range(6)],
-        "text": f"{ART_TEXT[d['art']]} · {int(round(100 * staerke))} %",
+        "text": f"{ART_TEXT[art]} · {int(round(100 * staerke))} %",
     }
     return p["textur"]
 
