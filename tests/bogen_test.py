@@ -284,6 +284,10 @@ def summe(p):
       * Ebenfalls ohne Schalter, weil sie nur den Pegel betreffen: `schliff.LEAD_KLASSE_NACH` (eine Lead-Art, die selten
         spielt, steht lauter – gemessen lagen die Anteile der Arten 14 dB auseinander) und Glitch-Hops Lead-Ziel, das 2 dB
         nach vorn gerückt ist (sein Bass steht so weit vorn wie die Kick).
+    1.96 ändert an der Referenz **nichts**: Der Ausgleich je Schwingungsform (`schliff.WELLE_NACH`) wirkt nur auf die Pegel im
+    Mischpult, nicht auf eine einzige Note. Alle 216 Würfe bleiben Wert für Wert die von 1.95 – nachgemessen mit und ohne
+    `TM_WELLE_AUSGLEICH`.
+
     Ab 1.95 neu gezogen, und diesmal eng begrenzt – mit `TM_SCHLUSS_HOEHER=0 TM_TEXTUR_ANDERS=0` sind **200 von 216** Würfen
     Wert für Wert die von 1.94:
       * `TM_SCHLUSS_HOEHER=0` – die neue Überraschung „Schluss höher" (der letzte Drop einen Ganzton oder eine kleine Terz

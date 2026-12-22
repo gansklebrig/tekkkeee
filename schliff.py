@@ -20,6 +20,7 @@ Saat). Hier steht, was dazu gehört, aber nicht in den Kern (der bleibt frei von
 Alles hier ist rein rechnerisch (kein Gerät, kein Ton) und läuft unverändert in der Handy-Fassung.
 """
 import math
+import os
 
 import klang
 
@@ -419,6 +420,8 @@ def _pegel(p, stil):
         if d is None:
             continue
         oben = 8.0
+        if synth:
+            d += welle_nach(q)                             # je Schwingungsform (siehe WELLE_NACH)
         if rolle == "bass" and not synth:
             # ein Bass, der lange steht (808, Sub), trägt bei gleichem Pegel viel mehr Energie in die Mischung als ein gezupfter
             # (Kontrabass, E-Bass): der eine tritt zurück, der andere kommt vor. „e − ew“ ist die wirksame Dauer des Klangs.
@@ -658,6 +661,23 @@ def _lead_klang_pegel(p, stil):
 # sonst verschwindet die Melodie – mehrere Stile fielen damit unter den Korridor ihres Genres (werkzeug/abgleich.py, a_lead).
 # Seit 1.94 würfelt jeder Stil mehr Lead-Arten, darum fällt das überhaupt auf.
 LEAD_KLASSE_NACH = {"luft": 4.0, "lang": 2.0, "hook": 0.0, "dicht": -1.0}
+# Ausgleich je Schwingungsform (ab 1.95). Gemessen über alle 36 Synth-Sorten (Welle × Klangfarbe × Biss, je 5 s Acid-Melodie
+# allein durch den Kern, Effektivwert): Die Sorten liegen **3,4 dB** auseinander, und das liegt fast ganz an der Welle –
+# Rechteck im Mittel −12,41 dB, Sinus −13,31, Dreieck −14,04, Säge −14,45. Die Normierung im Kern (`x *= nrm`) gleicht die
+# Obertöne aus, nicht den Effektivwert. Damit war ein Wurf mit Säge-Lead leiser als derselbe Wurf mit Rechteck, ohne dass es
+# jemand so gewollt hätte. Der Ausgleich hebt die leisen Wellen und nimmt dem Rechteck etwas – die Summe bleibt gleich.
+# (Schalter für den Beleg: TM_WELLE_AUSGLEICH=0 mischt wieder wie bis 1.94.)
+WELLE_NACH = ({0: 0.9, 1: -1.1, 2: -0.2, 3: 0.5} if os.environ.get("TM_WELLE_AUSGLEICH", "1") != "0" else {})
+
+
+def welle_nach(q):
+    """Ausgleich für die Schwingungsform dieser Synth-Spur in dB (0, wenn sie kein Synth ist)."""
+    try:
+        if float(q.get("typ", 0)) < 0.5:
+            return 0.0
+        return WELLE_NACH.get(int(float(q.get("wave", 0))), 0.0)
+    except (TypeError, ValueError):
+        return 0.0
 
 
 def lead_klasse_nach(p):

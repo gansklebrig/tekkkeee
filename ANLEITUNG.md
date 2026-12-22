@@ -3862,6 +3862,17 @@ Nachgeprüft über alle 18 Stile × 3 Saaten: ohne die Bass-Spur ist der Track i
 Synthwave und Darkwave, also genau dort, wo die Prüfungen fielen. In Dark Psy, Psycore, Hi-Tech, Tekk und Techno bleibt der
 Bass-Bogen, wie er in 1.67 gebaut wurde.
 
+## Neu in Version 1.96 – alle Schwingungsformen gleich laut
+
+Eine Messung, die lange offen war: Wie laut ist eigentlich jede der 36 Synth-Sorten (Welle × Klangfarbe × Biss)? Nachgemessen
+durch den Kern, je fünf Sekunden Melodie allein, liegen sie **3,4 dB** auseinander – und das fast ganz an der Welle:
+Rechteck im Mittel −12,4 dB, Sinus −13,3, Dreieck −14,0, Säge −14,5. Die Normierung im Kern gleicht die Obertöne aus, nicht
+die wirkliche Lautstärke. Ein Wurf mit Säge-Lead war damit leiser als derselbe Wurf mit Rechteck-Lead, ohne dass das jemand
+so gewollt hätte.
+
+Jetzt bekommt jede Welle ihren Ausgleich (Säge +0,9 dB, Dreieck +0,5, Sinus −0,2, Rechteck −1,1). Die Summe bleibt gleich,
+der Würfel wird fair: Welche Welle kommt, entscheidet über die Farbe – nicht mehr über die Lautstärke.
+
 ## Neu in Version 1.95 – eine Steigerung zum Schluss
 
 - **Neue Überraschung „Schluss höher".** Der letzte Drop steht einen Ganzton oder eine kleine Terz höher als der Rest –
