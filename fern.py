@@ -8,10 +8,16 @@ Der Server läuft in einem eigenen Faden und fasst die Maschine nie selbst an: B
 die Oberfläche bei jedem Bild abarbeitet; der Stand wird viermal je Sekunde von der Oberfläche bereitgelegt.
 Es gibt keine Befehle, die Dateien oder das System berühren – außer dem WLAN-Wechsel (Seite „WLAN“: Netz wählen,
 Passwort mit der Handy-Tastatur), der wie am Gerät über netz.Verwalter im Hintergrund läuft.
+
+Ab 1.99 mit PIN: Im WLAN eines Veranstaltungsorts konnte sonst jeder die Musik stoppen. Das Handy fragt einmal danach und
+merkt sie sich. Sie steht am Gerät (MENU → Gerät → Fernbedienung am Handy), dort lässt sie sich auch abschalten.
 """
+import hmac
 import json
 import os
+import random
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import eingang
@@ -23,6 +29,70 @@ import netzwahl
 
 PORT = int(os.environ.get("TM_FERN_PORT", "8085"))
 _server = None
+
+# ---- Zugang (ab 1.99) ---------------------------------------------------------------------------------------------
+ZUGANG = ("pin", "frei", "aus")
+ZUGANG_TEXT = {"pin": "mit PIN", "frei": "ohne PIN", "aus": "aus"}
+LOKAL = ("127.0.0.1", "::1")                                 # das Gerät selbst braucht keine PIN
+VERSUCHE, SPERRE_SEK = 5, 30.0
+_falsch = {}                                                 # Adresse → [Fehlversuche, gesperrt bis]; je Handy, damit niemand die anderen aussperrt
+_falsch_schloss = threading.Lock()
+
+
+def zugang(app):
+    v = app.e.get("fern_zugang", "pin")
+    return v if v in ZUGANG else "pin"
+
+
+def pin_sicher(app, neu=False):
+    """Die PIN – beim ersten Mal gewürfelt und gespeichert."""
+    p = str(app.e.get("fern_pin") or "")
+    if neu or len(p) != 4 or not p.isdigit():
+        p = f"{random.SystemRandom().randrange(10000):04d}"
+        app.e["fern_pin"] = p
+        app.einst_speichern()
+        with _falsch_schloss:
+            _falsch.clear()
+    return p
+
+
+def pruefen(app, adresse, pin):
+    """Darf diese Anfrage? → (True, 0) oder (False, Sekunden bis zum nächsten Versuch). Ohne PIN zählt sie nicht als Fehlversuch."""
+    z = zugang(app)
+    if z == "aus":
+        return adresse in LOKAL, 0
+    if z == "frei" or adresse in LOKAL:
+        return True, 0
+    jetzt = time.monotonic()
+    with _falsch_schloss:
+        n, bis = _falsch.get(adresse, (0, 0.0))
+        if jetzt < bis:
+            return False, int(bis - jetzt) + 1
+        if not pin:
+            return False, 0
+        if hmac.compare_digest(str(pin).encode("utf-8", "replace"), str(app.e.get("fern_pin") or "----").encode()):
+            _falsch.pop(adresse, None)
+            return True, 0
+        n += 1
+        if len(_falsch) > 200:
+            _falsch.clear()
+        _falsch[adresse] = (0, jetzt + SPERRE_SEK) if n >= VERSUCHE else (n, 0.0)
+        return False, int(SPERRE_SEK) if n >= VERSUCHE else 0
+
+
+def menue_zeile(app):
+    """Die Zeile im Menü (Gerät): drehen = mit PIN / ohne PIN / aus, antippen = Adresse und PIN zeigen."""
+    def dreh(d):
+        app.e["fern_zugang"] = ZUGANG[(ZUGANG.index(zugang(app)) + (1 if d >= 0 else -1)) % len(ZUGANG)]
+        app.einst_speichern()
+
+    def wert():
+        return ZUGANG_TEXT[zugang(app)] + (f" · {pin_sicher(app)}" if zugang(app) == "pin" else "")
+
+    def zeigen():
+        app.melde("Fernbedienung am Handy ist aus" if zugang(app) == "aus" else
+                  f"Am Handy öffnen: {netzwahl.fern_adresse(app)}{netzwahl.fern_pin(app)}", 8)
+    return {"text": "Fernbedienung am Handy (antippen = Adresse zeigen)", "wert": wert, "dreh": dreh, "ok": zeigen}
 
 
 def stand(app):
@@ -108,6 +178,8 @@ def starten(app):
     if _server is not None or os.environ.get("TM_KEINE_FERN"):
         return
 
+    pin_sicher(app)
+
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):
             pass
@@ -120,6 +192,15 @@ def starten(app):
             self.end_headers()
             self.wfile.write(daten)
 
+        def _darf(self):
+            """PIN aus dem Kopf „X-Pin“ (die Seite) oder ?pin=… (das Protokoll als Link). Sonst 401 – die Seite fragt dann danach."""
+            frage = self.path.partition("?")[2]
+            pin = self.headers.get("X-Pin") or next((t[4:] for t in frage.split("&") if t.startswith("pin=")), "")
+            ok, warte = pruefen(app, self.client_address[0], pin)
+            if not ok:
+                self._raus(401, "application/json", json.dumps({"pin": zugang(app) == "pin", "aus": zugang(app) == "aus", "falsch": bool(pin), "warte": warte}).encode())
+            return ok
+
         def do_GET(self):
             weg = self.path.split("?", 1)[0]
             if weg in ("/", "/index.html"):
@@ -128,6 +209,8 @@ def starten(app):
                         return self._raus(200, "text/html; charset=utf-8", f.read())
                 except OSError:
                     return self._raus(500, "text/plain", b"fern.html fehlt")
+            if not self._darf():
+                return
             if weg == "/protokoll":                              # für die Fehlersuche: am Handy öffnen, kopieren, schicken
                 return self._raus(200, "text/plain; charset=utf-8", app.protokoll_text(120).encode("utf-8"))
             if weg == "/api/wlan":                               # nur lesen – Passwörter kommen hier nie vor
@@ -141,7 +224,10 @@ def starten(app):
                 n = int(self.headers.get("Content-Length", 0))
                 if self.path.split("?", 1)[0] != "/api/tun" or not 0 < n < 2048:
                     raise ValueError
-                b = json.loads(self.rfile.read(n).decode("utf-8"))
+                roh = self.rfile.read(n)                     # erst lesen, dann prüfen – sonst reißt die Verbindung beim Absagen ab
+                if not self._darf():
+                    return
+                b = json.loads(roh.decode("utf-8"))
                 if not isinstance(b, dict):
                     raise ValueError
                 app.fern_q.append(b)

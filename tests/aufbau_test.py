@@ -266,6 +266,20 @@ for _stil in generator.STIL_NAMEN:
               f"{_stil}: in der zweiten Hälfte des Aufbaus steht Melodie (Plätze ohne: "
               f"{[n for n in generator.AUFBAU_PLAETZE if n not in _mel]})")
 
+print()
+print("7. Nie zwei Aufbauten hintereinander (ab 1.99)")
+# Auch zwei verschiedene nicht: Man hört zweimal „jetzt kommt's". Dub ist ausgenommen – dort heißen die Plätze 9 und 12
+# „Hall-Fahne" und „Filter-Fahrt" und sind Mischpult-Zustände, keine Aufbauten.
+for _stil in generator.STIL_NAMEN:
+    if _stil == "Dub":
+        continue
+    _zwei = []
+    for _saat in range(1, 41 if _stil == "Dubstep" else 13):
+        _k = generator.erzeugen(_stil, saat=_saat)["kette"]
+        if any(a in generator.AUFBAU_PLAETZE and b in generator.AUFBAU_PLAETZE for a, b in zip(_k, _k[1:])):
+            _zwei.append(_saat)
+    pruef(not _zwei, f"{_stil}: kein Wurf mit zwei Aufbauten hintereinander {_zwei or ''}")
+
 if fehler:
     print(f"{len(fehler)} Fehler:")
     for f in fehler:

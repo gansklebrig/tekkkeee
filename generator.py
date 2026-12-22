@@ -3385,6 +3385,10 @@ def vier_takte(stil):
 # (Schalter für den Beleg: Mit TM_AUFBAU_VIER=0 – zusammen mit demselben Schalter in melodie.py – würfelt das Programm
 #  wieder wie 1.92. So lässt sich zeigen, dass die 216 Würfe der Noten-Referenz Wert für Wert dieselben sind.)
 LA = 64                    # vier Takte – so lang ist ein Aufbau-Muster (das Datenmodell lässt höchstens das zu)
+# Ab 1.99 ganz aus: Seit 1.93 trugen nur noch Stile ohne den langen Aufbau (Dubstep) die zweite Stufe – 11 von 60 Dubstep-Würfen
+# hatten dadurch zwei Aufbauten direkt hintereinander (an 14 Stellen). Dass es zwei verschiedene waren, ändert nichts: Man hört zweimal „jetzt
+# kommt's“. Nutzer-Regel: entweder ein längerer oder ein kurzer Aufbau, nie zwei. (TM_AUFBAU_ZWEI=1 = wie 1.98, für den Beleg)
+AUFBAU_ZWEI_AN = os.environ.get("TM_AUFBAU_ZWEI", "0") == "1"
 AUFBAU_ZWEI = {"techno": 0.7, "welle": 0.65, "ruhig": 0.6, "tekk": 0.5, "psy": 0.45, "core": 0.4, "hiphop": 0.45, "dub": 0.0}
 
 _ERSATZ = {"N": "H", "H": "N", "B": "N", "G": "V", "V": "G", "O": "N", "I": "N", "A": "Z", "Z": "A", "T": "N", "L": "N"}
@@ -3588,7 +3592,7 @@ def liedform(stil, stimmung="Klassisch", ab_position=0, projekt=None, saat=None,
                 # lang war. Jetzt ist er vier Takte lang und steigt über seine ganze Länge durch. Zwei davon hintereinander
                 # ergäben acht Takte mit einem Einbruch in der Mitte – gemessen in Ambient-Techno „Falscher Drop“:
                 # 6,2 → 7,8 → 20,4 → 23,8 → 11,9 → 13,7 → 15,3 → 16,7. Genau das, was der Nutzer gemeldet hat.
-                if (not vier_takte(stil) and not schon and andere != m
+                if (AUFBAU_ZWEI_AN and not vier_takte(stil) and not schon and andere != m
                         and r_zwei.random() < AUFBAU_ZWEI.get(bau_familie(stil), 0.0)):
                     # Die dünnere Stufe steht vorn (gemessen an den Mustern, wie sie jetzt dastehen – Melodie und Bass-Bogen
                     # kommen erst danach). Stünde die dichtere vorn, fiele der Aufbau in seiner Mitte ab.

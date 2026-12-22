@@ -22,7 +22,12 @@
   select { font:inherit; color:var(--tx); background:var(--karte2); border:1px solid var(--linie); border-radius:10px; padding:12px 8px; flex:1; }
   #info { color:var(--gold2); font-weight:700; } #weg { color:var(--rot); font-size:13px; min-height:18px; }
   .pegel { height:3px; background:var(--gold); border-radius:2px; margin-top:5px; width:0; }
+  #pin_wand { display:none; position:fixed; inset:0; z-index:9; background:var(--bg); flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:20px; text-align:center; }
+  #pin_feld { font:inherit; font-size:34px; letter-spacing:.35em; text-align:center; width:200px; padding:12px 0 12px .35em; color:var(--gold2); background:var(--karte2); border:1px solid var(--gold); border-radius:12px; }
 </style></head><body>
+<div id="pin_wand"><b id="pin_text" style="font-size:20px;color:var(--gold2)"></b>
+<div id="pin_eingabe"><input id="pin_feld" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="PIN"><button id="pin_ok" class="gruen" style="display:block;width:200px;margin:12px auto 0">✓ Weiter</button>
+<p class="klein" style="font-size:14px;max-width:300px">Die PIN steht am Gerät: MENU → Gerät → Fernbedienung am Handy. Dieses Handy merkt sie sich.</p></div></div>
 <div class="zeile" style="justify-content:space-between"><div><span id="info" style="width:auto">Tekk-Maschine</span></div><div id="weg"></div></div>
 <div class="kopf"><button class="gross" id="play">Start</button><button class="gross" id="ueb">Übergang</button></div>
 <div class="zeile"><span>Tempo</span><button data-bpm="-5">−5</button><button data-bpm="-1">−1</button><b id="bpm" style="flex:1;text-align:center;font-size:22px;color:var(--gold2)">–</b><button data-bpm="1">+1</button><button data-bpm="5">+5</button></div>
@@ -69,7 +74,31 @@
 const $ = id => document.getElementById(id);
 const LIVE = { fill:'Fill', build:'Aufbau', stutter:'Stotter', break:'Break', drums:'Drums weg', melodie:'Melodie weg' };
 let st = null, fass = {}, stile = '';
-function tun(c, v, mehr) { fetch('/api/tun', { method:'POST', body: JSON.stringify(Object.assign({ c, v }, mehr || {})) }).catch(() => {}); setTimeout(holen, 120); }
+// PIN (ab 1.99): einmal eingeben, das Handy merkt sie sich. Antwortet das Gerät mit 401, erscheint das Eingabefeld.
+let pin = ''; try { pin = localStorage.getItem('tekk_pin') || ''; } catch (e) {}
+let pinZeit = 0;
+async function ruf(weg, mehr) {
+  const mit = pin;
+  const r = await fetch(weg, Object.assign({ headers: mit ? { 'X-Pin': mit } : {} }, mehr || {}));
+  if (r.status !== 401) { $('pin_wand').style.display = 'none'; return r; }
+  const a = await r.json();
+  if (a.falsch && mit === pin) { pin = ''; try { localStorage.removeItem('tekk_pin'); } catch (e) {} $('pin_feld').value = ''; }
+  if (a.warte) pinZeit = Date.now() + a.warte * 1000;
+  $('pin_eingabe').style.display = a.aus ? 'none' : '';
+  if (a.aus) $('pin_text').textContent = 'Die Fernbedienung ist am Gerät ausgeschaltet.';
+  else if (a.warte) $('pin_text').textContent = 'Zu oft falsch – noch ' + a.warte + ' s warten.';
+  else if (a.falsch) $('pin_text').textContent = 'Die PIN stimmt nicht.';
+  else if (Date.now() > pinZeit && /warten|ausgeschaltet/.test($('pin_text').textContent) || !$('pin_text').textContent) $('pin_text').textContent = 'PIN eingeben';
+  $('pin_wand').style.display = 'flex';
+  throw new Error('pin');
+}
+function pinSetzen() {
+  const w = $('pin_feld').value.trim();
+  if (!/^[0-9]{4}$/.test(w)) { $('pin_text').textContent = 'Die PIN hat vier Ziffern.'; return; }
+  pin = w; try { localStorage.setItem('tekk_pin', w); } catch (e) {}
+  holen();
+}
+function tun(c, v, mehr) { ruf('/api/tun', { method:'POST', body: JSON.stringify(Object.assign({ c, v }, mehr || {})) }).catch(() => {}); setTimeout(holen, 120); }
 function knopf(eltern, i, text, klasse, klick, unter) {
   let b = eltern.children[i];
   if (!b) { b = document.createElement('button'); eltern.appendChild(b); b.onclick = () => klick(i); }
@@ -116,8 +145,8 @@ function zeigen(d) {
   if (document.activeElement !== $('stil')) $('stil').value = d.stil;
 }
 async function holen() {
-  try { const r = await fetch('/api/stand'); zeigen(await r.json()); $('weg').textContent = ''; }
-  catch (e) { $('weg').textContent = 'keine Verbindung zur Tekk-Maschine'; }
+  try { const r = await ruf('/api/stand'); zeigen(await r.json()); $('weg').textContent = ''; }
+  catch (e) { $('weg').textContent = e.message === 'pin' ? '' : 'keine Verbindung zur Tekk-Maschine'; }
 }
 $('play').onclick = () => tun(st && st.spielt ? 'stop' : 'play');
 $('ueb').onclick = () => tun('ueb'); $('laut').onclick = () => tun('laut'); $('kette').onclick = () => tun('kette');
@@ -130,6 +159,7 @@ document.querySelectorAll('[data-bpm]').forEach(b => b.onclick = () => tun('bpm'
 for (const k of ['filter', 'vol']) { const e = $(k); e.oninput = () => { fass[k] = true; tun(k, +e.value); }; e.onchange = () => { fass[k] = false; }; }
 $('m_an').onclick = () => tun('master', 'an', { an: !(st && st.master && st.master.an) });
 for (const k of ['waerme', 'breite', 'synth_hell']) { const e = $('m_' + k); e.oninput = () => { fass['m_' + k] = true; tun('master', k, { x: +e.value }); }; e.onchange = () => { fass['m_' + k] = false; }; }
+$('pin_ok').onclick = pinSetzen; $('pin_feld').oninput = () => { if ($('pin_feld').value.length === 4) pinSetzen(); };
 setInterval(holen, 400); holen();
 // ---- WLAN ----
 let wlanWahl = null, wlanUhr = null;
@@ -159,7 +189,7 @@ function wlanZeigen(d) {
   });
 }
 async function wlanHolen() {
-  try { const r = await fetch('/api/wlan'); wlanZeigen(await r.json()); } catch (e) { $('wlan_stand').textContent = 'keine Verbindung zur Tekk-Maschine (anderes Netz?)'; }
+  try { const r = await ruf('/api/wlan'); wlanZeigen(await r.json()); } catch (e) { $('wlan_stand').textContent = 'keine Verbindung zur Tekk-Maschine (anderes Netz?)'; }
 }
 $('wlan').addEventListener('toggle', () => {
   clearInterval(wlanUhr);

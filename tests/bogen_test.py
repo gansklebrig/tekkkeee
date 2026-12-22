@@ -289,6 +289,10 @@ def summe(p):
     1.97 ändert an der Referenz **nichts**: `generator.stil_finden` und `generator.leiter_finden` liefern für jeden
     gültigen Namen genau den Stil bzw. die Leiter von vorher – aufgelöst wird nur, was bis 1.96 still zu „Tekk“ wurde
     bzw. mitten im Wurf einen KeyError warf. `bogen["takte"]` ist eine Angabe für die Wurfkarte und geht in keinen Ton ein.
+
+    Ab 1.99 neu gezogen, weil Dubstep keinen zweistufigen Aufbau mehr hat (`generator.AUFBAU_ZWEI_AN`): zwei Aufbauten direkt
+    hintereinander, auch zwei verschiedene, sind genau das, was der Nutzer nicht will. Beleg: mit TM_AUFBAU_ZWEI=1 sind
+    **216 von 216** Würfen die von 1.98; ohne den Schalter ändern sich fünf, alle in Dubstep (Saat 1, 11 und 23).
     Mischpult, nicht auf eine einzige Note. Alle 216 Würfe bleiben Wert für Wert die von 1.95 – nachgemessen mit und ohne
     `TM_WELLE_AUSGLEICH`.
 

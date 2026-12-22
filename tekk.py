@@ -112,7 +112,9 @@ STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "mid
             "melodie_boegen": "bogen", "zweite_stimme": "drop",
             # Radio (ab 1.66): Sender, Abstand, wann gewechselt wird, Tonart/Tempo halten, nur gut Bewertetes
             "radio_sender": "alles", "radio_min": 5, "radio_wann": "teil", "radio_tonart": True,
-            "radio_tempo": "halten", "radio_nur_gut": False, "radio_eigene": []}        # (ab 1.44: Spielmethode der Melodie und zweite Stimme für neue Würfe)
+            "radio_tempo": "halten", "radio_nur_gut": False, "radio_eigene": [],
+            # Fernbedienung am Handy (ab 1.99): "pin" · "frei" (jeder im selben WLAN) · "aus"; die PIN würfelt fern.py beim ersten Start
+            "fern_zugang": "pin", "fern_pin": ""}        # (ab 1.44: Spielmethode der Melodie und zweite Stimme für neue Würfe)
 # Auftritts-Modus (ein Schalter fürs ganze Gerät): solange die Datei da ist – keine Update-Suche, keine Updates, nichts im Hintergrund.
 AUFTRITT_DATEI = os.environ.get("ZS_AUFTRITT", "/zynthian/zynthian-my-data/auftritt-modus")
 # Dauertest (das Gerät probt allein und drückt wahllos Tasten): die Marke wird alle 10 s erneuert und zählt 90 s.
@@ -3738,6 +3740,7 @@ class App:
               {"kopf": True, "text": "Gerät"},
               netzwahl.menue_zeile(self),
               bluetoothwahl.menue_zeile(self),
+              fern.menue_zeile(self),
               {"text": "Protokoll (was dem Ton zuletzt passiert ist)", "ok": self.protokoll_liste},
               {"text": "Fehlerberichte an GitHub (antippen = Test senden)", "wert": lambda: self.spaet_wert("bericht", self.bericht_text), "ok": self.bericht_test},
               {"text": "Bewertungen mitsenden – hilft, den Würfel zu verbessern (antippen = jetzt senden)", "wert": janein("bewertungen_senden"), "dreh": schalter("bewertungen_senden", False),

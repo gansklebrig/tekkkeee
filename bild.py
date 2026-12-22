@@ -63,13 +63,18 @@ def schrift(groesse, fett=False):
 
 
 def text(ziel, s, groesse, pos, farbe=CHAMP, anker="mitte", fett=False, max_b=None):
-    """pos in Bildpunkten (schon skaliert). max_b kürzt mit …"""
+    """pos in Bildpunkten (schon skaliert). Passt der Text nicht in max_b, wird er erst etwas kleiner (bis drei Viertel, nie unter
+    Größe 8) und nur dann mit … gekürzt (ab 1.99 – vorher hieß es „App Füh…“, obwohl eine Stufe kleiner alles hingepasst hätte)."""
     s = str(s)
     key = (s, int(groesse), farbe, fett, max_b)
     t = _cache.get(key)
     if t is None:
         f = schrift(groesse, fett)
         if max_b:
+            g = int(groesse)
+            while f.size(s)[0] > max_b and g > max(8, int(groesse * 0.75)):
+                g -= 1
+                f = schrift(g, fett)
             while len(s) > 1 and f.size(s)[0] > max_b:
                 s = s[:-2] + "…"
         t = f.render(s, True, farbe)
@@ -81,6 +86,23 @@ def text(ziel, s, groesse, pos, farbe=CHAMP, anker="mitte", fett=False, max_b=No
             (int(pos[0]), int(pos[1])))
     ziel.blit(t, r)
     return r
+
+
+def umbrechen(s, groesse, breite, zeilen=3):
+    """Text in höchstens `zeilen` Zeilen brechen → Liste. Was dann noch übersteht, kürzt `text` mit … in der letzten Zeile."""
+    f = schrift(groesse)
+    erg, zeile = [], ""
+    worte = str(s).split()
+    for i, w in enumerate(worte):
+        neu = (zeile + " " + w).strip()
+        if zeile and f.size(neu)[0] > breite:
+            erg.append(zeile)
+            if len(erg) == zeilen - 1:
+                return erg + [" ".join(worte[i:])]
+            zeile = w
+        else:
+            zeile = neu
+    return erg + ([zeile] if zeile else [])
 
 
 def kasten(ziel, farbe, rect, radius=6, rand=0):

@@ -50,6 +50,11 @@ def fern_adresse(app):
     return f"http://{ip}:{FERN_PORT}" if ip else f"die IP-Adresse des Zynthian, Port {FERN_PORT}"
 
 
+def fern_pin(app):
+    """„ · PIN 1234“, solange die Fernbedienung eine verlangt (ab 1.99)."""
+    return f" · PIN {app.e.get('fern_pin')}" if app.e.get("fern_zugang", "pin") == "pin" and app.e.get("fern_pin") else ""
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Die Zeile im Menü
 # ---------------------------------------------------------------------------------------------------------
@@ -202,7 +207,7 @@ class WlanListe(B.Liste):
         ip = st.get("ip") or ""
         z.append({"text": f"IP-Adresse  {ip}" if ip else "IP-Adresse: noch keine", "groesse": 24 if ip else 16, "farbe": B.GOLD2 if ip else B.TX2,
                   "wert": (lambda: f"Handy: {ip}:{FERN_PORT}") if ip else None, "kennung": "ip",
-                  "ok": lambda: app.melde(f"Fernbedienung am Handy: {fern_adresse(app)} (zynthian.local geht am Handy oft nicht)", 6)})
+                  "ok": lambda: app.melde(f"Fernbedienung am Handy: {fern_adresse(app)}{fern_pin(app)} (zynthian.local geht am Handy oft nicht)", 6)})
         e = v.ergebnis
         if v.arbeit == "verbindet":
             z.append({"text": f"verbindet mit „{v.ziel}“ …", "farbe": B.GOLD, "kennung": "ergebnis"})
@@ -559,7 +564,7 @@ class Tastatur:
         if self.meldung[0]:
             B.text(s, self.meldung[0], 13, (rahmen.x + S(14), y + S(10)), self.meldung[1], "links", max_b=S(750))
         else:
-            B.text(s, f"Leichter: am Handy über die Fernbedienung ({fern_adresse(app)}) → WLAN · Regler 1 Taste · Regler 2 / ▲▼ Reihe · SEL tippt",
+            B.text(s, f"Leichter: am Handy über die Fernbedienung ({fern_adresse(app)}{fern_pin(app)}) → WLAN · Regler 1 Taste · Regler 2 / ▲▼ Reihe · SEL tippt",
                    11, (rahmen.x + S(14), y + S(10)), B.TX2, "links", max_b=S(750))
 
 

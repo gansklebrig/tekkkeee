@@ -967,6 +967,24 @@ app.taste("F3", False)
 foto("25-muster-arten")
 app.mseite = 1
 foto("26-lied")
+# Meldungen (ab 1.99): Tempo, Variation und Ton-Feld bleiben sichtbar, lange Meldungen brechen um statt abgeschnitten zu werden
+import bild as _B  # noqa: E402
+app.toast = ("", 0.0)
+app.toast_tipp = None
+app.echo = ("", (0, 0, 0), 0.0)
+import ansichten as _AN  # noqa: E402
+_AN.zeichnen(app)
+_vor = app.s.copy()
+app.melde("Neuer Track: Tekk 760582 · Klassisch · Bauart Langer Atem · Melodie: Oktav-Hook · Bögen Steigerung", 5)
+_AN.zeichnen(app)
+_rechts = [pygame.Rect(app.x0 + _B.S(a_), app.y0 + _B.S(2), _B.S(b_), _B.S(28)) for a_, b_ in ((4, 114), (466, 30), (594, 200))]
+pruef(all(pygame.image.tobytes(_vor.subsurface(r_), "RGB") == pygame.image.tobytes(app.s.subsurface(r_), "RGB") for r_ in _rechts),
+      "eine Meldung lässt Start, Tempo, Variation und Ton-Feld frei")
+foto("26b-meldung-lang")
+_zl = _B.umbrechen(app.toast[0], 13, _B.S(236), 4)
+pruef(" ".join(_zl) == app.toast[0] and all(_B.schrift(13).size(z_)[0] <= _B.S(240) for z_ in _zl), f"lange Meldung steht ganz da ({len(_zl)} Zeilen)")
+pruef(_B.umbrechen("ein", 13, 100) == ["ein"] and _B.umbrechen("", 13, 100) == [] and len(_B.umbrechen("wort " * 90, 13, _B.S(236), 4)) == 4, "Umbruch: kurz, leer, viel zu lang")
+app.toast = ("", 0.0)
 app.mseite = 2
 foto("27-mehr")
 app.mseite = 0

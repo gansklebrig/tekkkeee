@@ -136,7 +136,7 @@ Delay, Hall und Pump-Zeit als Schieber.
 
 ## Vom Handy bedienen
 
-Im selben WLAN `http://<Adresse des Zynthian>:8085` öffnen (die Zynthian-Zentrale verlinkt dorthin, solange die
+Im selben WLAN `http://<Adresse des Zynthian>:8085` öffnen und einmal die PIN eingeben (MENU → Gerät → Fernbedienung am Handy; die Zynthian-Zentrale verlinkt dorthin, solange die
 Tekk-Maschine läuft): Start/Stop, Übergang, Tempo, Muster, Spuren stumm, Szenen, Live-Effekte zum Festhalten, Filter,
 Lautstärke, Würfeln. Ganz unten: **WLAN** – Netz wählen und das Passwort mit der Handy-Tastatur eingeben (siehe
 „WLAN und Netzwerk“). Sonst kann die Seite nichts am System ändern.
@@ -3880,6 +3880,19 @@ Dazu zwei kleinere Berichtigungen:
 
 - **Eine Tonleiter, die es nicht gibt, bricht keinen Wurf mehr ab.** Vorher gab es mitten im Würfeln einen Fehler; jetzt würfelt
   das Stück seine Leiter selbst, und „moll“ findet auch „Moll“.
+
+## Neu in Version 1.99 – PIN fürs Handy, ruhigere Anzeige, ein Aufbau statt zwei
+
+- **Fernbedienung am Handy mit PIN.** Bisher konnte jeder im selben WLAN mitsteuern, auch die Musik stoppen. Jetzt fragt die
+  Seite einmal nach einer vierstelligen PIN und merkt sie sich auf diesem Handy. Sie steht am Gerät unter **MENU → Gerät →
+  Fernbedienung am Handy**. Regler drehen stellt um: mit PIN · ohne PIN · aus. Nach fünf falschen Versuchen macht dieses Handy
+  30 Sekunden Pause, die anderen nicht.
+- **Meldungen verdecken nichts Wichtiges mehr.** Sie stehen oben zwischen Takt-Quelle und Variation. Start, Tempo, Variation und
+  „KEIN TON“ bleiben sichtbar. Lange Meldungen brechen um, statt abgeschnitten zu werden.
+- **Weniger „…“.** Passt eine Beschriftung nicht, wird sie erst etwas kleiner und nur im Notfall gekürzt („App führt“ statt
+  „App Füh…“). Der Radio-Knopf auf der Lied-Seite liegt nicht mehr über D3 und D4.
+- **Dubstep: nie zwei Aufbauten hintereinander.** 11 von 60 Würfen hatten das noch, weil Dubstep als einziger Stil den alten
+  zweistufigen Aufbau behalten hatte. Alle anderen Stile würfeln Note für Note wie in 1.98.
 
 ## Neu in Version 1.98 – drei Angaben, die nicht stimmten
 

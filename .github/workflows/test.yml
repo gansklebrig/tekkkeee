@@ -66,6 +66,8 @@ jobs:
         run: python3 tests/bassbogen_test.py
       - name: Ungerade Phrasen und Groove je Charakter (Schnitt des Bogens, Versatz nur auf Snare/Hats/Percussion, Speichern und Laden)
         run: python3 tests/schnitt_test.py
+      - name: Fernbedienung am Handy (PIN, Fehlversuche, ohne PIN, aus)
+        run: python3 tests/fern_test.py
       - name: Aufbau (gewürfelte Teil-Längen, Halbzeit und Loch)
         run: python3 tests/aufbau_test.py
       - name: Tonleitern, Modi und Teile ohne Melodie (Stufen, Akkordtöne, Gewichte je Stil, Charakter zieht, Stille statt Melodie)

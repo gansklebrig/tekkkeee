@@ -141,14 +141,16 @@ def zeichnen(app):
     if hilfe_art == "wegweiser" and app.liste is None and not app.hilfe and not ST.karte_sichtbar(app):
         erklaer_blase(app)
     if app.toast[0] and time.monotonic() < app.toast[1] and app.liste is None:
-        f = B.schrift(15)
-        w = min(app.b - S(40), f.size(app.toast[0])[0] + S(36))
-        r = pygame.Rect((app.b - w) // 2, app.y0 + S(4), w, S(32))
-        B.kasten(s, (52, 38, 20), r, 16)
-        B.kasten(s, B.GOLD, r, 16, 1)
-        B.text(s, app.toast[0], 15, r.center, B.GOLD2, max_b=w - S(20))
+        # Ab 1.99 steht die Meldung zwischen Takt-Quelle und Variation: Start, Tempo, Variation und „KEIN TON“ bleiben immer
+        # sichtbar. Dafür darf sie bis zu vier Zeilen haben – lange Meldungen wurden vorher abgeschnitten.
+        zeilen_ = B.umbrechen(app.toast[0], 13, S(236), 4)
+        r = pygame.Rect(app.x0 + S(204), basis + S(4), S(256), S(max(42, 10 + 17 * len(zeilen_))))
+        B.kasten(s, (52, 38, 20), r, 12)
+        B.kasten(s, B.GOLD, r, 12, 1)
+        for i_, z_ in enumerate(zeilen_):
+            B.text(s, z_, 13, (r.centerx, r.centery + S(17) * (i_ - (len(zeilen_) - 1) / 2)), B.GOLD2, max_b=S(240))
         if getattr(app, "toast_tipp", None):                    # antippbar (↶ = rückgängig): etwas größere Fläche, damit der Finger sie trifft
-            B.kasten(s, B.GLUT, r, 16, 2)
+            B.kasten(s, B.GLUT, r, 12, 2)
             app.zonen.neu(r.inflate(S(10), S(14)), tipp=lambda q: (app.toast_tipp or (lambda: None))())
     elif app.echo[0] and not ST.karte_sichtbar(app):          # auch im Menü: zeigt, was eine durchgereichte Taste ausgelöst hat
         alt = time.monotonic() - app.echo[2]                   # Tasten-Echo: kleiner als eine Meldung, in der Farbe der Taste, blendet aus
@@ -513,7 +515,7 @@ def klang_ansicht(app):
     r = _r(app, x, 372, kb - 4, 52)
     knopf(app, r, "", tipp=lambda q: app.fest_schalten(), aktiv=fest, farbe=B.GOLD)
     B.text(s, "fest", 12, (r.centerx, r.centery - S(6)), (255, 250, 240) if fest else B.CHAMP, fett=fest)
-    B.text(s, "beim Würfeln", 7, (r.centerx, r.centery + S(11)), (60, 40, 10) if fest else B.TX2, max_b=r.w - S(2))
+    B.text(s, "bleibt", 9, (r.centerx, r.centery + S(11)), (60, 40, 10) if fest else B.TX2, max_b=r.w - S(2))
     if daumen:
         urteil = geschmack.urteil(app.spur_kennung() or "")
         for j, (zeichen, farbe, tun, an) in enumerate((("+", B.GRUEN, app.daumen_hoch, urteil == "gut"), ("–", B.ROT, app.daumen_runter, False))):
@@ -1266,7 +1268,7 @@ def spielen(app):
         B.text(s, M.MUSTER_NAMEN[i], 20, (r.x + S(26), r.y + S(20)), B.CHAMP if not leer else B.LINIE, fett=True)
         if not leer:
             if i < len(titel):
-                B.text(s, str(titel[i]), 11, (r.right - S(12), r.y + S(18)), B.TX2, "rechts", max_b=S(50))
+                B.text(s, str(titel[i]), 11, (r.right - S(12), r.y + S(18)), B.TX2, "rechts", max_b=r.w - S(60))
             for t in range(M.NT):                              # kleine Vorschau: welche Spuren spielen
                 if any(p["muster"][i]["spuren"][t]):
                     pygame.draw.rect(s, B.SPUR_FARBEN[t], (r.x + S(8 + t * 10), r.bottom - S(16), S(8), S(8)), border_radius=2)
@@ -1319,7 +1321,7 @@ def spielen(app):
             name = app.F_EFFEKTE.get(key, "").split(" (")[0] if key else "–"
             if key == "stutter":
                 name += " " + M.STOTTER[app.e["stotter"] % len(M.STOTTER)][1]
-            B.text(s, name, 11, (r.x + S(50 if j else 34), r.centery), (255, 250, 240) if an else B.CHAMP, "links", max_b=r.w - S(54 if j else 38))
+            B.text(s, name, 11, (r.x + S(58 if j else 34), r.centery), (255, 250, 240) if an else B.CHAMP, "links", max_b=r.w - S(61 if j else 38))
             if key:
                 app.zonen.neu(r, down=lambda q, key=key: app.effekt_halten(key, True), up=lambda q, key=key: app.effekt_halten(key, False))
     # ---- unten: Würfeln und das Nötigste drumherum ----
@@ -1471,7 +1473,7 @@ def lied(app):
     B.text(s, "Mehr ▸", 17, (r.centerx, r.centery - S(8)), (255, 250, 240), fett=True)
     B.text(s, "Szenen · Schalter · Effekte", 9, (r.centerx, r.centery + S(14)), B.CHAMP, max_b=r.w - S(8))
     import radio as RA
-    knopf(app, _r(app, 596, 68, 92, 22), "Radio ▸" + (" ●" if RA.an(app) else ""),
+    knopf(app, _r(app, 596, 328, 92, 20), "Radio ▸" + (" ●" if RA.an(app) else ""),
           tipp=lambda q: app.radio_zeigen(), groesse=11, text_farbe=B.GRUEN if RA.an(app) else B.GOLD2)
     _seiten_punkte(app, 1, "Lied · ZS3 nochmal = Radio")
 
