@@ -11,7 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         api: [30, 34, 35]
-        app: ["1.78.110", "1.79.111"]
+        app: ["1.79.111"]
     steps:
       - uses: actions/checkout@v4
       - run: gh release download android-v${{ matrix.app }} -p Tekk-Maschine.apk -O app.apk
