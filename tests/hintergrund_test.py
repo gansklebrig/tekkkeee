@@ -66,11 +66,6 @@ def stand():
     return f"Vorrang {adj} · eingefroren {fr} von {len(p)}"
 
 
-def zeichnen(name):
-    with open(name, "wb") as f:
-        f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
-
-
 subprocess.run(["adb", "root"], capture_output=True)
 time.sleep(4)
 subprocess.run(["adb", "wait-for-device"])
@@ -95,20 +90,21 @@ ruhe, spielt = 0.0, False
 for versuch in range(40):
     time.sleep(8)
     vorne = sh("dumpsys window | grep mCurrentFocus").strip()
-    ruhe = last(5)
+    if versuch < 3:
+        ruhe = last(5)
     print(f"  Start {versuch}: vorne {vorne[-60:]} · Last {ruhe:.0f} %", flush=True)
     if PAKET not in vorne or "Not Responding" in vorne:
         sh("input keyevent KEYCODE_ENTER" if "Not Responding" in vorne else f"monkey -p {PAKET} -c android.intent.category.LAUNCHER 1")
         continue
-    if versuch < 5 or ruhe > 45:
+    if versuch < 3:
         continue
+    # Nach 45 s ohne Eingabe kommt das Ruhebild; der erste Tipp weckt dann nur. Also tippen, bis Ton da ist.
     sh(f"input tap {int(30 * dichte)} {int(24 * dichte)}")
-    time.sleep(8)
-    if last(5) > ruhe + 15:
+    time.sleep(6)
+    if klingt():
         spielt = True
         break
 time.sleep(12)
-zeichnen("/tmp/hg-spielt.png")
 vorn = last(15)
 print(f"Rechenlast: Ruhe {ruhe:.0f} % · spielt im Vordergrund {vorn:.0f} %")
 pruef(spielt and klingt(), "nach dem Tipp auf Start läuft die Musik (Android meldet Ton)")
@@ -145,11 +141,11 @@ grenze = 0.7                                   # eingefroren heißt: gar keine R
 if MESSEN:
     print("ERGEBNIS:", "spielt weiter" if min(werte) > grenze else f"verstummt nach etwa {werte.index(next(w for w in werte if w <= grenze)) * 20 + 5} s")
     sys.exit(0)
-pruef(min(werte) > grenze, f"{MIN:.0f} Minuten im Hintergrund: nie eingeschlafen (kleinste Last {min(werte):.1f} %)")
+pruef(min(werte) > grenze and klingt(), f"{MIN:.0f} Minuten im Hintergrund: nie eingeschlafen (kleinste Last {min(werte):.1f} %)")
 sh("input keyevent KEYCODE_SLEEP")
 time.sleep(5)
 dunkel = [last(20) for _ in range(4)]
-pruef(min(dunkel) > grenze, f"Bildschirm aus: spielt weiter (kleinste Last {min(dunkel):.1f} %)")
+pruef(min(dunkel) > grenze and klingt(), f"Bildschirm aus: spielt weiter (kleinste Last {min(dunkel):.1f} %)")
 sh("input keyevent KEYCODE_WAKEUP")
 sh("wm dismiss-keyguard")
 sitz = sh("dumpsys media_session")
@@ -162,9 +158,7 @@ time.sleep(8)
 pruef("isForeground=true" not in sh(f"dumpsys activity services {PAKET}"), "„Stopp“ in der Benachrichtigung beendet den Dienst")
 sh(f"monkey -p {PAKET} -c android.intent.category.LAUNCHER 1")
 time.sleep(8)
-zeichnen("/tmp/hg-gestoppt.png")
-aus = last(10)
-pruef(aus < (vorn + ruhe) / 2 + 3, f"… und die Musik steht (Last {aus:.0f} % statt {vorn:.0f} %)")
+pruef(not klingt(), "… und die Musik steht")
 absturz = sh("logcat -d -b crash")
 pruef(PAKET not in absturz, "kein Absturz" + (": " + absturz[:600] if PAKET in absturz else ""))
 print("\n" + (f"{len(fehler)} Fehler" if fehler else "Alles in Ordnung."))
