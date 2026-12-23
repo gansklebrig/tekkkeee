@@ -102,6 +102,7 @@ jobs:
           node tests/start_test.js http://127.0.0.1:8123/index.html
           node tests/start_messung.js http://127.0.0.1:8123/index.html 5 3 --pruefen
           node tests/ui_test.js http://127.0.0.1:8123/index.html /tmp/tekk-fotos 600 7
+          node tests/layout_test.js http://127.0.0.1:8123/index.html
           node tests/finger_test.js http://127.0.0.1:8123/index.html
           node tests/ton_test.js http://127.0.0.1:8123/index.html
           node tests/variation_test.js http://127.0.0.1:8123/index.html /tmp/tekk-fotos

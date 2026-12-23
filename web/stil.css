@@ -392,3 +392,26 @@ body.kernfehlt.wurf-wartet #wurf, body.kernfehlt.wurf-wartet .start-haupt { opac
   #leiste button { min-height: 38px; padding: 0 6px; font-size: 12px; }
   .padk { min-width: 62px; font-size: 10px; }
 }
+
+/* ---- „Spielen“ auf schmalen Bildschirmen (ab 1.78) ----
+   Spalten nie breiter als ihr Anteil: „1fr“ allein heißt „mindestens so breit wie der längste Text“ – damit drückten lange
+   Pad-Namen die Seite bei 360 px über den Rand und schoben sich quer bei 640×480 über die Variationen. */
+@media (max-width: 700px) {
+  .live { grid-template-columns: minmax(0, 1fr); }
+  .live .plaetze, .live .flaechen, .padfeld { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .live .plaetze button, .live .flaechen button, .pk { min-width: 0; overflow: hidden; }
+  .pk b { max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
+  .live-spiel, .live-muster, .padkopf .padname { min-width: 0; }
+}
+@media (max-width: 700px) and (orientation: landscape) { .live { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+/* Handheld quer: links die Variationen, rechts die Pads in zwei Reihen zu vier */
+@media (max-width: 700px) and (max-height: 540px) and (orientation: landscape) {
+  .live .plaetze button { padding: 2px 1px; }
+  .padkopf .chip { min-width: 34px; padding-left: 6px; padding-right: 6px; }
+  .padkopf .fxchip { min-width: 0; }
+  .padkopf .padname { font-size: 12px; flex-wrap: wrap; }
+  .pk b { font-size: 12px; }
+  .live .flaechen button { font-size: 12px; padding: 2px; }
+  .reihe.eng.mitkette { flex-wrap: wrap; }
+  .reihe.eng.mitkette .chip { flex: 1 0 calc(50% - 6px); font-size: 12px; }
+}

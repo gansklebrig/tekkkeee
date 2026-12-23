@@ -765,6 +765,14 @@ der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal e
 
 Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.
 
+## Neu in Fassung 1.78 (Kern 1.99) – „Spielen“ passt auf den Anbernic
+
+- **Anbernic RG353V (640×480):** Im Fenster „Spielen“ lagen die Pads über den Variationen. Jetzt stehen links die Variationen
+  und rechts die Pads in zwei Reihen zu vier.
+- **Schmale Handys (360 px):** Die vierte Spalte ragt nicht mehr über den Rand.
+- **Dubstep:** nie mehr zwei Aufbauten direkt hintereinander.
+- `tests/layout_test.js` prüft ab jetzt bei jedem Bau alle sechs Fenster in sieben Bildschirmgrößen.
+
 ## Neu in Fassung 1.76 (Kern 1.96) – der Aufbau ist vier Takte lang
 
 Wieder nur eines, dafür sieben Kern-Versionen: derselbe Würfel wie der Zynthian. An der Bedienung ändert sich nichts.
