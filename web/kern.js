@@ -312,10 +312,16 @@ async function tonRetten(grund) {
 }
 window.tekkTonStand = () => ({ heilungen: tonHeilungen, lebt: Math.round(performance.now() - tonLebt), ctx: ctx ? ctx.state : "–" });
 
+let huelleWeiss = false;
+window.tekkStopp = () => { if (T.spielt) A.spiel(); };      // „Stopp“ in der Benachrichtigung = derselbe Weg wie der Knopf (A steht in ui2.js)
 function zustand(z) {
   T.z = z;
   tonLebt = performance.now();                   // Lebenszeichen des Ton-Fadens (siehe tonWache)
   T.spielt = z[0] > 0.5;
+  if (T.spielt !== huelleWeiss) {                // die Android-Hülle hält die App im Hintergrund wach, solange Musik läuft (ab 1.79)
+    huelleWeiss = T.spielt;
+    try { if (window.Android && Android.spielt) Android.spielt(huelleWeiss); } catch (e) { /* Browser, ältere Hülle */ }
+  }
   T.pos = z[1] | 0;
   T.lauf = z[2] | 0;
   if (T.wechsel) wechselSchritt(z);

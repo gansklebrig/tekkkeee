@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Process;
 import android.os.SystemClock;
 import android.util.Log;
@@ -50,6 +52,15 @@ public class MainActivity extends Activity {
     private WebView web;
     private String wartenderText;
     private Aktualisierer update;
+    private volatile boolean spielt;                  // meldet die Seite bei jedem Wechsel (kern.js, zustand)
+    private boolean sichtbar;
+    private final Handler uhr = new Handler(Looper.getMainLooper());
+    private final Runnable dienstAus = new Runnable() {
+        @Override
+        public void run() {
+            if (!spielt) Weiterspielen.aus(MainActivity.this);
+        }
+    };
     private long erzeugtUm;                           // Start-Messung: wann onCreate begann (Uhr seit Gerätestart)
 
     @Override
@@ -64,7 +75,14 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);     // der Ton-Prozess bleibt auch unsichtbar wichtig
         setContentView(web);
+        Weiterspielen.anhalten = new Runnable() {
+            @Override
+            public void run() {
+                rufen("window.tekkStopp && window.tekkStopp()");
+            }
+        };
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -192,6 +210,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        sichtbar = true;
+        dienstPruefen();
         Aktualisierer.sichtbar = true;
         update.altesWegraeumen();
         update.suchen(true);                          // still, höchstens alle 6 Stunden; im WLAN wird schon vorgeladen
@@ -200,6 +220,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        sichtbar = false;
         Aktualisierer.sichtbar = false;
         web.evaluateJavascript("window.sichern && window.sichern(true)", null);   // Stand festhalten, falls Android die App beendet
     }
@@ -212,10 +233,29 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        uhr.removeCallbacks(dienstAus);
+        Weiterspielen.anhalten = null;
+        Weiterspielen.aus(this);
         if (web != null) {
             web.destroy();
         }
         super.onDestroy();
+    }
+
+    // ------------------------------------------------------------------ Weiterspielen im Hintergrund (ab 1.79)
+
+    /**
+     * Läuft Musik, läuft auch der Dienst. Gestartet wird er schon beim Abspielen und nicht erst beim Verlassen der App – aus
+     * dem Hintergrund erlaubt Android es nicht mehr. Aus geht er erst nach 20 s Stille: Baut der Ton-Wächter den Ton-Weg neu
+     * auf, steht die Musik kurz, und ein beendeter Dienst käme im Hintergrund nicht wieder.
+     */
+    private void dienstPruefen() {
+        uhr.removeCallbacks(dienstAus);
+        if (!spielt) {
+            uhr.postDelayed(dienstAus, 20000);
+        } else if (sichtbar) {
+            Weiterspielen.an(this);
+        }
     }
 
     // ------------------------------------------------------------------ Projekt-Dateien sichern und laden
@@ -238,6 +278,18 @@ public class MainActivity extends Activity {
         public String startZeiten() {
             long jetzt = SystemClock.elapsedRealtime();
             return "{\"prozess\":" + (jetzt - Process.getStartElapsedRealtime()) + ",\"erzeugt\":" + (jetzt - erzeugtUm) + "}";
+        }
+
+        // ---- Musik läuft / steht ----
+        @JavascriptInterface
+        public void spielt(boolean an) {
+            spielt = an;
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    dienstPruefen();
+                }
+            });
         }
 
         // ---- Update (Menü → Update) ----

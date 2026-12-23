@@ -29,6 +29,10 @@ QUELLEN = os.path.join(WURZEL, "android/app/src/main/java/de/tekk/maschine")
 ERLAUBT = {
     "android.permission.INTERNET",
     "android.permission.ACCESS_NETWORK_STATE",
+    # ab 1.79, damit die Musik nach dem Verlassen der App weiterläuft – alle drei ohne Rückfrage an den Nutzer:
+    "android.permission.FOREGROUND_SERVICE",
+    "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+    "android.permission.WAKE_LOCK",
 }
 # Diese hier machen aus einer seitlich installierten App einen Verdachtsfall – nie wieder eintragen:
 VERBOTEN = {
@@ -107,6 +111,12 @@ for ordner, _unter, dateien in os.walk(QUELLEN):
             if r in t:
                 gefunden.append(d + ": " + r)
 pruef(not gefunden, "kein Aufruf einer entfernten Methode mehr da" + (" (" + ", ".join(gefunden) + ")" if gefunden else ""))
+
+# 7. Die Musik läuft im Hintergrund weiter – und die App meldet sich trotzdem nicht als Musikplayer an
+#    (mit MediaSession oder Audio-Fokus würden sich Hörbuch und Tekk-Maschine gegenseitig anhalten – ausdrücklicher Nutzerwunsch)
+print("7. Weiterspielen im Hintergrund")
+pruef('android:foregroundServiceType="mediaPlayback"' in manifest and "startForeground(" in code, "der Dienst fürs Weiterspielen ist da")
+pruef(not re.search(r"MediaSession|requestAudioFocus|AudioFocusRequest|MediaStyle", code), "keine MediaSession, kein Audio-Fokus: Hörbuch und Musik laufen zusammen")
 
 print()
 if fehler:

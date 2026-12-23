@@ -6,6 +6,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- nur für die Update-Suche: neue Fassung von GitHub laden (im WLAN schon vorab) -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Weiterspielen, wenn man die App verlässt (ab 1.79, Weiterspielen.java). Alle drei gelten ohne Rückfrage. Nach
+         Benachrichtigungen fragt die App bewusst nicht: Auf Android 13+ spielt sie auch ohne sichtbare Benachrichtigung. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- KEIN REQUEST_INSTALL_PACKAGES (seit 1.74): eine seitlich installierte App, die andere Apps installieren darf, ist für
          Google Play Protect das Merkmal einer nachladenden Schadsoftware – daher kam die Warnung „könnte schädlich sein“.
          Die App legt die geladene Fassung nur noch in „Downloads“; installiert wird mit einem Tipp vom System selbst.
@@ -29,6 +34,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".Weiterspielen"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="true" />
 
     </application>
 </manifest>

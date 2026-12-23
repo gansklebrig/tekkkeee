@@ -765,6 +765,18 @@ der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal e
 
 Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.
 
+## Neu in Fassung 1.79 (Kern 1.100) – spielt weiter, ist lauter, kratzt nicht
+
+- **Die Musik läuft weiter, wenn du die App verlässt** – auch bei dunklem Bildschirm. Neuere Android-Versionen frieren eine
+  verlassene App nach kurzer Zeit ein; jetzt hält ein kleiner Dienst sie wach, solange Musik läuft. Steht die Musik 20 Sekunden,
+  geht er von selbst aus.
+- **Kein Musikplayer:** Die App meldet sich weiter nicht als Player an. Hörbuch, Podcast und Tekk-Maschine laufen nebeneinander.
+- Je nach Handy steht oben eine stille Benachrichtigung „Tekk-Maschine spielt“ mit einem Stopp-Knopf. Wischst du die App aus der
+  Liste der offenen Apps, ist auch die Musik aus.
+- **Rund 26 % lauter** (2 dB): „Auftritt“ steht jetzt bei −10 LUFS, „Zuhause“ bei −12, „Club“ bei −8.
+- **Kratzige Effekte sind neu gebaut:** Dub-Sirenen, Quetscher, Laser, Zaps und mehr.
+- `tests/hintergrund_test.py` prüft das Weiterspielen auf einem echten Android im Emulator.
+
 ## Neu in Fassung 1.78 (Kern 1.99) – „Spielen“ passt auf den Anbernic
 
 - **Anbernic RG353V (640×480):** Im Fenster „Spielen“ lagen die Pads über den Variationen. Jetzt stehen links die Variationen

@@ -26,6 +26,13 @@ except ImportError:                                # pragma: no cover (älterer 
     charakter = gedaechtnis = ueberraschung = None
 import klang                                       # noqa: E402
 import mastering                                   # noqa: E402
+
+# Am Handy 2 dB lauter als am Zynthian (ab 1.79) – das sind 26 % mehr. Der Zynthian geht mit Reserve in den Band-Mischer, das Handy
+# spielt direkt in Kopfhörer oder Box. Übersteuern kann nichts: Der Begrenzer hält −1 dB, tests/uebersteuerung_test.py im Zweig
+# main misst alle Stile mit genau diesen Werten. (Club nur 1 dB: das war schon die lauteste Stufe.)
+HANDY_LAUTER = {"zuhause": 2.0, "auftritt": 2.0, "club": 1.0}
+mastering.LAUTHEIT = [(k, n, v + HANDY_LAUTER.get(k, 0.0)) for k, n, v in mastering.LAUTHEIT]
+mastering.LAUT_WERT = {k: v for k, _, v in mastering.LAUTHEIT}
 import modell as M                                 # noqa: E402
 import presets as PR                               # noqa: E402
 import pads                                        # noqa: E402

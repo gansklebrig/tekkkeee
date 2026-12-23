@@ -108,7 +108,7 @@ function pruefe(ok, text) { geprueft++; console.log((ok ? "  ✓ " : "  ✗ ") +
     await p.screenshot({ path: `${fotos}/mastering-menue.png` });
     await p.click('#blatt [data-a="masterWert"][data-v="club"]');
     let w = await T("(window.__log.filter((x) => x.c === 'master').pop() || {}).w || []");
-    pruefe(w.some(([i, v]) => i === 1 && v === -9) && w.some(([i, v]) => i === 0 && v === 1), "Lautheit Club (−9 LUFS) geht an den Kern, Mastering an");
+    pruefe(w.some(([i, v]) => i === 1 && v === -8) && w.some(([i, v]) => i === 0 && v === 1), "Lautheit Club (−8 LUFS) geht an den Kern, Mastering an");
     await p.click('#blatt [data-a="masterAn"]');
     w = await T("(window.__log.filter((x) => x.c === 'master').pop() || {}).w || []");
     pruefe(w.some(([i, v]) => i === 0 && v === 0), "Mastering aus");

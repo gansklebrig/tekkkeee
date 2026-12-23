@@ -176,3 +176,29 @@ jobs:
             Installieren: unten auf **Tekk-Maschine.apk** tippen, herunterladen und öffnen – oder in Obtainium diese Repository-Adresse eintragen.
           files: Tekk-Maschine.apk
           make_latest: true
+
+  # Nach dem Bau: Spielt die App weiter, wenn man sie verlässt? (ab 1.79) Eigener Auftrag, damit der Emulator Platz hat.
+  hintergrund:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Tekk-Maschine-*
+          merge-multiple: true
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_3
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tests/hintergrund_test.py Tekk-Maschine.apk 5
