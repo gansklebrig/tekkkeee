@@ -94,6 +94,22 @@ def blende(x, ein=0.0, aus=0.05):
 KLAENGE = []
 
 
+def fein(bau, faktor=8):
+    """Einen Klang in achtfacher Auflösung rechnen und sauber herunterrechnen (ab 1.100).
+
+    Rechteck, Säge, FM und Zerre erzeugen Obertöne weit über 22 kHz. Bei einfacher Abtastrate klappen sie als schräge
+    Spiegelfrequenzen zurück ins Hörbare – das hört man als Kratzen. T, ph, saege, svf und env rechnen alle mit SR."""
+    global SR
+    from scipy import signal
+    alt = SR
+    SR = alt * faktor
+    try:
+        x = np.asarray(bau(), dtype=np.float64)
+    finally:
+        SR = alt
+    return signal.resample_poly(x, 1, faktor)
+
+
 def neu(name, x):
     KLAENGE.append((name, np.asarray(x, dtype=np.float64)))
 
@@ -137,28 +153,39 @@ def bauen():
     # ---------------- Psy: Zaps, Quetscher, Aliens ----------------
     for i in range(10):
         r = R(100 + i)
-        ln = r.uniform(0.08, 0.3)
-        t = T(ln)
-        oben, unten = r.uniform(3000, 9000), r.uniform(90, 500)
-        f = unten + (oben - unten) * np.exp(-t / (ln / r.uniform(4, 9)))
-        if i % 4 == 3:
-            f = f[::-1]                                             # jeder vierte fährt hoch statt runter
-        x = np.sin(ph(f)) + 0.3 * np.sign(np.sin(ph(f * 0.5)))
-        neu(f"psy Zap {i + 1}", blende(sat(x * env(t, ln / 2.5, 0.001), 2.0), 0, 0.01))
+
+        def zap(r=r, i=i):
+            ln = r.uniform(0.08, 0.3)
+            t = T(ln)
+            oben, unten = r.uniform(3000, 9000), r.uniform(90, 500)
+            f = unten + (oben - unten) * np.exp(-t / (ln / r.uniform(4, 9)))
+            if i % 4 == 3:
+                f = f[::-1]                                         # jeder vierte fährt hoch statt runter
+            x = np.sin(ph(f)) + 0.3 * np.sign(np.sin(ph(f * 0.5)))
+            return sat(x * env(t, ln / 2.5, 0.001), 2.0)
+        neu(f"psy Zap {i + 1}", blende(fein(zap), 0, 0.01))
     for i in range(8):
         r = R(200 + i)
-        t = T(r.uniform(0.5, 0.9))
-        rate = r.uniform(5, 14) * (1 + r.uniform(0, 2) * t / t[-1])
-        lfo = 0.5 + 0.5 * np.sin(ph(rate))
-        x = svf(saege(np.full(len(t), r.choice([55.0, 82.4, 110.0]))), 200 + r.uniform(1500, 4000) * lfo ** 2, r.uniform(6, 14))
-        neu(f"psy Quetscher {i + 1}", blende(sat(x * 0.5, 2.5), 0.003, 0.05))
+
+        def quetscher(r=r):
+            t = T(r.uniform(0.5, 0.9))
+            rate = r.uniform(5, 14) * (1 + r.uniform(0, 2) * t / t[-1])
+            lfo = 0.5 + 0.5 * np.sin(ph(rate))
+            x = svf(saege(np.full(len(t), r.choice([55.0, 82.4, 110.0]))), 200 + r.uniform(1500, 4000) * lfo ** 2, r.uniform(6, 14))
+            # Die Resonanz trieb das Signal bis zum Zehnfachen in die Zerre: Jede Kuppe war platt abgeschnitten und kratzte.
+            # Jetzt bestimmt die eigene Spitze, wie weit es hineingeht – warm angezerrt, die Kuppen bleiben rund.
+            return np.tanh(x / np.abs(x).max() * 1.3)
+        neu(f"psy Quetscher {i + 1}", blende(fein(quetscher), 0.003, 0.05))
     for i in range(8):
         r = R(300 + i)
-        t = T(r.uniform(0.5, 1.0))
-        stufen = r.uniform(150, 2400, int(len(t) / (SR / r.uniform(18, 45))) + 2)
-        f = np.repeat(stufen, int(len(t) / (len(stufen) - 1)) + 1)[:len(t)]
-        x = np.sin(ph(f) + r.uniform(1, 6) * np.sin(ph(f * r.choice([0.5, 1.5, 2.01, 3.0]))))
-        neu(f"psy Alien {i + 1}", blende(x * env(t, t[-1] / 1.5, 0.002), 0.002, 0.04))
+
+        def alien(r=r):
+            t = T(r.uniform(0.5, 1.0))
+            stufen = r.uniform(150, 2400, int(len(t) / (SR / r.uniform(18, 45))) + 2)
+            f = np.repeat(stufen, int(len(t) / (len(stufen) - 1)) + 1)[:len(t)]
+            x = np.sin(ph(f) + r.uniform(1, 6) * np.sin(ph(f * r.choice([0.5, 1.5, 2.01, 3.0]))))
+            return x * env(t, t[-1] / 1.5, 0.002)
+        neu(f"psy Alien {i + 1}", blende(fein(alien), 0.002, 0.04))
     for i in range(6):
         r = R(400 + i)
         t = T(r.uniform(0.4, 0.8))
@@ -167,10 +194,13 @@ def bauen():
         neu(f"psy Blubber {i + 1}", blende(np.sin(ph(f)) * env(t, t[-1] / 2, 0.002), 0, 0.03))
     for i in range(4):
         r = R(500 + i)
-        t = T(r.uniform(0.3, 0.6))
-        f = r.uniform(1800, 3500) * (1 + 0.3 * np.sin(TAU * r.uniform(20, 70) * t))
-        x = np.sin(ph(f) + (2 + 8 * t / t[-1]) * np.sin(ph(f * 1.41)))
-        neu(f"psy Kreisch {i + 1}", blende(svf(x, 1200, 0.8, "hp") * env(t, t[-1] / 1.2, 0.003), 0, 0.04))
+
+        def kreisch(r=r):
+            t = T(r.uniform(0.3, 0.6))
+            f = r.uniform(1800, 3500) * (1 + 0.3 * np.sin(TAU * r.uniform(20, 70) * t))
+            x = np.sin(ph(f) + (2 + 8 * t / t[-1]) * np.sin(ph(f * 1.41)))
+            return svf(x, 1200, 0.8, "hp") * env(t, t[-1] / 1.2, 0.003)
+        neu(f"psy Kreisch {i + 1}", blende(fein(kreisch), 0, 0.04))
     for i in range(8):
         r = R(600 + i)
         x = np.zeros(int(SR * 0.45))

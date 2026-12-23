@@ -66,6 +66,8 @@ jobs:
         run: python3 tests/bassbogen_test.py
       - name: Ungerade Phrasen und Groove je Charakter (Schnitt des Bogens, Versatz nur auf Snare/Hats/Percussion, Speichern und Laden)
         run: python3 tests/schnitt_test.py
+      - name: Übersteuerung (Klänge ohne abgeschnittene Kuppen, alle Stile bei −12 und −10 LUFS, alles gleichzeitig)
+        run: python3 tests/uebersteuerung_test.py
       - name: Fernbedienung am Handy (PIN, Fehlversuche, ohne PIN, aus)
         run: python3 tests/fern_test.py
       - name: Aufbau (gewürfelte Teil-Längen, Halbzeit und Loch)

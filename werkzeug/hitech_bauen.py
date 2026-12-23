@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import klang  # noqa: E402
 import psy_bauen as P  # noqa: E402
-from psy_bauen import R, SR, T, TAU, blende, env, hall, kick, ph, saege, sat, svf  # noqa: E402
+from psy_bauen import R, SR, T, TAU, blende, env, fein, hall, kick, ph, saege, sat, svf  # noqa: E402
 
 KLAENGE = []
 KOPF = "\n## Selbst berechnet: Hi-Tech, Psycore und die Wellen"
@@ -51,10 +51,11 @@ def bauen():
     # Laser: schneller Tonhöhen-Sturz oder -Sprung mit Resonanz
     for i, (a, b, ln, kr) in enumerate([(6000, 300, 0.09, 0.02), (300, 5000, 0.08, 0.03), (9000, 800, 0.06, 0.012), (4000, 150, 0.14, 0.03),
                                         (700, 7000, 0.11, 0.05), (8000, 2000, 0.05, 0.01), (2500, 250, 0.18, 0.05), (1200, 9000, 0.07, 0.02)]):
-        t = T(ln + 0.05)
-        f = b + (a - b) * np.exp(-t / kr)
-        x = (0.7 * np.sin(ph(f)) + 0.3 * np.sign(np.sin(ph(f * 0.5)))) * env(t, ln / 2, 0.001)
-        neu(f"psy Laser {i + 1}", blende(sat(x, 2.5), 0, 0.02))
+        def laser(a=a, b=b, ln=ln, kr=kr):
+            t = T(ln + 0.05)
+            f = b + (a - b) * np.exp(-t / kr)
+            return sat((0.7 * np.sin(ph(f)) + 0.3 * np.sign(np.sin(ph(f * 0.5)))) * env(t, ln / 2, 0.001), 1.4)
+        neu(f"psy Laser {i + 1}", blende(fein(laser), 0, 0.02))
     # Zwitscher: FM-Triller, die sich in sich selbst überschlagen
     for i, (f0, f1, verh, idx, ln) in enumerate([(900, 2400, 2.01, 6, 0.16), (1800, 600, 3.5, 9, 0.2), (500, 3200, 1.41, 12, 0.14), (2600, 2600, 0.5, 8, 0.12),
                                                  (1200, 400, 7.0, 5, 0.22), (700, 4200, 2.5, 14, 0.18), (3000, 900, 1.5, 10, 0.1), (400, 1600, 4.02, 7, 0.24)]):

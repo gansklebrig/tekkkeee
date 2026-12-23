@@ -3881,6 +3881,20 @@ Dazu zwei kleinere Berichtigungen:
 - **Eine Tonleiter, die es nicht gibt, bricht keinen Wurf mehr ab.** Vorher gab es mitten im Würfeln einen Fehler; jetzt würfelt
   das Stück seine Leiter selbst, und „moll“ findet auch „Moll“.
 
+## Neu in Version 1.100 – nichts kratzt mehr
+
+(Nach 1.99 kommt 1.100, dann 1.101.) Anlass: „einer der Effekttöne hat sich kratzig angehört“. Alle rund 2.170 Klänge und die Mischung
+aller 18 Stile sind auf Übersteuerung nachgemessen.
+
+- **Gefunden bei den Klängen:** Die vier Dub-Sirenen und die acht Quetscher waren hart abgeschnitten (bis zu 148 harte Kanten je
+  Sekunde, jetzt keine). Sie sind neu gerechnet: dieselben Töne und Verläufe, aber runde Kuppen. Zaps, Aliens, Kreischer und Laser
+  haben keine schrägen Spiegelfrequenzen mehr, die eingebaute Sirene ist runder, der Anschlag von „E-Bass kurz 2“ ist repariert.
+- **Mischung und Ausgang waren sauber:** höchste Spitze −1,4 dBTP, der Begrenzer greift nur bei einzelnen Spitzen. Das gilt auch
+  mit Pads, Fill, Aufbau und Stotter gleichzeitig.
+- `tests/uebersteuerung_test.py` prüft beides ab jetzt vor jeder Veröffentlichung.
+
+Die gewürfelten Noten sind dieselben wie in 1.99.
+
 ## Neu in Version 1.99 – PIN fürs Handy, ruhigere Anzeige, ein Aufbau statt zwei
 
 - **Fernbedienung am Handy mit PIN.** Bisher konnte jeder im selben WLAN mitsteuern, auch die Musik stoppen. Jetzt fragt die

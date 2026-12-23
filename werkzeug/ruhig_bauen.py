@@ -14,7 +14,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import klang  # noqa: E402
-from psy_bauen import R, SR, T, TAU, ZIEL, blende, env, hall, ph, saege, sat, svf  # noqa: E402
+from psy_bauen import R, SR, T, TAU, ZIEL, blende, env, fein, hall, ph, saege, sat, svf  # noqa: E402
 
 K = []
 
@@ -206,10 +206,12 @@ def bauen():
         neu(f"atmo Fläche Glas {i + 1}", blende(hall(x * np.minimum(1, t / 1.0), 2.0, 0.5, 0.4, 5 + i)[:len(t)], 0.02, 0.6), 0.7)
     # ---- Effekte ----
     for i, (f, hub, lfo, form) in enumerate([(700, 0.5, 6, "sinus"), (900, 0.7, 3, "saege"), (500, 0.8, 9, "eck"), (1100, 0.4, 1.2, "sinus")]):
-        t = T(2.5)
-        l = {"sinus": np.sin(TAU * lfo * t), "saege": 2 * ((lfo * t) % 1) - 1, "eck": np.sign(np.sin(TAU * lfo * t))}[form]
-        x = np.sign(np.sin(ph(f * (1 + hub * l)))) * 0.6
-        neu(f"fx Dub Sirene {i + 1}", blende(lp1(x, 4500) * np.exp(-t / 2.5), 0.005, 0.3), 0.6)
+        def sirene(f=f, hub=hub, lfo=lfo, form=form):
+            t = T(2.5)
+            l = {"sinus": np.sin(TAU * lfo * t), "saege": 2 * ((lfo * t) % 1) - 1, "eck": np.sign(np.sin(TAU * lfo * t))}[form]
+            # rundes Rechteck statt hartem (ab 1.100): dieselbe Sirene, ohne die scharfen Kanten, die gekratzt haben
+            return np.tanh(3.0 * np.sin(ph(f * (1 + hub * l)))) * np.exp(-t / 2.5)
+        neu(f"fx Dub Sirene {i + 1}", blende(lp1(fein(sirene), 4500), 0.005, 0.3), 0.6)
     t = T(3.0)
     r = R(300)
     x = np.zeros(len(t))

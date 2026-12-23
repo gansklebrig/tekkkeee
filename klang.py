@@ -171,7 +171,7 @@ def _alle(rate):
     t = _t(1.5, rate)
     s["fx/Rückwärts"] = _hp(_rausch(rate, 1.5, 22), 0.3) * (t / t[-1]) ** 3 * 0.7
     t = _t(0.5, rate)
-    s["fx/Sirene"] = np.sign(np.sin(2 * np.pi * np.cumsum(700 + 500 * np.sin(2 * np.pi * 7 * t)) / rate)) * _env(t, 0.25, 0.01) * 0.5
+    s["fx/Sirene"] = np.tanh(3.0 * np.sin(2 * np.pi * np.cumsum(700 + 500 * np.sin(2 * np.pi * 7 * t)) / rate)) * _env(t, 0.25, 0.01) * 0.5
     t = _t(0.9, rate)
     s["fx/Wumms"] = np.tanh(np.sin(2 * np.pi * np.cumsum(38 + 90 * np.exp(-t / 0.12)) / rate) * 3) * _env(t, 0.4) \
         + 0.3 * _lp(_rausch(rate, 0.9, 23), 0.05) * _env(t, 0.3)
@@ -186,7 +186,7 @@ NAMEN = ["kick/Tekk Hart", "kick/Bounce", "kick/Rund", "kick/Punch", "kick/Rumpe
          "hat/Zu", "hat/Zu Hell", "hat/Offen", "hat/Offen Hell", "hat/Ride", "hat/Shaker",
          "perc/Tom Tief", "perc/Tom Hoch", "perc/Conga", "perc/Kuhglocke", "perc/Holz", "perc/Blip", "perc/Handpan",
          "fx/Crash", "fx/Laser", "fx/Rückwärts", "fx/Sirene", "fx/Wumms", "fx/Stimme"]
-WERK_VERSION = "2"
+WERK_VERSION = "3"   # 3: fx/Sirene mit runden Kanten
 
 
 def nummer(name):
