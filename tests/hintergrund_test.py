@@ -79,18 +79,39 @@ print(subprocess.run(["adb", "install", "-r", APK], capture_output=True, text=Tr
 print("Android", sh("getprop ro.build.version.release").strip(), "· Einfrieren:", sh("device_config get activity_manager_native_boot use_freezer").strip() or "?")
 sh("logcat -c")
 sh(f"monkey -p {PAKET} -c android.intent.category.LAUNCHER 1")
-for _ in range(60):
-    time.sleep(5)
-    if "tekk.maschine" in sh("dumpsys window | grep mCurrentFocus") and last(4) < 25:
-        break
-ruhe = last(8)
+
+
+def klingt():
+    """Gibt die App gerade Ton aus? (Android führt Buch über jeden Ton-Ausgang)"""
+    m_ = re.search(r"uid[:=](\d+)", sh(f"pm list packages -U {PAKET}"))
+    uid = m_[1] if m_ else "?"
+    return any(f"u/pid:{uid}/" in z and "state:started" in z for z in sh("dumpsys audio").splitlines())
+
+
+# Ein frisch gestarteter Emulator richtet sich minutenlang ein und schiebt Hinweise über die App. Darum: warten, bis die App vorn
+# und ruhig ist, und so lange auf Start tippen, bis wirklich Ton herauskommt – erst dann beginnt die Prüfung.
 dichte = int(re.findall(r"(\d+)", sh("wm density"))[-1]) / 160
-sh(f"input tap {int(30 * dichte)} {int(24 * dichte)}")
+ruhe, spielt = 0.0, False
+for versuch in range(40):
+    time.sleep(8)
+    vorne = sh("dumpsys window | grep mCurrentFocus").strip()
+    ruhe = last(5)
+    print(f"  Start {versuch}: vorne {vorne[-60:]} · Last {ruhe:.0f} %", flush=True)
+    if PAKET not in vorne or "Not Responding" in vorne:
+        sh("input keyevent KEYCODE_ENTER" if "Not Responding" in vorne else f"monkey -p {PAKET} -c android.intent.category.LAUNCHER 1")
+        continue
+    if versuch < 5 or ruhe > 45:
+        continue
+    sh(f"input tap {int(30 * dichte)} {int(24 * dichte)}")
+    time.sleep(8)
+    if last(5) > ruhe + 15:
+        spielt = True
+        break
 time.sleep(12)
 zeichnen("/tmp/hg-spielt.png")
 vorn = last(15)
 print(f"Rechenlast: Ruhe {ruhe:.0f} % · spielt im Vordergrund {vorn:.0f} %")
-pruef(vorn > ruhe + 3, "nach dem Tipp auf Start rechnet der Klang-Kern")
+pruef(spielt and klingt(), "nach dem Tipp auf Start läuft die Musik (Android meldet Ton)")
 dienst = sh(f"dumpsys activity services {PAKET}")
 if not MESSEN:
     pruef("isForeground=true" in dienst, "der Dienst steht im Vordergrund")
@@ -119,7 +140,7 @@ werte = []
 ende = time.time() + MIN * 60
 while time.time() < ende:
     werte.append(last(20))
-    print(f"  {MIN - (ende - time.time()) / 60:4.1f} min im Hintergrund: {werte[-1]:5.1f} % · {stand()}", flush=True)
+    print(f"  {MIN - (ende - time.time()) / 60:4.1f} min im Hintergrund: {werte[-1]:5.1f} % · Ton {klingt()} · {stand()}", flush=True)
 grenze = 0.7                                   # eingefroren heißt: gar keine Rechenzeit mehr
 if MESSEN:
     print("ERGEBNIS:", "spielt weiter" if min(werte) > grenze else f"verstummt nach etwa {werte.index(next(w for w in werte if w <= grenze)) * 20 + 5} s")

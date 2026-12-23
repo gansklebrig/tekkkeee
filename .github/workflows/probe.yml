@@ -1,0 +1,33 @@
+name: Probe Hintergrund
+on:
+  push:
+    branches: [probe-hintergrund]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34, 35]
+        app: ["1.78.110", "1.79.111"]
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release download android-v${{ matrix.app }} -p Tekk-Maschine.apk -O app.apk
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_3
+          cores: 4
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tests/hintergrund_test.py app.apk 5 ${{ matrix.app == '1.78.110' && '--nur-messen' || '' }}
