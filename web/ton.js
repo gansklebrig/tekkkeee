@@ -71,7 +71,7 @@ class TekkTon extends AudioWorkletProcessor {
     if (!(v === v && v > -1e9 && v < 1e9)) return;
     if (t[0] === "p") {
       const sp = +t[1], k = +t[2];
-      if (!(sp >= 0 && sp < 8 && sp === (sp | 0)) || !(k >= 0 && k === (k | 0))) return;
+      if (!(sp >= 0 && sp < 13 && sp !== 8 && sp === (sp | 0)) || !(k >= 0 && k === (k | 0))) return;
       this.x.tm_set_p(sp, k, (k === this.volK && this.blende[sp] < 1) ? v * this.blende[sp] : v);
     } else {
       const k = +t[1];
@@ -174,6 +174,23 @@ class TekkTon extends AudioWorkletProcessor {
     } else if (c === "zweit") {
       const z = (v, s) => (v == null || v !== v) ? s : +v;
       if (x.tm_zweit) x.tm_zweit(b.an ? 1 : 0, b.quelle === 6 ? 6 : 5, z(b.gain, 0.5), z(b.pan, 0), z(b.okt, 0), z(b.cut, 0), z(b.hall, 0), z(b.echo, 0), b.frei ? 1 : 0, b.welle == null ? -1 : b.welle | 0);
+    } else if (c === "extra") { if (x.tm_extra) x.tm_extra(b.i | 0, b.leit == null ? 5 : b.leit | 0);      // Extra-Spuren (Kern ab 1.101)
+    } else if (c === "extra_maske") { if (x.tm_extra_maske) x.tm_extra_maske(b.maske & 255, b.gleich ? 1 : 0);
+    } else if (c === "lagen") {
+      if (!x.tw_lagen || !(b.t > 8 && b.t < 13)) return;   // (die acht Spuren spielen am Handy einlagig – so bleibt der Start schnell)
+      const sl = b.s || [], ba = b.b || [], ga = b.g || [], n = Math.min(8, sl.length, ba.length, ga.length);
+      const si = new Int32Array(x.memory.buffer, x.tw_zweit_slots(), 8), bi = new Float32Array(x.memory.buffer, x.tw_zweit_basis(), 8);
+      const gi = new Float32Array(x.memory.buffer, x.tw_zweit_gain(), 8);
+      for (let i = 0; i < n; i++) { si[i] = sl[i] | 0; bi[i] = +ba[i] || 0; gi[i] = +ga[i] || 1; }
+      x.tw_lagen(b.t | 0, n);
+    } else if (c === "fx") {                              // mitgewürfelter Effekt auf einer Spur-Gruppe (Kern ab 1.102, effekte.py)
+      if (x.tm_fx) x.tm_fx(b.maske & 254, b.art | 0, b.ab | 0, b.dauer | 0, Math.max(0, Math.min(1, +b.st || 0)), b.rate | 0);
+    } else if (c === "fx_aus") { if (x.tm_fx_aus) x.tm_fx_aus();
+    } else if (c === "textur") {                         // die Textur-Schicht (Kern ab 1.67, am Handy ab App 1.80) – Grenzen wie maschine.py
+      const g = (v, a, e, s) => { v = +v; return v === v ? Math.max(a, Math.min(e, v)) : s; }, l = (b.lagen || []).concat([0.3, 0.5, 0.7]);
+      if (x.tm_textur) x.tm_textur(b.an ? 1 : 0, g(b.vol, 0, 0.2, 0), g(b.farbe, 0.02, 0.98, 0.45), g(b.korn, 0, 1, 0.3), g(b.hall, 0, 1, 0.5),
+        g(b.breite, 0, 1, 0.6), g(l[0], 0.02, 0.98, 0.3), g(l[1], 0.02, 0.98, 0.5), g(l[2], 0.02, 0.98, 0.7), g(b.tief, 20, 2000, 220));
+    } else if (c === "textur_aus") { if (x.tm_textur_aus) x.tm_textur_aus();
     } else if (c === "zweit_klang") {                    // eigener Klang der zweiten Stimme (Kern ab Tekk-Maschine 1.54)
       if (!x.tw_zweit_klang) return;
       const z = (v, s) => (v == null || v !== v) ? s : +v;

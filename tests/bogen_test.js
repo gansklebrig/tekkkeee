@@ -31,6 +31,27 @@ function pruefe(ok, text) { console.log((ok ? "  ✓ " : "  ✗ ") + text); if (
     pruefe(await T("T.p.spielmethode === 'bogen' && T.p.zweitstimme === 'drop'"), "der erste Track spielt „Bögen“ mit zweiter Stimme „im Drop“");
     pruefe(await T("!!(T.p.bogen && Object.keys(T.p.bogen.muster).length && T.p.zweit && T.p.zweit.art && Object.keys(T.p.zweit.kurz).length)"), "Bogen und zweite Stimme stehen im Track");
 
+    console.log("— Extra-Spuren (Kern 1.101)");
+    pruefe(await T("T.p.extras === 'voll' && T.p.extra && T.p.extra.spuren.length === 4 && T.p.extra.plan.length === T.p.teile.length"), "der neue Track hat vier Extra-Spuren und einen Plan für jeden Liedteil");
+    pruefe(await T("!!(T.p.textur && T.p.textur.vol > 0 && T.p.bassbogen)"), "Bass-Bogen und Textur-Schicht sind dabei (bis App 1.79 fehlten sie am Handy)");
+    pruefe(await T("extraPlaetze().length >= 4 && extraPlaetze().every((s) => s >= T.klaenge.frei_ab)"), "ihre Klänge stehen im Vorrat");
+    await p.click("#lage");
+    await p.waitForSelector('#blatt [data-a="extraSpur"][data-v="an"]');
+    pruefe(await p.locator('#blatt [data-a="extraSpur"][data-v="an"]').count() === 4, "auf dem Track-Blatt steht jede mit ihrem Instrument");
+    await p.click('#blatt [data-a="extraSpur"][data-v="an"][data-i="0"]');
+    pruefe(await T("T.p.extra.spuren[0].an === 0"), "antippen schaltet sie aus");
+    const klangAlt = await T("T.p.extra.spuren[1].klang");
+    await p.click('#blatt [data-a="extraSpur"][data-v="raus"][data-i="1"]');
+    pruefe(await T("T.p.extra.spuren[1].klang") !== klangAlt, "„raus“ gibt sofort ein anderes Instrument");
+    await p.click(chip("extras", "aus"));
+    pruefe(await T("T.p.extras === 'aus' && T.e.extra_spuren === 'aus' && extraPlaetze().length === 0"), "„aus“ gilt für diesen Track und die nächsten");
+    await p.click(chip("extras", "voll"));
+    await p.click('#blatt [data-a="regieEinst"][data-k="effekte"][data-v="oft"]');
+    pruefe(await T("T.e.effekte === 'oft' && Array.isArray(T.p.effekte) && T.p.effekte.length === T.p.teile.length") && await p.isVisible("#effekte-text"), "Effekte: Häufigkeit wählbar, der Plan steht darunter");
+    if (fotos) await p.screenshot({ path: fotos + "/extra-spuren.png" });
+    await p.evaluate(() => { const z = document.querySelector('#blatt [data-a="blattZu"]'); if (z) z.click(); });
+    await warte(400);
+
     console.log("— Track-Blatt");
     await p.click("#lage");
     await p.waitForSelector(chip("methode", "kurz"));

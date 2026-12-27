@@ -94,6 +94,8 @@ jobs:
           python3 tests/kern_bezug.py zynthian /tmp/bezug "Techno" 7 master && node tests/kern_vergleich.js dist/www /tmp/bezug
           python3 tests/kern_bezug.py zynthian /tmp/bezug "Psytrance" 3 bogen && node tests/kern_vergleich.js dist/www /tmp/bezug
           python3 tests/kern_bezug.py zynthian /tmp/bezug "Downtempo" 5 bogen && node tests/kern_vergleich.js dist/www /tmp/bezug
+          python3 tests/kern_bezug.py zynthian /tmp/bezug "Psycore" 27 extra && node tests/kern_vergleich.js dist/www /tmp/bezug
+          python3 tests/kern_bezug.py zynthian /tmp/bezug "Tekk" 27 bogen extra && node tests/kern_vergleich.js dist/www /tmp/bezug
 
       - name: App durchspielen (Handy-Format hoch und quer, mit Zufallstest)
         run: |

@@ -27,6 +27,9 @@ p["akt"] = 2                                           # „Voll“: alle Spuren
 BOGEN = "bogen" in sys.argv[5:]                        # Spielmethode „Bögen“ mit zweiter Stimme durchgehend (Kern ab 1.44)
 if BOGEN:
     p["spielmethode"], p["zweitstimme"] = "bogen", "immer"
+EXTRA = "extra" in sys.argv[5:]                        # alle vier Extra-Spuren und die Textur-Schicht (Kern ab 1.101)
+if EXTRA:
+    p["extras"] = "voll"
 werk = os.path.join(aus, "werk")
 klang.werk_bauen(werk, RATE)
 klaenge, halten = [], []
@@ -40,8 +43,28 @@ for t, sp in enumerate(p["spuren"]):
     roh = os.path.join(aus, f"klang{slot}.f32")
     d[:-2].tofile(roh)
     klaenge.append({"slot": slot, "datei": roh})
-    L.tm_set_sample(slot, d.ctypes.data, len(d) - 1)
+for slot, name, lagen in (M.extra_plaetze(p) if EXTRA else []):
+    for s_, n_ in [(slot, name)] + [(e[0], e[1]) for e in lagen]:
+        d = klang.wav_lesen(klang.frei_pfad(n_[5:]), RATE)
+        halten.append(d)
+        roh = os.path.join(aus, f"klang{s_}.f32")
+        d[:-2].tofile(roh)
+        klaenge.append({"slot": s_, "datei": roh})
+for k_, d in zip(klaenge, halten):
+    L.tm_set_sample(k_["slot"], d.ctypes.data, len(d) - 1)
 befehle = [b for b in M.befehle(p) if b["c"] not in ("auto", "auto_leer")]
+if not EXTRA:                          # (die acht Spuren spielen am Handy einlagig – Lagen gibt es dort nur für die Extra-Spuren)
+    befehle = [b for b in befehle if b["c"] != "lagen"]
+else:
+    L.tm_set_lagen.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
+    L.tm_textur.argtypes = [ctypes.c_int] + [ctypes.c_float] * 9
+    import textur
+    befehle.append({"c": "extra_maske", "maske": 15, "gleich": 1})
+    if hasattr(L, "tm_fx"):                                 # Effekte je Spur (Kern ab 1.102): je Gruppe ein anderer
+        L.tm_fx.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_float, ctypes.c_int]
+        for maske, art in ((32, 5), (64, 7), (4, 8), (2, 1), (8, 6), (16, 3), (128, 2)):
+            befehle.append({"c": "fx", "maske": maske, "art": art, "ab": 8, "dauer": 48, "st": 0.9, "rate": 2})
+    befehle.append(dict(textur.befehl(p["textur"], 12.0, "drop", 0.5), tief=float(p["textur"].get("tief", 220.0))))
 if "master" in sys.argv[5:]:           # Mastering-Kette (Kern ab 1.10) – dieselben Werte, die die App schickt
     import mastering
     L.tm_master.argtypes = [ctypes.c_int, ctypes.c_float]
@@ -67,6 +90,18 @@ for b in befehle:
     elif c == "zweit" and hasattr(L, "tm_zweit"):
         L.tm_zweit.argtypes = [ctypes.c_int, ctypes.c_int] + [ctypes.c_float] * 6 + [ctypes.c_int, ctypes.c_int]
         L.tm_zweit(int(b["an"]), int(b["quelle"]), float(b["gain"]), float(b["pan"]), float(b["okt"]), float(b["cut"]), float(b["hall"]), float(b["echo"]), int(b["frei"]), int(b["welle"]))
+    elif c == "extra" and hasattr(L, "tm_extra"):                # Extra-Spuren (Kern ab 1.101)
+        L.tm_extra(int(b["i"]), int(b["leit"]))
+    elif c == "lagen":
+        sl, ba, ga = [int(x) for x in b["s"]][:8], [float(x) for x in b["b"]][:8], [float(x) for x in b["g"]][:8]
+        cs, cb, cg = (ctypes.c_int * 8)(*sl), (ctypes.c_float * 8)(*ba), (ctypes.c_float * 8)(*ga)
+        L.tm_set_lagen(int(b["t"]), len(sl), ctypes.addressof(cs), ctypes.addressof(cb), ctypes.addressof(cg))
+    elif c == "fx":
+        L.tm_fx(b["maske"], b["art"], b["ab"], b["dauer"], b["st"], b["rate"])
+    elif c == "textur":
+        L.tm_textur(int(b["an"]), *[float(b[k]) for k in ("vol", "farbe", "korn", "hall", "breite")], *[float(x) for x in b["lagen"]], float(b["tief"]))
+    elif c == "extra_maske" and hasattr(L, "tm_extra_maske"):
+        L.tm_extra_maske(int(b["maske"]), int(b.get("gleich") or 0))
     elif c == "zweit_klang" and hasattr(L, "tm_zweit_klang"):   # eigener Klang der zweiten Stimme (Kern ab 1.54)
         L.tm_zweit_klang.argtypes = ([ctypes.c_int] + [ctypes.c_float] * 5 + [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p])
         sl = [int(x) for x in (b.get("s") or [])][:8]

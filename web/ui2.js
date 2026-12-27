@@ -285,7 +285,32 @@ function spielweiseHTML() {
     `</div><div class="leise" id="bogen-text">${esc(spielmethodeText())}</div>
     <div class="reihe spielweise" style="margin-top:6px"><span class="leise">Zweite Stimme:</span>` +
     Object.entries(ZWEIT_NAMEN).map(([v, n]) => `<button class="chip${zweitstimme() === v ? " an" : ""}" style="min-height:44px" data-a="spielweise" data-k="zweit" data-v="${v}">${n}</button>`).join("") +
-    `</div><div class="leise" id="zweit-text">${esc(zweitText())}</div>` + zweitKlangHTML();
+    `</div><div class="leise" id="zweit-text">${esc(zweitText())}</div>` + zweitKlangHTML() + extraHTML() + effekteHTML();
+}
+/* Mitgewürfelte Effekte (ab Tekk-Maschine 1.102): wie oft sie spielen und was in diesem Track geplant ist */
+function effekteHTML() {
+  const st = T.e.effekte || "normal";
+  let z = [];
+  try { z = py("effekte_zeilen", T.p, st) || []; } catch (e) { /* Würfel noch nicht da */ }
+  return `<div class="reihe spielweise" style="margin-top:10px"><span class="leise">Effekte:</span>` +
+    ["aus", "selten", "normal", "oft"].map((v) => `<button class="chip${st === v ? " an" : ""}" style="min-height:44px" data-a="regieEinst" data-k="effekte" data-v="${v}">${v}</button>`).join("") + `</div>` +
+    (st !== "aus" && z.length ? `<div class="leise" id="effekte-text">${z.map(([t, w]) => `<b>${esc(t)}:</b> ${esc(w)}`).join("<br>")}</div>` : "");
+}
+/* Extra-Spuren (ab Tekk-Maschine 1.101): vier weitere Instrumente, die sich im Lied abwechseln */
+const EXTRA_NAMEN = { aus: "aus", wenig: "wenig", voll: "wechselnd" };
+const EXTRA_ROLLEN = { melodie: "Zweite Melodie", figur: "Begleitfigur", halte: "Halteton", perc: "Percussion", akzent: "Akzent" };
+function extraStufe() { return T.p && EXTRA_NAMEN[T.p.extras] ? T.p.extras : "aus"; }
+function extraHTML() {
+  const st = extraStufe(), db = T.p.extra_db | 0, sp = (st !== "aus" && T.p.extra && T.p.extra.spuren) || [];
+  return `<div class="reihe spielweise" style="margin-top:6px"><span class="leise">Extra-Spuren:</span>` +
+    Object.entries(EXTRA_NAMEN).map(([v, n]) => `<button class="chip${st === v ? " an" : ""}" style="min-height:44px" data-a="spielweise" data-k="extras" data-v="${v}">${n}</button>`).join("") + `</div>` +
+    (sp.length ? `<div class="leise" id="extra-text">Weitere Instrumente, die sich im Lied abwechseln. Antippen = an ⇄ aus.</div>` +
+      sp.map((x, i) => `<div class="reihe spielweise" style="margin-top:4px"><button class="chip${x.an === 0 ? "" : " an"}" style="min-height:44px;flex:1;text-align:left" data-a="extraSpur" data-i="${i}" data-v="an">` +
+        `${esc(EXTRA_ROLLEN[x.rolle] || x.rolle)} · ${esc(String(x.klang || "").split("/").pop())}</button>` +
+        `<button class="chip klein rot" data-a="extraSpur" data-i="${i}" data-v="raus">raus</button></div>`).join("") +
+      `<div class="reihe spielweise" style="margin-top:4px"><span class="leise">Lautstärke:</span><button class="chip klein" data-a="spielweise" data-k="extra_db" data-v="${Math.max(-9, db - 1)}">−</button>` +
+      `<button class="chip klein" id="extra-db" data-a="spielweise" data-k="extra_db" data-v="0">${db ? (db > 0 ? "+" : "") + db + " dB" : "wie gemischt"}</button>` +
+      `<button class="chip klein" data-a="spielweise" data-k="extra_db" data-v="${Math.min(6, db + 1)}">+</button></div>` : "");
 }
 /* Die Charaktere des Würfels (ab Kern 1.59, charakter.py) – ihr Name steht in der Wurfkarte, damit man weiß, was dieser
    Wurf anders macht. Der Text steht hier noch einmal, damit die Karte ohne einen Ruf in den Würfel auskommt. */
@@ -655,7 +680,7 @@ function menue() {
     `<div class="leise" style="margin-top:4px">Play startet bei: ▶ ${I().muster_namen[startVariation()]}</div>`, VAR_EINST.var_tippen[1].find((x) => x[0] === varEinst("var_tippen"))[1]);
   h += klapp("menue:regie", "Klingt wie ein fertiges Lied", () => { const ri = T.regieInfo || (T.regieInfo = py("regie_info"));
     return Object.entries(ri).map(([k, [titel, werte]]) => `<div class="reihe"><span class="leise">${esc(titel)}:</span>` + werte.map(([v, n]) =>
-      `<button class="chip klein${(T.e[k] || { fills: "normal", fill_groesse: "gemischt", uebergaenge: "normal", entwicklung: "sanft" }[k]) === v ? " an" : ""}" data-a="regieEinst" data-k="${k}" data-v="${esc(v)}" title="${esc(n)}">${esc(v)}</button>`).join("") + `</div>`).join(""); });
+      `<button class="chip klein${(T.e[k] || { fills: "normal", fill_groesse: "gemischt", uebergaenge: "normal", entwicklung: "sanft", effekte: "normal" }[k]) === v ? " an" : ""}" data-a="regieEinst" data-k="${k}" data-v="${esc(v)}" title="${esc(n)}">${esc(v)}</button>`).join("") + `</div>`).join(""); });
   h += klapp("menue:master", "Mastering – klingt wie fertig produziert", masterHTML, T.e.master_an !== false ? "an" : "aus");
   h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
     <button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button>
@@ -1140,7 +1165,7 @@ async function wuerfeln(fertig) {
     $("#wurf").classList.remove("dreht"); void $("#wurf").offsetWidth; $("#wurf").classList.add("dreht");
     const zielBpm = wurfBpmZiel(alt);                 // Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
     T.p = (fertig && fertig.projekt) ? fertig.projekt
-      : py("wuerfeln", T.p, T.e.stil, T.e.art, zielBpm || 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop");
+      : py("wuerfeln", T.p, T.e.stil, T.e.art, zielBpm || 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop", null, null, T.e.extra_spuren || "voll", T.e.extra_db | 0);
     // (Kern ab 1.59) Jetzt liegt der Wurf auf dem Tisch: der nächste soll anders werden. Nur hier – der Würfel selbst schreibt
     // nie ins Gedächtnis, damit „gleiche Saat = gleicher Track“ gilt und alte Projekte unverändert laden.
     try { py("gedaechtnis_merken", T.p); } catch (e) { /* älterer Würfel: kein Gedächtnis */ }
@@ -1468,15 +1493,26 @@ const A = {
   spielweise(el) {
     merken();
     const k = el.dataset.k, v = el.dataset.v;
-    if (k === "methode") T.e.melodie_boegen = v; else T.e.zweite_stimme = v;
-    const a = py("spielweise", T.p, k === "methode" ? v : null, k === "zweit" ? v : null);
+    if (k === "methode") T.e.melodie_boegen = v; else if (k === "extras") T.e.extra_spuren = v; else if (k === "extra_db") T.e.extra_db = v | 0; else T.e.zweite_stimme = v;
+    const a = py("spielweise", T.p, k === "methode" ? v : null, k === "zweit" ? v : null, k === "extras" ? v : null, k === "extra_db" ? v | 0 : null);
     T.p = a.p;
     a.befehle.map(wandeln).forEach(ton);
-    melde((k === "methode" ? "Melodie: " + spielmethodeText() : "Zweite Stimme: " + zweitText()) + (T.spielt ? " – ab dem Phrasenende" : ""), 2.5);
+    zweitKlangLaden();
+    if (k !== "extra_db") melde((k === "methode" ? "Melodie: " + spielmethodeText() : k === "extras" ? "Extra-Spuren: " + EXTRA_NAMEN[extraStufe()] : "Zweite Stimme: " + zweitText()) +
+      (T.spielt ? (k === "extras" ? " – ab dem nächsten Takt" : " – ab dem Phrasenende") : ""), 2.5);
     geaendert();
     if (T.blatt === "wurfkarte") { const s = $("#blatt").scrollTop; wurfkarte(); $("#blatt").scrollTop = s; } else blattNeu();
   },
-  regieEinst(el) { T.e[el.dataset.k] = el.dataset.v; einstBefehle().forEach(ton); geaendert(); blattNeu(); },
+  extraSpur(el) {                                  // Extra-Spur an ⇄ aus · „raus“ = dieses Instrument nie wieder, sofort ein anderes
+    merken();
+    const r = py("extra_spur", T.p, +el.dataset.i, el.dataset.v);
+    if (r.eintrag) tagebuchMerken(r.eintrag);
+    if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
+    if (r.p) { T.p = r.p; (r.befehle || []).map(wandeln).forEach(ton); zweitKlangLaden(); geaendert(); }
+    melde(r.text, 3);
+    if (T.blatt === "wurfkarte") { const s = $("#blatt").scrollTop; wurfkarte(); $("#blatt").scrollTop = s; } else blattNeu();
+  },
+  regieEinst(el) { T.e[el.dataset.k] = el.dataset.v; if (el.dataset.k === "effekte" && el.dataset.v === "aus") ton({ c: "fx_aus" }); einstBefehle().forEach(ton); geaendert(); if (T.blatt === "wurfkarte") { const o = $("#blatt").scrollTop; wurfkarte(); $("#blatt").scrollTop = o; } else blattNeu(); },
   varEinst(el) { T.e[el.dataset.k] = el.dataset.v; geaendert(); blattNeu(); },
   musterKopie() {
     const frei = freierPlatz();

@@ -154,7 +154,7 @@ async function starten(melden, zeigen) {
     let p = null;
     if (gepackt) { try { p = py("entpacken", gepackt); } catch (e) { p = null; } }
     if (p) { try { p = py("bann_pruefen", p).p || p; } catch (e) { /* Würfel vor 1.46 */ } }      // der gemerkte Stand spielt keine inzwischen verbannte Synth-Sorte
-    if (!p) p = py("wuerfeln", null, T.e.stil, T.e.art, 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop");
+    if (!p) p = py("wuerfeln", null, T.e.stil, T.e.art, 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop", null, null, T.e.extra_spuren || "voll", T.e.extra_db | 0);
     T.p = p;
     startMarke("stand");
     await allesSenden();
@@ -411,7 +411,16 @@ function spurPlatz(t) {
 
 /* Eigener Klang der zweiten Stimme (ab Tekk-Maschine 1.54): sein Sample-Platz und die seiner Lagen – wie bei einer Spur aus
    dem Namen gerechnet, damit die Liste mit neuen Versionen wachsen darf. */
-function zweitPlaetze() {
+function zweitPlaetze() { return zweitePlaetze().concat(extraPlaetze()); }
+/* … und die der Extra-Spuren (ab Tekk-Maschine 1.101) */
+function extraPlaetze() {
+  const x = T.p && T.p.extra, raus = [];
+  if (!x || !Array.isArray(x.spuren) || !T.p.extras || T.p.extras === "aus") return raus;
+  const platz = (n) => { const i = String(n || "").startsWith("frei/") ? T.klaenge.frei.indexOf(n.slice(5)) : -1; if (i >= 0) raus.push(T.klaenge.frei_ab + i); };
+  for (const sp of x.spuren) { platz(sp.klang); for (const e of (sp.lagen || [])) platz(e && e[0]); }
+  return raus;
+}
+function zweitePlaetze() {
   const z = T.p && T.p.zweit, name = (z && z.klang) || "";
   if (!name.startsWith("frei/")) return [];
   const i = T.klaenge.frei.indexOf(name.slice(5));
@@ -590,7 +599,7 @@ function regieSchritt(z) {
   try {
     const stand = (T.regieNr !== T.aendNr && !(window.reglerZieht && window.reglerZieht())) ? (T.regieNr = T.aendNr, T.p) : null;   // (am Regler: erst beim Loslassen – siehe wechselSchritt)
     const lied = ketteAn() && (T.p.kette || []).length && z[47] >= 0 ? [z[47] | 0, Math.max(1, z[48] | 0)] : null;
-    const e = { fills: T.e.fills, fill_groesse: T.e.fill_groesse, uebergaenge: T.e.uebergaenge, entwicklung: T.e.entwicklung };
+    const e = { fills: T.e.fills, fill_groesse: T.e.fill_groesse, uebergaenge: T.e.uebergaenge, entwicklung: T.e.entwicklung, effekte: T.e.effekte || "normal" };
     const a = py("regie_tick", stand, [z[0], z[1], z[2], z[18], z[51] || 0], lied, !!(T.wechsel || z[42] || T.sprungAn || T.bearbeiten), e, performance.now() / 1000);
     if (!a || !Array.isArray(a.befehle)) return;     // (noch kein Track bei der Regie: nichts zu tun)
     a.befehle.map(wandeln).forEach(ton);

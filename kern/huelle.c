@@ -85,6 +85,8 @@ float *tw_zweit_gain(void) { return zw_gain; }
 void tw_zweit_klang(int slot, float tune, float keyref, float decay, float rel, float vol, int n) {
     tm_zweit_klang(slot, tune, keyref, decay, rel, vol, n, zw_slots, zw_basis, zw_gain);
 }
+/* Lagen einer Spur (ab App 1.80 für die Extra-Spuren 9 … 12) – über dieselben Felder */
+void tw_lagen(int t, int n) { tm_set_lagen(t, n, zw_slots, zw_basis, zw_gain); }
 uint8_t *tw_midi_ein(void) { return (uint8_t *)midi_ein; }
 uint8_t *tw_midi_aus(void) { return (uint8_t *)midi_aus; }
 int tw_schritt_bytes(void) { return (int)sizeof(Step); }

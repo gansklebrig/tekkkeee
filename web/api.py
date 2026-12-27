@@ -83,7 +83,7 @@ def neu():
     return M.neues_projekt()
 
 
-def wuerfeln(alt, stil, art, bpm=0, methode=None, zweit=None, grundton=None, skala=None):
+def wuerfeln(alt, stil, art, bpm=0, methode=None, zweit=None, grundton=None, skala=None, extras=None, extra_db=0):
     """Ein kompletter neuer Track. Festgehaltene Spuren bleiben; hängt eine tonale dabei, bleibt auch die Tonleiter.
     methode/zweit (Kern ab 1.44): Spielmethode der Melodie (kurz · bogen) und zweite Stimme (aus · drop · immer) für diesen Track.
     grundton/skala (ab 1.72): Tonart vorgeben – das Radio hält damit die Tonart über viele Würfe (für die Handpan)."""
@@ -100,6 +100,9 @@ def wuerfeln(alt, stil, art, bpm=0, methode=None, zweit=None, grundton=None, ska
     if hasattr(M, "SPIELMETHODEN"):
         p["spielmethode"] = methode if methode in M.SPIELMETHODEN else "bogen"
         p["zweitstimme"] = zweit if zweit in M.ZWEITSTIMME else "drop"
+    if hasattr(M, "EXTRA_STUFEN"):                  # Extra-Spuren (Kern ab 1.101): aus · wenig · voll (= wechselnd nach Plan)
+        p["extras"] = extras if extras in M.EXTRA_STUFEN else "voll"
+        p["extra_db"] = max(-9, min(6, int(extra_db or 0)))
     return p
 
 
@@ -175,7 +178,7 @@ def ueberraschungen(menge):
     return ueberraschung.MENGE
 
 
-def spielweise(p, methode=None, zweit=None):
+def spielweise(p, methode=None, zweit=None, extras=None, extra_db=None):
     """Melodie-Bögen (kurz · bogen) und zweite Stimme (aus · drop · immer) dieses Tracks umstellen (Kern ab 1.44).
     Fehlen Bogen oder zweite Stimme (älteres Projekt, von Hand geänderte Melodie), werden sie jetzt gerechnet.
     → {"p": Track, "befehle": was die Ton-Maschine bekommt – sie wechselt am Phrasenende}"""
@@ -189,7 +192,35 @@ def spielweise(p, methode=None, zweit=None):
         b = getattr(generator, "bogen", None)
         if b is not None and (not isinstance(p.get("zweit"), dict) or not (p.get("bogen") or {}).get("muster") or not b.gueltig(p)):
             generator.spielweisen(p)
+    if hasattr(M, "EXTRA_STUFEN"):
+        if extra_db is not None:
+            p["extra_db"] = max(-9, min(6, int(extra_db)))
+            return {"p": p, "befehle": list(M.befehle_extra(p))}
+        if extras in M.EXTRA_STUFEN:
+            p["extras"] = extras
+            if extras != "aus" and not isinstance(p.get("extra"), dict):
+                generator.extra_setzen(p)
     return {"p": p, "befehle": list(M.befehle_spielweise(p))}
+
+
+def extra_spur(p, i, was):
+    """Eine Extra-Spur an/aus („an“) oder ihr Instrument verbannen und sofort ein anderes nehmen („raus“)
+    → {"text", "p", "befehle", "geschmack", "eintrag"}"""
+    ex = getattr(generator, "extra", None)
+    sp = M.extra_spuren(p) if ex is not None else []
+    if not 0 <= int(i) < len(sp):
+        return {"text": "Dieser Track hat keine Extra-Spuren"}
+    i, name = int(i), ex.ROLLEN_TEXT[sp[int(i)]["rolle"]]
+    if was == "an":
+        sp[i]["an"] = 0 if sp[i].get("an", 1) else 1
+        return {"text": name + (": an – spielt, wo der Plan sie vorsieht" if sp[i]["an"] else ": aus in diesem Track"), "p": p, "befehle": []}
+    alt = sp[i]["klang"]
+    eintrag = _eintrag("extra raus", p, ex.LEIT[sp[i]["rolle"]], alt)
+    geschmack.raus(alt)
+    neu = ex.klang_tauschen(p, i, weiter=1)
+    bef = list(M.befehle_extra(p)) + [b for m in range(M.NPAT) for b in M.befehle_lang(p, m) if b["st"] == 2 + i]
+    return {"text": f"„{alt.split('/')[-1]}“ kommt nie wieder · {name} jetzt: {(neu or '–').split('/')[-1]} (↶ holt ihn zurück)", "p": p, "befehle": bef,
+            "geschmack": geschmack.laden(), "eintrag": eintrag}
 
 
 def spur_wuerfeln(p, m, t):
@@ -678,9 +709,15 @@ def regie_tick(p=None, z=None, lied=None, pausiert=False, e=None, jetzt=0.0):
     return {"befehle": raus, "text": _R.text if z[0] > 0.5 else ""}      # text: „Aufbau 2/4 – Drop in 8 Takten“
 
 
+def effekte_zeilen(p, stufe="normal"):
+    """Mitgewürfelte Effekte (Kern ab 1.102) fürs Track-Blatt: [[Teil, was dort geplant ist], …]"""
+    f = getattr(generator, "effekte", None)
+    return [list(x) for x in f.zeilen(p, stufe)] if f is not None else []
+
+
 def regie_info():
     return {k: [regie.TEXTE[k][0], [[w, regie.TEXTE[k][1].get(w, w)] for w in werte]]
-            for k, werte in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG))}
+            for k, werte in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG), ("effekte", getattr(regie, "EFFEKTE", ())))}
 
 
 # ---- Mastering (wie Tekk-Maschine 1.10/1.11): der Kern hat es ab Werk aus – die Werte kommen von hier ----
@@ -723,7 +760,7 @@ def wechsel_ende():
 
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spielweise, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
                                     kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
-                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, zweit_klang_bewerten, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
+                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, zweit_klang_bewerten, extra_spur, effekte_zeilen, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss, klaenge_stimmen,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste,
                                     gedaechtnis_merken, gedaechtnis_leeren, ueberraschungen,

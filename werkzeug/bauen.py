@@ -19,6 +19,7 @@ Der Ladeweg der App (ab 1.57, „schneller Start“) – was hier dafür entsteh
                     startet die App den Würfel auf dem alten Weg (langsamer, sonst gleich).
 """
 import concurrent.futures
+import ast
 import json
 import os
 import shutil
@@ -32,9 +33,28 @@ ZIEL = os.environ.get("TEKK_ZIEL") or os.path.join(HIER, "dist", "www")     # di
 ERST_TRACKS = 4                                             # fertig gewürfelte Tracks für den allerersten Start
 PY_DATEIEN = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.py", "wechsel.py", "pads.py", "mastering.py", "regie.py", "melodie.py", "dub.py", "schliff.py", "ohrwurm.py", "bogen.py", "zweit.py",
               # ab Kern 1.59: Vielfalt – Track-Charakter, Gedächtnis der letzten Würfe, Überraschungen
-              "charakter.py", "gedaechtnis.py", "ueberraschung.py"]
+              "charakter.py", "gedaechtnis.py", "ueberraschung.py",
+              # ab App 1.80: Bass-Bogen und Textur-Schicht (im Kern seit 1.67, hier bis 1.79 vergessen) und die Extra-Spuren (Kern 1.101)
+              "bassbogen.py", "genres.py", "textur.py", "extra.py", "effekte.py"]
+# Diese Module gehören zur Oberfläche des Zynthian – fehlt etwas anderes, bricht der Bau ab (siehe fehlende_module)
+OHNE_MODUL = {"zg", "zyngemeinsam", "stimmen"}                # (stimmen.py vermisst Klänge, die nur am Gerät liegen)
 DATEN_DATEIEN = ["merkmale.json", "stimmung.json"]         # aus <kern>/samples – landen im Würfel unter /app/samples
 PYODIDE = ["pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
+
+
+def fehlende_module(kern):
+    """Module des Würfels, die eine mitgenommene Datei einbindet, die aber selbst nicht mitkommen. Der Würfel fängt so etwas still
+    ab („except ImportError“) – darum fehlten der Bass-Bogen und die Textur-Schicht am Handy von 1.67 bis 1.79, ohne dass es auffiel."""
+    fehlt = set()
+    for f in PY_DATEIEN:
+        with open(os.path.join(kern, f), encoding="utf-8") as d:
+            for n in ast.walk(ast.parse(d.read())):
+                namen = [a.name for a in n.names] if isinstance(n, ast.Import) else [n.module] if isinstance(n, ast.ImportFrom) and n.module else []
+                for m in namen:
+                    m = m.split(".")[0]
+                    if os.path.exists(os.path.join(kern, m + ".py")) and m + ".py" not in PY_DATEIEN and m not in OHNE_MODUL:
+                        fehlt.add(f"{f} → {m}")
+    return sorted(fehlt)
 
 
 def opus(quelle, ziel):
@@ -92,6 +112,9 @@ def main():
     shutil.rmtree(os.path.join(ZIEL, "py"), ignore_errors=True)
     os.makedirs(os.path.join(ZIEL, "py"), exist_ok=True)
     paket = {}
+    fehlt = fehlende_module(kern)
+    if fehlt:
+        raise SystemExit("Würfel unvollständig – in PY_DATEIEN aufnehmen (oder in OHNE_MODUL begründen): " + ", ".join(fehlt))
     for f in PY_DATEIEN:
         with open(os.path.join(kern, f), encoding="utf-8") as d:
             paket["/app/" + f] = d.read()

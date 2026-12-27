@@ -765,6 +765,18 @@ der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal e
 
 Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.
 
+## Neu in Fassung 1.80 (Kern 1.102) – vier Extra-Instrumente, mitgewürfelte Effekte, tieferer Klang
+
+- **Extra-Spuren:** Zu jedem Track gehören jetzt vier weitere Instrumente, die sich im Lied abwechseln: eine zweite Melodie, eine
+  Begleitfigur, Percussion und dazu ein Halteton oder ein Akzent. Nie spielen alle zugleich, vor dem Drop wird es leer, am letzten
+  Drop am dichtesten. Tipp auf den Namen oben → „Extra-Spuren“: jedes Instrument an/aus, „raus“ (kommt nie wieder), Lautstärke.
+- **Mitgewürfelte Effekte:** Starker Hall, Echo, Stottern, Rückwärts, Gate, Filterfahrten und Lo-Fi kommen an passenden Stellen auf
+  einzelne Spuren oder kleine Gruppen, nie auf die Kick. Tipp auf den Namen oben → „Effekte“: aus · selten · normal · oft.
+- **Bass-Bogen und Textur-Schicht sind jetzt auch am Handy.** Am Zynthian gibt es beides seit 1.67: Die Bassfigur entwickelt sich
+  über das Lied, und eine leise, sich nie wiederholende Schicht macht Dark Psy und Psycore tiefer. In der Handy-App fehlte es bis
+  1.79, weil die beiden Dateien nicht mit eingepackt waren. Der Bau bricht jetzt ab, wenn dem Würfel etwas fehlt.
+- **Weniger schrill:** Keine Synth-Melodie steigt mehr über D6, Psycore gleitet weniger zwischen den Tönen.
+
 ## Neu in Fassung 1.79 (Kern 1.100) – spielt weiter, ist lauter, kratzt nicht
 
 - **Die Musik läuft weiter, wenn du die App verlässt** – auch bei dunklem Bildschirm. Neuere Android-Versionen frieren eine

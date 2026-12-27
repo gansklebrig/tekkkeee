@@ -182,7 +182,7 @@ const Radio = (() => {
     let p = null, bestes = null;
     const versuche = nurGut() ? 3 : 1;
     for (let i = 0; i < versuche; i++) {
-      p = py("wuerfeln", alt, stil, art, bpm || 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop", grundton, skala);
+      p = py("wuerfeln", alt, stil, art, bpm || 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop", grundton, skala, T.e.extra_spuren || "voll", T.e.extra_db | 0);
       if (!nurGut()) break;
       let w = 0;
       try { w = +py("radio_punkte", p); } catch (e) { w = 0; }
