@@ -6,8 +6,8 @@ Hook, Congas ab der Hälfte, ein Cello im Breakdown. Bis 1.100 hatte jeder Track
 zweite Drop klang darum fast wie der erste.
 
 Was es gibt (je Track vier Spuren, je Stil eigene Instrumente, alles Aufnahmen aus dem Klangvorrat):
-  Zweite Melodie   ein eigenes Thema mit eigenem Instrument. Spielt der Hook dicht, singt sie lange Töne darüber oder darunter;
-                   lässt er Platz, antwortet sie in seine Lücken. Im Breakdown darf sie allein stehen
+  Zweite Melodie   ein Thema über vier Takte mit eigenem Instrument, aus dem Hook abgeleitet oder als sein Gegenstück komponiert. Es
+                   kehrt wörtlich wieder; der letzte Breakdown stellt es allein vor (siehe „Das Thema der zweiten Melodie“)
   Begleitfigur     eine kurze, gezupfte Figur aus Akkordtönen, die sich wiederholt (Ostinato)
   Halteton         ein langer Ton, der mit den Akkorden wandert (Streicher, Bläser, Fläche)
   Percussion       Hand- und Kleinpercussion in den Lücken der eigenen Percussion-Spur
@@ -235,19 +235,7 @@ def regler(p, stil, rolle, k, okt, vel, dauer, r):
 # ---------------------------------------------------------------------------------------------------------
 # Linien
 # ---------------------------------------------------------------------------------------------------------
-# Rhythmen je Takt (Einsatz, Länge). „hook“ füllt Lücken eines sparsamen Hooks, „lang“ singt über einen dichten, „frei“ steht allein
-R_HOOK = {
-    "psy": [[(2, 4), (6, 4), (12, 4)], [(4, 3), (7, 3), (10, 6)], [(0, 3), (6, 4), (11, 5)], [(2, 2), (6, 6), (14, 2)]],
-    "gerade": [[(2, 2), (6, 4), (10, 4)], [(3, 3), (6, 4), (12, 4)], [(0, 4), (6, 2), (10, 6)], [(4, 4), (10, 2), (12, 4)]],
-    "ruhig": [[(4, 6), (12, 4)], [(2, 6), (10, 6)], [(6, 4), (11, 5)], [(0, 6), (8, 3), (12, 4)]],
-    "beat": [[(3, 3), (6, 4), (11, 5)], [(2, 4), (7, 3), (10, 4)], [(0, 3), (5, 3), (10, 6)], [(6, 4), (10, 2), (13, 3)]],
-}
-R_LANG = [[(0, 12)], [(0, 8), (8, 8)], [(4, 12)], [(0, 6), (6, 10)], [(8, 8)]]
-R_FREI = [[(0, 6), (6, 2), (8, 8)], [(0, 4), (4, 4), (8, 8)], [(0, 10), (10, 6)], [(0, 6), (8, 4), (12, 4)]]
-SCHLUSS = [(0, 12)]
-# Umrisse über vier Takte (Sprossen der Akkord-Leiter um die Mitte; je Takt fängt ein neuer Abschnitt an)
-UMRISSE = [[[0, 1, 2], [1, 0, 1], [2, 1, 0], [0, -1, 0]], [[2, 1, 0], [1, 2, 1], [0, 1, 2], [1, 0, 0]], [[0, 2, 1], [0, 2, 1], [1, 3, 2], [1, 0, 0]],
-           [[1, 0, -1], [0, 1, 0], [1, 2, 1], [0, 0, 0]], [[0, 0, 1], [2, 1, 1], [0, 0, 1], [-1, 0, 0]], [[2, 2, 1], [1, 1, 0], [2, 3, 1], [0, 1, 0]]]
+# Rhythmen der Begleitfigur und der Percussion je Familie
 R_FIGUR = {
     "psy": ["x..x..x...x..x..", "..x..x..x..x..x.", "x..x..x..x..x...", "..x...x...x..x.."],
     "tekk": ["..x...x...x...x.", "..x..x....x..x..", "x..x..x.x..x..x.", "..x.x.....x.x..."],
@@ -276,7 +264,21 @@ def _n(p, d, t, v):
 
 
 def _sprosse(k, skala):
-    return _bogen.ton({"s": _mel.leiter_akkord(k), "c": 0}, skala)
+    """Sprosse k der Akkord-Leiter → Ton. Halbe Sprossen (k + 0,5) sind die Leitertöne dazwischen: Durchgänge"""
+    unten = math.floor(k)
+    return _bogen.ton({"s": _mel.leiter_akkord(unten) + (1 if k != unten else 0), "c": 0}, skala)
+
+
+def _durchgaenge(satz, r):
+    """Auf leichten Zeiten darf ein Ton zwischen den Akkordtönen liegen, wenn er schrittweise weitergeht – sonst klingt alles nach Fanfare"""
+    raus = [list(z) for z in satz]
+    wahl = {}                                              # gleiche Stelle im Takt = gleiche Entscheidung (A bleibt A)
+    for a, z, b in zip(raus, raus[1:], raus[2:]):
+        if z[0] % 8 == 0 or z[1] > 6 or abs(z[2] - b[2]) > 1 or a[2] == z[2] == b[2]:
+            continue
+        if wahl.setdefault((z[0] % 16, z[2]), r.random() < 0.75):
+            z[2] += 0.5 if b[2] >= z[2] else -0.5
+    return [tuple(z) for z in raus]
 
 
 def _reibt_lead(z, L, skala):
@@ -318,55 +320,208 @@ def _saeubern(Z, L, skala, bass=None, reibt=None, streng=True):
     return raus
 
 
+# ---- Das Thema der zweiten Melodie (ab 1.103) ----
+# Bis 1.102 suchte sie sich in jedem Takt neu aus, ob sie dicht oder lang spielt, und jeder reibende Ton wurde einzeln verbogen: Nur
+# 30–43 % der Takte klangen wie vier Takte vorher, jeder sechste Schritt war ein Sprung über eine Quinte. Das Ohr fand kein Thema –
+# „etwas wahllos“. Jetzt gibt es je Track genau EIN Thema über vier Takte. Es entsteht aus dem Hook oder als sein Gegenstück, wird
+# aus vielen Entwürfen ausgesucht (_punkte) und kehrt in jeder Variation wörtlich wieder.
+WEGE = {     # Weg → Name für die Wurfkarte
+    "gross": "Hook, halb so schnell", "umkehr": "Hook gespiegelt", "echo": "Antwort auf den Hook", "gegen": "Gegenmelodie", "lied": "eigenes Thema"}
+WEG_GEWICHT = {"psy": dict(gross=4, umkehr=2, echo=3, gegen=3, lied=2), "tekk": dict(gross=3, umkehr=2, echo=3, gegen=3, lied=3),
+               "ruhig": dict(gross=3, umkehr=2, echo=2, gegen=2, lied=4), "beat": dict(gross=2, umkehr=1, echo=4, gegen=3, lied=3)}
+# Töne je Takt, größter Umfang in Halbtönen: die harten Stile bekommen weniger Töne und einen engeren Raum – sie sollen tragen
+DICHTE = {"psy": (1.0, 2.0, 9), "tekk": (1.0, 2.2, 10), "ruhig": (0.8, 2.0, 12), "beat": (1.2, 2.6, 12)}
+MOTIVE = {   # Rhythmus des Motivs in einem Takt: [(Einsatz, Länge)]
+    "psy": [[(0, 8), (8, 6)], [(0, 12)], [(0, 6), (6, 6), (12, 4)], [(0, 3), (3, 5), (8, 8)], [(0, 6), (6, 10)], [(0, 6), (6, 8)], [(4, 8), (12, 4)], [(0, 6), (8, 4), (12, 4)]],
+    "tekk": [[(0, 8), (8, 8)], [(0, 6), (6, 6), (12, 4)], [(0, 3), (3, 3), (6, 10)], [(0, 6), (6, 4), (10, 6)], [(0, 4), (4, 4), (8, 8)], [(0, 12)], [(4, 4), (8, 8)]],
+    "ruhig": [[(0, 12)], [(0, 6), (6, 10)], [(4, 12)], [(0, 8), (8, 4), (12, 4)]],
+    "beat": [[(0, 6), (6, 6), (12, 4)], [(2, 4), (6, 8)], [(0, 3), (3, 5), (8, 6)], [(4, 4), (10, 6)]]}
+ANTWORTEN = [[(0, 12)], [(0, 14)], [(0, 6), (6, 8)], [(4, 10)]]
+FORM4 = ["ABAC", "ABAC", "AABC", "AAAC"]                       # Takte des Themas: A kehrt immer wieder, C schließt
+ENTWUERFE = 60
+
+
+def _k(t, skala):
+    """nächste Sprosse der Akkord-Leiter zu einem Ton (Halbtöne über dem Grundton)"""
+    return _mel.sprosse(_mel.naechster_akkordton(_bogen.stufe(int(t), skala)[0]))
+
+
+def _geruest(L, hoechstens):
+    """Die tragenden Töne der ersten zwei Hook-Takte: betont, lang oder laut – höchstens so viele"""
+    im = [n for n in L if n["p"] < 32]
+    im.sort(key=lambda n: -(3 * (n["p"] % 8 == 0) + 1.5 * (n["p"] % 4 == 0) + min(n["d"], 8) / 4.0 + n["v"] / 80.0))
+    raus, belegt = [], set()
+    for n in im:
+        if not belegt & {n["p"] + x for x in (-2, -1, 0, 1, 2)}:
+            raus.append(n)
+            belegt.add(n["p"])
+        if len(raus) >= hoechstens:
+            break
+    return sorted(raus, key=lambda n: n["p"])
+
+
+def _entwurf(weg, art, L, skala, r):
+    """Ein Entwurf des Themas → [(Schritt 0…63, Länge, Sprosse), …]"""
+    if weg in ("gross", "umkehr") and L:
+        g = _geruest(L, r.choice([3, 4, 5]))
+        if len(g) < 3:
+            return None
+        k = [_k(_bogen.ton(n, skala), skala) for n in g]
+        if weg == "umkehr":
+            k = [2 * k[0] - x for x in k]
+        gross = [(min(28, (n["p"] - g[0]["p"]) * 2 // 4 * 4), x) for n, x in zip(g, k)] if weg == "gross" or r.random() < 0.5 else [(n["p"] // 2 * 2, x) for n, x in zip(g, k)]
+        gross = list({p: (p, x) for p, x in gross}.values())
+        satz = []
+        for h in (0, 32):                                 # zwei Takte Motiv, zwei Takte Motiv mit Schluss
+            for i, (p, x) in enumerate(gross):
+                d = (gross[i + 1][0] if i + 1 < len(gross) else 32) - p
+                satz.append([h + p, min(d, 14), x])
+        satz[-1][2] = min((0, 3, -3), key=lambda z: abs(z - satz[-2][2])) if len(satz) > 1 else 0
+        return [tuple(z) for z in satz]
+    if weg == "echo" and L:
+        kopf = _geruest([n for n in L if n["p"] < 16], r.choice([2, 3, 3]))
+        if len(kopf) < 2:
+            return None
+        ab = r.choice([16, 16, 8])                        # einen (halben) Takt später, meist eine Sprosse tiefer
+        dk = r.choice([-1, 0, -1, 1])
+        satz = []
+        for h in (0, 32):
+            for n in kopf:
+                satz.append([h + ab + (n["p"] - kopf[0]["p"]), max(2, min(n["d"] + 1, 8)), _k(_bogen.ton(n, skala), skala) + dk])
+            satz[-1][1] = 10
+        satz[-1][2] = min((0, 3, -3), key=lambda z: abs(z - satz[-2][2]))
+        return [tuple(z) for z in satz if z[0] < 64]
+    # Gegenmelodie und eigenes Thema: ein Motiv, seine Antwort, ein Schluss – schrittweise geführt
+    a = list(r.choice(MOTIVE[art]))
+    if weg == "gegen" and L:                              # dorthin, wo der Hook meistens schweigt
+        voll = [sum(1 for n in L if n["p"] % 16 == o and n["p"] < 64) for o in range(16)]
+        frei = sorted((o for o in range(0, 16, 2)), key=lambda o: (voll[o] - 0.8 * (o % 4 == 0) + 0.9 * r.random()))[:r.choice([1, 2, 2, 3])]
+        frei.sort()
+        a = [(o, (frei[i + 1] if i + 1 < len(frei) else 16) - o) for i, o in enumerate(frei)]
+    b = a if r.random() < 0.4 else list(r.choice(MOTIVE[art]))
+    form, k = r.choice(FORM4), r.choice([0, 1, 1, 2])
+    gang = {}
+    for q in "ABC":
+        rh = {"A": a, "B": b, "C": r.choice(ANTWORTEN)}[q]
+        kk, w = (k if q == "A" else gang["A"][-1][2]), []
+        richt = r.choice([1, -1]) if q != "C" else (-1 if kk > 0 else 1)
+        for o, d in rh:
+            w.append((o, d, kk))
+            kk += richt * r.choice([1, 1, 1, 0, 2] if q != "C" else [1, 1])
+            if abs(kk) > 3:
+                richt = -richt
+        gang[q] = w
+    gang["C"][-1] = gang["C"][-1][:2] + (min((0, 3, -3), key=lambda z: abs(z - gang["C"][-1][2])),)
+    return [(16 * t + o, d, x) for t, q in enumerate(form) for o, d, x in gang[q]]
+
+
+def _punkte(satz, saetze, art, skala, bass, reibt):
+    """Wie gut passt der Entwurf? (0 … 1) saetze: [(Hook-Töne, Länge)] aller Variationen, in denen das Thema spielt"""
+    Z = [_n(p, d, _sprosse(k, skala), 90) for p, d, k in satz]
+    if len(Z) < 4:
+        return 0.0
+    von, bis, umfang = DICHTE[art]
+    t = [z["t"] for z in Z]
+    schritte = [abs(b - a) for a, b in zip(t, t[1:])]
+    alle = reib = neben = 0
+    for L, N in saetze:
+        an = {n["p"] for n in L}
+        for h in range(0, N, 64):
+            for z in Z:
+                y = dict(z, p=z["p"] + h)
+                if y["p"] >= N:
+                    continue
+                alle += 1
+                reib += _reibt_lead(y, L, skala)
+                neben += y["p"] in an and y["p"] % 8 != 0
+    for z in Z:
+        b = bass.get(z["p"] % 32) if bass else None
+        if b is not None and z["p"] % 4 == 0 and (reibt(z["t"], b) if reibt else (z["t"] - b) % 12 in (1, 11)):
+            reib += 0.5 * max(1, len(saetze))
+    alle = max(1, alle)
+    dichte = len(Z) / 4.0
+    form = {
+        "passt": max(0.0, 1 - 3.0 * reib / alle),                                              # reibt nicht mit Hook und Bass
+        "platz": 1 - 0.8 * neben / alle,                                                       # schlägt nicht dieselben leichten Zeiten an
+        "fuehrung": max(0.0, 1 - sum(x > 5 for x in schritte) * 0.25 - sum(x > 7 for x in schritte) * 0.35 - 0.12 * sum(x == 0 for x in schritte)),
+        "umfang": 1.0 if 4 <= max(t) - min(t) <= umfang else 0.35 if max(t) - min(t) < 4 else max(0.0, 1 - (max(t) - min(t) - umfang) / 6.0),
+        "dichte": 1.0 if von <= dichte <= bis else max(0.0, 1 - abs(dichte - (von if dichte < von else bis)) / 1.2),
+        "schluss": 1.0 if t[-1] % 12 == 0 else 0.7 if t[-1] % 12 == 7 else 0.2,
+        "gipfel": 1.0 if t.count(max(t)) <= 2 else 0.6,
+        "halt": min(1.0, sum(z["p"] % 8 == 0 for z in Z) / (0.4 * len(Z)))}                    # genug Töne auf den schweren Zeiten
+    vielfalt, leicht = len(set(t)), sum(z["p"] % 4 != 0 for z in Z) / len(Z)
+    form["gesicht"] = {1: 0.05, 2: 0.4, 3: 0.78}.get(vielfalt, 1.0) * (1.0 if vielfalt <= 6 else 0.7)      # drei bis sechs verschiedene Töne
+    form["schwung"] = 1.0 if 0.1 <= leicht <= 0.45 else 0.75 if leicht < 0.1 else 0.5             # etwas neben dem Schlag, aber nicht alles
+    gew = {"gesicht": 1.5, "schwung": 0.8, "passt": 3, "platz": 1, "fuehrung": 2, "umfang": 1.2, "dichte": 1, "schluss": 1, "gipfel": 0.5, "halt": 1.2}
+    p = 1.0
+    for n, g in gew.items():
+        p *= max(0.02, form[n]) ** (g / sum(gew.values()))
+    return p
+
+
 class Thema:
-    """Das Thema der zweiten Melodie: je Track einmal gewürfelt, in jeder Variation wiederzuerkennen (gleicher Umriss, gleiche
-    Rhythmen) – wie dicht es spielt, richtet sich Takt für Takt nach dem Hook."""
+    """Das Thema der zweiten Melodie: vier Takte, je Track einmal komponiert, in jeder Variation dasselbe."""
 
-    def __init__(self, stil, r):
-        fam = "ruhig" if stil in RUHIG else "psy" if stil in PSY else "beat" if stil in BEAT else "gerade"
-        a, b = r.sample(R_HOOK[fam], 2)
-        self.hook = [a, b, a, r.choice([b, SCHLUSS])]
-        a, b = r.sample(R_LANG, 2)
-        self.lang = [a, b, a, SCHLUSS]
-        a, b = r.sample(R_FREI, 2)
-        self.frei = [a, b, a, SCHLUSS]
-        self.umriss = r.choice(UMRISSE)
-        self.durch = r.random() < 0.6                     # Durchgangstöne zwischen den Akkordtönen
-        self.wechsel = r.random() < 0.5                   # erste Hälfte nur antworten, zweite Hälfte singen
+    def __init__(self, stil, r, saetze, skala, bass=None, reibt=None):
+        art = _art(stil)
+        art = "tekk" if art not in DICHTE else art
+        gew = WEG_GEWICHT[art]
+        beste = {}                                         # je Weg der beste Entwurf – dann entscheidet der Würfel unter den guten
+        haupt = max((L for L, _ in saetze), key=len, default=[])
+        for i in range(ENTWUERFE):
+            weg = list(gew)[i % len(gew)]
+            satz = _entwurf(weg, art, haupt, skala, r)
+            if not satz:
+                continue
+            if i // len(gew) % 3:                          # zwei Drittel der Entwürfe mit Durchgängen
+                satz = _durchgaenge(satz, r)
+            pt = _punkte(satz, saetze, art, skala, bass, reibt)
+            if pt > beste.get(weg, (0,))[0]:
+                beste[weg] = (pt, satz)
+        spitze = max(b[0] for b in beste.values())
+        gut = [w for w in beste if beste[w][0] >= spitze - 0.07]
+        self.weg = r.choices(gut, [gew[w] for w in gut])[0]
+        self.punkte, self.satz = beste[self.weg]
 
-    def linie(self, L, N, skala, mitte):
-        """L: Töne des Hooks · N: Länge · mitte: Sprosse, um die das Thema liegt"""
+    def linie(self, L, N, skala):
+        """Das Thema auf die Länge N gelegt: Phrase für Phrase wörtlich (steigern darf sich der Hook, das Thema hält)"""
         Z = []
-        for t in range(N // 16):
-            im = [n for n in L if n["p"] // 16 == t]
-            q, ph = t % 4, t // 4
-            if not L:
-                zelle, v = self.frei[q], 92
-            elif len(im) >= 5:
-                zelle, v = self.lang[q], 86
-            else:
-                zelle, v = self.hook[q], 92
-                if self.wechsel and ph % 2 == 0 and q % 2 == 0 and im:
-                    continue                              # Ruf und Antwort: der Hook fragt, sie antwortet im nächsten Takt
-            hoch = 1 if (ph % 4 == 2) else 0              # in der dritten Phrase eine Sprosse höher
-            starts = {n["p"] for n in im}
-            u = self.umriss[q]
-            for i, (o, d) in enumerate(zelle):
-                k = mitte + u[min(i, len(u) - 1)] + hoch
-                p = 16 * t + o
-                if zelle is self.hook[q] and p in starts and o:
-                    if p + 1 in starts or d < 3:
-                        continue
-                    p, d = p + 1, d - 1                   # nicht mit dem Hook zusammen anschlagen
-                ton = _sprosse(k, skala)
-                if self.durch and i == 1 and o % 4 == 2 and len(zelle) > 2:
-                    ton = _bogen.ton({"s": _mel.leiter_akkord(k) - 1, "c": 0}, skala)
-                Z.append(_n(p, d, ton, v + (8 if i == 0 else 0) - (6 if o % 4 else 0)))
+        for ph in range(max(1, N // 64)):
+            for i, (p, d, k) in enumerate(self.satz):
+                if ph * 64 + p < N:
+                    v = 96 if p % 16 == 0 else 90 if p % 8 == 0 else 84 if p % 4 == 0 else 78
+                    Z.append(dict(_n(ph * 64 + p, d, _sprosse(k, skala), v), i=i))
         return Z
 
 
-def _melodie(thema, L, N, skala, r, mitte):
-    return thema.linie(L, N, skala, mitte)
+def _einheitlich(Z, L, skala, bass=None, reibt=None):
+    """Reibt ein Ton des Themas mit Hook oder Bass, ändert er sich überall gleich – das Thema bleibt ein Thema. Geht das nicht, schweigt er
+    nur an der Stelle, an der er reibt. (Z: Töne mit „i“ = welcher Ton des Themas)"""
+    def stoert(z):
+        b = bass.get(z["p"] % 32) if bass else None
+        return _reibt_lead(z, L, skala) or (b is not None and z["p"] % 4 == 0 and bool(reibt(z["t"], b) if reibt else (z["t"] - b) % 12 in (1, 11)))
+    gruppen = {}
+    for z in Z:
+        gruppen.setdefault(z["i"], []).append(z)
+    raus = []
+    for g in gruppen.values():
+        schlimm = sum(stoert(z) for z in g)
+        if schlimm:
+            k = _k(g[0]["t"], skala)
+            for dk in (0, 1, -1):
+                neu = [dict(z, t=_sprosse(k + dk, skala)) for z in g]
+                n = sum(stoert(z) for z in neu)
+                if n < schlimm:
+                    g, schlimm = neu, n
+                if not n:
+                    break
+        raus += [z for z in g if not stoert(z)]
+    raus.sort(key=lambda z: z["p"])
+    for a, b in zip(raus, raus[1:]):
+        a["d"] = max(1, min(a["d"], b["p"] - a["p"]))
+    for z in raus:
+        z.pop("i", None)
+    return raus
 
 
 def _figur_bauen(stil, r):
@@ -448,7 +603,10 @@ def _in_lage(linien, basis, rolle):
     okt = max(-2, min(2, int(round((ziel - basis - med) / 12.0))))
     while okt > -2 and basis + 12 * okt + toene[-1] > OBEN[rolle] + 3:
         okt -= 1
-    for Z in linien:
+    for Z in linien:                                       # erst die ganze Linie (sie behält ihre Form), nur im Notfall einzelne Töne
+        if Z and basis + 12 * okt + max(z["t"] for z in Z) > OBEN[rolle] and basis + 12 * okt + min(z["t"] for z in Z) - 12 >= UNTEN[rolle]:
+            for z in Z:
+                z["t"] -= 12
         for z in Z:
             while basis + 12 * okt + z["t"] > OBEN[rolle]:
                 z["t"] -= 12
@@ -498,6 +656,8 @@ def plan_bauen(p, stil, rollen, r):
             zd += 1
         elif rolle == "breakdown":
             wer, spaeter, h = breaks[zb % 2], (), 1
+            if not any(x.get("rolle") == "breakdown" for x in teile[i + 1:]) and i < letzter:
+                wer = ("melodie",)                        # der letzte Breakdown stellt das Thema allein vor – im letzten Drop kommt es wieder
             zb += 1
         elif rolle == "groove":
             wer, h = grooves[zg % 4], sonst
@@ -518,6 +678,14 @@ def plan_bauen(p, stil, rollen, r):
             if neu != stufen[0][1]:
                 stufen.append([halb, neu])
         raus.append(stufen)
+    if "melodie" in i_ and not any(mk >> i_["melodie"] & 1 for stufen in raus for _, mk in stufen):
+        # Kein Teil hat das Thema (oft Lieder mit nur einem Drop): Es kommt in der zweiten Hälfte des längsten Drops – oder Grooves
+        kand = [i for i, t in enumerate(teile) if t.get("rolle") in ("drop", "groove", "breakdown") and not t.get("ohne_melodie") and int(t.get("takte") or 0) >= 4]
+        if kand:
+            i = max(kand, key=lambda i: (teile[i].get("rolle") == "drop", int(teile[i]["takte"]), i))
+            takte = int(teile[i]["takte"])
+            mit = maske(("melodie", r.choice(["perc", vierte])), gipfel)
+            raus[i] = [raus[i][0], [max(8, takte // 2 // 8 * 8), mit]] if takte >= 16 else [[0, mit]]
     return raus
 
 
@@ -551,24 +719,29 @@ def maske_fuer(p, teil_nr, takt, m=None):
 # ---------------------------------------------------------------------------------------------------------
 # Alles zusammen
 # ---------------------------------------------------------------------------------------------------------
-def _linien_melodie(p, skala, thema, methode, versatz):
+def _linien_melodie(p, skala, thema, methode):
     """Je Variation die zweite Melodie → {m: (Töne, Länge, Prüfzahl oder None)}"""
     raus = {}
-    for m in range(13):
-        if M.ROLLE.get(m) == "aufbau":
-            continue
+    for m, (L, N, zu) in _hooks(p, methode).items():
         mu = p["muster"][m]
-        if not any(any(s) for s in mu["spuren"]):
+        Z = _einheitlich(thema.linie(L, N, skala), L, skala, _mel._bass_toene(mu["spuren"][4], mu["len"]), _mel._reibt_fuer(p))
+        if Z:
+            raus[m] = (Z, N, zu)
+    return raus
+
+
+def _hooks(p, methode):
+    """Je Variation die Töne des Hooks → {m: (Töne, Länge, Prüfzahl oder None)}; ohne Hook (Breakdown) ist die Liste leer"""
+    raus = {}
+    for m in range(13):
+        mu = p["muster"][m]
+        if M.ROLLE.get(m) == "aufbau" or not any(any(s) for s in mu["spuren"]):
             continue
         hat = any(mu["spuren"][5])
         L, N = _bogen.noten_von(p, m, methode) if hat else ([], 128)
         if hat and (not L or N < 32):
             continue
-        N = N if N % 16 == 0 else 64
-        Z = thema.linie(L, N, skala, versatz)
-        Z = _saeubern(Z, L, skala, _mel._bass_toene(mu["spuren"][4], mu["len"]), _mel._reibt_fuer(p))
-        if Z:
-            raus[m] = (Z, N, M.melodie_pruefzahl(mu) if hat else None)
+        raus[m] = (L, N if N % 16 == 0 else 64, M.melodie_pruefzahl(mu) if hat else None)
     return raus
 
 
@@ -586,9 +759,13 @@ def _spur(p, stil, rolle, klang_nr, belegt, saat):
     d = {"rolle": rolle, "klang": k, "klang_nr": nr, "leit": LEIT[rolle], "an": 1, "kurz": {}, "bogen": {}}
     okt = 0
     if rolle == "melodie":
-        thema = Thema(stil, r)
+        # komponiert wird für die Variationen, in denen man beide zugleich hört: die Drops – in beiden Spielmethoden
+        saetze = [(L, N) for me in ("bogen", "kurz") for m, (L, N, _) in _hooks(p, me).items() if L and M.ROLLE.get(m) in ("haupt", "voll", "gipfel")]
+        mu2 = p["muster"][2]
+        thema = Thema(stil, r, saetze[:5], skala, _mel._bass_toene(mu2["spuren"][4], mu2["len"]), _mel._reibt_fuer(p))
+        d["weg"] = thema.weg
         lang = float(_zweit._merkmal(k).get("lang", 1.0))
-        saetze = {me: _linien_melodie(p, skala, thema, me, 1) for me in ("kurz", "bogen")}
+        saetze = {me: _linien_melodie(p, skala, thema, me) for me in ("kurz", "bogen")}
         alle = [Z for sa in saetze.values() for Z, _, _ in sa.values()]
         okt = _in_lage(alle, _zweit._lage(k, grundton), rolle)
         for me, sa in saetze.items():

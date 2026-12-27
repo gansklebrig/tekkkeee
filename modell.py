@@ -611,6 +611,8 @@ def _extra_entpacken(basis):
                        "leit": max(1, min(NT - 1, int(_zahl_oder(sp.get("leit"), 5)))), "an": 0 if sp.get("an") == 0 else 1,
                        "p": {k: _zahl_oder(v, P_STANDARD[k]) for k, v in sp["p"].items() if k in P_STANDARD},
                        "kurz": _linien_sauber(sp.get("kurz")), "bogen": _linien_sauber(sp.get("bogen")), "lagen": _zweit_lagen(sp.get("lagen"))})
+        if isinstance(sp.get("weg"), str):
+            spuren[-1]["weg"] = sp["weg"][:12]                       # wie die zweite Melodie entstand (nur für die Anzeige)
     plan = []
     for stufen in (x.get("plan") if isinstance(x.get("plan"), list) else [])[:64]:
         plan.append([[int(e[0]), int(e[1]) & 143] for e in (stufen if isinstance(stufen, list) else [])[:8]

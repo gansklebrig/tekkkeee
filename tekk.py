@@ -1093,7 +1093,7 @@ class App:
         sp = M.extra_spuren(self.projekt)
         if i >= len(sp):
             return "–"
-        return ("▸ " if self.extra_spielt(i) else "") + geschmack.klang_name(sp[i]["klang"]) + ("" if sp[i].get("an", 1) else "  · aus")
+        return ("▸ " if self.extra_spielt(i) else "") + geschmack.klang_name(sp[i]["klang"]) + (f" · {extra.WEGE[sp[i]['weg']]}" if sp[i].get("weg") in extra.WEGE else "") + ("" if sp[i].get("an", 1) else "  · aus")
 
     def extra_schalten(self, i):
         """Wurfkarte: eine Extra-Spur an/aus (sie geht bzw. kommt am nächsten Takt)"""

@@ -3881,6 +3881,21 @@ Dazu zwei kleinere Berichtigungen:
 - **Eine Tonleiter, die es nicht gibt, bricht keinen Wurf mehr ab.** Vorher gab es mitten im Würfeln einen Fehler; jetzt würfelt
   das Stück seine Leiter selbst, und „moll“ findet auch „Moll“.
 
+## Neu in Version 1.103 – die zweite Melodie ist jetzt ein Thema
+
+Anlass: „Manchmal ist die zweite Melodie etwas wahllos wirkend gewesen“. Gemessen stimmte das: Sie entschied in jedem Takt neu, wie
+dicht sie spielt, und nur 30–43 % ihrer Töne kehrten nach vier Takten wieder. Jetzt gibt es je Track **ein** Thema über vier Takte.
+
+- **Es passt zum Hook,** denn es entsteht aus ihm oder für ihn, auf einem von fünf Wegen: der Hook halb so schnell, der Hook
+  gespiegelt, eine Antwort auf den Hook, eine Gegenmelodie in seinen Lücken oder ein eigenes Thema. Den Weg zeigt die Wurfkarte.
+- **Der beste von 60 Entwürfen** gewinnt: keine Reibung mit Hook und Bass, schrittweise geführt, drei bis sechs verschiedene
+  Töne, Halt auf den schweren Zeiten, ein klarer Schluss. Unter den guten entscheidet der Würfel, darum bleibt es vielfältig.
+- **Es kehrt wörtlich wieder** (rund 99 % der Töne) und ist in allen Drops dasselbe. Große Sprünge sind selten (6 statt 15 %).
+- **Der letzte Breakdown stellt es allein vor.** Kommt es im letzten Drop zurück, kennt man es schon.
+- Dark Psy, Psycore und Tekk: weniger Töne und ein engerer Tonraum als in den Beat-Stilen, damit es trägt statt zu drängeln.
+
+Die acht Spuren, alle anderen Extra-Spuren und die Effekte bleiben je Saat gleich. Gespeicherte Projekte behalten ihre alte zweite Melodie.
+
 ## Neu in Version 1.102 – Effekte werden mitgewürfelt
 
 Anlass: „die Effektslider automatisieren, sodass die auch mitgerollt werden … starker Hall, in anderen ein Stottern“. Dieselbe

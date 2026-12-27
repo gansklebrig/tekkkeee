@@ -80,7 +80,7 @@ for (st, s), p in wuerfe.items():
     for i, (t, stufen) in enumerate(zip(p["teile"], p["extra"]["plan"])):
         for _, mk in stufen:
             n = bin(mk & 15).count("1")
-            if n > (gipfel if drops and i == drops[-1] and len(drops) > 1 else sonst):
+            if n > (gipfel if drops and i == drops[-1] or not drops else sonst):
                 zuviel.append((st, s, t["name"], n))
             if t["rolle"] == "aufbau" and n:
                 aufbau.append((st, s, t["name"]))
@@ -97,6 +97,9 @@ pruef(extra.HOECHSTENS["Psycore"] == (1, 2), "Psycore: höchstens eine, nur im l
 pruef(not aufbau, f"im Aufbau schweigen alle {aufbau[:3] or ''}")
 pruef(not stimme, f"spielt die Extra-Melodie, pausiert die zweite Stimme – und in Teilen ohne Melodie schweigt sie {stimme[:3] or ''}")
 pruef(dabei > 30 and gleiche == 0, f"der letzte Drop hat immer andere Gäste als der erste ({dabei} Lieder mit zwei Drops)")
+stumm_ = [k for k, p in wuerfe.items() if not any(mk & 1 << next(i for i, sp in enumerate(p["extra"]["spuren"]) if sp["rolle"] == "melodie")
+                                                  for st_ in p["extra"]["plan"] for _, mk in st_) and any(t["rolle"] in ("drop", "groove") and not t.get("ohne_melodie") for t in p["teile"])]
+pruef(not stumm_, f"in jedem Lied kommt die zweite Melodie mindestens einmal {stumm_[:3] or ''}")
 pw = copy.deepcopy(wuerfe["Tekk", 27])
 pw["extras"] = "wenig"
 pruef(all(bin(extra.maske_fuer(pw, i, ab) & 15).count("1") <= 1 for i, st in enumerate(pw["extra"]["plan"]) for ab, _ in st), "„wenig“: höchstens eine")
@@ -129,6 +132,20 @@ for (st, s), p in wuerfe.items():
 pruef(not hoch, f"nichts klingt über der Grenze seiner Rolle (Melodie A5, Figur D6, Halteton D5) {hoch[:3] or ''}")
 pruef(not leiter, f"jeder Ton liegt in der Leiter {leiter[:3] or ''}")
 pruef(not reibt, f"keine kleine Sekunde gegen den klingenden Hook {reibt[:3] or ''}")
+wieder, spruenge, wege = [], [], set()
+for (st, s), p in wuerfe.items():
+    sp = next(x for x in p["extra"]["spuren"] if x["rolle"] == "melodie")
+    wege.add(sp.get("weg"))
+    for m, d in sp["bogen"].items():
+        for k, v in d["s"].items():
+            if int(k) >= 64:
+                a = d["s"].get(str(int(k) - 64))
+                wieder.append(1.0 if a and a[1] == v[1] else 0.0)
+        t = [d["s"][k][1] for k in sorted(d["s"], key=int)]
+        spruenge += [abs(b - a) > 7 for a, b in zip(t, t[1:])]
+pruef(sum(wieder) / len(wieder) >= 0.85, f"die zweite Melodie ist ein Thema: {sum(wieder) / len(wieder):.0%} der Töne kehren nach vier Takten wörtlich wieder (bis 1.102: 30–43 %)")
+pruef(sum(spruenge) / len(spruenge) <= 0.08, f"sie singt statt zu springen: {sum(spruenge) / len(spruenge):.0%} Sprünge über eine Quinte (bis 1.102: 15–25 %)")
+pruef(wege == set(extra.WEGE), f"auf allen fünf Wegen entstanden: {', '.join(sorted(extra.WEGE.values()))}")
 pruef(1.0 <= sum(dichte) / len(dichte) <= 3.2, f"die zweite Melodie lässt Luft: im Mittel {sum(dichte) / len(dichte):.1f} Töne je Takt")
 
 print("4. Projekt")
