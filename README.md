@@ -10,6 +10,7 @@ Du spielst mit, drehst daran oder lässt sie einfach laufen.
   Drop und Breakdown. Zwei Würfe desselben Stils klingen verschieden. Würfeln geht auch bei laufender Musik, mit Übergang.
 - **Extra-Spuren:** Zu den acht Spuren kommen vier weitere Instrumente (zweite Melodie, Begleitfigur, Percussion, Halteton oder Akzent),
   die sich im Lied abwechseln. So klingt der zweite Drop anders als der erste.
+- **Effekte:** Hall, Echo, Stottern, Gate und Filterfahrten werden mitgewürfelt, je Spur und Liedteil. Häufigkeit einstellbar.
 - **Radio:** Die Maschine spielt und würfelt von selbst weiter, ohne Pause. Tonart und Tempo bleiben auf Wunsch fest, damit die Handpan mitspielen kann.
 - **Selbst bauen:** 8 Spuren, 16 Muster mit bis zu 64 Schritten, je Schritt Ton, Akzent, Länge, Slide, Wirbel und Chance.
 - **Klänge:** über 1000 freie Klänge ab Werk (echte Aufnahmen und Synths), eigene WAVs und USB-Stick dazu.

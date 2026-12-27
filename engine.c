@@ -201,6 +201,7 @@ static void regie_leeren(void) {
     for (int t = 0; t <= NT; t++) for (int a = 0; a < RV_N; a++) rv_ist[t][a] = RV_NEUTRAL[a];
 }
 static inline float RV(int t, int a) { return rv_ist[t][a]; }
+void tm_fx_aus(void);
 static int64_t naechster_takt(void) {
     int64_t k = E.next_step, rel = ((k - E.base) % 16 + 16) % 16;
     return rel == 0 ? k : k + (16 - rel);
@@ -350,7 +351,7 @@ void tm_regie_klang(int art, int ab, int dauer, float staerke) {
 void tm_regie_aus(void) {                                                 /* alles ausblenden, Versätze zurück auf neutral */
     ZU.an = 0; zu_still = 0; TX.an = 0;
     for (int i = 0; i < NRK; i++) if (RK[i].an == 1) RK[i].an = 0; else if (RK[i].an == 2 && RK[i].n - RK[i].t > 0.02 * E.sr) RK[i].n = RK[i].t + 0.02 * E.sr;
-    BAND.an = 0; regie_neutral();
+    BAND.an = 0; regie_neutral(); tm_fx_aus();
 }
 /* im Takt: fällige Regie-Klänge starten (die Klang-Stücke enden genau an Schritt-Grenzen – sie beginnen also auf den Schritt) */
 static void regie_schritt(int64_t k) {
@@ -796,6 +797,68 @@ void tm_spur_energie(double *o) { for (int i = 0; i < NT; i++) { o[i] = sp_energ
 /* … und die Summe der vierten Potenzen: Σx⁴ / Σx² ist die Leistung der Spur, gewichtet mit ihrer Leistung – also wie laut sie ist,
    WENN sie spielt (Pausen und leise Ausklänge zählen kaum). Dieselbe Zahl steht je Klang in samples/merkmale.json („ew“). */
 void tm_spur_aktiv(double *o) { for (int i = 0; i < NT; i++) { o[i] = sp_aktiv[i]; sp_aktiv[i] = 0; } }
+
+/* ---- Effekte je Spur (ab 1.102, effekte.py) ----
+   Die Regie gibt einer Spur oder einer Gruppe für ein paar Schritte einen Effekt – taktgenau, mit weichem Anfang und Ende:
+     1 Hall · 2 Echo      der Anteil in den gemeinsamen Hall bzw. das Echo steigt
+     3 Hochpass           fährt hinauf (die Spur wird dünn) und ist am Ende wieder offen
+     4 Dumpf              das Filter fährt zu und wieder auf
+     5 Stottern           das erste Stück (rate Schritte) wird wiederholt
+     6 Rückwärts          jedes zweite Stück läuft rückwärts
+     7 Gate               die Spur wird im Takt zerhackt
+     8 Grob               weniger Stufen und Abtastwerte (Lo-Fi)
+   Die Kick (Spur 0) bekommt nie einen. Extra-Spuren und zweite Stimme gehen mit ihrer Leitspur. Ein neuer Auftrag wartet in „vor“,
+   bis sein Anfang kommt. Ohne Auftrag rechnet hier nichts, und der Ton bleibt Wert für Wert derselbe. */
+#define FX_MAX 24000                                   /* längstes Stück fürs Stottern: eine halbe Sekunde bei 48 kHz */
+typedef struct { int art, rate; int64_t ab; int dauer; float st; } FxA;
+static FxA fx_jetzt[NT], fx_vor[NT];
+static struct { float buf[FX_MAX], st1[4], halt; int n; double alt; } FXV[NV];
+void tm_fx(int maske, int art, int ab, int dauer, float st, int rate) {
+    if (art < 0 || art > 8 || !(st >= 0 && st <= 1.0f)) return;
+    dauer = dauer < 1 ? 1 : dauer > 256 ? 256 : dauer; ab = ab < 0 ? 0 : ab > 256 ? 256 : ab; rate = rate < 1 ? 1 : rate > 8 ? 8 : rate;
+    for (int t = 1; t < NT; t++) if (maske >> t & 1) { FxA a = { art, rate, naechster_takt() + ab, dauer, st }; fx_vor[t] = a; }
+}
+void tm_fx_aus(void) { memset(fx_jetzt, 0, sizeof(fx_jetzt)); memset(fx_vor, 0, sizeof(fx_vor)); }
+/* verändert b (n Werte der Stimme ti) und den Hall-/Echo-Anteil; tr = Leitspur */
+static void fx_spur(int ti, int tr, float *b, int n, float *ds, float *rs) {
+    if (tr < 1 || tr >= NT || !E.playing) return;
+    FxA *a = &fx_jetzt[tr]; double pos = E.pos;                     /* Stelle in Schritten am Anfang dieses Stücks */
+    if (fx_vor[tr].art && pos >= (double)fx_vor[tr].ab - 1e-6) { *a = fx_vor[tr]; fx_vor[tr].art = 0; }
+    if (!a->art) return;
+    double x0 = pos - (double)a->ab;
+    if (x0 >= a->dauer || x0 < -1.0) { a->art = 0; return; }
+    float fl = 256.0f * (float)E.inc, st = a->st; if (fl > 0.4f) fl = 0.4f;    /* Blende: 256 Werte an beiden Enden */
+    if (a->art <= 2) {                                              /* Hall, Echo: steigt über den ersten Schritt, fällt am Ende */
+        float h = clampf((float)x0 + 0.3f, 0, 1) * clampf((float)(a->dauer - x0), 0, 1);
+        if (a->art == 1) *rs = clampf(*rs + 0.75f * st * h, 0, 1); else *ds = clampf(*ds + 0.7f * st * h, 0, 1);
+        return;
+    }
+    if (x0 < FXV[ti].alt || x0 - FXV[ti].alt > 4) { FXV[ti].n = 0; memset(FXV[ti].st1, 0, sizeof(FXV[ti].st1)); FXV[ti].halt = 0; }     /* neuer Auftrag */
+    FXV[ti].alt = x0;
+    int stueck = (int)(a->rate / E.inc); if (stueck > FX_MAX) stueck = FX_MAX; if (stueck < 64) stueck = 64;
+    float stl = powf(2.0f, 12.0f - 7.0f * st); int halt = 1 + (int)(5 * st);
+    for (int i = 0; i < n; i++) {
+        double x = x0 + i * E.inc; if (x < 0) continue; if (x >= a->dauer) break;
+        float in = b[i], y = in, w = clampf((float)x / fl, 0, 1) * clampf((float)(a->dauer - x) / fl, 0, 1);
+        if (a->art == 3 || a->art == 4) {
+            float lauf = (float)(x / a->dauer), h = lauf < 0.75f ? lauf / 0.75f : (1.0f - lauf) * 4.0f;     /* drei Viertel hin, ein Viertel zurück */
+            float hz = a->art == 3 ? 60.0f * powf(2.0f, h * (3.0f + 2.2f * st)) : 12000.0f * powf(2.0f, -h * (2.5f + 2.5f * st));
+            float c = 1.0f - expf(-2 * PI * hz / E.sr); float *s = FXV[ti].st1;
+            s[0] += (in - s[0]) * c; s[1] += (s[0] - s[1]) * c;
+            y = a->art == 4 ? s[1] : (in - s[0]); if (a->art == 3) { s[2] += (y - s[2]) * c; y -= s[2]; }
+        } else if (a->art == 5 || a->art == 6) {
+            int k = (int)(x / E.inc + 0.5), q = k / stueck, r = k % stueck; if (FXV[ti].n < stueck && q == 0) { FXV[ti].buf[r] = in; FXV[ti].n = r + 1; }
+            else if (FXV[ti].n > 64) {
+                int m = FXV[ti].n, rr = r < m ? r : m - 1; y = FXV[ti].buf[(a->art == 6 && (q & 1)) ? m - 1 - rr : rr];
+                float e = r < 96 ? r / 96.0f : r > stueck - 97 ? (stueck - 1 - r) / 96.0f : 0.85f; y *= e < 0.85f ? e : 0.85f;                      /* Naht ohne Knacks */
+            }
+        } else if (a->art == 7) {
+            float ph = (float)(x / a->rate - floor(x / a->rate)), g = ph < 0.5f ? clampf(ph * 40, 0, 1) : clampf(1 - (ph - 0.5f) * 25, 0, 1);
+            y = in * (1.0f - st + st * g);
+        } else { if (i % halt == 0) FXV[ti].halt = floorf(in * stl + 0.5f) / stl; y = FXV[ti].halt; float c = 0.35f; FXV[ti].st1[0] += (y - FXV[ti].st1[0]) * c; y = FXV[ti].st1[0]; }
+        b[i] = in + (y - in) * w;
+    }
+}
 
 /* ---- Ton für n Rahmen ab Versatz off ---- */
 /* Pads: acht Knöpfe auf der Live-Seite spielen einzelne Klänge (Stimmen, Rufe, Effekte) – mit eigenen Stimmen neben den acht
@@ -1741,6 +1804,8 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             }
             if (E.ks_t / sr > tau * 9.0f) { E.ks_on = 0; E.ks_ph = 0; }
         }
+        int fx_an = tr > 0 && (fx_jetzt[tr].art || fx_vor[tr].art);
+        if (!any && fx_an && fx_jetzt[tr].art > 4) { memset(b, 0, n * sizeof(float)); any = 1; }     /* Stottern klingt auch, wo die Spur gerade schweigt */
         if (!any) continue;
         float ecut = clampf(t->p[P_CUT] + RV(tr, RV_CUT), 0.02f, 1.0f), eres = clampf(t->p[P_RES] + RV(tr, RV_RES), 0, 0.97f);
         if (t->p[P_TYPE] < 0.5f && (ecut < 0.985f || t->cut_s < 0.98f)) {
@@ -1778,6 +1843,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
         float lb = clampf(E.g[G_LEBEN], 0, 1);
         float vziel = (zu_still >> tr & 1) ? 0.0f : t->p[P_VOL] * RV(tr, RV_VOL), pan = t->p[P_PAN] + RV(tr, RV_PAN);
         float ds = clampf(t->p[P_DLY] + RV(tr, RV_DLY), 0, 1), rs = clampf(t->p[P_REV] + RV(tr, RV_REV), 0, 1);
+        if (fx_an) fx_spur(ti, tr, b, n, &ds, &rs);
         if (lb > 0.001f && ti != 0 && ti != 4) {               /* Kick und Bass bleiben stehen – sie tragen */
             ds *= 1.0f + 0.5f * lb * leben_welle(tr, 1);
             rs *= 1.0f + 0.4f * lb * leben_welle(tr, 2);
@@ -2217,6 +2283,7 @@ int tm_init(double sr) {
     zu_still = zu_still_vorher = 0;
     for (int i = 0; i <= NT; i++) sp_energie[i] = sp_aktiv[i] = 0;
     memset(&LG, 0, sizeof(LG)); memset(&ZS, 0, sizeof(ZS)); ZS.quelle = 5; ZS.gain = 0.5f; ZS.welle = -1; ZS.slot = -1; ZS.vol = 1.0f; zw_energie = zw_aktiv = 0;
+    tm_fx_aus(); memset(FXV, 0, sizeof(FXV));
     memset(&EX, 0, sizeof(EX)); for (int i = 0; i < NX; i++) { EX.leit[i] = 5; ex_energie[i] = ex_aktiv[i] = 0; }
     return NT;
 }

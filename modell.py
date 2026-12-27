@@ -588,6 +588,10 @@ def _bogen_entpacken(basis):
     else:
         basis.pop("zweit", None)
     _extra_entpacken(basis)
+    import effekte
+    fx_ = effekte.sauber(basis.pop("effekte", None))                  # der Effekt-Plan (ab 1.102)
+    if fx_ is not None:
+        basis["effekte"] = fx_
 
 
 def _extra_entpacken(basis):

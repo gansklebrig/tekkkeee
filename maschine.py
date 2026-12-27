@@ -164,6 +164,8 @@ class Kern:
         L.tm_lang_gleich.argtypes = []
         L.tm_extra.argtypes = [ctypes.c_int, ctypes.c_int]                                      # Extra-Spuren (ab 1.101, extra.py)
         L.tm_extra_maske.argtypes = [ctypes.c_int, ctypes.c_int]
+        L.tm_fx.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_float, ctypes.c_int]        # Effekte je Spur (ab 1.102)
+        L.tm_fx_aus.argtypes = []
         L.tm_extra_energie.argtypes = [ctypes.c_void_p]
         try:
             L.tm_heilen.argtypes = []                          # innere Zustände zurücksetzen (ab 1.51, siehe ton_wache)
@@ -1577,6 +1579,11 @@ class Maschine:
             k.befehl(L.tm_extra, int(b["i"]), int(b.get("leit", 5)))
         elif c == "extra_maske":                                # welche Extra-Spuren spielen – ab dem nächsten Taktanfang
             k.befehl(L.tm_extra_maske, int(b.get("maske", 0)) & 255, 1 if b.get("gleich") else 0)
+        elif c == "fx":                                         # Effekt auf einer Spur-Gruppe ab dem nächsten Takt (effekte.py)
+            k.befehl(L.tm_fx, int(b["maske"]) & 254, int(b["art"]), int(b.get("ab", 0)), int(b.get("dauer", 16)), max(0.0, min(1.0, float(b.get("st", 0.8)))),
+                     int(b.get("rate", 1)))
+        elif c == "fx_aus":
+            k.befehl(L.tm_fx_aus)
         elif c == "zweit_klang":                                # eigener Klang der zweiten Stimme (ab 1.54)
             def zahl(x, std=0.0):
                 try:

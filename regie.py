@@ -41,18 +41,24 @@ try:
     import extra as _extra             # die Extra-Spuren (ab 1.101): der Plan, wer in welchem Liedteil dazukommt
 except ImportError:                    # pragma: no cover
     _extra = None
+try:
+    import effekte as _effekte         # die mitgewürfelten Effekte (ab 1.102)
+except ImportError:                    # pragma: no cover
+    _effekte = None
 
 FILLS = ("aus", "selten", "normal", "oft")
 FILL_GROESSE = ("klein", "gemischt", "groß")
 UEBERGAENGE = ("aus", "dezent", "normal", "viel")
 ENTWICKLUNG = ("aus", "sanft", "stark")
-STANDARD = {"fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft"}
+EFFEKTE = ("aus", "selten", "normal", "oft")
+STANDARD = {"fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft", "effekte": "normal"}
 TEXTE = {
     "fills": ("Fills an den Phrasengrenzen", {"aus": "aus", "selten": "selten (alle 8–16 Takte)", "normal": "normal (klein alle 4, größer alle 8/16)",
                                               "oft": "oft (fast jede Phrase)"}),
     "fill_groesse": ("Fill-Größe", {"klein": "klein (ein Schlag)", "gemischt": "gemischt (klein, an großen Grenzen größer)", "groß": "groß (Wirbel, Tom-Läufe, Becken)"}),
     "uebergaenge": ("Übergänge zwischen Liedteilen (Riser, Einschlag, Hall-Fahne …)", {"aus": "aus", "dezent": "dezent", "normal": "normal", "viel": "viel"}),
     "entwicklung": ("Entwicklung innerhalb der Teile (Filter, Hall, Dichte wandern langsam)", {"aus": "aus", "sanft": "sanft", "stark": "stark"}),
+    "effekte": ("Mitgewürfelte Effekte auf einzelnen Spuren (Hall, Echo, Stottern, Gate, Filterfahrt …)", {"aus": "aus", "selten": "selten", "normal": "normal", "oft": "oft"}),
 }
 
 # Regie-Klänge im Kern (engine.c RK_…) und Versätze (RV_…)
@@ -781,6 +787,7 @@ class Regie:
             self.geplant_fuer = self.takt
             self._planen(projekt, stil, m, l, e)
             self._extra(projekt, m, l)
+            self._effekte(projekt, l, e)
         # ---- kurze Versätze und die Entwicklung (ein paar Mal je Sekunde) ----
         if jetzt - self.versatz_zeit >= 0.2 or neu_takt:
             self.versatz_zeit = jetzt
@@ -807,6 +814,17 @@ class Regie:
             maske &= ~self.extra_aus
         self.extra_ist = maske                                       # (jeden Takt neu: so stimmt sie auch, wenn die Oberfläche dazwischen
         self.senden(c="extra_maske", maske=maske)                    # den ganzen Track neu geschickt hat)
+
+    def _effekte(self, projekt, l, e):
+        """Beginnt im nächsten Takt ein mitgewürfelter Effekt? Nur im laufenden Lied – und nicht auf Trommeln, die gerade einen Fill spielen."""
+        if _effekte is None or not l or e.get("effekte") == "aus" or l["b"] + 1 >= l["T"] or projekt.get("kette_teil_zu") not in (None, list(projekt.get("kette") or [])):
+            return
+        for b in _effekte.befehle(projekt, l["teil"]["_i"], l["b"] + 1, e.get("effekte")):
+            name = b.pop("name")
+            if self.belegt_bis >= self.takt + 1 and b["maske"] & 14:
+                continue
+            self.senden(**b)
+            self.verlauf.append((self.takt + 1, "effekt", name))
 
     extra_aus = 0                          # von außen angehalten (Bits): „Tekk hört zu“ macht der Handpan Platz
 

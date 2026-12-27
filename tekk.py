@@ -38,6 +38,7 @@ import charakter  # noqa: E402
 import bassbogen  # noqa: E402
 import textur  # noqa: E402
 import extra  # noqa: E402
+import effekte  # noqa: E402
 import eingang  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
@@ -109,7 +110,7 @@ STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "mid
             "ein_monitor": True, "eingang_an": None, "eingang_laut": 1.0, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
             "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "tonart_handpan": "aus", "tonart_laufend": False, "wuerfel_bewertungen": True, "ueberraschungen": "selten", "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_musik": True, "gans_joint": True,
             "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen",
-            "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft",
+            "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft", "effekte": "normal",
             "melodie_boegen": "bogen", "zweite_stimme": "drop", "extra_spuren": "voll", "extra_db": 0,
             # Radio (ab 1.66): Sender, Abstand, wann gewechselt wird, Tonart/Tempo halten, nur gut Bewertetes
             "radio_sender": "alles", "radio_min": 5, "radio_wann": "teil", "radio_tonart": True,
@@ -1037,6 +1038,18 @@ class App:
             p["extra_db"] = 0
 
     # ---- Extra-Spuren (ab 1.101, extra.py) ----
+    def effekte_setzen(self, d=1):
+        """Mitgewürfelte Effekte (ab 1.102): wie oft sie spielen – gilt sofort, auch im laufenden Track"""
+        i = regie.EFFEKTE.index(self.einst_wahl("effekte", regie.EFFEKTE))
+        neu = regie.EFFEKTE[(i + (1 if d >= 0 else -1)) % len(regie.EFFEKTE)]
+        self.e["effekte"] = neu
+        json_speichern(EINST, self.e)
+        if neu == "aus":
+            self.ton.cmd(c="fx_aus")
+        self.dirty()
+        self.melde(f"Mitgewürfelte Effekte: {neu}", 2)
+        self.wurfkarte_auffrischen()
+
     def extra_text(self):
         st = M.extra_stufe(self.projekt)
         return M.EXTRA_TEXT[st] if self.projekt.get("extra") or st == "aus" else "dieser Track hat keine"
@@ -2938,6 +2951,11 @@ class App:
                           "ok": lambda i_=i_: self.extra_schalten(i_), "dreh": lambda d=1, i_=i_: self.extra_tauschen(i_, raus=d < 0)})
             for teil_, wer_ in extra.plan_zeilen(p):
                 z.append({"text": "  " + teil_, "wert": lambda w_=wer_: w_})
+        z += [{"kopf": True, "text": "Mitgewürfelte Effekte"},
+              {"text": "Effekte (antippen: aus → selten → normal → oft)", "wert": lambda: self.einst_wahl("effekte", regie.EFFEKTE), "ok": self.effekte_setzen,
+               "dreh": self.effekte_setzen, "farbe": B.GOLD}]
+        for teil_, was_ in effekte.zeilen(p, self.einst_wahl("effekte", regie.EFFEKTE)):
+            z.append({"text": "  " + teil_, "wert": lambda w_=was_: w_})
         for h_ in (p.get("synth_hinweis") or [])[:3]:            # (ab 1.46) der Würfel sagt, wenn er wegen verbannter Synth-Sorten umbesetzt hat
             z.append({"text": str(h_), "farbe": B.GLUT})
         z.append({"kopf": True, "text": "Track bewerten (antippen wechselt: gut · schlecht · offen)"})
@@ -3705,7 +3723,7 @@ class App:
               {"text": "Nur spielen, was gefällt", "wert": lambda: "an" if e.get("radio_nur_gut") else "aus", "dreh": lambda d: self.radio_einst("radio_nur_gut")}]
         z += mastering.menue_zeilen(self)
         z += [{"kopf": True, "text": "Klingt wie ein fertiges Lied (gilt sofort)"}]
-        for key_, werte_ in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG)):
+        for key_, werte_ in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG), ("effekte", regie.EFFEKTE)):
             z.append({"text": regie.TEXTE[key_][0], "wert": lambda key_=key_: regie.menue_text(e, key_), "dreh": wahl(key_, list(werte_), False)})
         z += [{"kopf": True, "text": "Takt und MIDI"}]
         if zg.da:                                              # EIN MIDI-Weg für alle Programme (Takt-Quelle, Thru, Kanäle)

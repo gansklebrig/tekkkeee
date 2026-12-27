@@ -49,6 +49,10 @@ try:
 except ImportError:                      # pragma: no cover
     extra = None
 try:
+    import effekte                       # die mitgewürfelten Effekte (ab 1.102): ein Plan je Liedteil, eigener Würfel
+except ImportError:                      # pragma: no cover
+    effekte = None
+try:
     import bassbogen                     # der Bass-Bogen (ab 1.67): die Bassfigur entwickelt sich über die Teile des Lieds
 except ImportError:                      # pragma: no cover (ältere Handy-Fassung ohne die Datei)
     bassbogen = None
@@ -5599,6 +5603,11 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     if TEILE_TAKTE_NEU:
         _teile_takte_neu(p)
     extra_setzen(p, stil, saat)                        # (ab 1.101) die Extra-Spuren: hier steht die Kette mit allen Teil-Längen fest
+    if effekte is not None:
+        try:
+            effekte.setzen(p, stil, saat)
+        except Exception:                              # pragma: no cover – Effekte dürfen nie einen Wurf verhindern
+            p.pop("effekte", None)
     return p
 
 

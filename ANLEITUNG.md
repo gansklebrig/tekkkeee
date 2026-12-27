@@ -3881,6 +3881,30 @@ Dazu zwei kleinere Berichtigungen:
 - **Eine Tonleiter, die es nicht gibt, bricht keinen Wurf mehr ab.** Vorher gab es mitten im Würfeln einen Fehler; jetzt würfelt
   das Stück seine Leiter selbst, und „moll“ findet auch „Moll“.
 
+## Neu in Version 1.102 – Effekte werden mitgewürfelt
+
+Anlass: „die Effektslider automatisieren, sodass die auch mitgerollt werden … starker Hall, in anderen ein Stottern“. Dieselbe
+Variation klingt jetzt nicht mehr jedes Mal gleich: An passenden Stellen bekommt eine Spur oder eine kleine Gruppe einen Effekt.
+
+| Effekt | typisch auf |
+|---|---|
+| **starker Hall · Echo** | Melodie, Snare, Akkorde, Percussion – meist am Ende einer Vier-Takt-Phrase |
+| **Stottern · Rückwärts** | Melodie, Drums, Hats – ein halber bis ganzer Takt, wiederholt oder umgedreht |
+| **Hochpass-Fahrt · Filter zu und auf** | Drums, Bass, Melodie mit Akkorden oder alles außer der Kick |
+| **Gate** | Akkorde und Flächen, im Takt zerhackt |
+| **Lo-Fi** | Drums und Percussion |
+
+Jeder Stil hat seine Auswahl (Dub viel Echo, Hi-Tech und Glitch-Hop viel Stottern, die Ruhigen Hall), und jedes Lied nimmt sich daraus
+zwei, drei Lieblingseffekte. Es läuft immer nur einer. Die Kick bleibt frei, der Bass bekommt nie Hall oder Echo, und im Aufbau
+und in den letzten Takten vor einem Übergang ist Ruhe.
+
+**Häufigkeit:** aus · selten (3–4 je Lied) · **normal** (6–7) · oft (11–12). Einstellen in der **Wurfkarte** (Tipp auf den Namen oben)
+unter „Mitgewürfelte Effekte“; dort steht auch, was in welchem Teil geplant ist. Oder im **MENU** bei „Klingt wie ein fertiges Lied“.
+Es gilt sofort, ohne neu zu würfeln. Effekte spielen nur, wenn die Lied-Kette läuft. Ältere Projekte haben keine.
+
+Die Noten sind dieselben wie in 1.101. Lautheit und Spitzen bleiben gleich (gemessen in allen 18 Stilen). Technik: `effekte.py` und
+`engine.c` (tm_fx), Prüfung in `tests/effekte_test.py`.
+
 ## Neu in Version 1.101 – Extra-Spuren: vier weitere Instrumente je Track
 
 Anlass: „noch mehr Instrumente gleichzeitig, potenziell zwei Melodien … dass es noch mehr wie fertige Songs klingt“. Jeder Track
