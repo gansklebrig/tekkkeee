@@ -408,7 +408,7 @@ def _seiten_karte(app):
         elif e == "TEMPO":
             k.update(F1=("Speichern: dann Szene drücken", ROT if app.sz_speichern else dunkler(ROT, 0.3)), F2=("alle laut", GOLD))
         else:
-            regler = ["Wurf gut (drücken)", "Wurf schlecht → neu (drücken)",
+            regler = ["Wurf gut · nochmal: mehr davon", "Wurf schlecht → neu (drücken)",
                       (regler[2] + " · " if len(regler) > 2 and regler[2] else "") + "drücken: Melodie " + ("Kurz" if M.spielmethode(p) == "bogen" else "Bögen"),
                       (regler[3] + " · " if len(regler) > 3 and regler[3] else "") + "drücken: 2. Stimme " + M.ZWEITSTIMME_TEXT[M.zweitstimme(p)]]
             k.update(REC=("Würfeln", ORANGE), MENU=("Würfel-Art: " + app.art(), GOLD), MIXER=("in die Set-Liste", GOLD),

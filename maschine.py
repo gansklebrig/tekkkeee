@@ -166,6 +166,7 @@ class Kern:
         L.tm_extra_maske.argtypes = [ctypes.c_int, ctypes.c_int]
         L.tm_fx.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_float, ctypes.c_int]        # Effekte je Spur (ab 1.102)
         L.tm_fx_aus.argtypes = []
+        L.tm_folge_b.argtypes = [ctypes.c_int] * 6                                               # Akkordfolge des B-Teils (ab 1.104)
         L.tm_extra_energie.argtypes = [ctypes.c_void_p]
         try:
             L.tm_heilen.argtypes = []                          # innere Zustände zurücksetzen (ab 1.51, siehe ton_wache)
@@ -1584,6 +1585,9 @@ class Maschine:
                      int(b.get("rate", 1)))
         elif c == "fx_aus":
             k.befehl(L.tm_fx_aus)
+        elif c == "folge_b":                                    # andere Akkordfolge ab dem nächsten Takt (komposition.py) – n = 0: die eigene
+            f_ = ([int(x) for x in (b.get("f") or [])] + [0] * 4)[:4]
+            k.befehl(L.tm_folge_b, int(b.get("n", 0)), int(b.get("st", 16)), *f_)
         elif c == "zweit_klang":                                # eigener Klang der zweiten Stimme (ab 1.54)
             def zahl(x, std=0.0):
                 try:

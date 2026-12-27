@@ -130,6 +130,7 @@ app.e["radio_tonart"] = True
 
 print("5/8  Ein Fehler beim Würfeln lässt die Musik weiterlaufen")
 echt = generator.erzeugen
+app.e["probehoeren"] = "aus"                              # (sonst rechnet ein eigener Prozess – der Fehler hier träfe ihn nicht)
 generator.erzeugen = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("Würfel kaputt"))
 z["naechster"] = None
 z["fehler"] = 0

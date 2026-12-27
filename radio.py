@@ -267,6 +267,18 @@ def _punkte(p):
 def _bauen(app, alt, stil_, art_, grund_, skala_, bpm_, nur_gut):
     """Der eigentliche Wurf – läuft im Hintergrund-Faden. Gibt (projekt, art) zurück oder wirft."""
     import generator
+    try:                                                  # (ab 1.104) Probehören: ein eigener Prozess wählt den besten aus mehreren
+        import auslese
+        if auslese.stufe(app) != "aus" and not app.auftritt_laeuft():
+            a = auslese.auftrag(app, stil_, art_, grund_, skala_, bpm_)
+            a["klang"] = a["klang"] and not auslese.erlaubt(app)
+            d = auslese.rechnen(a, lambda d_: None, grenze_s=60.0)
+            if d:
+                f = auslese._fertig(d)
+                if not nur_gut or _punkte(f["projekt"]) >= 0.0:
+                    return f["projekt"], f["art"]
+    except Exception as ex:
+        print("Radio: Probehören:", repr(ex))
     if art_ == "Gemischt":
         art_ = generator.art_waehlen(stil=stil_)
     versuche = 3 if nur_gut else 1

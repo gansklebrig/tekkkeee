@@ -79,7 +79,7 @@ for stufe in ("oft", "aus"):
         for rest in range(p["kette_n"][pos], 0, -1):
             for takt in range(regie.takte_je_durchlauf(p, m)):
                 zz[0], zz[1], zz[2], zz[18] = 1.0, takt * 16 + 2, m, takt + 16 * (rest % 4)
-                r.tick(p, {"effekte": stufe}, zz, lied=(pos, rest), jetzt=0.0)
+                r.tick(p, {"effekte": stufe, "signatur": "aus"}, zz, lied=(pos, rest), jetzt=0.0)
     n = sum(b["c"] == "fx" for b in gesendet)
     pruef(n > 3 if stufe == "oft" else n == 0, f"die Regie schickt im laufenden Lied {n} Effekte bei „{stufe}“")
 

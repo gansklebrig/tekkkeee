@@ -592,6 +592,8 @@ def _bogen_entpacken(basis):
     fx_ = effekte.sauber(basis.pop("effekte", None))                  # der Effekt-Plan (ab 1.102)
     if fx_ is not None:
         basis["effekte"] = fx_
+    import komposition
+    komposition.sauber(basis)                                         # Motiv, Signatur-Moment und B-Teil (ab 1.104)
 
 
 def _extra_entpacken(basis):
@@ -613,6 +615,8 @@ def _extra_entpacken(basis):
                        "kurz": _linien_sauber(sp.get("kurz")), "bogen": _linien_sauber(sp.get("bogen")), "lagen": _zweit_lagen(sp.get("lagen"))})
         if isinstance(sp.get("weg"), str):
             spuren[-1]["weg"] = sp["weg"][:12]                       # wie die zweite Melodie entstand (nur für die Anzeige)
+        if _zahl_oder(sp.get("guete"), None) is not None:
+            spuren[-1]["guete"] = max(0.0, min(1.0, float(sp["guete"])))
     plan = []
     for stufen in (x.get("plan") if isinstance(x.get("plan"), list) else [])[:64]:
         plan.append([[int(e[0]), int(e[1]) & 143] for e in (stufen if isinstance(stufen, list) else [])[:8]

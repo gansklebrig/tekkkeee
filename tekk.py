@@ -39,6 +39,8 @@ import bassbogen  # noqa: E402
 import textur  # noqa: E402
 import extra  # noqa: E402
 import effekte  # noqa: E402
+import komposition  # noqa: E402
+import auslese  # noqa: E402
 import eingang  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
@@ -110,7 +112,7 @@ STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "mid
             "ein_monitor": True, "eingang_an": None, "eingang_laut": 1.0, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
             "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "tonart_handpan": "aus", "tonart_laufend": False, "wuerfel_bewertungen": True, "ueberraschungen": "selten", "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_musik": True, "gans_joint": True,
             "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen",
-            "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft", "effekte": "normal",
+            "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft", "effekte": "normal", "signatur": "an", "b_teil": "an", "motiv_fills": "an", "probehoeren": "klang",
             "melodie_boegen": "bogen", "zweite_stimme": "drop", "extra_spuren": "voll", "extra_db": 0,
             # Radio (ab 1.66): Sender, Abstand, wann gewechselt wird, Tonart/Tempo halten, nur gut Bewertetes
             "radio_sender": "alles", "radio_min": 5, "radio_wann": "teil", "radio_tonart": True,
@@ -1036,6 +1038,32 @@ class App:
             p["extra_db"] = max(-9, min(6, int(self.e.get("extra_db", 0))))
         except (TypeError, ValueError, OverflowError):
             p["extra_db"] = 0
+
+    # ---- Probehören (ab 1.104, auslese.py) ----
+    def ton_last(self):
+        """(Last der Ton-Maschine 0 … 1, hörbare Aussetzer seit dem Start)"""
+        z = self.z
+        try:
+            return float(z[67]), int(z[66])
+        except (TypeError, IndexError, ValueError):
+            return 0.0, 0
+
+    def auftritt_laeuft(self):
+        return bool(auftritt_an())
+
+    def mehr_davon(self):
+        """Einen verwandten Track holen – und merken, dass dieser hier gefallen hat (Lead-Art und Liedform kommen öfter)"""
+        if self.dauertest_sperrt("Mehr davon"):
+            return
+        p = self.projekt
+        marke = (p.get("name"), p.get("saat"))
+        if getattr(self, "mehr_marke", None) != marke:
+            self.mehr_marke = marke
+            for teil in ("melodie", "struktur"):
+                geschmack.track(teil, geschmack.track_merkmale(p), 1)
+            geschmack.notieren("mehr davon", p)
+            self.geschmack_geaendert = time.monotonic()
+        auslese.mehr_davon(self)
 
     # ---- Extra-Spuren (ab 1.101, extra.py) ----
     def effekte_setzen(self, d=1):
@@ -2460,6 +2488,10 @@ class App:
         fest = [x for x in alt.get("fest", []) if 0 <= x < M.NT]
         # festgehaltene Spuren bleiben: hängt eine tonale dabei, bleibt auch die Tonleiter – sonst klänge sie schief
         stil_ = (fertig or {}).get("stil") or stil or self.stil()
+        if not fertig:                                         # (ab 1.104) Probehören: der beste aus mehreren, im Hintergrund fertig gerechnet
+            fertig = auslese.nehmen(self, stil_)
+        else:
+            auslese.zustand(self)["seit"] = time.monotonic()
         self.ms.wurf(stil_)
         art_ = (fertig or {}).get("art") or self.art()
         if art_ == "Gemischt":
@@ -2483,6 +2515,11 @@ class App:
         ziel_bpm = self.wurf_bpm_ziel(alt)                  # Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
         if fertig and fertig.get("projekt") is not None:
             self.projekt = fertig["projekt"]                # der Wurf des Radios – vor Sekunden im Hintergrund fertig gerechnet
+            for k_ in ("in_gain", "in_dly", "in_rev", "in_tune", "vol"):     # was am Aufbau hängt, gilt so, wie es jetzt steht
+                if k_ in alt["g"]:
+                    self.projekt["g"][k_] = alt["g"][k_]
+            for t_ in range(M.NT):
+                self.projekt["spuren"][t_]["p"]["midich"] = alt["spuren"][t_]["p"].get("midich", 0)
         else:
             self.projekt = generator.erzeugen(stil_, projekt=self.projekt, art=art_, grundton=grund_, skala=skala_, bpm=ziel_bpm)
         self.spielweise_neu(self.projekt)
@@ -2498,6 +2535,8 @@ class App:
             generator.festhalten(self.projekt, alt, fest)
             if 5 in fest:                                   # die festgehaltene Melodie bekommt ihren Bogen und ihre zweite Stimme neu
                 generator.spielweisen(self.projekt)
+            else:
+                generator.komposition_setzen(self.projekt)      # (Motiv, Signatur und B-Teil passen zum festgehaltenen Bass)
         self.cur = self.seite = 0
         if self.kette_pos >= len(self.projekt.get("kette") or []):
             self.kette_pos = -1                             # (die neue Kette ist kürzer – Play beginnt ohnehin neu; gefunden vom ✎-Halten-Zufallstest)
@@ -2894,6 +2933,8 @@ class App:
         klaenge = [k for k in (self.spur_kennung(t) for t in range(M.NT)) if k]
         marke = (p.get("name"), p.get("saat"))
         if getattr(self, "wurf_bewertet", None) == (marke, gut):
+            if gut:                                              # (ab 1.104) nochmal „+“: ein verwandter Track
+                return self.mehr_davon()
             return self.melde("Dieser Wurf ist schon bewertet", 1.5)
         if getattr(self, "wurf_bewertet", (None, None))[0] == marke:     # Meinung geändert: die erste Bewertung zurücknehmen
             geschmack.wurf(klaenge, p.get("stil", ""), p.get("art", "Klassisch"), not self.wurf_bewertet[1])
@@ -2902,7 +2943,7 @@ class App:
         geschmack.notieren("wurf gut" if gut else "wurf schlecht", p)
         self.geschmack_geaendert = time.monotonic()
         if gut:
-            return self.melde(f"Guter Wurf – gemerkt: {p.get('stil', '')} · {p.get('art', '')} und seine {len(klaenge)} Klänge kommen öfter", 3)
+            return self.melde(f"Guter Wurf – gemerkt: {p.get('stil', '')} · {p.get('art', '')} und seine {len(klaenge)} Klänge kommen öfter · nochmal + = Mehr davon", 3)
         self.melde("Wurf passt nicht – gemerkt. Es wird neu gewürfelt …", 2)
         self.wuerfeln(self.stil())
 
@@ -2951,6 +2992,10 @@ class App:
                           "ok": lambda i_=i_: self.extra_schalten(i_), "dreh": lambda d=1, i_=i_: self.extra_tauschen(i_, raus=d < 0)})
             for teil_, wer_ in extra.plan_zeilen(p):
                 z.append({"text": "  " + teil_, "wert": lambda w_=wer_: w_})
+        z.append({"kopf": True, "text": "Aus einem Guss"})
+        z += [{"text": a_, "wert": lambda b_=b_: b_} for a_, b_ in komposition.karte(p)]
+        if p.get("erbe"):
+            z.append({"text": "Verwandt", "wert": lambda: p["erbe"]})
         z += [{"kopf": True, "text": "Mitgewürfelte Effekte"},
               {"text": "Effekte (antippen: aus → selten → normal → oft)", "wert": lambda: self.einst_wahl("effekte", regie.EFFEKTE), "ok": self.effekte_setzen,
                "dreh": self.effekte_setzen, "farbe": B.GOLD}]
@@ -2977,6 +3022,7 @@ class App:
                       "dreh": lambda d=1, t_=t_: self.klang_zeile_bewerten(t_, d > 0),
                       **({"farbe": B.ROSA} if sp["name"] in ausr else {})})
         z += [{"kopf": True, "text": "Wurf bewerten"},
+              {"text": "★ Mehr davon (ein verwandter Track)", "ok": lambda: (setattr(self, "liste", None), self.mehr_davon()), "farbe": B.GOLD2},
               {"text": "+ Wurf passt", "ok": lambda: (self.wurf_bewerten(True), setattr(self, "liste", None)), "farbe": B.GRUEN},
               {"text": "− Wurf passt nicht (neu würfeln)", "ok": lambda: (setattr(self, "liste", None), self.wurf_bewerten(False)), "farbe": B.ROT}]
         u = getattr(self, "ueb_zuletzt", None)
@@ -3723,8 +3769,10 @@ class App:
               {"text": "Nur spielen, was gefällt", "wert": lambda: "an" if e.get("radio_nur_gut") else "aus", "dreh": lambda d: self.radio_einst("radio_nur_gut")}]
         z += mastering.menue_zeilen(self)
         z += [{"kopf": True, "text": "Klingt wie ein fertiges Lied (gilt sofort)"}]
-        for key_, werte_ in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG), ("effekte", regie.EFFEKTE)):
+        for key_, werte_ in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG), ("effekte", regie.EFFEKTE),
+                             ("motiv_fills", regie.AN_AUS), ("signatur", regie.AN_AUS), ("b_teil", regie.AN_AUS)):
             z.append({"text": regie.TEXTE[key_][0], "wert": lambda key_=key_: regie.menue_text(e, key_), "dreh": wahl(key_, list(werte_), False)})
+        z.append({"text": "Probehören: der nächste Wurf ist der beste aus mehreren", "wert": lambda: auslese.text(self), "dreh": wahl("probehoeren", list(auslese.STUFEN), False)})
         z += [{"kopf": True, "text": "Takt und MIDI"}]
         if zg.da:                                              # EIN MIDI-Weg für alle Programme (Takt-Quelle, Thru, Kanäle)
             z += self.midiweg_menue()
@@ -6103,6 +6151,8 @@ class App:
         if getattr(self, "radio", None) and self.radio.get("an"):   # Radio: Uhr prüfen, rechtzeitig vorbereiten, zur passenden Stelle wechseln
             try:
                 radio.takt(self, jetzt, z)
+                auslese.mehr_abholen(self)
+                auslese.takt(self)
             except Exception as e_:                                 # nie die Oberfläche anhalten – die Musik läuft einfach weiter
                 print("Radio:", repr(e_), file=sys.stderr)
         if self.sprung and z and z[0] > 0.5:                   # Springen: kurz nach jeder Eins die nächste Variation vormerken

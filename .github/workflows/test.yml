@@ -66,6 +66,10 @@ jobs:
         run: python3 tests/extra_test.py
       - name: Mitgewürfelte Effekte (Plan hält seine Regeln, Häufigkeit, Kern taktgenau, kein Knacks, nie auf der Kick)
         run: python3 tests/effekte_test.py
+      - name: Aus einem Guss (Motiv in Figur, Fills und Bass, Signatur vor jedem Drop, B-Teil taktgenau, am Kern nie still)
+        run: python3 tests/komposition_test.py
+      - name: Probehören und Mehr davon (Bewertung, eigener Prozess, Vorrat, Rücksicht auf den Ton, Geschwister)
+        run: python3 tests/auslese_test.py
       - name: Bass-Bogen und Textur-Schicht (Figur entwickelt sich über die Teile, Kick behält ihren Platz, Filterfahrt je Teil, die Schicht wiederholt sich über 8 Minuten nicht, Lautheitsgrenze, Charakter, Speichern und Laden)
         run: python3 tests/bassbogen_test.py
       - name: Ungerade Phrasen und Groove je Charakter (Schnitt des Bogens, Versatz nur auf Snare/Hats/Percussion, Speichern und Laden)

@@ -524,7 +524,46 @@ def _einheitlich(Z, L, skala, bass=None, reibt=None):
     return raus
 
 
-def _figur_bauen(stil, r):
+def motiv(p):
+    """Der Kopf des Hooks als Motiv des ganzen Tracks (ab 1.104) → {"e": Einsätze im Takt, "k": Sprossen gegen den ersten Ton, "t": Töne}
+    oder None. Begleitfigur, Fills, Bass-Antwort und Signatur-Moment entstehen daraus – so klingt alles nach einem Stück."""
+    for me in ("bogen", "kurz"):
+        for m in (2, 6, 7, 8, 1):
+            mu = p["muster"][m]
+            if not any(mu["spuren"][5]):
+                continue
+            L, _ = _bogen.noten_von(p, m, me)
+            skala = p.get("skala") or "Moll"
+            for takt in (0, 1):
+                g = _geruest([dict(n, p=n["p"] - 16 * takt) for n in L if 16 * takt <= n["p"] < 16 * takt + 16], 5)
+                if len(g) >= 3:
+                    t = [_bogen.ton(n, skala) for n in g]
+                    k = [_k(x, skala) for x in t]
+                    return {"e": [int(n["p"]) for n in g], "k": [max(-3, min(4, x - k[0])) for x in k], "t": [int(x) for x in t]}
+    return None
+
+
+def _figur_aus_motiv(mo, r):
+    """Die Begleitfigur aus dem Motiv: doppelt so schnell (sie kreist, der Hook schreitet) oder um ein Achtel versetzt (sie antwortet)"""
+    if r.random() < 0.65:
+        kopf = {}
+        for e, k in zip(mo["e"], mo["k"]):
+            kopf.setdefault(e // 2, k)
+        takt = [(e + h, k) for h in (0, 8) for e, k in sorted(kopf.items())]
+    else:
+        takt = sorted({(e + 2) % 16: k for e, k in zip(mo["e"], mo["k"])}.items())
+    tief = min(k for _, k in takt)
+    takt = [(e, k - tief if max(x for _, x in takt) - tief <= 3 else (k - tief) % 4) for e, k in takt]
+    gipfel = max(k for _, k in takt)
+    if gipfel == 0:                                        # das Motiv bleibt auf einem Ton: die Figur wippt, sonst wäre sie ein Piepsen
+        takt = [(e, i % 2) for i, (e, _) in enumerate(takt)]
+        gipfel = 1
+    return {"takt": takt, "wende": [(e, gipfel - k) for e, k in takt]}
+
+
+def _figur_bauen(stil, r, mo=None):
+    if mo:
+        return _figur_aus_motiv(mo, r)
     a = _art(stil)
     rh = r.choice(R_FIGUR[a])
     return {"rh": rh, "fig": r.choice(FIGUREN), "wende": r.choice(FIGUREN), "neu": r.random() < 0.5}
@@ -533,6 +572,13 @@ def _figur_bauen(stil, r):
 def _figur(f, L, N, skala, mitte):
     Z, i = [], 0
     einsaetze = {n["p"] for n in L}
+    if "takt" in f:                                        # aus dem Motiv: jeder Takt gleich, der vierte gespiegelt
+        for t in range(4 if N < 128 else 8):
+            for o, k in f["wende" if t % 4 == 3 else "takt"]:
+                p = 16 * t + o
+                if not (p in einsaetze and o % 4):
+                    Z.append(_n(p, 2, _sprosse(mitte - 1 + k, skala), 88 if o % 8 == 0 else 78))
+        return Z
     for t in range(4 if N < 128 else 8):
         fig = f["wende"] if t % 4 == 3 else f["fig"]
         if f["neu"] and t % 2 == 0:
@@ -763,7 +809,7 @@ def _spur(p, stil, rolle, klang_nr, belegt, saat):
         saetze = [(L, N) for me in ("bogen", "kurz") for m, (L, N, _) in _hooks(p, me).items() if L and M.ROLLE.get(m) in ("haupt", "voll", "gipfel")]
         mu2 = p["muster"][2]
         thema = Thema(stil, r, saetze[:5], skala, _mel._bass_toene(mu2["spuren"][4], mu2["len"]), _mel._reibt_fuer(p))
-        d["weg"] = thema.weg
+        d["weg"], d["guete"] = thema.weg, round(float(thema.punkte), 3)
         lang = float(_zweit._merkmal(k).get("lang", 1.0))
         saetze = {me: _linien_melodie(p, skala, thema, me) for me in ("kurz", "bogen")}
         alle = [Z for sa in saetze.values() for Z, _, _ in sa.values()]
@@ -775,7 +821,7 @@ def _spur(p, stil, rolle, klang_nr, belegt, saat):
         dauer = min(lang, sek * 5)
     else:
         muster = [m for m in range(13) if M.ROLLE.get(m) != "aufbau" and any(any(s) for s in p["muster"][m]["spuren"])]
-        f = _figur_bauen(stil, r)
+        f = _figur_bauen(stil, r, motiv(p) if rolle == "figur" else None)
         rh = r.sample(R_PERC[_art(stil)], 2)
         rh = [rh[0], rh[0], rh[0], rh[1]]
         gang = r.choice([[0, 0, 1, 1], [1, 1, 0, 0], [2, 1, 0, 0], [0, 2, 1, 0], [0, 0, 2, 2]])

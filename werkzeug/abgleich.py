@@ -40,7 +40,10 @@ os.environ.setdefault("TM_UI_SOCK", os.path.join(TMP, "ui"))
 os.environ.setdefault("TM_TON_SOCK", os.path.join(TMP, "ton"))
 
 import numpy as np  # noqa: E402
-from scipy import signal  # noqa: E402
+try:
+    from scipy import signal  # noqa: E402
+except ImportError:                                    # (auf dem Gerät fehlt scipy: rechnen() geht trotzdem – auslese.py)
+    signal = None
 
 import generator  # noqa: E402
 import klang  # noqa: E402

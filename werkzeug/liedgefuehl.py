@@ -54,7 +54,8 @@ def _opt(name, std=None):
     return a[a.index(name) + 1] if name in a and a.index(name) + 1 < len(a) else std
 
 
-os.environ.setdefault("TM_DATEN", _opt("--daten") or tempfile.mkdtemp(prefix="tekk-lied-"))
+if not os.environ.get("TM_DATEN"):            # (nur dann einen Ordner anlegen – auslese.py lädt diese Datei bei jedem Wurf)
+    os.environ["TM_DATEN"] = _opt("--daten") or tempfile.mkdtemp(prefix="tekk-lied-")
 
 import generator as g      # noqa: E402
 import melodie             # noqa: E402
@@ -387,7 +388,11 @@ def messen(stil, saat, art=None):
     """Ein Wurf → sein Lied-Blatt."""
     if art is None:
         art = random.Random(f"art/{stil}/{saat}").choices([a for a, _ in g.ART_GEWICHT], [w for _, w in g.ART_GEWICHT])[0]
-    p = g.erzeugen(stil, saat=saat, art=art)
+    return projekt_messen(g.erzeugen(stil, saat=saat, art=art), stil, saat)
+
+
+def projekt_messen(p, stil, saat):
+    """Ein fertiges Projekt → sein Lied-Blatt (auch für die Auslese beim Würfeln, auslese.py)"""
     v = verlauf(p, stil)
     thema, praesenz = _thema(p, v)
     w = {"bogen": _bogen(v), "kontrast": _kontrast(v), "gipfel": _gipfel(v), "rahmen": _rahmen(v),

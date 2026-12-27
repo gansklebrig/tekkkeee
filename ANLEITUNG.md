@@ -3881,6 +3881,35 @@ Dazu zwei kleinere Berichtigungen:
 - **Eine Tonleiter, die es nicht gibt, bricht keinen Wurf mehr ab.** Vorher gab es mitten im Würfeln einen Fehler; jetzt würfelt
   das Stück seine Leiter selbst, und „moll“ findet auch „Moll“.
 
+## Neu in Version 1.104 – aus einem Guss, Probehören, Mehr davon
+
+Ziel: Ein Wurf soll wie ein komponierter und fertig produzierter Track wirken – und jeder anders.
+
+**Aus einem Guss.** Der Kopf des Hooks ist jetzt das Motiv des ganzen Tracks. Die Begleitfigur entsteht daraus, ein Teil der größeren
+Fills spricht es auf den Trommeln, und manchmal antwortet der Bass am Ende einer Phrase damit.
+
+**Signatur-Moment.** Jeder Track hat einen eigenen Augenblick direkt vor dem Drop, und er kehrt vor jedem Drop wieder: ein Ruf (der Kopf
+des Hooks allein), ein Unisono-Schlag, ein Trommel-Ruf, Stottern, Band-Stopp, Rückwärts-Sog, ein Loch mit letztem Ruf oder eine
+Hochpass-Fahrt ohne Kick.
+
+**B-Teil.** Der letzte Drop bekommt andere Akkorde, bei langen Drops ab der Hälfte. Hook, Bass und Extra-Spuren gehen mit. Den B-Teil gibt
+es nur, wenn er zu Melodie und Bass passt: in rund zwei von drei Tracks. Dub behält seine eigene Form.
+
+**Probehören.** Während ein Track läuft, entstehen im Hintergrund acht neue. Bewertet werden Dramaturgie, Hook, Thema, Neuheit
+gegenüber den letzten Würfen und deine Bewertungen. In die besten drei hört die Maschine hinein: Geht der Drop auf, stimmen Bässe und
+Höhen? „Würfeln“ und das Radio nehmen den besten. Wer vorher würfelt, bekommt den bis dahin besten oder einen ganz normalen Wurf.
+
+- Es rechnet ein eigener Prozess mit der niedrigsten Priorität, frühestens acht Sekunden nach einem Wurf.
+- Er wartet bei hoher Last und ruht im Auftritts-Modus. Gibt es währenddessen einen Aussetzer, bleibt er bis zum Neustart aus.
+- Mit festgehaltenen Spuren wird gewürfelt wie bisher.
+
+**Mehr davon.** Gefällt ein Track, holt „★ Mehr davon“ in der Wurfkarte einen verwandten: gleicher Groove mit neuer Melodie, gleiche
+Melodie mit neuem Groove oder gleiche Klänge mit neuen Noten. Tempo, Tonart und Charakter bleiben. Kürzer geht es mit ZS3 + Regler 1
+drücken: einmal = gut, nochmal = Mehr davon. Lead-Art und Liedform des Tracks kommen danach öfter.
+
+Alles steht in der Wurfkarte unter „Aus einem Guss“. Ausschalten lässt es sich einzeln im Menü unter „Klingt wie ein fertiges Lied“
+(Motiv-Fills, Signatur-Moment, B-Teil, Probehören). Gespeicherte Projekte klingen wie vorher.
+
 ## Neu in Version 1.103 – die zweite Melodie ist jetzt ein Thema
 
 Anlass: „Manchmal ist die zweite Melodie etwas wahllos wirkend gewesen“. Gemessen stimmte das: Sie entschied in jedem Takt neu, wie

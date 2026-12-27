@@ -43,7 +43,7 @@ import zweit  # noqa: E402
 
 REFERENZ = os.path.join(HIER, "kurz_referenz.json")
 SAATEN_REF = (1, 2, 3, 7, 11, 23)
-NEU = ("spielmethode", "zweitstimme", "bogen", "zweit", "extra", "extras")
+NEU = ("spielmethode", "zweitstimme", "bogen", "zweit", "extra", "extras", "motiv", "signatur", "b_teil")
 fehler = []
 
 
@@ -371,12 +371,12 @@ ist = referenz_bauen()
 anders = [k for k in ref if ist.get(k) != ref[k]]
 pruef(len(ref) == 216 and not anders, "216 Würfe (18 Stile × 6 Saaten, frei und in D Moll): Note für Note der Track von 1.43 (Noten, Kette, Akkorde, Aufnahmen – "
       "der Klang der Synth-Stimmen ist ab 1.46 mit Absicht wärmer, die Psy-Familie und Hi-Tech deuten ab 1.49 im Intro wieder an)" + (f" – anders: {anders[:5]}" if anders else ""))
-b_, z_, x_ = generator.bogen, generator.zweit, generator.extra
+b_, z_, x_, k_ = generator.bogen, generator.zweit, generator.extra, generator.komposition
 ohne = []
 for stil in generator.STIL_NAMEN:
-    generator.bogen = generator.zweit = generator.extra = None
+    generator.bogen = generator.zweit = generator.extra = generator.komposition = None
     a = generator.erzeugen(stil, saat=5, grundton=2)
-    generator.bogen, generator.zweit, generator.extra = b_, z_, x_
+    generator.bogen, generator.zweit, generator.extra, generator.komposition = b_, z_, x_, k_
     b = generator.erzeugen(stil, saat=5, grundton=2)
     ohne.append(not any(k in a for k in NEU) and summe_ganz(a) == summe_ganz(b) and "bogen" in b and "zweit" in b)
 pruef(all(ohne), "der Schritt „Bögen und zweite Stimme“ legt nur seine eigenen Angaben dazu – der Track bleibt Wert für Wert gleich")

@@ -316,6 +316,21 @@ static void textur_schicht(int n, float *oL, float *oR, float *srv) {
 
 
 
+/* Akkordfolge des B-Teils (ab 1.104, komposition.py): gilt ab dem nächsten Taktanfang statt der Folge des Tracks und beginnt dort mit
+   ihrem ersten Akkord. n = 0: wieder die eigene Folge. */
+typedef struct { int n, st, f[4]; } FolgeB;
+static FolgeB fb_soll, fb_ist;
+static int64_t fb_ab;
+void tm_folge_b(int n, int st, int f0, int f1, int f2, int f3) {
+    FolgeB a; memset(&a, 0, sizeof(a));
+    if (n > 0 && n <= 4 && st > 0 && st <= 256) {
+        a.n = n; a.st = st; a.f[0] = f0; a.f[1] = f1; a.f[2] = f2; a.f[3] = f3;
+        for (int i = 0; i < 4; i++) { if (a.f[i] < -24) a.f[i] = -24; if (a.f[i] > 24) a.f[i] = 24; }
+    }
+    fb_soll = a;
+    if (!E.playing) { fb_ist = a; fb_ab = 0; }
+}
+
 /* Zusatzmuster: maske = diese Spuren spielen statt ihres Musters die mitgeschickten Schritte (ein Schritt mit Kennung 4 lässt dort das
    Muster durch, einer ohne Kennung 1 schweigt), stumm = diese Spuren schweigen ganz.
    Beginnt am nächsten Taktanfang + ab Schritte, dauert len Schritte (höchstens 64). Ein neues ersetzt ein altes. */
@@ -683,6 +698,10 @@ static void fire_step(int64_t k, uint32_t off) {
         int n = (int)E.g[G_FOLGE_N], st = (int)E.g[G_FOLGE_STEPS];
         if (n < 1 || st < 1) { E.seg = 0; E.shift = 0; }
         else { if (n > 8) n = 8; E.seg = (int)((k % ((int64_t)n * st)) / st); E.shift = E.g[G_F0 + E.seg]; }
+        int neu = fb_soll.n != fb_ist.n || fb_soll.st != fb_ist.st;
+        for (int i = 0; i < 4; i++) neu |= fb_soll.f[i] != fb_ist.f[i];
+        if ((rel % 16) == 0 && neu) { fb_ist = fb_soll; fb_ab = k; }
+        if (fb_ist.n > 0 && k >= fb_ab) { E.seg = (int)(((k - fb_ab) % ((int64_t)fb_ist.n * fb_ist.st)) / fb_ist.st); E.shift = (float)fb_ist.f[E.seg]; }
     }
     int brk = (int)E.g[G_BREAKMASK], solo = (int)E.g[G_SOLOMASK];
     if (E.g[G_METRO] > 0.5f && (rel % 4) == 0) { E.metro = 1.0f; E.metro_f = (rel % 16) == 0 ? 1760 : 1320; }

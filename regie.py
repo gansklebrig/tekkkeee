@@ -45,13 +45,19 @@ try:
     import effekte as _effekte         # die mitgewürfelten Effekte (ab 1.102)
 except ImportError:                    # pragma: no cover
     _effekte = None
+try:
+    import komposition as _komp        # Motiv-Fills, Signatur-Moment und B-Teil (ab 1.104)
+except ImportError:                    # pragma: no cover
+    _komp = None
 
 FILLS = ("aus", "selten", "normal", "oft")
 FILL_GROESSE = ("klein", "gemischt", "groß")
 UEBERGAENGE = ("aus", "dezent", "normal", "viel")
 ENTWICKLUNG = ("aus", "sanft", "stark")
 EFFEKTE = ("aus", "selten", "normal", "oft")
-STANDARD = {"fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft", "effekte": "normal"}
+AN_AUS = ("aus", "an")
+STANDARD = {"fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft", "effekte": "normal",
+            "signatur": "an", "b_teil": "an", "motiv_fills": "an"}
 TEXTE = {
     "fills": ("Fills an den Phrasengrenzen", {"aus": "aus", "selten": "selten (alle 8–16 Takte)", "normal": "normal (klein alle 4, größer alle 8/16)",
                                               "oft": "oft (fast jede Phrase)"}),
@@ -59,6 +65,9 @@ TEXTE = {
     "uebergaenge": ("Übergänge zwischen Liedteilen (Riser, Einschlag, Hall-Fahne …)", {"aus": "aus", "dezent": "dezent", "normal": "normal", "viel": "viel"}),
     "entwicklung": ("Entwicklung innerhalb der Teile (Filter, Hall, Dichte wandern langsam)", {"aus": "aus", "sanft": "sanft", "stark": "stark"}),
     "effekte": ("Mitgewürfelte Effekte auf einzelnen Spuren (Hall, Echo, Stottern, Gate, Filterfahrt …)", {"aus": "aus", "selten": "selten", "normal": "normal", "oft": "oft"}),
+    "motiv_fills": ("Motiv-Fills und Bass-Antworten (Fills aus dem Kopf des Hooks)", {"aus": "aus", "an": "an"}),
+    "signatur": ("Signatur-Moment vor jedem Drop (je Track ein eigener)", {"aus": "aus", "an": "an"}),
+    "b_teil": ("B-Teil (andere Akkorde im letzten Drop)", {"aus": "aus", "an": "an"}),
 }
 
 # Regie-Klänge im Kern (engine.c RK_…) und Versätze (RV_…)
@@ -217,11 +226,11 @@ FILL_NAMEN = {"wirbel": "Snare-Wirbel", "wirbel_kurz": "kurzer Wirbel", "doppelt
               "kick_aus": "Kick-Aussetzer", "rueckwaerts": "Rückwärts-Becken", "wirbel_gross": "großer Wirbel", "tom_lauf_gross": "großer Tom-Lauf",
               "pause_becken": "Pause und Becken", "kick_aus_becken": "Kick-Aussetzer und Becken", "rueckwaerts_becken": "Rückwärts und Becken",
               "geister_lang": "Ghost-Notes", "perc_lauf": "Percussion-Lauf", "perc_lauf_becken": "Percussion-Lauf und Becken", "stotter": "Stotter",
-              "rim_lauf": "Rim-Lauf", "echo_wurf": "Echo-Wurf", "echo_wurf_lang": "großer Echo-Wurf", "tom_build": "Tom-Aufbau"}
+              "motiv": "Motiv-Fill", "motiv_gross": "großer Motiv-Fill", "motiv_bass": "Bass-Antwort", "rim_lauf": "Rim-Lauf", "echo_wurf": "Echo-Wurf", "echo_wurf_lang": "großer Echo-Wurf", "tom_build": "Tom-Aufbau"}
 GROESSE_VON = {}
 for _g, _ns in (("klein", ("wirbel_kurz", "doppelt", "geister", "offen", "luft", "kick_doppel", "tom_kurz", "stotter", "rim_lauf", "echo_wurf")),
-                ("mittel", ("wirbel", "snare_roll", "tom_lauf", "pause", "kick_aus", "rueckwaerts", "geister_lang", "perc_lauf")),
-                ("groß", ("wirbel_gross", "tom_lauf_gross", "pause_becken", "kick_aus_becken", "rueckwaerts_becken", "perc_lauf_becken", "echo_wurf_lang", "tom_build"))):
+                ("mittel", ("wirbel", "snare_roll", "tom_lauf", "pause", "kick_aus", "rueckwaerts", "geister_lang", "perc_lauf", "motiv", "motiv_bass")),
+                ("groß", ("wirbel_gross", "tom_lauf_gross", "pause_becken", "kick_aus_becken", "rueckwaerts_becken", "perc_lauf_becken", "echo_wurf_lang", "tom_build", "motiv_gross"))):
     for _n in _ns:
         GROESSE_VON[_n] = _g
 
@@ -245,6 +254,14 @@ def fill_bauen(name, ctx, r):
 
     if name == "wirbel":
         wirbel(r.choice([8, 10]), 16, ratch_ab=14)
+    elif name in ("motiv", "motiv_gross"):                      # das Motiv des Tracks auf den Trommeln (ab 1.104, komposition.py)
+        t = perc if ctx["tom_spur"] == 3 or not ctx["snare_da"] else sn
+        sp[t] = _komp.motiv_fill(ctx["motiv"], t == perc, name == "motiv_gross")
+        still[kick] = [15]
+        if name == "motiv_gross":
+            kl.append(("becken", 16, 1, 0.75))
+    elif name == "motiv_bass":                                   # der Bass antwortet mit dem Motiv
+        sp[4] = ctx["bass_antwort"]
     elif name == "wirbel_kurz":
         wirbel(12, 16, v0=72, ratch_ab=15)
     elif name == "wirbel_gross":
@@ -358,7 +375,7 @@ def _kontext(projekt, m):
     name3 = str(sp[3].get("name", "")) + " " + str(sp[3].get("eigen", ""))
     offen_hat = "Offen" in name3 or "hat" in str(sp[3].get("eigen", "")).lower()
     return {"kick_da": an[0], "snare_da": an[1], "hat_da": an[2], "perc_da": an[3] and not offen_hat, "offen_hat": offen_hat,
-            "tom_spur": 3 if "Tom" in name3 else 0, "tragend": [t for t in range(M.NT) if an[t] and t != 7], "leer": not (an[0] or an[1] or an[2])}
+            "motiv": projekt.get("motiv") if _komp is not None else None, "tom_spur": 3 if "Tom" in name3 else 0, "tragend": [t for t in range(M.NT) if an[t] and t != 7], "leer": not (an[0] or an[1] or an[2])}
 
 
 def zusatz_bytes(spuren, still, ab, laenge):
@@ -724,6 +741,7 @@ class Regie:
         if senden_aus:
             self.senden(c="regie_aus")
             self.senden(c="extra_maske", maske=0)
+            self.senden(c="folge_b", n=0)
             self.senden(c="textur_aus")
         self.takt_key = None
         self.takt = 0                      # Takte seit dem Start (zählt jeden neuen Takt, den der Kern meldet)
@@ -741,6 +759,7 @@ class Regie:
         self.textur_ist = None
         self.extra_ist = None              # Extra-Spuren (ab 1.101): welche Maske der Kern zuletzt bekam
         self.aktiv = False
+        self.b_ist = {"c": "folge_b", "n": 0}
         self.versatz_dazu = {}             # Versätze von außen (siehe tick)
 
     # -- Senden --
@@ -787,6 +806,7 @@ class Regie:
             self.geplant_fuer = self.takt
             self._planen(projekt, stil, m, l, e)
             self._extra(projekt, m, l)
+            self._b_teil(projekt, l, e)
             self._effekte(projekt, l, e)
         # ---- kurze Versätze und die Entwicklung (ein paar Mal je Sekunde) ----
         if jetzt - self.versatz_zeit >= 0.2 or neu_takt:
@@ -826,6 +846,40 @@ class Regie:
             self.senden(**b)
             self.verlauf.append((self.takt + 1, "effekt", name))
 
+    def _signatur(self, projekt, nach, e, m):
+        """Der Signatur-Moment des Tracks, wenn als Nächstes ein Drop kommt – sonst None"""
+        if _komp is None or nach != "drop" or e["signatur"] == "aus" or not projekt.get("signatur"):
+            return None
+        return _komp.signatur_takt(projekt, m)
+
+    def _signatur_senden(self, sig):
+        ziel = self.takt + 1
+        if self.belegt_bis < ziel and (sig["spuren"] or sig["still"]):       # (liegt ein Wirbel darauf, steckt er schon darin)
+            ab = sig["ab"]
+            maske, stumm, by = zusatz_bytes(sig["spuren"], sig["still"], ab, 16 - ab)
+            self.senden(c="zusatz", maske=maske, stumm=stumm, ab=ab, len=16 - ab, d=by.hex())
+            self.belegt_bis = ziel
+        for art, ab, dauer, st in sig["klaenge"]:
+            self._klang(art, ab, dauer, st)
+        if _effekte is not None:
+            for art, spuren, ab, dauer, st, rate in sig["fx"]:
+                self.senden(c="fx", maske=sum(1 << t for t in spuren), art=_effekte.ARTEN[art], ab=ab, dauer=dauer, st=st, rate=rate)
+        self.verlauf.append((ziel, "signatur", "signatur"))
+
+    def _b_teil(self, projekt, l, e):
+        """Die Akkordfolge des nächsten Takts: die eigene oder die des B-Teils (der Kern wechselt am Taktanfang)"""
+        if _komp is None:
+            return
+        teil, takt = None, 0
+        if l and e["b_teil"] != "aus" and projekt.get("kette_teil_zu") in (None, list(projekt.get("kette") or [])):
+            teil, takt = l["teil"]["_i"], l["b"] + 1
+            if takt >= l["T"]:
+                teil, takt = (l["naechstes"]["_i"], 0) if l["naechstes"] else (None, 0)
+        b = _komp.b_fuer(projekt, teil, takt)
+        if b != self.b_ist or b["n"]:                                # (läuft er, jeden Takt neu: so stimmt es auch nach einem Neustart des Kerns)
+            self.b_ist = b
+            self.senden(**b)
+
     extra_aus = 0                          # von außen angehalten (Bits): „Tekk hört zu“ macht der Handpan Platz
 
     def _planen(self, projekt, stil, m, l, e):
@@ -843,6 +897,9 @@ class Regie:
         if l and nach and e["uebergaenge"] != "aus":
             if not self.ueb_plan or self.ueb_plan[0] != kennung:
                 name, bausteine = uebergang_waehlen(stil, rolle, nach, e["uebergaenge"], self.ueb_zuletzt, r, T)
+                if self._signatur(projekt, nach, e, m):          # der letzte Takt gehört dem Signatur-Moment des Tracks
+                    bausteine = [x for x in bausteine if not (x[1] == 1 and x[0] in ("stille", "kick_aus", "fill_gross", "tom_build", "bandstopp", "rueckwaerts"))]
+                    name = name or "signatur"
                 self.ueb_plan = (kennung, name, bausteine, set())
                 if name:
                     self.ueb_zuletzt = name
@@ -854,7 +911,7 @@ class Regie:
                 if vor >= 1 and bis_ende == vor:
                     erledigt.add(i)
                     stille = next(((x[2], x[3]) for x in bausteine if x[0] == "stille"), None) if art == "snare_build" else None
-                    self._baustein(projekt, stil, m, art, ab, dauer, st, vor, rolle, stille, e["fill_groesse"])
+                    self._baustein(projekt, stil, m, art, ab, dauer, st, vor, rolle, stille, e["fill_groesse"], self._signatur(projekt, nach, e, m))
                     if art in ("snare_build", "stille", "kick_aus", "fill_gross", "tom_build"):
                         ueb_zusatz = True
                 elif vor == 0 and bis_ende == 1:                 # der nächste Takt ist der letzte: Eins-Klänge für die Eins danach
@@ -862,6 +919,12 @@ class Regie:
                     if art in KLANG:
                         self._klang(art, 16 + ab, dauer if art not in ("hallfahne", "rauschen_runter") else dauer, st)
                         self.verlauf.append((self.takt + 2, "übergang", art))
+            sig = self._signatur(projekt, nach, e, m)
+            if sig:
+                if bis_ende == 1 and "signatur" not in erledigt:
+                    erledigt.add("signatur")
+                    self._signatur_senden(sig)
+                ueb_zusatz = ueb_zusatz or bis_ende <= 1
             if any(x[0] in ("snare_build", "stille", "kick_aus", "fill_gross", "tom_build") and x[1] >= bis_ende for x in bausteine):
                 ueb_zusatz = True                                # (die letzten Takte gehören dem Übergang – dort kein Phrasen-Fill)
         if naechster <= self.belegt_bis or ueb_zusatz:
@@ -879,8 +942,23 @@ class Regie:
         name = fill_waehlen(stil, stufe, e["fills"], e["fill_groesse"], self.fill_zuletzt, r, rolle, ctx["leer"])
         if not name:
             return
+        name = self._aus_dem_motiv(projekt, m, ctx, name, stufe, e, l)
         f = fill_bauen(name, ctx, r)
         self._fill_senden(f, naechster)
+
+    def _aus_dem_motiv(self, projekt, m, ctx, name, stufe, e, l):
+        """Rund ein Drittel der Fills spricht das Motiv des Tracks (ab 1.104): auf den Trommeln oder als Antwort im Bass – nie zweimal
+        hintereinander, nie in einem leeren Teil und nicht bei „Fill-Größe klein“"""
+        mo = ctx.get("motiv")
+        if not mo or ctx["leer"] or stufe < 2 or e["motiv_fills"] == "aus" or e["fill_groesse"] == "klein" or str(self.fill_zuletzt).startswith("motiv"):
+            return name
+        if projekt.get("stil") == "Dub" or self.r.random() > 0.4:
+            return name
+        rolle = l["teil"]["rolle"] if l else "groove"
+        if ctx["snare_da"] and self.r.random() < 0.55 or rolle in ("breakdown", "intro", "outro"):
+            return ("motiv_gross" if stufe == 3 and e["fill_groesse"] != "klein" else "motiv") if rolle in ("groove", "drop") else name
+        ctx["bass_antwort"] = _komp.bass_antwort(projekt, m, mo)
+        return "motiv_bass" if ctx["bass_antwort"] else name
 
     def _fill_senden(self, f, ziel_takt, art="fill"):
         fenster = _fill_fenster(f)
@@ -917,7 +995,7 @@ class Regie:
         self.senden(c="zusatz_aus")
         self.belegt_bis = min(self.belegt_bis, self.takt)
 
-    def _baustein(self, projekt, stil, m, art, ab, dauer, st, vor, rolle, stille=None, groesse="gemischt"):
+    def _baustein(self, projekt, stil, m, art, ab, dauer, st, vor, rolle, stille=None, groesse="gemischt", sig=None):
         """Ein Baustein eines Übergangs beginnt im nächsten Takt (ab Schritt „ab“)."""
         ziel = self.takt + 1
         ctx = _kontext(projekt, m)
@@ -945,7 +1023,19 @@ class Regie:
                         still.setdefault(t, [])
                         still[t] = sorted(set(still[t]) | set(range(n - 16 + s_ab, min(n, n - 16 + s_ab + s_d))))
                 d = {j: v for j, v in d.items() if j < n - 16 + s_ab}
-            maske, stumm, by = zusatz_bytes({1: d}, still, 0, n)
+            spuren_ = {1: d}
+            if sig:                                              # der Signatur-Moment liegt auf dem letzten Takt des Wirbels
+                o, s_ab = n - 16, sig["ab"]
+                spuren_[1] = {j: v for j, v in d.items() if j < o + s_ab}
+                still.pop(0, None)
+                for t, schritte_ in sig["spuren"].items():
+                    ziel_d = spuren_.setdefault(t, {j: _s(k=K_DURCH) for j in range(o + s_ab)})
+                    ziel_d.update({o + j: v for j, v in schritte_.items()})
+                if not sig["spuren"] and 1 not in sig["still"]:  # (Stottern, Sog, Band-Stopp brauchen Stoff: der Wirbel läuft durch)
+                    spuren_[1] = d
+                for t, wo_ in sig["still"].items():
+                    still[t] = sorted(set(still.get(t, [])) | {o + j for j in wo_})
+            maske, stumm, by = zusatz_bytes(spuren_, still, 0, n)
             self.senden(c="zusatz", maske=maske, stumm=stumm, ab=0, len=n, d=by.hex())
             self.belegt_bis = ziel + (n - 1) // 16
         elif art in ("stille", "kick_aus"):

@@ -53,6 +53,10 @@ try:
 except ImportError:                      # pragma: no cover
     effekte = None
 try:
+    import komposition                   # Motiv, Signatur-Moment und B-Teil (ab 1.104)
+except ImportError:                      # pragma: no cover
+    komposition = None
+try:
     import bassbogen                     # der Bass-Bogen (ab 1.67): die Bassfigur entwickelt sich über die Teile des Lieds
 except ImportError:                      # pragma: no cover (ältere Handy-Fassung ohne die Datei)
     bassbogen = None
@@ -5608,6 +5612,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
             effekte.setzen(p, stil, saat)
         except Exception:                              # pragma: no cover – Effekte dürfen nie einen Wurf verhindern
             p.pop("effekte", None)
+    komposition_setzen(p, stil, saat)                  # (ab 1.104) Motiv, Signatur-Moment und B-Teil
     return p
 
 
@@ -5706,6 +5711,7 @@ def spielweisen(p, stil=None, saat=None, bann=True):
             _zweit_bann(p)
         except Exception:
             pass
+        komposition_setzen(p, stil, saat)
         extra_setzen(p, stil, saat)                     # (beim Nachrüsten auch die Extra-Spuren; beim Würfeln kommen sie ganz am Schluss)
     return p
 
@@ -5718,6 +5724,17 @@ def extra_setzen(p, stil=None, saat=None):
         extra.setzen(p, stil, saat)
     except Exception:
         p.pop("extra", None)
+
+
+def komposition_setzen(p, stil=None, saat=None):
+    """Motiv, Signatur-Moment und B-Teil dazulegen (ab 1.104, komposition.py) – ein Fehler hier darf nie einen Wurf verhindern"""
+    if komposition is None:
+        return
+    try:
+        komposition.setzen(p, stil, saat)
+    except Exception:
+        for k in ("motiv", "signatur", "b_teil"):
+            p.pop(k, None)
 
 
 def spur_wuerfeln(projekt, muster_nr, spur, saat=None):
