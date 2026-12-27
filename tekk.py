@@ -37,6 +37,7 @@ import bild as B  # noqa: E402
 import charakter  # noqa: E402
 import bassbogen  # noqa: E402
 import textur  # noqa: E402
+import extra  # noqa: E402
 import eingang  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
@@ -109,7 +110,7 @@ STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "mid
             "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "tonart_handpan": "aus", "tonart_laufend": False, "wuerfel_bewertungen": True, "ueberraschungen": "selten", "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_musik": True, "gans_joint": True,
             "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen",
             "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft",
-            "melodie_boegen": "bogen", "zweite_stimme": "drop",
+            "melodie_boegen": "bogen", "zweite_stimme": "drop", "extra_spuren": "voll", "extra_db": 0,
             # Radio (ab 1.66): Sender, Abstand, wann gewechselt wird, Tonart/Tempo halten, nur gut Bewertetes
             "radio_sender": "alles", "radio_min": 5, "radio_wann": "teil", "radio_tonart": True,
             "radio_tempo": "halten", "radio_nur_gut": False, "radio_eigene": [],
@@ -1029,6 +1030,90 @@ class App:
         """Ein frisch gewürfelter Track bekommt die eingestellte Spielmethode und zweite Stimme (beides steht dann im Projekt)."""
         p["spielmethode"] = self.e.get("melodie_boegen") if self.e.get("melodie_boegen") in M.SPIELMETHODEN else "bogen"
         p["zweitstimme"] = self.e.get("zweite_stimme") if self.e.get("zweite_stimme") in M.ZWEITSTIMME else "drop"
+        p["extras"] = self.e.get("extra_spuren") if self.e.get("extra_spuren") in M.EXTRA_STUFEN else "voll"       # (ab 1.101)
+        try:
+            p["extra_db"] = max(-9, min(6, int(self.e.get("extra_db", 0))))
+        except (TypeError, ValueError, OverflowError):
+            p["extra_db"] = 0
+
+    # ---- Extra-Spuren (ab 1.101, extra.py) ----
+    def extra_text(self):
+        st = M.extra_stufe(self.projekt)
+        return M.EXTRA_TEXT[st] if self.projekt.get("extra") or st == "aus" else "dieser Track hat keine"
+
+    def extra_setzen(self, wert=None, d=1):
+        """Extra-Spuren: aus → wenig → wechselnd (drehen: vor/zurück) – am laufenden Track, gilt auch für neue Würfe"""
+        self.merken()
+        p = self.projekt
+        i = M.EXTRA_STUFEN.index(M.extra_stufe(p))
+        neu = wert if wert in M.EXTRA_STUFEN else M.EXTRA_STUFEN[(i + (1 if d >= 0 else -1)) % len(M.EXTRA_STUFEN)]
+        if neu != "aus" and not isinstance(p.get("extra"), dict):
+            generator.extra_setzen(p)
+        p["extras"] = neu
+        if not dauertest_laeuft():
+            self.e["extra_spuren"] = neu
+            json_speichern(EINST, self.e)
+        self.spielweise_senden()
+        self.melde(f"Extra-Spuren: {M.EXTRA_TEXT[neu]}" + (" – ab dem nächsten Takt" if self.spielt() else ""), 2.5)
+
+    def extra_db_text(self):
+        v = int(self.projekt.get("extra_db") or 0)
+        return "wie gemischt" if not v else f"{v:+d} dB"
+
+    def extra_db_setzen(self, d=0):
+        """Lautstärke aller Extra-Spuren (drehen: 1 dB je Schritt, antippen: zurück auf den Grundwert)"""
+        self.merken_sanft()
+        v = max(-9, min(6, int(self.projekt.get("extra_db") or 0) + (1 if d > 0 else -1))) if d else 0
+        self.projekt["extra_db"] = v
+        if not dauertest_laeuft():
+            self.e["extra_db"] = v
+            json_speichern(EINST, self.e)
+        for b in M.befehle_extra(self.projekt):
+            self.ton.cmd(**b)
+        self.dirty()
+
+    def extra_spielt(self, i):
+        """Hört man die Extra-Spur i gerade? (was die Regie zuletzt angesagt hat)"""
+        return bool(self.spielt() and (self.regie.extra_ist or 0) >> i & 1)
+
+    def extra_zeile_text(self, i):
+        sp = M.extra_spuren(self.projekt)
+        if i >= len(sp):
+            return "–"
+        return ("▸ " if self.extra_spielt(i) else "") + geschmack.klang_name(sp[i]["klang"]) + ("" if sp[i].get("an", 1) else "  · aus")
+
+    def extra_schalten(self, i):
+        """Wurfkarte: eine Extra-Spur an/aus (sie geht bzw. kommt am nächsten Takt)"""
+        sp = M.extra_spuren(self.projekt)
+        if i >= len(sp):
+            return
+        self.merken()
+        sp[i]["an"] = 0 if sp[i].get("an", 1) else 1
+        self.dirty()
+        self.melde(f"{extra.ROLLEN_TEXT[sp[i]['rolle']]}: " + ("an – spielt, wo der Plan sie vorsieht" if sp[i]["an"] else "aus in diesem Track"), 2)
+        self.wurfkarte_auffrischen()
+
+    def extra_tauschen(self, i, raus=True):
+        """Wurfkarte: nach links drehen = dieses Instrument kommt nie wieder, sofort das nächste passende · nach rechts = nur weiter"""
+        sp = M.extra_spuren(self.projekt)
+        if i >= len(sp) or (raus and self.dauertest_sperrt("Bewerten")):
+            return
+        self.merken()
+        alt, rolle = sp[i]["klang"], sp[i]["rolle"]
+        if raus:
+            geschmack.raus(alt)
+            geschmack.notieren("extra raus", self.projekt, extra.LEIT[rolle], alt)
+            self.geschmack_geaendert = time.monotonic()
+        neu = extra.klang_tauschen(self.projekt, i, weiter=1)
+        self.zweit_klang_laden()
+        for m in range(M.NPAT):
+            for b in M.befehle_lang(self.projekt, m):
+                if b["st"] == 2 + i:
+                    self.ton.cmd(**b)
+        self.dirty()
+        self.melde((f"„{geschmack.klang_name(alt)}“ kommt nie wieder · " if raus else "") + f"{extra.ROLLEN_TEXT[rolle]} jetzt: "
+                   + (geschmack.klang_name(neu) if neu else "–") + (" (Rückgängig holt ihn zurück)" if raus else ""), 4)
+        self.wurfkarte_auffrischen()
 
     def spielweise_senden(self):
         """Spielmethode/zweite Stimme an den Kern: er wechselt am Phrasenende (taktgenau, klingende Töne laufen aus)."""
@@ -1220,15 +1305,24 @@ class App:
     def zweit_klang_laden(self):
         """Der eigene Klang der zweiten Stimme (ab 1.54) und seine Lagen: Sample-Plätze laden, falls noch nicht geschehen, und
         die Regler schicken. Geladen wird im eigenen Faden (wie jeder andere Klang) – der Ton reißt dabei nie ab."""
-        slot, lg = M.zweit_plaetze(self.projekt)
-        if slot >= 0:
-            z = self.projekt.get("zweit") or {}
-            for s_, name in [(slot, str(z.get("klang") or ""))] + [(e[0], n[0]) for e, n in zip(lg, (z.get("lagen") or []))]:
-                if s_ not in self.geladen and name.startswith("frei/"):
-                    self.geladen.add(s_)
-                    self.ton.cmd(c="sample", slot=s_, pfad=klang.frei_pfad(name[5:]))
+        self.zusatz_klaenge_laden()
         for b in M.befehle_zweit(self.projekt):
             self.ton.cmd(**b)
+        for b in M.befehle_extra(self.projekt):             # die Extra-Spuren (ab 1.101) – wer gerade spielt, sagt die Regie
+            self.ton.cmd(**b)
+
+    def zusatz_klaenge_laden(self):
+        """Nur die Samples der zweiten Stimme und der Extra-Spuren auf ihre Plätze laden (eigener Faden, der Ton läuft weiter) – beim
+        Würfeln schon zu Beginn des Übergangs, damit sie auch von einer langsamen Speicherkarte rechtzeitig da sind."""
+        z = self.projekt.get("zweit") or {}
+        slot, lg = M.zweit_plaetze(self.projekt)
+        plaetze = [(slot, str(z.get("klang") or ""))] + [(e[0], n[0]) for e, n in zip(lg, (z.get("lagen") or []))]
+        for slot, name, lagen_ in M.extra_plaetze(self.projekt):
+            plaetze += [(slot, name)] + [(e[0], e[1]) for e in lagen_]
+        for s_, name in plaetze:
+            if s_ >= 0 and s_ not in self.geladen and name.startswith("frei/"):
+                self.geladen.add(s_)
+                self.ton.cmd(c="sample", slot=s_, pfad=klang.frei_pfad(name[5:]))
 
     def eigen_laden(self, t, anspielen=False):
         """Spur mit eigenem („datei.wav“) oder mitgeliefertem freien Klang („frei/kick Tek“): den Sample-Platz bestimmen
@@ -2683,6 +2777,9 @@ class App:
         if bool(an) == (not self._zweit_aus):
             return
         self._zweit_aus = not bool(an)
+        # auch die Extra-Melodie und die Begleitfigur machen der Handpan Platz (Percussion, Halteton und Akzent bleiben)
+        self.regie.extra_aus = sum((1 << i) | (128 if sp["rolle"] == "melodie" else 0) for i, sp in enumerate(M.extra_spuren(self.projekt))
+                                   if sp["rolle"] in ("melodie", "figur")) if self._zweit_aus else 0
         for b in M.befehle_zweit(self.projekt):
             self.ton.cmd(**(dict(b, an=0) if self._zweit_aus else b))
 
@@ -2830,6 +2927,17 @@ class App:
               "dreh": lambda d=1: self.zweitstimme_setzen(d=d), "farbe": B.GOLD},
              {"text": "  ihr Klang (antippen = gut ⇄ offen · links = raus, nächste Paarung)", "wert": self.zweit_klang_text,
               "ok": lambda: self.zweit_klang_bewerten(True), "dreh": lambda d=1: self.zweit_klang_bewerten(d > 0), "farbe": B.GOLD}]
+        z += [{"kopf": True, "text": "Extra-Spuren (Instrument antippen = an ⇄ aus · nach links drehen = raus, sofort ein anderes)"},
+              {"text": "Extra-Spuren (antippen: aus → wenig → wechselnd)", "wert": self.extra_text, "ok": self.extra_setzen,
+               "dreh": lambda d=1: self.extra_setzen(d=d), "farbe": B.GOLD}]
+        if M.extra_spuren(p):
+            z.append({"text": "Lautstärke (drehen · antippen = Grundwert)", "wert": self.extra_db_text, "ok": self.extra_db_setzen,
+                      "dreh": self.extra_db_setzen})
+            for i_, sp_ in enumerate(M.extra_spuren(p)):
+                z.append({"text": extra.ROLLEN_TEXT[sp_["rolle"]], "wert": lambda i_=i_: self.extra_zeile_text(i_),
+                          "ok": lambda i_=i_: self.extra_schalten(i_), "dreh": lambda d=1, i_=i_: self.extra_tauschen(i_, raus=d < 0)})
+            for teil_, wer_ in extra.plan_zeilen(p):
+                z.append({"text": "  " + teil_, "wert": lambda w_=wer_: w_})
         for h_ in (p.get("synth_hinweis") or [])[:3]:            # (ab 1.46) der Würfel sagt, wenn er wegen verbannter Synth-Sorten umbesetzt hat
             z.append({"text": str(h_), "farbe": B.GLUT})
         z.append({"kopf": True, "text": "Track bewerten (antippen wechselt: gut · schlecht · offen)"})
@@ -3631,6 +3739,9 @@ class App:
               {"text": "Melodie-Bögen (Kurz = 4-Takt-Phrase wie bisher · Bögen = 8/16 Takte)", "wert": self.spielmethode_text,
                "dreh": lambda d=0: self.spielmethode_setzen()},
               {"text": "Zweite Stimme", "wert": self.zweitstimme_text, "dreh": lambda d=1: self.zweitstimme_setzen(d=d)},
+              {"text": "Extra-Spuren: weitere Instrumente, die sich im Lied abwechseln (einzeln in der Wurfkarte)", "wert": self.extra_text,
+               "dreh": lambda d=1: self.extra_setzen(d=d)},
+              {"text": "Extra-Spuren: Lautstärke", "wert": self.extra_db_text, "dreh": self.extra_db_setzen, "ok": self.extra_db_setzen},
               {"kopf": True, "text": "Mitspielen: Handpan oder Tastatur per MIDI"},
               {"text": "MIDI-Thru", "wert": self.thru_text},
               {"text": "DIN-Buchse", "wert": self.din_text},

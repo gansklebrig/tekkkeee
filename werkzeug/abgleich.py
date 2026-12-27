@@ -102,6 +102,10 @@ def maschine_fuer(p, lagen=True):
         for s_, name in [(slot, str(z.get("klang") or ""))] + [(e[0], n[0]) for e, n in zip(zlg, (z.get("lagen") or []))]:
             if name.startswith("frei/"):
                 m.kern.sample_setzen(s_, _klang_daten(s_, klang.frei_pfad(name[5:])))
+    for slot, name, lg in (modell.extra_plaetze(p) if hasattr(modell, "extra_plaetze") else []):      # die Extra-Spuren (ab 1.101)
+        for s_, k_ in [(slot, name)] + [(e[0], e[1]) for e in lg]:
+            if s_ >= 0:
+                m.kern.sample_setzen(s_, _klang_daten(s_, klang.frei_pfad(k_[5:])))
     return m, lg_bef
 
 
@@ -116,7 +120,7 @@ def einstellungen_senden(m, p, einst):
     m.befehl({"c": "master", "w": w})
 
 
-def rechnen(stil, saat, sek=72.0, einst=None, projekt=None, ganz=False, art="Klassisch", methode=None, zweit=None):
+def rechnen(stil, saat, sek=72.0, einst=None, projekt=None, ganz=False, art="Klassisch", methode=None, zweit=None, extras=None):
     """→ (Stereo-Ton [n, 2], Energie je Spur, Projekt, größte Rechenzeit eines Blocks als Anteil, mittlere)
     methode: Spielmethode „kurz“/„bogen“ · zweit: zweite Stimme „aus“/„drop“/„immer“ (ab 1.44; ohne Angabe: wie im Projekt)"""
     p = projekt or generator.erzeugen(stil, saat=saat, art=art)
@@ -124,6 +128,8 @@ def rechnen(stil, saat, sek=72.0, einst=None, projekt=None, ganz=False, art="Kla
         p["spielmethode"] = methode
     if zweit:
         p["zweitstimme"] = zweit
+    if extras:                                          # Extra-Spuren „aus“/„wenig“/„voll“ (ab 1.101)
+        p["extras"] = extras
     if not ganz:
         LH.stauchen(p, sek)
     m, lg = maschine_fuer(p)
@@ -143,6 +149,10 @@ def rechnen(stil, saat, sek=72.0, einst=None, projekt=None, ganz=False, art="Kla
         zw = (ctypes.c_double * 2)()
         m.kern.lib.tm_zweit_energie(zw)
         energie, aktiv = list(energie) + [zw[0]], list(aktiv) + [zw[1]]
+    if hasattr(m.kern.lib, "tm_extra_energie") and hat_zaehler:        # … und jede Extra-Spur (ab 1.101)
+        ex = (ctypes.c_double * 8)()
+        m.kern.lib.tm_extra_energie(ex)
+        energie, aktiv = list(energie) + list(ex)[0::2], list(aktiv) + list(ex)[1::2]
     hall = None
     if hasattr(m.kern.lib, "tm_hall_energie"):
         m.kern.lib.tm_hall_energie.restype = ctypes.c_double
@@ -238,6 +248,9 @@ def messen(x, energie=None, hall=None):
             ez, az = float(energie[0][8]), float(energie[1][8])
             r["p_zweit"] = round(float(10 * np.log10((az + 1e-30) / (ez + 1e-9))), 2) if ez > 1e-3 and az > 0 else None
             r["a_zweit"] = round(float(10 * np.log10((ez + 1e-9) / (e.sum() + ez))), 2) if ez > 1e-3 else None
+        for i in range(len(energie[0]) - 9):                # Extra-Spuren: Pegel, wenn sie spielen
+            ex_, ax_ = float(energie[0][9 + i]), float(energie[1][9 + i])
+            r[f"p_extra{i + 1}"] = round(float(10 * np.log10((ax_ + 1e-30) / (ex_ + 1e-9))), 2) if ex_ > 1e-3 and ax_ > 0 else None
         # Pegel je Spur, WENN sie spielt: Σx⁴ / Σx² (Leistung, gewichtet mit der Leistung – Pausen und Ausklänge zählen kaum), in dBFS
         pegel = 10 * np.log10((aktiv + 1e-30) / e)
         for name, t in (("kick", 0), ("snare", 1), ("hat", 2), ("perc", 3), ("bass", 4), ("lead", 5), ("stab", 6), ("fx", 7)):
@@ -298,7 +311,8 @@ def ein_track(auftrag):
     art = auftrag[5] if len(auftrag) > 5 else "Klassisch"
     methode, zweit = (auftrag[6], auftrag[7]) if len(auftrag) > 7 else (None, None)
     t0 = time.time()
-    x, energie, p, last_max, last_mittel, hall = rechnen(stil, saat, sek, einst, art=art, methode=methode, zweit=zweit)
+    x, energie, p, last_max, last_mittel, hall = rechnen(stil, saat, sek, einst, art=art, methode=methode, zweit=zweit,
+                                                          extras=auftrag[8] if len(auftrag) > 8 else None)
     w = messen(x, energie, hall)
     if methode or zweit:
         w.update(methode=methode or "kurz", zweit=zweit or "aus", zweit_art=(p.get("zweit") or {}).get("art"), zweit_quelle=(p.get("zweit") or {}).get("quelle"),

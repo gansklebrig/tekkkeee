@@ -37,6 +37,10 @@ try:
     import textur as _textur           # die Textur-Schicht (ab 1.67): die Schicht, die nie stehen bleibt
 except ImportError:                    # pragma: no cover
     _textur = None
+try:
+    import extra as _extra             # die Extra-Spuren (ab 1.101): der Plan, wer in welchem Liedteil dazukommt
+except ImportError:                    # pragma: no cover
+    _extra = None
 
 FILLS = ("aus", "selten", "normal", "oft")
 FILL_GROESSE = ("klein", "gemischt", "groß")
@@ -713,6 +717,7 @@ class Regie:
     def zuruecksetzen(self, senden_aus=True):
         if senden_aus:
             self.senden(c="regie_aus")
+            self.senden(c="extra_maske", maske=0)
             self.senden(c="textur_aus")
         self.takt_key = None
         self.takt = 0                      # Takte seit dem Start (zählt jeden neuen Takt, den der Kern meldet)
@@ -728,6 +733,7 @@ class Regie:
         self.versatz_zeit = 0.0
         self.textur_zeit = -9.0            # die Textur-Schicht (ab 1.67): wann zuletzt etwas geschickt wurde
         self.textur_ist = None
+        self.extra_ist = None              # Extra-Spuren (ab 1.101): welche Maske der Kern zuletzt bekam
         self.aktiv = False
         self.versatz_dazu = {}             # Versätze von außen (siehe tick)
 
@@ -774,6 +780,7 @@ class Regie:
         if self.geplant_fuer != self.takt and (schritt % 16) <= 10:
             self.geplant_fuer = self.takt
             self._planen(projekt, stil, m, l, e)
+            self._extra(projekt, m, l)
         # ---- kurze Versätze und die Entwicklung (ein paar Mal je Sekunde) ----
         if jetzt - self.versatz_zeit >= 0.2 or neu_takt:
             self.versatz_zeit = jetzt
@@ -782,6 +789,26 @@ class Regie:
         if jetzt - self.textur_zeit >= 0.25:
             self.textur_zeit = jetzt
             self._textur(projekt, l, jetzt)
+
+    def _extra(self, projekt, m, l):
+        """Wer von den Extra-Spuren spielt im nächsten Takt? Der Kern übernimmt die Maske am Taktanfang."""
+        if _extra is None or not projekt.get("extra"):
+            maske = 0
+        else:
+            teil, takt = None, 0
+            if l:
+                teil, takt = l["teil"]["_i"], l["b"] + 1
+                if takt >= l["T"]:                                   # der nächste Takt gehört schon dem nächsten Teil
+                    teil, takt = (l["naechstes"]["_i"], 0) if l["naechstes"] else (teil, 0)
+                if projekt.get("kette_teil_zu") not in (None, list(projekt.get("kette") or [])):
+                    teil = None                                      # von Hand umgebaute Kette: nach der Rolle der Variation
+            maske = _extra.maske_fuer(projekt, teil, takt, m)
+        if self.extra_aus:
+            maske &= ~self.extra_aus
+        self.extra_ist = maske                                       # (jeden Takt neu: so stimmt sie auch, wenn die Oberfläche dazwischen
+        self.senden(c="extra_maske", maske=maske)                    # den ganzen Track neu geschickt hat)
+
+    extra_aus = 0                          # von außen angehalten (Bits): „Tekk hört zu“ macht der Handpan Platz
 
     def _planen(self, projekt, stil, m, l, e):
         r = self.r

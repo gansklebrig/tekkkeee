@@ -43,7 +43,7 @@ import zweit  # noqa: E402
 
 REFERENZ = os.path.join(HIER, "kurz_referenz.json")
 SAATEN_REF = (1, 2, 3, 7, 11, 23)
-NEU = ("spielmethode", "zweitstimme", "bogen", "zweit")
+NEU = ("spielmethode", "zweitstimme", "bogen", "zweit", "extra", "extras")
 fehler = []
 
 
@@ -62,6 +62,14 @@ def summe(p):
     Psy-Familie neu gezogen: dort deutet das Intro den Hook wieder an (1.42/1.43 war das abgeschaltet, weil das Intro zu laut
     wurde – die Ursache lag im Mastering und ist behoben, siehe ANLEITUNG „Neu in Version 1.49“). Betroffen waren genau die
     56 Würfe der fünf Psy-Stile; alle anderen 160 blieben Wert für Wert gleich.
+    Ab 1.101 neu gezogen, weil keine Synth-Melodie mehr über D6 steigt (melodie.decke – in Psycore lagen 15 % der gespielten Töne
+    über C6, der Nutzer hörte sie als „hochschrill“). Beleg über genau diese 216 Würfe:
+      * Mit TM_LEAD_DECKE=0 sind **216 von 216** Würfen Wert für Wert die von 1.100 – es gibt keine zweite Ursache.
+      * 163 Würfe sind auch so unverändert. In den 53 anderen liegen 1017 Melodietöne **genau eine Oktave (oder zwei)
+        tiefer**, dazu 12 Akkord-Schläge eine Oktave (sie weichen der Melodie aus). Anschlag, Länge, Chance, Wirbel, Bindung und
+        Versatz bleiben. Fast alle stehen
+        im Gipfel und in den beiden Aufbauten (Plätze 8, 9 und 12). Kette, Akkorde, Tonart, Form und alle anderen Spuren: gleich.
+      * Die Extra-Spuren (extra.py) gehen nicht ein: Sie ziehen aus einem eigenen Würfel und stehen neben dem Track.
     Ab 1.64 neu gezogen, weil der Track-Charakter jetzt auch den Groove trägt (generator._charakter_groove): Snare, Hats und
     Percussion liegen je nach Charakter einen Hauch vor oder hinter dem Schlag. Das ändert am Track ausschließlich den
     **Versatz** (Feld 7 der Schritte auf den Spuren 1 bis 3). Nachgeprüft über alle 18 Stile × 6 Saaten: mit auf null gesetztem
@@ -363,12 +371,12 @@ ist = referenz_bauen()
 anders = [k for k in ref if ist.get(k) != ref[k]]
 pruef(len(ref) == 216 and not anders, "216 Würfe (18 Stile × 6 Saaten, frei und in D Moll): Note für Note der Track von 1.43 (Noten, Kette, Akkorde, Aufnahmen – "
       "der Klang der Synth-Stimmen ist ab 1.46 mit Absicht wärmer, die Psy-Familie und Hi-Tech deuten ab 1.49 im Intro wieder an)" + (f" – anders: {anders[:5]}" if anders else ""))
-b_, z_ = generator.bogen, generator.zweit
+b_, z_, x_ = generator.bogen, generator.zweit, generator.extra
 ohne = []
 for stil in generator.STIL_NAMEN:
-    generator.bogen = generator.zweit = None
+    generator.bogen = generator.zweit = generator.extra = None
     a = generator.erzeugen(stil, saat=5, grundton=2)
-    generator.bogen, generator.zweit = b_, z_
+    generator.bogen, generator.zweit, generator.extra = b_, z_, x_
     b = generator.erzeugen(stil, saat=5, grundton=2)
     ohne.append(not any(k in a for k in NEU) and summe_ganz(a) == summe_ganz(b) and "bogen" in b and "zweit" in b)
 pruef(all(ohne), "der Schritt „Bögen und zweite Stimme“ legt nur seine eigenen Angaben dazu – der Track bleibt Wert für Wert gleich")

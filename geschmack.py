@@ -467,7 +467,9 @@ def eintrag(was, projekt, spur=None, kennung=None, mehr=None):
          "klaenge": [((synth_kennung(sp) or "synth") if sp["p"].get("typ", 0) >= 0.5 else (sp.get("eigen") or f"werk/{int(sp['p'].get('sample', 0))}"))
                      for sp in p["spuren"]] + [str((p.get("zweit") or {}).get("klang") or "")],
          "zweit": (lambda z: {"art": z.get("art", ""), "klang": str(z.get("klang") or ""), "gain": z.get("gain")} if z else None)(
-             p.get("zweit") if isinstance(p.get("zweit"), dict) else None)}
+             p.get("zweit") if isinstance(p.get("zweit"), dict) else None),
+         "extras": [[str(x.get("rolle", "")), str(x.get("klang", "")), int(x.get("an", 1))] for x in ((p.get("extra") or {}).get("spuren") or [])]
+         if isinstance(p.get("extra"), dict) and p.get("extras") in ("wenig", "voll") else []}
     if spur is not None:
         sp = p["spuren"][spur]
         e.update(spur=spur, kennung=kennung, einstellung={k: round(float(sp["p"].get(k, 0)), 3) for k in ("vol", "tune", "decay", "cut", "res", "dly", "rev", "drive")})

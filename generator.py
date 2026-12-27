@@ -45,6 +45,10 @@ try:
 except ImportError:                      # pragma: no cover (Handy-Fassung, solange die Dateien dort noch nicht in der Liste stehen)
     bogen = zweit = None
 try:
+    import extra                         # die Extra-Spuren (ab 1.101): allerletzter Schritt des Würfels, eigener Würfel
+except ImportError:                      # pragma: no cover
+    extra = None
+try:
     import bassbogen                     # der Bass-Bogen (ab 1.67): die Bassfigur entwickelt sich über die Teile des Lieds
 except ImportError:                      # pragma: no cover (ältere Handy-Fassung ohne die Datei)
     bassbogen = None
@@ -5579,6 +5583,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     intro_kuerzen(p)
     voll_nicht_zu_spaet(p)
     aufbau_zaehmen(p)
+    melodie_engine.decke_muster(p)                     # (ab 1.101) keine Synth-Melodie über D6 – auch nicht in Aufbau und Gipfel
     spielweisen(p, stil, saat, bann=False)
     if p.get("halbzeit") is not None:                  # (ab 1.68) erst ganz am Schluss: davor darf der Platz wie ein Hauptteil entstehen
         _halbzeit(p, p["halbzeit"], stil)
@@ -5593,6 +5598,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     # dem gerechnet, was wirklich in der Kette steht.
     if TEILE_TAKTE_NEU:
         _teile_takte_neu(p)
+    extra_setzen(p, stil, saat)                        # (ab 1.101) die Extra-Spuren: hier steht die Kette mit allen Teil-Längen fest
     return p
 
 
@@ -5680,6 +5686,8 @@ def spielweisen(p, stil=None, saat=None, bann=True):
         return p
     try:
         bogen.setzen(p, stil, saat)
+        for d_ in ((p.get("bogen") or {}).get("muster") or {}).values():
+            melodie_engine.decke(p, d_["s"], True)          # (ab 1.101) die Decke gilt für die Linie, die wirklich spielt
         zweit.setzen(p, stil, saat)
     except Exception:                                   # ein Fehler hier darf nie einen Wurf verhindern – dann bleibt es bei „kurz“
         p.pop("bogen", None)
@@ -5689,7 +5697,18 @@ def spielweisen(p, stil=None, saat=None, bann=True):
             _zweit_bann(p)
         except Exception:
             pass
+        extra_setzen(p, stil, saat)                     # (beim Nachrüsten auch die Extra-Spuren; beim Würfeln kommen sie ganz am Schluss)
     return p
+
+
+def extra_setzen(p, stil=None, saat=None):
+    """Die Extra-Spuren und ihren Plan dazulegen (ab 1.101, extra.py) – ein Fehler hier darf nie einen Wurf verhindern"""
+    if extra is None:
+        return
+    try:
+        extra.setzen(p, stil, saat)
+    except Exception:
+        p.pop("extra", None)
 
 
 def spur_wuerfeln(projekt, muster_nr, spur, saat=None):

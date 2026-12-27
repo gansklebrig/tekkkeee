@@ -78,7 +78,7 @@ def lauf(p, ziel, sek, m, dazu=None):
 print("2. Mischung")
 m = LH.maschine_neu()
 for ziel in (-12.0, -10.0):
-    w = {s: lauf(generator.erzeugen(s, saat=14), ziel, 30, m) for s in generator.STIL_NAMEN}
+    w = {s: lauf(dict(generator.erzeugen(s, saat=14), extras="voll"), ziel, 30, m) for s in generator.STIL_NAMEN}
     laut, druck = max(w, key=lambda s: w[s][0]), max(w, key=lambda s: w[s][1])
     pruef(all(v[0] < -0.5 for v in w.values()), f"{ziel:.0f} LUFS: alle {len(w)} Stile unter −0,5 dBTP (höchste Spitze {w[laut][0]:.2f} in {laut})")
     pruef(all(v[1] < 3.0 for v in w.values()), f"{ziel:.0f} LUFS: der Begrenzer greift nur bei Spitzen (95 % der Zeit unter {w[druck][1]:.1f} dB, am meisten in {druck})")
@@ -99,7 +99,7 @@ def wild(L, i):
 
 
 for s in ("Tekk", "Dark Psy", "Psycore"):
-    sp, p95, mx = lauf(generator.erzeugen(s, saat=3), -8.0, 30, m, wild)
+    sp, p95, mx = lauf(dict(generator.erzeugen(s, saat=3), extras="voll"), -8.0, 30, m, wild)
     pruef(sp < -0.3, f"{s}, −8 LUFS mit Pads, Fill, Aufbau und Stotter: Spitze {sp:.2f} dBTP (Begrenzer bis {mx:.1f} dB)")
 
 print("\n" + (f"{len(fehler)} Fehler:\n  - " + "\n  - ".join(fehler) if fehler else "Alles in Ordnung."))

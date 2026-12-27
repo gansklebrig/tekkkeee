@@ -1930,6 +1930,12 @@ def klang_setzen(p, stil, art, r):
         q["glide"] = 0.0
     if stil == "Hi-Tech":
         q["res"] = max(float(q.get("res", 0)), 0.5)
+    if stil == "Psycore" and LEAD_DECKE:
+        # (ab 1.101) „knatschig“: Langes Gleiten von Ton zu Ton und eine Filter-Hüllkurve, die weit durch 1–3 kHz fährt, machen
+        # zusammen das quengelnde „Wäh“. Beides bleibt als Farbe, aber gebremst – die Melodie soll tragen, nicht quengeln.
+        q["glide"] = min(float(q.get("glide", 0)), 0.2)
+        q["envmod"] = min(float(q.get("envmod", 0.3)), 0.38)
+        q["res"] = min(float(q.get("res", 0.1)), 0.5)
 
 
 def _okt_und_lage(p, noten, art, skala):
@@ -1984,6 +1990,85 @@ def _lage_deckeln(p):
            and 36 + gt + 12 * (okt + 1) + hoch <= LEAD_HOCH + 2):
         okt += 1
     q["okt"] = okt
+
+
+# Die Decke der Synth-Melodie (ab 1.101). _lage_deckeln prüft, wo 95 % der Töne der kurzen MUSTER liegen, und schiebt höchstens die
+# ganze Spur. Gespielt werden aber die langen Bögen, und die entstehen danach: Ihr Höhepunkt steigt bis zur neunten Stufe, der
+# Gipfel-Platz legt noch eine Oktave darauf. Gemessen über 60 Würfe lagen in Psycore 15 % aller Bogen-Töne über C6 und 266 Töne
+# über C7 – das war das Schrille. Darum bekommt jede fertige Linie dieselbe Decke: Was darüber liegt, kommt eine Oktave herunter –
+# möglichst die ganze Zwei-Takt-Phrase am Stück (die Linie behält ihre Form), sonst nur die Spitzen.
+# (Schalter für den Beleg: TM_LEAD_DECKE=0 lässt alles, wie es bis 1.100 war.)
+LEAD_DECKE = _os_leads.environ.get("TM_LEAD_DECKE", "1") != "0"
+
+
+def decke(p, toene, ein_gipfel=False, nur_spitzen=False):
+    """toene: {Schritt: Schritt-Liste} oder Liste mit Lücken – senkt die Töne über der Decke an Ort und Stelle. → wie viele
+    ein_gipfel: (lange Bögen) der höchste Ton bleibt der einzige höchste – sonst verlöre der Bogen seinen Höhepunkt"""
+    q = p["spuren"][5]["p"]
+    if not LEAD_DECKE or float(q.get("typ", 0)) < 0.5:
+        return 0
+    basis = 36 + int(p.get("grundton", 0)) % 12 + 12 * int(float(q.get("okt", 1))) + float(q.get("tune", 0))
+    bass_hoch = 36 + int(p.get("grundton", 0)) % 12 + 12 * int(float(p["spuren"][4]["p"].get("okt", 0))) + 12
+    eintraege = sorted(((int(k), s) for k, s in (toene.items() if isinstance(toene, dict) else enumerate(toene)) if s), key=lambda e: e[0])
+    grenze, n = LEAD_HOCH + 2, 0
+    boden = max(bass_hoch + 2, 55)                         # (G3, 196 Hz: tiefer nähme der Hochpass der Spur den Grundton weg)
+    spitze = max((s for _, s in eintraege), key=lambda s: s[1], default=None)
+    phrasen = {}
+    for k, s in eintraege:
+        phrasen.setdefault(k // 32, []).append(s)
+    for im in phrasen.values():
+        for _ in range(4):
+            hohe = [s for s in im if basis + s[1] > grenze]
+            if not hohe:
+                break
+            lagen_ = sorted(basis + s[1] for s in im)
+            ganz = not nur_spitzen and lagen_[0] - 12 >= boden and lagen_[len(lagen_) // 2] - 12 >= LEAD_MITTE_TIEF - 6
+            for s in (im if ganz else hohe):
+                s[1] -= 12
+                n += 1
+    if n and ein_gipfel:
+        oben = max(s[1] for _, s in eintraege)
+        gleich = [s for _, s in eintraege if s[1] == oben]
+        bleibt = next((s for s in gleich if s is spitze), gleich[0])
+        for s in gleich:
+            if s is not bleibt and basis + s[1] - 12 >= boden:
+                s[1] -= 12
+    return n
+
+
+def _wie_akkorde(mu):
+    """Liegen Melodie und dichte Akkord-Schläge dieses Musters in derselben Lage (weniger als eine Quinte auseinander)?"""
+    a, b = ([s for s in mu["spuren"][t][:mu["len"]] if s] for t in (5, 6))
+    return len(a) >= 4 and len(b) >= 4 and abs(sum(s[1] for s in a) / len(a) - sum(s[1] for s in b) / len(b)) < 7
+
+
+def decke_muster(p):
+    """Die Decke für alle Muster. Rutschte die Melodie dadurch in die Lage der Akkorde, kommen nur ihre Spitzen herunter; reicht
+    das nicht, weichen die Akkorde dieses Musters eine Oktave nach unten aus. Danach passt der Hochpass der Spur zur neuen Lage."""
+    n = 0
+    for mu in p["muster"][:13]:
+        spur = mu["spuren"][5]
+        vorher, eng = [list(s) if s else s for s in spur], _wie_akkorde(mu)
+        k = decke(p, spur[:mu["len"]])
+        if k and not eng and _wie_akkorde(mu):
+            spur[:] = [list(s) if s else s for s in vorher]
+            k = decke(p, spur[:mu["len"]], nur_spitzen=True)
+            if _wie_akkorde(mu):
+                for s in mu["spuren"][6][:mu["len"]]:
+                    if s:
+                        s[1] -= 12
+        n += k
+    if n:
+        decke_hochpass(p, [s[1] for mu in p["muster"] for s in mu["spuren"][5] if s])
+    return n
+
+
+def decke_hochpass(p, noten):
+    """Der Hochpass der Melodie-Spur bleibt unter ihrem tiefsten Ton (dieselbe Regel wie generator._feinschliff)"""
+    q = p["spuren"][5]["p"]
+    if LEAD_DECKE and noten and float(q.get("typ", 0)) >= 0.5 and q.get("tief"):
+        tief = 36 + int(p.get("grundton", 0)) % 12 + 12 * int(float(q.get("okt", 1))) + float(q.get("tune", 0)) + min(noten)
+        q["tief"] = min(q["tief"], round(0.7 * 440.0 * 2 ** ((tief - 69) / 12), 1))
 
 
 # Grenzen für den Geschmack und die Wiederholung (ab 1.59): „gut“ hebt an, schließt aber nichts aus; dieselbe Lead-Art kommt

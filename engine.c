@@ -17,6 +17,9 @@
 #define NPAT 16
 #define LANG_N 256                     /* längster Melodie-Bogen in Schritten (16 Takte, ab 1.44) */
 #define ZW NT                          /* die zweite Stimme: eine neunte, unsichtbare Stimme hinter den acht Spuren (ab 1.44) */
+#define NX 4                           /* Extra-Spuren (ab 1.101): vier weitere eigene Stimmen mit eigenem Klang und eigener Linie (extra.py) */
+#define XW (NT + 1)                    /* … ihre Plätze in E.t: XW … XW + NX − 1 */
+#define NV (NT + 1 + NX)               /* alle Stimmen mit Spur-Reglern */
 #define NSAMP 4680                                    /* 0–4095 mitgeliefert, 4096–4415 eigene, 4416–4671 Mikro-Aufnahmen, 4672 Vorhören (Schnitt) */
 #define NPEND 160
 #define CH 256
@@ -56,7 +59,7 @@ typedef struct {
 
 static struct {
     double sr; uint64_t frame;
-    float g[NG]; Trk t[NT + 1];                              /* t[ZW] = zweite Stimme (ab 1.44) */
+    float g[NG]; Trk t[NV];                                  /* t[ZW] = zweite Stimme (ab 1.44), t[XW …] = Extra-Spuren (ab 1.101) */
     Step pat[NPAT][NT][NSTEP]; int plen[NPAT]; int tlen[NPAT][NT];
     const float *smp[NSAMP]; int slen[NSAMP];
     const float *mip[NSAMP][2]; int mlen[NSAMP][2];   /* je Klang: halbe und viertel Abtastrate, sauber gefiltert (gehören dem Aufrufer) */
@@ -538,6 +541,7 @@ static void release(int ti, uint32_t off) {
     t->midinote = -1;
 }
 
+#define NLG (2 + NX)                                               /* Linien je Variation: Bogen, zweite Stimme, Extra-Spuren */
 /* ===================== Lange Bögen und zweite Stimme (ab 1.44) =====================
    Bogen          Die Melodie (Spur 6, intern 5) eines Musters kann statt ihrer 64 Schritte eine lange Linie spielen: bis zu 256
                   Schritte (16 Takte), die das Muster überlagert (LG.s[m][0]). Das gespeicherte Muster bleibt, wie es ist – ohne
@@ -549,9 +553,17 @@ static void release(int ti, uint32_t off) {
    Was die Oberfläche schickt, während es spielt, gilt erst am Phrasenende (alle vier Takte ab Einsatz des Musters): so wechselt
    die Spielmethode taktgenau, nie mitten in der Figur, und klingende Töne laufen aus. Nichts hier wartet oder fordert Speicher an. */
 static struct {
-    Step s[NPAT][2][LANG_N]; int len[NPAT][2];                       /* gilt */
-    Step v[NPAT][2][LANG_N]; int vlen[NPAT][2]; unsigned char vda[NPAT][2]; int vor;   /* vorgemerkt bis zum Phrasenende */
+    Step s[NPAT][NLG][LANG_N]; int len[NPAT][NLG];                   /* gilt */
+    Step v[NPAT][NLG][LANG_N]; int vlen[NPAT][NLG]; unsigned char vda[NPAT][NLG]; int vor;   /* vorgemerkt bis zum Phrasenende */
 } LG;
+/* Extra-Spuren (ab 1.101, extra.py)  Vier weitere Stimmen (E.t[XW + i]) mit eigenem Klang und allen Spur-Reglern (tm_set_p mit
+   Spur 9 … 12) und eigener Linie je Variation (LG.s[m][2 + i]). Jede hat eine Leitspur (EX.leit): deren Regie-Versätze, Bus und
+   Breite gelten auch für sie, und schweigt die Leitspur (stumm, Break, Solo, Stille vor dem Drop), schweigt sie mit. Welche
+   gerade mitspielen, sagt eine Maske – sie gilt ab dem nächsten Taktanfang, so setzt eine Stimme nie mitten im Takt ein. Bit 7:
+   die zweite Stimme pausiert, solange eine Extra-Melodie spielt (sonst wären es drei Melodien auf einmal). Eine Stimme, die
+   gehen muss, klingt aus. Ist die Maske 0, rechnet der Kern nichts zusätzlich. */
+static struct { int maske, soll, leit[NX]; } EX;
+static double ex_energie[NX], ex_aktiv[NX];                       /* Mess-Zähler je Extra-Spur (wie sp_energie) */
 /* eigener Klang (ab 1.54): slot < 0 = sie leiht sich den Klang der Quell-Spur (wie 1.44–1.47) */
 static struct {
     int an, quelle, frei, welle; float gain, pan, okt, cut, hall, echo;
@@ -559,7 +571,7 @@ static struct {
 } ZS;
 static double zw_energie, zw_aktiv;                                /* Mess-Zähler der zweiten Stimme (wie sp_energie) */
 static void lang_uebernehmen(void) {
-    for (int p = 0; p < NPAT; p++) for (int st = 0; st < 2; st++) if (LG.vda[p][st]) {
+    for (int p = 0; p < NPAT; p++) for (int st = 0; st < NLG; st++) if (LG.vda[p][st]) {
         int n = LG.vlen[p][st];
         if (n > 0) memcpy(LG.s[p][st], LG.v[p][st], sizeof(Step) * n);
         LG.len[p][st] = n; LG.vda[p][st] = 0;
@@ -567,7 +579,7 @@ static void lang_uebernehmen(void) {
     LG.vor = 0;
 }
 void tm_set_lang(int p, int stimme, int len, const Step *d) {
-    if (p < 0 || p >= NPAT || stimme < 0 || stimme > 1 || len < 0 || len > LANG_N || (len > 0 && !d)) return;
+    if (p < 0 || p >= NPAT || stimme < 0 || stimme >= NLG || len < 0 || len > LANG_N || (len > 0 && !d)) return;
     if (len > 0) memcpy(LG.v[p][stimme], d, sizeof(Step) * len);
     LG.vlen[p][stimme] = len; LG.vda[p][stimme] = 1; LG.vor = 1;
     if (!E.playing) lang_uebernehmen();
@@ -607,6 +619,13 @@ void tm_zweit_klang(int slot, float tune, float keyref, float decay, float rel, 
     }
     ZS.nlage = m;
 }
+/* Extra-Spur i folgt der Leitspur leit (1 … 7) · Maske: Bit i = Extra-Spur i spielt, Bit 7 = die zweite Stimme pausiert */
+void tm_extra(int i, int leit) { if (i >= 0 && i < NX && leit >= 1 && leit < NT) EX.leit[i] = leit; }
+void tm_extra_maske(int maske, int gleich) {
+    EX.soll = maske & (((1 << NX) - 1) | 128);
+    if (gleich || !E.playing) EX.maske = EX.soll;
+}
+void tm_extra_energie(double *o) { for (int i = 0; i < NX; i++) { o[2 * i] = ex_energie[i]; o[2 * i + 1] = ex_aktiv[i]; ex_energie[i] = ex_aktiv[i] = 0; } }
 void tm_lang_gleich(void) { if (LG.vor) lang_uebernehmen(); }    /* Vorgemerktes sofort (neues Projekt, Würfel-Übergang: wie die Schritte der Muster) */
 void tm_zweit_energie(double *o) { o[0] = zw_energie; o[1] = zw_aktiv; zw_energie = zw_aktiv = 0; }
 /* Die Regler der zweiten Stimme: die der Quelle, mit ihren eigenen Abweichungen (je Block und vor jedem Anschlag – ein paar
@@ -654,6 +673,7 @@ static void fire_step(int64_t k, uint32_t off) {
     if (k - E.base > 1000000) E.base = k - ((k - E.base) % LANG_N);  /* nach sehr langem Lauf: Zähler klein halten (ein Vielfaches von 64) */
     int rel = (int)(k - E.base);
     if (LG.vor && (rel % 64) == 0) lang_uebernehmen();        /* Bogen/zweite Stimme: Vorgemerktes gilt ab dem Phrasenende */
+    if ((rel % 16) == 0) EX.maske = EX.soll;                   /* Extra-Spuren kommen und gehen am Taktanfang */
     if (E.mute_q >= 0 && (rel % 16) == 0) {                    /* Stumm-Szene: genau auf dem Taktanfang umschalten */
         for (int i = 0; i < NT; i++) E.t[i].p[P_MUTE] = (E.mute_q >> i & 1) ? 1.0f : 0.0f;
         E.mute_q = -1;
@@ -735,7 +755,7 @@ static void fire_step(int64_t k, uint32_t off) {
             pend_add(E.frame + off + (uint64_t)(steplen * g), 2, ti, 0, 0, 0, t->serial);
         }
     }
-    if (ZS.an && LG.len[E.cur][1] > 0) {                       /* die zweite Stimme: ihre eigene Linie, schweigt mit der Melodie */
+    if (ZS.an && LG.len[E.cur][1] > 0 && !(EX.maske & 128)) {                       /* die zweite Stimme: ihre eigene Linie, schweigt mit der Melodie */
         int len = LG.len[E.cur][1]; Step *s = &LG.s[E.cur][1][rel % len];
         int stumm = E.t[5].p[P_MUTE] > 0.5f || (brk >> 5 & 1) || (solo && !(solo >> 5 & 1)) || (zu_still >> 5 & 1)
                     || (zu_jetzt && ((ZU.stumm >> 5 & 1) || ((ZU.maske >> 5 & 1) && !(ZU.s[5][k - ZU.ab].flags & 4))));
@@ -750,6 +770,20 @@ static void fire_step(int64_t k, uint32_t off) {
                 pend_add(E.frame + off + (uint64_t)(steplen * g), 2, ZW, 0, 0, 0, t->serial);
             }
         }
+    }
+    for (int i = 0; i < NX; i++) if (EX.maske >> i & 1) {       /* die Extra-Spuren: jede ihre eigene Linie, stumm mit ihrer Leitspur */
+        int len = LG.len[E.cur][2 + i], l = EX.leit[i]; if (len <= 0) continue;
+        Step *s = &LG.s[E.cur][2 + i][rel % len]; Trk *t = &E.t[XW + i];
+        int stumm = t->p[P_MUTE] > 0.5f || E.t[l].p[P_MUTE] > 0.5f || (brk >> l & 1) || (solo && !(solo >> l & 1)) || (zu_still >> l & 1)
+                    || (zu_jetzt && ((ZU.stumm >> l & 1) || (l != 3 && (ZU.maske >> l & 1) && !(ZU.s[l][k - ZU.ab].flags & 4))));
+        if (!(s->flags & 1) || stumm) continue;
+        if (s->prob < 100 && (frand() * 50 + 50) > s->prob) continue;
+        if (s->vel < 110 && RANG16[(rel % len) & 15] >= (int)(rv_soll[l][RV_DICHTE] * 16.0f + 0.5f)) continue;
+        int ratch = s->ratch < 1 ? 1 : s->ratch, note = folge_ton(XW + i, s->note);
+        if (s->mt > 0) pend_add(E.frame + off + (uint64_t)(steplen * (s->mt > 90 ? 90 : s->mt) / 100.0), 1, XW + i, note, s->vel, 0, 0);
+        else trig(XW + i, note, s->vel, (s->flags & 2) != 0, off, 0);
+        for (int r = 1; r < ratch; r++) pend_add(E.frame + off + (uint64_t)(steplen * r / ratch), 1, XW + i, note, s->vel * 0.8f, 0, 0);
+        if (t->p[P_TYPE] >= 0.5f) pend_add(E.frame + off + (uint64_t)(steplen * ((s->len < 1 ? 1 : s->len) - 0.4)), 2, XW + i, 0, 0, 0, t->serial);
     }
 }
 
@@ -1583,9 +1617,10 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
     regie_gleiten(n);
     if (ZS.an) zw_regler();
     float sh_hoch = 1.0f - expf(-2 * PI * clampf(6500.0f * exp2f((MS.ist[MA_SHELL] - SHELL_GRUND) * 2.5f), 2500.0f, 0.42f * sr) / sr);
-    for (int ti = 0; ti < NT + (ZS.an || E.t[ZW].active || E.t[ZW].sv[0].on || E.t[ZW].sv[1].on ? 1 : 0); ti++) {
+    for (int ti = 0; ti < NV; ti++) {
         Trk *t = &E.t[ti];
-        int tr = ti < NT ? ti : 5;                              /* die zweite Stimme (ti = ZW) gehört zur Melodie: deren Regie-Versätze, Bus und Breite */
+        if (ti == ZW ? !(ZS.an || t->active || t->sv[0].on || t->sv[1].on) : (ti >= XW && !(t->active || t->sv[0].on || t->sv[1].on))) continue;
+        int tr = ti < NT ? ti : ti == ZW ? 5 : EX.leit[ti - XW];    /* (Extra-Spuren: die ihrer Leitspur) · die zweite Stimme (ti = ZW) gehört zur Melodie: deren Regie-Versätze, Bus und Breite */
         int any = 0;
         if (t->p[P_TYPE] < 0.5f) {
             for (int v = 0; v < 2; v++) {
@@ -1762,7 +1797,7 @@ static void render(int n, int off, const float *inL, const float *inR, float *oL
             if (ti == 0) MS.kick[i] = a;
             { float q = x * x; en += q; e4 += q * q; }
         }
-        if (ti < NT) { sp_energie[ti] += en; sp_aktiv[ti] += e4; } else { zw_energie += en; zw_aktiv += e4; }
+        if (ti < NT) { sp_energie[ti] += en; sp_aktiv[ti] += e4; } else if (ti == ZW) { zw_energie += en; zw_aktiv += e4; } else { ex_energie[ti - XW] += en; ex_aktiv[ti - XW] += e4; }
         t->vol_s = vol;
         t->peak = pk;
     }
@@ -2078,7 +2113,7 @@ static void do_play(int on, uint32_t off) {
         if (E.playing && E.g[G_CLOCK_SRC] < 0.5f && E.g[G_CLOCK_OUT] > 0.5f) { if (E.mo) mout(off, 1, 0xFC, 0, 0); else E.pm = 0xFC; }
         E.playing = 0; E.ext_run = 0;
         tm_regie_aus();
-        for (int i = 0; i <= NT; i++) release(i, off);
+        for (int i = 0; i < NV; i++) release(i, off);
         for (int i = 0; i < NPEND; i++) E.pend[i].type = 0;
         if (LG.vor) lang_uebernehmen();
         if (E.queued >= 0) { E.cur = E.queued; E.queued = -1; }
@@ -2163,7 +2198,7 @@ int tm_init(double sr) {
     TX.farbe = 0.45f; TX.breite = 0.6f; TX.hall = 0.5f;
     if (!E.dl || !E.dr || !E.st[0] || !E.st[1]) return 0;
     for (int p = 0; p < NPAT; p++) E.plen[p] = 16;
-    for (int i = 0; i <= NT; i++) {
+    for (int i = 0; i < NV; i++) {
         Trk *t = &E.t[i]; t->p[P_VOL] = 0.8f; t->p[P_CUT] = 1.0f; t->p[P_DECAY] = 1.0f; t->p[P_SAMPLE] = -1; t->midinote = -1;
         t->p[P_REL] = 0.1f; t->p[P_FDECAY] = 0.3f; t->cut_s = 1.0f; t->vol_s = 0.8f;
     }
@@ -2182,6 +2217,7 @@ int tm_init(double sr) {
     zu_still = zu_still_vorher = 0;
     for (int i = 0; i <= NT; i++) sp_energie[i] = sp_aktiv[i] = 0;
     memset(&LG, 0, sizeof(LG)); memset(&ZS, 0, sizeof(ZS)); ZS.quelle = 5; ZS.gain = 0.5f; ZS.welle = -1; ZS.slot = -1; ZS.vol = 1.0f; zw_energie = zw_aktiv = 0;
+    memset(&EX, 0, sizeof(EX)); for (int i = 0; i < NX; i++) { EX.leit[i] = 5; ex_energie[i] = ex_aktiv[i] = 0; }
     return NT;
 }
 void tm_set_g(int id, float v) {
@@ -2206,7 +2242,7 @@ void tm_set_g(int id, float v) {
 }
 float tm_get_g(int id) { return (id >= 0 && id < NG) ? E.g[id] : 0; }
 void tm_set_p(int t, int id, float v) {
-    if (t < 0 || t >= NT || id < 0 || id >= NP || !(v > -1e9f && v < 1e9f)) return;       /* auch NaN bleibt draußen */
+    if (t < 0 || t == ZW || t >= NV || id < 0 || id >= NP || !(v > -1e9f && v < 1e9f)) return;       /* auch NaN bleibt draußen */
     float a = 0, b = 1;
     switch (id) {
         case P_VOL: b = 2; break; case P_PAN: a = -1; break; case P_TUNE: a = -48; b = 48; break; case P_OCT: a = -4; b = 4; break;
@@ -2214,6 +2250,7 @@ void tm_set_p(int t, int id, float v) {
         case P_KEYREF: b = 11; break; case P_FOLGT: b = 3; break; case P_GRUND: b = 127; break; case P_TIEF: b = 400; break; case P_WOB: b = 7; break; default: break;
     }
     E.t[t].p[id] = clampf(v, a, b);
+    if (t >= XW && id == P_VOL && !E.t[t].active && !E.t[t].sv[0].on && !E.t[t].sv[1].on) E.t[t].vol_s = E.t[t].p[P_VOL];   /* eine schweigende Extra-Spur gleitet nicht: sie setzt mit ihrem Pegel ein */
     if (id == P_SAMPLE) E.t[t].nlage = 0;                    /* neuer Klang: seine Lagen kommen gleich hinterher (oder gar nicht) */
 }
 void tm_set_steps(int p, int t, const Step *s) { if (p >= 0 && p < NPAT && t >= 0 && t < NT) memcpy(E.pat[p][t], s, sizeof(Step) * NSTEP); }
@@ -2221,7 +2258,7 @@ void tm_set_len(int p, int len) { if (p >= 0 && p < NPAT && len > 0 && len <= NS
 void tm_set_tlen(int p, int t, int len) { if (p >= 0 && p < NPAT && t >= 0 && t < NT && len >= 0 && len <= NSTEP) E.tlen[p][t] = len; }
 void tm_set_sample(int slot, const float *d, int n) {
     if (slot < 0 || slot >= NSAMP) return;
-    for (int i = 0; i < NT; i++) for (int v = 0; v < 2; v++) if (E.t[i].sv[v].slot == slot) E.t[i].sv[v].on = 0;
+    for (int i = 0; i < NV; i++) for (int v = 0; v < 2; v++) if (E.t[i].sv[v].slot == slot) E.t[i].sv[v].on = 0;   /* (auch zweite Stimme und Extra-Spuren) */
     E.mip[slot][0] = E.mip[slot][1] = 0; E.mlen[slot][0] = E.mlen[slot][1] = 0;     /* die gefilterten Fassungen kommen gleich danach */
     E.smp[slot] = d; E.slen[slot] = n;
 }
@@ -2233,7 +2270,7 @@ void tm_set_mip(int slot, int stufe, const float *d, int n) {
 }
 /* Lagen einer Spur setzen (n = 0: keine). basis = um wie viele Halbtöne die Aufnahme höher klingt als der Haupt-Klang der Spur. */
 void tm_set_lagen(int t, int n, const int *slots, const float *basis, const float *gain) {
-    if (t < 0 || t >= NT) return;
+    if (t < 0 || t == ZW || t >= NV) return;
     Trk *k = &E.t[t];
     k->nlage = 0;
     if (n <= 0 || !slots || !basis) return;
@@ -2280,7 +2317,7 @@ static void heilen(void) {
     E.gx[0] = E.gx[1] = E.gy[0] = E.gy[1] = 0;
     memset(padv, 0, sizeof(padv)); memset(padq, 0, sizeof(padq)); pad_fx = 0; pad_fx_st = 0.5f; pad_tief_s = 1.0f; memset(pad_rf, 0, sizeof(pad_rf)); pad_r_ein = 1e-6f; pad_r_g = 1.0f;
     E.fx_fb = E.fx_halt = 0; E.ks_on = 0; E.kgr = 0; E.kdet = 0; E.kmit = -20.0f; E.lim = 1; E.sc = 0; E.metro = 0; E.noise_lp = 0; E.fk_s = 0.5f; E.vol_s = E.g[G_VOL]; E.drive_s = 0; E.build = 0;
-    for (int i = 0; i <= NT; i++) {
+    for (int i = 0; i < NV; i++) {
         Trk *t = &E.t[i]; t->f.ic1 = t->f.ic2 = 0; t->active = 0; t->gate = 0; t->aenv = t->fenv = 0; t->sv[0].on = t->sv[1].on = 0;
         t->cut_s = t->p[P_CUT]; t->vol_s = t->p[P_VOL]; t->freq = t->ftarget = 110; t->peak = 0;
         t->hf.ic1 = t->hf.ic2 = 0;
@@ -2309,7 +2346,7 @@ static int innen_kaputt(void) {
     /* Dazu (ab 1.51) die Zustände, die eine Spur still stellen können, ohne dass am Ausgang ein NaN ankäme: der gleitende
        Pegel und der gleitende Filter je Spur, die Spur-Filter selbst, und die Verstärkung der Lautheits-Regelung samt
        Begrenzer-Hüllkurve. Ein NaN darin bliebe NaN – und NaN mal irgendetwas ist Stille, nicht Krach. */
-    for (int i = 0; i <= NT; i++) {
+    for (int i = 0; i < NV; i++) {
         const Trk *t = &E.t[i];
         if (!ok_(t->vol_s, 1e6f) || !ok_(t->cut_s, 1e6f) || !ok_(t->f.ic1, 1e6f) || !ok_(t->f.ic2, 1e6f) || !ok_(t->hf.ic1, 1e6f) || !ok_(t->hf.ic2, 1e6f)) return 1;
     }

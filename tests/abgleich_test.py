@@ -71,7 +71,7 @@ def main():
            "die Prüfung meldet Verstöße (zu leise, über −1 dBTP) und lässt Gutes durch")
 
     print(f"Je Stil {len(saaten)} Saaten ({sek:.0f} s durch die Lied-Kette) gegen die Korridore")
-    auftraege = [(stil, s, sek, None, None) for stil in generator.STIL_NAMEN for s in saaten]
+    auftraege = [(stil, s, sek, None, None, "Klassisch", None, None, "voll") for stil in generator.STIL_NAMEN for s in saaten]
     A.maschine.bauen()                                 # (einmal vorab: sonst übersetzen beide Prozesse den Kern zugleich)
     A.klang.werk_bauen(A.maschine.DATEN, SR)
     t0 = time.time()

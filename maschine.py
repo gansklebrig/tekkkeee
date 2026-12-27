@@ -162,6 +162,9 @@ class Kern:
                                     + [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p])   # eigener Klang (ab 1.54)
         L.tm_zweit_energie.argtypes = [ctypes.c_void_p]
         L.tm_lang_gleich.argtypes = []
+        L.tm_extra.argtypes = [ctypes.c_int, ctypes.c_int]                                      # Extra-Spuren (ab 1.101, extra.py)
+        L.tm_extra_maske.argtypes = [ctypes.c_int, ctypes.c_int]
+        L.tm_extra_energie.argtypes = [ctypes.c_void_p]
         try:
             L.tm_heilen.argtypes = []                          # innere Zustände zurücksetzen (ab 1.51, siehe ton_wache)
         except AttributeError:
@@ -1570,6 +1573,10 @@ class Maschine:
             k.befehl(L.tm_zweit, int(b.get("an", 0)), int(b.get("quelle", 5)), float(b.get("gain", 0.5)), float(b.get("pan", 0.0)),
                      float(b.get("okt", 0)), float(b.get("cut", 0.0)), float(b.get("hall", 0.0)), float(b.get("echo", 0.0)),
                      int(b.get("frei", 0)), int(b.get("welle", -1)))
+        elif c == "extra":                                      # Extra-Spur i folgt ihrer Leitspur (ab 1.101)
+            k.befehl(L.tm_extra, int(b["i"]), int(b.get("leit", 5)))
+        elif c == "extra_maske":                                # welche Extra-Spuren spielen – ab dem nächsten Taktanfang
+            k.befehl(L.tm_extra_maske, int(b.get("maske", 0)) & 255, 1 if b.get("gleich") else 0)
         elif c == "zweit_klang":                                # eigener Klang der zweiten Stimme (ab 1.54)
             def zahl(x, std=0.0):
                 try:

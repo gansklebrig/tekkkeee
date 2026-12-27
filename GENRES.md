@@ -984,6 +984,39 @@ Echo war sauber-digital (helle, gleichbleibende Wiederholungen). Die Regie setzt
 - **Übergänge:** Puzzle, Morphen, Übergabe
 - **Mischung · Raum · Breite · Timing (ab 1.39):** knackige Snare, das Chip-Arpeggio vorn (vorher 13 dB unter der Kick), klare Hats; kurzer Raum. *Pegel gegen die Kick (dB):* Snare −5,5 · Hats −14,5 · Bass −3,4 · Melodie −8,5 · Akkorde/Fläche −11,0. *Raum:* Vorverzögerung 10 ms, Hochpass 280 Hz, Ducking 45 %, Dämpfung 40 %, Hats 5 % im Raum. *Breite:* Hats/Percussion 35 %, Fläche/Akkorde 50 %, Effekte 60 % – Kick, Bass mittig, Snare und Melodie fast. *Timing:* leicht zurückgelehnt – Snare, Hats, Percussion bis 2,0 ms später.
 
+## Für alle Stile: Extra-Spuren (ab 1.101)
+
+Vier weitere Instrumente je Track (`extra.py`), alles Aufnahmen, nie Gesang. Die erste Wahl steht vorn; was in der Wurfkarte „raus“
+ist, kommt nicht wieder. Jedes Instrument spielt je Track nur einmal. „Zugleich“ = höchstens so viele auf einmal / im letzten Drop.
+
+Leitgedanken: In der Psy-Familie tragen Welt-Instrumente und tiefe Streicher, dazu Holz und Fell statt Blech. Tekk bekommt E-Gitarre,
+Sax, Klavier und Kuhglocke, die Ruhigen Holzbläser, Harfe und Handpan, die Wellen Streicher und Glocken, die Beat-Familie Bläser und
+Jazzgitarre. Helle, nasale Aufnahmen (gedämpfte Trompete, Geige) laufen durch ein dunkleres Filter, damit nichts sticht.
+
+| Stil | Zweite Melodie | Begleitfigur | Percussion | Halteton | Akzent | zugleich |
+|---|---|---|---|---|---|---|
+| Psytrance | Sitar, Bassflöte, Altflöte, Violine, Psalter, Klarinette | Kalimba, Koto, Mbira, Zupfer, Zungentrommel | Darbuka, Conga echt, Djembe, Shaker klein, Bongo | Celli, Tanpura, Fläche warm, Streicher weich | Gong, Klangschale, Chimes | 2/3 |
+| Dark Psy | Celli, Sitar, Bassflöte, Klarinette, Cello, Fagott, Psalter Bogen kurz | Mbira, Kalimba weich, Balafon, Koto, Marimba | Holz weich, Rahmentrommel, Holzblock, Schlitztrommel, Metall | Celli Tremolo, Drone, Didgeridoo, Tanpura | Gong, Klangschale, Pauke, Echo Tropfen | 2/2 |
+| Psycore | Celli, Cello, Bassflöte, Fagott, Klarinette, Sitar, Horn | Mbira, Kalimba weich, Marimba, Koto, Zungentrommel | Holz weich, Schlitztrommel, Rahmentrommel gedämpft, Darbuka | Celli Tremolo, Dröhnen, Didgeridoo, Streicher weich | Gong, Pauke, Klangschale | 1/2 |
+| Hi-Tech | Koto, Klarinette, Vibraphon, Sitar, Altflöte | Kalimba, Mbira, Xylophon, Dan Tranh, Balafon | Holzblock, Glitch Blip, Bongo, Klick | Celli, Fläche Glas, Metall | Echo Tropfen, Glitch Stotter, Klangschale | 1/2 |
+| Psy-Bounce | E-Gitarre, Tenorsax, Rhodes, Trompete Dämpfer, Vibraphon | Kalimba, Clavi, Marimba, E-Gitarre kurz | Bongo, Conga echt, Shaker klein, Cajon | Celli, Fläche warm, Orgel leise | Bläsersatz, Gong, Röhrenglocke | 2/3 |
+| Tekk | E-Gitarre, Tenorsax, E-Piano, Violine, Trompete Dämpfer, Klavier alt, Klarinette | Clavi, Marimba, Celli Pizzicato, E-Gitarre kurz, Vibraphon, Cembalo | Kuhglocke, Conga echt, Bongo, Tamburin, Shaker klein | Celli, Orgel leise, Fläche warm | Bläsersatz, Röhrenglocke, Gong, Amboss | 2/3 |
+| Hardtekk | E-Gitarre, Posaune, Celli, Klavier alt, Horn | Celli Pizzicato, Clavi, Marimba, Cembalo | Metall, Bremstrommel, Kuhglocke, Conga echt | Celli Tremolo, Orgel leise | Amboss, Bläsersatz, Pauke | 1/2 |
+| Techno | Rhodes, Vibraphon, E-Piano, Trompete Dämpfer, Celli | Marimba, Clavi, Kalimba, Marimba weich | Conga echt, Shaker klein, Claves, Metall, Ride Akustik | Truhenorgel, Celli, Fläche Glas | Echo Tropfen, Röhrenglocke, Gong | 2/3 |
+| Acid | Rhodes, Nylon, Vibraphon, E-Piano, Klarinette | Marimba, Clavi, Kalimba | Kuhglocke, Conga echt, Tamburin, Claves | Celli, Orgel leise, Fläche warm | Röhrenglocke, Echo Tropfen | 2/3 |
+| Ambient-Techno | Altflöte, Rhodes, Violine, Klarinette, Harfe, Okarina | Handpan weich, Harfe, Kalimba weich, Vibraphon, Zungentrommel | Shaker klein, Rahmentrommel, Udu, Holz weich | Streicher weich, Celli, Fläche warm, Truhenorgel | Klangschale, Glocke weich, Chimes | 2/3 |
+| Downtempo | Nylon, Tenorsax, Querflöte, Violine, Rhodes, Cello | Harfe, Vibraphon, Kalimba weich, E-Piano, Volksharfe | Cajon, Conga echt, Shaker klein, Rahmentrommel, Udu | Streicher weich, Celli, Bratschen, Fläche warm | Chimes, Klangschale, Glocke weich | 2/3 |
+| Dub | Melodica, Posaune, Tenorsax, E-Gitarre, Shehnai | Kalimba, E-Gitarre kurz, Balafon, Clavi | Bongo, Conga echt, Djembe, Shaker klein, Holzblock | Truhenorgel, Horn | Dub Sirene, Bläsersatz, Echo Tropfen | 1/2 |
+| Dub-Techno | Rhodes, Melodica, Vibraphon, Altflöte | Marimba, Kalimba weich, Marimba weich | Shaker klein, Holz weich, Conga echt | Fläche warm, Truhenorgel, Streicher weich | Echo Tropfen, Klangschale | 2/2 |
+| Synthwave | E-Gitarre, Altsax, E-Piano, Violine, Horn | Glockenspiel, Celesta, Vibraphon, Clavi | Tamburin, Shaker klein, Conga echt | Geigen, Streicher weich, Fläche warm | Röhrenglocke, Chimes | 2/3 |
+| Darkwave | Violine, Cello, Klavier, Klarinette, E-Gitarre dunkel | Cembalo, Glocke weich, Celli Pizzicato, Harfe | Tamburin, Rahmentrommel, Metall | Celli, Pfeifenorgel Flöten, Streicher weich | Röhrenglocke, Gong, Pauke | 2/3 |
+| Hip-Hop | Tenorsax, Trompete Dämpfer, Jazzgitarre, Querflöte, Vibraphon, Nylon | Harfe, Rhodes, Vibraphon, Geigen Pizzicato, Celesta | Bongo, Conga echt, Shaker klein, Tamburin, Cajon | Geigen, Streicher weich, Orgel leise | Bläsersatz, Chimes, Vinyl Scratch | 2/3 |
+| Dubstep | Violine, Horn, Klavier, Cello, Klarinette | Vibraphon, Harfe, Kalimba, Celesta | Metall, Shaker klein, Holz weich, Conga echt | Celli, Streicher weich, Horn | Bläsersatz, Pauke, Gong | 2/3 |
+| Glitch-Hop | Trompete Dämpfer, Rhodes, E-Gitarre, Tenorsax, Koto | Kalimba, Marimba, Clavi, Balafon | Glitch Blip, Bongo, Holzblock, Shaker klein | Fläche Glas, Celli, Orgel leise | Glitch Stotter, Bläsersatz, Echo Tropfen | 2/3 |
+
+Lautstärke unter der Melodie: zweite Melodie 2,5 dB, Figur 8, Halteton 9, Akzent 6; Percussion 15 dB unter der Kick. Gerechnet aus der
+gemessenen Lautheit jedes Klangs, nachgemessen über 144 Durchläufe am Klang-Kern (Streuung rund ±3 dB).
+
 ## Für alle Stile: wie ein fertiges Lied (ab 1.15)
 
 Ab Version 1.15 klingt ein gewürfelter Track wie ein fertiges Lied. Sechs Dinge greifen ineinander:

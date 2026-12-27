@@ -62,6 +62,8 @@ jobs:
         run: python3 tests/ohrwurm_test.py
       - name: Melodie-Bögen und zweite Stimme (Kurz = 1.43 Note für Note, Formen und Längen je Stil, Höhepunkt, Hook kehrt wieder, Handpan-Tonarten, Stimmführung, Projekt, Kern, Regie)
         run: python3 tests/bogen_test.py
+      - name: Extra-Spuren (vier Instrumente je Stil, Plan je Liedteil, nie zu voll, keine Reibung mit dem Hook, Kern taktgenau, Decke der Synth-Melodie)
+        run: python3 tests/extra_test.py
       - name: Bass-Bogen und Textur-Schicht (Figur entwickelt sich über die Teile, Kick behält ihren Platz, Filterfahrt je Teil, die Schicht wiederholt sich über 8 Minuten nicht, Lautheitsgrenze, Charakter, Speichern und Laden)
         run: python3 tests/bassbogen_test.py
       - name: Ungerade Phrasen und Groove je Charakter (Schnitt des Bogens, Versatz nur auf Snare/Hats/Percussion, Speichern und Laden)

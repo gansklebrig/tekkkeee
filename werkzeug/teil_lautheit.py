@@ -54,6 +54,7 @@ def teile_messen(stil, saat, sek=90.0, art="Klassisch", einst=None, methode=None
     Je Teil: {nr, name, rolle, von, bis, lufs, kurz_max, spitze}. Mit verlauf=True zusätzlich je 100 ms
     (sek, Lautheit am Ausgang, Begrenzer, Verstärkung der Lautheits-Regelung) unter dem Schlüssel „verlauf“."""
     p = projekt or generator.erzeugen(stil, saat=saat, art=art)
+    p.setdefault("extras", "voll")                          # (ab 1.101) gemessen wird, was man hört: mit den Extra-Spuren
     if methode:
         p["spielmethode"] = methode
     if zweit:

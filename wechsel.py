@@ -182,8 +182,9 @@ def _spuren_senden(app, spuren, m_jetzt, leise=False):
             for b in M.befehle_lang(p, m):
                 t_.cmd(**b)
     if 5 in spuren:
-        for b in M.befehle_zweit(p):
-            t_.cmd(**b)
+        app.zweit_klang_laden()                                 # samt ihrem eigenen Klang und den Extra-Spuren (bis 1.100 kamen hier nur die
+        if app.wue is not None:                                 # Regler: nach jedem Würfeln bei laufender Musik blieb die zweite Stimme stumm)
+            app.wue["zusatz_da"] = True
 
 
 def _dichte_senden(app, projekt, spuren, prozent):
@@ -1057,6 +1058,7 @@ def starten(app, alt, art=None, ziel=None):
     """alt = der Track, der gerade noch klingt · app.projekt = der neue. Legt den Plan fest; schritt() führt ihn aus.
     ziel: auf diese Variation hinüber (die Lied-Kette geht dort weiter) – sonst bleibt die, die gerade spielt."""
     neu = app.projekt
+    app.zusatz_klaenge_laden()                                  # zweite Stimme und Extra-Spuren: ihre Klänge laden schon jetzt
     z = app.z
     m = int(z[2]) if z else alt.get("akt", 0)
     danach = None
@@ -1319,6 +1321,12 @@ def _fertig(app, w, sauber):
         t_.cmd(c="muster", m=app.projekt["akt"])               # Sicherheitsnetz: nie auf einem leeren Muster stehen bleiben
     if w.get("gelichtet"):                                      # ein Übergang hat Muster Ton um Ton aufgebaut: jetzt steht überall alles
         _dichte_senden(app, app.projekt, list(range(M.NT)), 100)
+    if not w.get("zusatz_da"):                                  # die Melodie blieb festgehalten: zweite Stimme und Extra-Spuren kommen jetzt
+        for m in range(M.NPAT):
+            for b in M.befehle_lang(app.projekt, m):
+                if b["st"] >= 1:
+                    t_.cmd(**b)
+        app.zweit_klang_laden()
     for b in M.befehle_global(app.projekt):                    # Effekt-Grundwerte, Tempo, Filter: sicher auf dem Stand des neuen Tracks
         t_.cmd(**b)
     for t in range(M.NT):

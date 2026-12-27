@@ -520,6 +520,13 @@ ZWEIT_REGLER = {"quelle": (5, 5, 6), "gain": (0.5, 0.0, 4.0), "pan": (0.0, -1.0,
 DROP_MUSTER = (2, 6, 7, 8)                       # die vollen Teile (Voll, Voll 2, Voll 3, Gipfel): dort spielt die zweite Stimme „im Drop“
 
 
+EXTRA_N = 4                                      # Extra-Spuren (ab 1.101, extra.py) – im Kern die Spuren 9 … 12
+EXTRA_AB = NT + 1
+EXTRA_STUFEN = ("aus", "wenig", "voll")
+EXTRA_TEXT = {"aus": "aus", "wenig": "wenig (höchstens eine)", "voll": "wechselnd (nach Plan)"}
+EXTRA_ROLLEN = ("melodie", "figur", "halte", "perc", "akzent")
+
+
 def melodie_pruefzahl(mu):
     """Prüfzahl der Melodie-Spur eines Musters (Schritte und Länge) – daran hängt, ob Bogen und zweite Stimme noch dazu passen"""
     tl = (list(mu.get("tlen") or []) + [0] * NT)[:NT]
@@ -580,6 +587,32 @@ def _bogen_entpacken(basis):
         basis["zweit"] = neu
     else:
         basis.pop("zweit", None)
+    _extra_entpacken(basis)
+
+
+def _extra_entpacken(basis):
+    """Die Extra-Spuren prüfen (ab 1.101) – was die falsche Form hat, fällt weg: dann spielen die acht Spuren wie immer"""
+    if basis.get("extras") not in EXTRA_STUFEN:
+        basis.pop("extras", None)
+    if "extra_db" in basis:
+        basis["extra_db"] = max(-9, min(6, int(_zahl_oder(basis["extra_db"], 0))))
+    x = basis.pop("extra", None)
+    if not isinstance(x, dict) or not isinstance(x.get("spuren"), list):
+        return
+    spuren = []
+    for sp in x["spuren"][:EXTRA_N]:
+        if not isinstance(sp, dict) or sp.get("rolle") not in EXTRA_ROLLEN or not isinstance(sp.get("p"), dict):
+            return                                                   # (der Plan zählt die Spuren ab: fehlt eine, stimmt er nicht mehr)
+        spuren.append({"rolle": sp["rolle"], "klang": str(sp.get("klang", ""))[:80], "klang_nr": max(0, min(63, int(_zahl_oder(sp.get("klang_nr"), 0)))),
+                       "leit": max(1, min(NT - 1, int(_zahl_oder(sp.get("leit"), 5)))), "an": 0 if sp.get("an") == 0 else 1,
+                       "p": {k: _zahl_oder(v, P_STANDARD[k]) for k, v in sp["p"].items() if k in P_STANDARD},
+                       "kurz": _linien_sauber(sp.get("kurz")), "bogen": _linien_sauber(sp.get("bogen")), "lagen": _zweit_lagen(sp.get("lagen"))})
+    plan = []
+    for stufen in (x.get("plan") if isinstance(x.get("plan"), list) else [])[:64]:
+        plan.append([[int(e[0]), int(e[1]) & 143] for e in (stufen if isinstance(stufen, list) else [])[:8]
+                     if isinstance(e, list) and len(e) == 2 and all(_zahl_oder(v, None) is not None for v in e)] or [[0, 0]])
+    grund = x.get("grund") if isinstance(x.get("grund"), dict) else {}
+    basis["extra"] = {"spuren": spuren, "plan": plan, "grund": {str(k)[:10]: int(_zahl_oder(v, 0)) & 143 for k, v in list(grund.items())[:8]}}
 
 
 def spielmethode(projekt):
@@ -588,6 +621,63 @@ def spielmethode(projekt):
 
 def zweitstimme(projekt):
     return projekt.get("zweitstimme") if projekt.get("zweitstimme") in ZWEITSTIMME else "aus"
+
+
+def extra_stufe(projekt):
+    """„aus“ · „wenig“ · „voll“ – ältere Projekte ohne die Angabe: aus (sie klingen, wie sie immer klangen)"""
+    return projekt.get("extras") if projekt.get("extras") in EXTRA_STUFEN else "aus"
+
+
+def extra_faktor(projekt):
+    """Lautstärke aller Extra-Spuren zusammen (−9 … +6 dB, Einstellung „Extra-Spuren: Lautstärke“)"""
+    return 10 ** (max(-9, min(6, int(_zahl_oder(projekt.get("extra_db"), 0)))) / 20.0)
+
+
+def extra_spuren(projekt):
+    x = projekt.get("extra")
+    return x["spuren"] if isinstance(x, dict) and isinstance(x.get("spuren"), list) and extra_stufe(projekt) != "aus" else []
+
+
+def extra_von(projekt, i, m):
+    """die Linie der Extra-Spur i für Variation m – oder None"""
+    sp = extra_spuren(projekt)
+    if i >= len(sp):
+        return None
+    d = ((sp[i].get("bogen") or {}).get(str(m)) if bogen_von(projekt, m) else None) or (sp[i].get("kurz") or {}).get(str(m))
+    if not d or (d.get("zu", -1) not in (-1, None) and d["zu"] != melodie_pruefzahl(projekt["muster"][m])):
+        return None                                                  # (von Hand geänderte Melodie: ihr Gegenüber ruht)
+    return d
+
+
+def extra_plaetze(projekt):
+    """Die Sample-Plätze der Extra-Spuren → [(Platz, Kennung, [(Platz, Kennung, Halbtöne, Pegel), …]), …] (Platz −1: Klang fehlt)"""
+    raus = []
+    import klang
+    for sp in extra_spuren(projekt):
+        name = str(sp.get("klang") or "")
+        slot = klang.frei_slot(name[5:]) if name.startswith("frei/") else None
+        lg = []
+        for kennung, basis, gain in _zweit_lagen(sp.get("lagen")):
+            s_ = klang.frei_slot(kennung[5:]) if kennung.startswith("frei/") else None
+            if s_ is not None:
+                lg.append((s_, kennung, basis, gain))
+        raus.append((-1 if slot is None else slot, name, lg))
+    return raus
+
+
+def befehle_extra(projekt, maske=None):
+    """Die Regler der Extra-Spuren an den Kern. maske: gleich mitschicken, wer spielt (0 = erst einmal niemand; None = die Regie sagt es)"""
+    plaetze = extra_plaetze(projekt)
+    for i, sp in enumerate(extra_spuren(projekt)[:EXTRA_N]):
+        slot, _, lg = plaetze[i]
+        yield {"c": "extra", "i": i, "leit": int(sp.get("leit", 5))}
+        for k, v in {**{k: P_STANDARD[k] for k in P_STANDARD}, **sp["p"], "sample": slot, "midich": 0,
+                     "vol": float(sp["p"].get("vol", 0.4)) * extra_faktor(projekt)}.items():
+            if k in PI:
+                yield {"c": "p", "t": EXTRA_AB + i, "k": PI[k], "v": float(v)}
+        yield {"c": "lagen", "t": EXTRA_AB + i, "s": [e[0] for e in lg], "b": [e[2] for e in lg], "g": [e[3] for e in lg]}
+    if maske is not None:
+        yield {"c": "extra_maske", "maske": int(maske), "gleich": 0}
 
 
 def bogen_von(projekt, m):
@@ -637,7 +727,7 @@ def lang_duenn(d, prozent):
 def befehle_lang(projekt, m, gleich=True, prozent=100):
     """Bogen und zweite Stimme einer Variation an den Kern (n = 0: keine – dann klingt die Melodie des Musters).
     gleich: sofort wie die Schritte eines Musters (neuer Stand, Würfel-Übergang) – sonst übernimmt der Kern am Phrasenende."""
-    for st, d in ((0, bogen_von(projekt, m)), (1, zweit_von(projekt, m))):
+    for st, d in [(0, bogen_von(projekt, m)), (1, zweit_von(projekt, m))] + [(2 + i, extra_von(projekt, i, m)) for i in range(EXTRA_N)]:
         d = lang_duenn(d, prozent)
         if d:
             b = {"c": "lang", "m": m, "st": st, "n": d["n"], "d": lang_bytes(d).hex()}
@@ -701,6 +791,7 @@ def befehle_zweit(projekt):
 def befehle_spielweise(projekt):
     """alles, was sich beim Umschalten von Spielmethode oder zweiter Stimme ändert (der Kern übernimmt es am Phrasenende)"""
     yield from befehle_zweit(projekt)
+    yield from befehle_extra(projekt)
     for m in range(NPAT):
         yield from befehle_lang(projekt, m, gleich=False)
 
@@ -837,6 +928,7 @@ def befehle_global(projekt):
 def befehle(projekt):
     yield from befehle_global(projekt)
     yield from befehle_zweit(projekt)
+    yield from befehle_extra(projekt, maske=0)
     for t in range(NT):
         yield from befehle_spur(projekt, t)
     for m in range(NPAT):

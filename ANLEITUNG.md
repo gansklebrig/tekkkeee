@@ -3881,6 +3881,47 @@ Dazu zwei kleinere Berichtigungen:
 - **Eine Tonleiter, die es nicht gibt, bricht keinen Wurf mehr ab.** Vorher gab es mitten im Würfeln einen Fehler; jetzt würfelt
   das Stück seine Leiter selbst, und „moll“ findet auch „Moll“.
 
+## Neu in Version 1.101 – Extra-Spuren: vier weitere Instrumente je Track
+
+Anlass: „noch mehr Instrumente gleichzeitig, potenziell zwei Melodien … dass es noch mehr wie fertige Songs klingt“. Jeder Track
+bekommt vier zusätzliche Spuren mit eigenem Instrument und einen Plan, wann welche spielt:
+
+| Spur | was sie tut |
+|---|---|
+| **Zweite Melodie** | ein eigenes Thema. Spielt der Hook dicht, singt sie lange Töne dazu; lässt er Platz, antwortet sie. Im Breakdown steht sie auch allein |
+| **Begleitfigur** | eine kurze gezupfte Figur aus Akkordtönen (Kalimba, Koto, Harfe, Clavi …) |
+| **Percussion** | Handtrommeln, Holz, Shaker, Kuhglocke in den Lücken der eigenen Percussion |
+| **Halteton** oder **Akzent** | ein langer Ton, der mit den Akkorden wandert – oder ein einzelner Schlag an der großen Phrase (Gong, Glocke, Bläser) |
+
+**Damit es nicht voll wird,** spielen nie alle vier. Höchstens zwei zugleich, im letzten Drop drei; in Psycore, Hi-Tech, Hardtekk und
+Dub nur eine und im letzten Drop zwei. Im Aufbau schweigen alle, damit der Drop größer wirkt. Der letzte Drop hat immer andere
+Gäste als der erste, und lange Teile bekommen auf halber Strecke Zuwachs. Spielt die zweite Melodie, pausiert die zweite Stimme.
+
+**Bedienen:**
+
+- **Wurfkarte** (Tipp auf den Namen oben) → „Extra-Spuren“. Dort steht jedes Instrument und der Plan je Liedteil, ▸ zeigt, wer
+  gerade spielt. Antippen = an ⇄ aus. Nach links drehen = dieses Instrument kommt nie wieder, sofort ein anderes. Nach rechts
+  drehen = nur weiterblättern.
+- **MENU → Melodie:** „Extra-Spuren“ aus · wenig (höchstens eine) · wechselnd (Grundwert), dazu ihre Lautstärke (−9 … +6 dB).
+- „Melodie weg“, „Drums weg“, Break, Solo und Stummschalten wirken auch auf sie: Die zweite Melodie schweigt mit der Melodie, die
+  Percussion mit der Percussion. „Tekk hört zu“ nimmt zweite Melodie und Begleitfigur zurück, sobald du Handpan spielst.
+- Ältere Projekte klingen wie immer. Wer die Extra-Spuren dort einschaltet, bekommt sie dazu.
+
+**Weniger schrill und weniger knatschig:**
+
+- **Keine Synth-Melodie steigt mehr über D6.** Die alte Grenze prüfte nur die kurzen Muster; gespielt werden aber die langen
+  Bögen, und die stiegen weiter. In Psycore lagen 15 % aller gespielten Töne über C6 und 266 Töne (in 60 Würfen) über C7, jetzt sind
+  es 1,5 % und keiner. Der Klang-Schwerpunkt der Melodie sinkt im Mittel von 798 auf 645 Hz. Das gilt in allen Stilen.
+- **Psycore:** weniger Gleiten zwischen den Tönen und eine kürzere Filterfahrt. Zusammen ergab das ein quengelndes „Wäh“.
+
+**Behoben:** Die **zweite Stimme** war seit 1.54 nach jedem Würfeln bei laufender Musik stumm, weil ihr Klang im Übergang nicht
+geladen wurde. Zu hören war sie nur nach einem Neustart oder nach dem Laden eines Projekts. Jetzt lädt ihr Klang schon zu Beginn
+des Übergangs.
+
+**Gemessen** (18 Stile, je vier Würfe, jeder mit und ohne Extra-Spuren): Gesamtlautheit gleich (+0,01 LU), höchste Spitze
+−1,3 dBTP, Rechenlast 3,2 statt 3,1 %. Der Würfel der acht Spuren ist unverändert – nur einzelne hohe Melodietöne liegen eine Oktave
+tiefer. Technik: `extra.py` und `engine.c` (E.t[XW …]), Instrumente je Stil in GENRES.md, Prüfung in `tests/extra_test.py`.
+
 ## Neu in Version 1.100 – nichts kratzt mehr
 
 (Nach 1.99 kommt 1.100, dann 1.101.) Anlass: „einer der Effekttöne hat sich kratzig angehört“. Alle rund 2.170 Klänge und die Mischung

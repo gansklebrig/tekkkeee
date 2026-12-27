@@ -247,6 +247,13 @@ class App_:
     def eigen_laden(self, t, anspielen=False):
         pass
 
+    def zusatz_klaenge_laden(self):
+        pass
+
+    def zweit_klang_laden(self):
+        for b in list(M.befehle_zweit(self.projekt)) + list(M.befehle_extra(self.projekt)):
+            self.ton.cmd(**b)
+
     def melde(self, text, sek=0):
         self.text = text
 
