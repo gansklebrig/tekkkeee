@@ -765,6 +765,12 @@ der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal e
 
 Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.
 
+## Neu in Fassung 1.81 (Kern 1.103) – die zweite Melodie ist ein Thema
+
+- Die zweite Melodie wirkte manchmal wahllos. Jetzt hat jeder Track **ein** festes Thema über vier Takte, das aus dem Hook entsteht
+  oder zu ihm passt und in jedem Drop wiederkehrt. Der letzte Breakdown stellt es allein vor. Wie es entstanden ist, steht auf dem
+  Track-Blatt unter dem Instrument.
+
 ## Neu in Fassung 1.80 (Kern 1.102) – vier Extra-Instrumente, mitgewürfelte Effekte, tieferer Klang
 
 - **Extra-Spuren:** Zu jedem Track gehören jetzt vier weitere Instrumente, die sich im Lied abwechseln: eine zweite Melodie, eine

@@ -298,6 +298,7 @@ function effekteHTML() {
 }
 /* Extra-Spuren (ab Tekk-Maschine 1.101): vier weitere Instrumente, die sich im Lied abwechseln */
 const EXTRA_NAMEN = { aus: "aus", wenig: "wenig", voll: "wechselnd" };
+const EXTRA_WEGE = { gross: "Hook, halb so schnell", umkehr: "Hook gespiegelt", echo: "Antwort auf den Hook", gegen: "Gegenmelodie", lied: "eigenes Thema" };
 const EXTRA_ROLLEN = { melodie: "Zweite Melodie", figur: "Begleitfigur", halte: "Halteton", perc: "Percussion", akzent: "Akzent" };
 function extraStufe() { return T.p && EXTRA_NAMEN[T.p.extras] ? T.p.extras : "aus"; }
 function extraHTML() {
@@ -306,7 +307,7 @@ function extraHTML() {
     Object.entries(EXTRA_NAMEN).map(([v, n]) => `<button class="chip${st === v ? " an" : ""}" style="min-height:44px" data-a="spielweise" data-k="extras" data-v="${v}">${n}</button>`).join("") + `</div>` +
     (sp.length ? `<div class="leise" id="extra-text">Weitere Instrumente, die sich im Lied abwechseln. Antippen = an ⇄ aus.</div>` +
       sp.map((x, i) => `<div class="reihe spielweise" style="margin-top:4px"><button class="chip${x.an === 0 ? "" : " an"}" style="min-height:44px;flex:1;text-align:left" data-a="extraSpur" data-i="${i}" data-v="an">` +
-        `${esc(EXTRA_ROLLEN[x.rolle] || x.rolle)} · ${esc(String(x.klang || "").split("/").pop())}</button>` +
+        `${esc(EXTRA_ROLLEN[x.rolle] || x.rolle)} · ${esc(String(x.klang || "").split("/").pop())}${EXTRA_WEGE[x.weg] ? `<br><span class="leise">${EXTRA_WEGE[x.weg]}</span>` : ""}</button>` +
         `<button class="chip klein rot" style="min-height:44px" data-a="extraSpur" data-i="${i}" data-v="raus">raus</button></div>`).join("") +
       `<div class="reihe spielweise" style="margin-top:4px"><span class="leise">Lautstärke:</span><button class="chip klein" style="min-height:44px;min-width:44px" data-a="spielweise" data-k="extra_db" data-v="${Math.max(-9, db - 1)}">−</button>` +
       `<button class="chip klein" style="min-height:44px" id="extra-db" data-a="spielweise" data-k="extra_db" data-v="0">${db ? (db > 0 ? "+" : "") + db + " dB" : "wie gemischt"}</button>` +
