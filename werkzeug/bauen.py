@@ -35,7 +35,9 @@ PY_DATEIEN = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.
               # ab Kern 1.59: Vielfalt – Track-Charakter, Gedächtnis der letzten Würfe, Überraschungen
               "charakter.py", "gedaechtnis.py", "ueberraschung.py",
               # ab App 1.80: Bass-Bogen und Textur-Schicht (im Kern seit 1.67, hier bis 1.79 vergessen) und die Extra-Spuren (Kern 1.101)
-              "bassbogen.py", "genres.py", "textur.py", "extra.py", "effekte.py"]
+              "bassbogen.py", "genres.py", "textur.py", "extra.py", "effekte.py",
+              # ab App 1.82: Motiv, Signatur, B-Teil · Probehören und „Mehr davon“ (radio.py nur wegen der Geschmacks-Punkte)
+              "komposition.py", "auslese.py", "radio.py", "werkzeug/liedgefuehl.py"]
 # Diese Module gehören zur Oberfläche des Zynthian – fehlt etwas anderes, bricht der Bau ab (siehe fehlende_module)
 OHNE_MODUL = {"zg", "zyngemeinsam", "stimmen"}                # (stimmen.py vermisst Klänge, die nur am Gerät liegen)
 DATEN_DATEIEN = ["merkmale.json", "stimmung.json"]         # aus <kern>/samples – landen im Würfel unter /app/samples
@@ -117,7 +119,7 @@ def main():
         raise SystemExit("Würfel unvollständig – in PY_DATEIEN aufnehmen (oder in OHNE_MODUL begründen): " + ", ".join(fehlt))
     for f in PY_DATEIEN:
         with open(os.path.join(kern, f), encoding="utf-8") as d:
-            paket["/app/" + f] = d.read()
+            paket["/app/" + os.path.basename(f)] = d.read()
     with open(os.path.join(HIER, "web", "api.py"), encoding="utf-8") as d:
         paket["/app/api.py"] = d.read()
     for f in DATEN_DATEIEN:                                  # merkmale.json, stimmung.json (Gegenprobe der Tonhöhen, Kern ab 1.39)

@@ -765,6 +765,17 @@ der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal e
 
 Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.
 
+## Neu in Fassung 1.82 (Kern 1.104) – aus einem Guss, Probehören, Mehr davon
+
+- **Aus einem Guss:** Begleitfigur, manche Fills und Bass-Antworten entstehen aus dem Kopf des Hooks. Vor jedem Drop kommt der eigene
+  **Signatur-Moment** des Tracks, und der letzte Drop bekommt oft andere Akkorde (**B-Teil**). Beides steht auf dem Track-Blatt.
+- **Probehören:** Während ein Track läuft, entstehen im Hintergrund sechs neue, gespielt wird der beste. Bewertet wird nach Noten und deinen
+  Bewertungen. Der Wurf ist dann ohne Wartezeit da, auch im Radio. Aus und an: ☰ → Probehören. Geräte mit weniger als 4 GB Speicher
+  (zum Beispiel der RG353V) würfeln wie bisher.
+- **★ mehr davon** (Würfel-Blatt und Track-Blatt, oder zweimal „+ passt“): ein verwandter Track mit gleichem Tempo und gleicher Tonart. Für
+  das Gamepad gibt es die Funktion zum Belegen.
+- Motiv-Fills, Signatur-Moment und B-Teil lassen sich unter ☰ → „Klingt wie ein fertiges Lied“ einzeln abschalten.
+
 ## Neu in Fassung 1.81 (Kern 1.103) – die zweite Melodie ist ein Thema
 
 - Die zweite Melodie wirkte manchmal wahllos. Jetzt hat jeder Track **ein** festes Thema über vier Takte, das aus dem Hook entsteht

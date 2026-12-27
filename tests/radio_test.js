@@ -42,6 +42,7 @@ async function wartenAuf(p, ausdruck, ms) {
   await p.route("**/api.github.com/**", (r) => r.fulfill({ status: 201, contentType: "application/json", body: "{}" }));
   await p.goto(adresse);
   await bereit(p);
+  await p.evaluate(() => { T.e.probehoeren = "aus"; });       // (der zweite Würfel hat seinen eigenen Test: auslese_test.js)
 
   console.log("1. Die Radio-Seite");
   pruefe(await p.locator('#leiste [data-v="radio"]').count() === 1, "die Leiste hat einen Knopf „Radio“");

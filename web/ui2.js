@@ -285,7 +285,13 @@ function spielweiseHTML() {
     `</div><div class="leise" id="bogen-text">${esc(spielmethodeText())}</div>
     <div class="reihe spielweise" style="margin-top:6px"><span class="leise">Zweite Stimme:</span>` +
     Object.entries(ZWEIT_NAMEN).map(([v, n]) => `<button class="chip${zweitstimme() === v ? " an" : ""}" style="min-height:44px" data-a="spielweise" data-k="zweit" data-v="${v}">${n}</button>`).join("") +
-    `</div><div class="leise" id="zweit-text">${esc(zweitText())}</div>` + zweitKlangHTML() + extraHTML() + effekteHTML();
+    `</div><div class="leise" id="zweit-text">${esc(zweitText())}</div>` + zweitKlangHTML() + extraHTML() + gussHTML() + effekteHTML();
+}
+/* Aus einem Guss (ab Tekk-Maschine 1.104): der Signatur-Moment vor dem Drop, der B-Teil und – bei „Mehr davon“ – woher der Track kommt */
+function gussHTML() {
+  let z = [];
+  try { z = py("komposition_zeilen", T.p) || []; } catch (e) { /* Würfel noch nicht da */ }
+  return z.length ? `<div class="leise" id="guss-text" style="margin-top:8px">${z.map(([t, w]) => `<b>${esc(t)}:</b> ${esc(w)}`).join("<br>")}</div>` : "";
 }
 /* Mitgewürfelte Effekte (ab Tekk-Maschine 1.102): wie oft sie spielen und was in diesem Track geplant ist */
 function effekteHTML() {
@@ -359,6 +365,7 @@ function wurfkarte() {
     <div class="leise" style="margin-top:4px">„raus“ = kommt nie wieder, die Spur bekommt sofort einen anderen · ☰ → „Verbannte Klänge wieder zulassen“</div>
     <div class="reihe" style="margin-top:10px"><span class="leise">Wurf:</span>
     <button class="chip gruen${wurfUrteil() === true ? " an" : ""}" data-a="wurfUrteil" data-v="1">+ passt</button>
+    <button class="chip" style="color:var(--gold2,#ffd98a)" data-a="mehrDavon">★ mehr davon</button>
     <button class="chip rot${wurfUrteil() === false ? " an" : ""}" data-a="wurfUrteil" data-v="0">– nein, neu würfeln</button></div>`;
   h += `<div class="leise" style="margin-top:12px">Track bewerten – ein Tipp je Zeile (nochmal antippen = offen):</div>` +
     TRACK_TEILE.map(([teil, name]) => `<div class="reihe trackurteil" style="margin-top:6px"><span style="flex:1">${name}</span>
@@ -608,6 +615,7 @@ function wurfBlatt() {
     <button class="gross" style="width:100%;margin:12px 0 6px;color:var(--orange);border-color:#7a4a10;background:#2c1c08" data-a="wuerfeln">Würfeln · ${esc(T.e.stil)}</button>
     <div class="reihe" style="margin-bottom:6px"><span class="leise">Dieser Wurf:</span>
     <button class="chip gruen${wurfUrteil() === true ? " an" : ""}" data-a="wurfUrteil" data-v="1">+ passt</button>
+    <button class="chip" style="color:var(--gold2,#ffd98a)" data-a="mehrDavon">★ mehr davon</button>
     <button class="chip rot${wurfUrteil() === false ? " an" : ""}" data-a="wurfUrteil" data-v="0">– nein, neu würfeln</button></div>`;
   const wb = wurfBpm(), bpmFest = T.e.wurf_bpm_fest || Math.round(T.p.g.bpm);
   h += klapp("w:bpm", "Tempo-Ziel", () => `<div class="reihe">
@@ -660,6 +668,9 @@ function menue() {
     <div class="leise" style="margin-top:4px;line-height:1.5">„selten“ = etwa jeder sechste Wurf, „öfter“ = etwa jeder dritte. Ein Takt Loch vor dem Drop · Kick aus · Halbtempo · Taktart-Wechsel · Mediante · Melodie allein eine Oktave höher · Rückwärts-Teil · Stotter-Fill · nur Percussion. Immer taktgenau, nie lauter als der Drop, höchstens eine je Wurf – sie steht in der Wurfkarte und liegt auf der Variation D2.</div>
     <div class="liste" style="margin-top:8px"><button data-a="gedaechtnisLeeren" class="leise">Gedächtnis der letzten Würfe leeren (der Würfel meidet, was zuletzt kam)</button></div>`,
     UEBERRASCHUNG_NAMEN[ueberraschungen()]);
+  h += klapp("menue:probe", "Probehören", () => `<div class="reihe"><button class="chip gruen${Auslese.an() ? " an" : ""}" data-a="probehoeren">Der nächste Wurf ist der beste aus mehreren</button></div>
+    <div class="leise" style="margin-top:4px;line-height:1.5">Während ein Track läuft, entstehen im Hintergrund ${Auslese.ANZAHL} neue. Dramaturgie, Hook, Thema, Neuheit und deine Bewertungen entscheiden, welcher gespielt wird. Jetzt: ${esc(Auslese.text())}.</div>`,
+    Auslese.an() ? (Auslese.Z.aus ? "geht hier nicht" : "an") : "aus");
   h += klapp("menue:pad", "Gamepad", padBlattHTML, PAD.an ? (PAD.da ? "erkannt" : "an") : "aus");
   h += klapp("menue:melodie", "Melodie: Bögen und zweite Stimme", () => spielweiseHTML() +
     `<div class="leise" style="margin-top:6px;line-height:1.5">Direktvergleich: am laufenden Track umschalten – derselbe Track, nur die Melodie ist anders gestaltet; gewechselt wird am Phrasenende. Gilt auch für neue Würfe. Dieselben Knöpfe stehen im Track-Blatt (auf den Namen oben tippen).</div>`,
@@ -681,7 +692,7 @@ function menue() {
     `<div class="leise" style="margin-top:4px">Play startet bei: ▶ ${I().muster_namen[startVariation()]}</div>`, VAR_EINST.var_tippen[1].find((x) => x[0] === varEinst("var_tippen"))[1]);
   h += klapp("menue:regie", "Klingt wie ein fertiges Lied", () => { const ri = T.regieInfo || (T.regieInfo = py("regie_info"));
     return Object.entries(ri).map(([k, [titel, werte]]) => `<div class="reihe"><span class="leise">${esc(titel)}:</span>` + werte.map(([v, n]) =>
-      `<button class="chip klein${(T.e[k] || { fills: "normal", fill_groesse: "gemischt", uebergaenge: "normal", entwicklung: "sanft", effekte: "normal" }[k]) === v ? " an" : ""}" data-a="regieEinst" data-k="${k}" data-v="${esc(v)}" title="${esc(n)}">${esc(v)}</button>`).join("") + `</div>`).join(""); });
+      `<button class="chip klein${(T.e[k] || { fills: "normal", fill_groesse: "gemischt", uebergaenge: "normal", entwicklung: "sanft", effekte: "normal", signatur: "an", b_teil: "an", motiv_fills: "an" }[k]) === v ? " an" : ""}" data-a="regieEinst" data-k="${k}" data-v="${esc(v)}" title="${esc(n)}">${esc(v)}</button>`).join("") + `</div>`).join(""); });
   h += klapp("menue:master", "Mastering – klingt wie fertig produziert", masterHTML, T.e.master_an !== false ? "an" : "aus");
   h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
     <button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button>
@@ -1163,10 +1174,15 @@ async function wuerfeln(fertig) {
     merken();
     const war = T.spielt, alt = T.p;
     T.ketteHaelt = false;                        // neuer Track: die Kette läuft wieder
+    if (!(fertig && fertig.projekt) && window.Auslese) fertig = Auslese.nehmen();      // Probehören: der beste aus mehreren steht schon bereit
     $("#wurf").classList.remove("dreht"); void $("#wurf").offsetWidth; $("#wurf").classList.add("dreht");
     const zielBpm = wurfBpmZiel(alt);                 // Tempo-Ziel: der Track wird gleich für dieses Tempo gerechnet (sonst frei je nach Stil)
     T.p = (fertig && fertig.projekt) ? fertig.projekt
       : py("wuerfeln", T.p, T.e.stil, T.e.art, zielBpm || 0, T.e.melodie_boegen || "bogen", T.e.zweite_stimme || "drop", null, null, T.e.extra_spuren || "voll", T.e.extra_db | 0);
+    if (fertig && fertig.projekt && alt) {        // was am Aufbau hängt (Lautstärke, Eingang, MIDI-Kanäle), gilt so, wie es jetzt steht
+      for (const k of ["in_gain", "in_dly", "in_rev", "in_tune", "vol"]) if (alt.g[k] != null) T.p.g[k] = alt.g[k];
+      T.p.spuren.forEach((sp, t) => { sp.p.midich = (alt.spuren[t] && alt.spuren[t].p.midich) || 0; });
+    }
     // (Kern ab 1.59) Jetzt liegt der Wurf auf dem Tisch: der nächste soll anders werden. Nur hier – der Würfel selbst schreibt
     // nie ins Gedächtnis, damit „gleiche Saat = gleicher Track“ gilt und alte Projekte unverändert laden.
     try { py("gedaechtnis_merken", T.p); } catch (e) { /* älterer Würfel: kein Gedächtnis */ }
@@ -1358,9 +1374,11 @@ const A = {
   },
   teilenAn() { const s = teilenLesen(); s.an = !s.an; lagern("tekk.teilen", s); blattNeu(); },
   teilenJetzt() { bewertungenSenden(true); },
+  mehrDavon() { blattZu(); return Auslese.mehr(); },
+  probehoeren() { T.e.probehoeren = Auslese.an() ? "aus" : "an"; geaendert(); blattNeu(); melde("Probehören: " + Auslese.text(), 2.5); },
   wurfUrteil(el) {
     const gut = el.dataset.v === "1", vorher = wurfUrteil();
-    if (vorher === gut) return melde("Dieser Wurf ist schon bewertet", 1.5);
+    if (vorher === gut) return gut ? A.mehrDavon() : melde("Dieser Wurf ist schon bewertet", 1.5);     // nochmal + = Mehr davon
     const r = py("wurf_bewerten", T.p, gut, vorher);
     if (r.geschmack) lagern("tekk.geschmack", r.geschmack);
     tagebuchMerken(r.eintrag);

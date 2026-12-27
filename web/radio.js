@@ -158,8 +158,10 @@ const Radio = (() => {
     const gen = Z.gen;
     if (window.radioNeu) radioNeu();
     // erst das nächste Bild abwarten (damit „wird vorbereitet …“ wirklich zu sehen ist), dann rechnen
-    setTimeout(() => {
-      try { bauen(gen); } catch (e) {
+    setTimeout(async () => {
+      try {
+        if (!(await auslesen(gen))) bauen(gen);
+      } catch (e) {
         console.warn("Radio: Wurf gescheitert:", e);
         Z.naechster = null; Z.fehler++;
       } finally {
@@ -169,7 +171,24 @@ const Radio = (() => {
     }, 60);
   }
 
-  function bauen(gen) {
+  /* Probehören (ab 1.82): Der zweite Würfel im eigenen Faden sucht den besten aus mehreren – hier steht nichts. → gelungen? */
+  async function auslesen(gen) {
+    if (!window.Auslese || !Auslese.an() || !Auslese.kann()) return false;
+    const { alt, stil, art, grundton, skala, bpm } = vorgaben();
+    const b = await Auslese.rechnen(Auslese.auftrag(stil, art, bpm || 0, grundton, skala), alt);
+    if (!b) return false;
+    if (gen !== Z.gen) { if (Z.an) setTimeout(() => vorbereiten(), 100); return true; }
+    if (nurGut() && b.werte.geschmack < 0.5) return false;
+    ablegen(b.projekt, stil, art, grundton, skala);
+    return true;
+  }
+  function ablegen(p, stil, art, grundton, skala) {
+    Z.naechster = { projekt: p, stil, art, grundton, skala, name: p.name || "Track", bpm: +p.g.bpm,
+                    tonart: (T.info.noten[(p.grundton | 0) % 12] + " " + (p.skala || "Moll")),
+                    charakter: p.charakter || "", form: p.form || "" };
+    Z.fehler = 0;
+  }
+  function vorgaben() {
     const alt = T.p, stil = stilWaehlen();
     const art = T.e.art || "Gemischt";
     let grundton = null, skala = null;
@@ -179,6 +198,10 @@ const Radio = (() => {
       catch (e) { grundton = null; skala = null; }
     }
     const bpm = tempoArt() === "halten" ? +alt.g.bpm : (wurfBpmZiel(alt) || 0);
+    return { alt, stil, art, grundton, skala, bpm };
+  }
+  function bauen(gen) {
+    const { alt, stil, art, grundton, skala, bpm } = vorgaben();
     let p = null, bestes = null;
     const versuche = nurGut() ? 3 : 1;
     for (let i = 0; i < versuche; i++) {
@@ -191,10 +214,7 @@ const Radio = (() => {
     }
     if (bestes) p = bestes[0];
     if (gen !== Z.gen) return;                       // inzwischen hat sich die Vorgabe geändert: dieser Wurf zählt nicht mehr
-    Z.naechster = { projekt: p, stil, art, grundton, skala, name: p.name || "Track", bpm: +p.g.bpm,
-                    tonart: (T.info.noten[(p.grundton | 0) % 12] + " " + (p.skala || "Moll")),
-                    charakter: p.charakter || "", form: p.form || "" };
-    Z.fehler = 0;
+    ablegen(p, stil, art, grundton, skala);
   }
 
   // ---------------------------------------------------------------- Zeitgeber

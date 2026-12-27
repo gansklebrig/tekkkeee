@@ -185,6 +185,9 @@ class TekkTon extends AudioWorkletProcessor {
       x.tw_lagen(b.t | 0, n);
     } else if (c === "fx") {                              // mitgewürfelter Effekt auf einer Spur-Gruppe (Kern ab 1.102, effekte.py)
       if (x.tm_fx) x.tm_fx(b.maske & 254, b.art | 0, b.ab | 0, b.dauer | 0, Math.max(0, Math.min(1, +b.st || 0)), b.rate | 0);
+    } else if (c === "folge_b") {                          // B-Teil: andere Akkorde ab dem nächsten Takt (Kern ab 1.104, komposition.py)
+      const f = b.f || [];
+      if (x.tm_folge_b) x.tm_folge_b(b.n | 0, b.st == null ? 16 : b.st | 0, f[0] | 0, f[1] | 0, f[2] | 0, f[3] | 0);
     } else if (c === "fx_aus") { if (x.tm_fx_aus) x.tm_fx_aus();
     } else if (c === "textur") {                         // die Textur-Schicht (Kern ab 1.67, am Handy ab App 1.80) – Grenzen wie maschine.py
       const g = (v, a, e, s) => { v = +v; return v === v ? Math.max(a, Math.min(e, v)) : s; }, l = (b.lagen || []).concat([0.3, 0.5, 0.7]);

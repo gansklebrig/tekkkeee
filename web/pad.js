@@ -47,6 +47,7 @@ const PAD_WAHL = [
   { id: "spurZurueck", name: "Vorige Spur", tu: () => padSpur(-1) },
   { id: "stotter", name: "Stotter (solange gedrückt)", tu: () => padLive("stotter", true), halt: () => padLive("stotter", false) },
   { id: "fx", name: "Stimm-Effekt an / aus", tu: () => padRuf("stimmFxAn") },
+  { id: "mehr", name: "Mehr davon (verwandter Track)", tu: () => padRuf("mehrDavon") },
   { id: "metronom", name: "Metronom", tu: () => padRuf("metronom") },
   { id: "radio", name: "Radio an / aus", tu: () => padRuf("radio") },
   { id: "tempoPlus", name: "Tempo +1", tu: () => padTempo(1) },

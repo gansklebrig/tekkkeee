@@ -97,6 +97,8 @@ def wuerfeln(alt, stil, art, bpm=0, methode=None, zweit=None, grundton=None, ska
         generator.festhalten(p, alt, fest)
         if 5 in fest and hasattr(generator, "spielweisen"):
             generator.spielweisen(p)                # die festgehaltene Melodie bekommt Bogen und zweite Stimme neu
+        elif hasattr(generator, "komposition_setzen"):
+            generator.komposition_setzen(p)
     if hasattr(M, "SPIELMETHODEN"):
         p["spielmethode"] = methode if methode in M.SPIELMETHODEN else "bogen"
         p["zweitstimme"] = zweit if zweit in M.ZWEITSTIMME else "drop"
@@ -716,6 +718,49 @@ def regie_tick(p=None, z=None, lied=None, pausiert=False, e=None, jetzt=0.0):
     return {"befehle": raus, "text": _R.text if z[0] > 0.5 else ""}      # text: „Aufbau 2/4 – Drop in 8 Takten“
 
 
+def komposition_zeilen(p):
+    """Signatur-Moment und B-Teil (Kern ab 1.104) fürs Track-Blatt: [[Zeile, Text], …]"""
+    f = getattr(generator, "komposition", None)
+    raus = [list(x) for x in f.karte(p)] if f is not None and p.get("extra") else []
+    return raus + ([["Verwandt", p["erbe"]]] if p.get("erbe") else [])
+
+
+# ---- Probehören und „Mehr davon“ (Kern ab 1.104, auslese.py) – die ersten beiden ruft der zweite Würfel im Worker (auslese.js) ----
+def auslese_vorbereiten(stand, an=True, menge="selten", alt=None):
+    """Geschmack und Einstellungen übernehmen; der laufende Track kommt ins Gedächtnis, damit der nächste anders wird"""
+    with open(os.path.join(os.environ.get("TM_DATEN", "/daten"), "geschmack.json"), "w", encoding="utf-8") as f:
+        json.dump(stand or {}, f)
+    geschmack._stand = None
+    einfluss(an)
+    ueberraschungen(menge)
+    if alt and gedaechtnis is not None and (alt.get("name"), alt.get("saat")) != getattr(auslese_vorbereiten, "zuletzt", None):
+        auslese_vorbereiten.zuletzt = (alt.get("name"), alt.get("saat"))
+        gedaechtnis.merken(alt)
+    return True
+
+
+def auslese_kandidat(a, alt, mehr=False):
+    """Ein Track samt Bewertung → {"projekt", "werte"}"""
+    import auslese
+    if mehr:
+        p = auslese.geschwister(alt)
+        p["spielmethode"] = a.get("methode") if a.get("methode") in M.SPIELMETHODEN else "bogen"
+        p["zweitstimme"] = a.get("zweit") if a.get("zweit") in M.ZWEITSTIMME else "drop"
+        p["extras"] = a.get("extras") if a.get("extras") in M.EXTRA_STUFEN else "voll"
+        p["extra_db"] = max(-9, min(6, int(a.get("extra_db") or 0)))
+    else:
+        p = wuerfeln(alt, a["stil"], a.get("art") or "Gemischt", a.get("bpm") or 0, a.get("methode"), a.get("zweit"), a.get("grundton"), a.get("skala"),
+                     a.get("extras"), a.get("extra_db") or 0)
+    return {"projekt": p, "werte": auslese.noten(p)}
+
+
+def mehr_merken(p):
+    """„Mehr davon“ heißt auch: Der hier gefällt – Lead-Art und Liedform kommen öfter"""
+    for teil in ("melodie", "struktur"):
+        geschmack.track(teil, geschmack.track_merkmale(p), 1)
+    return {"geschmack": geschmack.laden(), "eintrag": _eintrag("mehr davon", p)}
+
+
 def effekte_zeilen(p, stufe="normal"):
     """Mitgewürfelte Effekte (Kern ab 1.102) fürs Track-Blatt: [[Teil, was dort geplant ist], …]"""
     f = getattr(generator, "effekte", None)
@@ -724,7 +769,8 @@ def effekte_zeilen(p, stufe="normal"):
 
 def regie_info():
     return {k: [regie.TEXTE[k][0], [[w, regie.TEXTE[k][1].get(w, w)] for w in werte]]
-            for k, werte in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG), ("effekte", getattr(regie, "EFFEKTE", ())))}
+            for k, werte in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG), ("effekte", getattr(regie, "EFFEKTE", ())),
+                             ("motiv_fills", regie.AN_AUS), ("signatur", regie.AN_AUS), ("b_teil", regie.AN_AUS))}
 
 
 # ---- Mastering (wie Tekk-Maschine 1.10/1.11): der Kern hat es ab Werk aus – die Werte kommen von hier ----
@@ -767,7 +813,7 @@ def wechsel_ende():
 
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spielweise, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
                                     kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
-                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, zweit_klang_bewerten, extra_spur, effekte_zeilen, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
+                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, zweit_klang_bewerten, extra_spur, effekte_zeilen, komposition_zeilen, auslese_vorbereiten, auslese_kandidat, mehr_merken, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss, klaenge_stimmen,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste,
                                     gedaechtnis_merken, gedaechtnis_leeren, ueberraschungen,

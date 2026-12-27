@@ -19,6 +19,7 @@ const Wuerfel = (() => {
 
   function skriptLaden() {                               // pyodide.js erst holen, wenn der Würfel wirklich geladen wird (nicht mehr in index.html)
     if (window.loadPyodide) return Promise.resolve();
+    if (typeof document === "undefined") return import("./" + ORDNER + "pyodide.js");      // im Worker (auslese.js)
     return skript || (skript = new Promise((gut, schlecht) => {
       const s = document.createElement("script");
       s.src = ORDNER + "pyodide.js";
@@ -122,3 +123,4 @@ const Wuerfel = (() => {
 
   return { laden, abbildMachen };
 })();
+globalThis.Wuerfel = Wuerfel;                              // (der Worker lädt diese Datei als Modul – dort wäre es sonst nicht zu sehen)

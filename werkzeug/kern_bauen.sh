@@ -13,7 +13,7 @@ CLANG="${CLANG:-clang}"
   -Wl,--export=tm_zusatz_aus -Wl,--export=tm_regie_versatz -Wl,--export=tm_regie_klang -Wl,--export=tm_regie_aus -Wl,--export=tm_luecke_pegel -Wl,--export=tw_zusatz -Wl,--export=tw_zusatz_setzen \
   -Wl,--export=tw_lang -Wl,--export=tw_lang_setzen -Wl,--export=tm_zweit -Wl,--export=tm_lang_gleich \
   -Wl,--export=tw_zweit_klang -Wl,--export=tw_zweit_slots -Wl,--export=tw_zweit_basis -Wl,--export=tw_zweit_gain \
-  -Wl,--export=tm_extra -Wl,--export=tm_extra_maske -Wl,--export=tw_lagen -Wl,--export=tm_textur -Wl,--export=tm_textur_aus -Wl,--export=tm_fx -Wl,--export=tm_fx_aus \
+  -Wl,--export=tm_extra -Wl,--export=tm_extra_maske -Wl,--export=tw_lagen -Wl,--export=tm_textur -Wl,--export=tm_textur_aus -Wl,--export=tm_fx -Wl,--export=tm_fx_aus -Wl,--export=tm_folge_b \
   -Wl,--export=tm_trigger -Wl,--export=tm_release -Wl,--export=tm_pad -Wl,--export=tm_pad_stop -Wl,--export=tm_pad_send -Wl,--export=tm_pad_fx -Wl,--export=tm_pad_radio \
   -Wl,--export=tw_ein_l -Wl,--export=tw_ein_r -Wl,--export=tw_aus_l -Wl,--export=tw_aus_r -Wl,--export=tw_zustand \
   -Wl,--export=tw_schritte -Wl,--export=tw_midi_ein -Wl,--export=tw_midi_aus -Wl,--export=tw_schritt_bytes \

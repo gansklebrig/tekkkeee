@@ -599,7 +599,8 @@ function regieSchritt(z) {
   try {
     const stand = (T.regieNr !== T.aendNr && !(window.reglerZieht && window.reglerZieht())) ? (T.regieNr = T.aendNr, T.p) : null;   // (am Regler: erst beim Loslassen – siehe wechselSchritt)
     const lied = ketteAn() && (T.p.kette || []).length && z[47] >= 0 ? [z[47] | 0, Math.max(1, z[48] | 0)] : null;
-    const e = { fills: T.e.fills, fill_groesse: T.e.fill_groesse, uebergaenge: T.e.uebergaenge, entwicklung: T.e.entwicklung, effekte: T.e.effekte || "normal" };
+    const e = { fills: T.e.fills, fill_groesse: T.e.fill_groesse, uebergaenge: T.e.uebergaenge, entwicklung: T.e.entwicklung, effekte: T.e.effekte || "normal",
+                signatur: T.e.signatur || "an", b_teil: T.e.b_teil || "an", motiv_fills: T.e.motiv_fills || "an" };
     const a = py("regie_tick", stand, [z[0], z[1], z[2], z[18], z[51] || 0], lied, !!(T.wechsel || z[42] || T.sprungAn || T.bearbeiten), e, performance.now() / 1000);
     if (!a || !Array.isArray(a.befehle)) return;     // (noch kein Track bei der Regie: nichts zu tun)
     a.befehle.map(wandeln).forEach(ton);
