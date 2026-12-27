@@ -307,10 +307,10 @@ function extraHTML() {
     (sp.length ? `<div class="leise" id="extra-text">Weitere Instrumente, die sich im Lied abwechseln. Antippen = an ⇄ aus.</div>` +
       sp.map((x, i) => `<div class="reihe spielweise" style="margin-top:4px"><button class="chip${x.an === 0 ? "" : " an"}" style="min-height:44px;flex:1;text-align:left" data-a="extraSpur" data-i="${i}" data-v="an">` +
         `${esc(EXTRA_ROLLEN[x.rolle] || x.rolle)} · ${esc(String(x.klang || "").split("/").pop())}</button>` +
-        `<button class="chip klein rot" data-a="extraSpur" data-i="${i}" data-v="raus">raus</button></div>`).join("") +
-      `<div class="reihe spielweise" style="margin-top:4px"><span class="leise">Lautstärke:</span><button class="chip klein" data-a="spielweise" data-k="extra_db" data-v="${Math.max(-9, db - 1)}">−</button>` +
-      `<button class="chip klein" id="extra-db" data-a="spielweise" data-k="extra_db" data-v="0">${db ? (db > 0 ? "+" : "") + db + " dB" : "wie gemischt"}</button>` +
-      `<button class="chip klein" data-a="spielweise" data-k="extra_db" data-v="${Math.min(6, db + 1)}">+</button></div>` : "");
+        `<button class="chip klein rot" style="min-height:44px" data-a="extraSpur" data-i="${i}" data-v="raus">raus</button></div>`).join("") +
+      `<div class="reihe spielweise" style="margin-top:4px"><span class="leise">Lautstärke:</span><button class="chip klein" style="min-height:44px;min-width:44px" data-a="spielweise" data-k="extra_db" data-v="${Math.max(-9, db - 1)}">−</button>` +
+      `<button class="chip klein" style="min-height:44px" id="extra-db" data-a="spielweise" data-k="extra_db" data-v="0">${db ? (db > 0 ? "+" : "") + db + " dB" : "wie gemischt"}</button>` +
+      `<button class="chip klein" style="min-height:44px;min-width:44px" data-a="spielweise" data-k="extra_db" data-v="${Math.min(6, db + 1)}">+</button></div>` : "");
 }
 /* Die Charaktere des Würfels (ab Kern 1.59, charakter.py) – ihr Name steht in der Wurfkarte, damit man weiß, was dieser
    Wurf anders macht. Der Text steht hier noch einmal, damit die Karte ohne einen Ruf in den Würfel auskommt. */

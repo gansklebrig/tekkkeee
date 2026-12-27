@@ -589,6 +589,13 @@ class _Wechsler:
     def _maske(self):
         return 0
 
+    def zusatz_klaenge_laden(self):
+        """(Kern ab 1.101) die Klänge von zweiter Stimme und Extra-Spuren lädt die Oberfläche schon vor dem Übergang (kern.js)"""
+
+    def zweit_klang_laden(self):
+        for b in list(M.befehle_zweit(self.projekt)) + (list(M.befehle_extra(self.projekt)) if hasattr(M, "befehle_extra") else []):
+            self.ton.cmd(**b)
+
     def eigen_laden(self, t, anspielen=False):
         pass
 
