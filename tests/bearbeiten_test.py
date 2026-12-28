@@ -27,6 +27,7 @@ import pygame  # noqa: E402
 
 import ansichten  # noqa: E402
 import generator  # noqa: E402
+from ketten_hilfe import ungenutzt  # noqa: E402
 import modell as M  # noqa: E402
 import steuerung as ST  # noqa: E402
 import tekk  # noqa: E402
@@ -177,7 +178,7 @@ pruef(app.bearbeiten and app.projekt["akt"] == ziel, f"Raster-Chip {M.MUSTER_NAM
 runden(2.5, lambda: app.laufende() == ziel)
 folge, _ = gespielt(3.0)
 pruef(folge == [ziel], f"   jetzt wiederholt sich {M.MUSTER_NAMEN[ziel]} ({[M.MUSTER_NAMEN[x] for x in folge]})")
-ausser = next(i for i in range(M.NPAT) if not M.muster_leer(p["muster"][i]) and i not in p["kette"])
+ausser = ungenutzt(p)
 app.bank = ausser // 8
 mit_ebene("ZS3", ST.NUMMERN[ausser % 8])                      # ZS3 + Nummer: auch eine Variation außerhalb der Kette
 runden(2.5, lambda: app.laufende() == ausser)

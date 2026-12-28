@@ -31,6 +31,7 @@ import numpy as np  # noqa: E402
 
 import generator  # noqa: E402
 import maschine  # noqa: E402
+from ketten_hilfe import ungenutzt  # noqa: E402
 import modell as M  # noqa: E402
 
 FOTOS = sys.argv[1] if len(sys.argv) > 1 else None
@@ -331,8 +332,8 @@ for art in ("einbauen", "neu", "einmal"):
         p = frisch(60 + len(art), True)
         app.e["var_ausserhalb"] = art
         app.e["var_tippen"] = "sofort"
+        frei = ungenutzt(p)
         kette0, n0 = list(p["kette"]), list(p["kette_n"])
-        frei = next(i for i in range(M.NPAT) if i not in kette0 and not M.muster_leer(p["muster"][i]))
         if laufend:
             app.play()
             laeuft_mit(kette0[0])
@@ -379,13 +380,7 @@ p["kette"] = [x for i, x in enumerate(p["kette"]) if i == 0 or x != p["kette"][i
 while len(p["kette"]) < M.KETTE_GRENZE:
     p["kette"].append(next(x for x in (1, 2, 4) if x != p["kette"][-1]))
 p["kette_n"] = [2] * len(p["kette"])
-frei = next((i for i in range(M.NPAT) if i not in p["kette"] and not M.muster_leer(p["muster"][i])), None)
-if frei is None:                                         # (ab 1.105 spielt eine lange Kette oft jede Variation: dann eine herausnehmen)
-    frei = p["kette"][2]
-    for i, x in enumerate(p["kette"]):
-        if x == frei:
-            nachbarn = (p["kette"][i - 1] if i else -1, p["kette"][i + 1] if i + 1 < len(p["kette"]) else -1)
-            p["kette"][i] = next(y for y in (1, 2, 4, 6) if y != frei and y not in nachbarn)
+frei = ungenutzt(p)
 k, n, stelle, ersetzt = M.kette_einbauen(p, frei)
 pruef(ersetzt and len(k) == M.KETTE_GRENZE and k[stelle] == frei, f"lange Kette ({M.KETTE_GRENZE}): ein ähnliches Element wird ersetzt statt angehängt")
 
