@@ -765,6 +765,11 @@ der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal e
 
 Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.
 
+## Neu in Fassung 1.84 (Kern 1.106) – Überraschungen auch in langen Liedern
+
+- **Überraschungen** (Halbtempo, Rückwärts, Melodie allein …) fielen in 1.83 in langen Liedern oft aus. Jetzt kommen sie so oft vor wie in kurzen.
+- **Tekk:** Die Kick hüpft auch in den zusätzlichen Runden.
+
 ## Neu in Fassung 1.83 (Kern 1.105) – längere Lieder, Melodien mit Verlauf
 
 - **Längere Lieder:** meist vier bis sechs Minuten, mit weiteren Runden und eigenen Drops. ☰ → **Liedlänge**: kurz · lang · episch.
