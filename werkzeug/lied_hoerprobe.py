@@ -58,6 +58,11 @@ def stauchen(p, sekunden):
     gesamt = sum(n * regie.takte_je_durchlauf(p, m) for m, n in zip(p["kette"], p["kette_n"]))
     f = min(1.0, takte_ziel / max(1.0, gesamt))
     p["kette_n"] = [1 if m in (9, 12) else max(1, int(round(n * f))) for m, n in zip(p["kette"], p["kette_n"])]
+    if p.get("verlauf"):                                   # (ab 1.105) der Melodie-Verlauf gehört zur Kette: für die gestauchte neu schreiben
+        p["kette_teil_zu"] = list(p["kette"])
+        generator._teile_takte_neu(p)
+        generator.verlauf_setzen(p)
+        generator.extra_setzen(p)
     return p
 
 

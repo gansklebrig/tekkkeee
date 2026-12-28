@@ -332,6 +332,84 @@ def _ruf(noten, art, w):
     return ruf + _offen([dict(n, p=n["p"] + 32) for n in _rung(ruf, w.get("rung", 1), 0, 32)])
 
 
+# ---- Verarbeitung (ab 1.105, verlauf.py) ----
+def _umkehr(noten):
+    """Gespiegelt am ersten Ton: was stieg, fällt (Akkordtöne bleiben Akkordtöne)"""
+    if not noten:
+        return noten
+    erst = min(noten, key=lambda n: n["p"])
+    k0 = _mel.sprosse(_mel.naechster_akkordton(erst["s"]))
+    raus = []
+    for n in noten:
+        n = dict(n)
+        if n["c"] == 0 and n["s"] % 7 in _mel.AKKORD_STUFEN:
+            n["s"] = _mel.leiter_akkord(2 * k0 - _mel.sprosse(n["s"]))
+        else:
+            n["s"], n["c"], n["z"] = 2 * _mel.leiter_akkord(k0) - n["s"], 0, False
+        raus.append(n)
+    return raus
+
+
+def _gross(noten):
+    """Die ersten zwei Takte halb so schnell – der Hook in weiten Schritten"""
+    raus, zuletzt = [], -9
+    for n in sorted((n for n in noten if n["p"] < 32), key=lambda n: n["p"]):
+        if n["p"] * 2 - zuletzt < 4 and raus:              # (Sechzehntel-Ketten: nur jeder tragende Ton)
+            continue
+        zuletzt = n["p"] * 2
+        raus.append(dict(n, p=zuletzt, d=max(3, min(14, 2 * n["d"])), w=1))
+    return raus
+
+
+def _stufen_kette(noten, stufen):
+    """Der Kopf des Hooks Takt für Takt um so viele Akkord-Sprossen versetzt – die klassische Sequenz"""
+    kopf = [n for n in noten if n["p"] < 16]
+    if len(kopf) < 2:
+        return _kopie(noten)
+    return [dict(n, p=n["p"] + 16 * t) for t, k in enumerate(stufen) for n in _rung(kopf, k, 0, 16)]
+
+
+def _schmuck(noten):
+    """Wechselnoten: ein Ton, der liegen bliebe, streift kurz seinen oberen Nachbarn"""
+    raus = sorted(_kopie(noten), key=lambda n: n["p"])
+    dazu = []
+    for a, b in zip(raus, raus[1:] + [None]):
+        bis = b["p"] if b else 60
+        if bis - a["p"] < 6 or a["c"] or a["p"] % 4:
+            continue
+        a["d"] = min(a["d"], 2)
+        dazu += [dict(_note(a["p"] + 2, 1, a["s"] + 1, max(56, min(100, a["v"] - 14))), grund="wechsel"),
+                 dict(_note(a["p"] + 3, 2, a["s"], max(60, min(104, a["v"] - 8))))]
+        if len(dazu) >= 8:
+            break
+    return sorted(raus + dazu, key=lambda n: n["p"])
+
+
+GEGEN = ((2, 1, 2, 0), (1, 2, 1, 0), (2, 2, 1, 1), (0, 1, 2, 1), (3, 2, 1, 0))
+
+
+def _gegen(noten, nr, w):
+    """Ein Gegengedanke: der Rhythmus des Hook-Kopfs in doppelten Werten, dazu eine eigene ruhige Linie über der Mitte des Hooks"""
+    kopf = sorted(n["p"] for n in noten if n["p"] < 16)
+    if len(kopf) < 2:
+        return _duenn(noten)
+    pos = []
+    for q in kopf:
+        if not pos or 2 * q - pos[-1] >= 6:
+            pos.append(2 * q)
+    mitte = sorted(n["s"] for n in noten)[len(noten) // 2]
+    k0 = _mel.sprosse(_mel.naechster_akkordton(mitte)) - 1
+    linie = GEGEN[(int(w.get("nr", 0)) + 2 * nr) % len(GEGEN)]
+    v = sum(n["v"] for n in noten) // len(noten)
+    raus = []
+    for h in (0, 1):
+        for i, q in enumerate(pos):
+            bis = pos[i + 1] if i + 1 < len(pos) else 32
+            k = linie[min(3, i)] if h == 0 else linie[max(0, 3 - min(3, i))]
+            raus.append(_note(32 * h + q, max(3, min(14, bis - q - 1)), _mel.leiter_akkord(k0 + k), max(60, min(112, v))))
+    return raus
+
+
 def _phrase(P, schritte, w):
     """Die Schritte einer Form auf die Phrase P anwenden → (Noten, verändert?)"""
     ph = _kopie(P)
@@ -359,6 +437,16 @@ def _phrase(P, schritte, w):
             ph = [dict(n, s=n["s"] + 7 * s[1]) for n in ph]
         elif art == "ruf":
             ph = _ruf(ph, s[1], w)
+        elif art == "umkehr":
+            ph = _umkehr(ph)
+        elif art == "gross":
+            ph = _gross(ph)
+        elif art == "stufen":
+            ph = _stufen_kette(ph, s[1])
+        elif art == "schmuck":
+            ph = _schmuck(ph) if w.get("dicht_ok", True) else ph
+        elif art == "gegen":
+            ph = _gegen(ph, s[1], w)
         elif art == "spannung":                          # die Frage bleibt stehen: ein langer Spannungston (Quinte) auf der Eins, sonst Stille
             letzt = max(ph, key=lambda n: n["p"]) if ph else _note(0, 12, 4)
             s_ = min((o * 7 + 4 for o in range(-4, 5)), key=lambda k: abs(k - letzt["s"]))
@@ -503,18 +591,18 @@ def tabelle_fuer(form, klasse, K):
     return f.get(K) or (FORMEN["Welle"] if K == 4 else FORMEN["Frage und Antwort"])[K]
 
 
-def bauen(P, form, klasse, K, w, skala, atem=4, dyn=1.0, richt=None, schnitt=None):
+def bauen(P, form, klasse, K, w, skala, atem=4, dyn=1.0, richt=None, schnitt=None, tab=None):
     """Aus der Phrase P (vier Takte) einen Bogen über K Phrasen → Noten (Positionen 0 … 64·K − 1).
     richt(noten) → noten: die Regeln der Melodie-Engine (Akkordtöne auf den Schlägen, keine Reibung am Bass) für veränderte Phrasen.
     schnitt: wie viele Takte jede Phrase bekommt (zusammen 4·K) – ohne Angabe die geraden Viertakter wie bis 1.63."""
-    tab = tabelle_fuer(form, klasse, K)
+    tab = tab or tabelle_fuer(form, klasse, K)                 # (tab: eigene Tabelle – verlauf.py)
     dicht_ = sum(1 for n in P) / 4.0 > 8                 # Sechzehntel-Figuren (Rolling-Arp, Raser): kaum Atempause, keine Durchgänge
     sch = tuple(schnitt or ())
     if len(sch) != len(tab["phrasen"]) or sum(sch) != 4 * K or any(t < 2 or t > 6 for t in sch):
         sch = (4,) * len(tab["phrasen"])
     arc, ab = [], 0
     for k, (schritte, f) in enumerate(tab["phrasen"]):
-        ph = _phrase(P, schritte, dict(w, dicht=w.get("dicht", True) and not dicht_))
+        ph = _phrase(P, schritte, dict(w, dicht=w.get("dicht", True) and not dicht_, dicht_ok=not dicht_))
         if not _gleich(ph, P) and richt is not None:
             ph = richt(ph)
         ph = _dehnen(ph, sch[k], skala)

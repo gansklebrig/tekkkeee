@@ -41,6 +41,7 @@ import extra  # noqa: E402
 import effekte  # noqa: E402
 import komposition  # noqa: E402
 import auslese  # noqa: E402
+import verlauf  # noqa: E402
 import eingang  # noqa: E402
 import fern  # noqa: E402
 import generator  # noqa: E402
@@ -112,7 +113,7 @@ STANDARD = {"clock": "intern", "clock_senden": True, "noten_senden": False, "mid
             "ein_monitor": True, "eingang_an": None, "eingang_laut": 1.0, "ein_aus": [], "aus_aus": [], "ausgabe": "auto", "update_check": True,
             "update_kanal": "stabil", "stotter": 0, "lied": False, "folgen": True, "led_hell": 1.0, "autofill": 0, "karte_immer": False, "stil": "", "wuerfel_ueb": True, "art": "Gemischt", "ueb_art": "", "daumen": True, "regler_wahl": {}, "lagen": True, "tonart_folgt": False, "tonart_handpan": "aus", "tonart_laufend": False, "wuerfel_bewertungen": True, "ueberraschungen": "selten", "midi_stumm": True, "midi_thru": True, "thru_rein": 0, "thru_raus": 0, "midi_v2": False, "tonart_wandert": True, "druck_echo": True, "bewertungen_senden": True, "akzente": True, "pad_bank": "Stimmen", "pad_laut": 1.0, "pad_echo": 0.3, "pad_hall": 0.25, "pad_stimmen": True, "mikro_art": "zerteilt", "mikro_gain_db": 0, "aufnahme_quelle": "mikro", "in_tune_zuletzt": 0.6, "usb_an": True, "usb_aus": [], "usb_pegel": 80, "usb_nur": False, "wurf_echo": 1.0, "wurf_hall": 1.0, "hilfsanzeige": "aus", "ruhebild": 45, "party_musik": True, "gans_joint": True,
             "var_tippen": "sofort", "var_wechsel": "takt", "var_ausserhalb": "einbauen",
-            "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft", "effekte": "normal", "signatur": "an", "b_teil": "an", "motiv_fills": "an", "probehoeren": "klang",
+            "fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft", "effekte": "normal", "signatur": "an", "b_teil": "an", "motiv_fills": "an", "probehoeren": "klang", "verlauf": "an", "lied_laenge": "lang",
             "melodie_boegen": "bogen", "zweite_stimme": "drop", "extra_spuren": "voll", "extra_db": 0,
             # Radio (ab 1.66): Sender, Abstand, wann gewechselt wird, Tonart/Tempo halten, nur gut Bewertetes
             "radio_sender": "alles", "radio_min": 5, "radio_wann": "teil", "radio_tonart": True,
@@ -801,6 +802,7 @@ class App:
         self.track_bewertet = (None, {})                # (Wurf, {"klang" | "melodie" | "struktur": +1 / −1})
         geschmack.EINFLUSS = bool(self.e.get("wuerfel_bewertungen", True))
         ueberraschung.MENGE = self.einst_wahl("ueberraschungen", list(ueberraschung.CHANCE))
+        generator.LIED_LAENGE = self.einst_wahl("lied_laenge", list(generator.LIED_LAENGEN))
         gedaechtnis.laden(True)                             # Gedächtnis der letzten Würfe (ab 1.59) – der Würfel liest es
         self.dreh_gedreht = [False] * 4
         self.set = None
@@ -2205,21 +2207,21 @@ class App:
 
     def kette_anhaengen(self):
         p = self.projekt
-        if len(p["kette"]) >= 16:
-            return self.melde("Die Kette ist voll (16 Einträge)")
+        if len(p["kette"]) >= M.KETTE_GRENZE:
+            return self.melde(f"Die Kette ist voll ({M.KETTE_GRENZE} Einträge)")
         p["kette"].append(p["akt"])
-        p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"]) - 1] + [2]
+        p["kette_n"] = (p.get("kette_n", []) + [1] * 32)[:len(p["kette"]) - 1] + [2]
         self.ket_wahl = len(p["kette"]) - 1
         self.dirty()
 
     def kette_dazu(self, m, n=2):
         """Muster m ans Ende der Kette (ist es schon der letzte Eintrag: einfach einmal öfter)."""
         p = self.projekt
-        p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"])]
+        p["kette_n"] = (p.get("kette_n", []) + [1] * 32)[:len(p["kette"])]
         if p["kette"] and p["kette"][-1] == m:
             p["kette_n"][-1] = min(16, p["kette_n"][-1] + 1)
-        elif len(p["kette"]) >= 16:
-            return self.melde("Die Kette ist voll (16 Einträge)")
+        elif len(p["kette"]) >= M.KETTE_GRENZE:
+            return self.melde(f"Die Kette ist voll ({M.KETTE_GRENZE} Einträge)")
         else:
             p["kette"].append(m)
             p["kette_n"].append(n)
@@ -2230,7 +2232,7 @@ class App:
         """Eintrag antippen = wählen; den gewählten nochmal antippen = Wiederholungen weiterschalten (1 · 2 · 4 · 8)."""
         p = self.projekt
         if i == self.ket_wahl and i < len(p["kette"]):
-            p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"])]
+            p["kette_n"] = (p.get("kette_n", []) + [1] * 32)[:len(p["kette"])]
             p["kette_n"][i] = {1: 2, 2: 4, 4: 8}.get(p["kette_n"][i], 1)
             self.dirty()
         self.ket_wahl = i
@@ -2240,7 +2242,7 @@ class App:
         i, j = self.ket_wahl, self.ket_wahl + d
         if not (0 <= i < len(p["kette"]) and 0 <= j < len(p["kette"])):
             return
-        p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"])]
+        p["kette_n"] = (p.get("kette_n", []) + [1] * 32)[:len(p["kette"])]
         for liste in (p["kette"], p["kette_n"]):
             liste[i], liste[j] = liste[j], liste[i]
         self.ket_wahl = j
@@ -2280,7 +2282,7 @@ class App:
         i = max(0, min(len(p["kette"]) - 1, self.ket_wahl))
         self.merken()
         del p["kette"][i]
-        p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"]) + 1]
+        p["kette_n"] = (p.get("kette_n", []) + [1] * 32)[:len(p["kette"]) + 1]
         del p["kette_n"][i]
         self.ket_wahl = max(0, min(len(p["kette"]) - 1, i))
         self.kette_pos = -1
@@ -2290,7 +2292,7 @@ class App:
         p = self.projekt
         if not p["kette"]:
             return
-        p["kette_n"] = (p.get("kette_n", []) + [1] * 16)[:len(p["kette"])]
+        p["kette_n"] = (p.get("kette_n", []) + [1] * 32)[:len(p["kette"])]
         i = max(0, min(len(p["kette"]) - 1, self.ket_wahl))
         p["kette_n"][i] = max(1, min(16, p["kette_n"][i] + d))
         self.dirty()
@@ -2955,7 +2957,8 @@ class App:
         z = [{"kopf": True, "text": f"{p.get('name', '')}" + (f" · {p['hiphop_art']}" if p.get("hiphop_art") not in (None, "", p.get("stil")) else "")},
              {"text": "Tempo · Tonart", "wert": lambda: f"{float(g['bpm']):.0f} BPM · {M.tonart_text(p)}"},
              {"text": "Art · Bauart", "wert": lambda: f"{p.get('art', '')} · {p.get('bau', '') or 'Grundform'}"},
-             {"text": "Liedform", "wert": lambda: p.get("form", "") or "–"},
+             {"text": "Liedform", "wert": lambda: (p.get("form", "") or "–") + (lambda n_, m_: f" · {n_} Abschnitte · {int(m_)}:{int(m_ * 60) % 60:02d} min" if n_ else "")(
+                 len(p.get("kette") or []), sum(max(1, int(a_)) * p["muster"][b_]["len"] for a_, b_ in zip(p.get("kette_n") or [], p.get("kette") or [])) / 4.0 / max(40.0, float(g["bpm"])))},
              # ab 1.66: Teile, in denen die Melodie ganz aussetzt (nur Bass, Drums und Atmosphäre)
              {"text": "Teile ohne Melodie", "wert": lambda: ", ".join(str(t_.get("name", "Teil")) + f" ({int(t_.get('takte') or 0)} Takte)"
                                                                       for t_ in (p.get("teile") or []) if t_.get("ohne_melodie")) or "–"},
@@ -2992,6 +2995,10 @@ class App:
                           "ok": lambda i_=i_: self.extra_schalten(i_), "dreh": lambda d=1, i_=i_: self.extra_tauschen(i_, raus=d < 0)})
             for teil_, wer_ in extra.plan_zeilen(p):
                 z.append({"text": "  " + teil_, "wert": lambda w_=wer_: w_})
+        weg_ = verlauf.karte(p)
+        if weg_:
+            z.append({"kopf": True, "text": f"Melodie-Verlauf ({len(p['verlauf']['boegen']) + 1} Bögen)"})
+            z += [{"text": "  " + a_, "wert": lambda b_=b_: b_} for a_, b_ in weg_]
         z.append({"kopf": True, "text": "Aus einem Guss"})
         z += [{"text": a_, "wert": lambda b_=b_: b_} for a_, b_ in komposition.karte(p)]
         if p.get("erbe"):
@@ -3770,8 +3777,10 @@ class App:
         z += mastering.menue_zeilen(self)
         z += [{"kopf": True, "text": "Klingt wie ein fertiges Lied (gilt sofort)"}]
         for key_, werte_ in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG), ("effekte", regie.EFFEKTE),
-                             ("motiv_fills", regie.AN_AUS), ("signatur", regie.AN_AUS), ("b_teil", regie.AN_AUS)):
+                             ("verlauf", regie.AN_AUS), ("motiv_fills", regie.AN_AUS), ("signatur", regie.AN_AUS), ("b_teil", regie.AN_AUS)):
             z.append({"text": regie.TEXTE[key_][0], "wert": lambda key_=key_: regie.menue_text(e, key_), "dreh": wahl(key_, list(werte_), False)})
+        z.append({"text": "Liedlänge (ab dem nächsten Wurf)", "wert": lambda: generator.LIED_LAENGE_TEXT[self.einst_wahl("lied_laenge", list(generator.LIED_LAENGEN))],
+                  "dreh": lambda d=1: (wahl("lied_laenge", list(generator.LIED_LAENGEN), False)(d or 1), setattr(generator, "LIED_LAENGE", e["lied_laenge"]))})
         z.append({"text": "Probehören: der nächste Wurf ist der beste aus mehreren", "wert": lambda: auslese.text(self), "dreh": wahl("probehoeren", list(auslese.STUFEN), False)})
         z += [{"kopf": True, "text": "Takt und MIDI"}]
         if zg.da:                                              # EIN MIDI-Weg für alle Programme (Takt-Quelle, Thru, Kanäle)

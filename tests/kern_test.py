@@ -211,7 +211,7 @@ for stil in generator.STIL_NAMEN:
           and (modell.muster_leer(p["muster"][13]) or p.get("ueberraschung"))
           and len({str(v) for v in voll}) == 13 and modell._entpacken(modell._packen(p)) == p,
           "dreizehn verschiedene Muster (zwölf + zweiter Aufbau auf D1), D2 frei oder Überraschung, D3–D4 frei, speicherbar")
-    pruef(all(a_ != b_ for a_, b_ in zip(p["kette"], p["kette"][1:])) and 8 <= len(p["kette"]) <= 16 and p["kette"][-1] == 11
+    pruef(all(a_ != b_ for a_, b_ in zip(p["kette"], p["kette"][1:])) and 8 <= len(p["kette"]) <= 24 and p["kette"][-1] == 11
           and all(not modell.muster_leer(p["muster"][m_]) for m_ in p["kette"]), f"Kette: {len(p['kette'])} Abschnitte, nichts doppelt hintereinander, endet im Outro")
     kn_ = list(zip(p["kette"], p["kette_n"]))
     # ab 1.59: „Spiegel“, „Durchlauf“ und „Insel“ kommen mit Absicht ohne Aufbau aus (Drop ohne Aufbau, durchlaufendes Stück)

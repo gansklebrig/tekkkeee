@@ -68,6 +68,8 @@ jobs:
         run: python3 tests/effekte_test.py
       - name: Aus einem Guss (Motiv in Figur, Fills und Bass, Signatur vor jedem Drop, B-Teil taktgenau, am Kern nie still)
         run: python3 tests/komposition_test.py
+      - name: Melodie-Verlauf und Liedlänge (Regeln der Kette, kaum Wiederholung, nichts Schrilles, am Kern Ton für Ton)
+        run: python3 tests/verlauf_test.py
       - name: Probehören und Mehr davon (Bewertung, eigener Prozess, Vorrat, Rücksicht auf den Ton, Geschwister)
         run: python3 tests/auslese_test.py
       - name: Bass-Bogen und Textur-Schicht (Figur entwickelt sich über die Teile, Kick behält ihren Platz, Filterfahrt je Teil, die Schicht wiederholt sich über 8 Minuten nicht, Lautheitsgrenze, Charakter, Speichern und Laden)

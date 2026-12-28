@@ -57,6 +57,10 @@ try:
 except ImportError:                      # pragma: no cover
     komposition = None
 try:
+    import verlauf                       # der Melodie-Verlauf: jeder Liedteil bekommt eigene Bögen (ab 1.105)
+except ImportError:                      # pragma: no cover
+    verlauf = None
+try:
     import bassbogen                     # der Bass-Bogen (ab 1.67): die Bassfigur entwickelt sich über die Teile des Lieds
 except ImportError:                      # pragma: no cover (ältere Handy-Fassung ohne die Datei)
     bassbogen = None
@@ -2654,6 +2658,99 @@ def _teile_takte_neu(p):
 TEILE_TAKTE_NEU = os.environ.get("TM_TEILE_TAKTE", "1") != "0"   # ab 1.97 (Schalter für den Beleg)
 
 INTRO_SEK = float(os.environ.get("TM_INTRO_SEK", "24"))   # ab 1.94: so lange darf ein Intro höchstens dauern (0 = aus)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Längere Lieder (ab 1.105)
+# ---------------------------------------------------------------------------------------------------------
+# Die Liedformen haben meist zwei Drops und dauern im Schnitt 2,3 bis 4 Minuten. Für „lang“ und „episch“ kommen weitere Runden
+# dazu: jede mit eigenem Weg (Breakdown, Umweg im Groove, direkter Anlauf …) und eigenem Drop. Sie stehen hinter dem ersten Drop,
+# nie hinter dem letzten – der bleibt der Höhepunkt. Die Regeln der Kette gelten weiter: nie dieselbe Variation zweimal
+# hintereinander, jeder Aufbau genau ein Durchlauf, nie zwei Aufbauten nacheinander. Eigener Würfel; „kurz“ gibt Note für Note
+# die Lieder bis 1.104.
+LIED_LAENGE = "lang"                                       # Einstellung „Liedlänge“ (tekk.py setzt sie)
+LIED_LAENGEN = ("kurz", "lang", "episch")
+LIED_LAENGE_TEXT = {"kurz": "kurz (2–4 Minuten)", "lang": "lang (rund 4–6 Minuten)", "episch": "episch (rund 6–9 Minuten)"}
+LAENGE_ZIEL = {"lang": (4.2, 24), "episch": (6.5, 32)}     # so viele Minuten mindestens, höchstens so viele Ketten-Einträge
+RUNDEN = {      # Name → Bausteine (Rolle, Zeichen, Takte): B Breakdown · N nackt · H Hauptteil · A Aufbau · V voll
+    "Atem": (("breakdown", "B", 8), ("groove", "H", 16), ("aufbau", "A", 4), ("drop", "V", 16)),
+    "Umweg": (("groove", "N", 8), ("groove", "H", 16), ("aufbau", "A", 4), ("drop", "V", 16)),
+    "Anlauf": (("groove", "H", 16), ("groove", "N", 4), ("aufbau", "A", 4), ("drop", "V", 24)),
+    "Doppel": (("breakdown", "B", 8), ("aufbau", "A", 4), ("drop", "V", 16), ("drop", "V", 8)),
+    "Insel": (("breakdown", "B", 16), ("aufbau", "A", 4), ("drop", "V", 24)),
+    "Tal": (("groove", "H", 8), ("breakdown", "B", 8), ("groove", "N", 4), ("aufbau", "A", 4), ("drop", "V", 16)),
+}
+
+
+def lied_verlaengern(p, stil, r, laenge="lang"):
+    """Weitere Runden hinter den ersten Drop setzen, bis das Lied lang genug ist → wie viele"""
+    kette, kn, kt, teile = list(p["kette"]), list(p["kette_n"]), list(p["kette_teil"]), [dict(t) for t in p["teile"]]
+    ziel, hoechstens = LAENGE_ZIEL.get(laenge, LAENGE_ZIEL["lang"])
+    drops = [i for i, t in enumerate(teile) if t.get("rolle") == "drop"]
+    ohne_aufbau = p.get("form") in FORM_OHNE_AUFBAU        # (diese Formen leben davon, dass der Drop ohne Anlauf kommt)
+    if stil == "Dub" or not drops:
+        return 0                                           # (Dub: die Reihenfolge der Mischpult-Griffe ist die Aussage)
+    tpp = [max(1, int(round(mu["len"] / 16.0))) for mu in p["muster"]]
+    takt_min = 4.0 / max(60.0, float(p["g"]["bpm"]))
+
+    def minuten():
+        return sum(n * tpp[m] for m, n in zip(kette, kn)) * takt_min
+    namen = {rolle: next((str(t["name"]).rstrip("0123456789 ") for t in teile if t.get("rolle") == rolle), std)
+             for rolle, std in (("breakdown", "Breakdown"), ("groove", "Groove"), ("aufbau", "Aufbau"), ("drop", "Drop"))}
+    halb = p.get("halbzeit")
+    vorrat = {"B": [3], "N": [10], "H": [m for m in (1, 4, 5) if m != halb], "A": [9, 12], "V": [2, 6, 7]}
+    frei = list(RUNDEN)
+    runden = 0
+    # Jede Runde kommt hinter den Drop davor: so wächst das Lied Runde für Runde, und der alte zweite Teil bleibt der Schluss
+    hinter = max(i for i, t in enumerate(kt) if t == drops[0]) + 1
+    while minuten() < ziel and runden < 5:
+        if not frei:
+            frei = list(RUNDEN)
+        danach = teile[kt[hinter]]["rolle"] if hinter < len(kt) else "outro"
+        wahl = [n for n in frei if not (danach == "breakdown" and RUNDEN[n][0][0] == "breakdown")] or frei
+        name = r.choice(wahl)
+        frei.remove(name)
+        steine = tuple(x for x in RUNDEN[name] if not (ohne_aufbau and x[1] == "A"))
+        if len(kette) + len(steine) > hoechstens:
+            break
+        neu_k, neu_n, neu_t = [], [], []
+        for j, (rolle, z, takte) in enumerate(steine):
+            vor = neu_k[-1] if neu_k else kette[hinter - 1]
+            nach = kette[hinter] if j == len(steine) - 1 and hinter < len(kette) else None
+            oft = {m: kette.count(m) + 2 * neu_k.count(m) for m in vorrat[z]}
+            ks = [m for m in vorrat[z] if m not in (vor, nach) and not muster_leer(p["muster"][m])]
+            if not ks:                                     # hier passt nichts Neues: dieser Baustein entfällt (Aufbau und Drop nie)
+                if z in "AV":
+                    return _lied_fertig(p, kette, kn, kt, teile, runden)
+                continue
+            m = min(ks, key=lambda m: (oft[m], r.random()))        # was bisher am seltensten kam
+            durch = 1 if z == "A" else max(1, min(16, int(round(takte / float(tpp[m])))))
+            if not neu_t or neu_t[-1][0] != rolle:
+                neu_t.append([rolle, []])
+            neu_t[-1][1].append(len(neu_k))
+            neu_k.append(m)
+            neu_n.append(durch)
+        ti = kt[hinter - 1] + 1
+        kt = [t + len(neu_t) if i >= hinter else t for i, t in enumerate(kt)]
+        zu = [ti + a for a, (_, js) in enumerate(neu_t) for _ in js]
+        kette[hinter:hinter], kn[hinter:hinter], kt[hinter:hinter] = neu_k, neu_n, zu
+        en = {"breakdown": 0.3, "groove": 0.7, "aufbau": 0.55, "drop": 0.92}
+        teile[ti:ti] = [{"name": namen[rolle], "rolle": rolle, "energie": en[rolle], "takte": sum(neu_n[j] * tpp[neu_k[j]] for j in js)} for rolle, js in neu_t]
+        hinter += len(neu_k)
+        runden += 1
+    return _lied_fertig(p, kette, kn, kt, teile, runden)
+
+
+def _lied_fertig(p, kette, kn, kt, teile, runden):
+    zahl = {}
+    if runden:                                             # Namen neu zählen: Drop, Drop 2, Drop 3 …
+        for t in teile:
+            grund = str(t["name"]).rstrip("0123456789 ") or str(t["name"])
+            zahl[grund] = zahl.get(grund, 0) + 1
+            t["name"] = grund if zahl[grund] == 1 else f"{grund} {zahl[grund]}"
+        p["runden"] = runden
+    p["kette"], p["kette_n"], p["kette_teil"], p["teile"] = kette, kn, kt, teile
+    return runden
 
 
 def intro_kuerzen(p):
@@ -5520,6 +5617,8 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
                   halbzeit=p["halbzeit"], loch=bool(p["loch"]), dichte=_dichte_platz,
                   r_zwei=random.Random(f"{stil}/{saat}/aufbau-zwei"))
     p["form"], p["kette"], p["kette_n"], p["kette_teil"], p["teile"] = lf["form"], lf["kette"], lf["kette_n"], lf["kette_teil"], lf["teile"]
+    if LIED_LAENGE != "kurz":                            # (ab 1.105) längere Lieder: weitere Runden mit eigenem Drop
+        lied_verlaengern(p, stil, random.Random(f"{stil}/{saat}/laenge"), LIED_LAENGE)
     p["kette_teil_zu"] = list(p["kette"])                # (die Teile gelten für genau diese Kette – wird sie von Hand umgebaut, zählen die Rollen)
     p["formen_zuletzt"] = zuletzt
     if stil != "Dub":                                  # (Dub: der Riddim ist ausgeschrieben – kein Arrangeur, keine Abwandlung des zweiten Takts)
@@ -5606,6 +5705,7 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     # dem gerechnet, was wirklich in der Kette steht.
     if TEILE_TAKTE_NEU:
         _teile_takte_neu(p)
+    verlauf_setzen(p, stil, saat)                      # (ab 1.105) die Melodie erzählt durch das ganze Lied
     extra_setzen(p, stil, saat)                        # (ab 1.101) die Extra-Spuren: hier steht die Kette mit allen Teil-Längen fest
     if effekte is not None:
         try:
@@ -5712,6 +5812,7 @@ def spielweisen(p, stil=None, saat=None, bann=True):
         except Exception:
             pass
         komposition_setzen(p, stil, saat)
+        verlauf_setzen(p, stil, saat)
         extra_setzen(p, stil, saat)                     # (beim Nachrüsten auch die Extra-Spuren; beim Würfeln kommen sie ganz am Schluss)
     return p
 
@@ -5724,6 +5825,17 @@ def extra_setzen(p, stil=None, saat=None):
         extra.setzen(p, stil, saat)
     except Exception:
         p.pop("extra", None)
+
+
+def verlauf_setzen(p, stil=None, saat=None):
+    """Den Melodie-Verlauf (ab 1.105, verlauf.py) und seine zweite Stimme dazulegen – ein Fehler hier darf nie einen Wurf verhindern"""
+    if verlauf is None or bogen is None:
+        return
+    try:
+        verlauf.setzen(p, stil, saat)
+        zweit.verlauf_setzen(p, stil, saat)
+    except Exception:
+        p.pop("verlauf", None)
 
 
 def komposition_setzen(p, stil=None, saat=None):

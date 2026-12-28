@@ -1402,8 +1402,11 @@ def lied(app):
         if not leer:
             app.zonen.neu(r, tipp=lambda q, i=i: app.kette_dazu(i))
     app.ket_wahl = max(0, min(max(0, len(kette) - 1), app.ket_wahl))
-    for i in range(16):
-        r = _r(app, (i % 8) * zb + 2, 104 + (i // 8) * 42, zb - 4, 38)
+    spalten = 8 if len(kette) < 16 else (12 if len(kette) < 24 else 16)      # (ab 1.105 sind Lieder bis 32 Abschnitte lang: zwei Reihen, schmaler)
+    zb = INHALT_B / spalten
+    eng = spalten > 8
+    for i in range(2 * spalten):
+        r = _r(app, (i % spalten) * zb + 2, 104 + (i // spalten) * 42, zb - 4, 38)
         if i >= len(kette):
             pygame.draw.rect(s, (16, 13, 11), r, border_radius=S(6))
             if i == len(kette):
@@ -1413,6 +1416,11 @@ def lied(app):
         B.kasten(s, B.misch(B.KARTE2, B.GRUEN if laeuft else B.GOLD, 0.45 if laeuft else 0.22), r, 6)
         if i == app.ket_wahl:
             B.kasten(s, B.GOLD2, r, 6, 2)
+        if eng:
+            B.text(s, M.MUSTER_NAMEN[kette[i]], 13, (r.centerx, r.y + S(12)), B.CHAMP, fett=True)
+            B.text(s, f"×{kn[i]}", 12, (r.centerx, r.bottom - S(10)), B.GRUEN if laeuft else B.GOLD2, fett=True)
+            app.zonen.neu(r, tipp=lambda q, i=i: app.kette_tipp(i))
+            continue
         B.text(s, M.MUSTER_NAMEN[kette[i]], 16, (r.x + S(24), r.centery - S(4)), B.CHAMP, fett=True)
         B.text(s, titel[kette[i]][:9], 8, (r.x + S(24), r.bottom - S(8)), B.TX2, max_b=S(44))
         B.text(s, f"×{kn[i]}", 15, (r.right - S(20), r.centery), B.GOLD2, fett=True)

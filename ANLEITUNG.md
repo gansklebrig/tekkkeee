@@ -3881,6 +3881,36 @@ Dazu zwei kleinere Berichtigungen:
 - **Eine Tonleiter, die es nicht gibt, bricht keinen Wurf mehr ab.** Vorher gab es mitten im Würfeln einen Fehler; jetzt würfelt
   das Stück seine Leiter selbst, und „moll“ findet auch „Moll“.
 
+## Neu in Version 1.105 – längere Lieder, Melodien mit Verlauf
+
+Anlass: „noch längere und ausgefeiltere Ketten und Melodien entwickeln“.
+
+**Längere Lieder.** Ein Wurf dauert jetzt meist vier bis sechs Minuten statt zwei bis vier. Hinter dem ersten Drop kommen weitere Runden
+dazu, jede mit eigenem Weg (Breakdown, Umweg im Groove, direkter Anlauf …) und eigenem Drop. Der letzte Drop bleibt der Höhepunkt. Es gilt
+weiter: nie dieselbe Variation zweimal hintereinander, jeder Aufbau genau einmal, nie zwei Aufbauten nacheinander. Eine Lied-Kette darf
+jetzt 32 Abschnitte haben, auch von Hand gebaut. Einstellung im Menü: **Liedlänge** kurz (wie bisher) · lang · episch (rund sechs bis neun
+Minuten). Dub behält seine eigene Form, und Formen ganz ohne Drop bleiben so lang wie bisher.
+
+**Melodie-Verlauf.** Bisher gehörte zu jeder Variation ein Melodiebogen, der sich wörtlich wiederholte. Jetzt erzählt die Melodie durch das
+ganze Lied:
+
+| Bogen | was passiert |
+|---|---|
+| **Vorstellung** | der Hook, wie er ist – am Anfang des ersten und des letzten Drops |
+| **Schmuck** | derselbe Hook mit kleinen Wechselnoten in seinen Lücken |
+| **Sequenz** | der Kopf des Hooks steigt Takt für Takt |
+| **Spiegel** | was stieg, fällt – die Antwort bleibt |
+| **Weite** | der Anfang des Hooks halb so schnell |
+| **Kontrast** | ein Gegengedanke aus seinem Rhythmus, danach der Hook |
+| **Reprise** | der Hook kehrt zurück und steigt über sich hinaus |
+| **Krönung** | der höchste Bogen, ganz am Ende |
+
+Im Drop kommt nach jeder Verarbeitung der Hook zurück, damit man ihn behält. Zweite Stimme und zweite Melodie haben zu jedem Bogen ihre
+eigene Linie. Was wo spielt, zeigt die Wurfkarte unter „Melodie-Verlauf“. Ausschalten: Menü, „Klingt wie ein fertiges Lied“. Er gilt mit
+Lied-Kette und Melodie-Bögen. Baust du live eine Variation ein, behalten alle anderen Abschnitte ihre Melodie.
+
+Gespeicherte Projekte klingen wie vorher.
+
 ## Neu in Version 1.104 – aus einem Guss, Probehören, Mehr davon
 
 Ziel: Ein Wurf soll wie ein komponierter und fertig produzierter Track wirken – und jeder anders.

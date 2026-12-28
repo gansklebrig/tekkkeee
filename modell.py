@@ -287,7 +287,7 @@ def kette_anschluss(kette_alt, pos_alt, kette_neu, m_jetzt):
 # ---------------------------------------------------------------------------------------------------------
 # Variation von Hand gewählt, die nicht in der Lied-Kette steht: in die Kette einbauen (Einstellung „einbauen“)
 # ---------------------------------------------------------------------------------------------------------
-KETTE_GRENZE = 24                                      # länger wird eine Kette durch Einbauen nicht – dann wird ein ähnliches Element ersetzt
+KETTE_GRENZE = 32                                      # länger wird eine Kette durch Einbauen nicht – dann wird ein ähnliches Element ersetzt
 TYPISCH_N = {"intro": 2, "haupt": 4, "voll": 4, "break": 1, "nackt": 2, "aufbau": 1, "gipfel": 4, "outro": 2}
 
 
@@ -548,10 +548,10 @@ def _lang_sauber(d, grenze=LANG_N):
     return {"n": n, "s": s, "zu": int(zu) if isinstance(zu, int) and not isinstance(zu, bool) else -1}
 
 
-def _linien_sauber(d):
+def _linien_sauber(d, hoechstens=NPAT):
     raus = {}
     for k, v in (d.items() if isinstance(d, dict) else []):
-        if str(k).isdigit() and int(k) < NPAT:
+        if str(k).isdigit() and int(k) < hoechstens:
             x = _lang_sauber(v)
             if x:
                 raus[str(int(k))] = x
@@ -584,6 +584,8 @@ def _bogen_entpacken(basis):
         for k, (std, von, bis) in ZWEIT_REGLER.items():
             v = _zahl_oder(z.get(k), std)
             neu[k] = max(von, min(bis, int(v) if isinstance(std, int) else float(v)))
+        if isinstance(z.get("verlauf"), dict):
+            neu["verlauf"] = _linien_sauber(z["verlauf"], 64)
         basis["zweit"] = neu
     else:
         basis.pop("zweit", None)
@@ -593,6 +595,8 @@ def _bogen_entpacken(basis):
     if fx_ is not None:
         basis["effekte"] = fx_
     import komposition
+    import verlauf
+    verlauf.sauber(basis)                                             # der Melodie-Verlauf (ab 1.105)
     komposition.sauber(basis)                                         # Motiv, Signatur-Moment und B-Teil (ab 1.104)
 
 
@@ -613,6 +617,8 @@ def _extra_entpacken(basis):
                        "leit": max(1, min(NT - 1, int(_zahl_oder(sp.get("leit"), 5)))), "an": 0 if sp.get("an") == 0 else 1,
                        "p": {k: _zahl_oder(v, P_STANDARD[k]) for k, v in sp["p"].items() if k in P_STANDARD},
                        "kurz": _linien_sauber(sp.get("kurz")), "bogen": _linien_sauber(sp.get("bogen")), "lagen": _zweit_lagen(sp.get("lagen"))})
+        if isinstance(sp.get("verlauf"), dict):                      # ihre Linie zu jedem Bogen des Melodie-Verlaufs (ab 1.105)
+            spuren[-1]["verlauf"] = _linien_sauber(sp["verlauf"], 64)
         if isinstance(sp.get("weg"), str):
             spuren[-1]["weg"] = sp["weg"][:12]                       # wie die zweite Melodie entstand (nur für die Anzeige)
         if _zahl_oder(sp.get("guete"), None) is not None:
@@ -746,6 +752,23 @@ def befehle_lang(projekt, m, gleich=True, prozent=100):
         if gleich:
             b["gleich"] = 1
         yield b
+
+
+def befehle_verlauf(projekt, m, nr):
+    """Ein Bogen des Melodie-Verlaufs (ab 1.105, verlauf.py) samt zweiter Stimme und zweiter Melodie – der Kern übernimmt ihn am Phrasenende.
+    nr −1: die Linien der Variation. Die übrigen Extra-Spuren behalten ihre Linie."""
+    if nr < 0:
+        yield from befehle_lang(projekt, m, gleich=False)
+        return
+    bg, st2 = projekt["verlauf"]["boegen"][nr], None
+    art, z = zweitstimme(projekt), projekt.get("zweit") or {}
+    if art != "aus" and not (art == "drop" and m not in DROP_MUSTER):
+        st2 = (z.get("verlauf") or {}).get(str(nr))
+    linien = [(0, bg), (1, st2)]
+    for i, sp in enumerate(extra_spuren(projekt)[:EXTRA_N]):
+        linien.append((2 + i, (sp.get("verlauf") or {}).get(str(nr)) if sp.get("rolle") == "melodie" else extra_von(projekt, i, m)))
+    for st, d in linien:
+        yield {"c": "lang", "m": m, "st": st, "n": d["n"] if d else 0, "d": lang_bytes(d).hex() if d else ""}
 
 
 def _zweit_lagen(x, hoechstens=8):

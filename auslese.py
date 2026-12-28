@@ -224,6 +224,10 @@ def arbeiten(a, aus):
     geschmack.EINFLUSS = bool(a.get("einfluss", True))
     if a.get("menge") in ueberraschung.CHANCE:
         ueberraschung.MENGE = a["menge"]
+    if a.get("laenge"):
+        import generator
+        if a["laenge"] in generator.LIED_LAENGEN:
+            generator.LIED_LAENGE = a["laenge"]
     alt = M._entpacken(a["alt"]) if a.get("alt") else None
     vater = alt if a.get("mehr") else None
     r, liste, fuehrt = random.Random(), [], None
@@ -304,7 +308,7 @@ def auftrag(app, stil, art, grundton, skala, bpm, mehr=False, anzahl=ANZAHL):
     import ueberraschung
     e = app.e
     return {"stil": stil, "art": art, "grundton": grundton, "skala": skala, "bpm": bpm, "alt": M._packen(app.projekt), "mehr": bool(mehr), "anzahl": anzahl,
-            "klang": stufe(app) == "klang", "einfluss": bool(geschmack.EINFLUSS), "menge": ueberraschung.MENGE, "extras": e.get("extra_spuren", "voll"),
+            "klang": stufe(app) == "klang", "einfluss": bool(geschmack.EINFLUSS), "menge": ueberraschung.MENGE, "laenge": e.get("lied_laenge", "lang"), "extras": e.get("extra_spuren", "voll"),
             "methode": e.get("melodie_boegen", "bogen"), "zweit": e.get("zweite_stimme", "drop")}
 
 
@@ -346,7 +350,7 @@ def _schluessel(app):
     art = app.art()
     hp = app.handpan_vorgabe(app.stil(), art if art != "Gemischt" else "Klassisch")
     return (p.get("name"), p.get("saat"), p.get("grundton"), p.get("skala"), app.stil(), art, bool(e.get("tonart_wandert", True)), app.wurf_bpm_ziel(p),
-            tuple(p.get("fest", [])), hp[:2] if hp else None, e.get("ueberraschungen"), e.get("wuerfel_bewertungen", True), stufe(app),
+            tuple(p.get("fest", [])), hp[:2] if hp else None, e.get("ueberraschungen"), e.get("lied_laenge"), e.get("wuerfel_bewertungen", True), stufe(app),
             getattr(app, "geschmack_geaendert", 0))
 
 

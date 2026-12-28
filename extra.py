@@ -776,6 +776,20 @@ def _linien_melodie(p, skala, thema, methode):
     return raus
 
 
+def _verlauf_hooks(p):
+    """Zu jedem Bogen des Melodie-Verlaufs (ab 1.105) seine Töne → {Bogen: (Töne, Länge, Prüfzahl, Variation)}"""
+    v = p.get("verlauf")
+    if not isinstance(v, dict):
+        return {}
+    import verlauf
+    raus = {}
+    for i, bg in enumerate(v["boegen"]):
+        L, N = _bogen.noten_von(verlauf.schatten(p, bg), bg["m"], "bogen")
+        if L:
+            raus[i] = (L, N, bg["zu"], bg["m"])
+    return raus
+
+
 def _hooks(p, methode):
     """Je Variation die Töne des Hooks → {m: (Töne, Länge, Prüfzahl oder None)}; ohne Hook (Breakdown) ist die Liste leer"""
     raus = {}
@@ -812,6 +826,13 @@ def _spur(p, stil, rolle, klang_nr, belegt, saat):
         d["weg"], d["guete"] = thema.weg, round(float(thema.punkte), 3)
         lang = float(_zweit._merkmal(k).get("lang", 1.0))
         saetze = {me: _linien_melodie(p, skala, thema, me) for me in ("kurz", "bogen")}
+        saetze["verlauf"] = {}
+        for i, (L, N, zu, m) in _verlauf_hooks(p).items():
+            mu = p["muster"][m]
+            Z = _einheitlich(thema.linie(L, N, skala), L, skala, _mel._bass_toene(mu["spuren"][4], mu["len"]), _mel._reibt_fuer(p))
+            if Z:
+                saetze["verlauf"][i] = (Z, N, zu)
+        d["verlauf"] = {}
         alle = [Z for sa in saetze.values() for Z, _, _ in sa.values()]
         okt = _in_lage(alle, _zweit._lage(k, grundton), rolle)
         for me, sa in saetze.items():

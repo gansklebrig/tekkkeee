@@ -49,6 +49,10 @@ try:
     import komposition as _komp        # Motiv-Fills, Signatur-Moment und B-Teil (ab 1.104)
 except ImportError:                    # pragma: no cover
     _komp = None
+try:
+    import verlauf as _verlauf         # der Melodie-Verlauf (ab 1.105): jeder Liedteil bekommt eigene Bögen
+except ImportError:                    # pragma: no cover
+    _verlauf = None
 
 FILLS = ("aus", "selten", "normal", "oft")
 FILL_GROESSE = ("klein", "gemischt", "groß")
@@ -57,7 +61,7 @@ ENTWICKLUNG = ("aus", "sanft", "stark")
 EFFEKTE = ("aus", "selten", "normal", "oft")
 AN_AUS = ("aus", "an")
 STANDARD = {"fills": "normal", "fill_groesse": "gemischt", "uebergaenge": "normal", "entwicklung": "sanft", "effekte": "normal",
-            "signatur": "an", "b_teil": "an", "motiv_fills": "an"}
+            "signatur": "an", "b_teil": "an", "motiv_fills": "an", "verlauf": "an"}
 TEXTE = {
     "fills": ("Fills an den Phrasengrenzen", {"aus": "aus", "selten": "selten (alle 8–16 Takte)", "normal": "normal (klein alle 4, größer alle 8/16)",
                                               "oft": "oft (fast jede Phrase)"}),
@@ -65,6 +69,7 @@ TEXTE = {
     "uebergaenge": ("Übergänge zwischen Liedteilen (Riser, Einschlag, Hall-Fahne …)", {"aus": "aus", "dezent": "dezent", "normal": "normal", "viel": "viel"}),
     "entwicklung": ("Entwicklung innerhalb der Teile (Filter, Hall, Dichte wandern langsam)", {"aus": "aus", "sanft": "sanft", "stark": "stark"}),
     "effekte": ("Mitgewürfelte Effekte auf einzelnen Spuren (Hall, Echo, Stottern, Gate, Filterfahrt …)", {"aus": "aus", "selten": "selten", "normal": "normal", "oft": "oft"}),
+    "verlauf": ("Melodie-Verlauf (jeder Liedteil bekommt eigene Bögen)", {"aus": "aus", "an": "an"}),
     "motiv_fills": ("Motiv-Fills und Bass-Antworten (Fills aus dem Kopf des Hooks)", {"aus": "aus", "an": "an"}),
     "signatur": ("Signatur-Moment vor jedem Drop (je Track ein eigener)", {"aus": "aus", "an": "an"}),
     "b_teil": ("B-Teil (andere Akkorde im letzten Drop)", {"aus": "aus", "an": "an"}),
@@ -760,6 +765,7 @@ class Regie:
         self.extra_ist = None              # Extra-Spuren (ab 1.101): welche Maske der Kern zuletzt bekam
         self.aktiv = False
         self.b_ist = {"c": "folge_b", "n": 0}
+        self.bogen_ist = {}                # Melodie-Verlauf: welcher Bogen je Variation zuletzt an den Kern ging (fehlt: der eigene)
         self.versatz_dazu = {}             # Versätze von außen (siehe tick)
 
     # -- Senden --
@@ -805,6 +811,7 @@ class Regie:
         if self.geplant_fuer != self.takt and (schritt % 16) <= 10:
             self.geplant_fuer = self.takt
             self._planen(projekt, stil, m, l, e)
+            self._boegen(projekt, m, lied if l else None, im_lauf, tpp, e)
             self._extra(projekt, m, l)
             self._b_teil(projekt, l, e)
             self._effekte(projekt, l, e)
@@ -865,6 +872,33 @@ class Regie:
             for art, spuren, ab, dauer, st, rate in sig["fx"]:
                 self.senden(c="fx", maske=sum(1 << t for t in spuren), art=_effekte.ARTEN[art], ab=ab, dauer=dauer, st=st, rate=rate)
         self.verlauf.append((ziel, "signatur", "signatur"))
+
+    def _boegen(self, projekt, m, lied, im_lauf, tpp, e):
+        """Beginnt im nächsten Takt ein neuer Bogen der Melodie? Dann geht er jetzt an den Kern (er übernimmt am Phrasenende)."""
+        if _verlauf is None:
+            return
+        kette = projekt.get("kette") or []
+        an = lied is not None and e["verlauf"] != "aus" and M.spielmethode(projekt) == "bogen" and _verlauf.gueltig(projekt)
+        if not an:
+            for m_, nr in list(self.bogen_ist.items()):      # abgeschaltet oder Kette umgebaut: zurück zum Bogen der Variation
+                if nr >= 0 and m_ < len(projekt.get("muster") or []):
+                    for b in M.befehle_lang(projekt, m_, gleich=False):
+                        self.senden(**b)
+            self.bogen_ist = {}
+            return
+        pos, rest = int(lied[0]), max(1, int(lied[1]))
+        n_ges = max(1, int((list(projekt.get("kette_n") or []) + [1] * 32)[pos]))
+        takt = max(0, n_ges - rest) * tpp + im_lauf + 1      # der nächste Takt dieses Eintrags
+        if takt >= n_ges * tpp:
+            pos, takt = (pos + 1) % len(kette), 0
+        nr, seit = _verlauf.bogen_fuer(projekt, pos, takt)
+        m_ = kette[pos]
+        if nr >= 0 and M.bogen_von(projekt, m_) is None:      # von Hand geänderte Melodie: ihr Bogen ruht, der Verlauf auch
+            nr = -1
+        if self.bogen_ist.get(m_, -1) != nr or (nr >= 0 and (takt - seit) % 4 == 0):   # (alle vier Takte erneut: stimmt auch nach einem neuen Stand)
+            self.bogen_ist[m_] = nr
+            for b in M.befehle_verlauf(projekt, m_, nr):
+                self.senden(**b)
 
     def _b_teil(self, projekt, l, e):
         """Die Akkordfolge des nächsten Takts: die eigene oder die des B-Teils (der Kern wechselt am Taktanfang)"""

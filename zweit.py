@@ -689,6 +689,24 @@ def setzen(p, stil=None, saat=None):
     return raus
 
 
+def verlauf_setzen(p, stil=None, saat=None):
+    """Zu jedem Bogen des Melodie-Verlaufs (verlauf.py, ab 1.105) die Linie der zweiten Stimme → zweit["verlauf"] = {Bogen: Linie}"""
+    import verlauf
+    z, v = p.get("zweit"), p.get("verlauf")
+    if not isinstance(z, dict):
+        return
+    z.pop("verlauf", None)
+    if not isinstance(v, dict) or z.get("art") not in BAUER:
+        return
+    stil, saat, skala = stil or p.get("stil") or "Tekk", p.get("saat", 0) if saat is None else saat, p.get("skala") or "Moll"
+    raus = {}
+    for i, bg in enumerate(v["boegen"]):
+        Z, N = linie(verlauf.schatten(p, bg), bg["m"], "bogen", z["art"], f"{stil}/{saat}/zweit/{z['art']}/verlauf/{i}", skala)
+        if Z:
+            raus[str(i)] = {"n": N, "s": _schritte(Z, N, skala), "zu": bg["zu"]}
+    z["verlauf"] = raus
+
+
 def noten_von(p, m, methode=None):
     """die Linie der zweiten Stimme (wie gespeichert) → (Noten mit Stufen, Länge)"""
     skala = p.get("skala") or "Moll"
