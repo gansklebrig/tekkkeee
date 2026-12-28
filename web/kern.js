@@ -551,10 +551,11 @@ async function wechselStarten(alt) {
 }
 /* Lied-Kette beim Würfeln: das neue Lied geht an der passenden Stelle weiter (wie am Zynthian) → Muster, auf das es hinübergeht */
 function ketteWeiter(alt, p) {
+  const stand = T.ketteWeiter ? T.ketteWeiter.pos : T.z ? T.z[41] | 0 : -1;   // (mitten im Übergang neu gewürfelt: die Kette schweigt gerade)
   T.ketteWeiter = null;
   T.ketteHaelt = false;                          // neuer Track: die Kette läuft wieder
   if (!T.e.lied || !(p.kette || []).length || !T.z) return null;
-  const [pos, m] = py("kette_anschluss", alt.kette || [], T.z[41] | 0, p.kette, T.z[2] | 0);
+  const [pos, m] = py("kette_anschluss", alt.kette || [], stand, p.kette, T.z[2] | 0);
   if (pos < 0) return null;
   const n = (p.kette_n || [])[pos] || 1;
   T.ketteWeiter = { pos, rest: n > 2 ? n - 2 : n };

@@ -40,7 +40,7 @@ class TekkTon extends AudioWorkletProcessor {
     this.basis = new Map(); this.autoIst = new Map(); this.autoSoll = new Map();
     this.autoM = -1; this.autoSchritt = -1;
     this.ui = { fill: 0, build: 0, breakmask: 0 };       // was die Finger gerade halten
-    this.kette = { an: false, liste: [], n: [], pos: -1, rest: 1, scharf: true, einschub: -1 };
+    this.kette = { an: false, liste: [], n: [], pos: -1, rest: 1, scharf: true, einschub: -1, letzt: -1, fremd: 0 };
     this.autofill = 0; this.autofillAn = false;
     this.akzente = true; this.akzent = null; this.akzentZeit = -1e9; this.akzentZuletzt = null; this.akzentMaske = false;
     this.takt = null;                                    // Befehle, die erst zur nächsten Eins gelten sollen
@@ -404,6 +404,25 @@ class TekkTon extends AudioWorkletProcessor {
     }
   }
 
+  /* Ist die Kette an, läuft sie auch (ab 1.85, wie Tekk-Maschine 1.107). Weitergeschaltet wird nur, wenn die laufende Variation zur
+     Stelle der Kette passt. Nach einem Eingriff im Übergang, „Übergang → nächstes“, Rückgängig oder dem Einschalten der Kette passte
+     sie nicht mehr – dann wiederholte sich eine Variation endlos. Jetzt geht das Lied von dem weiter, was gerade klingt.
+     Bei „Kette hält“, ✎ Halten und während des Würfel-Übergangs ist k.an aus: dann bleibt alles, wie es ist. */
+  ketteEinklinken(wartet, n) {
+    const k = this.kette, l = k.liste.length;
+    if (k.pos >= 0) k.letzt = k.pos;
+    if (!k.an || !l || wartet >= 0 || this.ueb || this.sprung || this.takt ||
+        (k.pos >= 0 && this.cur === (k.einschub >= 0 ? k.einschub : k.liste[k.pos % l]))) { k.fremd = 0; return; }
+    k.fremd += n;
+    if (k.fremd < sampleRate * 0.4) return;              // (ein Wechsel ist vielleicht noch unterwegs)
+    k.fremd = 0;
+    const alt = k.letzt < l ? k.letzt : -1, da = [];
+    k.liste.forEach((m, i) => { if (m === this.cur) da.push(i); });
+    if (da.length) { k.pos = da.includes(alt) ? alt : (da.find((i) => i > alt) ?? da[0]); k.einschub = -1; }   // von ihrer (nächsten) Stelle aus weiter
+    else { k.pos = (alt + 1) % l; k.einschub = this.cur; }                                                      // nicht in der Kette: zu Ende spielen, dann weiter
+    k.rest = k.n[k.pos] || 1; k.scharf = false; k.vor = null;
+  }
+
   process(_ein, aus) {
     const o = aus[0];
     if (!this.ok || !o || !o[0]) return true;
@@ -423,10 +442,11 @@ class TekkTon extends AudioWorkletProcessor {
     if (z[61] < this.limmin) this.limmin = z[61];
     if (spielt) {
       if (pos !== this.letzter) { this.letzter = pos; this.schritt(pos); }
+      this.ketteEinklinken(z[3], n);
       const k = this.kette;                              // Lied-Kette: im letzten halben Takt das nächste Muster vormerken
       if (k.an && k.pos >= 0 && k.liste.length && z[3] < 0 && !this.ueb && !this.sprung) {
         const ln = this.plen[this.cur] || 16;
-        if (pos < ln - 8) { k.scharf = true; k.vor = null; }
+        if (pos < Math.max(ln - 8, ln >> 1)) { k.scharf = true; k.vor = null; }
         else if (k.scharf && k.einschub >= 0 && this.cur === k.einschub) {     // die gewählte Variation (nicht in der Kette) ist einmal durch
           k.scharf = false; k.einschub = -1;
           k.rest = k.n[k.pos % k.liste.length] || 1;

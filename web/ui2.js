@@ -1044,6 +1044,7 @@ function variationWaehlen(m) {
   if (!T.spielt || leer || T.wechsel || (T.z && T.z[42])) {
     musterWahl(m);
     if (!T.spielt && !leer) { if (varEinst("var_tippen") === "sofort") A.spiel(); else melde(`${I().muster_namen[m]} gewählt – Play startet hier`, 1.5); }
+    else if (T.spielt && T.wechsel && !leer && ketteAn() && (p.kette || []).length) melde(`${I().muster_namen[m]} – nach dem Übergang läuft das Lied von hier weiter`, 2.5);
     return;
   }
   const art = WECHSEL_ARTEN[varEinst("var_wechsel")], k = p.kette || [];
@@ -1567,7 +1568,7 @@ const A = {
     ton({ c: "uebergang", ziel });
     melde(`Übergang → ${I().muster_namen[ziel]} (anderes Muster antippen ändert das Ziel)`, 4);
   },
-  lied() { T.e.lied = !T.e.lied; T.ketteHaelt = false; ketteSenden(); geaendert(); melde(T.e.lied ? "Lied-Kette an – gilt ab dem nächsten Start" : "Lied-Kette aus", 2); zeichnen(); },
+  lied() { T.e.lied = !T.e.lied; T.ketteHaelt = false; ketteSenden(); geaendert(); melde(T.e.lied ? (T.spielt ? "Lied-Kette an – das Lied läuft ab hier weiter" : "Lied-Kette an") : "Lied-Kette aus", 2); zeichnen(); },
   ketteDazu() { const p = T.p; p.kette = (p.kette || []).concat([p.akt]).slice(0, 32); p.kette_n = (p.kette_n || []).concat([2]).slice(0, 32); ketteSenden(); geaendert(); zeichnen(); },
   ketteTipp(el) { const p = T.p, i = +el.dataset.v, n = (p.kette_n || [])[i] || 1; p.kette_n[i] = { 1: 2, 2: 4, 4: 8 }[n] || 1; ketteSenden(); geaendert(); zeichnen(); },
   ketteWeg() { const p = T.p; merken(); p.kette.pop(); p.kette_n.length = p.kette.length; ketteSenden(); geaendert(); zeichnen(); },

@@ -150,7 +150,7 @@ was gerade stumm ist; die Nummer allein ruft sie ab (bei laufender Musik auf den
 Variationen), D bleibt frei für Kopien und Variationen.
 
 - **Übergang → nächstes:** rund vier Takte Aufbau, im letzten Takt ohne Kick und Bass, dann Einschlag.
-- **Lied-Kette:** Muster der Reihe nach, mit Wiederholungen. Gilt ab dem nächsten Start.
+- **Lied-Kette:** Muster der Reihe nach, mit Wiederholungen. Gilt sofort, auch mitten in der Musik.
 - **Tonart** und **Akkordfolge:** alle Melodien ziehen mit.
 - **Auto-Fill:** alle 4 oder 8 Takte ein Wirbel.
 
@@ -764,6 +764,12 @@ rechnet ohnehin in einem eigenen Faden – er läuft weiter, auch während gewü
 der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal erneut.
 
 Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.
+
+## Neu in Fassung 1.85 (Kern 1.107) – die Kette friert nicht mehr ein
+
+- **Ist die Kette an, läuft sie.** Bisher blieb das Lied hängen, wenn du mitten im Übergang eine Variation angetippt hattest, nach
+  „Übergang → nächstes“, nach ↶ und nach dem Einschalten der Kette. Jetzt spielt die gewählte Variation zu Ende, dann geht das Lied weiter.
+- Mit Absicht anhalten geht weiter wie gewohnt: „Kette hält“ oder „✎ Halten“.
 
 ## Neu in Fassung 1.84 (Kern 1.106) – Überraschungen auch in langen Liedern
 
