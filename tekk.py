@@ -3138,7 +3138,8 @@ class App:
             return self.melde(f"Synth „{geschmack.klang_name(k)}“ kommt nie wieder · jetzt: {geschmack.klang_name(neu_k)} (Rückgängig holt ihn zurück)", 4)
         for versuch in range(8):                                # ein frischer Wurf im selben Stil liefert den Ersatz für genau diese Spur
             neu = generator.erzeugen(self.projekt.get("stil") or self.stil(), projekt=self.projekt,
-                                     art=self.projekt.get("art") if self.projekt.get("art") in generator.ARTEN else "Klassisch", skala=self.projekt.get("skala"))
+                                     art=self.projekt.get("art") if self.projekt.get("art") in generator.ARTEN else "Klassisch", skala=self.projekt.get("skala"),
+                                     nur_klaenge=True)
             sp = neu["spuren"][t]
             if sp["p"].get("typ", 0) < 0.5 and (sp.get("eigen") or klang.NAMEN[int(sp["p"]["sample"])]) != k:
                 sp["p"]["midich"] = alt["p"].get("midich", 0)

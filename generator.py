@@ -5146,7 +5146,9 @@ def leiter_finden(name):
     return None
 
 
-def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None, bpm=None, charakter=None):
+def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, art="Klassisch", bau=None, form=None, bpm=None, charakter=None, nur_klaenge=False):
+    # nur_klaenge (ab 1.106): die Klänge stehen fest, Bögen, Verlauf und Extra-Spuren bleiben weg – für „kommt nie wieder“, wo nur
+    # ein Ersatzklang gesucht wird (bis zu acht ganze Lieder zu komponieren hielt dort die Oberfläche sekundenlang an)
     stil = stil_finden(stil) or "Tekk"
     if stil == "Dub" and dub is None:
         stil = "Dub-Techno"
@@ -5693,6 +5695,9 @@ def erzeugen(stil="Tekk", saat=None, grundton=None, skala=None, projekt=None, ar
     voll_nicht_zu_spaet(p)
     aufbau_zaehmen(p)
     melodie_engine.decke_muster(p)                     # (ab 1.101) keine Synth-Melodie über D6 – auch nicht in Aufbau und Gipfel
+    if nur_klaenge:
+        synth_bann(p)
+        return p
     spielweisen(p, stil, saat, bann=False)
     if p.get("halbzeit") is not None:                  # (ab 1.68) erst ganz am Schluss: davor darf der Platz wie ein Hauptteil entstehen
         _halbzeit(p, p["halbzeit"], stil)
