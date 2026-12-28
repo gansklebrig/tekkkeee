@@ -74,9 +74,11 @@ def _einfuegen(p, pos, m, n=1, teil_nach=False):
     ihres Teils spürbar senken (ein Takt ganz ohne Trommeln): Im Teil davor – etwa dem ersten Drop – fiele der Teil damit
     unter den Groove, der ihm vorausgeht (tests/liedteil_test.py)."""
     k, kn, kt = list(p.get("kette") or []), list(p.get("kette_n") or []), list(p.get("kette_teil") or [])
-    # Die Lied-Kette hat je Form acht bis sechzehn Abschnitte – eine Überraschung darf sie nicht länger machen
-    # (tests/kern_test.py prüft das für jede Form und jeden Stil).
-    if not k or len(k) >= 16 or not (0 <= pos <= len(k)):
+    # Eine Überraschung darf die Lied-Kette nicht über ihre Grenze hinaus verlängern. Bis 1.105 stand hier fest 16: In den
+    # langen Liedern fielen die Überraschungen damit fast immer aus. „kurz“ behält die alte Grenze (Note für Note wie bis 1.104).
+    import generator
+    import modell
+    if not k or len(k) >= (16 if generator.LIED_LAENGE == "kurz" else modell.KETTE_GRENZE) or not (0 <= pos <= len(k)):
         return False
     # Nie ein leeres Muster in die Kette: Eine Überraschung, die alles wegnimmt, wäre ein Loch und kein Einfall
     # (tests/kern_test.py: „kein Muster der Kette ist leer"). Ab 1.95 zentral hier, damit es für jede Überraschung gilt.
@@ -465,6 +467,8 @@ def anwenden(p, stil, saat, menge=None):
         name = r.choices(namen, gew)[0]
         i = namen.index(name)
         tun = next(f for n, _, _, _, f in KATALOG if n == name)
+        vorher = {nr: copy.deepcopy(p["muster"][nr]) for nr in PLAETZE if nr < len(p["muster"])}
+        titel = list(p.get("titel") or [])
         try:
             text = tun(p, stil, r)
         except Exception:                                  # eine Überraschung darf nie einen Wurf verhindern
@@ -473,6 +477,9 @@ def anwenden(p, stil, saat, menge=None):
             p["ueberraschung"] = name
             p["ueberraschung_text"] = text
             return name
+        for nr, mu in vorher.items():                      # (nicht untergekommen: kein verwaistes Muster auf dem freien Platz lassen –
+            p["muster"][nr] = mu                           #  es wäre belegt, ohne je zu spielen, und die nächste fände keinen Platz)
+        p["titel"] = titel
         namen.pop(i)
         gew.pop(i)
     return ""

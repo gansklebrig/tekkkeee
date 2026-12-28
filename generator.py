@@ -2723,6 +2723,8 @@ def lied_verlaengern(p, stil, r, laenge="lang"):
                 if z in "AV":
                     return _lied_fertig(p, kette, kn, kt, teile, runden)
                 continue
+            if stil == "Tekk" and z in "HV":               # im Tekk hüpft die Kick: Muster mit gerader Kick nur, wenn es nicht anders geht
+                ks = [m for m in ks if any(p["muster"][m]["spuren"][0][i] for i in range(p["muster"][m]["len"]) if i % 4)] or ks
             m = min(ks, key=lambda m: (oft[m], r.random()))        # was bisher am seltensten kam
             durch = 1 if z == "A" else max(1, min(16, int(round(takte / float(tpp[m])))))
             if not neu_t or neu_t[-1][0] != rolle:

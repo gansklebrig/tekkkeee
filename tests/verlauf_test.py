@@ -157,5 +157,16 @@ for (st, s) in (("Tekk", 901), ("Psycore", 902)):
     ges_ = sum(len(soll[t]) for t in soll if t < ende)
     fremd = sum(len(ist.get(t, set()) - soll[t]) for t in soll if t < ende)
     pruef(ges_ > 200 and treffer >= 0.97 * ges_ and fremd <= 0.05 * ges_, f"{st}: {treffer} von {ges_} Tönen an ihrer Stelle, {fremd} andere ({len(p['verlauf']['boegen'])} Bögen, {len(T)} Abschnitte)")
+print("Überraschungen kommen in langen Liedern genauso vor (sie fielen in 1.105 zuerst still aus)")
+alt_, je = G.LIED_LAENGE, {}
+for la in G.LIED_LAENGEN:
+    G.LIED_LAENGE = la
+    w_ = [G.erzeugen(st, saat=300 + s) for st in G.STIL_NAMEN for s in range(12)]
+    arten = {p["ueberraschung"] for p in w_} - {""}
+    je[la] = sum(1 for p in w_ if p["ueberraschung"])
+    waisen = sum(1 for p in w_ if M.muster_leer(p["muster"][13]) == (13 in p["kette"]))
+    pruef(len(arten) >= 6 and waisen == 0, f"{la}: {je[la]} von {len(w_)} Würfen, {len(arten)} Arten, kein verwaistes Muster ({waisen})")
+G.LIED_LAENGE = alt_
+pruef(min(je.values()) >= 0.8 * je["kurz"], f"gleich häufig in jeder Länge {je}")
 print("Alles in Ordnung" if not fehler else f"{len(fehler)} FEHLER: " + " | ".join(fehler))
 sys.exit(1 if fehler else 0)

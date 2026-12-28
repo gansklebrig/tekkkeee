@@ -3911,6 +3911,9 @@ Lied-Kette und Melodie-Bögen. Baust du live eine Variation ein, behalten alle a
 
 Gespeicherte Projekte klingen wie vorher.
 
+**Dazu in 1.106:** Überraschungen (Halbtempo, Rückwärts, Melodie allein …) kommen in langen Liedern so oft vor wie in kurzen. Und im Tekk
+hüpft die Kick auch in den zusätzlichen Runden.
+
 ## Neu in Version 1.104 – aus einem Guss, Probehören, Mehr davon
 
 Ziel: Ein Wurf soll wie ein komponierter und fertig produzierter Track wirken – und jeder anders.

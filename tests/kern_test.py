@@ -181,7 +181,7 @@ for stil in generator.STIL_NAMEN:
             k_, n_ = pf["kette"], pf["kette_n"]
             # ab 1.59: eine Überraschung darf den Variations-Platz 13 in die Kette legen (ueberraschung.py) – die Muster 0–12
             # bleiben davon unberührt, und die Kette bleibt eine gültige Kette.
-            if not (pf["form"] == form_ and all(a_ != b_ for a_, b_ in zip(k_, k_[1:])) and (8 <= len(k_) <= 16 or form_ == "Bogen") and k_[-1] == 11 and len(k_) == len(n_)
+            if not (pf["form"] == form_ and all(a_ != b_ for a_, b_ in zip(k_, k_[1:])) and (8 <= len(k_) <= modell.KETTE_GRENZE or form_ == "Bogen") and k_[-1] == 11 and len(k_) == len(n_)
                     and (any(m_ in (9, 12) for m_ in k_) or form_ in generator.FORM_OHNE_AUFBAU) and all(x_ == 1 for m_, x_ in zip(k_, n_) if m_ in (9, 12))
                     and all(not modell.muster_leer(pf["muster"][m_]) for m_ in k_)
                     and all(m_ <= 13 for m_ in k_)
@@ -192,7 +192,7 @@ for stil in generator.STIL_NAMEN:
         for art_ in ("Minimal", "Wild"):
             f_ = generator.erzeugen(stil, saat=9600 + saat, art=art_)["form"]
             _fart[(art_, "ruhig" if f_ in generator.FORM_RUHIG else "drang" if f_ in generator.FORM_DRANG else "")] += 1
-pruef(not _ffehl, f"jede Liedform in jedem Stil: 8–16 Abschnitte, nichts doppelt hintereinander, Aufbau einmal, endet im Outro, Muster unberührt {_ffehl[:2] if _ffehl else ''}")
+pruef(not _ffehl, f"jede Liedform in jedem Stil: 8–{modell.KETTE_GRENZE} Abschnitte, nichts doppelt hintereinander, Aufbau einmal, endet im Outro, Muster unberührt {_ffehl[:2] if _ffehl else ''}")
 # Obere Grenze ab 1.68 von sechzehn auf achtzehn: die härteren Familien haben drei Formen dazubekommen (Einbruch, Das Loch,
 # Schleppe – Halbzeit und Loch). Der Sinn dieser Prüfung ist die **untere** Grenze: dass kein Stil mit vier Formen dasteht und
 # jede Familie wirklich mehrere davon würfelt. Nach oben ist sie nur ein Riegel gegen eine unübersichtliche Liste.
