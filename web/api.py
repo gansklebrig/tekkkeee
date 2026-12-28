@@ -726,13 +726,27 @@ def komposition_zeilen(p):
 
 
 # ---- Probehören und „Mehr davon“ (Kern ab 1.104, auslese.py) – die ersten beiden ruft der zweite Würfel im Worker (auslese.js) ----
-def auslese_vorbereiten(stand, an=True, menge="selten", alt=None):
+def verlauf_zeilen(p):
+    """Der Melodie-Verlauf (Kern ab 1.105) fürs Track-Blatt: [[Liedteil, „Vorstellung → Sequenz“], …]"""
+    f = getattr(generator, "verlauf", None)
+    return [list(x) for x in f.karte(p)] if f is not None else []
+
+
+def liedlaenge(wert=None):
+    """Einstellung „Liedlänge“ (Kern ab 1.105): kurz · lang · episch → [gewählt, [[Schlüssel, Text], …]]"""
+    if wert in getattr(generator, "LIED_LAENGEN", ()):
+        generator.LIED_LAENGE = wert
+    return [getattr(generator, "LIED_LAENGE", "kurz"), [[k, generator.LIED_LAENGE_TEXT[k]] for k in getattr(generator, "LIED_LAENGEN", ())]]
+
+
+def auslese_vorbereiten(stand, an=True, menge="selten", alt=None, laenge=None):
     """Geschmack und Einstellungen übernehmen; der laufende Track kommt ins Gedächtnis, damit der nächste anders wird"""
     with open(os.path.join(os.environ.get("TM_DATEN", "/daten"), "geschmack.json"), "w", encoding="utf-8") as f:
         json.dump(stand or {}, f)
     geschmack._stand = None
     einfluss(an)
     ueberraschungen(menge)
+    liedlaenge(laenge)
     if alt and gedaechtnis is not None and (alt.get("name"), alt.get("saat")) != getattr(auslese_vorbereiten, "zuletzt", None):
         auslese_vorbereiten.zuletzt = (alt.get("name"), alt.get("saat"))
         gedaechtnis.merken(alt)
@@ -770,7 +784,7 @@ def effekte_zeilen(p, stufe="normal"):
 def regie_info():
     return {k: [regie.TEXTE[k][0], [[w, regie.TEXTE[k][1].get(w, w)] for w in werte]]
             for k, werte in (("fills", regie.FILLS), ("fill_groesse", regie.FILL_GROESSE), ("uebergaenge", regie.UEBERGAENGE), ("entwicklung", regie.ENTWICKLUNG), ("effekte", getattr(regie, "EFFEKTE", ())),
-                             ("motiv_fills", regie.AN_AUS), ("signatur", regie.AN_AUS), ("b_teil", regie.AN_AUS))}
+                             ("verlauf", regie.AN_AUS), ("motiv_fills", regie.AN_AUS), ("signatur", regie.AN_AUS), ("b_teil", regie.AN_AUS))}
 
 
 # ---- Mastering (wie Tekk-Maschine 1.10/1.11): der Kern hat es ab Werk aus – die Werte kommen von hier ----
@@ -813,7 +827,7 @@ def wechsel_ende():
 
 _ERLAUBT = {f.__name__: f for f in (info, neu, wuerfeln, spielweise, kette_anschluss, wechsel_start, wechsel_schritt, wechsel_ende, wechsel_variation,
                                     kette_einbauen, kette_ab_hier, master_werte, master_info, master_profil, regie_tick, regie_info, spur_wuerfeln, figuren_anzahl, figur, drehen, takt_kopieren, variation, werk,
-                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, zweit_klang_bewerten, extra_spur, effekte_zeilen, komposition_zeilen, auslese_vorbereiten, auslese_kandidat, mehr_merken, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
+                                    spur_kennung, klang_nehmen, tonart, skala_schritt, urteil, daumen_hoch, daumen_runter, zweit_klang_bewerten, extra_spur, effekte_zeilen, komposition_zeilen, verlauf_zeilen, liedlaenge, auslese_vorbereiten, auslese_kandidat, mehr_merken, bann_pruefen, wurf_bewerten, geschmack_stand, klang_zulassen, verbannt_liste,
                                     pad_belegung, pad_baenke, pad_kategorien, uebergang_bewerten, track_bewerten, einfluss, klaenge_stimmen,
                                     befehle, befehle_muster, befehle_spur, befehle_akkorde, packen, entpacken, muster_leer_liste,
                                     gedaechtnis_merken, gedaechtnis_leeren, ueberraschungen,

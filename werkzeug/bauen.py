@@ -37,7 +37,7 @@ PY_DATEIEN = ["generator.py", "modell.py", "presets.py", "klang.py", "geschmack.
               # ab App 1.80: Bass-Bogen und Textur-Schicht (im Kern seit 1.67, hier bis 1.79 vergessen) und die Extra-Spuren (Kern 1.101)
               "bassbogen.py", "genres.py", "textur.py", "extra.py", "effekte.py",
               # ab App 1.82: Motiv, Signatur, B-Teil · Probehören und „Mehr davon“ (radio.py nur wegen der Geschmacks-Punkte)
-              "komposition.py", "auslese.py", "radio.py", "werkzeug/liedgefuehl.py"]
+              "komposition.py", "auslese.py", "radio.py", "werkzeug/liedgefuehl.py", "verlauf.py"]
 # Diese Module gehören zur Oberfläche des Zynthian – fehlt etwas anderes, bricht der Bau ab (siehe fehlende_module)
 OHNE_MODUL = {"zg", "zyngemeinsam", "stimmen"}                # (stimmen.py vermisst Klänge, die nur am Gerät liegen)
 DATEN_DATEIEN = ["merkmale.json", "stimmung.json"]         # aus <kern>/samples – landen im Würfel unter /app/samples

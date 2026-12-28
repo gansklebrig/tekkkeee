@@ -67,6 +67,17 @@ async function bis(p, a, ms) { try { await p.waitForFunction(a, null, { timeout:
   pruefe(await p.evaluate("Auslese.nehmen() === null && /^aus/.test(Auslese.text())"), "aus heißt aus");
   await p.evaluate(() => { T.e.probehoeren = "an"; });
 
+  console.log("5b. Liedlänge und Melodie-Verlauf (ab 1.83)");
+  const l = await p.evaluate(() => { const n = (x) => x.kette.length, r = {};
+    for (const v of ["kurz", "episch", "lang"]) { py("liedlaenge", v); let s = 0; for (let i = 0; i < 6; i++) s += n(py("wuerfeln", null, "Tekk", "Klassisch")); r[v] = s / 6; }
+    T.p = py("wuerfeln", null, "Tekk", "Klassisch"); r.zeilen = py("verlauf_zeilen", T.p).length; r.boegen = T.p.verlauf.boegen.length; return r; });
+  pruefe(l.kurz < l.lang && l.lang < l.episch, `Abschnitte je Lied: kurz ${l.kurz.toFixed(1)} · lang ${l.lang.toFixed(1)} · episch ${l.episch.toFixed(1)}`);
+  pruefe(l.zeilen >= 3 && l.boegen >= 3, `Melodie-Verlauf: ${l.boegen} Bögen in ${l.zeilen} Liedteilen`);
+  await p.evaluate(() => { T.auf = Object.assign(T.auf || {}, { "w:verlauf": true, "menue:laenge": true }); wurfkarte(); });
+  pruefe(/Vorstellung/.test(await p.evaluate(() => (document.querySelector("#verlauf-text") || {}).innerText || "")), "das Track-Blatt zeigt ihn");
+  await p.evaluate(() => menue());
+  pruefe(await p.evaluate(() => document.querySelectorAll('[data-a="liedLaenge"]').length) === 3, "Liedlänge steht im Menü");
+
   console.log("6. Regie");
   const bef = await p.evaluate(() => {
     let q = null;

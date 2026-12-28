@@ -765,6 +765,13 @@ der laufende Track einfach weiter und das Radio versucht es beim nächsten Mal e
 
 Alles genau wie am Zynthian (Tekk-Maschine 1.66) – dieselben Sender, dieselben Einstellungen, dieselben Namen.
 
+## Neu in Fassung 1.83 (Kern 1.105) – längere Lieder, Melodien mit Verlauf
+
+- **Längere Lieder:** meist vier bis sechs Minuten, mit weiteren Runden und eigenen Drops. ☰ → **Liedlänge**: kurz · lang · episch.
+- **Melodie-Verlauf:** Die Melodie wiederholt sich kaum noch wörtlich. Der Hook wird vorgestellt, geschmückt, gespiegelt, gesteigert und
+  kehrt dazwischen zurück. Was in welchem Liedteil passiert, steht auf dem Track-Blatt unter „Melodie-Verlauf“. Aus und an unter
+  ☰ → „Klingt wie ein fertiges Lied“.
+
 ## Neu in Fassung 1.82 (Kern 1.104) – aus einem Guss, Probehören, Mehr davon
 
 - **Aus einem Guss:** Begleitfigur, manche Fills und Bass-Antworten entstehen aus dem Kopf des Hooks. Vor jedem Drop kommt der eigene

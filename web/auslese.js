@@ -26,7 +26,7 @@ if (typeof document === "undefined") {
     dran = b.nr;
     try {
       await bereit;
-      py("auslese_vorbereiten", b.geschmack, b.einfluss, b.menge, b.alt);
+      py("auslese_vorbereiten", b.geschmack, b.einfluss, b.menge, b.alt, b.laenge);
       const liste = [];
       for (let i = 0; i < b.anzahl && dran === b.nr; i++) {
         await pause();                                    // (neue Aufträge und „halt“ hereinlassen)
@@ -90,7 +90,7 @@ if (typeof document === "undefined") {
       return new Promise((gut) => {
         Z.auftrag = { nr, gut, bestes: null, von: 0, zwischen: opt.zwischen };
         Z.werk.postMessage({ nr, auftrag, alt, mehr: !!opt.mehr, anzahl: opt.anzahl || ANZAHL, geschmack: lager("tekk.geschmack", { gut: {}, raus: [] }),
-                             einfluss: T.e.wuerfel_bewertungen !== false, menge: T.e.ueberraschungen || "selten" });
+                             einfluss: T.e.wuerfel_bewertungen !== false, menge: T.e.ueberraschungen || "selten", laenge: T.e.lied_laenge || "lang" });
         setTimeout(() => { if (Z.auftrag && Z.auftrag.nr === nr) { const a = Z.auftrag; Z.auftrag = null; Z.laeuft = false; if (Z.werk) Z.werk.postMessage({ halt: 1 }); a.gut(a.bestes); } }, 60000);
       });
     }
@@ -101,7 +101,7 @@ if (typeof document === "undefined") {
     function schluesselJetzt() {
       const p = T.p, g = lager("tekk.geschmack", {});
       return [p.name, p.saat, p.grundton, p.skala, T.e.stil, T.e.art, wurfBpmZiel(p) || 0, T.e.melodie_boegen, T.e.zweite_stimme, T.e.extra_spuren, T.e.extra_db,
-              T.e.ueberraschungen, T.e.wuerfel_bewertungen, (g.raus || []).length].join("|");
+              T.e.ueberraschungen, T.e.lied_laenge, T.e.wuerfel_bewertungen, (g.raus || []).length].join("|");
     }
     /* einmal je Sekunde: Lohnt sich ein Vorrat? */
     function takt() {

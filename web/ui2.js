@@ -291,7 +291,10 @@ function spielweiseHTML() {
 function gussHTML() {
   let z = [];
   try { z = py("komposition_zeilen", T.p) || []; } catch (e) { /* Würfel noch nicht da */ }
-  return z.length ? `<div class="leise" id="guss-text" style="margin-top:8px">${z.map(([t, w]) => `<b>${esc(t)}:</b> ${esc(w)}`).join("<br>")}</div>` : "";
+  let v = [];
+  try { v = py("verlauf_zeilen", T.p) || []; } catch (e) { /* älterer Würfel */ }
+  const vh = v.length ? klapp("w:verlauf", "Melodie-Verlauf", () => `<div class="leise" id="verlauf-text" style="line-height:1.5">${v.map(([t, w]) => `<b>${esc(t)}:</b> ${esc(w)}`).join("<br>")}</div>`, `${T.p.verlauf.boegen.length + 1} Bögen`) : "";
+  return vh + (z.length ? `<div class="leise" id="guss-text" style="margin-top:8px">${z.map(([t, w]) => `<b>${esc(t)}:</b> ${esc(w)}`).join("<br>")}</div>` : "");
 }
 /* Mitgewürfelte Effekte (ab Tekk-Maschine 1.102): wie oft sie spielen und was in diesem Track geplant ist */
 function effekteHTML() {
@@ -668,6 +671,8 @@ function menue() {
     <div class="leise" style="margin-top:4px;line-height:1.5">„selten“ = etwa jeder sechste Wurf, „öfter“ = etwa jeder dritte. Ein Takt Loch vor dem Drop · Kick aus · Halbtempo · Taktart-Wechsel · Mediante · Melodie allein eine Oktave höher · Rückwärts-Teil · Stotter-Fill · nur Percussion. Immer taktgenau, nie lauter als der Drop, höchstens eine je Wurf – sie steht in der Wurfkarte und liegt auf der Variation D2.</div>
     <div class="liste" style="margin-top:8px"><button data-a="gedaechtnisLeeren" class="leise">Gedächtnis der letzten Würfe leeren (der Würfel meidet, was zuletzt kam)</button></div>`,
     UEBERRASCHUNG_NAMEN[ueberraschungen()]);
+  h += klapp("menue:laenge", "Liedlänge", () => `<div class="reihe">` + py("liedlaenge")[1].map(([v, n]) => `<button class="chip klein${(T.e.lied_laenge || "lang") === v ? " an" : ""}" data-a="liedLaenge" data-v="${v}">${esc(n)}</button>`).join("") +
+    `</div><div class="leise" style="margin-top:4px">Gilt ab dem nächsten Wurf. Lange Lieder bekommen weitere Runden mit eigenem Drop.</div>`, T.e.lied_laenge || "lang");
   h += klapp("menue:probe", "Probehören", () => `<div class="reihe"><button class="chip gruen${Auslese.an() ? " an" : ""}" data-a="probehoeren">Der nächste Wurf ist der beste aus mehreren</button></div>
     <div class="leise" style="margin-top:4px;line-height:1.5">Während ein Track läuft, entstehen im Hintergrund ${Auslese.ANZAHL} neue. Dramaturgie, Hook, Thema, Neuheit und deine Bewertungen entscheiden, welcher gespielt wird. Jetzt: ${esc(Auslese.text())}.</div>`,
     Auslese.an() ? (Auslese.Z.aus ? "geht hier nicht" : "an") : "aus");
@@ -692,7 +697,7 @@ function menue() {
     `<div class="leise" style="margin-top:4px">Play startet bei: ▶ ${I().muster_namen[startVariation()]}</div>`, VAR_EINST.var_tippen[1].find((x) => x[0] === varEinst("var_tippen"))[1]);
   h += klapp("menue:regie", "Klingt wie ein fertiges Lied", () => { const ri = T.regieInfo || (T.regieInfo = py("regie_info"));
     return Object.entries(ri).map(([k, [titel, werte]]) => `<div class="reihe"><span class="leise">${esc(titel)}:</span>` + werte.map(([v, n]) =>
-      `<button class="chip klein${(T.e[k] || { fills: "normal", fill_groesse: "gemischt", uebergaenge: "normal", entwicklung: "sanft", effekte: "normal", signatur: "an", b_teil: "an", motiv_fills: "an" }[k]) === v ? " an" : ""}" data-a="regieEinst" data-k="${k}" data-v="${esc(v)}" title="${esc(n)}">${esc(v)}</button>`).join("") + `</div>`).join(""); });
+      `<button class="chip klein${(T.e[k] || { fills: "normal", fill_groesse: "gemischt", uebergaenge: "normal", entwicklung: "sanft", effekte: "normal", signatur: "an", b_teil: "an", motiv_fills: "an", verlauf: "an" }[k]) === v ? " an" : ""}" data-a="regieEinst" data-k="${k}" data-v="${esc(v)}" title="${esc(n)}">${esc(v)}</button>`).join("") + `</div>`).join(""); });
   h += klapp("menue:master", "Mastering – klingt wie fertig produziert", masterHTML, T.e.master_an !== false ? "an" : "aus");
   h += klapp("menue:mehr", "Leeres Projekt, Dateien, Anzeige", () => `<div class="reihe"><button class="chip" data-a="neu">Neu (leer)</button>
     <button class="chip" data-a="exportieren">Als Datei sichern</button><button class="chip" data-a="importieren">Datei laden</button>
@@ -1374,6 +1379,7 @@ const A = {
   },
   teilenAn() { const s = teilenLesen(); s.an = !s.an; lagern("tekk.teilen", s); blattNeu(); },
   teilenJetzt() { bewertungenSenden(true); },
+  liedLaenge(el) { T.e.lied_laenge = el.dataset.v; try { py("liedlaenge", el.dataset.v); } catch (e) { /* älterer Würfel */ } geaendert(); blattNeu(); melde("Liedlänge: " + el.dataset.v + " – ab dem nächsten Wurf", 2); },
   mehrDavon() { blattZu(); return Auslese.mehr(); },
   probehoeren() { T.e.probehoeren = Auslese.an() ? "aus" : "an"; geaendert(); blattNeu(); melde("Probehören: " + Auslese.text(), 2.5); },
   wurfUrteil(el) {
