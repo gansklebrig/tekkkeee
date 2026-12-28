@@ -115,8 +115,8 @@ einem Tonart-Wechsel mit (Bass-Töne, Töne und Flächen aus dem Regal tun das v
 - **Würfeln** legt gleich eine Kette über alle zwölf Muster an.
 
 Einen Eintrag antippen wählt ihn; den gewählten nochmal antippen schaltet die Wiederholungen weiter (1 · 2 · 4 · 8),
-Regler 4 stellt sie frei ein. „schieben“ versetzt ihn, „löschen“ nimmt ihn heraus. Mit „Kette: an“ läuft das Lied ab
-dem nächsten Start durch; beim laufenden Eintrag steht, wie oft er noch kommt.
+Regler 4 stellt sie frei ein. „schieben“ versetzt ihn, „löschen“ nimmt ihn heraus. Mit „Kette: an“ läuft das Lied
+durch, auch mitten in der Musik; beim laufenden Eintrag steht, wie oft er noch kommt.
 
 **Stumm-Szenen** – acht gespeicherte Kombinationen aus stummen Spuren. Spuren stumm schalten, „Speichern“, Szene
 antippen. Abrufen wechselt genau auf dem nächsten Takt – am schnellsten mit TEMPO halten + Nummern-Taste.
@@ -3880,6 +3880,17 @@ Dazu zwei kleinere Berichtigungen:
 
 - **Eine Tonleiter, die es nicht gibt, bricht keinen Wurf mehr ab.** Vorher gab es mitten im Würfeln einen Fehler; jetzt würfelt
   das Stück seine Leiter selbst, und „moll“ findet auch „Moll“.
+
+## Neu in Version 1.107 – die Kette friert nicht mehr ein
+
+Anlass: „wenn man während einem Übergang Tasten drückt oder die Stimmung ändert, friert die Kette danach ein“.
+
+**Ist die Kette an, läuft sie.** Früher blieb das Lied in einer Variation hängen, wenn du mitten im Übergang eine Variation angetippt hattest,
+nach „Übergang → nächstes“, nach Rückgängig, nach dem Umsortieren der Kette und nach dem Einschalten der Kette. Jetzt geht es immer von
+dem weiter, was gerade klingt: Die gewählte Variation spielt zu Ende, dann kommt der nächste Abschnitt.
+
+Anhalten kannst du die Kette weiterhin mit Absicht: „Kette hält“ (ZS3 + PLAY) oder „✎ Halten“. „Kette an“ gilt jetzt sofort, nicht erst
+beim nächsten Start.
 
 ## Neu in Version 1.105 – längere Lieder, Melodien mit Verlauf
 

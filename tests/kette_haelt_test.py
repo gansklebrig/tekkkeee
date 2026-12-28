@@ -8,7 +8,8 @@ selbst weiter“. Mit echtem Ton-Prozess.
   2. Eine andere Variation wählen (ZS3 + Nummer) wechselt dorthin und bleibt dort.
   3. Nochmal ZS3 + PLAY: die Kette läuft von dieser Stelle weiter.
   4. Die Regie darf in der gehaltenen Variation weiter Fills spielen, bekommt aber keine Lied-Lage (keine Übergänge).
-  5. Kette aus: der Griff schaltet sie ein; Würfeln löst das Halten; Zufall ohne Ausnahme."""
+  5. Von selbst friert die Kette nie ein: nach jedem Eingriff im Übergang läuft sie weiter (ab 1.107).
+  6. Kette aus: der Griff schaltet sie ein; Würfeln löst das Halten; Zufall ohne Ausnahme."""
 import os
 import random
 import sys
@@ -244,6 +245,84 @@ fern.ausfuehren(app, {"c": "eingang", "an": war})
 pruef(eingang.an(app) == war, "… und zurück")
 seite = open(os.path.join(os.path.dirname(os.path.abspath(tekk.__file__)), "fern.html"), encoding="utf-8").read()
 pruef("id=\"haelt\"" in seite and "id=\"eingang\"" in seite and "kette_haelt" in seite, "die Handy-Seite hat beide Knöpfe")
+
+print("5. Die Kette friert nie von selbst ein (ab 1.107)")
+
+
+def weiter(wie, tun, warten=None):
+    """Eingriff bei laufender Kette: danach muss sie weiterlaufen – mindestens drei verschiedene Abschnitte hintereinander"""
+    p_ = frisch(70)
+    app.play(True)
+    runden(3, lambda: app.spielt() and app.kette_pos >= 1)
+    tun(p_)
+    if warten:
+        pruef(runden(60, warten), "   (der Übergang ist durch)")
+    q_ = app.projekt
+    for mu_ in q_["muster"]:
+        if not M.muster_leer(mu_):
+            mu_["len"] = 16
+    q_["kette_n"] = [1] * len(q_["kette"])
+    q_["g"]["bpm"] = 240
+    app.alles_senden()
+    folge_, _ = gespielt(9)
+    pruef(len(set(folge_)) >= 3 and app.kette_pos >= 0 and not app.kette_haelt, f"{wie}: die Kette läuft weiter {[M.MUSTER_NAMEN[x] for x in folge_]}")
+
+
+def im_uebergang(tun=None):
+    def f(p_):
+        app.e["wuerfel_ueb"] = True
+        app.wuerfeln("Dark Psy")
+        runden(1.0)
+        pruef(app.wue is not None, "   (ein Würfel-Übergang läuft)")
+        if tun:
+            tun()
+    return f
+
+
+def tippen_(in_kette):
+    def f():
+        q_ = app.projekt
+        k_ = q_["kette"]
+        weg_ = next(x for x in k_ if x not in (k_[0], k_[-1], k_[app.kette_pos], int(app.z[2])))
+        if not in_kette:
+            n_ = [x for x in k_ if x != weg_]
+            q_["kette"], q_["kette_n"] = n_, [1] * len(n_)
+            app.kette_pos = min(app.kette_pos, len(n_) - 1)
+        app.variation_waehlen(weg_)
+    return f
+
+
+def ohne():
+    return app.wue is None and app.ueb is None
+
+
+weiter("Würfel-Übergang, nichts angefasst", im_uebergang(), ohne)
+weiter("im Würfel-Übergang eine Variation angetippt", im_uebergang(tippen_(True)), ohne)
+weiter("im Würfel-Übergang eine Variation außerhalb der Kette angetippt", im_uebergang(tippen_(False)), ohne)
+weiter("im Würfel-Übergang die Stimmung gewechselt und neu gewürfelt", im_uebergang(lambda: app.wuerfeln("Psycore")), ohne)
+weiter("im Würfel-Übergang neu gewürfelt, dann getippt", im_uebergang(lambda: (app.wuerfeln("Tekk"), runden(0.5), tippen_(True)())), ohne)
+weiter("„Übergang → nächstes“", lambda p_: app.uebergang(), ohne)
+weiter("„Übergang → nächstes“ mit anderem Ziel", lambda p_: (app.uebergang(), runden(0.2), app.variation_waehlen(p_["kette"][3])), ohne)
+weiter("Rückgängig mitten im Übergang", im_uebergang(lambda: app.zurueck()), ohne)
+weiter("Kette aus und wieder an", lambda p_: (app.kette_schalten(), runden(1.0), app.kette_schalten()))
+weiter("Eintrag der Kette verschoben", lambda p_: (setattr(app, "ket_wahl", 1), app.kette_schieben(1)))
+p = frisch(71)
+p["muster"][p["kette"][1]]["len"] = 8                         # (kürzer als das Vormerk-Fenster: dort blieb die Kette stehen)
+app.alles_senden()
+app.play(True)
+folge, _ = gespielt(8)
+pruef(len(set(folge)) >= 3, f"Variation mit nur acht Schritten: die Kette läuft darüber hinweg {[M.MUSTER_NAMEN[x] for x in folge]}")
+p = frisch(72)
+app.play(True)
+runden(3, lambda: app.spielt() and app.kette_pos >= 1)
+app.uebergang()
+runden(20, ohne)
+app.kette_halten(True)
+runden(0.5)
+folge, _ = gespielt(5)
+pruef(app.kette_haelt and len(folge) <= 2, f"„Kette hält“ von Hand hält weiterhin {[M.MUSTER_NAMEN[x] for x in folge]}")
+app.kette_halten(False)
+halt()
 
 print()
 if fehler:

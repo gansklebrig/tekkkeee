@@ -1772,6 +1772,8 @@ class App:
                 self.play(True)
             elif not self.spielt() and not leer:
                 self.melde(f"{M.MUSTER_NAMEN[m]} gewählt – Play startet hier", 1.5)
+            elif self.wue and not self.ueb and not leer and self.e["lied"] and self.projekt.get("kette") and not self.kette_haelt:
+                self.melde(f"{M.MUSTER_NAMEN[m]} – nach dem Übergang läuft das Lied von hier weiter", 2.5)
             return
         art = self.WECHSEL_ARTEN[self.einst_wahl("var_wechsel", self.WECHSEL_TEXT)]
         kette = list(self.projekt.get("kette") or [])
@@ -5697,11 +5699,49 @@ class App:
             self.kette_scharf = False                           # der laufende Durchlauf zählt neu – kein Sprung mitten im Takt
             self.melde(f"Kette läuft weiter ab {name}", 2)
 
+    kette_letzt = None                                      # (Projekt, Stelle): wo das Lied zuletzt stand
+    kette_fremd = 0.0                                       # seit wann Musik und Kette auseinander sind
+
+    def kette_einklinken(self, m, z, jetzt):
+        """Ist die Kette an, läuft sie auch (ab 1.107). Weitergeschaltet wird nur, wenn die laufende Variation zur Stelle der Kette
+        passt. Nach einem Eingriff im Übergang, „Übergang → nächstes“, Rückgängig oder dem Einschalten der Kette passte sie nicht mehr
+        (oder es gab gar keine Stelle) – dann wiederholte sich eine Variation endlos, ohne dass es jemand gewollt hätte.
+        Jetzt geht das Lied von dem weiter, was gerade klingt. Anhalten dürfen die Kette nur „Kette hält“ und ✎ Halten."""
+        p = self.projekt
+        kette = p.get("kette") or []
+        if self.kette_pos >= 0:
+            self.kette_letzt = (p, self.kette_pos)
+        if not self.e["lied"] or not kette or self.kette_haelt or self.bearbeiten or self.ueb or self.wue or self.sprung or int(z[3]) >= 0:
+            self.kette_fremd = 0.0
+            return
+        pos = self.kette_pos
+        if 0 <= pos < len(kette) and m == (kette[pos] if self.kette_einschub is None else self.kette_einschub):
+            self.kette_fremd = 0.0
+            return
+        if not self.kette_fremd:
+            self.kette_fremd = jetzt
+        if jetzt - self.kette_fremd < 0.4:                  # (ein Wechsel ist vielleicht nur noch unterwegs zur Ton-Maschine)
+            return
+        self.kette_fremd = 0.0
+        alt = self.kette_letzt[1] if self.kette_letzt and self.kette_letzt[0] is p else -1
+        stellen = [i for i, x in enumerate(kette) if x == m]
+        if stellen:                                         # von ihrer (nächsten) Stelle aus weiter
+            pos = alt if alt in stellen else next((i for i in stellen if i > alt), stellen[0])
+            self.kette_einschub = None
+        else:                                               # nicht in der Kette: zu Ende spielen, dann der nächste Eintrag
+            pos = (alt + 1) % len(kette)
+            self.kette_einschub = m
+        self.kette_pos = pos
+        self.kette_rest = ((p.get("kette_n") or []) + [1] * 32)[pos]
+        self.kette_scharf = False
+        self.kette_vor = None
+        self.var_start = None
+
     def kette_schalten(self):
         self.e["lied"] = not self.e["lied"]
         self.kette_haelt = False
         self.kette_pos = -1
-        self.melde("Kette an: ab dem nächsten Start läuft die Reihenfolge durch" if self.e["lied"] else "Kette aus – das Muster bleibt, bis du wechselst", 3)
+        self.melde(("Kette an: das Lied läuft ab hier weiter" if self.spielt() else "Kette an: die Reihenfolge läuft durch") if self.e["lied"] else "Kette aus – das Muster bleibt, bis du wechselst", 3)
 
     def navigieren(self, n):
         a = self.ansicht
@@ -6074,12 +6114,13 @@ class App:
             m = int(z[2])
             if int(z[3]) < 0 and m != self.projekt["akt"] and self.kette_pos < 0 and jetzt - self.geaendert > 0.5:
                 pass
+            self.kette_einklinken(m, z, jetzt)
             # Lied-Kette: im letzten halben Takt das nächste Muster vormerken
             if self.e["lied"] and self.kette_pos >= 0 and self.projekt["kette"] and int(z[3]) < 0 and not self.ueb and not self.sprung and not self.wue \
                     and not self.bearbeiten and not self.kette_haelt:   # (✎ Halten und „Kette hält“: die Kette wartet)
                 ln = self.projekt["muster"][m]["len"]
                 kette = self.projekt["kette"]
-                if z[1] < ln - 8:
+                if z[1] < max(ln - 8, ln // 2):                # (Variationen mit höchstens acht Schritten: ab ihrer Mitte)
                     self.kette_scharf = True                   # je Durchlauf nur einmal zählen
                     self.kette_vor = None
                 elif self.kette_scharf and self.kette_einschub is not None and m == self.kette_einschub:
